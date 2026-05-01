@@ -43,9 +43,17 @@ export async function generate(opts: SynthesiseOptions): Promise<string> {
     "json",
   ];
 
+  // Strip API-key env vars from the subprocess so the CLI always falls through
+  // to subscription (OAuth) auth. A stale ANTHROPIC_API_KEY in the user's .env
+  // or shell would otherwise be picked up and cause 401s.
+  const childEnv = { ...process.env };
+  delete childEnv.ANTHROPIC_API_KEY;
+  delete childEnv.ANTHROPIC_AUTH_TOKEN;
+
   return await new Promise<string>((resolve, reject) => {
     const child = spawn("claude", args, {
       stdio: ["pipe", "pipe", "pipe"],
+      env: childEnv,
     });
 
     let stdout = "";

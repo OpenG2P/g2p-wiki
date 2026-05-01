@@ -132,6 +132,10 @@ To add a source, edit `raw/MANIFEST.yaml` and run the matching ingest command.
 
 ## Workflows
 
+The wiki has two operating modes: **programmatic** (CLI tools running ingest/synthesis/lint as scheduled or on-demand jobs) and **interactive** (you, in a `claude` session inside this repo, asking questions or making one-off changes). Both modes follow the same schema; the programmatic side is for bulk and automation, the interactive side is for ad-hoc work and validation.
+
+## Programmatic workflows
+
 ### Ingest workflow
 
 For each source kind:
@@ -189,6 +193,56 @@ Lessons originate from advisor sessions, not from `raw/`. Flow:
 5. The advisor reads `lessons/` alongside `wiki/` at runtime.
 
 Lessons are never produced or modified by synthesis or ingest scripts.
+
+## Interactive workflows
+
+When you (the human) start an interactive `claude` session inside this repo (`cd g2p-wiki && claude`), the following triggers apply. They are conversational, single-source-at-a-time, and complement — not replace — the programmatic CLI tools.
+
+### "Ingest [path]" or "Ingest [URL]"
+
+When asked to ingest one source ad hoc:
+
+1. Read the source — a file already under `raw/`, or fetch a URL and save it to the appropriate `raw/<kind>/` location.
+2. Briefly summarise key takeaways and confirm understanding before writing anything.
+3. Create or update the summary page in `wiki/sources/`, following the source-page schema in this file.
+4. Update `wiki/index.md` to list the new or changed page.
+5. Identify which concept or entity pages this source affects. Update them, preserving content the source confirms; flag contradictions explicitly rather than silently overwriting.
+6. Append an entry to `wiki/log.md`.
+7. Show the diff before committing. Commit only on explicit confirmation.
+
+This is the *one-off* path. Bulk ingest goes through `npm run ingest:*`.
+
+### Any general question
+
+When asked a question about OpenG2P, the wiki, or implementation details:
+
+1. Read `wiki/index.md` to find candidate pages.
+2. Drill into the relevant pages — sources, entities, concepts, comparisons, playbooks.
+3. Synthesise an answer, citing every load-bearing claim with a `[[wiki-link]]`. Do not invent facts; if the wiki does not support a claim, say so.
+4. If the answer is non-trivial and reusable, offer: *"Should I file this as `wiki/comparisons/<slug>.md`?"* or the appropriate type. File only with explicit confirmation, following the page-type schema.
+
+### "Lint"
+
+When asked to lint, run a *semantic* pass that the deterministic CLI linter cannot:
+
+1. Read across pages and flag contradictions — claims in one page that conflict with another.
+2. Identify concepts or entities mentioned across multiple pages but lacking their own dedicated page.
+3. Spot stale claims that newer sources have superseded.
+4. Surface orphan pages worth either deleting or wiring into the graph.
+5. Suggest two or three specific questions worth investigating next.
+
+Report findings as a list. Do not fix anything without explicit instruction.
+
+`npm run lint` runs the structural checks (frontmatter completeness, broken `[[wiki-links]]`, missing required sections). The interactive lint is its semantic complement — they cover different failure modes.
+
+### "Promote lesson [path]"
+
+When asked to promote a draft from `lessons/proposed/`:
+
+1. Read the proposed lesson and its redaction log.
+2. Review the redactions for completeness — any remaining PII or customer-identifying content?
+3. Confirm with the human before moving anything.
+4. On approval, move the file from `lessons/proposed/` to `lessons/` and append a `lesson-promoted` entry to `wiki/log.md`.
 
 ## File naming
 
