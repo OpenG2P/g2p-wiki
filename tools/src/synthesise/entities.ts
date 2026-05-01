@@ -6,6 +6,7 @@ import { writeFileEnsured } from "../util/files.js";
 import { info, logEvent, warn } from "../util/log.js";
 import { generate, stripFences } from "../util/llm.js";
 import { buildSystemPrompt } from "../util/claudeMd.js";
+import { rebuildIndex } from "../rebuildIndex.js";
 
 const PASS_DIRECTIVE = `You are an editor for the OpenG2P wiki running the ENTITY synthesis pass.
 
@@ -149,4 +150,5 @@ export async function synthesiseEntities(): Promise<void> {
   }
 
   await logEvent("synthesise", `entities → wiki/entities/ (${dirs.length} repos)`);
+  await rebuildIndex();
 }

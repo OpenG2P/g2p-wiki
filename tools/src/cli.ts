@@ -5,17 +5,20 @@ import { synthesiseSources } from "./synthesise/sources.js";
 import { synthesiseEntities } from "./synthesise/entities.js";
 import { synthesiseCross } from "./synthesise/cross.js";
 import { lint } from "./lint.js";
+import { rebuildIndex } from "./rebuildIndex.js";
 import { error } from "./util/log.js";
 
 const USAGE = `
 Usage:
   wiki ingest <gitbook|repos|sites>
   wiki synthesise <sources|entities|cross>
+  wiki index
   wiki lint
 
 Examples:
   npx tsx src/cli.ts ingest gitbook
   npx tsx src/cli.ts synthesise entities
+  npx tsx src/cli.ts index
   npx tsx src/cli.ts lint
 `;
 
@@ -46,6 +49,10 @@ async function main(): Promise<void> {
     console.log(USAGE);
     process.exitCode = 1;
     return;
+  }
+
+  if (cmd === "index") {
+    return await rebuildIndex();
   }
 
   if (cmd === "lint") {

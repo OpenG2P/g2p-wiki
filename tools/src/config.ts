@@ -20,6 +20,16 @@ export const MANIFEST_PATH = resolve(RAW_DIR, "MANIFEST.yaml");
  */
 export const CLAUDE_MODEL = process.env.CLAUDE_MODEL ?? "claude-sonnet-4-6";
 
+/**
+ * Optional path-prefix filter for `synthesise:sources`. When set, only
+ * source files whose rel_path under raw/ starts with this prefix are
+ * synthesised. Useful for narrowing first-run validation to a subset.
+ * Empty or unset means: synthesise everything in raw/.
+ *
+ * Example: SYNTHESISE_INCLUDE_PREFIX=gitbook/products/registry
+ */
+export const SYNTHESISE_INCLUDE_PREFIX = process.env.SYNTHESISE_INCLUDE_PREFIX ?? "";
+
 export interface GitbookSource {
   id: "gitbook";
   kind: "gitbook";

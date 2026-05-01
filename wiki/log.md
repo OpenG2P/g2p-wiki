@@ -32,3 +32,5 @@ Kinds: `ingest`, `synthesise`, `lint`, `lesson-promoted`.
 ## 2026-05-01 05:33 ingest: gitbook → raw/gitbook/ (773 files)
 - source: /Users/puneet/Documents/OpenG2P/repos/openg2p-documentation
 - sha: 597920e5a6c48d6c90ea0ae8d16ade2130a3fe66
+
+## 2026-05-01 07:41 synthesise: sources → wiki/sources/ (174 pages)

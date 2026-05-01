@@ -1,10 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { basename, join, relative, resolve } from "node:path";
-import { RAW_DIR, WIKI_DIR } from "../config.js";
+import { RAW_DIR, SYNTHESISE_INCLUDE_PREFIX, WIKI_DIR } from "../config.js";
 import { rel, walk, writeFileEnsured } from "../util/files.js";
 import { info, logEvent, warn } from "../util/log.js";
 import { generate, stripFences } from "../util/llm.js";
 import { buildSystemPrompt } from "../util/claudeMd.js";
+import { rebuildIndex } from "../rebuildIndex.js";
 
 const PASS_DIRECTIVE = `You are an editor for the OpenG2P wiki running the SOURCE synthesis pass.
 
@@ -45,6 +46,13 @@ async function buildJobList(): Promise<Job[]> {
   for await (const f of walk(sitesRoot, (p) => p.endsWith("manifest.yaml"))) {
     if (!f.endsWith(".md")) continue;
     jobs.push({ inputAbs: f, inputRel: rel(RAW_DIR, f), sourceKind: "sites" });
+  }
+
+  if (SYNTHESISE_INCLUDE_PREFIX) {
+    const before = jobs.length;
+    const filtered = jobs.filter((j) => j.inputRel.startsWith(SYNTHESISE_INCLUDE_PREFIX));
+    info(`Filter SYNTHESISE_INCLUDE_PREFIX='${SYNTHESISE_INCLUDE_PREFIX}': ${before} → ${filtered.length} jobs.`);
+    return filtered;
   }
 
   return jobs;
@@ -90,4 +98,5 @@ export async function synthesiseSources(): Promise<void> {
   }
 
   await logEvent("synthesise", `sources → wiki/sources/ (${jobs.length} pages)`);
+  await rebuildIndex();
 }

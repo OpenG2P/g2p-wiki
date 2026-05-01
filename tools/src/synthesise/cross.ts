@@ -6,6 +6,7 @@ import { writeFileEnsured } from "../util/files.js";
 import { info, logEvent, warn } from "../util/log.js";
 import { generate, stripFences } from "../util/llm.js";
 import { buildSystemPrompt } from "../util/claudeMd.js";
+import { rebuildIndex } from "../rebuildIndex.js";
 
 const PASS_DIRECTIVE = `You are an editor for the OpenG2P wiki running the CROSS-REPO synthesis pass.
 
@@ -130,4 +131,5 @@ export async function synthesiseCross(): Promise<void> {
   }
 
   await logEvent("synthesise", `cross → ${written} concept/comparison pages`);
+  await rebuildIndex();
 }
