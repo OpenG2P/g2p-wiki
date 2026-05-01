@@ -81,3 +81,69 @@ Kinds: `ingest`, `synthesise`, `lint`, `lesson-promoted`.
 - Sources: 125
 - Comparisons: 2
 - Playbooks: 0
+
+## 2026-05-01 13:20 ingest: gitbook → raw/gitbook/ (copied 1, deleted 0, total 773)
+- source: /Users/puneet/Documents/OpenG2P/repos/openg2p-documentation
+- sha: d9c34803db6d5b77768770e245ff21611dcaedb3
+- prior sha: 597920e5a6c48d6c90ea0ae8d16ade2130a3fe66
+
+## 2026-05-01 13:29 synthesise: backfill source-hashes: 125 updated, 0 already, 0 missing-source, 0 no-sources-field
+
+## 2026-05-01 14:42 synthesise: sources → wiki/sources/ (17 written, 0 skipped, 6 removed)
+
+## 2026-05-01 14:42 synthesise: index rebuilt: 31 pages
+- Concepts: 3
+- Entities: 9
+- Sources: 17
+- Comparisons: 2
+- Playbooks: 0
+
+## 2026-05-01 14:46 synthesise: cross → 4 concept/comparison pages
+
+## 2026-05-01 14:46 synthesise: index rebuilt: 35 pages
+- Concepts: 5
+- Entities: 9
+- Sources: 17
+- Comparisons: 4
+- Playbooks: 0
+
+## 2026-05-01 14:47 synthesise: sources → wiki/sources/ (0 written, 17 skipped, 0 removed)
+
+## 2026-05-01 14:47 synthesise: index rebuilt: 35 pages
+- Concepts: 5
+- Entities: 9
+- Sources: 17
+- Comparisons: 4
+- Playbooks: 0
+
+## 2026-05-01 16:29 ingest: gitbook → raw/gitbook/ (copied 675, deleted 0, total 675)
+- source: /Users/puneet/Documents/OpenG2P/repos/openg2p-documentation
+- sha: e1434255243926b4f317fd13542e5ca2457ac637
+- prior sha: (none)
+
+## 2026-05-01 16:58 synthesise: sources → wiki/sources/ (76 written, 0 skipped, 0 removed)
+
+## 2026-05-01 16:58 synthesise: index rebuilt: 83 pages
+- Concepts: 5
+- Entities: 9
+- Sources: 65
+- Comparisons: 4
+- Playbooks: 0
+
+## 2026-05-01 17:04 synthesise: cross → 5 concept/comparison pages
+
+## 2026-05-01 17:04 synthesise: index rebuilt: 85 pages
+- Concepts: 6
+- Entities: 9
+- Sources: 65
+- Comparisons: 5
+- Playbooks: 0
+
+## 2026-05-01 17:54 synthesise: cross → 5 concept/comparison pages (from 9 entities + 65 sources)
+
+## 2026-05-01 17:54 synthesise: index rebuilt: 90 pages
+- Concepts: 11
+- Entities: 9
+- Sources: 65
+- Comparisons: 5
+- Playbooks: 0

@@ -8,9 +8,13 @@ import { generate, stripFences } from "../util/llm.js";
 import { buildSystemPrompt } from "../util/claudeMd.js";
 import { rebuildIndex } from "../rebuildIndex.js";
 
-const PASS_DIRECTIVE = `You are an editor for the OpenG2P wiki running the CROSS-REPO synthesis pass.
+const PASS_DIRECTIVE = `You are an editor for the OpenG2P wiki running the CROSS synthesis pass.
 
-For this call, you are given a list of entity pages (each describing one OpenG2P repository or external system). Your job is to produce concept and comparison pages that capture cross-cutting structure — clusters of related entities, abstract ideas that span multiple entities, and architectural relationships visible only when several entities are read together.
+For this call, you are given two kinds of input:
+- ENTITY pages (full body) — each describes one OpenG2P repository or external system.
+- SOURCE-PAGE SUMMARIES — one-line summaries of every documentation source in the wiki.
+
+Your job: produce concept and comparison pages that capture cross-cutting structure spanning BOTH code (entities) AND documentation (sources). The wiki's primary value is correlating these two views — they frequently describe the same things from different angles. Concepts that appear in both an entity and a source are the strongest candidates for concept pages. Clusters that span both kinds are the strongest candidates for comparison pages.
 
 Output ONE OR MORE complete markdown files. Each file is a self-contained page with YAML frontmatter and a body, following the page-type schema documented in CLAUDE.md (specifically the schemas for \`type: concept\` and \`type: comparison\`). Separate multiple files with a single line containing exactly:
 
@@ -19,23 +23,31 @@ Output ONE OR MORE complete markdown files. Each file is a self-contained page w
 CRITICAL OUTPUT RULES:
 - Each file must begin with the literal characters \`---\` (the frontmatter marker) on its first line — no preamble between files, no commentary.
 - No \`\`\` fences around the output.
-- When you reference an entity with \`[[...]]\`, use the EXACT slug as it appears in the entity's frontmatter (the slug field in the ENTITY block you were given). Do not shorten or abbreviate. The lint pass will fail otherwise.
+- When you reference an entity OR a source with \`[[...]]\`, use the EXACT slug shown for that page. Do not shorten or abbreviate. The lint pass will fail otherwise.
 
 Strict rules:
-- Do NOT invent facts not visible in the entity pages.
-- Use [[wiki-link]] syntax to reference other wiki pages. Reference entity pages by their slug (e.g., [[entity-social-registry]]). The lint pass will verify links resolve.
+- Do NOT invent facts not visible in the inputs.
+- Use [[wiki-link]] syntax for all references. Both entity slugs (e.g., [[entity-openg2p-registry-gen2-core]]) and source slugs (e.g., [[source-gitbook-products-registry-registry-concepts]]) are valid link targets — cite both kinds where relevant.
+- When you observe a concept appearing in BOTH a source and an entity, prefer to write a concept page that links both. Do not split into two pages.
+- When a source describes something but no entity matches (or vice versa), note that asymmetry in the page body — gaps are useful signal.
 - Set confidence honestly per page, per CLAUDE.md.
 - Produce only the pages you have evidence for. Quality over quantity.
 
 You decide:
-- Which clusters of entities form a meaningful comparison (e.g., all SPAR-related repos; all registry-related repos).
-- Which abstract ideas mentioned across multiple entities deserve a concept page (e.g., eligibility, identifier resolution, tokenization).`;
+- Which clusters of entities and sources form meaningful comparison pages.
+- Which abstract ideas appearing across both kinds deserve their own concept page.`;
 
 interface EntitySummary {
   slug: string;
   title: string;
   filepath: string;
   body: string;
+}
+
+interface SourceSummary {
+  slug: string;
+  title: string;
+  oneLine: string;
 }
 
 async function loadEntities(): Promise<EntitySummary[]> {
@@ -64,6 +76,51 @@ async function loadEntities(): Promise<EntitySummary[]> {
   return out;
 }
 
+function extractOneLineSummary(body: string): string {
+  // Source pages have a `## Summary` section per the schema in CLAUDE.md.
+  // Take the first paragraph of that section, condensed to one line.
+  const idx = body.indexOf("## Summary");
+  if (idx < 0) {
+    // Fallback: first non-heading paragraph anywhere.
+    for (const para of body.trim().split(/\n\s*\n/)) {
+      const cleaned = para.replace(/^#+\s.*$/m, "").replace(/\s+/g, " ").trim();
+      if (cleaned.length > 20) return cleaned.length > 250 ? `${cleaned.slice(0, 247)}…` : cleaned;
+    }
+    return "";
+  }
+  const after = body.slice(idx + "## Summary".length);
+  const next = after.search(/^##\s/m);
+  const block = (next >= 0 ? after.slice(0, next) : after).trim();
+  const firstPara = block.split(/\n\s*\n/)[0] ?? "";
+  const oneLine = firstPara.replace(/\s+/g, " ").trim();
+  return oneLine.length > 250 ? `${oneLine.slice(0, 247)}…` : oneLine;
+}
+
+async function loadSources(): Promise<SourceSummary[]> {
+  const dir = resolve(WIKI_DIR, "sources");
+  let names: string[];
+  try {
+    names = await readdir(dir);
+  } catch {
+    return [];
+  }
+
+  const out: SourceSummary[] = [];
+  for (const name of names) {
+    if (!name.endsWith(".md")) continue;
+    const fp = join(dir, name);
+    const text = await readFile(fp, "utf8");
+    const parsed = matter(text);
+    const fm = parsed.data as { slug?: string; title?: string };
+    out.push({
+      slug: fm.slug ?? name.replace(/\.md$/, ""),
+      title: fm.title ?? name,
+      oneLine: extractOneLineSummary(parsed.content),
+    });
+  }
+  return out;
+}
+
 function buildEntityCorpus(entities: EntitySummary[], charBudget: number): string {
   const parts: string[] = [];
   let used = 0;
@@ -74,6 +131,23 @@ function buildEntityCorpus(entities: EntitySummary[], charBudget: number): strin
     used += block.length;
   }
   return parts.join("\n");
+}
+
+function buildSourceCorpus(sources: SourceSummary[], charBudget: number): string {
+  const parts: string[] = [];
+  let used = 0;
+  let included = 0;
+  for (const s of sources) {
+    const block = `- [[${s.slug}]] **${s.title}** — ${s.oneLine}\n`;
+    if (used + block.length > charBudget) break;
+    parts.push(block);
+    used += block.length;
+    included++;
+  }
+  if (included < sources.length) {
+    parts.push(`\n_(${sources.length - included} additional source pages omitted to fit context budget.)_\n`);
+  }
+  return parts.join("");
 }
 
 function splitIntoFiles(output: string): string[] {
@@ -94,45 +168,77 @@ function inferTargetPath(fileText: string): string | null {
 
 export async function synthesiseCross(): Promise<void> {
   const entities = await loadEntities();
-  if (entities.length === 0) {
-    warn("No entity pages found. Run synthesise:entities first.");
+  const sources = await loadSources();
+
+  if (entities.length === 0 && sources.length === 0) {
+    warn("No entity or source pages found. Run synthesise:entities and/or synthesise:sources first.");
     return;
   }
 
-  info(`Cross-repo synthesis over ${entities.length} entities.`);
-  const corpus = buildEntityCorpus(entities, 120_000);
+  info(`Cross synthesis over ${entities.length} entities and ${sources.length} source pages.`);
+
+  // Allocate context budget: rich detail for entities (full bodies),
+  // compact one-liners for sources (volume is much higher).
+  const entityCorpus = buildEntityCorpus(entities, 80_000);
+  const sourceCorpus = buildSourceCorpus(sources, 60_000);
 
   const system = await buildSystemPrompt(PASS_DIRECTIVE);
 
   const userPrompt = [
-    `You have ${entities.length} entity pages. Produce concept and comparison pages that synthesise across them.`,
+    `Produce concept and comparison pages that synthesise across all OpenG2P knowledge — both code (entities) and documentation (sources).`,
     "",
-    "Entity pages follow.",
-    "================",
-    corpus,
+    `You have ${entities.length} entity pages (full bodies below) and ${sources.length} source-page summaries.`,
+    "",
+    "================ ENTITY PAGES (full body) ================",
+    entityCorpus,
+    "",
+    "================ SOURCE-PAGE SUMMARIES ================",
+    sourceCorpus,
   ].join("\n");
 
   let output: string;
   try {
-    output = stripFences(await generate({ system, user: userPrompt, maxTokens: 12000 }));
+    output = stripFences(await generate({ system, user: userPrompt, maxTokens: 16000 }));
   } catch (e) {
-    warn(`Cross-repo generation failed: ${(e as Error).message}`);
+    warn(`Cross synthesis failed: ${(e as Error).message}`);
     return;
   }
 
   const files = splitIntoFiles(output);
   let written = 0;
-  for (const fileText of files) {
-    const target = inferTargetPath(fileText);
-    if (!target) {
-      warn("Skipping a generated file with missing/invalid frontmatter (no type or slug).");
+  let skipped = 0;
+  for (const rawFileText of files) {
+    // Each chunk may have its own preamble or fence wrapping; clean before parsing.
+    const fileText = stripFences(rawFileText);
+    if (!fileText.startsWith("---")) {
+      warn("Skipping a chunk that does not begin with frontmatter.");
+      skipped++;
       continue;
     }
+
+    let target: string | null;
+    try {
+      target = inferTargetPath(fileText);
+    } catch (e) {
+      warn(`Skipping a chunk with malformed frontmatter: ${(e as Error).message.split("\n")[0]}`);
+      skipped++;
+      continue;
+    }
+
+    if (!target) {
+      warn("Skipping a chunk with missing type or slug in frontmatter.");
+      skipped++;
+      continue;
+    }
+
     await writeFileEnsured(target, fileText.endsWith("\n") ? fileText : `${fileText}\n`);
     info(`cross-page → ${relative(WIKI_DIR, target)}`);
     written++;
   }
+  if (skipped > 0) {
+    warn(`Cross synthesis skipped ${skipped} malformed chunk(s) of ${files.length} total.`);
+  }
 
-  await logEvent("synthesise", `cross → ${written} concept/comparison pages`);
+  await logEvent("synthesise", `cross → ${written} concept/comparison pages (from ${entities.length} entities + ${sources.length} sources)`);
   await rebuildIndex();
 }
