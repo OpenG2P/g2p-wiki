@@ -6,6 +6,7 @@ import { synthesiseEntities } from "./synthesise/entities.js";
 import { synthesiseCross } from "./synthesise/cross.js";
 import { lint } from "./lint.js";
 import { rebuildIndex } from "./rebuildIndex.js";
+import { backfillSourceHashes } from "./backfillSourceHashes.js";
 import { error } from "./util/log.js";
 
 const USAGE = `
@@ -14,11 +15,12 @@ Usage:
   wiki synthesise <sources|entities|cross>
   wiki index
   wiki lint
+  wiki backfill-hashes              (one-shot — populate source_hash on legacy pages)
 
 Examples:
   npx tsx src/cli.ts ingest gitbook
   npx tsx src/cli.ts synthesise entities
-  npx tsx src/cli.ts index
+  npx tsx src/cli.ts backfill-hashes
   npx tsx src/cli.ts lint
 `;
 
@@ -53,6 +55,10 @@ async function main(): Promise<void> {
 
   if (cmd === "index") {
     return await rebuildIndex();
+  }
+
+  if (cmd === "backfill-hashes") {
+    return await backfillSourceHashes();
   }
 
   if (cmd === "lint") {

@@ -13,6 +13,7 @@
     "synthesise:entities": "tsx src/cli.ts synthesise entities",
     "synthesise:cross": "tsx src/cli.ts synthesise cross",
     "index": "tsx src/cli.ts index",
+    "backfill:hashes": "tsx src/cli.ts backfill-hashes",
     "lint": "tsx src/cli.ts lint",
     "typecheck": "tsc --noEmit"
   },

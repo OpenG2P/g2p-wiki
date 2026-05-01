@@ -1,5 +1,5 @@
 import { readdir, readFile, rm } from "node:fs/promises";
-import { basename, join, relative, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import matter from "gray-matter";
 import { RAW_DIR, SYNTHESISE_INCLUDE_PREFIX, WIKI_DIR } from "../config.js";
 import { rel, sha256, walk, writeFileEnsured } from "../util/files.js";
@@ -49,7 +49,11 @@ async function buildJobList(): Promise<Job[]> {
     for await (const f of walk(root, (p) => p.endsWith("manifest.yaml"))) {
       if (!f.endsWith(".md")) continue;
       const inputRel = rel(RAW_DIR, f);
-      const slugBase = slugify(`${kind}-${basename(inputRel, ".md")}`);
+      // Use the full inputRel (without .md) so files with identical basenames
+      // in different directories — e.g. multiple README.md files across the
+      // gitbook tree — produce distinct slugs and don't overwrite each other.
+      const pathPart = inputRel.replace(/\.md$/i, "");
+      const slugBase = slugify(pathPart);
       const slug = `source-${slugBase}`;
       jobs.push({
         inputAbs: f,
