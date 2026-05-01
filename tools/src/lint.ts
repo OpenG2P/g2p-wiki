@@ -153,7 +153,7 @@ function checkOrphans(pages: LoadedPage[], slugIdx: Map<string, LoadedPage>): Li
   }
   const issues: LintIssue[] = [];
   for (const [slug, p] of slugIdx) {
-    if (p.fm.type === "index" || p.fm.type === "log" || p.fm.type === "overview") continue;
+    if (p.fm.type === "index" || p.fm.type === "log" || p.fm.type === "overview" || p.fm.type === "research-queue") continue;
     if ((inbound.get(slug) ?? 0) === 0) {
       issues.push({ file: p.rel, level: "warning", message: `orphan page (no inbound links): ${slug}` });
     }

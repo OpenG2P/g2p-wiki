@@ -6,7 +6,7 @@ import { walk, writeFileEnsured } from "./util/files.js";
 import { serialiseWikiPage, todayISO, type WikiFrontmatter } from "./util/frontmatter.js";
 import { info, logEvent } from "./util/log.js";
 
-const META_TYPES = new Set(["index", "log", "overview"]);
+const META_TYPES = new Set(["index", "log", "overview", "research-queue"]);
 
 const BUCKET_ORDER = ["concept", "entity", "source", "comparison", "playbook"] as const;
 type BucketKey = (typeof BUCKET_ORDER)[number];
