@@ -30,9 +30,25 @@ npm run typecheck
 
 Or invoke the CLI directly: `npx tsx src/cli.ts <command> <subcommand>`.
 
-## Order of operations
+## Routine update — `update.sh`
 
-A clean run from empty state:
+For day-to-day refreshes after gitbook changes upstream, run the all-in-one script:
+
+```bash
+./update.sh
+```
+
+It does:
+
+1. `git pull --ff-only` on the openg2p-documentation clone.
+2. **Incremental** gitbook ingest — diffs HEAD against the previously-pinned SHA (in `raw/gitbook/manifest.yaml`) and only re-mirrors changed files. Removes deleted ones.
+3. **Incremental** sources synthesis — each source page records the SHA-256 of its input in frontmatter (`source_hash`); pages whose input is unchanged are skipped. Pages whose source no longer exists are removed.
+4. Cross synthesis (concept + comparison pages).
+5. Lint.
+
+Repos and entities are NOT touched by `update.sh`. Refresh them manually when needed (see below).
+
+## Order of operations — first run from empty state
 
 ```bash
 npm run ingest:gitbook
@@ -44,8 +60,7 @@ npm run synthesise:cross
 npm run lint
 ```
 
-Each ingest is idempotent — re-running detects unchanged sources and skips.
-Synthesis re-runs only on changed inputs.
+Each ingest is idempotent. The gitbook ingest is incremental from the second run onward (compares HEAD SHA). Sources synthesis is incremental via input-hash skip. Entities, cross, and sites are full-rebuild for now — extend if needed.
 
 ## Layout
 

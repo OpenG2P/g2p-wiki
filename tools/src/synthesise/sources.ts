@@ -1,7 +1,8 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile, rm } from "node:fs/promises";
 import { basename, join, relative, resolve } from "node:path";
+import matter from "gray-matter";
 import { RAW_DIR, SYNTHESISE_INCLUDE_PREFIX, WIKI_DIR } from "../config.js";
-import { rel, walk, writeFileEnsured } from "../util/files.js";
+import { rel, sha256, walk, writeFileEnsured } from "../util/files.js";
 import { info, logEvent, warn } from "../util/log.js";
 import { generate, stripFences } from "../util/llm.js";
 import { buildSystemPrompt } from "../util/claudeMd.js";
@@ -11,18 +12,26 @@ const PASS_DIRECTIVE = `You are an editor for the OpenG2P wiki running the SOURC
 
 For this call, your job is to read one ingested source document and produce a single wiki page of \`type: source\` that summarises it. The page is consumed by an automated advisor and by future synthesis passes — it must be precise, structured, and free of invention.
 
-Output a complete markdown file with YAML frontmatter and a body, following the source-page schema documented in CLAUDE.md (frontmatter conventions, the source body sections, and the confidence rules). Output ONLY the markdown — no commentary, no fences.
+Output a complete markdown file with YAML frontmatter and a body, following the source-page schema documented in CLAUDE.md (frontmatter conventions, the source body sections, and the confidence rules).
+
+CRITICAL OUTPUT RULES:
+- Begin output with the literal characters \`---\` (the frontmatter marker) on the first line.
+- No preamble. No commentary. No "Here is the page:" or "I'll construct...".
+- No \`\`\` fences around the output.
+- Use the exact \`slug:\` value provided in the user message — do not shorten, abbreviate, or rewrite it.
 
 The user message contains:
 - The source kind (\`gitbook\`, \`sites\`)
 - The source's rel_path under raw/
-- A suggested slug for the new page
+- The exact slug for the new page
 - The full source content`;
 
 interface Job {
   inputAbs: string;
   inputRel: string;
   sourceKind: "gitbook" | "sites";
+  slug: string;
+  targetPath: string;
 }
 
 function slugify(s: string): string {
@@ -36,17 +45,24 @@ function slugify(s: string): string {
 async function buildJobList(): Promise<Job[]> {
   const jobs: Job[] = [];
 
-  const gitbookRoot = resolve(RAW_DIR, "gitbook");
-  for await (const f of walk(gitbookRoot, (p) => p.endsWith("manifest.yaml"))) {
-    if (!f.endsWith(".md")) continue;
-    jobs.push({ inputAbs: f, inputRel: rel(RAW_DIR, f), sourceKind: "gitbook" });
-  }
+  const collect = async (root: string, kind: "gitbook" | "sites") => {
+    for await (const f of walk(root, (p) => p.endsWith("manifest.yaml"))) {
+      if (!f.endsWith(".md")) continue;
+      const inputRel = rel(RAW_DIR, f);
+      const slugBase = slugify(`${kind}-${basename(inputRel, ".md")}`);
+      const slug = `source-${slugBase}`;
+      jobs.push({
+        inputAbs: f,
+        inputRel,
+        sourceKind: kind,
+        slug,
+        targetPath: resolve(WIKI_DIR, "sources", `${slug}.md`),
+      });
+    }
+  };
 
-  const sitesRoot = resolve(RAW_DIR, "sites");
-  for await (const f of walk(sitesRoot, (p) => p.endsWith("manifest.yaml"))) {
-    if (!f.endsWith(".md")) continue;
-    jobs.push({ inputAbs: f, inputRel: rel(RAW_DIR, f), sourceKind: "sites" });
-  }
+  await collect(resolve(RAW_DIR, "gitbook"), "gitbook");
+  await collect(resolve(RAW_DIR, "sites"), "sites");
 
   if (SYNTHESISE_INCLUDE_PREFIX) {
     const before = jobs.length;
@@ -58,17 +74,43 @@ async function buildJobList(): Promise<Job[]> {
   return jobs;
 }
 
-async function synthesiseOne(job: Job, system: string): Promise<void> {
-  const text = await readFile(job.inputAbs, "utf8");
-  const trimmed = text.length > 60_000 ? `${text.slice(0, 60_000)}\n\n... [truncated]` : text;
+async function readExistingHash(targetPath: string): Promise<string | null> {
+  try {
+    const text = await readFile(targetPath, "utf8");
+    const fm = matter(text).data as { source_hash?: unknown };
+    return typeof fm.source_hash === "string" ? fm.source_hash : null;
+  } catch {
+    return null;
+  }
+}
 
-  const slugBase = slugify(`${job.sourceKind}-${basename(job.inputRel, ".md")}`);
-  const target = resolve(WIKI_DIR, "sources", `source-${slugBase}.md`);
+/**
+ * After the LLM emits a wiki page, parse it and inject `source_hash` into
+ * frontmatter so the next run can skip if the input is unchanged.
+ */
+function injectSourceHash(rawOutput: string, hash: string): string {
+  const parsed = matter(rawOutput);
+  const fm = { ...(parsed.data as Record<string, unknown>), source_hash: hash };
+  return matter.stringify(parsed.content.trimStart(), fm);
+}
+
+async function synthesiseOne(job: Job, system: string): Promise<"written" | "skipped" | "failed"> {
+  const text = await readFile(job.inputAbs, "utf8");
+  const inputHash = sha256(text);
+
+  const existingHash = await readExistingHash(job.targetPath);
+  if (existingHash === inputHash) {
+    return "skipped";
+  }
+
+  const trimmed = text.length > 60_000 ? `${text.slice(0, 60_000)}\n\n... [truncated]` : text;
 
   const userPrompt = [
     `Source kind: ${job.sourceKind}`,
     `Source rel_path: ${job.inputRel}`,
-    `Suggested slug: source-${slugBase}`,
+    "",
+    "Required frontmatter values (use exactly):",
+    `  slug: ${job.slug}`,
     "",
     "Source content follows below the line.",
     "----",
@@ -80,23 +122,62 @@ async function synthesiseOne(job: Job, system: string): Promise<void> {
     output = stripFences(await generate({ system, user: userPrompt }));
   } catch (e) {
     warn(`Generation failed for ${job.inputRel}: ${(e as Error).message}`);
-    return;
+    return "failed";
   }
 
-  await writeFileEnsured(target, output.endsWith("\n") ? output : `${output}\n`);
-  info(`source page → ${relative(WIKI_DIR, target)}`);
+  const withHash = injectSourceHash(output, inputHash);
+  const final = withHash.endsWith("\n") ? withHash : `${withHash}\n`;
+  await writeFileEnsured(job.targetPath, final);
+  info(`source page → ${relative(WIKI_DIR, job.targetPath)}`);
+  return "written";
+}
+
+/**
+ * Find wiki/sources/source-*.md files whose corresponding input no longer
+ * exists in raw/. Delete them so the wiki stays in sync with current sources.
+ */
+async function deleteStalePages(jobs: Job[]): Promise<number> {
+  const expected = new Set(jobs.map((j) => j.targetPath));
+  const sourcesDir = resolve(WIKI_DIR, "sources");
+  let deleted = 0;
+  let entries;
+  try {
+    entries = await readdir(sourcesDir);
+  } catch {
+    return 0;
+  }
+  for (const name of entries) {
+    if (!name.endsWith(".md")) continue;
+    const fp = join(sourcesDir, name);
+    if (!expected.has(fp)) {
+      await rm(fp);
+      info(`stale source page removed: ${name}`);
+      deleted++;
+    }
+  }
+  return deleted;
 }
 
 export async function synthesiseSources(): Promise<void> {
   const jobs = await buildJobList();
-  info(`Synthesising ${jobs.length} source pages.`);
+  info(`Synthesising ${jobs.length} source pages (incremental).`);
 
   const system = await buildSystemPrompt(PASS_DIRECTIVE);
 
+  let written = 0;
+  let skipped = 0;
+  let failed = 0;
+
   for (const job of jobs) {
-    await synthesiseOne(job, system);
+    const r = await synthesiseOne(job, system);
+    if (r === "written") written++;
+    else if (r === "skipped") skipped++;
+    else failed++;
   }
 
-  await logEvent("synthesise", `sources → wiki/sources/ (${jobs.length} pages)`);
+  const stale = await deleteStalePages(jobs);
+
+  info(`Sources synthesis: ${written} written, ${skipped} skipped (unchanged), ${failed} failed, ${stale} stale removed.`);
+  await logEvent("synthesise", `sources → wiki/sources/ (${written} written, ${skipped} skipped, ${stale} removed)`);
   await rebuildIndex();
 }

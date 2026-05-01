@@ -16,7 +16,10 @@ Output ONE OR MORE complete markdown files. Each file is a self-contained page w
 
 ===END-OF-FILE===
 
-Output ONLY markdown files separated by the marker. No commentary, no fences.
+CRITICAL OUTPUT RULES:
+- Each file must begin with the literal characters \`---\` (the frontmatter marker) on its first line — no preamble between files, no commentary.
+- No \`\`\` fences around the output.
+- When you reference an entity with \`[[...]]\`, use the EXACT slug as it appears in the entity's frontmatter (the slug field in the ENTITY block you were given). Do not shorten or abbreviate. The lint pass will fail otherwise.
 
 Strict rules:
 - Do NOT invent facts not visible in the entity pages.
@@ -65,7 +68,7 @@ function buildEntityCorpus(entities: EntitySummary[], charBudget: number): strin
   const parts: string[] = [];
   let used = 0;
   for (const e of entities) {
-    const block = `\n--- ENTITY: ${e.slug} (title: ${e.title}) ---\n${e.body.slice(0, 6000)}${e.body.length > 6000 ? "\n... [truncated]" : ""}\n`;
+    const block = `\n--- ENTITY slug=${e.slug} title="${e.title}" ---\nWhen referencing this entity in a wiki-link, use exactly: [[${e.slug}]]\n\n${e.body.slice(0, 6000)}${e.body.length > 6000 ? "\n... [truncated]" : ""}\n`;
     if (used + block.length > charBudget) break;
     parts.push(block);
     used += block.length;

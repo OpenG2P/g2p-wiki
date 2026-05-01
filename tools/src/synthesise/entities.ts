@@ -12,7 +12,13 @@ const PASS_DIRECTIVE = `You are an editor for the OpenG2P wiki running the ENTIT
 
 For this call, your job is to read the structural files of one OpenG2P repository and produce a single wiki page of \`type: entity\` that captures what the repository IS, what it EXPOSES, and how it FITS in the OpenG2P stack.
 
-Output a complete markdown file with YAML frontmatter and a body, following the entity-page schema documented in CLAUDE.md (frontmatter conventions including \`commit_sha\`, the entity body sections, and the confidence rules). Output ONLY the markdown — no commentary, no fences.
+Output a complete markdown file with YAML frontmatter and a body, following the entity-page schema documented in CLAUDE.md (frontmatter conventions including \`commit_sha\`, the entity body sections, and the confidence rules).
+
+CRITICAL OUTPUT RULES:
+- Begin output with the literal characters \`---\` (the frontmatter marker) on the first line.
+- No preamble. No commentary. No "Here is the page:" or "I'll construct...".
+- No \`\`\` fences around the output.
+- Use the exact \`slug:\` value provided in the user message — do not shorten, abbreviate, or rewrite it.
 
 You must NOT:
 - Invent dependencies or endpoints not visible in the input.
@@ -101,6 +107,7 @@ async function synthesiseRepo(repoDir: string, system: string): Promise<void> {
     return;
   }
 
+  const expectedSlug = `entity-${repoName}`;
   const userPrompt = [
     `Repository: ${manifest.full_name}`,
     `Description (from GitHub): ${manifest.description ?? "(none)"}`,
@@ -109,8 +116,11 @@ async function synthesiseRepo(repoDir: string, system: string): Promise<void> {
     `Language: ${manifest.language ?? "(unknown)"}`,
     `Source files are under: ${sourcesRoot}`,
     "",
+    "Required frontmatter values (use exactly):",
+    `  slug: ${expectedSlug}`,
+    `  commit_sha: ${manifest.sha ?? "unknown"}`,
+    "",
     "Set frontmatter `sources:` to the list of rel_paths you actually used (each prefixed with the sources root above).",
-    `Set frontmatter \`commit_sha:\` to: ${manifest.sha ?? "unknown"}`,
     "",
     "Files follow below.",
     "================",

@@ -13,6 +13,13 @@ export interface WikiFrontmatter {
   created: string;
   updated: string;
   confidence: Confidence;
+  /**
+   * SHA-256 of the raw input that produced this page, captured at
+   * synthesis time. Used by incremental synthesis to skip pages whose
+   * input is unchanged. Optional — pages without it are treated as
+   * needing re-synthesis.
+   */
+  source_hash?: string;
   [k: string]: unknown;
 }
 

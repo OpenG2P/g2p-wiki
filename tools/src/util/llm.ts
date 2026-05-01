@@ -101,12 +101,29 @@ export async function generate(opts: SynthesiseOptions): Promise<string> {
 }
 
 /**
- * Strip ``` fences if the model wrapped the output. Synthesis prompts
- * tell the model to emit raw markdown, but defensive cleanup is cheap.
+ * Defensive cleanup of LLM output before parsing as a wiki page.
+ *
+ * Two things can go wrong even with strict prompting:
+ *  1. The model wraps the output in ``` fences.
+ *  2. The model emits a freeform preamble before the frontmatter.
+ *
+ * We strip both. Frontmatter must start at line 1 for gray-matter to
+ * parse it; everything before the first `---` line is preamble we drop.
  */
 export function stripFences(text: string): string {
-  const t = text.trim();
+  let t = text.trim();
+
+  // Strip ``` fences.
   const fenceRe = /^```(?:markdown|md)?\n([\s\S]*)\n```$/;
-  const m = t.match(fenceRe);
-  return m ? m[1] : t;
+  const fenceMatch = t.match(fenceRe);
+  if (fenceMatch) t = fenceMatch[1].trim();
+
+  // Strip any preamble before the first `---` frontmatter marker.
+  const lines = t.split("\n");
+  const fmStart = lines.findIndex((l) => l.trim() === "---");
+  if (fmStart > 0) {
+    t = lines.slice(fmStart).join("\n");
+  }
+
+  return t;
 }
