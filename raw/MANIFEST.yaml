@@ -1,0 +1,83 @@
+# Source registry for g2p-wiki ingestion.
+#
+# This file is the single source of truth for what gets ingested. To add a
+# source, add an entry below and run the matching ingest command. The lint
+# pass verifies that every entry under raw/ matches a source defined here.
+
+sources:
+
+  # ---------------------------------------------------------------------------
+  # OpenG2P documentation (GitBook)
+  # ---------------------------------------------------------------------------
+  - id: gitbook
+    kind: gitbook
+    description: OpenG2P product and platform documentation, mirrored from the local clone of the openg2p-documentation repository.
+    # Path on disk (configurable via OPENG2P_DOCS_PATH in .env). The default
+    # below assumes the standard repo checkout layout.
+    path: ../openg2p-documentation
+    # Skip any path containing these segments (case-insensitive substring match).
+    exclude_patterns:
+      - _Archive
+      - _archive
+      - node_modules
+      - .git
+    # Only ingest these file extensions.
+    include_extensions:
+      - .md
+
+  # ---------------------------------------------------------------------------
+  # OpenG2P repositories (GitHub)
+  # ---------------------------------------------------------------------------
+  - id: repos
+    kind: github_org
+    description: All public, non-archived repositories under the OpenG2P organisation. Per repo, only structural files are ingested — README, CHANGELOG, docs/, OpenAPI specs, schemas, helm charts, Dockerfile, .env.example, controllers/routes, package metadata.
+    org: openg2p
+    # Repos to skip (in addition to archived/private which are auto-skipped).
+    deny:
+      - .github
+    # Only repos to include. Empty list means "include all that pass deny + auto filters".
+    allow: []
+    # Files to extract per repo (glob patterns, anchored at repo root).
+    extract_globs:
+      - README*
+      - CHANGELOG*
+      - LICENSE
+      - "docs/**"
+      - "ARCHITECTURE*"
+      - "**/openapi*.{yaml,yml,json}"
+      - "**/*.proto"
+      - "**/schema.graphql"
+      - "package.json"
+      - "pom.xml"
+      - "go.mod"
+      - "requirements*.txt"
+      - "pyproject.toml"
+      - "Cargo.toml"
+      - "build.gradle*"
+      - "**/migrations/**/*.sql"
+      - "prisma/schema.prisma"
+      - "helm/**"
+      - "charts/**"
+      - "Dockerfile"
+      - "docker-compose*.yml"
+      - ".env.example"
+      - "**/application.yml"
+      - "**/application.yaml"
+      - "**/application.properties"
+      # Controllers and routes — for API surface extraction. We take the
+      # whole file; the synthesis pass extracts signatures only.
+      - "**/controllers/**/*.{ts,js,java,py,go}"
+      - "**/routes/**/*.{ts,js,java,py,go}"
+      - "**/handlers/**/*.{ts,js,java,py,go}"
+
+  # ---------------------------------------------------------------------------
+  # OpenG2P website
+  # ---------------------------------------------------------------------------
+  - id: website
+    kind: website
+    description: The public OpenG2P website at www.openg2p.org. Snapshotted as HTML, converted to markdown.
+    url: https://www.openg2p.org
+    # Optional path filters (substring match against URL path).
+    exclude_patterns: []
+    # Maximum depth from the root URL to crawl.
+    max_depth: 2

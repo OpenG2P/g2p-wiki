@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Local env / secrets
+.env
+.env.local
+.env.*.local
+
+# Generated raw mirrors — ingest regenerates these from source.
+# Keep MANIFEST.yaml (it is configuration, not generated content).
+raw/*
+!raw/MANIFEST.yaml
+
+# Temporary clone targets used by ingest-repos
+tools/.cache/
+
+# Build artifacts (none today, but reserve)
+tools/dist/
+tools/build/
+
+# Logs
+*.log
+
+# OS / editor metadata
+.DS_Store
+.obsidian/

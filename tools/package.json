@@ -1,0 +1,35 @@
+{
+  "name": "g2p-wiki-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ingest, synthesis, and lint tooling for g2p-wiki",
+  "type": "module",
+  "scripts": {
+    "wiki": "tsx src/cli.ts",
+    "ingest:gitbook": "tsx src/cli.ts ingest gitbook",
+    "ingest:repos": "tsx src/cli.ts ingest repos",
+    "ingest:sites": "tsx src/cli.ts ingest sites",
+    "synthesise:sources": "tsx src/cli.ts synthesise sources",
+    "synthesise:entities": "tsx src/cli.ts synthesise entities",
+    "synthesise:cross": "tsx src/cli.ts synthesise cross",
+    "lint": "tsx src/cli.ts lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "globby": "^14.0.2",
+    "gray-matter": "^4.0.3",
+    "js-yaml": "^4.1.0",
+    "turndown": "^7.2.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.10.0",
+    "@types/turndown": "^5.0.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,83 @@
+import { config as loadDotenv } from "dotenv";
+import yaml from "js-yaml";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+loadDotenv();
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+export const WIKI_ROOT = resolve(here, "..", "..");
+export const RAW_DIR = resolve(WIKI_ROOT, "raw");
+export const WIKI_DIR = resolve(WIKI_ROOT, "wiki");
+export const LESSONS_DIR = resolve(WIKI_ROOT, "lessons");
+export const MANIFEST_PATH = resolve(RAW_DIR, "MANIFEST.yaml");
+
+/**
+ * Model passed to the `claude` CLI via --model. The CLI accepts full names
+ * ("claude-sonnet-4-6") or short aliases ("sonnet", "opus", "haiku").
+ */
+export const CLAUDE_MODEL = process.env.CLAUDE_MODEL ?? "claude-sonnet-4-6";
+
+export interface GitbookSource {
+  id: "gitbook";
+  kind: "gitbook";
+  description: string;
+  path: string;
+  exclude_patterns: string[];
+  include_extensions: string[];
+}
+
+export interface ReposSource {
+  id: "repos";
+  kind: "github_org";
+  description: string;
+  org: string;
+  deny: string[];
+  allow: string[];
+  extract_globs: string[];
+}
+
+export interface WebsiteSource {
+  id: "website";
+  kind: "website";
+  description: string;
+  url: string;
+  exclude_patterns: string[];
+  max_depth: number;
+}
+
+export type Source = GitbookSource | ReposSource | WebsiteSource;
+
+export type SourceById = {
+  gitbook: GitbookSource;
+  repos: ReposSource;
+  website: WebsiteSource;
+};
+
+interface Manifest {
+  sources: Source[];
+}
+
+export async function loadManifest(): Promise<Manifest> {
+  const text = await readFile(MANIFEST_PATH, "utf8");
+  return yaml.load(text) as Manifest;
+}
+
+export async function getSource<I extends keyof SourceById>(id: I): Promise<SourceById[I]> {
+  const m = await loadManifest();
+  const s = m.sources.find((x) => x.id === id);
+  if (!s) throw new Error(`Source '${id}' not found in MANIFEST.yaml`);
+  return s as SourceById[I];
+}
+
+export function resolveFromWikiRoot(p: string): string {
+  return resolve(WIKI_ROOT, p);
+}
+
+export function requireEnv(name: string): string {
+  const v = process.env[name];
+  if (!v) throw new Error(`Required env var ${name} is not set`);
+  return v;
+}
