@@ -1,5 +1,5 @@
 ---
-title: Registry Partner API
+title: Partner API — Registry Developer Zone
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-api-documentation-partner-api
@@ -13,47 +13,47 @@ tags:
   - partner
   - dci
   - openapi
-created: 2026-05-01T00:00:00.000Z
-updated: 2026-05-01T00:00:00.000Z
+created: 2026-05-02T00:00:00.000Z
+updated: 2026-05-02T00:00:00.000Z
 confidence: medium
 source_hash: 8d1d249eac930093b3b69702617bafa02e172e0276ad8d50b7871919ec37af19
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/api-documentation/partner-api.md`, documenting APIs available for the Registry Partner ecosystem.
+GitBook page at `gitbook/products/registry/registry/developer-zone/api-documentation/partner-api.md`, documenting the Partner API available in the OpenG2P Registry Gen2 ecosystem.
 
 ## Summary
 
-This source describes the Partner API for the OpenG2P Registry, referencing an OpenAPI specification hosted at `openg2p-registry-gen2-apis` on GitHub (develop branch). The API exposes three endpoints: a data ingestion endpoint, a DCI-compliant synchronous registry search endpoint, and a health-check ping. The specification defines a substantial schema set covering DCI (Data and Credential Interoperability) standard structures for search requests and responses, alongside G2P-specific pagination and response envelope types, as well as an ingestion payload and response schema.
+This page documents the Partner API surface exposed by the OpenG2P Registry Gen2 system for partner integrations. It references an OpenAPI specification hosted at the `openg2p-registry-gen2-apis` repository and exposes three HTTP endpoints: a data ingestion endpoint, a DCI-compliant registry sync/search endpoint, and a health-check ping endpoint. The API schema set includes a large collection of DCI (Data and Credential Interoperability) and G2P standard types covering search, pagination, consent, encryption, and ingestion data structures. The page itself is a thin GitBook rendering wrapper around the external OpenAPI JSON spec rather than containing inline documentation.
 
 ## Key claims
 
-- The Partner API is served by the OpenG2P Registry and targets the Registry Partner ecosystem.
-- Three endpoints are defined: `POST /partner/ingest_data`, `POST /dci/registry/sync/search`, and `GET /ping`.
-- The API conforms to DCI (Data and Credential Interoperability) standards for the search interface, using DCI-namespaced schema types.
-- The OpenAPI specification source is `https://raw.githubusercontent.com/OpenG2P/openg2p-registry-gen2-apis/develop/docs/openapi/openapi-partner.json`.
-- Schema types include DCI constructs (`DciSearchRequest`, `DciSearchResponse`, `DciConsent`, `DciAuthorize`, `DciEncryptedMessage`, `DciPurpose`, `DciQuery`) and G2P constructs (`G2PResponseHeader`, `G2PResponseStatus`, `G2PPaginationResponse`).
-- Ingestion is handled via `IngestDataPayload` / `IngestDataResponse` / `IngestDataResponseBody` schemas.
+- The Registry Partner API is defined in an OpenAPI spec at `https://raw.githubusercontent.com/OpenG2P/openg2p-registry-gen2-apis/develop/docs/openapi/openapi-partner.json`.
+- Three endpoints are exposed: `POST /partner/ingest_data`, `POST /dci/registry/sync/search`, and `GET /ping`.
+- The API supports DCI (Data and Credential Interoperability) standards, as evidenced by the `Dci*` schema prefixes.
+- Schema types include DCI constructs (`DciAuthorize`, `DciConsent`, `DciEncryptedMessage`, `DciSearchRequest`, `DciSearchResponse`, etc.) and G2P standard types (`G2PPaginationResponse`, `G2PResponseHeader`, `G2PResponseStatus`).
+- Data ingestion uses `IngestDataPayload` / `IngestDataResponse` / `IngestDataResponseBody` schemas.
+- Validation error handling uses `HTTPValidationError` and `ValidationError` schemas.
 
 ## Terminology introduced
 
-- **DCI (Data and Credential Interoperability)** — standards body whose schema conventions (`DciSearchRequest`, `DciConsent`, etc.) are used for the sync search interface.
-- **`/partner/ingest_data`** — endpoint for partners to push data into the Registry.
-- **`/dci/registry/sync/search`** — synchronous search endpoint conforming to DCI registry search protocol.
-- **`IngestDataPayload`** — schema for data submitted to the ingestion endpoint.
-- **`DciSearchRequestEnvelope` / `DciSearchResponseEnvelope`** — DCI wrapper schemas for search request and response messages.
-- **`DciEncryptedMessage`** — schema supporting encrypted payloads in DCI operations.
-- **`DciPurpose`** — schema capturing the declared purpose of a data request (consent/authorization context).
+- **Partner API** — the API surface exposed by the Registry Gen2 system specifically for partner ecosystem integrations.
+- **DCI (Data and Credential Interoperability)** — the interoperability standard whose schema types (`Dci*`) govern search and consent operations in this API.
+- **`/partner/ingest_data`** — endpoint for partners to push data into the registry.
+- **`/dci/registry/sync/search`** — DCI-compliant synchronous search endpoint for registry queries.
+- **IngestDataPayload** — schema for data submitted via the ingest endpoint.
+- **DciSearchRequest / DciSearchResponse** — DCI-standard envelope schemas for registry search operations.
 
 ## Cross-references
 
-- OpenG2P Registry (Social Registry module)
-- `openg2p-registry-gen2-apis` GitHub repository (develop branch)
+- OpenG2P Registry Gen2 (the product this API belongs to)
+- `openg2p-registry-gen2-apis` repository (hosts the OpenAPI spec)
 - DCI (Data and Credential Interoperability) standard
-- G2P response/pagination standards (`G2PResponseHeader`, `G2PResponseStatus`, `G2PPaginationResponse`)
+- G2P Connect standard (implied by `G2PResponseHeader` and related schemas)
 
 ## Notes for synthesis
 
-- The source is a thin GitBook wrapper around an external OpenAPI spec; no endpoint request/response details are inlined — the full schema definitions must be read from the referenced OpenAPI JSON file.
-- Confidence is medium because schema semantics are inferred from names alone; the actual field-level definitions live in the external OpenAPI spec not captured in this raw source.
-- The use of DCI-namespaced schemas signals alignment with DCI interoperability standards, which may be worth surfacing in a concept page on registry interoperability or data sharing.
+- The page contains no inline API documentation — all detail is deferred to the external OpenAPI JSON file at the GitHub URL. The actual endpoint contracts, request/response shapes, and authentication requirements can only be derived by fetching that spec.
+- Confidence is `medium` because the endpoint paths and schema names are explicit, but parameter-level detail and authentication mechanism are unknown from this source alone.
+- The presence of `DciEncryptedMessage` and `DciConsent` suggests the API supports encrypted and consent-gated data exchanges, but specifics are not documented here.
+- The `develop` branch reference in the OpenAPI URL means the spec may change; a pinned SHA would be more reliable for synthesis.

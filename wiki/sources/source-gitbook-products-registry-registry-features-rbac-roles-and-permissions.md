@@ -9,67 +9,62 @@ tags:
   - registry
   - rbac
   - keycloak
-  - roles
   - permissions
+  - roles
   - access-control
-created: 2026-05-01T00:00:00.000Z
-updated: 2026-05-01T00:00:00.000Z
+created: 2026-05-02T00:00:00.000Z
+updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 9417f656bb9e129c3adca7f2ed861d5efd774e5f64dd44aa75fee6601fc58f70
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/features/rbac-roles-and-permissions.md`, documenting the default RBAC roles and permissions for the OpenG2P Registry module managed via Keycloak.
+GitBook page at `gitbook/products/registry/registry/features/rbac-roles-and-permissions.md`, documenting the default RBAC roles and permissions for the OpenG2P Registry module managed via Keycloak under the `staff` realm.
 
 ## Summary
 
-The OpenG2P Registry enforces role-based access control (RBAC) through Keycloak, scoped to the `staff` realm and the `registry-staff-portal` client. Roles are divided into two classifications: Operations roles (governing day-to-day data workflows) and Configuration roles (governing registry setup and schema). There are 7 operations roles and 4 configuration roles, each mapped to a specific set of fine-grained permissions. Permissions cover intake and verification, register and change request management, messaging, registry configuration, integration, and reference data. Both the Operations Administrator and Technical Administrator roles are supersets of all roles within their respective classification. Default roles and permissions can be customised during installation via the Registry Helm chart.
+The OpenG2P Registry enforces role-based access control through Keycloak, with all roles scoped to the `staff` realm and `registry-staff-portal` client. Roles are divided into two classifications: Operations roles (governing day-to-day data workflows) and Configuration roles (controlling registry setup). Seven operations roles and four configuration roles are defined, each mapped to a precise set of fine-grained permissions. The defaults ship with the registry and can be customised via the Registry Helm chart during installation. Operations Administrator and Technical Administrator are superset roles that aggregate all permissions within their respective classifications.
 
 ## Key claims
 
-- RBAC is implemented via Keycloak under the `staff` realm and `registry-staff-portal` client.
-- There are 7 operations roles: Intake Officer (`registry-ops-intake-officer`), Intake Validator (`registry-ops-intake-verifier`), Data Editor (`registry-ops-registry-editor`), Data Validator (`registry-ops-registry-verifier`), Data Supervisor (`registry-ops-registry-approver`), Integration Manager (`registry-ops-integration-manager`), and Operations Administrator (`registry-ops-super-operator`).
-- There are 4 configuration roles: Schema Designer (`registry-config-registry-configurator`), Integration Specialist (`registry-config-integration-configurator`), Reference Data Specialist (`registry-config-reference-data-configurator`), and Technical Administrator (`registry-config-super-configurator`).
-- Permissions are fine-grained and grouped into six functional areas: Intake & Verification, Register & Change Requests, Messages, Registry Configuration, Integration, and Reference Data.
-- The Operations Administrator role (`registry-ops-super-operator`) is a superset of all 7 operations roles' permissions.
-- The Technical Administrator role (`registry-config-super-configurator`) is a superset of all 4 configuration roles' permissions, encompassing all configuration and integration permissions.
-- Integration-related permissions include full CRUD over data models, ingest partners, ingest key paths, ingest expressions, ingest templates, ingest enrichers, outgest templates, and outgest topics.
-- Registry configuration permissions include full CRUD over register definitions, register tabs, and register sections, plus view/edit of registry configuration itself.
-- Default roles and permissions are shipped with OpenG2P Registry and can be customised via the Registry Helm chart during installation.
+- All RBAC roles and permissions are scoped to Keycloak realm `staff` and client `registry-staff-portal`.
+- There are seven operations roles: Intake Officer (`registry-ops-intake-officer`), Intake Validator (`registry-ops-intake-verifier`), Data Editor (`registry-ops-registry-editor`), Data Validator (`registry-ops-registry-verifier`), Data Supervisor (`registry-ops-registry-approver`), Integration Manager (`registry-ops-integration-manager`), and Operations Administrator (`registry-ops-super-operator`).
+- There are four configuration roles: Schema Designer (`registry-config-registry-configurator`), Integration Specialist (`registry-config-integration-configurator`), Reference Data Specialist (`registry-config-reference-data-configurator`), and Technical Administrator (`registry-config-super-configurator`).
+- Fine-grained permissions follow a `<resource>:<action>` naming convention, with actions including `view`, `create`, `edit`, `delete`, and `approve`.
+- Permission domains covered are: Intake & Verification, Register & Change Requests, Messages (incoming/outgoing), Registry Configuration, Integration (data models, ingest/outgest pipeline objects), and Reference Data.
+- Operations Administrator (`registry-ops-super-operator`) is a superset of all seven operations roles' permissions.
+- Technical Administrator (`registry-config-super-configurator`) is a superset of all four configuration roles' permissions.
+- The `changeRequest:approve` permission exists but does not appear in any of the documented role–permission mappings (including Data Supervisor, which only has `changeRequest:view`).
+- Default roles and permissions can be customised during installation via the Registry Helm chart.
 
 ## Terminology introduced
 
-- **Operations roles** — roles governing day-to-day data management workflows (intake, editing, verification, integration monitoring).
-- **Configuration roles** — roles controlling registry setup, schemas, integrations, and reference data.
-- **Intake Officer** — role for initial data entry and submission of new records.
-- **Intake Validator** — role for validating newly submitted intake records.
-- **Data Editor** — role for editing and updating existing registry records.
-- **Data Validator** — role for reviewing and verifying changes to registry records.
-- **Data Supervisor** — role for approving verified registry changes, making them final.
-- **Integration Manager** — role for managing and monitoring data exchange between registry and external systems.
-- **Operations Administrator** — superset role with full operational control across the registry.
-- **Schema Designer** — role for configuring domain schemas, fields, and validation rules.
-- **Integration Specialist** — role for setting up and managing external system integrations.
-- **Reference Data Specialist** — role for maintaining master/reference data used across the registry.
-- **Technical Administrator** — superset role with full control over all configuration aspects.
-- **intakeForm** — permission resource representing intake forms (create, view).
-- **verificationIntakeForm** — permission resource representing intake verification records.
-- **changeRequest** — permission resource for registry change requests (view, create, approve).
-- **verificationChangeRequest** — permission resource for change request verifications.
-- **registerDefinition** — permission resource for register definitions (CRUD).
-- **registerTab** / **registerSection** — permission resources for structural elements of a register.
-- **ingestPartner**, **ingestKeyPath**, **ingestExpression**, **ingestTemplate**, **ingestEnricher** — permission resources for inbound data integration configuration.
-- **outgestTemplate**, **outgestTopic** — permission resources for outbound data integration configuration.
-- **referenceData** — permission resource for master/reference data (CRUD).
+- **Operations roles** — roles governing day-to-day data management: intake, editing, verification, integration monitoring.
+- **Configuration roles** — roles controlling registry setup: schemas, integrations, reference data.
+- **Intake Officer** — role for initial data entry; technical name `registry-ops-intake-officer`.
+- **Intake Validator** — role for verifying newly submitted intake records; technical name `registry-ops-intake-verifier`.
+- **Data Editor** — role for editing existing registry records; technical name `registry-ops-registry-editor`.
+- **Data Validator** — role for reviewing and verifying record changes; technical name `registry-ops-registry-verifier`.
+- **Data Supervisor** — role for approving verified registry changes; technical name `registry-ops-registry-approver`.
+- **Integration Manager** — role for monitoring data exchange with external systems; technical name `registry-ops-integration-manager`.
+- **Operations Administrator** — superset operations role; technical name `registry-ops-super-operator`.
+- **Schema Designer** — configuration role for domain schemas and validation rules; technical name `registry-config-registry-configurator`.
+- **Integration Specialist** — configuration role for integration setup; technical name `registry-config-integration-configurator`.
+- **Reference Data Specialist** — configuration role for reference/master data; technical name `registry-config-reference-data-configurator`.
+- **Technical Administrator** — superset configuration role; technical name `registry-config-super-configurator`.
+- **ingestPartner / ingestKeyPath / ingestExpression / ingestTemplate / ingestEnricher** — named objects within the registry's ingest pipeline, each independently permissioned.
+- **outgestTemplate / outgestTopic** — named objects within the registry's outgest (output/publish) pipeline, each independently permissioned.
 
 ## Cross-references
 
-- Keycloak (identity and access management provider, `staff` realm)
-- OpenG2P Registry module (`registry-staff-portal` Keycloak client)
-- Registry Helm chart (used for customising default roles and permissions during installation)
+- OpenG2P Registry module (the system these roles govern)
+- Keycloak (the identity and access management system enforcing these roles)
+- Registry Helm chart (the mechanism for customising roles and permissions at install time)
+- Registry staff portal (`registry-staff-portal` Keycloak client)
 
 ## Notes for synthesis
 
-- The `changeRequest:approve` permission is listed in the permissions catalogue but does not appear in the Data Supervisor role mapping — Data Supervisor only has `changeRequest:view` and `verificationChangeRequest:view`. This may be an intentional omission (approval is implicit via a different mechanism) or a documentation gap.
-- No role is explicitly mapped to `changeRequest:approve`; entity/concept pages covering the change management workflow should flag this as a potential gap.
-- The source does not describe how roles are assigned to users (whether via Keycloak admin UI, automated provisioning, or HR integration).
+- The `changeRequest:approve` permission is listed in the permissions catalogue but does not appear in any of the role–permission mapping tables — not even for Data Supervisor (which ostensibly "approves" changes) or Operations Administrator. This is either an omission in the documentation or a permission reserved for future use. Synthesis passes should flag this gap.
+- The Data Supervisor role description says it "approves verified registry changes" but its permission mapping only grants `changeRequest:view` and `verificationChangeRequest:view` — no `changeRequest:approve`. This is an internal contradiction in the source.
+- The source does not document how roles are assigned to users (e.g., whether assignment is done in the Keycloak admin console, via the registry UI, or via Helm values).
+- No information is provided about whether roles can be combined (i.e., whether a single user can hold both operations and configuration roles simultaneously).

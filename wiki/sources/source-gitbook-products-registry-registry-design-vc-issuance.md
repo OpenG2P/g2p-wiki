@@ -10,32 +10,33 @@ tags:
   - verifiable-credentials
   - vc-issuance
   - design
-created: 2026-05-01T00:00:00.000Z
-updated: 2026-05-01T00:00:00.000Z
+created: 2026-05-02T00:00:00.000Z
+updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 3663fd475fee85c334f556ef8e31cabf2c1077a0911273daac0d45eed7d4b4af
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/vc-issuance.md`, under the Registry product design section.
+GitBook page at `gitbook/products/registry/registry/design/vc-issuance.md` within the OpenG2P Registry product documentation.
 
 ## Summary
 
-This page is a design stub for verifiable credential (VC) issuance from the OpenG2P Registry. The page outlines intended sections covering credential types, issuance flow, verification, and standards compliance, but all sections are empty. The only substantive content is a notice that the page is under development and a cross-reference to a related standards compliance features page.
+This page is a stub in the OpenG2P GitBook documentation, marked explicitly as "under development" with no content yet added. It is intended to describe the design of verifiable credential (VC) issuance from the registry, covering credential types, issuance flow, verification, and standards compliance, but all sections are empty.
 
 ## Key claims
 
-- The Registry is designed to support verifiable credential issuance (design intent documented, implementation details pending).
-- Planned coverage includes credential types, issuance flow, verification, and standards compliance.
+- The page is described as covering verifiable credential issuance design from the registry.
+- Planned sections include: Overview, Credential types, Issuance flow, Verification, and Standards compliance.
+- The page is under development; no substantive content has been authored yet.
 
 ## Terminology introduced
 
-- **VC Issuance** — the process of issuing verifiable credentials from the Registry (term used but not yet defined in this source).
+- **VC Issuance** — verifiable credential issuance from the registry (term introduced but not yet defined in this source).
 
 ## Cross-references
 
-- Registry Standards Compliance (Features page referenced at `../features/standards-compliance.md`)
+- Standards Compliance (Features) — referenced via a related-pages link to `../features/standards-compliance.md`.
 
 ## Notes for synthesis
 
-This source contains no substantive content — all sections are stubs marked as under development. Any entity or concept page touching Registry VC issuance cannot draw facts from this source. Synthesis should flag this as a gap and re-check when the page is populated. Confidence set to `low` due to complete absence of detail.
+The entire page is a placeholder. No claims, definitions, or design details can be derived from it. Any synthesis involving VC issuance design in the registry should treat this source as a gap indicator rather than a content source. The existence of the page confirms that VC issuance is a planned or in-progress design area for the Registry product.

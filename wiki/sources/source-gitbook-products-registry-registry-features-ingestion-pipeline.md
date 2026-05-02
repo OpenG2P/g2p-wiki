@@ -1,5 +1,5 @@
 ---
-title: Ingestion Pipeline (Registry Feature)
+title: 'Registry Features: Ingestion Pipeline'
 type: source
 slug: source-gitbook-products-registry-registry-features-ingestion-pipeline
 sources:
@@ -11,53 +11,54 @@ tags:
   - pipeline
   - interoperability
   - celery
-  - change-requests
-created: 2026-05-01T00:00:00.000Z
-updated: 2026-05-01T00:00:00.000Z
+  - async
+created: 2026-05-02T00:00:00.000Z
+updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: ce8eb872fd82ae9ad40993837ec392589d716577d8590a42907f7d7dd1f4ca30
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/products/registry/registry/features/ingestion-pipeline.md`, describing the asynchronous ingestion pipeline feature of the Base Registry.
+GitBook page at `gitbook/products/registry/registry/features/ingestion-pipeline.md`, part of the OpenG2P Base Registry product documentation.
 
 ## Summary
 
-The Base Registry provides a fully asynchronous ingestion pipeline for receiving data from external partner systems. Incoming messages are validated for signature authenticity, stored as raw events without transformation, and then processed in stages using Celery workers. The pipeline separates raw persistence, semantic interpretation, and registry update operations so each stage runs independently and at scale. It supports multiple interoperability standards (SPDci, UNDP DCI, national registry formats) by classifying raw payloads via metadata patterns and extracting semantic meaning with JSONPaths. Final payloads are transformed using Jinja templates and applied to the registry as Change Requests, subject to the same verification and approval rules as all other change requests.
+The Base Registry supports a fully asynchronous ingestion pipeline for receiving data from external partner systems. Incoming messages are validated for signature authenticity, stored as raw events without transformation, and then processed in stages via Celery workers. The pipeline supports multiple interoperability standards (SPDci, UNDP DCI, national registry formats) by classifying raw payloads using metadata patterns and extracting semantic meaning through JSONPaths. If a payload contains only reference identifiers, the pipeline can fetch the full record from the partner system via its search APIs. Transformed payloads are applied as Change Requests, subject to the same verification and approval rules as any other registry change.
 
 ## Key claims
 
-- The ingestion pipeline is fully asynchronous; raw events are stored without transformation before any processing occurs.
-- Incoming messages are validated for signature authenticity before being persisted.
-- Celery workers handle staged processing: raw persistence, semantic interpretation, and registry update operations are independent stages.
-- The registry can subscribe to events from partner registries and departments via subscription APIs defined by those partner registries.
-- The ingestion layer supports multiple interoperability standards including SPDci, UNDP DCI models, and national registry formats.
-- Payload classification uses metadata patterns; semantic meaning is extracted by applying JSONPaths.
-- If an incoming payload contains only reference identifiers, the pipeline can fetch the full record from the partner system via search APIs defined in the relevant interoperability standard.
-- Ingested payloads are transformed using Jinja templates before being applied to the registry.
-- Transformed payloads are applied as Change Requests, which follow the same verification and approval rules defined in the registry.
+- The ingestion pipeline is fully asynchronous and uses Celery workers for staged processing.
+- Incoming messages are validated for signature authenticity before any processing.
+- Raw events are stored without transformation; semantic interpretation is a separate stage.
+- The pipeline separates raw persistence, semantic interpretation, and registry update operations so each can run independently and at scale.
+- Supported interoperability standards include SPDci, UNDP's DCI models, and national registry formats.
+- Payload classification uses metadata patterns; semantic meaning is extracted via JSONPaths.
+- When a payload contains only reference identifiers, the pipeline automatically fetches the full record from the partner system using search APIs defined within the interoperability standard.
+- Fetched/transformed payloads are converted via Jinja templates and then applied as Change Requests.
+- Change Requests from ingestion follow the same verification and approval rules as all other Change Requests in the registry.
+- The registry can subscribe to events from other departments and registries through partner registry subscription APIs.
 
 ## Terminology introduced
 
-- **Ingestion pipeline** — the asynchronous, multi-stage mechanism by which the Base Registry receives and processes data from external partner systems.
-- **Raw events** — incoming messages stored as-is (without transformation) at the first persistence stage.
-- **SPDci** — an interoperability standard whose payload format is natively supported by the ingestion layer.
-- **UNDP DCI models** — UNDP's Data and Credential Interchange models, another supported interoperability standard.
-- **Change Requests** — the internal representation used to apply ingested, transformed data to the registry; subject to registry verification and approval rules.
-- **JSONPaths** — used to extract domain-specific semantic meaning from classified raw payloads.
-- **Jinja templates** — used to transform classified and semantically-interpreted payloads before they become Change Requests.
+- **Ingestion pipeline** — the asynchronous multi-stage process by which the Base Registry receives and applies data from external partner systems.
+- **Change Request** — the unit of work applied to the registry after ingestion; subject to registry-wide verification and approval rules.
+- **SPDci** — an interoperability standard whose payload format the ingestion layer can interpret.
+- **DCI (UNDP)** — UNDP's Data and Credential Interoperability model, another supported payload format.
+- **JSONPath** — the mechanism used to extract domain-specific semantic meaning from classified raw payloads.
+- **Jinja templates** — used to transform classified and optionally enriched payloads before they are submitted as Change Requests.
 
 ## Cross-references
 
-- Base Registry (the module this pipeline belongs to)
-- Celery (the task queue used for staged processing)
-- Change Management and Approval Workflow (the verification/approval rules that Change Requests follow)
+- Base Registry (OpenG2P registry product)
+- Celery (task queue used for async worker stages)
+- Partner registries / external departments (event sources via subscription APIs)
 - SPDci interoperability standard
-- UNDP DCI interoperability models
-- Partner registries / subscription APIs
+- UNDP DCI interoperability model
+- Change Management / Change Request workflow (approval and verification rules)
 
 ## Notes for synthesis
 
-- The document is section 5.1, suggesting a larger feature-list document structure; other sections (5.2, etc.) may exist covering additional features not captured here.
-- "Subscription APIs defined by partner registries" is mentioned but not elaborated — the exact API standard or protocol is unspecified.
-- The phrase "national registry formats" is used without naming any specific national registry; synthesis should treat this as an open-ended extensibility claim rather than a list of named formats.
+- The document is short and high-level; it does not describe the internal queue topology, error-handling behaviour, retry semantics, or dead-letter strategy for the Celery pipeline.
+- It does not specify which signature scheme is used for authenticity validation.
+- The relationship between the ingestion pipeline and the audit trail / change-management feature is implied (Change Requests share the same rules) but not detailed here — cross-reference with the change-management source page.
+- "Subscription APIs defined by partner registries" is mentioned but no protocol or standard for those subscription APIs is named.

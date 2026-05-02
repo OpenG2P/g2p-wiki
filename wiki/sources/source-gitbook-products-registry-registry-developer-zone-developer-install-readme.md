@@ -1,42 +1,41 @@
 ---
-title: Developer Install (Registry)
+title: Registry Developer Install (README)
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-developer-install-readme
 sources:
   - >-
-    gitbook/products/registry/registry/developer-zone/developer-install/README.md
+    raw/gitbook/products/registry/registry/developer-zone/developer-install/README.md
 related: []
 tags:
   - registry
   - developer
   - install
-  - developer-zone
-created: 2026-05-01T00:00:00.000Z
-updated: 2026-05-01T00:00:00.000Z
+created: 2026-05-02T00:00:00.000Z
+updated: 2026-05-02T00:00:00.000Z
 confidence: needs-review
 source_hash: ff786ecdb3a5a548d27cfc8295015230406d864d5a65c1048ade0f5224c05b5c
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/developer-install/README.md`, under the Registry product's Developer Zone section.
+GitBook page at `products/registry/registry/developer-zone/developer-install/README.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-The source document contains only a top-level heading "Developer Install" with no body content. It is a placeholder or stub page in the Registry developer documentation. No installation steps, prerequisites, commands, or configuration details are present in the captured snapshot.
+This page is a stub containing only the heading "Developer Install" with no body content. No installation instructions, prerequisites, commands, or configuration details are present in the source.
 
 ## Key claims
 
-- A "Developer Install" page exists within the Registry product's Developer Zone section of the OpenG2P documentation.
+- No substantive claims are present in this source.
 
 ## Terminology introduced
 
-- Developer Zone — a section of the Registry product documentation intended for developers.
+- (none)
 
 ## Cross-references
 
-- Registry product (OpenG2P Social Registry)
+- (none)
 
 ## Notes for synthesis
 
-This page is entirely empty beyond its title. Any entity or playbook page that needs developer install instructions for the Registry cannot cite this source. A follow-up ingest should check whether the live GitBook contains content not captured in this snapshot.
+The source is entirely empty beyond its title. The entity/concept synthesis pass should not derive any facts from this page. If a developer install guide exists elsewhere (e.g., in a child page or an external repo README), that content has not been captured here. Flag for follow-up — a populated developer install guide would be valuable for the Registry entity page.

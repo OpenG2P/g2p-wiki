@@ -1,5 +1,5 @@
 ---
-title: Registry Versions
+title: Registry Versions README
 type: source
 slug: source-gitbook-products-registry-registry-versions-readme
 sources:
@@ -8,32 +8,31 @@ related: []
 tags:
   - registry
   - versions
-  - gitbook
-created: 2026-05-01T00:00:00.000Z
-updated: 2026-05-01T00:00:00.000Z
+created: 2026-05-02T00:00:00.000Z
+updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 76175ace1007bc35f479755615566946c80c749c14d22efce531d7d9b3eb8e55
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/versions/README.md` under the Registry product documentation.
+GitBook page at `gitbook/products/registry/registry/versions/README.md` in the OpenG2P documentation mirror.
 
 ## Summary
 
-This source contains only a section heading ("Versions") with no body content. No information about registry versioning is provided in this document.
+This source is a stub page titled "Versions" with no body content. It serves as a section heading or placeholder in the Registry product documentation but contains no substantive information about what versions exist, what changed between them, or how to use versioning features.
 
 ## Key claims
 
-- A "Versions" section exists within the Registry product documentation, suggesting versioning is a documented topic area.
+- A "Versions" section exists within the Registry product documentation hierarchy.
 
 ## Terminology introduced
 
-- Versions (implied as a feature or concept within the Registry product, but not defined here)
+- (none)
 
 ## Cross-references
 
-- Registry (OpenG2P product)
+- Registry (the OpenG2P Registry product this versions section belongs to)
 
 ## Notes for synthesis
 
-The source is empty beyond its title. No claims can be derived. A fuller treatment of registry versioning likely exists elsewhere in the GitBook or in code. Entity or concept synthesis should look for other sources that explain what "versions" means in the registry context before asserting anything about this feature.
+The page is entirely empty beyond its title. No version history, changelog, or version-specific guidance is present. Synthesis passes should not draw any factual claims from this source. If version information is needed, look for other sources such as CHANGELOG files or helm chart release notes under `raw/repos/`.

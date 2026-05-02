@@ -21,6 +21,20 @@ export const MANIFEST_PATH = resolve(RAW_DIR, "MANIFEST.yaml");
 export const CLAUDE_MODEL = process.env.CLAUDE_MODEL ?? "claude-sonnet-4-6";
 
 /**
+ * Google Drive API key for listing folder contents. Required only if the
+ * gdrive source has `folder` in its ingest_kinds. Public-export fetching of
+ * individual docs/sheets/slides does NOT need a key — only enumerating
+ * folder contents via the Drive API does.
+ *
+ * To create one:
+ *   1. console.cloud.google.com → create or select a project
+ *   2. APIs & Services → Library → enable "Google Drive API"
+ *   3. APIs & Services → Credentials → Create credentials → API key
+ *   4. (Optional) Restrict to Drive API only
+ */
+export const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY ?? "";
+
+/**
  * Optional path-prefix filter for `synthesise:sources`. When set, only
  * source files whose rel_path under raw/ starts with this prefix are
  * synthesised. Useful for narrowing first-run validation to a subset.

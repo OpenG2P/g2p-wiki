@@ -8,33 +8,33 @@ related: []
 tags:
   - registry
   - architecture
-  - technical
-created: 2026-05-01T00:00:00.000Z
-updated: 2026-05-01T00:00:00.000Z
-confidence: low
+  - tech-architecture
+created: 2026-05-02T00:00:00.000Z
+updated: 2026-05-02T00:00:00.000Z
+confidence: needs-review
 source_hash: 1e33260c75672e804e3e9603837ab4d434389a91a792fcd1116be1160b415a8e
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/registry-tech-architecture.md`, part of the OpenG2P Registry product documentation under the Design section.
+GitBook page at `gitbook/products/registry/registry/design/registry-tech-architecture.md`, part of the OpenG2P Registry product design documentation.
 
 ## Summary
 
-This source page consists almost entirely of a single architecture diagram image (`Tech Arch - Registry.jpg`) with no accompanying textual description. The page is titled "Tech Architecture" and sits within the Registry product's design documentation, indicating it is intended to convey the technical architecture of the Registry component visually. No prose, component descriptions, or annotations are present in the source text.
+This page is titled "Tech Architecture" and consists solely of a single architecture diagram image (`Tech Arch - Registry.jpg`) with the caption "Registry - Tech Architecture." No textual description, component list, or explanatory prose accompanies the image. The full architectural detail of the Registry tech stack is encoded in the diagram itself, which is not accessible as structured text in this source.
 
 ## Key claims
 
-- A tech architecture diagram exists for the OpenG2P Registry product, stored as `Tech Arch - Registry.jpg` in the GitBook assets.
-- The page is categorised under the Registry product's design documentation.
+- A dedicated tech architecture diagram exists for the OpenG2P Registry product.
+- The diagram is stored as `Tech Arch - Registry.jpg` under the GitBook assets folder.
 
 ## Terminology introduced
 
-- Registry (as an OpenG2P product with a defined technical architecture)
+- (none — no terms are defined or introduced in textual form)
 
 ## Cross-references
 
-- OpenG2P Registry product
+- OpenG2P Registry product (the subject of the diagram)
 
 ## Notes for synthesis
 
-The source contains only an image reference with no extractable text content. The architecture diagram itself cannot be read from the markdown source. Any entity or concept page covering the Registry's technical architecture must draw from other sources (e.g., repo structure, helm charts, README files). This page should be treated as a pointer to a visual asset, not as a substantive description. Confidence is set to `low` due to the absence of textual content.
+The source contains no extractable text beyond the page title and image caption. The architecture diagram image is not available as structured content. Any entity or concept page covering Registry technical architecture cannot draw substantive facts from this source alone; the diagram must be consulted directly. This page should be flagged for a human reviewer to describe the diagram's contents so the wiki can capture the actual architectural claims.

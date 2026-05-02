@@ -3,60 +3,61 @@ title: Ingestion Pipeline
 type: concept
 slug: concept-ingestion-pipeline
 sources:
+  - raw/gitbook/products/registry/registry-design/ingestion-pipeline.md
+  - raw/gitbook/products/registry/registry-features/ingestion-pipeline.md
   - raw/repos/openg2p-registry-gen2-core/README.md
-  - raw/repos/openg2p-registry-gen2-celery/README.md
+  - raw/gitbook/products/registry/registry-developer-zone/api-documentation/partner-api.md
 related:
   - entity-openg2p-registry-gen2-core
   - entity-openg2p-registry-gen2-celery
   - entity-openg2p-registry-gen2-apis
-  - entity-openg2p-registry-gen2-standards
   - entity-openg2p-registry-gen2-deployment
-  - comparison-registry-gen2-architecture
-  - concept-metadata-driven-extensibility
-  - concept-change-management-and-audit
-  - concept-functional-id-generation
+  - entity-openg2p-registry-gen2-standards
   - source-gitbook-products-registry-registry-design-ingestion-pipeline
   - source-gitbook-products-registry-registry-features-ingestion-pipeline
-  - source-gitbook-products-registry-registry-design-partner-apis
   - source-gitbook-products-registry-registry-developer-zone-api-documentation-partner-api
-  - source-gitbook-products-registry-registry-features-cloud-native-deployment-and-scaling
-tags: [registry, ingestion, pipeline, async, celery, partner-api, gen2]
-created: 2026-05-01
-updated: 2026-05-01
+  - concept-change-management
+  - concept-metadata-driven-extensibility
+  - comparison-registry-gen2-platform-architecture
+tags:
+  - ingestion
+  - pipeline
+  - async
+  - celery
+  - partner-api
+  - registry
+created: 2026-05-02
+updated: 2026-05-02
 confidence: high
 ---
 
 ## Definition
 
-The ingestion pipeline is the multi-stage asynchronous process by which the OpenG2P Registry accepts structured data from external partner systems, validates the payload's authenticity, classifies and optionally enriches the data, transforms it into a register-compatible shape, and creates a change request in the registry's master data store. The pipeline is fully asynchronous: the Partner API responds immediately after signature validation and raw storage, and all downstream processing is handled by Celery Workers driven by a Beat scheduler. This design is documented in [[source-gitbook-products-registry-registry-design-ingestion-pipeline]] and [[source-gitbook-products-registry-registry-features-ingestion-pipeline]].
+The Registry ingestion pipeline is an asynchronous multi-stage system that accepts structured data payloads from external partner systems, validates them against known signature patterns, classifies them by data model and register, optionally enriches them, transforms them using per-register templates, and submits the transformed result as change requests to the core registry. The pipeline operates as three cooperating process types: an API tier receives payloads, a Celery Beat scheduler detects records in pending states and emits task IDs, and a Celery Worker pool executes two logical processing stages. The pipeline is stateless between stages — intermediate results are stored in the database, allowing retries and resumption without losing data.
 
 ## Where it appears
 
-- [[entity-openg2p-registry-gen2-core]] — implements the pipeline engine. Defines the data model tables (`IncomingRawData`, `IncomingRawDataPayload`, `IncomingModelSignaturePatterns`, `IncomingModelSemanticPatterns`, `IncomingPayloadEnricher`, `IncomingEnrichedDataPayload`, `IncomingClassifiedData`, `IncomingTemplate`) and the logic of the two processing stages.
-- [[entity-openg2p-registry-gen2-celery]] — provides the Celery Beat scheduler and Worker processes. Beat polls `IncomingRawData` (status PENDING) to trigger Stage 1, and `IncomingClassifiedData` (status PENDING) to trigger Stage 2.
-- [[entity-openg2p-registry-gen2-apis]] — the Partner API is the pipeline entry point: `POST /partner/ingest_data` (accepts `?data_model=` query parameter), `POST /dci/registry/sync/search` (DCI-compliant synchronous registry search via `DciSearchRequestEnvelope` / `DciSearchResponseEnvelope`), and `GET /ping` (health check).
-- [[entity-openg2p-registry-gen2-standards]] — provides the Jinja payload templates used by Stage 2 to transform `IncomingClassifiedData` payloads into the format expected by the Changerequest Controller Service.
-- [[entity-openg2p-registry-gen2-deployment]] — deploys Celery Beat Producer and Celery Worker as separate Kubernetes Deployments sharing the same PostgreSQL instance and Redis broker as the Partner API.
+- [[entity-openg2p-registry-gen2-core]] — the pipeline implementation: `IngestData` HTTP endpoint, two-stage Beat+Worker chain (Stage 1: classify/enrich, Stage 2: transform and forward to Changerequest Controller Service), and all pipeline-state tables (`IncomingRawData`, `IncomingClassifiedData`, `IncomingEnrichedDataPayload`, `IncomingTemplate`)
+- [[entity-openg2p-registry-gen2-celery]] — dedicated Celery Beat scheduler and Celery Worker processes that execute pipeline stages asynchronously; licensed under MPL-2.0
+- [[entity-openg2p-registry-gen2-apis]] — the Partner API exposes the HTTP entry point: `POST /partner/ingest_data` (accepts `?data_model=` query param) and the synchronous DCI-envelope search `POST /dci/registry/sync/search`
+- [[entity-openg2p-registry-gen2-deployment]] — deploys Celery Beat Producer and Celery Worker as independently scalable Kubernetes Deployments; each is conditioned on its own `enabled` flag
+- [[entity-openg2p-registry-gen2-standards]] — provides Jinja payload templates that serve as the `IncomingTemplate` definitions for Stage 2 transformation; this is a template-library repository, not a deployable service
+- [[source-gitbook-products-registry-registry-design-ingestion-pipeline]] — design document specifying the full stage sequence, table lifecycle (PENDING → PROCESSED), and enrichment model
+- [[source-gitbook-products-registry-registry-features-ingestion-pipeline]] — feature documentation: signature validation, raw-event storage, asynchronous stage processing
 
 ## Variants and decisions
 
-**Two-stage pipeline with a persistence boundary**
-Stage 1 (classify/enrich) and Stage 2 (transform/submit) are separated by persisting `IncomingClassifiedData` between them. This boundary makes Stage 1 idempotent and independently retriable, and allows operator inspection of classified-but-not-yet-submitted records. A single-stage design would reduce write amplification but lose the retry boundary and intermediate inspection point.
+**Signature validation scope** — Incoming payloads are matched against `IncomingModelSignaturePatterns` to identify the partner and data model. Payloads that match no known pattern are rejected at the API tier without being stored. This means adding a new partner requires inserting a row in the signature pattern table — a metadata-only change.
 
-**Async ingestion vs synchronous response**
-`POST /partner/ingest_data` is asynchronous: it validates the signature, writes to `IncomingRawData`, and returns immediately. The DCI search endpoint (`POST /dci/registry/sync/search`) is the synchronous read complement. This split enables high-throughput bulk uploads at the cost of deferred ingestion confirmation.
+**Optional enrichment** — If an `IncomingPayloadEnricher` is configured for the `(data_model_id, register_id, operation_id)` tuple, Stage 1 augments the raw payload before classification. Enrichment is skipped when no configuration exists. The enrichment mechanism is not further specified in available sources; implementers should expect to investigate [[entity-openg2p-registry-gen2-core]] code directly.
 
-**Signature validation as a pipeline gate**
-Incoming payloads are validated against `IncomingModelSignaturePatterns` before being stored. Unsigned or unrecognised payloads are rejected at the API boundary. This requires pre-registering every partner's signature pattern as metadata before a partner can begin sending data.
+**Template-based vs. hardcoded transformation** — Stage 2 applies a Jinja template keyed on `(data_model, register, operation)`. Templates are stored in the `IncomingTemplate` table and managed by [[entity-openg2p-registry-gen2-standards]]. This decouples payload transformation from core pipeline code, allowing format changes by updating a template rather than redeploying services.
 
-**Enrichment as optional metadata**
-`IncomingPayloadEnricher` maps `(data_model_id, register_id, operation_id)` tuples to enrichment configuration. If no matching enricher exists, Stage 1 proceeds to classification without enrichment. Enrichment is a metadata-configurable opt-in rather than a required pipeline step.
+**Synchronous search alongside asynchronous ingestion** — The Partner API provides a synchronous DCI-compliant registry search (`POST /dci/registry/sync/search`) in addition to the asynchronous ingest path. These are independent concerns served by the same API service but following different execution paths.
 
-**Horizontal scaling**
-Celery Workers are stateless and horizontally scalable; the Beat scheduler is a singleton. The Partner API supports HPA in the deployment chart. This is a stated architectural goal per [[source-gitbook-products-registry-registry-features-cloud-native-deployment-and-scaling]].
+**Asymmetry between ingestion and outgestion** — The ingestion pipeline is documented in detail and backed by concrete entity implementations. The outgestion pipeline (pushing data to external systems) is marked as a stub in both [[source-gitbook-products-registry-registry-design-outgestion-pipeline]] and [[source-gitbook-products-registry-registry-features-outgestion-pipeline]] — no implementation entity exists for it yet.
 
 ## Related concepts
 
-- [[concept-metadata-driven-extensibility]] — `IncomingModelSemanticPatterns` and `IncomingTemplate` are the pipeline's metadata tables; they make the pipeline domain-agnostic without code changes
-- [[concept-change-management-and-audit]] — Stage 2 produces change requests; from that point, partner-ingested data is subject to the standard change-management workflow and audit trail
-- [[concept-functional-id-generation]] — functional IDs are assigned after change requests created by Stage 2 are approved and committed to the master register table
+- [[concept-change-management]] — all ingested payloads ultimately create change requests via the Changerequest Controller Service
+- [[concept-metadata-driven-extensibility]] — signature patterns, semantic patterns, enrichers, and templates are all metadata-table-driven

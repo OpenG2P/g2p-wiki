@@ -3,60 +3,65 @@ title: Dynamic UI Rendering
 type: concept
 slug: concept-dynamic-ui-rendering
 sources:
+  - raw/gitbook/products/registry/registry-features/dynamic-ui-rendering.md
+  - raw/gitbook/products/registry/registry-design/ui-engineering-design/registry-ui-widget-library.md
+  - raw/gitbook/products/registry/registry-design/ui-engineering-design/widget-reference.md
+  - raw/gitbook/products/registry/registry-features/registry-intake.md
   - raw/repos/openg2p-registry-gen2-ui-widgets/README.md
   - raw/repos/openg2p-registry-gen2-ui-widgets/docs/section-builder-design.md
-  - raw/repos/openg2p-registry-gen2-ui-widgets/docs/jsoneditor-usage.md
-  - raw/repos/openg2p-registry-gen2-staff-portal-ui/README.md
   - raw/repos/openg2p-registry-gen2-staff-portal-ui/package.json
 related:
   - entity-openg2p-registry-gen2-ui-widgets
   - entity-openg2p-registry-gen2-staff-portal-ui
-  - entity-openg2p-registry-gen2-apis
-  - comparison-registry-gen2-architecture
-  - concept-metadata-driven-extensibility
-  - concept-change-management-and-audit
-  - source-gitbook-products-registry-registry-design-ui-engineering-design-registry-ui-widg
-  - source-gitbook-products-registry-registry-design-ui-engineering-design-widget-reference
   - source-gitbook-products-registry-registry-features-dynamic-ui-rendering
-  - source-gitbook-products-registry-registry-design-intake-forms
-  - source-gitbook-products-registry-registry-developer-zone-developer-install-openg2p-regi
-tags: [registry, ui, widgets, forms, json-schema, dynamic-rendering, react, gen2]
-created: 2026-05-01
-updated: 2026-05-01
+  - source-gitbook-products-registry-registry-design-ui-engineering-design-registry-ui-widget-library
+  - source-gitbook-products-registry-registry-design-ui-engineering-design-widget-reference
+  - source-gitbook-products-registry-registry-features-registry-intake
+  - source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-registry-and-register-metadata-g2pregisteruitab
+  - source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-registry-and-register-metadata-g2pregistersection
+  - concept-metadata-driven-extensibility
+  - concept-change-management
+  - comparison-registry-gen2-platform-architecture
+tags:
+  - dynamic-ui
+  - json-schema
+  - forms
+  - widgets
+  - react
+  - registry-frontend
+created: 2026-05-02
+updated: 2026-05-02
 confidence: high
 ---
 
 ## Definition
 
-Dynamic UI rendering in the OpenG2P Registry is the approach of driving all form layouts, field configurations, and data-binding rules from JSON configuration objects stored in the registry database (`SectionConfig → PanelConfig → WidgetConfig`), rather than writing bespoke React components per register type. At runtime, the `@openg2p/registry-widgets` library reads these configs and renders the appropriate React widget components without a frontend rebuild. Adding a field, changing a label, or rearranging a form section requires only a JSON schema update in the database — no code change or redeployment. This is the UI expression of the broader [[concept-metadata-driven-extensibility]] principle. The feature is described in [[source-gitbook-products-registry-registry-features-dynamic-ui-rendering]] and the library architecture in [[source-gitbook-products-registry-registry-design-ui-engineering-design-registry-ui-widg]].
+The OpenG2P Registry generates data-entry and display forms at runtime by reading JSON schema configurations stored in platform metadata tables, rather than requiring custom screens per register type. UI components — implemented as a TypeScript React library (`@openg2p/registry-widgets`) — interpret `SectionConfig`, `PanelConfig`, and `WidgetConfig` objects to assemble forms dynamically. Staff Portal operators see rendered forms that reflect the current schema without any code deployment; form structure changes are made by editing JSON configuration in the database or via the SectionBuilder authoring tool. The library ships 20 pre-built widget types covering input, selection, layout, display, and tab scenarios, and exposes a plugin registration mechanism for custom widgets.
 
 ## Where it appears
 
-- [[entity-openg2p-registry-gen2-ui-widgets]] — the `@openg2p/registry-widgets` npm package (v1.1.0-dev.2) is the rendering engine. `WidgetProvider` wraps the app with a Redux store; `WidgetRenderer` resolves widget names to components; 20 pre-built widget types are registered at initialisation. The `SectionBuilder` component provides a dual-panel authoring tool (JSON editor left, visual tree-and-property editor right) for administrators. `JSONEditorPanel` is also exported standalone for raw JSON editing with inline validation.
-- [[entity-openg2p-registry-gen2-staff-portal-ui]] — the primary consumer of `@openg2p/registry-widgets` v1.1.0-dev.2. Renders all registry forms, detail views, and table listings through the widget engine. The `PARTNER_IMPORT_EXPORT_ENABLE` env flag toggles the partner import/export UI surface.
-- [[entity-openg2p-registry-gen2-apis]] — serves the JSON schema configs consumed by the frontend: `POST /data-model/get_all_data_models`, `POST /attributes/get_g2p_attribute_values` (reference data for dropdown widgets), and the ingestion-config endpoints. The frontend fetches these configs at page load to drive rendering.
-- [[source-gitbook-products-registry-registry-design-intake-forms]] — specifies the architectural decoupling of register sections from tabs via a `g2p_register_section_tab` junction table, enabling the same `SectionConfig` to appear on multiple UI tabs.
-- [[source-gitbook-products-registry-registry-design-ui-engineering-design-widget-reference]] — developer reference covering all 20 pre-built widgets, the full `WidgetConfig` key schema, and integration patterns.
+- [[entity-openg2p-registry-gen2-ui-widgets]] — the `@openg2p/registry-widgets` npm package (v1.1.0-dev.2); defines the `SectionConfig` / `PanelConfig` / `WidgetConfig` TypeScript schema hierarchy, renders 20 pre-built widgets, manages Redux state per widget, provides the `SectionBuilder` visual authoring tool and `JSONEditorPanel`
+- [[entity-openg2p-registry-gen2-staff-portal-ui]] — the Next.js 16 / React 19 Staff Portal UI; consumes `@openg2p/registry-widgets` as a dependency; all registry form views are rendered through the widget library
+- [[source-gitbook-products-registry-registry-features-dynamic-ui-rendering]] — feature documentation: forms generated at runtime from JSON schema, no custom screens required per register
+- [[source-gitbook-products-registry-registry-design-ui-engineering-design-registry-ui-widget-library]] — architecture description: layered plugin-driven design (Application → Widget Registry → Widget Components → Core Hooks → Redux → Utilities), dual-panel SectionBuilder, Zod validation, i18next internationalisation
+- [[source-gitbook-products-registry-registry-design-ui-engineering-design-widget-reference]] — developer reference: all 20 widget types, full `WidgetConfig` key contract, data-source patterns, conditional visibility expressions
+- [[source-gitbook-products-registry-registry-features-registry-intake]] — intake forms use the same JSON-configured widget system to dynamically assemble data-entry forms at runtime without hardcoded form definitions
+- [[source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-registry-and-register-metadata-g2pregisteruitab]] — the `G2PRegisterUITab` model that stores tab definitions; the Staff Portal UI reads these to construct the tab bar
+- [[source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-registry-and-register-metadata-g2pregistersection]] — the `G2PRegisterSection` model that stores section definitions; sections are the primary unit of modification in change requests
 
 ## Variants and decisions
 
-**20 built-in widgets vs custom registration**
-The library ships 20 pre-built widget types. Host applications can register additional custom widgets by name without forking the library. Custom widgets use the same Redux state management and `WidgetConfig` schema as built-ins but must be bundled into the host application — they cannot be purely configuration-driven.
+**Built-in widget set vs. custom widget registration** — The library provides 20 pre-built widgets covering the most common field types. Host applications can register additional widget components by name via the Widget Registry without forking the library. The tradeoff is that custom widgets must be maintained separately and upgraded in lockstep with the library's peer dependency requirements (React 19, Redux Toolkit 2.x, Zod 4.x).
 
-**Validation: declarative config vs Zod schema**
-Field validation supports both a declarative `widget-data-validation` object (`required`, `min`, `max`, `regex`) and a full Zod schema expression. The declarative path is accessible to non-developer administrators via `SectionBuilder`. The Zod path enables complex cross-field validation rules but requires developer authorship.
+**Visual authoring vs. direct JSON editing** — Form schemas can be authored visually using the dual-panel SectionBuilder tool (which provides a live-updating JSON editor on one side and a tree-and-property editor on the other), or edited directly as raw JSON through the `JSONEditorPanel` standalone component. Both paths produce and consume identical `SectionConfig` objects; no information is lost between paths.
 
-**Redux state per widget**
-Each widget's runtime state (value, error, touched, loading, data-source options) is stored in a Redux slice keyed by `widget-id`. This enables dirty tracking and cross-field conditional show/hide and enable/disable logic (`widget-condition` expressions referencing other field values). The tradeoff is that all widget states for a section are in Redux memory simultaneously; very large sections may have higher memory overhead than component-local state.
+**Conditional visibility and enablement** — `widget-condition` config entries allow show/hide or enable/disable expressions that reference other field values. This enables complex form logic (e.g., "show livestock section only if farm type includes livestock") without custom code. The expression syntax and evaluation engine are not fully specified in available sources; implementers should verify capabilities against the widget reference.
 
-**Schema authoring: SectionBuilder vs JSONEditorPanel**
-Both produce the same `SectionConfig` output. `SectionBuilder` guards against structural schema errors and is the path for administrators; `JSONEditorPanel` is the power-user path that surfaces validation errors inline. Both are exported from the npm package and can be embedded in any host application.
+**Data source binding** — Widget data sources can be static arrays, REST API endpoint URLs, or schema references. This allows dropdowns and pickers to pull from live reference-data APIs (configured via `widget-data-source` in the `WidgetConfig`) without rebuilding the form schema. The master data service (`MASTERDATA_BACKEND_API_URL`) is the primary source for live reference data in the Staff Portal UI.
 
-**Geo-hierarchy cascading dropdowns**
-Built-in support for cascading geo-hierarchy dropdowns is driven by `widget-data-source` configuration pointing to the appropriate API endpoint — no custom widget code is required. Region selection cascades to district options purely through data-source config.
+**State management contract** — The library owns Redux state for each rendered widget (value, errors, touched flag, loading flag, data-source options). Host applications must wrap widget subtrees in `WidgetProvider` with a store created by `createWidgetStore()`. This is a mandatory integration constraint — forms will not function correctly outside a `WidgetProvider` context.
 
 ## Related concepts
 
-- [[concept-metadata-driven-extensibility]] — JSON UI schemas in the database are the UI layer's instance of the broader metadata-driven pattern; a form change is a database operation, not a code deployment
-- [[concept-change-management-and-audit]] — data mutations initiated through dynamic forms pass through the change-request workflow; form submissions create `changeRequest:create` events subject to audit
-- [[concept-ingestion-pipeline]] — partner-ingested data populates the same register fields that dynamic forms display and edit; the underlying data model is shared between the ingestion and UI paths
+- [[concept-metadata-driven-extensibility]] — the JSON schemas that drive form rendering are stored in platform metadata tables seeded at install time
+- [[concept-change-management]] — sections rendered by the widget library are the primary unit of change request modification; the `G2PRegisterSection` classification determines which sections appear in which tabs

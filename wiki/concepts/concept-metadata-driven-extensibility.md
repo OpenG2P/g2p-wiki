@@ -3,72 +3,68 @@ title: Metadata-Driven Extensibility
 type: concept
 slug: concept-metadata-driven-extensibility
 sources:
+  - raw/gitbook/products/registry/registry-features/metadata-driven-extensibility.md
+  - raw/gitbook/products/registry/registry-design/meta-data-seeding.md
+  - raw/gitbook/products/registry/registry-concepts.md
   - raw/repos/farmer-registry/README.md
   - raw/repos/national-social-registry/README.md
-  - raw/repos/national-social-registry/helm/openg2p-nsr/README.md
-  - raw/repos/openg2p-registry-gen2-ui-widgets/README.md
-  - raw/repos/openg2p-registry-gen2-ui-widgets/docs/section-builder-design.md
+  - raw/gitbook/products/registry/versions/registry-release-notes-v4-0-0.md
+  - raw/gitbook/products/registry/registry-developer-zone/building-a-registry/readme.md
 related:
   - entity-farmer-registry
   - entity-national-social-registry
   - entity-openg2p-registry-gen2-core
-  - entity-openg2p-registry-gen2-apis
-  - entity-openg2p-registry-gen2-deployment
   - entity-openg2p-registry-gen2-ui-widgets
-  - comparison-registry-gen2-architecture
-  - comparison-registry-domain-extensions
-  - concept-dynamic-ui-rendering
-  - concept-ingestion-pipeline
-  - concept-functional-id-generation
-  - concept-change-management-and-audit
   - source-gitbook-products-registry-registry-features-metadata-driven-extensibility
-  - source-gitbook-products-registry-registry-concepts
-  - source-gitbook-products-registry-registry-developer-zone-building-a-registry-deployment
   - source-gitbook-products-registry-registry-design-meta-data-seeding
-  - source-gitbook-products-registry-registry-design-data-model
-  - source-gitbook-products-registry-registry-features-unified-registry-model
-  - source-gitbook-products-registry-registry-features-dynamic-ui-rendering
+  - source-gitbook-products-registry-registry-concepts
   - source-gitbook-products-registry-registry-versions-registry-release-notes-v4-0-0
-  - source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-r
-tags: [registry, gen2, metadata, extensibility, domain-agnostic, architecture]
-created: 2026-05-01
-updated: 2026-05-01
+  - source-gitbook-products-registry-registry-developer-zone-building-a-registry-readme
+  - concept-dynamic-ui-rendering
+  - concept-functional-id-generation
+  - concept-change-management
+  - concept-ingestion-pipeline
+  - comparison-registry-domain-implementations
+  - comparison-registry-gen2-platform-architecture
+tags:
+  - extensibility
+  - metadata
+  - registry
+  - domain-agnostic
+  - architecture
+  - seed-sql
+created: 2026-05-02
+updated: 2026-05-02
 confidence: high
 ---
 
 ## Definition
 
-Metadata-driven extensibility is the core architectural principle of the OpenG2P Registry Gen 2 platform. A single deployed registry instance can host multiple domain-specific Registers — farmers, individuals, vehicles, land parcels, or any other entity type — without modifying the registry application code. All domain-specific behaviour (field definitions, UI layouts, validation rules, ID types, scoring weights, lookup tables, VC schemas) is expressed as configuration data stored in the database and loaded at startup via the DB Seed mechanism. This separates the registry *engine* (code) from the registry *definition* (metadata), enabling the same platform to serve radically different social-protection use cases by swapping only the seed data and a lightweight domain extension package.
-
-The principle is the stated design goal in [[source-gitbook-products-registry-registry-features-metadata-driven-extensibility]] and underpins the "Registry vs Register" terminology defined in [[source-gitbook-products-registry-registry-concepts]]: a **Registry** is a deployed instance (the engine plus its loaded metadata), while a **Register** is a single governed data store within that instance defined by its metadata record.
+The OpenG2P Registry achieves domain agnosticism through a metadata-driven design: all domain-specific behaviour — register definitions, UI tab and section layouts, JSON-based field schemas, lookup attribute tables, data-model configurations, verifiable-credential configs, and ID-type mappings — is stored in platform database tables at install time rather than compiled into the platform code. New domain registries contribute only an ORM extension package (SQLAlchemy models, Pydantic schemas) and seed SQL; no modifications to the core platform are required. Registry v4.0.0 explicitly names domain agnosticism as its core architectural principle, with domain-specific behaviour layered on via metadata seeding at deployment time.
 
 ## Where it appears
 
-- [[entity-farmer-registry]] — the extension Python package and DB Seed Job load farmer-domain register definitions, UI schemas, tabs, sections, attribute lookups, and sample data. No base Helm chart templates are modified; domain behaviour is entirely seeded.
-- [[entity-national-social-registry]] — identical mechanism for the individual/household domain. The NSR Helm README explicitly documents the design decision to keep all domain logic in the extension package and seed, not in chart templates.
-- [[entity-openg2p-registry-gen2-core]] — `IncomingModelSemanticPatterns` and `IncomingTemplate` are the ingestion pipeline's metadata tables: they map partner data-model IDs to registers and operations and supply per-register transformation templates, all configurable without code changes.
-- [[entity-openg2p-registry-gen2-ui-widgets]] — the `SectionConfig → PanelConfig → WidgetConfig` JSON schema hierarchy is the metadata contract for UI forms. The widget library reads these configs at runtime and renders the appropriate React components; the `SectionBuilder` tool lets administrators author or edit these schemas without writing code.
-- [[entity-openg2p-registry-gen2-deployment]] — the DB Seed Job is the deployment-time delivery mechanism for metadata. The optional `LOAD_SAMPLE_DATA` flag controls whether demo records are also inserted. The metadata seeding design is documented in [[source-gitbook-products-registry-registry-design-meta-data-seeding]].
-- [[source-gitbook-products-registry-registry-developer-zone-building-a-registry-deployment]] — describes how a developer creates a domain-specific registry by forking the extensions repository and defining ORM models for Registers and Tables, building on the `G2PRegisterBase` and `G2PTableBase` abstract base classes defined in the data model ([[source-gitbook-products-registry-registry-design-data-model]]).
-- [[source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-r]] — formally defines the three register type enumerations: `REGISTER` (primary governed data), `TABLE` (reference/lookup data), `PROGRAMME_REGISTER` (programme-scoped view over a register). The type is part of the metadata, not the code.
+- [[entity-farmer-registry]] — the `farmer-extension` Python package adds SQLAlchemy models and seed SQL for farmer, household, land, crop, livestock, and farm-input entities; no platform code is modified
+- [[entity-national-social-registry]] — the `nsr-extension` package adds SQLAlchemy models and seed SQL for individual and household entities using the identical pattern
+- [[entity-openg2p-registry-gen2-core]] — the ingestion pipeline is driven by metadata tables: `IncomingModelSignaturePatterns`, `IncomingModelSemanticPatterns`, `IncomingTemplate`, and `IncomingPayloadEnricher` determine routing, enrichment, and transformation without code changes
+- [[entity-openg2p-registry-gen2-ui-widgets]] — form rendering is fully specified by JSON `SectionConfig` / `PanelConfig` / `WidgetConfig` objects stored in metadata; the widget library renders whatever the schema declares
+- [[source-gitbook-products-registry-registry-features-metadata-driven-extensibility]] — feature documentation naming and defining this pattern explicitly
+- [[source-gitbook-products-registry-registry-design-meta-data-seeding]] — specifies the full set of metadata that must be seeded before a registry deployment is operational: register definitions, UI layouts, lookup attributes, data-model definitions, VC configs, and message templates
+- [[source-gitbook-products-registry-registry-concepts]] — defines the three register classification types (`REGISTER`, `TABLE`, `PROGRAM_REGISTER`) that determine which platform features apply to each entity
 
 ## Variants and decisions
 
-**Database-first vs file-first metadata**
-Metadata is stored in PostgreSQL and seeded at deploy time via a Kubernetes Job. A file-based approach (YAML/JSON config files baked into the container image) would be simpler to version-control but would require an image rebuild and redeployment for any schema change. The database-first approach allows runtime updates without redeployment, at the cost of making the database the canonical source of truth for schema rather than a code repository.
+**Seed SQL vs. admin API configuration** — Domain extensions ship seed SQL applied by a post-install Kubernetes Job. The Staff Portal UI also exposes some configuration surfaces at runtime, but initial domain setup is SQL-driven. There is no documented migration tool for converting between the two approaches.
 
-**Extension package vs direct SQL only**
-Domain registries provide both a Python extension package (ORM models, Pydantic schemas, business logic) and seed SQL. A purely SQL-driven approach would work for simple register shapes but loses the ability to add domain-specific service logic (custom validation, derived fields, domain events). The current design requires a Python package per domain, which adds a build and publish step for each new domain.
+**Extension package vs. chart fork** — Domain registries add a Python extension package and a thin Helm wrapper chart; they do not fork the base `openg2p-registry` chart. Infrastructure changes in the base chart are therefore inherited automatically. The tradeoff is tight coupling: base chart upgrades must be applied in lockstep, as both [[entity-farmer-registry]] and [[entity-national-social-registry]] declare `openg2p-registry` at `version: 0.0.0-develop` with no pinned release version.
 
-**JSON UI schema in DB vs compiled into the frontend**
-Form layouts are stored as JSON in the database, fetched by the Staff Portal API at page load, and rendered at runtime by the widget library. This enables UI schema updates by reseeding without rebuilding or redeploying the frontend image. The tradeoff is that malformed JSON schemas cause runtime rendering errors that cannot be caught at build time.
+**Register type classification** — Implementers must classify each domain entity as `REGISTER` (receives a functional ID, subject to change management), `TABLE` (peripheral reference data, no functional ID), or `PROGRAM_REGISTER` (programme-scoped enrolment). This classification is set at seed time and activates downstream features. Reclassifying a register after data is loaded is not documented as a supported operation.
 
-**Three register types**
-The platform distinguishes `REGISTER`, `TABLE`, and `PROGRAMME_REGISTER`. This three-way split enables the same platform to host reference/lookup data, primary registrant data, and programme-scoped enrolment views in a single deployment. The type is a metadata field on the register definition record.
+**What gets seeded vs. what gets implemented in code** — Behaviour that cannot be expressed through the metadata schema (complex domain rules, custom validations, computed fields) requires code in the extension package. The boundary between "configure in metadata" and "implement in code" is the key design decision for each domain registry.
 
 ## Related concepts
 
-- [[concept-dynamic-ui-rendering]] — the runtime expression of metadata-driven extensibility in the UI layer: JSON schemas drive form rendering without frontend code changes
-- [[concept-ingestion-pipeline]] — `IncomingModelSemanticPatterns` and `IncomingTemplate` are the pipeline's metadata tables, making Stage 1 classification and Stage 2 transformation domain-agnostic
-- [[concept-functional-id-generation]] — ID types are metadata configured per domain in the `idTypes` values map and loaded at deploy time
-- [[concept-change-management-and-audit]] — the change-request workflow applies uniformly to all registers; per-register approval depth is configurable metadata
+- [[concept-dynamic-ui-rendering]] — the UI rendering engine reads the JSON schemas stored in metadata
+- [[concept-functional-id-generation]] — ID types and digit patterns are part of the metadata seed
+- [[concept-change-management]] — the change request workflow is activated per register by the `REGISTER` classification
+- [[concept-ingestion-pipeline]] — routing, enrichment, and transformation in the ingestion pipeline are all metadata-table-driven

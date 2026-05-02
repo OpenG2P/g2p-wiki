@@ -1,17 +1,41 @@
 import { readFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import yaml from "js-yaml";
-import { getSource, RAW_DIR, type GdriveKind } from "../config.js";
+import { getSource, GOOGLE_API_KEY, RAW_DIR, SYNTHESISE_INCLUDE_PREFIX, type GdriveKind } from "../config.js";
 import { ensureDir, rel, sha256, walk, writeFileEnsured } from "../util/files.js";
 import { info, logEvent, warn } from "../util/log.js";
 
+const MAX_FOLDER_DEPTH = 6;
+
+/** Mime types Google reports for native Workspace types. */
+const MIME_TO_KIND: Record<string, GdriveKind> = {
+  "application/vnd.google-apps.document": "document",
+  "application/vnd.google-apps.spreadsheet": "spreadsheet",
+  "application/vnd.google-apps.presentation": "presentation",
+  "application/vnd.google-apps.folder": "folder",
+};
+
+interface DriveFileMeta {
+  id: string;
+  name: string;
+  mimeType: string;
+}
+
+// Capture set includes `\` so we can also match URLs where gitbook/markdown
+// has escaped underscores (e.g., `\_`) inside the ID. Backslashes are stripped
+// from the captured string before use — Drive IDs themselves never contain `\`.
 const PATTERNS: ReadonlyArray<[GdriveKind, RegExp]> = [
-  ["document", /https?:\/\/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]{10,})/g],
-  ["spreadsheet", /https?:\/\/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]{10,})/g],
-  ["presentation", /https?:\/\/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]{10,})/g],
-  ["file", /https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,})/g],
-  ["folder", /https?:\/\/drive\.google\.com\/drive\/folders\/([a-zA-Z0-9_-]{10,})/g],
+  ["document", /https?:\/\/docs\.google\.com\/document\/d\/([a-zA-Z0-9_\-\\]{10,})/g],
+  ["spreadsheet", /https?:\/\/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_\-\\]{10,})/g],
+  ["presentation", /https?:\/\/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_\-\\]{10,})/g],
+  ["file", /https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_\-\\]{10,})/g],
+  ["folder", /https?:\/\/drive\.google\.com\/drive\/folders\/([a-zA-Z0-9_\-\\]{10,})/g],
 ];
+
+/** Drive IDs can never contain `\`. Strip any markdown-escape backslashes. */
+function cleanId(captured: string): string {
+  return captured.replace(/\\/g, "");
+}
 
 interface DiscoveredRef {
   id: string;
@@ -52,13 +76,24 @@ async function scanForRefs(scanRoot: string): Promise<DiscoveredRef[]> {
   const root = resolve(RAW_DIR, scanRoot);
   const byKey = new Map<string, DiscoveredRef>();
 
+  // Honour SYNTHESISE_INCLUDE_PREFIX so gdrive ingest stays in sync with
+  // synthesis scope. If only registry pages are being synthesised, only the
+  // Drive content referenced from those pages should be ingested.
+  const prefix = SYNTHESISE_INCLUDE_PREFIX;
+  let scanned = 0;
+  let inScope = 0;
+
   for await (const f of walk(root, (p) => p.endsWith("manifest.yaml"))) {
     if (!f.endsWith(".md")) continue;
-    const text = await readFile(f, "utf8");
+    scanned++;
     const relPath = rel(RAW_DIR, f);
+    if (prefix && !relPath.startsWith(prefix)) continue;
+    inScope++;
+    const text = await readFile(f, "utf8");
     for (const [kind, re] of PATTERNS) {
       for (const match of text.matchAll(re)) {
-        const id = match[1];
+        const id = cleanId(match[1]);
+        if (id.length < 10) continue;
         const key = `${kind}:${id}`;
         let ref = byKey.get(key);
         if (!ref) {
@@ -70,6 +105,12 @@ async function scanForRefs(scanRoot: string): Promise<DiscoveredRef[]> {
         }
       }
     }
+  }
+
+  if (prefix) {
+    info(`Scope filter SYNTHESISE_INCLUDE_PREFIX='${prefix}': ${inScope}/${scanned} files in scope.`);
+  } else {
+    info(`Scanned ${scanned} files (no scope filter).`);
   }
   return [...byKey.values()];
 }
@@ -170,6 +211,119 @@ interface RunSummary {
   skipped_kind: { id: string; kind: GdriveKind; url: string; referenced_from: string[] }[];
   skipped_deny: { id: string; kind: GdriveKind }[];
   failed: { id: string; kind: GdriveKind; url: string; reason: string; referenced_from: string[] }[];
+  /** Items found inside folders that we couldn't ingest (binaries, PDFs, etc). */
+  skipped_binary: { id: string; mimeType: string; name: string; folder_id: string }[];
+}
+
+/**
+ * List the contents of a Drive folder via Drive API. Requires GOOGLE_API_KEY.
+ * Throws on auth or permission errors so the caller can flag the folder.
+ */
+async function listFolderContents(folderId: string, apiKey: string): Promise<DriveFileMeta[]> {
+  const out: DriveFileMeta[] = [];
+  let pageToken: string | undefined = undefined;
+
+  do {
+    const params = new URLSearchParams({
+      q: `'${folderId}' in parents and trashed = false`,
+      key: apiKey,
+      fields: "nextPageToken, files(id, name, mimeType)",
+      pageSize: "1000",
+      supportsAllDrives: "true",
+      includeItemsFromAllDrives: "true",
+    });
+    if (pageToken) params.set("pageToken", pageToken);
+
+    const url = `https://www.googleapis.com/drive/v3/files?${params}`;
+    const resp = await fetch(url);
+
+    if (!resp.ok) {
+      const body = await resp.text().catch(() => "");
+      throw new Error(`Drive API ${resp.status} for folder ${folderId}: ${body.slice(0, 300)}`);
+    }
+
+    const data = (await resp.json()) as { files?: DriveFileMeta[]; nextPageToken?: string };
+    if (data.files) out.push(...data.files);
+    pageToken = data.nextPageToken;
+  } while (pageToken);
+
+  return out;
+}
+
+/**
+ * Walk a folder tree and add any docs/sheets/slides found to the ref map.
+ * Skips binaries and other non-native types — those are recorded in skipped_binary.
+ */
+async function expandFolder(
+  folderRef: DiscoveredRef,
+  byKey: Map<string, DiscoveredRef>,
+  skippedBinary: RunSummary["skipped_binary"],
+  apiKey: string,
+  visitedFolders: Set<string>,
+  depth: number,
+): Promise<void> {
+  if (depth > MAX_FOLDER_DEPTH) {
+    warn(`folder ${folderRef.id}: max depth ${MAX_FOLDER_DEPTH} reached, not recursing further`);
+    return;
+  }
+  if (visitedFolders.has(folderRef.id)) return;
+  visitedFolders.add(folderRef.id);
+
+  let contents: DriveFileMeta[];
+  try {
+    contents = await listFolderContents(folderRef.id, apiKey);
+  } catch (e) {
+    warn(`folder ${folderRef.id}: ${(e as Error).message}`);
+    throw e; // bubble up so caller can flag in failed[]
+  }
+
+  info(`  folder ${folderRef.id}: ${contents.length} item(s)`);
+
+  for (const item of contents) {
+    const itemKind = MIME_TO_KIND[item.mimeType];
+
+    if (itemKind === "folder") {
+      // Recurse into sub-folder.
+      const subRef: DiscoveredRef = {
+        id: item.id,
+        kind: "folder",
+        referenced_from: [`(inside folder ${folderRef.id})`],
+        url: viewUrl("folder", item.id),
+      };
+      try {
+        await expandFolder(subRef, byKey, skippedBinary, apiKey, visitedFolders, depth + 1);
+      } catch {
+        // already warned; keep going
+      }
+      continue;
+    }
+
+    if (itemKind === "document" || itemKind === "spreadsheet" || itemKind === "presentation") {
+      const key = `${itemKind}:${item.id}`;
+      let ref = byKey.get(key);
+      if (!ref) {
+        ref = {
+          id: item.id,
+          kind: itemKind,
+          referenced_from: [`(inside folder ${folderRef.id})`],
+          url: viewUrl(itemKind, item.id),
+        };
+        byKey.set(key, ref);
+      } else {
+        const tag = `(inside folder ${folderRef.id})`;
+        if (!ref.referenced_from.includes(tag)) ref.referenced_from.push(tag);
+      }
+      continue;
+    }
+
+    // Anything else — PDFs, docx/xlsx/pptx, APKs, images, videos, etc. — skipped as binary.
+    skippedBinary.push({
+      id: item.id,
+      mimeType: item.mimeType,
+      name: item.name,
+      folder_id: folderRef.id,
+    });
+  }
 }
 
 export async function ingestGdrive(): Promise<void> {
@@ -179,27 +333,79 @@ export async function ingestGdrive(): Promise<void> {
   await ensureDir(target);
 
   info(`Scanning raw/${cfg.scan_root}/ for Google Drive references...`);
-  const refs = await scanForRefs(cfg.scan_root);
+  const initialRefs = await scanForRefs(cfg.scan_root);
   const ingestKinds = new Set(cfg.ingest_kinds);
   const denySet = new Set(cfg.deny);
 
   const summary: RunSummary = {
-    scanned_files: 0, // filled below by re-walking — but we don't strictly need it here
-    total_refs: refs.length,
+    scanned_files: 0,
+    total_refs: 0, // filled after folder expansion
     by_kind: { document: 0, spreadsheet: 0, presentation: 0, file: 0, folder: 0 },
     ingested: [],
     skipped_kind: [],
     skipped_deny: [],
     failed: [],
+    skipped_binary: [],
   };
-  for (const r of refs) summary.by_kind[r.kind]++;
 
-  info(`Found ${refs.length} unique Drive refs across kinds: ${JSON.stringify(summary.by_kind)}`);
+  // Start with the refs found by scanning gitbook content.
+  const refMap = new Map<string, DiscoveredRef>();
+  for (const r of initialRefs) refMap.set(`${r.kind}:${r.id}`, r);
+
+  info(`Initial scan: ${initialRefs.length} unique Drive refs.`);
+
+  // If folder ingest is enabled, expand each folder via Drive API to find
+  // contained docs/sheets/slides. Requires GOOGLE_API_KEY.
+  if (ingestKinds.has("folder")) {
+    if (!GOOGLE_API_KEY) {
+      warn(
+        `'folder' is in ingest_kinds but GOOGLE_API_KEY is not set. ` +
+          `Folders will be flagged as failed; their contents won't be discovered. ` +
+          `See tools/.env.example for setup instructions.`,
+      );
+      for (const folderRef of initialRefs.filter((r) => r.kind === "folder")) {
+        summary.failed.push({
+          id: folderRef.id,
+          kind: "folder",
+          url: folderRef.url,
+          reason: "folder ingest enabled in MANIFEST but GOOGLE_API_KEY is not set",
+          referenced_from: folderRef.referenced_from,
+        });
+      }
+    } else {
+      const folderRefs = initialRefs.filter((r) => r.kind === "folder" && !denySet.has(r.id));
+      info(`Expanding ${folderRefs.length} folder(s) via Drive API...`);
+      const visitedFolders = new Set<string>();
+      for (const folderRef of folderRefs) {
+        try {
+          await expandFolder(folderRef, refMap, summary.skipped_binary, GOOGLE_API_KEY, visitedFolders, 0);
+        } catch (e) {
+          summary.failed.push({
+            id: folderRef.id,
+            kind: "folder",
+            url: folderRef.url,
+            reason: `folder listing failed: ${(e as Error).message.slice(0, 200)}`,
+            referenced_from: folderRef.referenced_from,
+          });
+        }
+      }
+    }
+  }
+
+  const allRefs = [...refMap.values()];
+  summary.total_refs = allRefs.length;
+  for (const r of allRefs) summary.by_kind[r.kind]++;
+
+  info(`Total refs after folder expansion: ${allRefs.length}. By kind: ${JSON.stringify(summary.by_kind)}.`);
+  info(`Items skipped inside folders (binaries/PDFs/images/etc.): ${summary.skipped_binary.length}`);
   info(`Ingest kinds (per MANIFEST): ${[...ingestKinds].join(", ")}`);
 
   const fetchedAt = new Date().toISOString();
 
-  for (const ref of refs) {
+  for (const ref of allRefs) {
+    // Folders themselves are not ingested as content; only their listing was used above.
+    if (ref.kind === "folder") continue;
+
     if (!ingestKinds.has(ref.kind)) {
       summary.skipped_kind.push({ id: ref.id, kind: ref.kind, url: ref.url, referenced_from: ref.referenced_from });
       continue;
@@ -313,6 +519,30 @@ export async function ingestGdrive(): Promise<void> {
     lines.push("");
     for (const s of summary.skipped_deny) lines.push(`- \`${s.id}\` (${s.kind})`);
     lines.push("");
+  }
+
+  if (summary.skipped_binary.length > 0) {
+    lines.push(`## Skipped — non-native types found inside folders`);
+    lines.push("");
+    lines.push(
+      `These items were enumerated from folder contents but skipped because they are not native Google Workspace types ` +
+        `(documents/sheets/slides). Includes PDFs, Office files, images, APKs, archives, etc. ` +
+        `Listed for reference; not ingested.`,
+    );
+    lines.push("");
+    // Group by parent folder for readability.
+    const byFolder = new Map<string, RunSummary["skipped_binary"]>();
+    for (const item of summary.skipped_binary) {
+      if (!byFolder.has(item.folder_id)) byFolder.set(item.folder_id, []);
+      byFolder.get(item.folder_id)!.push(item);
+    }
+    for (const [folderId, items] of byFolder) {
+      lines.push(`### Folder \`${folderId}\` (${items.length} item(s))`);
+      for (const item of items) {
+        lines.push(`- \`${item.id}\` — **${item.name}** (\`${item.mimeType}\`)`);
+      }
+      lines.push("");
+    }
   }
 
   await writeFileEnsured(resolve(target, "_failures.md"), lines.join("\n"));

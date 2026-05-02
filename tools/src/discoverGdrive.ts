@@ -1,18 +1,25 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { RAW_DIR } from "./config.js";
+import { RAW_DIR, SYNTHESISE_INCLUDE_PREFIX } from "./config.js";
 import { rel, walk, writeFileEnsured } from "./util/files.js";
 import { info, logEvent } from "./util/log.js";
 
 type DriveKind = "document" | "spreadsheet" | "presentation" | "file" | "folder";
 
+// Capture set includes `\` so we can also match URLs where gitbook/markdown
+// has escaped underscores (e.g., `\_`) inside the ID. Backslashes are stripped
+// from the captured string before use — Drive IDs themselves never contain `\`.
 const PATTERNS: ReadonlyArray<[DriveKind, RegExp]> = [
-  ["document", /https?:\/\/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]{10,})/g],
-  ["spreadsheet", /https?:\/\/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]{10,})/g],
-  ["presentation", /https?:\/\/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]{10,})/g],
-  ["file", /https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,})/g],
-  ["folder", /https?:\/\/drive\.google\.com\/drive\/folders\/([a-zA-Z0-9_-]{10,})/g],
+  ["document", /https?:\/\/docs\.google\.com\/document\/d\/([a-zA-Z0-9_\-\\]{10,})/g],
+  ["spreadsheet", /https?:\/\/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_\-\\]{10,})/g],
+  ["presentation", /https?:\/\/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_\-\\]{10,})/g],
+  ["file", /https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_\-\\]{10,})/g],
+  ["folder", /https?:\/\/drive\.google\.com\/drive\/folders\/([a-zA-Z0-9_\-\\]{10,})/g],
 ];
+
+function cleanId(captured: string): string {
+  return captured.replace(/\\/g, "");
+}
 
 const KIND_LABEL: Record<DriveKind, string> = {
   document: "Documents",
@@ -47,18 +54,23 @@ function urlFor(kind: DriveKind, id: string): string {
 export async function discoverGdrive(): Promise<void> {
   const gitbookRoot = resolve(RAW_DIR, "gitbook");
   const refs = new Map<string, Reference>(); // key = `${kind}:${id}` to avoid same id across kinds
+  const prefix = SYNTHESISE_INCLUDE_PREFIX;
   let scannedFiles = 0;
+  let inScopeFiles = 0;
 
   for await (const f of walk(gitbookRoot, (p) => p.endsWith("manifest.yaml"))) {
     if (!f.endsWith(".md")) continue;
     scannedFiles++;
-    const text = await readFile(f, "utf8");
     const relPath = rel(RAW_DIR, f);
+    if (prefix && !relPath.startsWith(prefix)) continue;
+    inScopeFiles++;
+    const text = await readFile(f, "utf8");
 
     for (const [kind, re] of PATTERNS) {
       // RegExp.prototype.matchAll requires the global flag — we set /g above.
       for (const match of text.matchAll(re)) {
-        const id = match[1];
+        const id = cleanId(match[1]);
+        if (id.length < 10) continue; // post-strip sanity check
         const key = `${kind}:${id}`;
         let ref = refs.get(key);
         if (!ref) {
@@ -93,7 +105,11 @@ export async function discoverGdrive(): Promise<void> {
   lines.push(`# Google Drive Discovery Report`);
   lines.push("");
   lines.push(`Generated: ${new Date().toISOString()}`);
-  lines.push(`Scanned: ${scannedFiles} markdown files under raw/gitbook/`);
+  if (prefix) {
+    lines.push(`Scanned: ${inScopeFiles}/${scannedFiles} markdown files under raw/gitbook/ (filter: SYNTHESISE_INCLUDE_PREFIX='${prefix}')`);
+  } else {
+    lines.push(`Scanned: ${scannedFiles} markdown files under raw/gitbook/`);
+  }
   lines.push(`Found: ${total} unique Google Drive references — ${counts}.`);
   lines.push("");
   lines.push(

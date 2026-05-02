@@ -9,38 +9,40 @@ tags:
   - registry
   - partner-api
   - integration
-  - design
-created: 2026-05-01T00:00:00.000Z
-updated: 2026-05-01T00:00:00.000Z
+  - dci
+  - ingestion
+created: 2026-05-02T00:00:00.000Z
+updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 699b8b13e7c1154473d9a290b17d9fe0554d79b09517255f0476451678f4ad1e
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/partner-apis.md`, part of the Registry product design documentation.
+GitBook page at `gitbook/products/registry/registry/design/partner-apis.md`, under the Registry design section of the OpenG2P documentation.
 
 ## Summary
 
-This page is a placeholder for the design of the Partner API surface for external system integration with the Registry. The page was marked as under development at the time of ingest, with no substantive content present. Section headings indicate the intended coverage: an ingestion endpoint, a DCI search endpoint, authentication and signature verification, and error handling. A cross-reference to a Partner API page in the developer-zone API documentation is provided.
+This page is a placeholder describing the planned design of the Partner API surface for external system integration with the OpenG2P Registry. The page outlines four intended sections — ingestion endpoint, DCI search endpoint, authentication and signature verification, and error handling — but contains no substantive content in any of them. The page is explicitly marked as under development.
 
 ## Key claims
 
-- The Registry exposes a Partner API surface intended for external system integration.
-- Planned coverage includes an ingestion endpoint and a DCI (Digital Convergence Infrastructure) search endpoint.
-- Authentication and signature verification are planned design topics for the Partner API.
-- Error handling is a planned design topic for the Partner API.
+- The Registry exposes a Partner API surface intended for integration with external systems.
+- The design covers an ingestion endpoint and a DCI (Data and Credential Infrastructure) search endpoint.
+- Authentication and signature verification are planned components of the Partner API design.
+- A separate, more detailed Partner API reference page exists under the developer zone at `partner-api.md`.
 
 ## Terminology introduced
 
-- **Partner API** — the API surface the Registry exposes to external (partner) systems for integration.
-- **DCI search endpoint** — a search endpoint aligned with the DCI (Digital Convergence Infrastructure) standard.
-- **Ingestion endpoint** — an endpoint through which external systems push data into the Registry.
+- **Partner API** — the API surface the Registry exposes for external system integration, distinct from internal or admin APIs.
+- **DCI search endpoint** — a search interface aligned with the DCI (Data and Credential Infrastructure) standard.
+- **Ingestion endpoint** — an endpoint for pushing data into the Registry from external partners.
 
 ## Cross-references
 
-- Registry Partner API (developer-zone API documentation, referenced as a related page)
-- Registry (the product this design belongs to)
+- Partner API documentation page (developer zone, API documentation section)
+- Registry (OpenG2P product)
+- DCI (Data and Credential Infrastructure)
 
 ## Notes for synthesis
 
-The page contains no substantive content — only stub section headings and an "under development" notice. Any claims about the actual design, authentication scheme, or endpoint signatures cannot be sourced from this document. The entity synthesis pass should not treat the section headings as confirmed facts; they represent intended coverage only. A richer source is the referenced Partner API page in the developer-zone API documentation.
+The page is entirely a stub with no substantive content beyond section headings. Confidence is set to `low` because no claims about design, behaviour, or contracts can be verified from this source. The entity/concept synthesis pass should read the cross-referenced `partner-api.md` developer-zone page for actual API details before drawing conclusions about the Partner API surface.

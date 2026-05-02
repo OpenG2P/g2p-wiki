@@ -1,5 +1,5 @@
 ---
-title: Building a Registry — Developer Zone Overview
+title: 'Building a Registry: Developer Zone Overview'
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-building-a-registry-readme
@@ -11,40 +11,39 @@ tags:
   - registry
   - developer-zone
   - extensibility
-  - orm
-  - pydantic
-created: 2026-05-01T00:00:00.000Z
-updated: 2026-05-01T00:00:00.000Z
+  - domain-specific
+created: 2026-05-02T00:00:00.000Z
+updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 7cb8c1897d3e9cc5fa3fff5421d723d11135963e48771ceb30a1042a23f5b1fb
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/README.md`, part of the OpenG2P Registry developer documentation.
+GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/README.md`, the index page for the "Building a Registry" section of the OpenG2P Registry developer zone.
 
 ## Summary
 
-This page is a brief introductory overview for the "Building a Registry" section of the developer zone. It states that OpenG2P Registry is a domain-agnostic core that can be extended to create domain-specific registries (e.g., Farmer, Vehicle, Health Worker) by adding domain-specific ORM models, Pydantic schemas, and metadata configuration. The page itself contains no substantive technical content — it serves purely as a navigation hub pointing to three sub-pages: concepts, a step-by-step guide, and a deployment design document.
+This page is a navigation index for the "Building a Registry" section of the OpenG2P Registry developer documentation. It establishes that the OpenG2P Registry is a domain-agnostic core that can be extended to create domain-specific registries (e.g., Farmer, Vehicle, Health Worker). Extension is achieved by adding domain-specific ORM models, Pydantic schemas, and metadata configuration. The page links out to three child pages: a concepts section, a step-by-step guide, and a deployment design reference.
 
 ## Key claims
 
-- OpenG2P Registry is described as a "domain-agnostic core."
+- The OpenG2P Registry core is domain-agnostic.
 - Domain-specific registries are created by extending the core with ORM models, Pydantic schemas, and metadata configuration.
-- Example domains mentioned: Farmer, Vehicle, Health Worker registries.
-- The section comprises three sub-documents: concepts, a guide to building a registry, and a deployment design page.
+- Examples of domain-specific registries include Farmer, Vehicle, and Health Worker registries.
+- The developer zone for building a registry contains three sub-sections: concepts, a guide to building a registry, and deployment design.
 
 ## Terminology introduced
 
-- **Domain-agnostic core** — the Registry's base implementation, intended to be extended rather than used directly for a specific domain.
-- **Domain-specific registry** — a registry tailored to a particular subject area (e.g., farmers, vehicles) built by extending the core.
+- **Domain-agnostic core** — the base OpenG2P Registry that carries no domain-specific logic.
+- **Domain-specific registry** — a registry created by extending the core for a particular domain (e.g., Farmer, Vehicle, Health Worker).
 
 ## Cross-references
 
 - OpenG2P Registry core
-- Concepts sub-section (within Building a Registry)
-- Guide to Building a Registry
-- Deployment Design
+- Farmer Registry
+- Vehicle Registry
+- Health Worker Registry
 
 ## Notes for synthesis
 
-This README is a table-of-contents stub with minimal information. All substantive content lives in the linked child pages (`concepts/`, `guide-to-building-a-registry.md`, `deployment-design.md`). Confidence is set to `low` because the source itself is sparse; synthesis of entity and concept pages should draw from the child documents rather than this index page.
+This page is purely a table-of-contents stub with minimal content. All substantive detail lives in child pages (`concepts/`, `guide-to-building-a-registry.md`, `deployment-design.md`). Confidence is low because the page itself provides no detail beyond the navigation structure; the extension pattern claim (ORM models + Pydantic schemas + metadata configuration) comes only from the brief description line.

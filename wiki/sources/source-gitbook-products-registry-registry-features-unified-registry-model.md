@@ -8,44 +8,50 @@ related: []
 tags:
   - registry
   - data-model
-  - base-registry
   - extensibility
-created: 2026-05-01T00:00:00.000Z
-updated: 2026-05-01T00:00:00.000Z
+  - low-code
+  - metadata-driven
+created: 2026-05-02T00:00:00.000Z
+updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 37e8032476c51a8501d42c3db440ec9eadc639da766091ba9e4ec8fc77d66774
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/features/unified-registry-model.md` describing the unified registry model in the OpenG2P Base Registry product.
+GitBook page at `gitbook/products/registry/registry/features/unified-registry-model.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-The Base Registry implements a generic, extensible registry model that can be instantiated for any domain (farmers, students, land records, institutions, etc.). A deployed instance is called a **Registry** and holds multiple **Registers**, each storing structured records for a distinct entity type. The data model for each Register is defined dynamically through metadata that is materialised simultaneously as a JSON Schema (UI forms), an ORM model (PostgreSQL persistence), and a Pydantic schema (validation and API). This low-code approach lets implementers declare attributes and constraints in metadata rather than writing code. Registers also support hierarchical relationships, allowing a parent record to link to multiple child registers via linked IDs and nested UI tabs.
+The Base Registry implements a generic, extensible model that can represent any domain entity (farmers, workers, students, land records, institutions) without requiring code changes. The core concepts are a **Registry** (the deployed domain context, e.g., Agriculture) and a **Register** (a persisted dataset within that context, e.g., Farmer Register). Data model definitions are metadata-driven and materialised simultaneously across three layers: a JSON Schema for UI form rendering, an ORM model for PostgreSQL persistence, and a Pydantic schema for validation and API representation. The platform supports hierarchical and relational records — a farmer may own multiple land holdings, vehicles, or crop records — exposed through nested-tab UI patterns. The entire approach is designed to keep the core platform consistent while enabling a low-code configuration experience for domain implementers.
 
 ## Key claims
 
-- The Base Registry uses a single core architecture that can represent any domain entity type without changes to application source code.
-- A **Registry** is the deployed domain-level instance (e.g., Agriculture Registry); a **Register** is a specific dataset within that instance (e.g., Farmer Register, Crop Register).
-- Data model definition is metadata-driven and materialised across three layers: JSON Schema (UI), ORM model (PostgreSQL), and Pydantic schema (API/validation).
-- When a new Registry instance is created, the platform interprets model metadata and automatically exposes the required APIs and change-request interfaces consistently across all Registers.
+- The Base Registry is a generic, reusable registry platform; each deployment is called a **Registry** and each dataset within it is called a **Register**.
+- A single Registry may contain multiple Registers with distinct schemas (e.g., an Agriculture Registry containing Farmer, Crop, Land, and Vehicle Registers).
 - Each Register maintains its own schema, version history, and change workflow while inheriting uniform governance and lifecycle management from the parent Registry.
-- Hierarchical relationships are supported: a registry record can link to multiple child registers, expressed via linked IDs and surfaced in the UI as nested tabs.
+- Data models are defined once in metadata and materialised across three layers simultaneously: JSON Schema (UI forms), ORM model (PostgreSQL persistence), and Pydantic schema (API validation).
+- No application source-code changes are required to define or extend a Register's data model; implementers declare attributes and constraints in metadata only.
+- The framework supports hierarchical and relational data modeling — records can reference child registers — exposed through linked IDs and dynamic nested-tab UI patterns.
+- The low-code extensibility model uses metadata-driven configuration rather than hard-coded logic, ensuring consistency across all registry manifestations.
 
 ## Terminology introduced
 
 - **Registry** — the deployed domain-level instance of the Base Registry platform (e.g., Agriculture Registry, Social Protection Registry).
-- **Register** — a specific persisted dataset within a Registry, representing one entity type with its own schema and workflow (e.g., Farmer Register, Land Register).
-- **Dynamic Data Model Definition** — the metadata-driven mechanism by which Register structure is declared once and materialised across JSON Schema, ORM, and Pydantic layers without code changes.
+- **Register** — a persisted dataset of a specific entity type within a Registry (e.g., Farmer Register, Land Register).
+- **Unified model** — the design principle that a single metadata definition drives JSON Schema, ORM, and Pydantic layers simultaneously.
+- **Dynamic Data Model Definition** — the capability to define and alter Register schemas through metadata without modifying source code.
+- **Hierarchical relationships** — the ability for a registry record to own or reference child records from other Registers.
 
 ## Cross-references
 
-- Base Registry platform (the product this feature belongs to)
+- Base Registry platform (the product this model is part of)
 - PostgreSQL (persistence layer for ORM models)
-- Pydantic (used for API validation schemas)
-- OpenG2P Social Registry (a domain-specific instantiation of the Registry model)
+- JSON Schema (used for dynamic UI form rendering)
+- Pydantic (used for API validation and serialisation)
+- Farmer Registry (cited as an example Agriculture Registry with Farmer, Crop, Land, and Vehicle Registers)
 
 ## Notes for synthesis
 
-- The source describes the model but does not reference specific file paths for the ORM definitions, migration files, or metadata configuration format — entity synthesis should locate these in the repository source.
-- The phrase "low-code extensibility model" is used but the exact configuration interface (UI or file-based) is not described in this source; further sources may clarify.
+- The source does not reference specific table names, migration files, or code paths — entity synthesis should cross-reference repo migration files to ground the ORM claims.
+- "Version history" and "change workflow" per Register are mentioned but not elaborated here; deeper detail may be in other features pages (e.g., change-management or audit-trail pages).
+- The phrase "low-code configuration" is used but the exact mechanism for declaring metadata (config files, admin UI, API) is not specified in this page.

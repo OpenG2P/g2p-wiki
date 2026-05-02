@@ -40,8 +40,20 @@ function slugify(s: string): string {
   return s
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Build a slug from a relative input path. Most paths produce a slug well
+ * under filesystem limits and are used as-is. For very deep paths (>200 chars
+ * after slugifying) we truncate and append a short content hash to keep the
+ * slug unique while staying under filesystem limits (~255 chars on most fs).
+ */
+function makeSlugBase(pathPart: string): string {
+  const full = slugify(pathPart);
+  if (full.length <= 200) return full;
+  const hash = sha256(pathPart).slice(0, 8);
+  return `${full.slice(0, 191)}-${hash}`;
 }
 
 async function buildJobList(): Promise<Job[]> {
@@ -55,7 +67,7 @@ async function buildJobList(): Promise<Job[]> {
       // in different directories — e.g. multiple README.md files across the
       // gitbook tree — produce distinct slugs and don't overwrite each other.
       const pathPart = inputRel.replace(/\.md$/i, "");
-      const slugBase = slugify(pathPart);
+      const slugBase = makeSlugBase(pathPart);
       const slug = `source-${slugBase}`;
       jobs.push({
         inputAbs: f,

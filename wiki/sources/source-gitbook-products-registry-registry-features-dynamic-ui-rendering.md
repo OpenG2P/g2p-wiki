@@ -1,5 +1,5 @@
 ---
-title: Dynamic UI Rendering (Registry Feature)
+title: Dynamic UI Rendering — Registry Feature
 type: source
 slug: source-gitbook-products-registry-registry-features-dynamic-ui-rendering
 sources:
@@ -7,50 +7,48 @@ sources:
 related: []
 tags:
   - registry
-  - ui
-  - dynamic-forms
+  - dynamic-ui
   - json-schema
-  - frontend
-created: 2026-05-01T00:00:00.000Z
-updated: 2026-05-01T00:00:00.000Z
+  - forms
+  - rendering
+created: 2026-05-02T00:00:00.000Z
+updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: cf0e13d6ba08c0a08208f8ae01a459e42ade8fb172bd51bc59e1665c9e281232
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/products/registry/registry/features/dynamic-ui-rendering.md`, part of the Base Registry product feature documentation.
+GitBook page at `gitbook/products/registry/registry/features/dynamic-ui-rendering.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-The Base Registry includes a dynamic form rendering engine that reads the registry's JSON schema at runtime and generates UI forms, detail views, and table listings without requiring custom screens per registry type. Schema definitions drive UI component selection, grouping rules, and widget specifications, including custom field types such as lookup widgets that automatically connect to lookup APIs for enumeration values. UI implementers can define new custom components usable within JSON Schema definitions. All domain registers — including customized and extended ones — render themselves through the same hierarchical tab navigation structure covering child registers, verification panels, version history panels, pending change alerts, and deduplication screens, ensuring consistent UX while permitting domain-specific customizations.
+The Base Registry includes a dynamic form rendering engine that generates UI forms at runtime by reading the registry's JSON schema, rather than requiring custom screens per registry. UI components interpret schema definitions, grouping rules, and widget specifications to render entry forms, detail views, and table listings. Custom field types — such as lookup widgets linked to centralised metadata APIs — can be declared directly in the schema. Implementers can also define new custom components for use inside JSON Schema definitions. Extended domain registers render themselves through the same hierarchical tab navigation, including child registers, verification panels, version history panels, pending change alerts, and de-duplication screens, ensuring a consistent UX across all registry types while permitting domain-specific customisations.
 
 ## Key claims
 
-- The Base Registry has a dynamic form rendering engine driven by the registry's JSON schema.
-- UI forms, detail views, and table listings are all generated at runtime from schema definitions — no custom screens are required per registry.
-- Schema definitions include grouping rules and widget specifications.
-- Custom field types (e.g., lookup widgets) can be declared in the schema and are automatically linked with lookup APIs that return enumeration values from centralised metadata.
-- UI implementers may define new custom components for use inside JSON Schema definitions (extensible component model).
-- All domain registers (customized and extended) use the same hierarchical tab navigation, covering child registers, verification panels, version history panels, pending change alerts, and deduplication screens.
-- The rendering approach ensures consistent UX across all registry types while allowing domain-specific customisation.
+- The Base Registry ships a dynamic form rendering engine that reads the registry's JSON schema and generates UI forms at runtime.
+- No custom screens need to be built per registry; a single renderer interprets schema definitions, grouping rules, and widget specifications.
+- Custom field types (e.g. lookup widgets) can be declared in the schema and automatically linked to lookup APIs returning enumeration values from centralised metadata.
+- UI implementers may define new custom components that the renderer can consume inside JSON Schema definitions.
+- All domain registers (customised or extended) use the same hierarchical tab navigation for child registers, verification panels, version history panels, pending change alerts, and de-duplication screens.
+- This shared rendering approach guarantees a consistent user experience across all registry types while still permitting domain-specific customisations.
 
 ## Terminology introduced
 
-- **Dynamic form rendering engine** — runtime engine that reads a registry's JSON schema and generates UI components.
-- **Lookup widget** — custom field type declared in schema that is auto-linked to a lookup API returning enumeration values from centralised metadata.
-- **Extensible component model** — mechanism allowing UI implementers to define new custom components usable within JSON Schema definitions.
-- **Hierarchical tab navigation** — the shared UI navigation structure used across all domain registers, covering child registers, verification panels, version history panels, pending change alerts, and deduplication screens.
+- **Dynamic form rendering engine** — a runtime component in the Base Registry that generates UI forms from JSON schema definitions rather than from hand-coded screens.
+- **Lookup widget** — a custom field type declared in the schema that binds automatically to a lookup API returning enumeration values from centralised metadata.
+- **Extensible Component Model** — the pattern by which UI implementers can define new custom components for use inside JSON Schema definitions.
+- **Hierarchical tab navigation** — the shared navigation structure (child registers, verification panels, version history panels, pending change alerts, de-duplication screens) rendered uniformly across all domain registers.
 
 ## Cross-references
 
-- Base Registry (the product this feature belongs to)
-- JSON Schema (used as the schema definition format driving the rendering engine)
-- Lookup APIs / centralised metadata (external data sources for lookup widget enumeration values)
-- Deduplication screens (referenced as part of the standard tab navigation rendered for all domain registers)
+- Base Registry (the module that contains this rendering engine)
+- JSON schema (the configuration artefact driving form generation)
+- Lookup APIs / centralised metadata (external endpoints supplying enumeration values for lookup widgets)
+- Domain registers / customised registries (consumers of the shared rendering framework)
 
 ## Notes for synthesis
 
-- The source does not specify which JSON Schema version or dialect is used.
-- No detail is given on how the lookup API integration is configured beyond "automatically linked."
-- The extensible component model is described in broad terms with no API or registration contract documented here.
-- The relationship between this dynamic renderer and any specific frontend framework (React, Vue, etc.) is not mentioned.
+- The source does not specify which JSON Schema version or any schema validation library is in use; this detail may be in adjacent technical documentation.
+- The claim that "UI implementers may define new custom components" is stated without describing the extension mechanism, API, or registration process — a gap for deeper technical synthesis.
+- No mention of accessibility, internationalisation, or mobile rendering constraints.
