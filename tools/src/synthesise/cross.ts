@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import matter from "gray-matter";
 import { WIKI_DIR } from "../config.js";
@@ -279,6 +279,9 @@ export async function synthesiseCross(): Promise<void> {
   const files = splitIntoFiles(output);
   let written = 0;
   let skipped = 0;
+  // Track every target path the LLM produced this run, for stale cleanup below.
+  const expectedFiles = new Set<string>();
+
   for (const rawFileText of files) {
     // Each chunk may have its own preamble or fence wrapping; clean before parsing.
     const fileText = stripFences(rawFileText);
@@ -304,6 +307,7 @@ export async function synthesiseCross(): Promise<void> {
     }
 
     await writeFileEnsured(target, fileText.endsWith("\n") ? fileText : `${fileText}\n`);
+    expectedFiles.add(target);
     info(`cross-page → ${relative(WIKI_DIR, target)}`);
     written++;
   }
@@ -311,7 +315,43 @@ export async function synthesiseCross(): Promise<void> {
     warn(`Cross synthesis skipped ${skipped} malformed chunk(s) of ${files.length} total.`);
   }
 
-  await logEvent("synthesise", `cross → ${written} concept/comparison pages (from ${entities.length} entities + ${sources.length} sources)`);
+  // Stale cleanup: any concept/comparison page on disk that was NOT generated
+  // in this run is stale (LLM no longer considers it relevant, or its slug
+  // changed). Remove it so wiki/concepts/ and wiki/comparisons/ stay in sync
+  // with the current cross output. Mirrors the pattern in synthesise:sources.
+  //
+  // Important: this only runs after a successful generation. The early-skip
+  // path above (`inputs unchanged → return`) bypasses this entirely, so a
+  // skipped run never deletes anything.
+  const staleRemoved: string[] = [];
+  if (written > 0) {
+    for (const dir of ["concepts", "comparisons"] as const) {
+      const dirPath = resolve(WIKI_DIR, dir);
+      let entries: string[];
+      try {
+        entries = await readdir(dirPath);
+      } catch {
+        continue;
+      }
+      for (const name of entries) {
+        if (!name.endsWith(".md")) continue;
+        const fp = join(dirPath, name);
+        if (!expectedFiles.has(fp)) {
+          await rm(fp);
+          info(`stale ${dir} page removed: ${name}`);
+          staleRemoved.push(`${dir}/${name}`);
+        }
+      }
+    }
+    if (staleRemoved.length > 0) {
+      info(`Cross synthesis: ${staleRemoved.length} stale page(s) removed.`);
+    }
+  }
+
+  await logEvent(
+    "synthesise",
+    `cross → ${written} concept/comparison pages, ${staleRemoved.length} stale removed (from ${entities.length} entities + ${sources.length} sources)`,
+  );
 
   // Persist input hash so the next run can detect "nothing changed" and skip.
   await writeCrossState({
