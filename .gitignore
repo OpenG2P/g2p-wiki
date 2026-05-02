@@ -10,6 +10,8 @@ node_modules/
 # Keep MANIFEST.yaml (it is configuration, not generated content).
 raw/*
 !raw/MANIFEST.yaml
+# Per-machine reports written by ingest jobs; regenerated on every run.
+raw/gitbook-missing-references.md
 wiki/log.md
 # Cross-synthesis incremental-skip state (per-machine).
 wiki/.cross-state.json

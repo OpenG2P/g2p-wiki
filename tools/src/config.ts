@@ -44,6 +44,22 @@ export const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY ?? "";
  */
 export const SYNTHESISE_INCLUDE_PREFIX = process.env.SYNTHESISE_INCLUDE_PREFIX ?? "";
 
+/**
+ * Comma-separated list of SUMMARY.md anchor paths. When non-empty,
+ * `ingest:gitbook` only mirrors files reachable (transitively) from those
+ * anchors via SUMMARY.md, after applying exclude_patterns. Empty/unset
+ * means: ingest everything that passes the existing exclude rules.
+ *
+ * Each anchor is the path of the section's top-level page as it appears
+ * in SUMMARY.md, relative to the docs root.
+ *
+ * Example: GITBOOK_INCLUDE_SECTIONS=products/registry/README.md,products/pbms/README.md
+ */
+export const GITBOOK_INCLUDE_SECTIONS = (process.env.GITBOOK_INCLUDE_SECTIONS ?? "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter((s) => s.length > 0);
+
 export interface GitbookSource {
   id: "gitbook";
   kind: "gitbook";
