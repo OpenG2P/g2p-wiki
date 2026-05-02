@@ -1,44 +1,49 @@
 ---
-title: "OpenG2P Registry Gen2: System Architecture"
+title: "Registry Gen2 System Architecture"
 type: comparison
 slug: comparison-registry-gen2-architecture
 sources:
   - raw/repos/openg2p-registry-gen2-core/README.md
   - raw/repos/openg2p-registry-gen2-celery/README.md
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/db-seed/job.yaml
-  - raw/repos/openg2p-registry-gen2-staff-portal-ui/README.md
-  - raw/repos/openg2p-registry-gen2-ui-widgets/README.md
   - raw/repos/openg2p-registry-gen2-standards/README.md
+  - raw/repos/openg2p-registry-gen2-staff-portal-ui/README.md
+  - raw/repos/openg2p-registry-gen2-staff-portal-ui/package.json
+  - raw/repos/openg2p-registry-gen2-ui-widgets/README.md
+  - raw/repos/openg2p-registry-gen2-ui-widgets/docs/section-builder-design.md
+  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
   - raw/repos/farmer-registry/README.md
   - raw/repos/national-social-registry/README.md
-  - raw/gitbook/products/registry/registry-design/readme.md
-  - raw/gitbook/products/registry/registry-developer-zone/organization-of-codebase.md
+  - raw/gitbook/products/registry/registry/design/README.md
+  - raw/gitbook/products/registry/registry/design/registry-tech-architecture.md
+  - raw/gitbook/products/registry/registry/deployment/helm-chart-4.x.md
+  - raw/gitbook/products/registry/registry/developer-zone/api-documentation/README.md
+  - raw/gitbook/products/registry/registry/developer-zone/organization-of-codebase.md
 related:
   - entity-openg2p-registry-gen2-core
   - entity-openg2p-registry-gen2-apis
   - entity-openg2p-registry-gen2-celery
-  - entity-openg2p-registry-gen2-deployment
   - entity-openg2p-registry-gen2-staff-portal-ui
   - entity-openg2p-registry-gen2-ui-widgets
   - entity-openg2p-registry-gen2-standards
+  - entity-openg2p-registry-gen2-deployment
   - entity-farmer-registry
   - entity-national-social-registry
   - source-gitbook-products-registry-registry-design-readme
-  - source-gitbook-products-registry-registry-developer-zone-organization-of-codebase
-  - source-gitbook-products-registry-registry-features-cloud-native-deployment-and-scaling
+  - source-gitbook-products-registry-registry-design-registry-tech-architecture
+  - source-gitbook-products-registry-registry-deployment-helm-chart-4-x
+  - source-gitbook-products-registry-registry-developer-zone-api-documentation-readme
+  - comparison-registry-gen2-products
   - concept-ingestion-pipeline
-  - concept-metadata-driven-extensibility
-  - concept-dynamic-ui-rendering
-  - concept-functional-id-generation
+  - concept-registry-vs-register
   - concept-change-management
-  - comparison-farmer-registry-vs-nsr
-  - comparison-registry-api-surfaces
+  - concept-functional-id-generation
+  - concept-json-driven-dynamic-forms
 tags:
-  - architecture
   - registry
   - gen2
+  - architecture
   - comparison
+  - deployment
 created: 2026-05-02
 updated: 2026-05-02
 confidence: medium
@@ -46,84 +51,57 @@ confidence: medium
 
 ## Purpose
 
-This comparison answers: what are the distinct repositories that make up the OpenG2P Registry Gen2 system, what role does each play, and how do they compose into a working deployment?
+This page maps the nine OpenG2P Registry Generation 2 repositories to their architectural roles and documents how they connect into a single working system. It answers: which repo does what, and how do data and control flow between them?
 
 ## Cluster
 
-- [[entity-openg2p-registry-gen2-core]] — Multi-stage asynchronous ingestion engine: receives raw partner payloads via an HTTP endpoint, validates partner signatures, classifies and optionally enriches payloads, transforms them via per-register Jinja templates, and forwards results to the Changerequest Controller Service for persistence.
-- [[entity-openg2p-registry-gen2-apis]] — Python/FastAPI monorepo containing three distinct HTTP API packages: Staff Portal API (full administrative surface), Partner API (partner bulk ingest and DCI-compliant search), and Beneficiary Portal API (registrant self-service reads). All three delegate business logic to shared controller services.
-- [[entity-openg2p-registry-gen2-celery]] — Dedicated Celery Beat scheduler and Celery worker processes that offload background and periodic jobs from the synchronous API layer; drives the two pipeline stages of the ingestion engine.
-- [[entity-openg2p-registry-gen2-deployment]] — The canonical Helm chart (`openg2p-registry`) that packages all six application workloads, manages optional sub-charts for PostgreSQL initialisation, Redis, the OpenG2P ID Generator, and Keycloak realm/client setup, and provides the single Kubernetes installation surface for a complete Gen2 environment.
-- [[entity-openg2p-registry-gen2-staff-portal-ui]] — Next.js 16 / React 19 staff-facing web application; renders dynamic forms via the `@openg2p/registry-widgets` library and consumes the Staff Portal API for all data operations. Authentication delegated to Keycloak; in-app notifications via Novu.
-- [[entity-openg2p-registry-gen2-ui-widgets]] — TypeScript React widget library (`@openg2p/registry-widgets`) that renders dynamic forms from JSON UI-schema configurations; ships 20 pre-built widgets, Redux-backed state management, Zod validation, and a dual-panel SectionBuilder for authoring schemas.
-- [[entity-openg2p-registry-gen2-standards]] — Jinja payload template library providing standardised message and payload shapes for Registry Gen2 integrations; ensures producers and consumers share a schema contract rather than negotiating formats ad hoc.
-- [[entity-farmer-registry]] — Thin Helm wrapper chart plus `farmer-extension` Python package (SQLAlchemy models, Pydantic schemas, seed SQL); specialises the base registry for agricultural programmes covering Farmer, Household, Land, Crop, Livestock, Farm Input, and Membership entities.
-- [[entity-national-social-registry]] — Thin Helm wrapper chart plus `nsr-extension` Python package; specialises the base registry for national social protection programmes covering Individual and Household entities.
+- **[[entity-openg2p-registry-gen2-core]]** — Multi-stage asynchronous ingestion pipeline: validates partner signatures, classifies and optionally enriches incoming payloads, transforms them via per-register templates, and forwards results to the Changerequest Controller for persistence.
+- **[[entity-openg2p-registry-gen2-apis]]** — Python monorepo containing three FastAPI service packages (Staff Portal API, Partner API, Beneficiary Portal API) that expose all HTTP API surfaces and delegate business logic to `openg2p-registry-core` controller services.
+- **[[entity-openg2p-registry-gen2-celery]]** — Celery Beat scheduler and Celery Worker pair that execute background and periodic tasks, including the multi-stage ingestion pipeline stages driven by gen2-core.
+- **[[entity-openg2p-registry-gen2-staff-portal-ui]]** — Next.js 16 / React 19 web application for registry staff; consumes the Staff Portal API and uses the UI Widgets library to render all dynamic forms.
+- **[[entity-openg2p-registry-gen2-ui-widgets]]** — TypeScript React library (`@openg2p/registry-widgets`) that renders dynamic forms from JSON `SectionConfig` schemas; consumed by the Staff Portal UI as a peer dependency.
+- **[[entity-openg2p-registry-gen2-standards]]** — Library of Jinja payload templates defining standardised message shapes for Registry Gen2 integrations; consumed by the ingestion pipeline's template transformation step.
+- **[[entity-openg2p-registry-gen2-deployment]]** — Helm chart (`openg2p-registry`) that packages and orchestrates all six application workloads plus sub-charts for PostgreSQL init, Redis, ID Generator, and Keycloak realm setup into a single installable unit.
+- **[[entity-farmer-registry]]** — Domain extension for agricultural programmes: a `farmer-extension` Python package (SQLAlchemy models, Pydantic schemas, domain services, seed SQL) plus a thin Helm wrapper that overrides the `openg2p-registry` base chart with Farmer Registry images and ID types.
+- **[[entity-national-social-registry]]** — Domain extension for national social protection: an `nsr-extension` Python package plus a thin Helm wrapper on the same `openg2p-registry` base chart, targeting poor and vulnerable individuals and households.
 
 ## How they fit together
 
-**Three-tier layered architecture:**
+The Gen2 system has four runtime data paths and one build-time artefact layer.
 
-**Data layer** — PostgreSQL is the primary relational store. Redis is the Celery message broker. Both are provisioned or pointed to by the Helm chart in [[entity-openg2p-registry-gen2-deployment]].
+**Ingestion path (data in):** External partners POST to the Partner API (`/partner/ingest_data` with optional `?data_model=` parameter). The Partner API validates authentication and hands off to gen2-core, which matches the payload against `IncomingModelSignaturePatterns`, validates the partner signature, and writes a header record to `IncomingRawData`. The Celery Beat scheduler then drives two async stages: Stage 1 classifies the payload using `IncomingModelSemanticPatterns` and optionally enriches it via `IncomingPayloadEnricher`; Stage 2 transforms the classified payload using an `IncomingTemplate` and calls the Changerequest Controller Service to persist the result. See [[concept-ingestion-pipeline]] for the full pipeline detail.
 
-**Core platform layer** — [[entity-openg2p-registry-gen2-core]] implements the ingestion pipeline logic. [[entity-openg2p-registry-gen2-apis]] wraps registry operations behind REST endpoints and enforces authentication and fine-grained permissions. [[entity-openg2p-registry-gen2-celery]] provides the async execution fabric (Beat scheduler + workers) that drives both pipeline stages. The deployment chart assembles these into six Kubernetes Deployments (Staff Portal API, Staff Portal UI, Partner API, Beneficiary Portal API, Celery Beat Producer, Celery Worker) plus a post-install DB Seed Job.
+**DCI-compliant search path:** External systems can also reach the Partner API at `/dci/registry/sync/search`, which provides a synchronous DCI-envelope search response without going through the async pipeline.
 
-**Presentation layer** — [[entity-openg2p-registry-gen2-staff-portal-ui]] consumes the Staff Portal API. It renders all data-entry and search views through [[entity-openg2p-registry-gen2-ui-widgets]], which interprets JSON `SectionConfig` schemas stored in the database.
+**Staff management path:** Registry staff use the Staff Portal UI (Next.js), which calls the Staff Portal API REST endpoints for register data, change requests, intake forms, ingestion configuration, documents, and scoring. The Staff Portal API delegates business logic to `openg2p-registry-core` controller services. Dynamic forms in the UI are rendered by `@openg2p/registry-widgets` using JSON `SectionConfig` schemas fetched from the backend. See [[concept-json-driven-dynamic-forms]].
 
-**Ingest data flow:**
+**Beneficiary self-service path:** Registered beneficiaries can query registers and register sections via the Beneficiary Portal API (`/beneficiary_portal/get_register`, `get_all_registers`, `get_register_sections`). Application submission endpoints are stubbed but not yet implemented at the ingested commit.
 
-```
-Partner system
-  → POST /partner/ingest_data  (Partner API — entity-openg2p-registry-gen2-apis)
-    → IncomingRawData record written to PostgreSQL
-      → Celery Beat polls PENDING IncomingRawData
-        → Worker Stage 1: classify via IncomingModelSemanticPatterns
-                          + optionally enrich via IncomingPayloadEnricher
-          → IncomingClassifiedData written
-            → Celery Beat polls PENDING IncomingClassifiedData
-              → Worker Stage 2: transform via IncomingTemplate
-                → Changerequest Controller Service persists to master register table
-```
+**Async operations:** All background work — ingestion pipeline stages, functional ID assignment, score computation — runs through Celery. gen2-celery provides the Beat scheduler and Worker containers; both share broker and database configuration with the API tier. The broker is Redis (deployed as a Helm sub-chart) in the base chart, with RabbitMQ used in some product configurations.
 
-**Staff operations flow:**
+**Build-time artefact layer:** The Jinja templates in gen2-standards define standardised payload shapes consumed during the ingestion pipeline's template transformation step (Stage 2). They are a library, not a running service.
 
-```
-Staff Portal UI (Next.js)  [entity-openg2p-registry-gen2-staff-portal-ui]
-  → renders forms from JSON SectionConfig via @openg2p/registry-widgets
-    → calls Staff Portal API endpoints  [entity-openg2p-registry-gen2-apis]
-      → controller services read/write PostgreSQL via shared ORM models
-```
+**Domain extensions:** Farmer Registry and NSR are thin wrappers on the same base infrastructure. Each adds a domain-specific Python extension package and a Helm wrapper chart that overrides only image references and ID-type configuration on the `openg2p-registry` base chart. All Kubernetes templates, ingress definitions, and helper jobs come from the base chart. See [[comparison-registry-gen2-products]] for a side-by-side comparison.
 
-**Domain product instances** ([[entity-farmer-registry]], [[entity-national-social-registry]]) sit above the platform layer. Each adds a domain-specific Python extension package (ORM models, Pydantic schemas, seed SQL for register definitions and UI layout) and overrides Docker images in the base chart. No Kubernetes infrastructure templates are redefined — all ingress, messaging, auth, and helper-job wiring is inherited from [[entity-openg2p-registry-gen2-deployment]].
-
-**Payload standards** — [[entity-openg2p-registry-gen2-standards]] supplies Jinja templates that govern payload shape for partner integrations, enforcing a shared schema contract. The ingestion pipeline references these templates during the Stage 2 transform step.
-
-**ID generation** — the `openg2p-id-generator` sub-chart (deployed conditionally by [[entity-openg2p-registry-gen2-deployment]]) issues domain-specific foundational IDs to register records after a change request is approved: 12-digit person IDs and 10-digit household IDs by default, configurable per domain.
-
-**Identity and access** — Keycloak provides OIDC authentication for all API and UI components. A `keycloak-init` sub-chart provisions the realm and OIDC client at install time. Fine-grained permissions (e.g., `changeRequest:approve`, `dataModel:create`) are enforced per endpoint in the Staff Portal API.
+**Infrastructure:** The Helm chart renders six application Deployments (Staff Portal API, Staff Portal UI, Partner API, Beneficiary Portal API, Celery Beat Producer, Celery Worker) plus one DB Seed Job and optional sub-charts for postgres-init, Redis, ID Generator, and keycloak-init. Traffic routing uses Istio Gateway + VirtualService per HTTP-facing component. Logging flows through a Banzai/Fluentd `Flow` CRD to an OpenSearch output reference. See [[source-gitbook-products-registry-registry-deployment-helm-chart-4-x]] for chart 4.x details.
 
 ## Distinctions
 
-| Repository | Role | Boundary |
-|---|---|---|
-| `openg2p-registry-gen2-core` | Ingestion pipeline logic | Accepts raw partner payloads; owns signature validation, classification, enrichment, template transform |
-| `openg2p-registry-gen2-apis` | HTTP API surface | Presents registry data and pipeline behind REST endpoints; enforces auth and permissions |
-| `openg2p-registry-gen2-celery` | Async execution fabric | Beat scheduler + workers; no HTTP surface; drives pipeline stages |
-| `openg2p-registry-gen2-deployment` | Kubernetes packaging | Assembles all components; owns infrastructure config and sub-chart wiring |
-| `openg2p-registry-gen2-staff-portal-ui` | Staff browser application | Next.js frontend; no business logic; consumes Staff Portal API |
-| `openg2p-registry-gen2-ui-widgets` | Form widget library | npm package; no server process; consumed by Staff Portal UI |
-| `openg2p-registry-gen2-standards` | Payload templates | Jinja library; no runtime service; consumed by ingestion pipeline |
-| `farmer-registry` | Agricultural domain product | Thin extension + image overrides atop base chart |
-| `national-social-registry` | Social protection domain product | Thin extension + image overrides atop base chart |
-
-The ingestion pipeline (`openg2p-registry-gen2-core`) and the HTTP API layer (`openg2p-registry-gen2-apis`) are distinct repositories even though the Partner API is the HTTP entry point for ingest: the API tier validates and persists raw data, while the core pipeline processes it asynchronously via Celery workers.
-
-The GitBook documentation ([[source-gitbook-products-registry-registry-developer-zone-organization-of-codebase]]) names five deployable Docker-image runtimes spanning three repositories (`openg2p-registry-apis`, `openg2p-registry-celery`, and one more). The entity-page count of nine repositories reflects the full scope including domain product repos and the UI widget library, which may not all have been separately counted in that source.
+| Repo | Runtime shape | Owns HTTP surface | Owns DB schema | Primary artefact |
+|---|---|---|---|---|
+| gen2-core | API server + Beat + Worker | Ingestion endpoint only | Yes — `IncomingRawData` family | Python pipeline package |
+| gen2-apis | 3 FastAPI servers | Yes — full surface | No (delegates to core) | Python API packages |
+| gen2-celery | Beat + Worker containers | No | No | Python Celery package |
+| gen2-staff-portal-ui | Next.js web server | No (consumer only) | No | Next.js application |
+| gen2-ui-widgets | npm library (no server) | No | No | `@openg2p/registry-widgets` package |
+| gen2-standards | No server | No | No | Jinja payload templates |
+| gen2-deployment | Helm chart (no server) | No | No | `openg2p-registry` chart |
+| farmer-registry | 5 workloads + 1 Job | Via base chart | Domain extension only | `farmer-extension` package + Helm wrapper |
+| national-social-registry | 5 workloads + 1 Job | Via base chart | Domain extension only | `nsr-extension` package + Helm wrapper |
 
 ## Open questions
 
-- The exact boundary between `openg2p-registry-gen2-core` and `openg2p-registry-gen2-apis` is not fully confirmed: whether the Partner API directly imports core library functions or whether the two repos communicate only via shared database tables is not determinable from available sources.
-- `openg2p-registry-gen2-celery` has minimal structural documentation (README only); it is not confirmed whether this is the same Celery component deployed by the base Helm chart or a separately versioned deployment unit.
-- `openg2p-registry-gen2-standards` template content was not present in the ingested structural files, so the payload schema contract it enforces cannot be characterised from current sources.
-- The Changerequest Controller Service referenced by [[entity-openg2p-registry-gen2-core]] is not represented as a separate entity page; its repository location is not confirmed from available sources.
-- The GitBook documentation references an `openg2p-registry-staff-portal-ui` GitHub repository in [[source-gitbook-products-registry-registry-developer-zone-developer-install-openg2p-registry-staff-portal-ui]], which may be a separately tracked repo from the entity page [[entity-openg2p-registry-gen2-staff-portal-ui]]; the naming discrepancy has not been resolved.
+- The exact code-level relationship between [[entity-openg2p-registry-gen2-apis]] and [[entity-openg2p-registry-gen2-core]] is ambiguous: gen2-apis delegates to "`openg2p-registry-core` controller services", but the repository named `openg2p-registry-gen2-core` is described as the ingestion engine. These may be the same Python package, or `openg2p-registry-core` may be a separate core library (CRUD, change-request handling) that is distinct from the ingestion pipeline repository. Resolution requires inspecting `pyproject.toml` dependency declarations not present in the ingested structural files.
+- The Jinja templates in gen2-standards were not included in the structural snapshot; where precisely the pipeline loads and renders them cannot be confirmed from available sources.
+- Celery task signatures, queue names, and routing keys in gen2-celery are not visible in any source.
+- Whether gen2-apis' three FastAPI packages are built as separate Docker images or co-deployed from a single image is not determinable from available sources.
