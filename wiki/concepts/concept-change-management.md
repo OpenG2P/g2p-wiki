@@ -1,30 +1,21 @@
 ---
-title: Change Management
+title: Registry Change Management
 type: concept
 slug: concept-change-management
 sources:
-  - raw/gitbook/products/registry/registry-design/change-management.md
-  - raw/gitbook/products/registry/registry-features/change-management-and-approval-workflow.md
-  - raw/gitbook/products/registry/registry-features/audit-ability-and-trace-ability.md
-  - raw/gitbook/products/registry/registry-design/audit-trail-for-write-operations.md
-  - raw/gitbook/products/registry/registry-design/intake-forms.md
+  - raw/repos/openg2p-registry-gen2-core/README.md
 related:
   - entity-openg2p-registry-gen2-apis
   - entity-openg2p-registry-gen2-core
   - source-gitbook-products-registry-registry-design-change-management
   - source-gitbook-products-registry-registry-features-change-management-and-approval-workflow
   - source-gitbook-products-registry-registry-features-audit-ability-and-trace-ability
-  - source-gitbook-products-registry-registry-design-audit-trail-for-write-operations
-  - source-gitbook-products-registry-registry-design-intake-forms
   - concept-ingestion-pipeline
   - concept-metadata-driven-extensibility
-  - comparison-registry-gen2-platform-architecture
-tags:
-  - change-management
-  - approval-workflow
-  - audit-trail
-  - registry
-  - data-governance
+  - concept-functional-id-generation
+  - comparison-registry-gen2-architecture
+  - comparison-registry-api-surfaces
+tags: [change-management, workflow, audit, registry, core]
 created: 2026-05-02
 updated: 2026-05-02
 confidence: high
@@ -32,28 +23,26 @@ confidence: high
 
 ## Definition
 
-In the OpenG2P Registry, every mutation to master register data — including record creation — must flow through a change request before being committed to the master table. Change requests are staged in a shadow table (`g2p_register_change_log`) and accumulate approval decisions. A configurable approval workflow gates how many approvals a change requires and which roles may approve. Only after the required approvals are received does the change propagate to the master register table. The audit trail records the initiating user (extracted automatically from the OIDC JWT subject claim), each approver, timestamps, and optional digital signatures. This design ensures that the master table always reflects an approved, traceable state.
+In OpenG2P Registry, every mutation to registry data — including record creation, field updates, and document attachments — must flow through a **change request** (also called a change log entry) before being committed to the master register table. Change requests are staged in the `g2p_register_change_log` table, keeping proposed and approved state separate until the approval workflow completes. A register can be configured to require zero, one, or two approval levels before a change is applied. Once approved, the change is committed and an immutable audit record is created capturing who initiated, verified, and approved it, along with timestamps and optional digital signatures. This design guarantees data integrity, enables compliance audits, and supports dispute resolution without touching master data directly.
 
 ## Where it appears
 
-- [[entity-openg2p-registry-gen2-apis]] — the Staff Portal API exposes the `change-requests-core-data` endpoint group (`create_change_request_for_core_data`, `approve_change_request_for_core_data`, `reject_change_request_for_core_data`) and the intake form approval endpoints; all require specific RBAC permissions (`changeRequest:create`, `changeRequest:approve`)
-- [[entity-openg2p-registry-gen2-core]] — the entire ingestion pipeline terminates by calling the Changerequest Controller Service; creating a change request is the only write path into the master data store
-- [[source-gitbook-products-registry-registry-design-change-management]] — specifies the `g2p_register_change_log` table structure and the approval state machine
-- [[source-gitbook-products-registry-registry-features-change-management-and-approval-workflow]] — describes the unified shadow table design and the separation between proposed and approved data
-- [[source-gitbook-products-registry-registry-features-audit-ability-and-trace-ability]] — documents the end-to-end traceability model: who initiated, who verified, who approved each change, with timestamps and optional digital signatures
-- [[source-gitbook-products-registry-registry-design-audit-trail-for-write-operations]] — specifies the four-layer implementation strategy for automatic JWT user-ID injection into all write operations (middleware → base controller → IAM core → DB trigger)
+- [[entity-openg2p-registry-gen2-apis]] — exposes the full change request lifecycle under `/change-requests-core-data/`: `create_change_request_for_core_data` (requires `changeRequest:create`), `approve_change_request_for_core_data` and `reject_change_request_for_core_data` (both require `changeRequest:approve`). Documents can be attached to change requests via `POST /documents/upload_documents`.
+- [[entity-openg2p-registry-gen2-apis]] — intake form submissions are a variant of the change flow with their own lifecycle (`save_intake_form_submission` → `finalize_intake_form_submission` → `approve_intake_form_submission` / `reject_intake_form_submission`) managed under `/intake-form-data/`.
+- [[entity-openg2p-registry-gen2-core]] — the ingestion pipeline's Stage 2 Worker ultimately calls the Changerequest Controller Service to persist transformed partner payloads into the registry, meaning all bulk-ingested data also enters the master register via the change request path.
+- [[source-gitbook-products-registry-registry-design-change-management]] — specifies the staged change log design, the `g2p_register_change_log` table, and the approval-level configuration per register.
+- [[source-gitbook-products-registry-registry-features-change-management-and-approval-workflow]] — describes the unified shadow table pattern that keeps proposed and approved state separate until approval.
+- [[source-gitbook-products-registry-registry-features-audit-ability-and-trace-ability]] — specifies end-to-end traceability: immutable logs, digital signatures, and timestamp recording for every data lifecycle event.
 
 ## Variants and decisions
 
-**Single-step vs. multi-step approval** — Registers can be configured to require one or multiple approval levels. The approval count is a per-register configuration parameter set at metadata-seed time. Single-approval registers are simpler operationally; multi-level approval suits programmes with stricter data governance requirements.
-
-**Intake forms as a pre-change-request lifecycle** — Intake forms have their own distinct lifecycle (save draft → finalize → approve/reject) that is separate from the change request lifecycle. An approved intake form submission eventually generates a change request, but the two processes are decoupled. This is documented as a planned decoupling in [[source-gitbook-products-registry-registry-design-intake-forms]]: sections were previously tightly coupled to tabs; the design introduces a `g2p_register_ui_tab_sections` junction table to make the intake form flow independent.
-
-**Audit trail JWT injection strategy** — Rather than requiring API callers to pass a user identity field, the platform automatically extracts `user_id` from the OIDC JWT `subject` claim and injects it into all write operations. The implementation spans four layers to ensure no write can bypass attribution: HTTP middleware, base controller class, IAM core library, and optionally a database trigger.
-
-**Immutability of the change log** — The change log table is append-only. Rejected or superseded change requests are retained for audit purposes rather than deleted. This preserves the full lineage of all proposed changes, including those never applied.
+- **Approval levels**: Registers are configured to require zero approvals (auto-commit on submission), one-level approval, or two-level approval. Higher-value or higher-risk registers (e.g., financial beneficiary eligibility) warrant stricter approval thresholds; simpler lookup registers may auto-commit. The tradeoff is governance fidelity vs. operational throughput.
+- **Intake forms vs direct change requests**: Intake forms provide a decoupled multi-section collection flow (staff can save a partially complete form and return before finalising). This is preferable for complex onboarding workflows but introduces a separate table and lifecycle that must be tracked alongside the core change log.
+- **Ingestion pipeline as a change request source**: Partner-submitted bulk data enters change requests via the Stage 2 Worker calling the Changerequest Controller. This unifies the audit trail across manual and automated data entry at the cost of additional pipeline latency for bulk loads.
+- **Document evidence**: Change requests can carry supporting documents (e.g., identity proofs, consent forms) uploaded via the documents endpoint. Implementers must decide which change types require mandatory document evidence vs. which can proceed without attachments.
 
 ## Related concepts
 
-- [[concept-ingestion-pipeline]] — all ingested payloads terminate as change requests via the Changerequest Controller Service
-- [[concept-metadata-driven-extensibility]] — the `REGISTER` classification in metadata activates the change request workflow for a register type
+- [[concept-ingestion-pipeline]] — partner-ingested data enters the master register via change requests after pipeline Stage 2 processing.
+- [[concept-metadata-driven-extensibility]] — approval-level configuration, required document labels, and section edit rules are stored in register metadata tables rather than hard-coded.
+- [[concept-functional-id-generation]] — functional IDs are assigned after change requests are approved and committed to master data.

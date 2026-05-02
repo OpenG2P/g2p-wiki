@@ -1,8 +1,8 @@
-import { readFile, rm } from "node:fs/promises";
-import { resolve } from "node:path";
+import { readdir, readFile, rm } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import yaml from "js-yaml";
 import { getSource, GOOGLE_API_KEY, RAW_DIR, SYNTHESISE_INCLUDE_PREFIX, type GdriveKind } from "../config.js";
-import { ensureDir, rel, sha256, walk, writeFileEnsured } from "../util/files.js";
+import { ensureDir, fileExists, rel, sha256, walk, writeFileEnsured } from "../util/files.js";
 import { info, logEvent, warn } from "../util/log.js";
 
 const MAX_FOLDER_DEPTH = 6;
@@ -203,16 +203,67 @@ function targetPath(target: string, ref: DiscoveredRef): string {
   return resolve(target, `${prefix}-${ref.id}.md`);
 }
 
+interface IngestedRecord {
+  id: string;
+  kind: GdriveKind;
+  target: string;
+  modifiedTime?: string;
+  fetched_at?: string;
+}
+
+interface PriorManifest {
+  ingested?: IngestedRecord[];
+}
+
 interface RunSummary {
   scanned_files: number;
   total_refs: number;
   by_kind: Record<GdriveKind, number>;
-  ingested: { id: string; kind: GdriveKind; bytes: number; target: string }[];
+  ingested: IngestedRecord[];
+  unchanged: { id: string; kind: GdriveKind; modifiedTime: string }[];
   skipped_kind: { id: string; kind: GdriveKind; url: string; referenced_from: string[] }[];
   skipped_deny: { id: string; kind: GdriveKind }[];
   failed: { id: string; kind: GdriveKind; url: string; reason: string; referenced_from: string[] }[];
   /** Items found inside folders that we couldn't ingest (binaries, PDFs, etc). */
   skipped_binary: { id: string; mimeType: string; name: string; folder_id: string }[];
+  /** Files removed because they correspond to refs no longer in scope. */
+  removed_orphans: string[];
+}
+
+async function readPriorManifest(target: string): Promise<PriorManifest | null> {
+  try {
+    const text = await readFile(join(target, "manifest.yaml"), "utf8");
+    return yaml.load(text) as PriorManifest;
+  } catch {
+    return null;
+  }
+}
+
+interface DriveFileMetadata {
+  modifiedTime: string;
+  mimeType: string;
+  name: string;
+}
+
+/**
+ * Get just the metadata for a Drive file (modifiedTime, name, mimeType).
+ * Used to skip fetches when the file hasn't changed since last ingest.
+ * Returns null on any error (caller will fall back to fetching).
+ */
+async function getFileMetadata(id: string, apiKey: string): Promise<DriveFileMetadata | null> {
+  const params = new URLSearchParams({
+    fields: "modifiedTime,mimeType,name",
+    key: apiKey,
+    supportsAllDrives: "true",
+  });
+  try {
+    const resp = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?${params}`);
+    if (!resp.ok) return null;
+    const data = (await resp.json()) as DriveFileMetadata;
+    return data;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -329,8 +380,18 @@ async function expandFolder(
 export async function ingestGdrive(): Promise<void> {
   const cfg = await getSource("gdrive");
   const target = resolve(RAW_DIR, "gdrive");
-  await rm(target, { recursive: true, force: true });
   await ensureDir(target);
+
+  // Read prior manifest so we can do modifiedTime-based skip on unchanged docs.
+  // First-ever run has no prior; in that case everything fetches as before.
+  const prior = await readPriorManifest(target);
+  const priorById = new Map<string, IngestedRecord>();
+  if (prior?.ingested) {
+    for (const entry of prior.ingested) priorById.set(entry.id, entry);
+  }
+  if (priorById.size > 0) {
+    info(`Prior ingest had ${priorById.size} entries; will skip-if-unchanged via modifiedTime.`);
+  }
 
   info(`Scanning raw/${cfg.scan_root}/ for Google Drive references...`);
   const initialRefs = await scanForRefs(cfg.scan_root);
@@ -339,13 +400,15 @@ export async function ingestGdrive(): Promise<void> {
 
   const summary: RunSummary = {
     scanned_files: 0,
-    total_refs: 0, // filled after folder expansion
+    total_refs: 0,
     by_kind: { document: 0, spreadsheet: 0, presentation: 0, file: 0, folder: 0 },
     ingested: [],
+    unchanged: [],
     skipped_kind: [],
     skipped_deny: [],
     failed: [],
     skipped_binary: [],
+    removed_orphans: [],
   };
 
   // Start with the refs found by scanning gitbook content.
@@ -402,6 +465,9 @@ export async function ingestGdrive(): Promise<void> {
 
   const fetchedAt = new Date().toISOString();
 
+  // Track which target files we expect to exist after this run, for orphan cleanup.
+  const expectedFiles = new Set<string>();
+
   for (const ref of allRefs) {
     // Folders themselves are not ingested as content; only their listing was used above.
     if (ref.kind === "folder") continue;
@@ -415,6 +481,36 @@ export async function ingestGdrive(): Promise<void> {
       continue;
     }
 
+    const dst = targetPath(target, ref);
+    expectedFiles.add(dst);
+
+    // Skip-if-unchanged check: if API key available, query Drive for the
+    // current modifiedTime; if it matches what we recorded last run AND the
+    // existing target file is still on disk, no need to re-fetch.
+    let currentModifiedTime: string | null = null;
+    if (GOOGLE_API_KEY) {
+      const meta = await getFileMetadata(ref.id, GOOGLE_API_KEY);
+      if (meta) currentModifiedTime = meta.modifiedTime;
+    }
+    const priorRecord = priorById.get(ref.id);
+    if (
+      priorRecord &&
+      currentModifiedTime &&
+      priorRecord.modifiedTime === currentModifiedTime &&
+      (await fileExists(dst))
+    ) {
+      summary.unchanged.push({ id: ref.id, kind: ref.kind, modifiedTime: currentModifiedTime });
+      // Carry the prior record forward so the manifest records it too.
+      summary.ingested.push({
+        id: ref.id,
+        kind: ref.kind,
+        target: rel(RAW_DIR, dst),
+        modifiedTime: currentModifiedTime,
+        fetched_at: priorRecord.fetched_at,
+      });
+      continue;
+    }
+
     const exportU = exportUrl(ref.kind, ref.id);
     if (!exportU) {
       summary.failed.push({
@@ -424,6 +520,7 @@ export async function ingestGdrive(): Promise<void> {
         reason: "no public export URL for this kind",
         referenced_from: ref.referenced_from,
       });
+      expectedFiles.delete(dst); // failed: file shouldn't exist
       continue;
     }
 
@@ -442,6 +539,7 @@ export async function ingestGdrive(): Promise<void> {
         reason: outcome.reason,
         referenced_from: ref.referenced_from,
       });
+      expectedFiles.delete(dst);
       continue;
     }
 
@@ -453,9 +551,33 @@ export async function ingestGdrive(): Promise<void> {
           ? csvToMarkdownWrapper(outcome.body)
           : txtToMarkdownWrapper(outcome.body);
     const finalContent = `${header}${body.endsWith("\n") ? body : `${body}\n`}`;
-    const dst = targetPath(target, ref);
     await writeFileEnsured(dst, finalContent);
-    summary.ingested.push({ id: ref.id, kind: ref.kind, bytes: outcome.bytes, target: rel(RAW_DIR, dst) });
+    summary.ingested.push({
+      id: ref.id,
+      kind: ref.kind,
+      target: rel(RAW_DIR, dst),
+      modifiedTime: currentModifiedTime ?? undefined,
+      fetched_at: fetchedAt,
+    });
+  }
+
+  // Orphan cleanup: any content .md file in raw/gdrive/ that doesn't correspond
+  // to a current ref (e.g., previously ingested doc no longer linked from any
+  // in-scope gitbook page) should be removed. Skip tool-meta files.
+  const META_FILES = new Set(["manifest.yaml", "_failures.md"]);
+  try {
+    const entries = await readdir(target);
+    for (const name of entries) {
+      if (META_FILES.has(name)) continue;
+      if (!name.endsWith(".md")) continue;
+      const fp = join(target, name);
+      if (!expectedFiles.has(fp)) {
+        await rm(fp);
+        summary.removed_orphans.push(name);
+      }
+    }
+  } catch {
+    // Empty target dir; nothing to clean.
   }
 
   // Write the manifest of what's in raw/gdrive/.
@@ -468,12 +590,21 @@ export async function ingestGdrive(): Promise<void> {
     counts: {
       total_refs: summary.total_refs,
       ingested: summary.ingested.length,
+      unchanged: summary.unchanged.length,
       skipped_kind: summary.skipped_kind.length,
       skipped_deny: summary.skipped_deny.length,
       failed: summary.failed.length,
+      removed_orphans: summary.removed_orphans.length,
     },
     by_kind: summary.by_kind,
-    ingested: summary.ingested.map((x) => ({ id: x.id, kind: x.kind, target: x.target })),
+    // Persist modifiedTime + fetched_at so the next run can do incremental skip.
+    ingested: summary.ingested.map((x) => ({
+      id: x.id,
+      kind: x.kind,
+      target: x.target,
+      modifiedTime: x.modifiedTime,
+      fetched_at: x.fetched_at,
+    })),
   };
   await writeFileEnsured(resolve(target, "manifest.yaml"), yaml.dump(manifest, { lineWidth: 120 }));
 
@@ -548,20 +679,27 @@ export async function ingestGdrive(): Promise<void> {
   await writeFileEnsured(resolve(target, "_failures.md"), lines.join("\n"));
 
   // Compact stdout summary.
+  const fetchedCount = summary.ingested.length - summary.unchanged.length;
   info(
-    `gdrive ingest: ${summary.ingested.length} ingested, ` +
+    `gdrive ingest: ${fetchedCount} fetched, ` +
+      `${summary.unchanged.length} unchanged (skipped via modifiedTime), ` +
       `${summary.failed.length} failed, ` +
       `${summary.skipped_kind.length} skipped (kind), ` +
-      `${summary.skipped_deny.length} skipped (deny).`,
+      `${summary.skipped_deny.length} skipped (deny), ` +
+      `${summary.removed_orphans.length} orphans removed.`,
   );
   if (summary.failed.length > 0) {
     warn(`See raw/gdrive/_failures.md for details on broken/non-public links.`);
   }
 
-  await logEvent("ingest", `gdrive → raw/gdrive/ (${summary.ingested.length} ingested, ${summary.failed.length} failed)`, [
-    `total refs: ${summary.total_refs}`,
-    `kinds ingested: ${cfg.ingest_kinds.join(", ")}`,
-  ]);
+  await logEvent(
+    "ingest",
+    `gdrive → raw/gdrive/ (${fetchedCount} fetched, ${summary.unchanged.length} unchanged, ${summary.failed.length} failed, ${summary.removed_orphans.length} orphans removed)`,
+    [
+      `total refs: ${summary.total_refs}`,
+      `kinds ingested: ${cfg.ingest_kinds.join(", ")}`,
+    ],
+  );
 
   // Defensive: ensure sha256 import isn't unused — used by other ingesters; keep import for symmetry.
   void sha256;

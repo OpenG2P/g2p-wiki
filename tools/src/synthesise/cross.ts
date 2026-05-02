@@ -1,12 +1,34 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import matter from "gray-matter";
 import { WIKI_DIR } from "../config.js";
-import { writeFileEnsured } from "../util/files.js";
+import { sha256, writeFileEnsured } from "../util/files.js";
 import { info, logEvent, warn } from "../util/log.js";
 import { generate, stripFences } from "../util/llm.js";
 import { buildSystemPrompt } from "../util/claudeMd.js";
 import { rebuildIndex } from "../rebuildIndex.js";
+
+const CROSS_STATE_PATH = resolve(WIKI_DIR, ".cross-state.json");
+
+interface CrossState {
+  inputHash: string;
+  generated: string;
+  entityCount: number;
+  sourceCount: number;
+}
+
+async function readCrossState(): Promise<CrossState | null> {
+  try {
+    const text = await readFile(CROSS_STATE_PATH, "utf8");
+    return JSON.parse(text) as CrossState;
+  } catch {
+    return null;
+  }
+}
+
+async function writeCrossState(state: CrossState): Promise<void> {
+  await writeFile(CROSS_STATE_PATH, JSON.stringify(state, null, 2), "utf8");
+}
 
 const PASS_DIRECTIVE = `You are an editor for the OpenG2P wiki running the CROSS synthesis pass.
 
@@ -48,6 +70,44 @@ interface SourceSummary {
   slug: string;
   title: string;
   oneLine: string;
+}
+
+/**
+ * Compute a deterministic hash over all entity bodies and source frontmatter
+ * hashes. If this matches the previously-stored value, no entity or source has
+ * changed since last cross run, so we can skip the (expensive) LLM call.
+ */
+async function computeCrossInputHash(entities: EntitySummary[]): Promise<string> {
+  const fingerprints: string[] = [];
+
+  // Per entity: hash of body content (frontmatter could change for non-meaningful
+  // reasons like an updated timestamp; body is the substantive content).
+  for (const e of entities) {
+    fingerprints.push(`entity:${e.slug}:${sha256(e.body)}`);
+  }
+
+  // Per source: read source_hash from frontmatter (already a stable hash of the
+  // input content, written by the synthesise:sources pass).
+  const sourcesDir = resolve(WIKI_DIR, "sources");
+  let names: string[];
+  try {
+    names = await readdir(sourcesDir);
+  } catch {
+    names = [];
+  }
+  const sourceFingerprints: string[] = [];
+  for (const name of names) {
+    if (!name.endsWith(".md")) continue;
+    const text = await readFile(join(sourcesDir, name), "utf8");
+    const fm = matter(text).data as { slug?: string; source_hash?: string };
+    const slug = fm.slug ?? name.replace(/\.md$/, "");
+    const hash = typeof fm.source_hash === "string" ? fm.source_hash : "no-hash";
+    sourceFingerprints.push(`source:${slug}:${hash}`);
+  }
+
+  // Sort for determinism (filesystem order isn't guaranteed stable).
+  const combined = [...fingerprints, ...sourceFingerprints].sort().join("\n");
+  return sha256(combined);
 }
 
 async function loadEntities(): Promise<EntitySummary[]> {
@@ -177,6 +237,18 @@ export async function synthesiseCross(): Promise<void> {
 
   info(`Cross synthesis over ${entities.length} entities and ${sources.length} source pages.`);
 
+  // Skip if no entity body or source hash has changed since last successful run.
+  const inputHash = await computeCrossInputHash(entities);
+  const priorState = await readCrossState();
+  if (priorState && priorState.inputHash === inputHash) {
+    info(
+      `Cross synthesis: inputs unchanged since ${priorState.generated} ` +
+        `(${priorState.entityCount} entities, ${priorState.sourceCount} sources). Skipping.`,
+    );
+    await logEvent("synthesise", `cross → skipped (inputs unchanged since last run)`);
+    return;
+  }
+
   // Allocate context budget: rich detail for entities (full bodies),
   // compact one-liners for sources (volume is much higher).
   const entityCorpus = buildEntityCorpus(entities, 80_000);
@@ -240,5 +312,14 @@ export async function synthesiseCross(): Promise<void> {
   }
 
   await logEvent("synthesise", `cross → ${written} concept/comparison pages (from ${entities.length} entities + ${sources.length} sources)`);
+
+  // Persist input hash so the next run can detect "nothing changed" and skip.
+  await writeCrossState({
+    inputHash,
+    generated: new Date().toISOString(),
+    entityCount: entities.length,
+    sourceCount: sources.length,
+  });
+
   await rebuildIndex();
 }

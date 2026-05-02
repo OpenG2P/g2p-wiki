@@ -11,6 +11,8 @@ node_modules/
 raw/*
 !raw/MANIFEST.yaml
 wiki/log.md
+# Cross-synthesis incremental-skip state (per-machine).
+wiki/.cross-state.json
 # Temporary clone targets used by ingest-repos
 tools/.cache/
 

@@ -117,9 +117,21 @@ function injectSourceHash(rawOutput: string, hash: string): string {
   return matter.stringify(parsed.content.trimStart(), fm);
 }
 
+/**
+ * Hash the input file's content for the incremental-skip check. For gdrive
+ * raw files we strip the leading HTML-comment metadata block first, because
+ * it contains a `fetched_at` timestamp that changes on every fetch — without
+ * stripping, the hash drifts every run and the page re-synthesises even
+ * when the actual document is unchanged.
+ */
+function inputHashFor(text: string): string {
+  const stripped = text.replace(/^\s*<!--[\s\S]*?-->\s*\n*/, "");
+  return sha256(stripped);
+}
+
 async function synthesiseOne(job: Job, system: string): Promise<"written" | "skipped" | "failed"> {
   const text = await readFile(job.inputAbs, "utf8");
-  const inputHash = sha256(text);
+  const inputHash = inputHashFor(text);
 
   const existingHash = await readExistingHash(job.targetPath);
   if (existingHash === inputHash) {
@@ -148,6 +160,8 @@ async function synthesiseOne(job: Job, system: string): Promise<"written" | "ski
     return "failed";
   }
 
+  // Note: store the *body* hash (not the full-file hash) so future runs that
+  // re-fetch gdrive content with a new fetched_at timestamp can correctly skip.
   const withHash = injectSourceHash(output, inputHash);
   const final = withHash.endsWith("\n") ? withHash : `${withHash}\n`;
   await writeFileEnsured(job.targetPath, final);

@@ -3,7 +3,6 @@ title: Functional ID Generation
 type: concept
 slug: concept-functional-id-generation
 sources:
-  - raw/gitbook/products/registry/registry-design/functional-id-generation.md
   - raw/repos/farmer-registry/helm/openg2p-farmer-registry/values.yaml
   - raw/repos/national-social-registry/helm/openg2p-nsr/values.yaml
   - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
@@ -13,46 +12,35 @@ related:
   - entity-openg2p-registry-gen2-deployment
   - source-gitbook-products-registry-registry-design-functional-id-generation
   - source-gitbook-products-registry-registry-features-unified-registry-model
-  - source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-registry-vs-register
-  - source-gitbook-products-registry-registry-developer-zone-building-a-registry-deployment-design
   - concept-metadata-driven-extensibility
   - concept-change-management
-  - comparison-registry-domain-implementations
-tags:
-  - functional-id
-  - id-generation
-  - registry
-  - domain-specific
-  - async-pipeline
+  - comparison-farmer-registry-vs-nsr
+  - comparison-registry-gen2-architecture
+tags: [id-generation, functional-id, registry, identity, dpi]
 created: 2026-05-02
 updated: 2026-05-02
-confidence: high
+confidence: medium
 ---
 
 ## Definition
 
-Functional ID generation is an opt-in, asynchronous two-stage pipeline that assigns human-readable, domain-specific identifiers (e.g., `FAR-00001`, `HH-00045`) to registry records in place of system-generated UUIDs. It is enabled per register type via ID-type configuration in the deployment chart. The feature is implemented by a dedicated OpenG2P ID Generator service deployed as an optional sub-chart. Functional IDs are issued only to entities classified as `REGISTER`; entities classified as `TABLE` or `PROGRAM_REGISTER` do not receive functional IDs. The ID pattern (prefix, digit count) is configured per ID type in the chart values.
+Functional ID Generation is an opt-in, asynchronous mechanism in the OpenG2P Registry platform that assigns human-readable, domain-specific identifiers to registry records after they are committed to the master register. Rather than exposing raw system UUIDs to programme staff and beneficiaries, the platform issues identifiers following a configurable pattern (e.g., `FAR-00001`, `HH-00045`) via a dedicated ID Generator service deployed as a Helm sub-chart. ID generation is configured per register by specifying an id-type key (e.g., `farmer`, `household`, `individual`) and a digit length; the design source indicates this is a two-stage asynchronous pipeline triggered after a change request is approved. The ID Generator service is independent of the domain extension — domain registries configure it via values in their Helm wrapper, not by modifying the ID Generator code.
 
 ## Where it appears
 
-- [[entity-farmer-registry]] — configures two ID types: `farmer` (12-digit IDs) and `household` (10-digit IDs); the ID Generator service ingress hostname is derived as `idgenerator-{release-name}.{namespace}.openg2p.org`
-- [[entity-national-social-registry]] — configures two ID types: `individual` (12-digit IDs) and `household` (10-digit IDs) using the same pattern; the NSR chart inherits a default `farmer` ID type from the base chart values but does not use it at runtime
-- [[entity-openg2p-registry-gen2-deployment]] — the ID Generator is deployed as an optional sub-chart (`openg2p-id-generator` v1.0.0, alias `idgenerator`); it is conditioned on `idgenerator.enabled` and receives its ID type definitions from the `idTypes` Helm values map
-- [[source-gitbook-products-registry-registry-design-functional-id-generation]] — design document specifying the two-stage asynchronous pipeline, the opt-in per-register configuration, and the human-readable pattern format
-- [[source-gitbook-products-registry-registry-features-unified-registry-model]] — describes the `REGISTER` classification requirement for functional ID eligibility
-- [[source-gitbook-products-registry-registry-developer-zone-building-a-registry-deployment-design]] — worked example using a Household Registry, distinguishing which entities are `REGISTER` (receive IDs) vs. `TABLE` (do not)
+- [[entity-farmer-registry]] — issues two ID types: `farmer` (12 digits) and `household` (10 digits); configured in the Helm wrapper's `values.yaml`.
+- [[entity-national-social-registry]] — issues two ID types: `individual` (12 digits) and `household` (10 digits). A third ID type (`farmer`) is inherited from the base chart's default `idTypes` map but is unused at runtime because NSR register mnemonics are `Individual` and `Household` exclusively.
+- [[entity-openg2p-registry-gen2-deployment]] — the ID Generator is deployed as a sub-chart (`openg2p-id-generator` v1.0.0, alias `idgenerator`); conditional on `idgenerator.enabled`. The service is exposed via ingress at `idgenerator-{release-name}.{namespace}.openg2p.org`.
+- [[source-gitbook-products-registry-registry-design-functional-id-generation]] — specifies the full two-stage pipeline design and the opt-in per-register flag; notes that IDs are human-readable and domain-specific.
 
 ## Variants and decisions
 
-**ID digit length is per-type** — Each domain configures digit count independently per register type. In both existing domain registries (Farmer and NSR), the pattern is: primary entity (individual/farmer) gets 12 digits, household entity gets 10 digits. There is no platform-enforced constraint on digit count; it is a deployment-time configuration choice.
-
-**Register classification gates ID eligibility** — Only entities classified as `REGISTER` receive functional IDs. Implementers decide this classification at domain design time (see [[source-gitbook-products-registry-registry-developer-zone-building-a-registry-deployment-design]]). Reclassifying a deployed register is not documented as a supported operation.
-
-**Unused inherited ID types** — The base `openg2p-registry` chart ships a default `idTypes` map that includes a `farmer` key. The NSR deployment inherits this but does not activate it because NSR register mnemonics are `Individual` and `Household` only. Unused ID types consume no resources at runtime. Implementers should audit their inherited `idTypes` values to avoid confusion.
-
-**ID Generator as optional sub-chart** — The ID Generator can be disabled via `idgenerator.enabled: false`. Deployments that do not require human-readable identifiers (e.g., internal staging environments) can omit it. The platform falls back to system-generated UUIDs when the ID Generator is not deployed.
+- **Digit length**: 12 digits for person-type records (farmer, individual) and 10 digits for household-type records in both Farmer Registry and NSR. Implementers must choose lengths that avoid collisions with other ID namespaces in the country's existing DPI (e.g., national ID systems).
+- **ID type key naming**: The key name (e.g., `farmer`, `individual`) is used as a register mnemonic and must be unique across all registers in a deployment. NSR inherits an unused `farmer` id-type key from the base chart defaults — operators should be aware this key exists in configuration even though it produces no IDs at runtime.
+- **Enabling vs disabling the sub-chart**: The ID Generator is an optional sub-chart. Deployments can disable it and rely on an external ID authority instead. Disabling breaks the functional ID pipeline for all registers in the deployment; there is no per-register fallback mechanism visible in available sources.
+- **Asynchronous assignment timing**: Because ID assignment is asynchronous and triggered after change request approval, there is a window between record creation and ID availability. Systems that need to reference a record immediately after approval must handle the case where no functional ID yet exists.
 
 ## Related concepts
 
-- [[concept-metadata-driven-extensibility]] — ID types and digit patterns are part of the metadata seed configuration; the `REGISTER` vs. `TABLE` classification is set at seed time
-- [[concept-change-management]] — record creation flows through change requests before a functional ID is assigned; the two-stage pipeline integrates with the change request lifecycle
+- [[concept-metadata-driven-extensibility]] — ID types and digit lengths are declared as part of the per-domain metadata extension in the Helm wrapper's `values.yaml`.
+- [[concept-change-management]] — functional IDs are assigned after change requests are approved and committed; ID assignment follows and depends on the approval lifecycle.
