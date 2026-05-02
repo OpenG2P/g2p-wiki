@@ -58,12 +58,27 @@ export interface WebsiteSource {
   max_depth: number;
 }
 
-export type Source = GitbookSource | ReposSource | WebsiteSource;
+export type GdriveKind = "document" | "spreadsheet" | "presentation" | "file" | "folder";
+
+export interface GdriveSource {
+  id: "gdrive";
+  kind: "gdrive";
+  description: string;
+  /** Which raw/ subdir to scan for Drive references (typically "gitbook"). */
+  scan_root: string;
+  /** Which kinds to fetch. Others are listed in the failure report but not ingested. */
+  ingest_kinds: GdriveKind[];
+  /** Specific doc IDs to skip even if they pass the kind filter. */
+  deny: string[];
+}
+
+export type Source = GitbookSource | ReposSource | WebsiteSource | GdriveSource;
 
 export type SourceById = {
   gitbook: GitbookSource;
   repos: ReposSource;
   website: WebsiteSource;
+  gdrive: GdriveSource;
 };
 
 interface Manifest {

@@ -1,25 +1,30 @@
 import { ingestGitbook } from "./ingest/gitbook.js";
 import { ingestRepos } from "./ingest/repos.js";
 import { ingestSites } from "./ingest/sites.js";
+import { ingestGdrive } from "./ingest/gdrive.js";
 import { synthesiseSources } from "./synthesise/sources.js";
 import { synthesiseEntities } from "./synthesise/entities.js";
 import { synthesiseCross } from "./synthesise/cross.js";
 import { lint } from "./lint.js";
 import { rebuildIndex } from "./rebuildIndex.js";
 import { backfillSourceHashes } from "./backfillSourceHashes.js";
+import { discoverGdrive } from "./discoverGdrive.js";
 import { error } from "./util/log.js";
 
 const USAGE = `
 Usage:
-  wiki ingest <gitbook|repos|sites>
+  wiki ingest <gitbook|repos|sites|gdrive>
   wiki synthesise <sources|entities|cross>
+  wiki discover <gdrive>
   wiki index
   wiki lint
   wiki backfill-hashes              (one-shot — populate source_hash on legacy pages)
 
 Examples:
   npx tsx src/cli.ts ingest gitbook
+  npx tsx src/cli.ts ingest gdrive
   npx tsx src/cli.ts synthesise entities
+  npx tsx src/cli.ts discover gdrive
   npx tsx src/cli.ts backfill-hashes
   npx tsx src/cli.ts lint
 `;
@@ -37,6 +42,7 @@ async function main(): Promise<void> {
     if (sub === "gitbook") return await ingestGitbook();
     if (sub === "repos") return await ingestRepos();
     if (sub === "sites") return await ingestSites();
+    if (sub === "gdrive") return await ingestGdrive();
     error(`Unknown ingest target: ${sub}`);
     console.log(USAGE);
     process.exitCode = 1;
@@ -55,6 +61,14 @@ async function main(): Promise<void> {
 
   if (cmd === "index") {
     return await rebuildIndex();
+  }
+
+  if (cmd === "discover") {
+    if (sub === "gdrive") return await discoverGdrive();
+    error(`Unknown discover target: ${sub}`);
+    console.log(USAGE);
+    process.exitCode = 1;
+    return;
   }
 
   if (cmd === "backfill-hashes") {

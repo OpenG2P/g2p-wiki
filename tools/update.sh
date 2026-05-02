@@ -58,19 +58,23 @@ echo "[1/5] Pulling openg2p-documentation..."
 git -C "$DOCS_ABS" pull --ff-only
 
 echo
-echo "[2/5] Incremental gitbook ingest..."
+echo "[2/6] Incremental gitbook ingest..."
 npm run --silent ingest:gitbook
 
 echo
-echo "[3/5] Incremental sources synthesis..."
+echo "[3/6] Google Drive ingest (auto-discovered from gitbook)..."
+npm run --silent ingest:gdrive
+
+echo
+echo "[4/6] Incremental sources synthesis..."
 npm run --silent synthesise:sources
 
 echo
-echo "[4/5] Cross synthesis (concepts + comparisons)..."
+echo "[5/6] Cross synthesis (concepts + comparisons)..."
 npm run --silent synthesise:cross
 
 echo
-echo "[5/5] Lint..."
+echo "[6/6] Lint..."
 npm run --silent lint || {
   echo "WARN: lint reported errors. Inspect output above." >&2
 }

@@ -10,7 +10,7 @@ node_modules/
 # Keep MANIFEST.yaml (it is configuration, not generated content).
 raw/*
 !raw/MANIFEST.yaml
-
+wiki/log.md
 # Temporary clone targets used by ingest-repos
 tools/.cache/
 

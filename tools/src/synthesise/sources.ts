@@ -21,15 +21,17 @@ CRITICAL OUTPUT RULES:
 - Use the exact \`slug:\` value provided in the user message — do not shorten, abbreviate, or rewrite it.
 
 The user message contains:
-- The source kind (\`gitbook\`, \`sites\`)
+- The source kind (\`gitbook\`, \`sites\`, \`gdrive\`)
 - The source's rel_path under raw/
 - The exact slug for the new page
-- The full source content`;
+- The full source content
+
+For \`gdrive\` sources, the file begins with an HTML-comment block (between \`<!--\` and \`-->\`) containing metadata: gdrive_id, gdrive_kind (document/spreadsheet/presentation), source_url, fetched_at, and the gitbook pages that referenced this Drive doc. Treat this metadata as authoritative — surface it in the Origin section of the output page and capture the original Drive URL as the source URL.`;
 
 interface Job {
   inputAbs: string;
   inputRel: string;
-  sourceKind: "gitbook" | "sites";
+  sourceKind: "gitbook" | "sites" | "gdrive";
   slug: string;
   targetPath: string;
 }
@@ -45,8 +47,8 @@ function slugify(s: string): string {
 async function buildJobList(): Promise<Job[]> {
   const jobs: Job[] = [];
 
-  const collect = async (root: string, kind: "gitbook" | "sites") => {
-    for await (const f of walk(root, (p) => p.endsWith("manifest.yaml"))) {
+  const collect = async (root: string, kind: "gitbook" | "sites" | "gdrive") => {
+    for await (const f of walk(root, (p) => p.endsWith("manifest.yaml") || p.endsWith("_failures.md"))) {
       if (!f.endsWith(".md")) continue;
       const inputRel = rel(RAW_DIR, f);
       // Use the full inputRel (without .md) so files with identical basenames
@@ -67,11 +69,16 @@ async function buildJobList(): Promise<Job[]> {
 
   await collect(resolve(RAW_DIR, "gitbook"), "gitbook");
   await collect(resolve(RAW_DIR, "sites"), "sites");
+  await collect(resolve(RAW_DIR, "gdrive"), "gdrive");
 
   if (SYNTHESISE_INCLUDE_PREFIX) {
     const before = jobs.length;
-    const filtered = jobs.filter((j) => j.inputRel.startsWith(SYNTHESISE_INCLUDE_PREFIX));
-    info(`Filter SYNTHESISE_INCLUDE_PREFIX='${SYNTHESISE_INCLUDE_PREFIX}': ${before} → ${filtered.length} jobs.`);
+    // gdrive content is auto-discovered from gitbook content that's already in scope,
+    // so include it unconditionally even when a prefix filter is active.
+    const filtered = jobs.filter(
+      (j) => j.sourceKind === "gdrive" || j.inputRel.startsWith(SYNTHESISE_INCLUDE_PREFIX),
+    );
+    info(`Filter SYNTHESISE_INCLUDE_PREFIX='${SYNTHESISE_INCLUDE_PREFIX}': ${before} → ${filtered.length} jobs (gdrive always included).`);
     return filtered;
   }
 
