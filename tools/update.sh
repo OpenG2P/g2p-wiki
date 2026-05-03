@@ -66,6 +66,10 @@ echo "[3/6] Google Drive ingest (auto-discovered from gitbook)..."
 npm run --silent ingest:gdrive
 
 echo
+echo "[3.5/6] Mirror playbooks (verbatim, bypasses synthesis)..."
+npm run --silent mirror:playbooks
+
+echo
 echo "[4/6] Incremental sources synthesis..."
 npm run --silent synthesise:sources
 

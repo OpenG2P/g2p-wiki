@@ -117,19 +117,49 @@ function checkSectionConformance(pages: LoadedPage[]): LintIssue[] {
   return issues;
 }
 
+/**
+ * Extract every `### Discovery items` section body from a playbook page.
+ * Stops at the next `### ` heading (or end of document). A page may have
+ * multiple Discovery sections (one per Phase).
+ */
+function extractDiscoverySections(body: string): string[] {
+  const out: string[] = [];
+  const re = /^###\s+Discovery items\s*$/gm;
+  let m: RegExpExecArray | null;
+  const startPositions: number[] = [];
+  while ((m = re.exec(body)) !== null) {
+    startPositions.push(m.index + m[0].length);
+  }
+  for (const start of startPositions) {
+    const after = body.slice(start);
+    const next = after.search(/^###\s+/m);
+    out.push(next >= 0 ? after.slice(0, next) : after);
+  }
+  return out;
+}
+
 function checkPlaybookDiscoveryItems(pages: LoadedPage[]): LintIssue[] {
   const issues: LintIssue[] = [];
   for (const p of pages) {
     if (p.fm.type !== "playbook") continue;
-    if (!p.body.includes("### Discovery items")) continue;
-    // Each Discovery item starts with `#### ` followed by its id. Each should have Ask/Why/Required/Type.
-    const sections = p.body.split(/^####\s+/m).slice(1);
-    for (const s of sections) {
-      const id = s.split(/\s|\n/)[0];
-      const required = ["**Ask:**", "**Why:**", "**Required:**", "**Type:**"];
-      for (const r of required) {
-        if (!s.includes(r)) {
-          issues.push({ file: p.rel, level: "error", message: `Discovery item '${id}' missing field: ${r}` });
+    const discoverySections = extractDiscoverySections(p.body);
+    if (discoverySections.length === 0) continue;
+
+    // Within each Discovery section, every `#### <id>` is an item that must
+    // have Ask/Why/Required/Type. Headings outside Discovery (e.g. activity
+    // names under `### Activities`) are NOT Discovery items and not checked.
+    for (const section of discoverySections) {
+      const itemBlocks = section.split(/^####\s+/m).slice(1);
+      for (const s of itemBlocks) {
+        const id = s.split(/\s|\n/)[0];
+        // Defensive: ignore anything that doesn't look like a Discovery item
+        // id (snake_case identifier).
+        if (!/^[a-z0-9_]+$/.test(id)) continue;
+        const required = ["**Ask:**", "**Why:**", "**Required:**", "**Type:**"];
+        for (const r of required) {
+          if (!s.includes(r)) {
+            issues.push({ file: p.rel, level: "error", message: `Discovery item '${id}' missing field: ${r}` });
+          }
         }
       }
     }
