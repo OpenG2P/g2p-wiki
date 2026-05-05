@@ -1,5 +1,5 @@
 ---
-title: Commons Helm Charts 2.x — Design and Architecture
+title: Commons Helm Charts 2.x
 type: source
 slug: source-gitbook-deployment-concepts-openg2p-commons-helm-chart
 sources:
@@ -8,69 +8,77 @@ related: []
 tags:
   - helm
   - deployment
-  - kubernetes
   - infrastructure
+  - kubernetes
   - keycloak
   - postgresql
-  - rancher
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - commons
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: high
-source_hash: d0657f84d37c96abf598f2feb3abc708dff1667bf20a75617b40314263cf1d58
+source_hash: d678170d0c3d0d36a3479215cb478f0c0e4aaf1c849a9528d882122be1dabc11
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/concepts/openg2p-commons-helm-chart.md`, sourced from the OpenG2P documentation repository; source code lives at https://github.com/OpenG2P/openg2p-commons-deployment.
+GitBook page at `gitbook/deployment/concepts/openg2p-commons-helm-chart.md`, documenting the design rationale and configuration of the OpenG2P Commons Helm charts version 2.x.
 
 ## Summary
 
-The OpenG2P Commons Helm Charts 2.x documentation describes the design rationale and architecture of the shared infrastructure deployment layer used across OpenG2P environments. From version 2.0, the deployment is split into two distinct Helm charts — `openg2p-commons-base` (infrastructure) and `openg2p-commons-services` (application services) — because Rancher's Helm integration does not execute Helm hooks, making a single-chart ordering approach unworkable. The base chart provisions Keycloak, PostgreSQL, Redis, Kafka, OpenSearch, MinIO, and SoftHSM; the services chart adds Superset, eSignet, Keymanager, ODK Central, and related application-layer components. Both charts avoid Helm hooks entirely — all init jobs (postgres-init, keycloak-init, client-secrets-sync) run as ordinary Kubernetes resources. Default resource limits are sized for sandbox environments, with documented override paths for production scaling.
+The OpenG2P Commons deployment (v2.x) is split into two Helm charts: `openg2p-commons-base` (infrastructure layer: Keycloak, PostgreSQL, Redis, Kafka, OpenSearch, MinIO, SoftHSM, Mail, Client Secrets Sync) and `openg2p-commons-services` (application services: Superset, eSignet, Keymanager, ODK Central, Master Data, Reporting, IAM Service, Audit Manager, and others). The split was necessitated by Rancher's incompatibility with Helm hooks, which caused ordering issues in the prior single-chart design. Each environment gets its own Keycloak instance; init jobs (postgres-init, keycloak-init, client-secrets-sync) run as regular Kubernetes resources rather than hooks. The charts default to sandbox-friendly resource limits and support switchover to an external PostgreSQL server for production deployments. Version 2.0.0 (released 21-Apr-2026) is the stable release; it is explicitly incompatible with 1.x.
 
 ## Key claims
 
-- Version 2.0.0 (released 21-Apr-2026) is the stable release; it is **not backward-compatible with 1.x versions**, which used a single chart.
-- `openg2p-commons-base` must be installed before `openg2p-commons-services`; the services chart depends on the base.
-- Each environment gets its own Keycloak instance (per-environment Keycloak); it shares the commons PostgreSQL instance via a dedicated `keycloak` database.
-- Keycloak exposes two URL paths: an internal cluster URL (`http://<release>-keycloak:80`) for backend pod-to-pod OIDC/token calls, and an external HTTPS URL (`https://keycloak.<baseDomain>`) for browser OAuth redirects.
-- `keycloak-init` creates two realms: `master` (openg2p-admin theme) and `staff` (staff-portal theme), with OIDC clients for Superset, OpenSearch, Kafka, MinIO, ODK, and the staff portal.
-- All services share one PostgreSQL instance; `postgres-init` creates per-service databases and users with randomly generated passwords, storing credentials in individual K8s secrets.
-- External PostgreSQL is supported: set `global.postgresqlHost`, `global.postgresqlSecret`, and `global.postgresqlSecret Key`, and pre-create the superuser secret before running `helm install` (required due to Helm chicken-and-egg secret resolution).
-- Log retention in OpenSearch is managed by an ISM policy (default: 7-day retention on `logstash-*` indexes); configurable via `opensearch.ismPolicy.retentionDays`.
-- A default saved search is auto-imported into OpenSearch Dashboards on install: Discover view with timestamp/level/pod/message columns, 10-second auto-refresh, last-1-hour window, and a pre-saved ERROR filter toggle.
-- Default sandbox resource limits: Keycloak 1Gi/512m JVM, OpenSearch 1Gi/512m JVM, Kafka 1Gi/512m JVM each; production deployments should increase these.
-- Helm `global.*` values set in the parent chart propagate automatically to all subcharts; parent values take precedence over subchart overrides on the same key.
-- The `openg2p-commons-services` chart (2.0.0-develop) adds an **Audit Manager** service: Kafka-backed, stores audit trail in PostgreSQL.
-- Uninstall must be performed services-first, then base; uninstall scripts handle PVC, PV, and kept-policy secret cleanup.
+- v2.x splits deployment into `openg2p-commons-base` and `openg2p-commons-services`; the split was required because Rancher does not execute Helm hooks.
+- Neither chart uses Helm hooks; all init jobs run as regular Kubernetes resources.
+- Each environment gets a dedicated Keycloak instance (not shared); admin credentials are auto-generated and stored in a Kubernetes secret.
+- `keycloak-init` creates `master` and `staff` realms with associated OIDC clients (`openg2p-superset`, `openg2p-opensearch`, `openg2p-kafka`, `openg2p-minio`, `openg2p-odk`, `staff-portal`).
+- `client-secrets-sync` fetches OIDC client secrets from Keycloak and stores them as Kubernetes secrets.
+- Two Keycloak URL paths are maintained: `global.keycloakInternalUrl` (pod-to-pod HTTP) and `global.keycloakBaseUrl`/`global.keycloakExternalIssuerUrl` (browser-facing HTTPS OAuth redirects).
+- All services share a single PostgreSQL instance by default; `postgres-init` creates per-service databases and users with randomly generated passwords.
+- External PostgreSQL is supported by setting `global.postgresqlHost`, `global.postgresqlSecret`, and `global.postgresqlSecretKey`; the superuser secret must be pre-created before `helm install`.
+- Log retention is managed via an OpenSearch ISM policy; default retention is 7 days for `logstash-*` indexes (configurable via `opensearch.ismPolicy.retentionDays`).
+- A default OpenSearch saved search is auto-imported on install with ERROR filter toggle and pod-name substring search (configurable via `opensearch.savedSearch.enabled`).
+- Default resource limits are sandbox-friendly (e.g., Keycloak: 1Gi memory / 512m JVM heap); production deployments should override these.
+- The Audit Manager service (Kafka-backed, stores audit trail in PostgreSQL) is included in `openg2p-commons-services` as of the 2.0.0-develop in-progress version.
+- Helm `global.*` values from parent charts propagate to subcharts; parent values take precedence over subchart overrides.
+- Version 1.x was a single chart; stable frozen versions include 1.0.0 (21-Jan-2026) and in-progress 1.1.0-develop and 1.2.0-develop.
+- Stable v2.0.0 was released 21-Apr-2026; it is NOT compatible with 1.x.
 
 ## Terminology introduced
 
-- **openg2p-commons-base** — the infrastructure-layer Helm chart (Keycloak, PostgreSQL, Redis, Kafka, OpenSearch, MinIO, SoftHSM, Mail, Client Secrets Sync).
-- **openg2p-commons-services** — the application-layer Helm chart (Superset, eSignet, Keymanager, ODK Central, Master Data, Reporting, Artifactory, IAM Service, Audit Manager).
-- **keycloak-init** — Kubernetes Job that creates Keycloak realms, clients, and themes post-install.
-- **postgres-init** — Kubernetes Job that creates per-service databases and users in the shared PostgreSQL instance.
-- **client-secrets-sync** — Kubernetes Job that fetches OIDC client secrets from Keycloak and stores them as K8s secrets.
-- **ISM policy (Index State Management)** — OpenSearch policy used to automate log retention and index lifecycle.
-- **per-environment Keycloak** — architecture pattern where each deployed environment owns its own Keycloak instance rather than sharing one across environments.
-- **SoftHSM** — software-based Hardware Security Module used for key management within the commons stack.
-- **Audit Manager** — new service in 2.0.0-develop; centralised audit event collector backed by Kafka, persisting to PostgreSQL.
+- **openg2p-commons-base** — the infrastructure-layer Helm chart (installed first); includes Keycloak, PostgreSQL, Redis, Kafka, OpenSearch, MinIO, SoftHSM, and supporting init/sync jobs.
+- **openg2p-commons-services** — the application-services-layer Helm chart (depends on base); includes Superset, eSignet, Keymanager, ODK Central, IAM Service, Audit Manager, and others.
+- **keycloak-init** — Kubernetes Job that creates Keycloak realms, clients, and themes after Keycloak is running.
+- **postgres-init** — Kubernetes Job that creates per-service databases and users in PostgreSQL.
+- **client-secrets-sync** — component that fetches OIDC client secrets from Keycloak and writes them to Kubernetes secrets.
+- **ISM (Index State Management)** — OpenSearch policy used to automate log index retention and deletion.
+- **SoftHSM** — software Hardware Security Module used for cryptographic key management.
+- **Audit Manager** — centralized audit event collector service, Kafka-backed, persisting to PostgreSQL.
+- **global.keycloakInternalUrl** — Helm global for the in-cluster Keycloak HTTP URL used by backend pods.
+- **global.keycloakBaseUrl / global.keycloakExternalIssuerUrl** — Helm globals for the browser-facing HTTPS Keycloak URL.
 
 ## Cross-references
 
-- OpenG2P Commons Deployment repository (GitHub: OpenG2P/openg2p-commons-deployment)
-- OpenG2P Deployment Model (new architecture documentation, referenced as `openg2p-deployment-model.md`)
-- Environment Installation instructions (`deployment-instructions/environment-installation.md`)
-- Rancher (Kubernetes management platform whose hook-skipping behaviour drove the two-chart split)
+- OpenG2P Commons Deployment repository (`github.com/OpenG2P/openg2p-commons-deployment`)
+- OpenG2P deployment model / new architecture documentation (`openg2p-deployment-model.md`)
+- Environment installation instructions (`deployment-instructions/environment-installation.md`)
 - Keycloak (identity provider, OIDC/OAuth2)
-- PostgreSQL / Bitnami PostgreSQL chart (shared database)
-- Redis, Kafka, OpenSearch, MinIO, SoftHSM (infrastructure components in commons-base)
-- Superset, eSignet, Keymanager, ODK Central (application components in commons-services)
-- Fluent Operator (log shipping agent routing pod logs to OpenSearch)
-- Prometheus + Grafana via Rancher Monitoring (recommended for production resource alerting)
+- PostgreSQL (shared database, with Bitnami chart for embedded; external RDS/Cloud SQL supported)
+- Redis (cache; two instances: with and without auth)
+- Kafka (message broker)
+- OpenSearch (search, analytics, log aggregation)
+- MinIO (object storage)
+- eSignet (digital signature service)
+- Keymanager (MOSIP cryptographic key management)
+- ODK Central (data collection)
+- Superset (data visualization)
+- Fluent Operator (log shipping from pods to OpenSearch)
+- Rancher (Kubernetes management platform; driver of the no-hooks design decision)
 
 ## Notes for synthesis
 
-- The 1.x → 2.x split is a breaking change; any entity or deployment pages referencing 1.x commons charts should note incompatibility.
-- The `2.0.0-develop` branch is in-progress and adds the Audit Manager and the OpenSearch default saved search; these features are not yet in the stable 2.0.0 tag.
-- The source does not document specific Helm chart values exhaustively — it documents design rationale and selected configuration patterns. A deeper values reference would require reading the chart source directly.
-- External PostgreSQL TLS is explicitly out of scope for the standard chart; synthesis passes covering production hardening should flag this gap.
-- The ISM policy job applies retroactively to pre-existing indexes on upgrade — worth noting in any playbook covering OpenSearch upgrades.
+- The explicit incompatibility between v1.x and v2.x is significant for any entity page covering Commons deployment — migration path between versions is not described in this source.
+- The Audit Manager service appears only in the 2.0.0-develop (in-progress) version table; its inclusion in stable 2.0.0 is not confirmed by this source and should be flagged as low confidence until a stable release note confirms it.
+- TLS for external PostgreSQL is explicitly out of scope for the standard chart — worth noting in any deployment guidance page.
+- The default sandbox resource limits table is detailed enough to be surfaced in an entity page on Commons deployment sizing.
+- This source does not describe upgrade procedures from 1.x to 2.x — a gap worth tracking.
