@@ -95,11 +95,25 @@ async function checkSourceIntegrity(pages: LoadedPage[]): Promise<LintIssue[]> {
 }
 
 const REQUIRED_BODY_SECTIONS: Record<string, string[]> = {
-  entity: ["## Purpose", "## Public surface", "## Data model", "## Dependencies", "## Deployment shape", "## Where to read deeper"],
+  entity: [
+    "## Purpose",
+    "## Public surface",
+    "## Data model",
+    "## Rationale",
+    "## Dependencies",
+    "## Cross-layer flows",
+    "## Deployment shape",
+    "## Where to read deeper",
+  ],
   source: ["## Origin", "## Summary", "## Key claims", "## Terminology introduced", "## Cross-references", "## Notes for synthesis"],
   comparison: ["## Purpose", "## Cluster", "## How they fit together", "## Distinctions", "## Open questions"],
   concept: ["## Definition", "## Where it appears", "## Variants and decisions", "## Related concepts"],
+  flow: ["## Trigger", "## Steps", "## State transitions", "## Failure modes", "## Variants", "## Where to read deeper"],
 };
+
+// `## State and lifecycle` is a conditional entity section: required when the
+// entity carries lifecycle state, omitted otherwise. We don't enforce it
+// structurally — the lens-guard rules do the meaningful checks.
 
 function checkSectionConformance(pages: LoadedPage[]): LintIssue[] {
   const issues: LintIssue[] = [];
@@ -167,6 +181,113 @@ function checkPlaybookDiscoveryItems(pages: LoadedPage[]): LintIssue[] {
   return issues;
 }
 
+/**
+ * Extract the body of a single H2 section from a page. Returns the text
+ * between the named heading and the next H2 (or end of document). Returns
+ * empty string if the heading is absent.
+ */
+function extractH2Section(body: string, heading: string): string {
+  const re = new RegExp(`^${heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "m");
+  const m = re.exec(body);
+  if (!m) return "";
+  const start = m.index + m[0].length;
+  const after = body.slice(start);
+  const next = after.search(/^##\s+/m);
+  return next >= 0 ? after.slice(0, next) : after;
+}
+
+/**
+ * Count markdown table rows (excluding header + separator) in a chunk of text.
+ * Heuristic: a "table row" is a line that starts and ends with `|` and
+ * contains at least two more `|` characters between them.
+ */
+function countTableRows(text: string): number {
+  let total = 0;
+  let separators = 0;
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line.startsWith("|") || !line.endsWith("|")) continue;
+    if (line.split("|").length < 4) continue;
+    if (/^\|\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|$/.test(line)) {
+      separators++;
+      continue;
+    }
+    total++;
+  }
+  // Exclude one header row per detected table separator.
+  return Math.max(0, total - separators);
+}
+
+const ENTITY_SURFACE_THRESHOLD = 10;
+const ENTITY_DATAMODEL_THRESHOLD = 12;
+
+function checkEntityPublicSurfaceMirror(pages: LoadedPage[]): LintIssue[] {
+  const issues: LintIssue[] = [];
+  for (const p of pages) {
+    if (p.fm.type !== "entity") continue;
+    const section = extractH2Section(p.body, "## Public surface");
+    if (!section) continue;
+    const rowCount = countTableRows(section);
+    // Bullet enumerations also count.
+    const bulletCount = (section.match(/^\s*[-*]\s+/gm) ?? []).length;
+    const enumerated = Math.max(rowCount, bulletCount);
+    if (enumerated > ENTITY_SURFACE_THRESHOLD) {
+      issues.push({
+        file: p.rel,
+        level: "warning",
+        message: `lens-guard: '## Public surface' enumerates ${enumerated} entries (threshold ${ENTITY_SURFACE_THRESHOLD}). Characterise the surface and point at the OpenAPI/proto/schema in 'Where to read deeper' instead of mirroring it.`,
+      });
+    }
+  }
+  return issues;
+}
+
+function checkEntityDataModelMirror(pages: LoadedPage[]): LintIssue[] {
+  const issues: LintIssue[] = [];
+  for (const p of pages) {
+    if (p.fm.type !== "entity") continue;
+    const dm = extractH2Section(p.body, "## Data model");
+    if (!dm) continue;
+    const rowCount = countTableRows(dm);
+    if (rowCount <= ENTITY_DATAMODEL_THRESHOLD) continue;
+
+    const wtrd = extractH2Section(p.body, "## Where to read deeper");
+    const sources = (Array.isArray(p.fm.sources) ? p.fm.sources : []).filter(
+      (s): s is string => typeof s === "string",
+    );
+    const hasMigrationPointer =
+      /migration|schema\.prisma|\.sql|\.proto|graphql/i.test(wtrd) ||
+      sources.some((s) => /migration|schema\.prisma|\.sql|\.proto|graphql/i.test(s));
+
+    if (hasMigrationPointer) {
+      issues.push({
+        file: p.rel,
+        level: "warning",
+        message: `lens-guard: '## Data model' has ${rowCount} table rows AND a migration/schema source is available. Point at the migration file rather than enumerating columns; carry only relationships and meaning here.`,
+      });
+    }
+  }
+  return issues;
+}
+
+function checkEntityMissingRationale(pages: LoadedPage[]): LintIssue[] {
+  const issues: LintIssue[] = [];
+  for (const p of pages) {
+    if (p.fm.type !== "entity") continue;
+    const c = p.fm.confidence;
+    if (c !== "high" && c !== "medium") continue;
+    const rationale = extractH2Section(p.body, "## Rationale").trim();
+    if (rationale.length < 40) {
+      issues.push({
+        file: p.rel,
+        level: "warning",
+        message: `lens-guard: confidence is '${c}' but '## Rationale' is empty or trivial. High/medium confidence with no rationale is suspicious — the source may have been mirrored without capturing meaning.`,
+      });
+    }
+  }
+  return issues;
+}
+
 function checkOrphans(pages: LoadedPage[], slugIdx: Map<string, LoadedPage>): LintIssue[] {
   const inbound = new Map<string, number>();
   const linkRe = /\[\[([a-z0-9][a-z0-9-]*)\]\]/g;
@@ -188,7 +309,8 @@ function checkOrphans(pages: LoadedPage[], slugIdx: Map<string, LoadedPage>): Li
       p.fm.type === "log" ||
       p.fm.type === "overview" ||
       p.fm.type === "research-queue" ||
-      p.fm.type === "contradictions"
+      p.fm.type === "contradictions" ||
+      p.fm.type === "glossary"
     )
       continue;
     if ((inbound.get(slug) ?? 0) === 0) {
@@ -226,6 +348,9 @@ export async function lint(): Promise<void> {
   allIssues.push(...(await checkSourceIntegrity(pages)));
   allIssues.push(...checkSectionConformance(pages));
   allIssues.push(...checkPlaybookDiscoveryItems(pages));
+  allIssues.push(...checkEntityPublicSurfaceMirror(pages));
+  allIssues.push(...checkEntityDataModelMirror(pages));
+  allIssues.push(...checkEntityMissingRationale(pages));
   allIssues.push(...checkOrphans(pages, slugIdx));
   allIssues.push(...checkDates(pages));
 

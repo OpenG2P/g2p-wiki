@@ -6,6 +6,8 @@ node_modules/
 .env.local
 .env.*.local
 
+.claude/
+
 # Generated raw mirrors — ingest regenerates these from source.
 # Keep MANIFEST.yaml (it is configuration, not generated content).
 raw/*

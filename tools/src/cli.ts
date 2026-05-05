@@ -33,7 +33,7 @@ Examples:
 `;
 
 async function main(): Promise<void> {
-  const [, , cmd, sub] = process.argv;
+  const [, , cmd, sub, arg3] = process.argv;
 
   if (!cmd) {
     console.log(USAGE);
@@ -54,7 +54,7 @@ async function main(): Promise<void> {
 
   if (cmd === "synthesise" || cmd === "synthesize") {
     if (sub === "sources") return await synthesiseSources();
-    if (sub === "entities") return await synthesiseEntities();
+    if (sub === "entities") return await synthesiseEntities(arg3);
     if (sub === "cross") return await synthesiseCross();
     error(`Unknown synthesise target: ${sub}`);
     console.log(USAGE);

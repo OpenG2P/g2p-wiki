@@ -103,14 +103,17 @@ Abstract ideas that have meaning beyond a specific OpenG2P implementation. Examp
 - `## Related concepts` — bulleted list of [[wiki-links]] to related concepts.
 
 #### entity
-Concrete things: an OpenG2P module, an external system, a repository, a deployment artefact. Example: `entity-social-registry.md`, `entity-mosip.md`. Body schema:
+Concrete things: an OpenG2P module, an external system, a repository, a deployment artefact. Example: `entity-social-registry.md`, `entity-mosip.md`. The entity page is **the lens layer for one repository or service** — it carries the meaning, points at the code for the spelling. Body schema:
 
-- `## Purpose` — one paragraph describing what this thing is. Derive from sources; do not speculate.
-- `## Public surface` — what the entity exposes: HTTP endpoints (paths and methods), events published or consumed, CLI commands, UI surfaces. Signatures only — no handler bodies.
-- `## Data model` — key entities, tables, or schemas the thing defines. Reference migration files or schema files where the model is canonically defined.
-- `## Dependencies` — internal (other OpenG2P entities) and external (databases, message brokers, identity providers).
-- `## Deployment shape` — how it runs in production. Pull from helm charts, Dockerfile, docker-compose. Number of services, data stores, config surface size.
-- `## Where to read deeper` — pointers to the most informative source files. Use rel_paths under `raw/`.
+- `## Purpose` — one paragraph: what this thing IS and what role it plays in the OpenG2P stack. Derive from sources; do not speculate.
+- `## Public surface` — **characterise** the surface. Number of endpoints/events/commands, how they group by domain, the auth or permission pattern, the naming convention, anything unusual. **Do not enumerate every path.** Point at the OpenAPI spec, proto file, GraphQL schema, or controller `__init__.py` in `Where to read deeper`. Enumerate a specific endpoint only when (a) there is no machine-readable spec to point at, or (b) the endpoint carries non-obvious meaning the spec can't convey (semantics, lifecycle implications, deprecated status).
+- `## Data model` — key entities the thing owns and **the relationships and meaning between them**. Do not enumerate columns; point at migration files or schema files. State the role of each entity in one line, name non-FK relationships and lifecycle states the data carries, flag tables whose purpose is non-obvious from the schema alone.
+- `## Rationale` — why is this entity shaped the way it is? Why this split (monorepo vs polyrepo, sync vs async, this dependency vs that)? Trade-offs visible in the source, design decisions captured in commits or docs. Empty section is allowed when sources are silent — set `confidence: needs-review` so an admin can fill it.
+- `## State and lifecycle` — state machines this entity owns, even when fragmented across files. Required when the entity carries lifecycle state (e.g., `PENDING → APPROVED → REJECTED`); omit when not applicable.
+- `## Dependencies` — internal (other OpenG2P entities, named) and external (databases, brokers, IdPs, object storage). Versions only when load-bearing.
+- `## Cross-layer flows` — flows this entity participates in, as a bullet list with `[[wiki-link]]` to a `flow` page. Synthesis only links to flows that exist; humans add cross-references as flow pages are written.
+- `## Deployment shape` — how it runs in production. Number of services, data stores, config surface size. Point at the helm chart / Dockerfile / docker-compose; do not duplicate values files.
+- `## Where to read deeper` — pointers to the most informative source files. Use rel_paths under `raw/`. Prefer specs (OpenAPI, proto, schema, migrations) over prose.
 
 Entity-page frontmatter additionally requires `commit_sha` (the SHA of the source commit, when applicable).
 
@@ -132,6 +135,21 @@ Cross-cutting analyses that span multiple entities or concepts. Example: `compar
 - `## How they fit together` — architectural relationships, data flow, control flow.
 - `## Distinctions` — what distinguishes each entity from the others.
 - `## Open questions` — anything unclear from the source entities.
+
+#### flow
+A directed, sequential trace of a request, event, or job as it crosses entity boundaries. Example: `flow-partner-ingest.md` (Partner API → core classify/enrich → Changerequest Controller → store). Flow pages capture cross-layer behaviour that is invisible when reading any single repo. Body schema:
+
+- `## Trigger` — what initiates the flow (HTTP request, scheduled job, upstream event).
+- `## Steps` — ordered steps. Each names the entity, the surface it crosses (endpoint / event / table write), and what happens. Reference the entity with `[[wiki-link]]`.
+- `## State transitions` — what changes in the data store / message bus at each step. State machines the flow drives.
+- `## Failure modes` — what can go wrong, where it surfaces, and how the flow recovers (or doesn't).
+- `## Variants` — market-, site-, or config-driven differences in the flow.
+- `## Where to read deeper` — pointers to the canonical source files for each step.
+
+Flow pages are written by humans or by a dedicated synthesis pass; they are not produced by `synthesise:entities`. They are the place to capture cross-layer meaning that no individual entity page can carry.
+
+#### glossary
+A single durable file (`wiki/glossary.md`) that maps OpenG2P vocabulary across audiences. Each entry: term, what it means in code, what it means in product docs, what operators call it, and which page is canonical. Synthesis seeds entries from `source` pages' "Terminology introduced" lists; humans curate the cross-audience mappings. Not regenerated wholesale; updated incrementally.
 
 #### research-queue
 A single durable file (`wiki/research-queue.md`) that tracks unresolved questions and gaps surfaced during querying. Not regenerated by synthesis; updated only via the interactive "Track this" workflow or by hand. Entries have an H3 heading with a kebab-case id, plus the fields `Question`, `Surfaced`, `Where to look`, and `Status` (`open`, `in-progress`, `resolved`, `not-applicable`). Resolved entries move to a `## Resolved` section with the resolving page linked.
@@ -210,6 +228,10 @@ Run before every commit and on schedule. Lint does not call an LLM; it is a dete
 - **Orphan detection** — wiki pages with no inbound links from any other page (warning, not error).
 - **Index drift** — `wiki/index.md` lists every wiki page exactly once.
 - **Stale frontmatter** — `updated:` timestamp is not in the future and not before `created:`.
+- **Lens guard — entity public surface mirror** — warn (not error) if an entity page's `## Public surface` enumerates more than ~10 endpoint/method rows. This is a heuristic for "is this page mirroring the OpenAPI spec instead of summarising it?". Adjust the threshold per entity if a real surface needs more.
+- **Lens guard — entity data model column mirror** — warn if an entity page's `## Data model` contains a markdown table with more than ~12 rows that look like column definitions, AND a migration file is listed in `Where to read deeper`. Indicates the page is reproducing the schema rather than pointing at it.
+- **Lens guard — entity missing rationale** — warn if `## Rationale` is empty or absent and `confidence` is `high` or `medium`. High confidence with no rationale is suspicious — the source might have been mirrored without the meaning being captured.
+- **Flow integrity** — every `flow-*` page referenced from an entity's `## Cross-layer flows` resolves to an actual flow page (error, same as broken wiki-links).
 
 Lint failures block commits. Warnings are reported but do not block.
 
@@ -308,9 +330,34 @@ Lint surfaces every `needs-review` page in a report.
 ## What synthesis must not do
 
 - Invent facts not supported by `raw/`.
-- Mirror source code into wiki pages — entity pages summarise structure and link to code at a pinned SHA.
+- **Mirror source material into wiki pages.** Lens, not mirror. Do not enumerate every endpoint when an OpenAPI spec exists; do not enumerate every column when a migration file exists; do not paste handler bodies. Characterise the surface, name the meaning, point at the source. (See "Governing principle — lens, not mirror" above.)
 - Auto-merge content from `lessons/` into entity or concept pages. Lessons are surfaced alongside, never folded in silently.
 - Write to `raw/`. Synthesis only reads from `raw/` and writes to `wiki/`.
+
+### Mirror vs lens — worked example
+
+Bad (mirror) — the page restates the OpenAPI spec:
+
+> ```
+> ## Public surface
+> | Method | Path | Handler |
+> | POST | /data-model/create_data_model | DataModelController.create |
+> | POST | /data-model/get_data_model | DataModelController.get |
+> | ... 47 more rows ...
+> ```
+
+Good (lens) — the page characterises the surface and points at the spec:
+
+> ```
+> ## Public surface
+> ~50 POST endpoints across 9 controller groups (registry-config, data-model, ingestion-config, ingestion-data, documents, change-requests-core-data, completion-score, attributes, intake-form-data). All gated by `iam_core` permission decorators using `<resource>:<action>` strings. No GET endpoints — the API is RPC-shaped, not REST. Full path list in `openapi-staff-portal.json`.
+>
+> Notable endpoints worth calling out individually:
+> - `POST /partner/ingest_data` — entry point for the partner ingest flow ([[flow-partner-ingest]]). Dispatches on the `?data_model=` query param.
+> - `POST /dci/registry/sync/search` — DCI-envelope search; not a typical CRUD endpoint, follows the DCI sync-search protocol.
+> ```
+
+The lens version is shorter, more durable (route additions don't invalidate it), and carries meaning the spec can't.
 
 ## Operating order
 

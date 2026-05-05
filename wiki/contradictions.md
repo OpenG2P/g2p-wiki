@@ -25,6 +25,36 @@ Items in `## Resolved` are preserved verbatim across regenerations.
 
 ### Severity: high
 
+#### farmer-registry-celery-broker-rabbitmq-vs-redis
+
+- **Topic:** Whether the Celery message broker supplied by the base Registry Gen2 Helm chart is RabbitMQ or Redis
+- **Page A:** [[entity-farmer-registry]] — RabbitMQ is the message broker for Celery, inherited from the base chart.
+- **Page B:** [[entity-openg2p-registry-gen2-deployment]] — Redis is the in-cluster message broker (via bundled sub-chart v19.6.4); RabbitMQ appears nowhere in the dependency list or deployment templates.
+- **Notes:** An operator provisioning infrastructure for the Farmer Registry would prepare RabbitMQ based on the entity page, but the actual base Helm chart ships Redis — using the wrong broker would cause all Celery workers to fail at startup.
+
+#### nsr-celery-broker-rabbitmq-vs-redis
+
+- **Topic:** Whether the Celery message broker supplied by the base Registry Gen2 Helm chart is RabbitMQ or Redis (NSR instance of the same disagreement)
+- **Page A:** [[entity-national-social-registry]] — RabbitMQ is the message broker for Celery async tasks, referenced in the base chart.
+- **Page B:** [[entity-openg2p-registry-gen2-deployment]] — Redis is the in-cluster message broker (via bundled sub-chart v19.6.4); RabbitMQ is absent from the base chart's dependency list.
+- **Notes:** Same root conflict as farmer-registry-celery-broker-rabbitmq-vs-redis; both wrapper-chart entity pages independently assert RabbitMQ, suggesting the error was introduced during synthesis — the base deployment entity is the authoritative source and should take precedence.
+
+### Severity: medium
+
+#### farmer-extension-local-package-vs-separate-repo
+
+- **Topic:** Whether the farmer-domain extension code lives inside the Farmer Registry repository or in a separate openg2p-registry-gen2-extensions repository
+- **Page A:** [[entity-farmer-registry]] — The domain extension is a local Python package at farmer-extension/ within the Farmer Registry repository.
+- **Page B:** [[source-gitbook-products-registry-farmer-registry]] — The farmer-domain extensions come from the separate openg2p-registry-gen2-extensions repository.
+- **Notes:** A developer locating the agricultural ORM models, Pydantic schemas, or domain services would look in two different places depending on which page they read; the correct repository path determines where to file issues, submit PRs, or pin a version.
+
+## Resolved` and add a `Resolved:` line with date + notes.
+Items in `## Resolved` are preserved verbatim across regenerations.
+
+## Open
+
+### Severity: high
+
 #### celery-broker-redis-vs-rabbitmq
 
 - **Topic:** Whether Redis or RabbitMQ is the Celery message broker for the Registry Gen2 platform

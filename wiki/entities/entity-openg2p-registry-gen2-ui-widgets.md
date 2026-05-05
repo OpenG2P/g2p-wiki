@@ -6,117 +6,105 @@ commit_sha: 5d73b90b841d9a658b8534d4f3fe582bc9ff8c34
 sources:
   - raw/repos/openg2p-registry-gen2-ui-widgets/README.md
   - raw/repos/openg2p-registry-gen2-ui-widgets/package.json
-  - raw/repos/openg2p-registry-gen2-ui-widgets/docs/jsoneditor-usage.md
   - raw/repos/openg2p-registry-gen2-ui-widgets/docs/section-builder-design.md
+  - raw/repos/openg2p-registry-gen2-ui-widgets/docs/jsoneditor-usage.md
   - raw/repos/openg2p-registry-gen2-ui-widgets/docs/section-builder-host-integration.md
-related: []
-tags: [ui, frontend, react, typescript, forms, widgets, registry, json-schema]
-created: 2026-05-01
-updated: 2026-05-01
-confidence: high
+related:
+  - entity-openg2p-registry-gen2-staff-portal-ui
+tags:
+  - frontend
+  - react
+  - widget-library
+  - registry-gen2
+  - form-rendering
+  - ui
+created: 2026-05-05
+updated: 2026-05-05
+confidence: medium
 ---
 
 ## Purpose
 
-`@openg2p/registry-widgets` (v1.1.0-dev.2) is a TypeScript React library that renders dynamic forms from JSON UI schema configurations for the OpenG2P Registry Gen 2 system. It follows a layered, plugin-driven architecture — Application → Widget Registry → Widget Components → Core Hooks → Redux State Management → Utilities — that separates concerns so host applications can drive all form behaviour declaratively through JSON without modifying library code. The library ships 20 pre-built widgets, full Redux-backed state management, Zod validation, i18next internationalisation, geo-hierarchy cascading dropdowns, dirty tracking, and a dual-panel SectionBuilder tool for visually authoring or editing the JSON schemas that drive those forms.
+`@openg2p/registry-widgets` is a declarative React component library that renders dynamic forms from JSON UI schemas. It is the shared frontend rendering layer for the OpenG2P Registry Gen2 system — consumed by the Staff Portal UI and potentially other Registry Gen2 frontends. Rather than encoding form layouts in code, host applications define sections and widgets as JSON configurations; this library interprets those configurations and renders the appropriate React components, handling state management, validation, conditional visibility, data binding, and formatting entirely within the library boundary. It is distributed as an npm package (MPL-2.0), not deployed as a standalone service.
 
 ## Public surface
 
-### React components
+This is a component library, not a REST API. Its surface is the set of React components, hooks, and TypeScript types it exports. Key exports:
 
-| Component | Description |
-|---|---|
-| `WidgetProvider` | React context provider; wraps any subtree that renders widgets; requires a Redux store created by `createWidgetStore` |
-| `WidgetRenderer` | Resolves a widget name from the registry and renders the matching component from a JSON config object |
-| `SectionBuilder` | Dual-panel component (JSON editor left, visual tree-and-property editor right) for authoring or editing `SectionConfig` objects; accepts `initialSection`, `onChange`, `onSave` props |
-| `JSONEditorPanel` | Standalone JSON-tree editor wrapping `json-edit-react`; exported from `@openg2p/registry-widgets/dist/components/SectionBuilder`; accepts `section: SectionConfig` and `onChange: (section: SectionConfig) => void` |
+- `WidgetProvider` / `createWidgetStore` — Redux context setup; host applications wrap their app once.
+- `WidgetRenderer` — renders a single widget from a config object; the atomic unit.
+- `SectionBuilder` — dual-panel design-time tool for authoring `SectionConfig` JSON (visual tree editor + raw JSON editor).
+- `JSONEditorPanel` — the JSON-editor half of SectionBuilder, usable standalone.
+- `useBaseWidget` — the core React hook; provides value, error, touched, isVisible, isEnabled, onChange, onBlur, dataSourceOptions, and formattedValue to any widget component.
+- `SectionConfig` and related TypeScript types — the schema contract between stored configurations and the renderer.
 
-### Hooks
-
-| Hook | Returns |
-|---|---|
-| `useBaseWidget({ config })` | `{ widgetId, value, formattedValue, error, touched, loading, isVisible, isEnabled, onChange, onBlur, setError, getFieldValue, dataSourceOptions, config }` |
-| `useWidgetTranslation` | i18next-backed translation helper for widget labels and messages |
-
-### Factories and utilities
-
-| Export | Description |
-|---|---|
-| `createWidgetStore()` | Creates and returns a pre-configured Redux store for use with `WidgetProvider` |
-
-### Widget registry
-
-The Widget Registry layer accepts programmatic registration of new widget components by name, enabling host applications to extend the library without forking it. All 20 built-in widgets are pre-registered at library initialisation.
-
-### Pre-built widgets (20)
-
-Includes at minimum: `text`, `number`, `date`, `select`, `boolean`, and a `HeaderSection` widget; the full list includes table, group, and layout-type widgets. Widget type is declared in config via `'widget-type': 'input' | 'layout' | 'table' | 'group'`.
+The widget configuration contract (`widget`, `widget-type`, `widget-id`, `widget-data-path`, `widget-required`, validation sub-object, format sub-object, conditional sub-objects, data-source sub-object) is the primary API surface an integrator must understand. Full type definitions are in `dist/index.d.ts`.
 
 ## Data model
 
-The library defines a hierarchical configuration schema (TypeScript types, no DB migrations — this is a client-side package):
+There is no database — all state is transient Redux store and the JSON configuration that host applications persist. The key structures are:
 
-**`SectionConfig`**
-- `section-id` (string, required)
-- `section-title` (string)
-- `section-editable` (boolean)
-- `section-column-span` (number)
-- `panels` (array of `PanelConfig`, required)
+- **UISchema / SectionConfig** — a JSON document describing a hierarchy of Sections → Panels → Widgets. Panels can nest (recursive). This is the format stored by the staff portal backend and fed to the renderer.
+- **Widget config object** — leaf-level descriptor: widget type name, ID, data-binding path (dot-notation, single or multi-path), validation rules, format rules, conditional logic, and data source reference.
+- **Redux widget store** — runtime state for a rendered form: widget values keyed by `widget-id`, error arrays, touched flags, loading states for async data sources, and resolved option lists for select widgets. Created per `WidgetProvider` instance; does not persist across page navigations unless the host persists it explicitly.
 
-**`PanelConfig`**
-- `panel-id` (string, required)
-- `panel-orientation`: `'horizontal' | 'vertical'`
-- `panel-column-span` (number)
-- `panels` (nested array of `PanelConfig` — panels are recursively nestable)
-- `widgets` (array of `WidgetConfig`)
+The data-binding path (`widget-data-path`) is the join key between a widget and the registry beneficiary data object — it uses dot-notation to read and write nested fields (e.g., `person.address.city`). Multi-path bindings are also supported via a record mapping named keys to paths.
 
-**`WidgetConfig`** (minimal required fields)
-- `widget` (string — registry key, e.g. `'text'`, `'number'`, `'date'`, `'select'`)
-- `'widget-type'`: `'input' | 'layout' | 'table' | 'group'`
-- `'widget-id'` (string, unique within a form)
-- `'widget-data-path'` (string or `Record<string, string>` for multi-path binding, dot-notation)
-- `'widget-label'` (string)
-- `'widget-required'` (boolean)
-- `'widget-data-validation'` — nested object: `{ validationType?, required?, min?, max?, regex?, zodSchema? }`
-- `'widget-data-source'` — static array, API endpoint, or schema reference
-- `'widget-format'` — date, currency, phone, number, or text format config
-- `'widget-condition'` — show/hide or enable/disable expressions referencing other field values
+## Rationale
 
-The Redux slice (Widget Slice) holds runtime state per widget: current value, errors, touched flag, loading flag, and data-source options. The SectionBuilder JSON schema is validated against TypeScript-derived schemas for sections, panels, and widgets; the `JSONEditorPanel` component surfaces validation errors inline.
+The JSON-schema-driven rendering model decouples form layout from application code: a registry administrator can change which fields appear in a section — and in what order, with what validation — by editing a stored JSON document rather than deploying frontend code. This is the central architectural bet. It requires the library to be expressive enough to capture all field types the Registry Gen2 use case needs, which drove the 20-widget catalog and the rich configuration contract.
+
+The six-layer stack (Application → Widget Registry → Components → Core Hooks → State → Utilities) is a deliberate extensibility boundary: host applications register custom widget components by name into the Widget Registry, and those custom widgets consume the same `useBaseWidget` hook, getting state management and validation for free without touching library internals.
+
+Redux is used rather than local component state because multi-section forms need cross-section coordination: the Form Handle API lets the host drive validation and submission across sections, and Dirty Tracking must aggregate unsaved-state across all sections simultaneously. Neither is tractable with component-local state.
+
+The `SectionBuilder` dual-panel tool (JSON editor + visual tree) exists so that non-engineer staff or system configurators can author and preview `SectionConfig` JSON without writing code, then paste or save the result. It is an authoring tool shipped inside the library rather than as a separate application, enabling any host application that embeds it to offer in-place schema editing.
+
+## State and lifecycle
+
+At runtime the Redux store holds the live form state for each section. The library models widget lifecycle as:
+
+- **Uninitialized** → widget mounted, no value
+- **Pristine** → value present (possibly default), not yet touched
+- **Touched** → user has blurred the field; validation errors may be shown
+- **Dirty** → value differs from the persisted/loaded value; section-level dirty flag raised
+- **Submitting** → host calls Form Handle API; library runs all validators synchronously, returns error map; on clean, host proceeds with submission
+- **Loading** (select/dropdown only) → data source fetch in flight; widget disabled until resolved
+
+Conditional logic evaluates on every Redux state update: field values are checked against condition rules, and `isVisible` / `isEnabled` are recomputed; widgets that become hidden are not included in submission payloads.
 
 ## Dependencies
 
-**Internal (other OpenG2P entities)**
-- None visible in the structural files. The library is consumed by OpenG2P Registry Gen 2 host applications but does not import other OpenG2P packages.
+**Internal (OpenG2P):**
+- Consumed by the Registry Gen2 Staff Portal UI; no inbound dependency from other OpenG2P libraries is visible in the sources.
 
-**External (peer dependencies — host must supply)**
-- `react` ^19.2.3
-- `react-dom` ^19.2.3
-- `@reduxjs/toolkit` ^2.11.2
-- `react-redux` ^9.2.0
-- `zod` ^4.3.6
-- `i18next` ^25.6.2
-- `react-i18next` ^16.5.0
+**External:**
+- `react` / `react-dom` ^19 — peer dependency
+- `@reduxjs/toolkit` ^2.11 / `react-redux` ^9.2 — peer; state management
+- `zod` ^4.3 — peer; typed validation schemas
+- `i18next` / `react-i18next` — peer; internationalization
+- `json-edit-react` ^1.29 — bundled (not peer); powers the JSON editor inside SectionBuilder
 
-**Runtime dependency (bundled)**
-- `json-edit-react` ^1.29.0 — powers the JSON tree editor inside `SectionBuilder` and `JSONEditorPanel`
+Build toolchain: TypeScript 5.3, Rollup 4 (produces CJS + ESM bundles + type declarations).
+
+## Cross-layer flows
+
+No flow pages exist yet for this entity. Candidate flows to create:
+
+- Form rendering flow: Staff Portal loads a `SectionConfig` from the backend → `SectionRenderer` instantiates `WidgetProvider` and walks the section tree → `WidgetRenderer` dispatches to the widget registry → components mount and hydrate values from the registry beneficiary record.
+- Section Builder authoring flow: configurator edits JSON or visual tree in `SectionBuilder` → two-way sync keeps both panels consistent → host saves the resulting `SectionConfig` JSON to the backend.
+- Form submission / validation flow: host calls Form Handle API → library runs Zod and rule-based validators across all widget states → returns error map; host consumes clean payload.
 
 ## Deployment shape
 
-This is a pure client-side npm package — there is no server process, no Dockerfile, no helm chart, and no backing data store. The build tool is Rollup; the published artefact under `dist/` contains three outputs:
+Distributed as an npm package (`@openg2p/registry-widgets`, current version `1.1.0-dev.2`). No server process, no container, no helm chart. The build produces three artefacts: `dist/index.js` (CJS), `dist/index.esm.js` (ESM), `dist/index.d.ts` (type declarations). Host applications bundle it at their own build time. The library itself is stateless at rest; all runtime state lives in the host application's Redux store instance.
 
-| File | Format |
-|---|---|
-| `dist/index.js` | CommonJS |
-| `dist/index.esm.js` | ESM |
-| `dist/index.d.ts` | TypeScript declarations |
-
-Host applications install via `npm install @openg2p/registry-widgets` and must supply the peer dependencies listed above. The package is published to npm with public access under the MPL-2.0 licence. No environment variables are required by the library itself at runtime.
+The `.env.example` in the repository root appears to belong to a task-management scaffold (it references Anthropic, OpenAI, and GitHub API keys unrelated to a widget library) — its presence is unexplained by the available structural sources and may be a tooling artefact.
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-registry-gen2-ui-widgets/README.md` — full architecture diagram, all widget config keys, `useBaseWidget` return shape, data flow description
-- `raw/repos/openg2p-registry-gen2-ui-widgets/docs/section-builder-design.md` — SectionBuilder component tree, JSON schema structure for sections/panels/widgets, two-way sync design, `SectionBuilder/` file layout
-- `raw/repos/openg2p-registry-gen2-ui-widgets/docs/jsoneditor-usage.md` — `JSONEditorPanel` prop contract and integration examples
-- `raw/repos/openg2p-registry-gen2-ui-widgets/docs/section-builder-host-integration.md` — patterns for embedding `SectionBuilder` in host application layouts
-- `raw/repos/openg2p-registry-gen2-ui-widgets/package.json` — exact peer dependency version constraints and build script definitions
+- `raw/repos/openg2p-registry-gen2-ui-widgets/README.md` — architecture diagram, layer descriptions, data-flow summary, `useBaseWidget` API, widget configuration schema
+- `raw/repos/openg2p-registry-gen2-ui-widgets/package.json` — peer dependency versions, build script, published entry points
+- `raw/repos/openg2p-registry-gen2-ui-widgets/docs/section-builder-design.md` — SectionBuilder component structure, JSON schema generation, visual builder panel layout, two-way sync design
+- `raw/repos/openg2p-registry-gen2-ui-widgets/docs/section-builder-host-integration.md` — height-adaptation patterns, flex layout contract between SectionBuilder and host
+- `raw/repos/openg2p-registry-gen2-ui-widgets/docs/jsoneditor-usage.md` — `JSONEditorPanel` standalone usage, props contract, validation behaviour

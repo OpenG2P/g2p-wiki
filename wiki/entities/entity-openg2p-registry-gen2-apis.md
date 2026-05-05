@@ -9,6 +9,7 @@ sources:
   - raw/repos/openg2p-registry-gen2-apis/docs/openapi/openapi-staff-portal.json
   - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-bene-portal-api/src/openg2p_registry_bene_portal_api/controllers/__init__.py
   - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-bene-portal-api/src/openg2p_registry_bene_portal_api/controllers/register_controller.py
+  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-bene-portal-api/src/openg2p_registry_bene_portal_api/controllers/application_controller.py
   - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/__init__.py
   - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/g2p_ingest_controller.py
   - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/__init__.py
@@ -21,164 +22,75 @@ sources:
   - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_ingestion_data_controller.py
   - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_intake_form_data_controller.py
 related: []
-tags:
-  - registry
-  - gen2
-  - api
-  - fastapi
-  - python
-  - beneficiary-portal
-  - staff-portal
-  - partner
-  - dci
-  - ingestion
-created: 2026-05-01
-updated: 2026-05-01
+tags: [registry, gen2, api, partner, staff-portal, beneficiary-portal, dci, ingestion, fastapi]
+created: 2026-05-05
+updated: 2026-05-05
 confidence: medium
 ---
 
 ## Purpose
 
-`openg2p-registry-gen2-apis` is a Python monorepo containing three FastAPI service packages that expose the HTTP API layer for the OpenG2P Registry Generation 2 platform. The three packages serve distinct audiences: the **Beneficiary Portal API** lets registered beneficiaries query registers and register sections via a self-service portal; the **Staff Portal API** provides the full administrative surface for registry staff — register data, change requests, intake forms, data models, ingestion configuration, outgestion configuration, scoring, documents, VC configuration, and UI helpers; the **Partner API** accepts bulk data ingestion from external partner systems and exposes a DCI-compliant synchronous registry search endpoint. All three packages delegate business logic to `openg2p-registry-core` controller services and enforce authentication and permission checks through the shared `openg2p-fastapi-auth` and `iam_core` libraries.
+This repository is a monorepo bundling four distinct FastAPI API surfaces for Registry Gen 2: the **Staff Portal API** (administrative back-office), the **Beneficiary Portal API** (self-service for beneficiaries), the **Partner API** (external data providers and DCI-protocol consumers), and the **Agency App API** (field staff, mentioned in the description but not yet surfaced in the structural files). Each surface is a thin controller layer — all business logic is delegated to `openg2p_registry_core` controller services. The repo's sole job is to translate HTTP requests from four different audiences into calls on those shared core services, while enforcing the correct authentication and permission model for each audience.
 
 ## Public surface
 
-### Beneficiary Portal API (`/beneficiary_portal`)
+**Staff Portal API** — roughly 50+ POST endpoints across ~18 controller groups: `registry-config`, `data-model`, `ingestion-config`, `ingestion-data`, `documents`, `change-requests-core-data`, `completion-score`, `attributes`, `intake-form-data`, `intake-form-metadata`, `register`, `register-change-request`, `register-metadata`, `outgestion-config`, `vc-config`, `verification`, `score`, `ui-helper`. Every handler is gated by `iam_core`'s `@require_permissions` decorator using `<resource>:<action>` strings (e.g. `changeRequest:create`, `dataModel:edit`, `intakeForm:approve`). The entire surface is RPC-shaped — all operations use POST regardless of whether they read or mutate state, with no REST resource conventions. Full path list in `openapi-staff-portal.json`.
 
-| Method | Path | Handler |
-|--------|------|---------|
-| POST | `/beneficiary_portal/get_register` | `RegisterController.get_register` |
-| POST | `/beneficiary_portal/get_all_registers` | `RegisterController.get_all_registers` |
-| POST | `/beneficiary_portal/get_register_sections` | `RegisterController.get_register_sections` |
+**Partner API** — two functional endpoints plus a health check:
+- `POST /partner/ingest_data` — entry point for external data providers. Dispatches to the correct ingestion pipeline based on the `?data_model=` query parameter. The absence of this parameter is handled gracefully (defaults logged, not errored). This is the primary intake channel for batch beneficiary data from partner organisations.
+- `POST /dci/registry/sync/search` — implements the DCI (Digital Convergence Initiative) sync-search envelope protocol. Not a typical CRUD endpoint; the request and response bodies follow the DCI envelope schema (`DciSearchRequestEnvelope` / `DciSearchResponseEnvelope`) rather than OpenG2P's internal G2P request/response pattern. Full schema in `openapi-partner.json`.
 
-Application endpoints (`get_my_applications`, `get_application`, `submit_application`) are stubbed in `application_controller.py` but not yet implemented at this commit.
+The partner API does not use `iam_core` `require_permissions`; partner authentication is handled separately (likely API key or OAuth at the gateway level, not visible in these controller files).
 
-### Partner API (`/partner`, `/dci`, `/ping`)
-
-| Method | Path | Handler |
-|--------|------|---------|
-| POST | `/partner/ingest_data` | `G2PIngestController.ingest_data` — accepts `?data_model=` query param |
-| POST | `/dci/registry/sync/search` | DCI-envelope search; request/response schemas `DciSearchRequestEnvelope` / `DciSearchResponseEnvelope` |
-| GET | `/ping` | Health check; returns `"pong"` |
-
-### Staff Portal API
-
-The staff portal exposes the following controller groups, each under its own prefix:
-
-**Register metadata** (`/registry-config`)
-- `POST /registry-config/create_registry_configuration`
-- `POST /registry-config/get_registry_configuration`
-- `POST /registry-config/update_registry_configuration`
-- `POST /registry-config/get_number_of_requests_pending`
-
-**Data models** (`/data-model`)
-- `POST /data-model/create_data_model` — requires `dataModel:create`
-- `POST /data-model/get_data_model` — requires `dataModel:view`
-- `POST /data-model/get_all_data_models` — requires `dataModel:view`
-- `POST /data-model/update_data_model` — requires `dataModel:edit`
-- `POST /data-model/delete_data_model` — requires `dataModel:delete`
-
-**Ingestion configuration** (`/ingestion-config`)
-- `POST /ingestion-config/create_incoming_key_path` — requires `ingestKeyPath:create`
-- `POST /ingestion-config/get_incoming_key_path` — requires `ingestKeyPath:view`
-- `POST /ingestion-config/get_all_incoming_key_paths` — requires `ingestKeyPath:view`
-- `POST /ingestion-config/update_incoming_key_path` — requires `ingestKeyPath:edit` (inferred)
-- `POST /ingestion-config/delete_incoming_key_path`
-- `POST /ingestion-config/create_semantic_pattern`
-- `POST /ingestion-config/get_semantic_pattern`
-- `POST /ingestion-config/update_semantic_pattern`
-- `POST /ingestion-config/get_all_semantic_patterns`
-- `POST /ingestion-config/delete_semantic_pattern`
-- `POST /ingestion-config/create_template`
-- `POST /ingestion-config/get_template`
-- `POST /ingestion-config/get_all_templates`
-- `POST /ingestion-config/update_template`
-- `POST /ingestion-config/delete_template`
-- `POST /ingestion-config/create_subscription_activity_log`
-- `POST /ingestion-config/get_subscription_activity_logs_by_partner`
-- `POST /ingestion-config/get_all_subscription_activity_logs`
-
-**Ingestion data** (`/ingestion-data`)
-- `POST /ingestion-data/get_ingestion_summary_data`
-- `POST /ingestion-data/search_in_ingestion_data` — requires `incomingMessage:view`
-- `POST /ingestion-data/get_raw_payload` — requires `incomingMessage:view`
-- `POST /ingestion-data/get_enriched_and_transformed_payload` — requires `incomingMessage:view`
-
-**Documents** (`/documents`)
-- `POST /documents/upload_documents` — multipart; requires `changeRequest:create`
-- `POST /documents/get_section_documents` — requires `register:view`
-- `POST /documents/get_change_request_documents` — requires `changeRequest:view`
-- `POST /documents/get_file_url` — requires `changeRequest:view`
-
-**Change requests — core data** (`/change-requests-core-data`)
-- `POST /change-requests-core-data/create_change_request_for_core_data` — requires `changeRequest:create`
-- `POST /change-requests-core-data/approve_change_request_for_core_data` — requires `changeRequest:approve`
-- `POST /change-requests-core-data/reject_change_request_for_core_data` — requires `changeRequest:approve`
-
-**Completion score** (`/completion-score`)
-- `POST /completion-score/get_ideal_completion_score_for_register` — requires `completionScore:view`
-- `POST /completion-score/get_ideal_completion_score_for_section` — requires `completionScore:view`
-- `POST /completion-score/get_computed_completion_score_for_section` — requires `completionScore:view`
-- `POST /completion-score/get_computed_completion_score_for_record` — requires `completionScore:view`
-
-**Attributes** (`/attributes`)
-- `POST /attributes/get_g2p_attribute_values` — requires `referenceData:view`
-
-**Intake form data** (`/intake-form-data`)
-- `POST /intake-form-data/save_intake_form_submission` — requires `intakeForm:create`
-- `POST /intake-form-data/finalize_intake_form_submission` — requires `intakeForm:create`
-- `POST /intake-form-data/delete_intake_form_submission` — requires `intakeForm:create`
-- `POST /intake-form-data/approve_intake_form_submission` — requires `intakeForm:approve`
-- `POST /intake-form-data/reject_intake_form_submission` — requires `intakeForm:approve`
-- `POST /intake-form-data/get_intake_form_submission`
-- `POST /intake-form-data/search_in_intake_form_submissions`
-- `POST /intake-form-data/get_tab_records`
-- `POST /intake-form-data/get_deduplication_intake_form_register_results`
-- `POST /intake-form-data/get_deduplication_intake_form_intake_form_results`
-- `POST /intake-form-data/get_intake_form_submissions_summary`
-
-Additional controller groups visible in `__init__.py` but not fully extractable from provided truncated files: `G2PRegisterDataController`, `G2PRegisterChangerequestController`, `G2PRegisterMetadataController`, `G2PRegisterTabMetadataController`, `G2PRegisterSectionMetadataController`, `G2POutgestionConfigurationController`, `G2PTemplateFileController`, `G2PRegistryThemeController`, `G2PRegistryLanguageController`, `G2PRegisterVCConfigurationController`, `G2PUIHelperController`, `G2PVerificationController`, `G2PIntakeFormMetadataController`, `G2PScoreController`.
+**Beneficiary Portal API** — three endpoints under `/beneficiary_portal`: `get_register`, `get_all_registers`, `get_register_sections`. These are read-only lookups exposing register metadata to self-service users. Authentication uses `openg2p_fastapi_auth`'s `AuthFactory`, which is a distinct mechanism from the `iam_core` role-based permissions used on the staff side. An `application_controller.py` exists but is entirely a TODO comment (`get_my_applications`, `get_application`, `submit_application`), meaning the application submission surface for beneficiaries is not yet implemented.
 
 ## Data model
 
-This repository defines no database schema of its own; it is a pure API layer. All persistent schemas are owned by `openg2p-registry-core`. The key schema types consumed from `openg2p_registry_core.schemas` include:
+This repository owns no data model. There are no migrations, no ORM models, and no database connections here. All persistence is handled by `openg2p_registry_core`. The controllers in this repo are stateless request translators.
 
-- **Register / section**: `RegisterData`, `RegisterSectionData`, `RegisterBenePortalResponse`
-- **Ingestion**: `IngestDataPayload`, `IngestDataRequest`, `IngestDataResponse`, `IncomingModelKeyPath`, `IncomingModelSemanticPattern`, `IncomingTemplate`, `SubscriptionActivityLog`
-- **Ingestion data**: `IngestionSummaryData`, `IngestionDataPayload`
-- **Data models**: `DataModelRequest`, `DataModelResponse`
-- **Change requests**: `ChangeRequestRequest`, `ChangeRequestResponse`, `ChangeRequestResponsePayload`
-- **Documents**: `UploadDocumentsResponse`, `SectionDocumentsResponse`, `ChangeRequestDocumentsResponse`, `FileUrlResponse`
-- **Intake forms**: `SubmissionResponse`, `SubmissionResponsePayload`, `IntakeFormSubmissionsSummaryData`
-- **Scoring**: `IdealRegisterScoreResponse`, `IdealSectionScoreResponse`, `SectionCompletionScoreResponse`, `RecordCompletionScoreResponse`
-- **DCI search**: `DciSearchRequestEnvelope`, `DciSearchResponseEnvelope`, `DciAuthorize`, `DciPurpose`
-- **Attributes**: `GetG2PAttributeValuesRequest`, `GetG2PAttributeValuesResponse`, `G2PAttributeValueData`
+## Rationale
+
+The monorepo structure bundles four API surfaces under one repository to allow coordinated versioning and a single dependency pinning of `openg2p_registry_core`. Each surface is nevertheless deployed as a separate FastAPI service, isolating the auth models and network exposure per audience: beneficiaries reach only the bene portal service, external partners reach only the partner API service, and staff reach only the staff portal service. Keeping them in one repo prevents version drift between surfaces that share the same core domain objects.
+
+The RPC-over-POST convention on the staff portal (e.g. `POST /data-model/get_data_model` rather than `GET /data-models/{id}`) is a deliberate pattern across OpenG2P Gen 2 APIs, trading REST ergonomics for a uniform envelope schema (`G2PRequest` / `G2PResponse` with structured headers) that carries `request_id`, `response_status`, and error codes on every response, including nominal ones. This makes client-side error handling uniform regardless of operation type.
+
+The `data_model` query parameter on `/partner/ingest_data` is the key extension point for partner ingestion: a single endpoint accepts any partner's payload shape, and the parameter selects the mapping, enrichment, and validation pipeline to apply. This avoids proliferating partner-specific endpoints.
+
+## State and lifecycle
+
+**Intake form submission** — managed through the staff portal's `intake-form-data` controller group:
+`DRAFT` (saved via `save_intake_form_submission`) → `FINAL` (locked via `finalize_intake_form_submission`) → `APPROVED` (via `approve_intake_form_submission`, requires `intakeForm:approve`) or `REJECTED` (via `reject_intake_form_submission`, requires `intakeForm:approve`). Submissions can be deleted while in DRAFT. The `created_by` field is populated from the authenticated user's token at save time, not passed by the client.
+
+**Change request for core data** — managed through `change-requests-core-data`:
+Created (requires `changeRequest:create`) → Approved or Rejected (both require `changeRequest:approve`). The approve and reject permission being the same string means the same role can do both — the distinction is in which endpoint is called.
 
 ## Dependencies
 
-**Internal (other OpenG2P components):**
-- `openg2p-registry-core` — all controller services (`G2PRegisterMetadataControllerService`, `G2PIngestControllerService`, `G2PDataModelControllerService`, `G2PIngestionConfigurationControllerService`, `G2PDocumentControllerService`, `G2PChangeRequestCoreControllerService`, `G2PCompletionScoreControllerService`, `G2PIngestionDataControllerService`, `G2PIntakeFormDataControllerService`, `G2PAttributeControllerService`, etc.) and all schema types are sourced from this package.
-- `openg2p-fastapi-common` — base `BaseController`, `G2PResponse`, `G2PResponseHeader`, `G2PResponseStatus`, `G2PPaginationResponse` framework types.
-- `openg2p-fastapi-auth` / `openg2p-fastapi-auth-models` — `AuthFactory`, `AuthCredentials` for authentication.
+**Internal (OpenG2P):**
+- `openg2p_registry_core` — provides all controller services (`G2PIngestControllerService`, `G2PDataModelControllerService`, `G2PChangeRequestCoreControllerService`, etc.) and all domain schemas. This repo is entirely dependent on core for its business logic.
+- `openg2p_fastapi_common` — provides `BaseController`, `G2PResponse`, `G2PResponseHeader`, and the `G2PResponseStatus` envelope pattern.
+- `openg2p_fastapi_auth` — provides `AuthFactory` used in the beneficiary portal.
 
 **External:**
-- `iam_core` — `require_permissions` decorator enforcing fine-grained permission checks (e.g., `changeRequest:create`, `dataModel:edit`, `completionScore:view`).
-- MinIO (or compatible object storage) — referenced indirectly via document upload controller (`upload_documents` stores files; `get_file_url` retrieves pre-signed URLs).
+- `iam_core` — staff portal permission gating via `require_permissions` decorator.
+- MinIO — object storage for document uploads (visible in `G2PDocumentController`'s `upload_documents` handler which accepts multipart file uploads and delegates to a document service that stores to MinIO).
+- FastAPI — web framework for all four services.
+
+## Cross-layer flows
+
+- Partner data ingestion flow (partner calls `POST /partner/ingest_data` → `G2PIngestControllerService` → registry core persistence) — no flow page exists yet.
+- DCI sync-search flow (`POST /dci/registry/sync/search` → core search → DCI envelope response) — no flow page exists yet.
+- Intake form approval flow (beneficiary submits via bene portal → staff reviews via staff portal `intake-form-data` endpoints → APPROVED/REJECTED) — no flow page exists yet.
+- Change request flow (staff creates change request → approver approves/rejects via `change-requests-core-data`) — no flow page exists yet.
 
 ## Deployment shape
 
-The repository is a Python monorepo containing three independently deployable FastAPI services:
-
-1. `openg2p-registry-bene-portal-api` — Beneficiary Portal API
-2. `openg2p-registry-staff-portal-api` — Staff Portal API
-3. `openg2p-registry-partner-api` — Partner / DCI API
-
-No Dockerfile, helm charts, or docker-compose files were present in the extracted structural files, so deployment topology details are not available from this commit. Each service is a standard Python FastAPI application built on `openg2p-fastapi-common`; they are expected to run as separate containers in production, each connecting to the same `openg2p-registry-core` backend.
+Four separate FastAPI services, one per audience (staff portal, bene portal, partner, agency app). Each is a Python package under its own subdirectory of the monorepo. No Dockerfile, helm chart, or docker-compose file was present in the structural files extracted; deployment configuration is likely maintained separately or not yet committed.
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-registry-gen2-apis/docs/openapi/openapi-partner.json` — full OpenAPI 3.1 spec for Partner and DCI endpoints, including all request/response schemas.
-- `raw/repos/openg2p-registry-gen2-apis/docs/openapi/openapi-staff-portal.json` — full OpenAPI 3.1 spec for Staff Portal endpoints, including registry configuration schemas.
+- `raw/repos/openg2p-registry-gen2-apis/docs/openapi/openapi-staff-portal.json` — full path and schema inventory for the staff portal surface.
+- `raw/repos/openg2p-registry-gen2-apis/docs/openapi/openapi-partner.json` — partner API paths including DCI envelope schemas.
 - `raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/__init__.py` — canonical list of all staff portal controllers.
-- `raw/repos/openg2p-registry-gen2-apis/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/g2p_ingest_controller.py` — partner ingestion entry point with `data_model` dispatch logic.
-- `raw/repos/openg2p-registry-gen2-apis/openg2p-registry-bene-portal-api/src/openg2p_registry_bene_portal_api/controllers/register_controller.py` — beneficiary portal register browsing surface.
+- `raw/repos/openg2p-registry-gen2-apis/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/g2p_ingest_controller.py` — partner ingestion dispatch logic including `data_model` parameter handling.
+- `raw/repos/openg2p-registry-gen2-apis/openg2p-registry-bene-portal-api/src/openg2p_registry_bene_portal_api/controllers/application_controller.py` — marks the unimplemented bene portal application submission surface (TODO).

@@ -10,7 +10,7 @@ import { rebuildIndex } from "../rebuildIndex.js";
 
 const PASS_DIRECTIVE = `You are an editor for the OpenG2P wiki running the ENTITY synthesis pass.
 
-For this call, your job is to read the structural files of one OpenG2P repository and produce a single wiki page of \`type: entity\` that captures what the repository IS, what it EXPOSES, and how it FITS in the OpenG2P stack.
+For this call, your job is to read the structural files of one OpenG2P repository and produce a single wiki page of \`type: entity\` that captures what the repository IS, what it EXPOSES, why it is SHAPED THE WAY IT IS, and how it FITS in the OpenG2P stack.
 
 Output a complete markdown file with YAML frontmatter and a body, following the entity-page schema documented in CLAUDE.md (frontmatter conventions including \`commit_sha\`, the entity body sections, and the confidence rules).
 
@@ -20,10 +20,44 @@ CRITICAL OUTPUT RULES:
 - No \`\`\` fences around the output.
 - Use the exact \`slug:\` value provided in the user message — do not shorten, abbreviate, or rewrite it.
 
+CORE PRINCIPLE — LENS, NOT MIRROR:
+
+The wiki is a **lens** on the source code, not a **mirror** of it. Your job is to capture what the source CANNOT tell an agent on its own (purpose, rationale, cross-cutting patterns, state machines, meaning), and to POINT AT the source for everything else.
+
+Before writing each section, ask: "Could an agent reconstruct this by reading the listed source files directly?" If yes, do not duplicate it — characterise it and point at the file in \`Where to read deeper\`. If no, the content belongs on the page.
+
+DO NOT enumerate verbatim:
+- Endpoint paths and methods when an OpenAPI / proto / GraphQL spec is present in the input. Characterise the surface (count, grouping, auth pattern, naming convention) and point at the spec file.
+- Column names and types when a migration file or schema file is present. State the role of each table in one line; name the relationships and lifecycle states; point at the migration file.
+- Method signatures, dependency lists, version strings, controller method names — unless one of them carries non-obvious meaning a reader would miss.
+
+DO carry, even when sources are sparse:
+- Purpose and domain meaning.
+- Rationale for design decisions visible in the structural files (monorepo splits, sync-vs-async choices, why these dependencies, what problem the architecture is solving). If sources are silent on rationale, leave the section short and set \`confidence: needs-review\`.
+- State machines that emerge across multiple files (e.g., \`PENDING → APPROVED → REJECTED\`).
+- Cross-layer flows the entity participates in — name them in \`## Cross-layer flows\` even if the corresponding flow page does not yet exist (use prose names; the cross-repo pass resolves them).
+- Operator vs developer vocabulary mismatches you notice.
+
+WORKED EXAMPLES:
+
+BAD (mirror) — restating the OpenAPI spec:
+  ## Public surface
+  | Method | Path | Handler |
+  | POST | /data-model/create_data_model | DataModelController.create |
+  | POST | /data-model/get_data_model | DataModelController.get |
+  | ... 47 more rows ...
+
+GOOD (lens) — characterising and pointing:
+  ## Public surface
+  ~50 POST endpoints across 9 controller groups (registry-config, data-model, ingestion-config, ...). All gated by \`iam_core\` permission decorators using \`<resource>:<action>\` strings. No GET endpoints — the API is RPC-shaped, not REST. Full path list in \`openapi-staff-portal.json\`.
+  Notable endpoints worth calling out individually:
+  - \`POST /partner/ingest_data\` — entry point for the partner ingest flow. Dispatches on the \`?data_model=\` query param.
+  - \`POST /dci/registry/sync/search\` — follows the DCI sync-search envelope protocol, not typical CRUD shape.
+
 You must NOT:
-- Invent dependencies or endpoints not visible in the input.
-- Mirror function bodies into the page. Capture signatures only.
-- Speculate about implementation details not present in the structural files.
+- Invent dependencies, endpoints, or rationale not visible in the input.
+- Mirror function bodies into the page.
+- Speculate about implementation details not present in the structural files. When the source is silent, say so and lower confidence — do not pad the page with prose to hit a section length.
 
 The user message contains:
 - The repository name, full_name, description, default branch, language, commit SHA.
@@ -140,7 +174,7 @@ async function synthesiseRepo(repoDir: string, system: string): Promise<void> {
   info(`entity page → ${relative(WIKI_DIR, target)}`);
 }
 
-export async function synthesiseEntities(): Promise<void> {
+export async function synthesiseEntities(filter?: string): Promise<void> {
   const reposRoot = resolve(RAW_DIR, "repos");
   let entries;
   try {
@@ -150,8 +184,16 @@ export async function synthesiseEntities(): Promise<void> {
     return;
   }
 
-  const dirs = entries.filter((e) => e.isDirectory()).map((e) => join(reposRoot, e.name));
-  info(`Synthesising entity pages for ${dirs.length} repos.`);
+  let dirs = entries.filter((e) => e.isDirectory()).map((e) => join(reposRoot, e.name));
+  if (filter) {
+    const before = dirs.length;
+    dirs = dirs.filter((d) => d.endsWith(`/${filter}`));
+    if (dirs.length === 0) {
+      warn(`No repo matched filter '${filter}' (of ${before} candidates).`);
+      return;
+    }
+  }
+  info(`Synthesising entity pages for ${dirs.length} repo(s)${filter ? ` (filter: ${filter})` : ""}.`);
 
   const system = await buildSystemPrompt(PASS_DIRECTIVE);
 
@@ -159,6 +201,6 @@ export async function synthesiseEntities(): Promise<void> {
     await synthesiseRepo(d, system);
   }
 
-  await logEvent("synthesise", `entities → wiki/entities/ (${dirs.length} repos)`);
+  await logEvent("synthesise", `entities → wiki/entities/ (${dirs.length} repos${filter ? `, filter=${filter}` : ""})`);
   await rebuildIndex();
 }

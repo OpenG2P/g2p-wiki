@@ -7,98 +7,97 @@ sources:
   - raw/repos/openg2p-registry-gen2-deployment/README.md
   - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
   - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/questions.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/_helpers.tpl
   - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/db-seed/job.yaml
   - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/logging/flow.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/staff-portal-api/deployment.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/partner-api/deployment.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/bene-portal-api/deployment.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/celery-beat-producer/deployment.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/celery-worker/deployment.yaml
-related: []
+  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/_helpers.tpl
+related:
+  - entity-openg2p-registry-gen2-apis
+  - entity-openg2p-registry-gen2-celery
+  - entity-openg2p-registry-gen2-core
 tags:
-  - helm
-  - kubernetes
   - registry
-  - gen2
+  - helm
   - deployment
-  - infrastructure
-created: 2026-05-01
-updated: 2026-05-01
+  - kubernetes
+  - gen2
+created: 2026-05-05
+updated: 2026-05-05
 confidence: high
 ---
 
 ## Purpose
 
-`openg2p-registry-gen2-deployment` is the Helm chart repository that packages and orchestrates the Kubernetes deployment of the OpenG2P Registry Gen2 system. It bundles six application workloads — Staff Portal API, Staff Portal UI, Partner API, Beneficiary Portal API, Celery Beat Producer, and Celery Worker — into a single installable chart named `openg2p-registry`. The chart also manages optional sub-charts for PostgreSQL initialisation, Redis, the OpenG2P ID Generator, and Keycloak realm/client setup, providing a single installation surface for a complete Registry Gen2 environment.
+This repository is the Kubernetes deployment artefact for OpenG2P Registry Gen2. It contains a single Helm umbrella chart (`openg2p-registry`) that coordinates the full Registry stack — Staff Portal API, Staff Portal UI, Partner API, Beneficiary Portal API, Celery Beat Producer, and Celery Worker — as one installable unit. Operators configure and install one chart to get the entire Registry; each component is independently toggleable. The chart is listed in the Rancher catalog (`catalog.cattle.io/display-name: "OpenG2P Registry"`) and uses `questions.yaml` to expose a structured installer UI.
 
 ## Public surface
 
-This is a deployment repository; it does not expose HTTP endpoints itself. It templates and wires the following services into the cluster:
+This repository exposes no HTTP surface of its own — it is a deployment specification, not a service. Its public interface is the Helm values surface: around 30 configurable variables grouped into General, Images, Logging, DB Seed, ID Generator, and Audit Manager. Global settings (`global.registryHostname`, `global.postgresqlHost`, `global.keycloakBaseUrl`) are shared across all components. Full values schema is in `charts/openg2p-registry/questions.yaml`.
 
-- **Staff Portal API** — Kubernetes Service (HTTP); exposed via Istio Gateway + VirtualService when `staffPortalApi.enabled: true`. Liveness probed at `/ping`.
-- **Staff Portal UI** — Kubernetes Service (HTTP); exposed via Istio when `staffPortalUi.enabled: true`. Liveness probed at `/`.
-- **Partner API** — Kubernetes Service (HTTP); exposed via Istio Gateway + VirtualService when `partnerApi.enabled: true`. Liveness probed at `/ping`.
-- **Beneficiary Portal API** — Kubernetes Service (HTTP); exposed via Istio Gateway + VirtualService when `benePortalApi.enabled: true`. Liveness probed at `/ping`.
-- **Celery Beat Producer** — no HTTP endpoint; Kubernetes Deployment only.
-- **Celery Worker** — no HTTP endpoint; Kubernetes Deployment only.
-
-Each HTTP-facing component generates an Istio `Gateway` (ports 8080/HTTP2 and 8443/HTTPS) and a `VirtualService` with configurable URI prefix and rewrite rules. HPA is supported for Staff Portal API, Partner API, and Beneficiary Portal API.
-
-The chart exposes a `questions.yaml` configuration surface (Rancher UI compatible) organised into groups: General, Images, Logging, DB Seed, ID Generator, and Audit Manager.
+Notable config points:
+- `global.auditEnabled` + `global.auditManagerUrl` — master switch for emitting audit events to OpenG2P Audit Manager; available from staff-portal-api 1.1.x only
+- `dbSeed.loadSampleData` — controls whether demo/sample data is loaded; off by default
+- `idgenerator.idGenerator.appConfig.idTypes` — configures ID type definitions (e.g. farmer 12-digit, household 10-digit) via the bundled ID Generator sub-chart
 
 ## Data model
 
-This repository contains no database migrations. Schema ownership lies in the application repos (Staff Portal API, Partner API, Beneficiary Portal API). The chart ships a post-install/post-upgrade Kubernetes `Job` (`db-seed`) that:
+No data model is owned by this repository. It provisions the infrastructure for the Registry application services that own the schema. The `db-seed` job loads configuration SQL scripts post-install, but the database tables themselves are created by the API services on startup (ORM auto-migrate pattern, not Helm-managed migrations).
 
-1. Waits for PostgreSQL readiness via `pg_isready`.
-2. Waits for all enabled API pods to respond on their `/ping` endpoints.
-3. Runs a DB seed container (image configurable via `dbSeed.image`) with `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD` (sourced from a Kubernetes Secret named by `global.registryDBSecret`). The `LOAD_SAMPLE_DATA` flag controls whether sample/demo data is also loaded.
+## Rationale
 
-Canonical reference: `raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/db-seed/job.yaml`.
+The umbrella chart pattern was chosen so operators have a single install target for the entire Registry stack. A split into per-service charts would force operators to coordinate multiple releases with matching configuration. The trade-off is that the chart is larger, but `enabled` flags on every component let deployers install only what they need (e.g., partner-API-only, or APIs without the UI).
+
+Redis and the ID Generator are sub-charts with `condition` guards — this allows using an external Redis or an external ID generator without overriding values, just by setting the flag to false.
+
+The DB Seed job explicitly waits for all API `/ping` endpoints before running SQL scripts. This is required because the Registry APIs create their tables via ORM on startup; the seed job cannot run against a schema that doesn't exist yet. Celery Beat and Celery Worker are excluded from the health check loop (they expose no HTTP endpoint) and are assumed ready once the APIs are up.
+
+## State and lifecycle
+
+Helm-managed deployment lifecycle:
+
+1. `postgres-init` sub-chart runs (if enabled) to create the database and user.
+2. `keycloak-init` sub-chart runs (if enabled) to create the Keycloak realm and OIDC client.
+3. API and UI Deployments start; each waits for PostgreSQL via a `postgres-checker` init container.
+4. APIs run ORM auto-migrate on startup — tables are created at this point.
+5. `db-seed` post-install/post-upgrade Job fires (hook weight 10): waits for DB reachability, polls each enabled API's `/ping`, then loads configuration SQL and optionally sample data.
 
 ## Dependencies
 
-**Internal (other OpenG2P entities):**
-- OpenG2P Staff Portal API (application container image; chart deploys and health-checks it)
-- OpenG2P Partner API (application container image)
-- OpenG2P Beneficiary Portal API (application container image)
-- OpenG2P ID Generator — deployed as a sub-chart (`openg2p-id-generator` v1.0.0, alias `idgenerator`; conditional on `idgenerator.enabled`)
-- OpenG2P Audit Manager — integrated via `global.auditEnabled` + `global.auditManagerUrl`; available from Staff Portal API 1.1.x
+**Internal (OpenG2P)**:
+- OpenG2P Registry Gen2 APIs (staff-portal-api, partner-api, bene-portal-api images)
+- OpenG2P Registry Gen2 Celery (celery-beat-producer, celery-worker images)
+- OpenG2P Staff Portal UI (staff-portal-ui image)
+- `openg2p-id-generator` sub-chart (v1.0.0, conditional)
+- OpenG2P Audit Manager — optional external service, wired via `global.auditManagerUrl`
 
-**External:**
-- PostgreSQL — external database server; host configured via `global.postgresqlHost`. Initialised by the `postgres-init` sub-chart (v1.1.0, conditional).
-- Redis — message broker for Celery; deployed as a sub-chart (`redis` v19.6.4, conditional on `redis.enabled`).
-- Keycloak — OIDC identity provider; realm and client provisioned by the `keycloak-init` sub-chart (v1.1.0-develop, conditional). Base URL configured via `global.keycloakBaseUrl`.
-- Istio — service mesh; Gateway and VirtualService resources are rendered per component when `istio.enabled: true`.
-- Logging operator (Banzai/Fluentd) — a `Flow` CRD is emitted when `logging.enabled: true`, routing JSON pod logs to a named Fluent `Output` resource created by a commons-base chart.
+**External**:
+- PostgreSQL — external; host configured via `global.postgresqlHost`
+- Redis — in-cluster via sub-chart (v19.6.4) or external; conditional
+- Keycloak — external; `global.keycloakBaseUrl` required
+- Istio service mesh — Gateways and VirtualServices are generated for staff-portal-api, partner-api, and bene-portal-api; required for ingress
+- Banzai Cloud Logging Operator — optional; a `Flow` resource is created when `logging.enabled=true`, routing JSON pod logs to a pre-existing `Output` resource (created by commons-base)
+
+## Cross-layer flows
+
+No flow pages exist yet. This chart participates in the partner ingest flow and the staff portal registry management flow at the infrastructure layer.
 
 ## Deployment shape
 
-The chart (`openg2p-registry` v0.0.0-develop) renders the following Kubernetes workloads:
+Single Helm release produces:
+- Up to 6 Kubernetes Deployments (staff-portal-api, staff-portal-ui, partner-api, bene-portal-api, celery-beat-producer, celery-worker) — all independently toggleable
+- 1 post-install/post-upgrade Job (db-seed) — conditional
+- Optional in-cluster Redis Deployment (sub-chart)
+- Optional postgres-init Job (sub-chart)
+- Optional keycloak-init Job (sub-chart)
+- Optional ID Generator Deployment (sub-chart)
+- Istio Gateway + VirtualService pairs for the three HTTP API components
+- Banzai Cloud Logging `Flow` resource (conditional)
+- HPA resources for staff-portal-api, partner-api, and bene-portal-api (conditional)
 
-| Workload | Kind | Conditional flag |
-|---|---|---|
-| staff-portal-api | Deployment | `staffPortalApi.enabled` |
-| staff-portal-ui | Deployment | `staffPortalUi.enabled` |
-| partner-api | Deployment | `partnerApi.enabled` |
-| bene-portal-api | Deployment | `benePortalApi.enabled` |
-| celery-beat-producer | Deployment | `celeryBeatProducer.enabled` |
-| celery-worker | Deployment | `celeryWorker.enabled` |
-| db-seed | Job (post-install/post-upgrade, backoffLimit 3) | `dbSeed.enabled` |
-| postgres-init | Job (sub-chart) | `postgres-init.enabled` |
-| redis | StatefulSet (sub-chart) | `redis.enabled` |
-| idgenerator | Deployment (sub-chart) | `idgenerator.enabled` |
-| keycloak-init | Job (sub-chart) | `keycloak-init.enabled` |
-
-All API Deployments include an optional `postgres-checker` init container that blocks startup until the database port is reachable. Each component has its own ServiceAccount, Service, and optional HPA. Global config is threaded through `global.*` values; per-component env vars are rendered via the `baseEnvVars` / `envVars` Helm helpers defined in `_helpers.tpl`.
-
-Logging uses a single namespace-scoped Banzai `Flow` resource that selects pods by `app.kubernetes.io/instance` label and configured container names, parses JSON logs, and routes them to the output reference named in `logging.outputRef`.
+Each API Deployment includes a `postgres-checker` init container to gate startup on database availability.
 
 ## Where to read deeper
 
-- Chart metadata and sub-chart versions: `raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml`
-- Full configurable parameter surface (Rancher UI questions): `raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/questions.yaml`
-- DB seed sequencing logic: `raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/db-seed/job.yaml`
-- Env-var rendering helpers: `raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/_helpers.tpl`
-- Logging flow: `raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/logging/flow.yaml`
+- `raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml` — sub-chart dependencies and versions
+- `raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/questions.yaml` — full operator-facing config surface
+- `raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/db-seed/job.yaml` — db-seed startup sequencing logic (init container wait chain)
+- `raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/logging/flow.yaml` — Banzai Cloud logging integration

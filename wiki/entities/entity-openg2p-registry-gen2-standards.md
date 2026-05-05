@@ -5,41 +5,61 @@ slug: entity-openg2p-registry-gen2-standards
 commit_sha: 61df448e32ee2d63f8b16fd3fcaefd135ffce90e
 sources:
   - raw/repos/openg2p-registry-gen2-standards/README.md
-related: []
+related:
+  - entity-openg2p-registry-gen2-apis
+  - entity-openg2p-registry-gen2-core
+  - entity-openg2p-registry-gen2-celery
+  - entity-openg2p-registry-gen2-deployment
+  - entity-openg2p-registry-gen2-staff-portal-ui
 tags:
   - registry
   - gen2
   - standards
   - jinja
   - templates
-  - payloads
-created: 2026-05-01
-updated: 2026-05-01
-confidence: needs-review
+  - interoperability
+created: 2026-05-05
+updated: 2026-05-05
+confidence: low
 ---
 
 ## Purpose
 
-`openg2p-registry-gen2-standards` is a template repository that provides Jinja-based payload templates conforming to OpenG2P Registry Gen2 standards. Its primary role is to supply standardised message and payload shapes for Registry Gen2 integrations, ensuring that downstream consumers and producers conform to a shared schema contract rather than negotiating formats ad hoc. The repository is authored in Jinja, indicating the templates are parameterised and rendered at build or integration time.
+`openg2p-registry-gen2-standards` is a template library that holds Jinja payload templates for the Registry Gen2 stack. Its role is to centralise the formatting rules that map internal Registry data structures to standardised wire payloads — enabling Gen2 services to speak interoperability standards (such as G2P Connect or DCI protocols) without embedding format logic inside each service. Separating templates into a dedicated repo allows them to be versioned and consumed independently across the Gen2 component family.
+
+Sources for this repository are sparse (README contains one line of description); the characterisation above is drawn from the repository description ("Templates for Payloads based on standards") and the primary language (Jinja). Confidence is `low` — this page should be revisited once structural files (template directory, package metadata, consuming services) are ingested.
 
 ## Public surface
 
-No HTTP endpoints, CLI commands, events, or UI surfaces are visible in the provided structural files. The repository's surface is its template files (Jinja), which are consumed by other tooling or services that render them into concrete payloads. No rendered output or API layer is documented in the available sources.
+This repository is a template library, not a service. It exposes no HTTP endpoints, events, or commands directly. The public surface is the set of Jinja template files that other Gen2 services import or render at runtime. No OpenAPI spec, proto file, or controller index was present in the ingested sources.
 
 ## Data model
 
-No migration files, schema definitions, or explicit data model declarations are present in the provided structural files. The payload shapes governed by this repository are implicit in the Jinja templates themselves, which were not included in the extracted structural snapshot.
+Not applicable. This repository owns no data store. It produces rendered payload strings from templates; it does not persist state.
+
+## Rationale
+
+Extracting payload templates into a standalone repo rather than embedding them in `openg2p-registry-gen2-core` or `openg2p-registry-gen2-apis` makes the standards layer independently versioned and auditable. This is a common pattern when payload formats are governed by an external specification body (such as G2P Connect or DCI) that evolves on its own release cadence — decoupling format churn from application logic churn. Sources are silent on the explicit design rationale; this is inferred from the polyrepo split visible across the Gen2 family.
+
+## State and lifecycle
+
+Not applicable — template files carry no runtime state.
 
 ## Dependencies
 
-Not determinable from the provided structural files. As a template library rather than a running service, runtime dependencies are likely minimal; any rendering engine or build tool that consumes the Jinja templates is a potential dependency, but none are documented in the available sources.
+- **Jinja2** — the templating engine (primary language of the repository).
+- Consumed by Gen2 services — exact consumers not determinable from available sources; likely `openg2p-registry-gen2-apis` and/or `openg2p-registry-gen2-core` at payload serialisation boundaries.
+
+## Cross-layer flows
+
+Sources do not yet document specific flows. As flow pages for the Registry Gen2 stack are written, this repository's templates will appear at the serialisation step of any flow that emits a standardised payload to an external system.
 
 ## Deployment shape
 
-This repository does not appear to be a deployable service. It is a library of Jinja payload templates intended to be referenced or vendored by other components. No Dockerfile, helm chart, docker-compose file, or `.env.example` was present in the extracted structural files.
+Not a standalone service. Templates are likely packaged and installed into Gen2 service images at build time, or mounted as a shared volume. No Dockerfile, Helm chart, or docker-compose file was present in the ingested sources.
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-registry-gen2-standards/README.md` — sole available structural file; contains only a one-line description.
-
-> **Note:** The source snapshot for this repository is extremely sparse — only README and LICENSE were extracted. The template files (Jinja) that constitute the repository's primary artefact were not included. This page should be regenerated once the full template tree is captured in `raw/repos/openg2p-registry-gen2-standards/`.
+- `raw/repos/openg2p-registry-gen2-standards/README.md` — only available source; one line of description.
+- Template directory structure (not yet ingested) — would reveal the standards covered (G2P Connect, DCI, SPAR, etc.) and the payload types templated.
+- Consuming service import references in `openg2p-registry-gen2-apis` and `openg2p-registry-gen2-core` — would confirm how templates are loaded and rendered.

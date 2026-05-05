@@ -7,88 +7,85 @@ sources:
   - raw/repos/openg2p-registry-gen2-staff-portal-ui/README.md
   - raw/repos/openg2p-registry-gen2-staff-portal-ui/package.json
   - raw/repos/openg2p-registry-gen2-staff-portal-ui/.env.example
-related: []
-tags: [registry, ui, frontend, next.js, staff-portal, gen2, typescript]
-created: 2026-05-01
-updated: 2026-05-01
+related:
+  - entity-openg2p-registry-gen2-core
+  - entity-openg2p-registry-gen2-apis
+tags:
+  - registry
+  - ui
+  - frontend
+  - staff-portal
+  - nextjs
+  - gen2
+created: 2026-05-05
+updated: 2026-05-05
 confidence: medium
 ---
 
 ## Purpose
 
-OpenG2P Registry Gen 2 Staff Portal UI is the staff-facing web application for managing OpenG2P social registry operations. Built with Next.js 16 and React 19, it provides registry operators with a browser-based interface for searching, viewing, and managing registrant records. It integrates with the OpenG2P registry backend, a master-data service, and a partner registry for data ingestion, and supports verifiable credential verification via the Inji SDK and SD-JWT libraries. Authentication is delegated to Keycloak via IAM; in-app notifications are delivered through Novu.
+The Staff Portal UI is the browser-based operator interface for the OpenG2P Gen 2 social registry. Staff users interact with it to browse and manage registrant records, trigger partner data imports, configure master data, and verify verifiable credentials presented by registrants. It is a Next.js 16 / React 19 application that sits exclusively in front of the Gen 2 backend APIs — it holds no registry data of its own and does not own a database.
 
 ## Public surface
 
-This is a server-rendered Next.js application. It does not itself expose HTTP API endpoints; it is a consumer of backend APIs.
+No API surface — this is a browser application served to authenticated staff. The config surface tells the story of what feature areas the portal covers:
 
-**CLI / npm scripts**
+- **Registry management** — CRUD-style views backed by `BACKEND_API_URL` (the Gen 2 registry backend).
+- **Master data** — separate backend at `MASTERDATA_BACKEND_API_URL`; configuration/lookup data surfaced to staff.
+- **Partner import/export** — behind the `PARTNER_IMPORT_EXPORT_ENABLE` feature flag; submits to `PARTNER_INGEST_URL` with a `?data_model=dcivc` query param, indicating DCI-VC is the canonical ingest data model.
+- **Verifiable credential (VC) verification** — staff can verify a Verifiable Presentation from a registrant using `VERIFY_SERVICE_URL`; the portal itself handles SD-JWT decode and INJI wallet integration client-side rather than delegating entirely to the backend.
 
-| Command | Purpose |
-|---|---|
-| `npm run dev` | Start development server (Next.js + webpack) |
-| `npm run build` | Production build |
-| `npm run start` | Serve production build |
-| `npm run lint` | Run ESLint |
-
-**UI surfaces** (inferred from environment variables and dependencies; no route files present in structural sources)
-
-- Registry management views (registrant search, record detail, create/edit) — served via Next.js App Router pages
-- Partner import/export UI — toggled by `PARTNER_IMPORT_EXPORT_ENABLE` env flag
-- Verifiable presentation (VP) verification flow — uses `VERIFY_SERVICE_URL` and `VP_CLIENT_ID`
-- In-app notification inbox — provided by `@novu/js`
-- Internationalized UI — `next-intl` + `react-i18next`; locale controlled by `DEFAULT_LOCALE`
+Routing and page structure are not captured in the provided structural files; the Next.js `app/` or `pages/` directory would carry this.
 
 ## Data model
 
-This repository is a pure frontend; it owns no database schema or migrations. Client-side state is managed via Redux Toolkit (`@reduxjs/toolkit`, `react-redux`). Input validation uses Zod schemas. The `json-edit-react` dependency suggests at least one view allows inline editing of structured JSON payloads. Image cropping (`react-easy-crop`) implies a profile or document photo upload flow.
+This is a stateless frontend — it owns no schema and persists no data. Client-side state is managed with Redux Toolkit (`@reduxjs/toolkit`, `react-redux`). Where to read for the data shapes the portal works with: the OpenAPI spec and migration files of the Gen 2 registry backend (`entity-openg2p-registry-gen2-core`, `entity-openg2p-registry-gen2-apis`).
+
+## Rationale
+
+Several non-obvious choices are visible in the structural files:
+
+- **SD-JWT and INJI-SDK in the browser** — `@sd-jwt/crypto-browser`, `@sd-jwt/decode`, and `inji-sdk` are client-side dependencies. This means credential decode and VP verification happen partly in the browser, not only at the backend verify service. The `VP_CLIENT_ID` is a `did:web:` DID, implying the portal itself acts as a relying party in the DID-based VP exchange.
+- **Explicit `--webpack` flag** — Next.js 16 defaults to Turbopack; the scripts force `--webpack`. This was likely a deliberate bypass due to a compatibility issue with one of the dependencies (SD-JWT crypto, INJI SDK, or the registry-widgets bundle).
+- **Two widget packages** — both `@openg2p/registry-widgets` (npm-scoped, dev build) and `registry-widgets` (unscoped) appear in `package.json`. This suggests a transition from an unscoped package to a scoped one is in progress; the unscoped version may still be referenced by some parts of the portal.
+- **`APPLICATION_MNEMONIC`** — the string `"registry-staff-portal"` is registered with the IAM system (Keycloak) as an application identifier, consistent with the OpenG2P pattern of per-application IAM permissions.
+
+Sources are silent on why Next.js was chosen over a pure SPA framework; confidence on broader architectural rationale is medium.
+
+## State and lifecycle
+
+No server-side lifecycle state — the portal is stateless between requests. Client-side session state is held in Redux and in a Keycloak-managed cookie scoped to `COOKIE_DOMAIN`. On logout, the portal redirects through `KEYCLOAK_LOGOUT_URL` to invalidate the Keycloak session.
+
+The verifiable credential verification flow has an implicit transient lifecycle: VP presented → decoded client-side via INJI SDK / SD-JWT → submitted to `VERIFY_SERVICE_URL` → result displayed. No state is persisted in the portal after the check.
 
 ## Dependencies
 
-**Internal (OpenG2P)**
+**Internal (OpenG2P):**
+- Registry Gen 2 backend API (`BACKEND_API_URL`) — primary data source for all registry operations.
+- Master data service (`MASTERDATA_BACKEND_API_URL`) — lookup/configuration data.
+- Partner ingest service (`PARTNER_INGEST_URL`) — target for partner data import; currently hard-wired to `?data_model=dcivc`.
+- INJI verification service (`VERIFY_SERVICE_URL`) — VP/VC verification endpoint; the URL in `.env.example` points at the farmer registry verify service.
+- `@openg2p/registry-widgets` shared component library — UI primitives shared across Gen 2 portals.
 
-- **Registry backend** — primary data API, configured via `BACKEND_API_URL` (e.g., `https://staff-registry.dev.openg2p.org`)
-- **Master data service** — reference/lookup data, configured via `MASTERDATA_BACKEND_API_URL`
-- **Partner registry** — data ingestion endpoint for DCI VC model, configured via `PARTNER_INGEST_URL`
-- **Verification service** — verifiable credential / VP verification, configured via `VERIFY_SERVICE_URL`
-- **`@openg2p/registry-widgets`** — shared React widget library published by OpenG2P (v1.1.0-dev.2)
+**External:**
+- Keycloak — authentication and session management; `LOGIN_PROVIDER_ID` and `KEYCLOAK_LOGOUT_URL` configure the realm.
+- Novu (`@novu/js` ^3.11.0) — in-app notification delivery.
+- INJI SDK (`inji-sdk` ^0.16.0) — wallet SDK for verifiable credential presentation handling, used client-side.
 
-**External**
+## Cross-layer flows
 
-- **Keycloak** — OIDC authentication provider; logout URL and realm configured via `KEYCLOAK_LOGOUT_URL` and `IAM_URL`
-- **Novu** (`@novu/js`) — in-app notification delivery
-- **Inji SDK** (`inji-sdk`) — verifiable credential wallet integration
-- **SD-JWT** (`@sd-jwt/crypto-browser`, `@sd-jwt/decode`) — selective-disclosure JWT decoding for credential verification
-- **Next.js 16 / React 19** — application framework
-- **Tailwind CSS v4** — utility-first styling
+No flow pages exist yet. Candidate flows this portal participates in:
+
+- Partner data import flow (staff triggers import → portal submits to partner ingest service → Gen 2 backend processes)
+- Verifiable presentation verification flow (registrant presents VP → portal decodes via INJI SDK → forwards to verify service)
+- Staff authentication flow (Keycloak OIDC → session cookie → portal API calls with bearer token)
 
 ## Deployment shape
 
-Single Next.js web application process (`next start`). No additional sidecar services are defined in the structural sources. Configuration is entirely environment-variable-driven at runtime.
-
-**Key environment variables**
-
-| Variable | Purpose |
-|---|---|
-| `BACKEND_API_URL` | Registry API base URL |
-| `MASTERDATA_BACKEND_API_URL` | Master data API base URL |
-| `PARTNER_INGEST_URL` | Partner registry ingest endpoint |
-| `VERIFY_SERVICE_URL` | VP/VC verification service URL |
-| `VP_CLIENT_ID` | DID identifier for the verification client |
-| `IAM_URL` | IAM base URL |
-| `KEYCLOAK_LOGOUT_URL` | Keycloak OIDC logout endpoint |
-| `LOGIN_PROVIDER_ID` | Login provider identifier |
-| `APPLICATION_MNEMONIC` | Application identifier (`registry-staff-portal`) |
-| `COOKIE_DOMAIN` | Shared cookie domain for SSO |
-| `REDIRECT_URL` | Post-logout redirect target |
-| `DEFAULT_LOCALE` | Default UI locale |
-| `PAGE_SIZE` | Default pagination page size |
-| `PARTNER_IMPORT_EXPORT_ENABLE` | Feature flag for partner import/export UI |
-
-No Dockerfile or Helm chart was present in the structural sources; deployment packaging details are not derivable from available inputs.
+A single Next.js application running in server mode (`next start`). No Dockerfile or Helm chart was present in the ingested structural files. Config is supplied entirely through environment variables at build/start time (see `.env.example` for the full surface — 12 variables). The `COOKIE_DOMAIN` and `REDIRECT_URL` suggest it deploys as part of a multi-subdomain OpenG2P stack where session cookies are shared across subdomains.
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-registry-gen2-staff-portal-ui/README.md` — top-level overview
-- `raw/repos/openg2p-registry-gen2-staff-portal-ui/package.json` — full dependency manifest and build scripts
-- `raw/repos/openg2p-registry-gen2-staff-portal-ui/.env.example` — complete configuration surface
+- `raw/repos/openg2p-registry-gen2-staff-portal-ui/package.json` — full dependency list and build scripts.
+- `raw/repos/openg2p-registry-gen2-staff-portal-ui/.env.example` — complete config surface; each variable maps to a backend integration point.
+- For the API shapes the portal consumes: OpenAPI specs and migration files under `raw/repos/openg2p-registry-gen2-apis/` and `raw/repos/openg2p-registry-gen2-core/`.

@@ -1,28 +1,26 @@
 ---
-title: Functional ID Generation
+title: "Functional ID Generation"
 type: concept
 slug: concept-functional-id-generation
 sources:
-  - raw/gitbook/products/registry/registry-design/functional-id-generation.md
-  - raw/repos/farmer-registry/helm/openg2p-farmer-registry/values.yaml
-  - raw/repos/national-social-registry/helm/openg2p-nsr/values.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
-  - raw/gitbook/products/registry/registry-concepts.md
+  - raw/repos/openg2p-farmer-registry/README.md
+  - raw/repos/openg2p-national-social-registry/README.md
+  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/questions.yaml
 related:
   - entity-farmer-registry
   - entity-national-social-registry
   - entity-openg2p-registry-gen2-deployment
+  - comparison-registry-domain-wrappers
+  - concept-partner-ingestion-pipeline
   - source-gitbook-products-registry-registry-design-functional-id-generation
+  - source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-base-models
   - source-gitbook-products-registry-registry-concepts
-  - comparison-registry-products-nsr-farmer
-  - concept-registry-change-management
-  - concept-registry-ingestion-pipeline
 tags:
   - registry
-  - identity
   - functional-id
+  - identity
+  - gen2
   - id-generator
-  - async
 created: 2026-05-05
 updated: 2026-05-05
 confidence: medium
@@ -30,31 +28,29 @@ confidence: medium
 
 ## Definition
 
-Functional ID Generation is an opt-in, asynchronous two-stage pipeline in the OpenG2P Registry Gen2 platform that assigns human-readable, domain-specific identifiers (e.g. `FAR-00001`, `HH-00045`) to registry records in place of or alongside system-generated UUIDs. When enabled per register, the ID Generator service issues identifiers according to configurable format rules — type key, digit count, prefix — following an approved Change Request. Functional IDs are distinct from the registry's internal `internal_id` (UUID) and from any foundational national identity number linked via an external identity provider. They serve as human-legible, programme-scoped reference numbers for field staff, beneficiaries, and partner systems.
+Functional ID Generation is the mechanism by which the OpenG2P Registry assigns human-readable, domain-specific identifiers to registrant records in place of (or alongside) system-generated UUIDs. A functional ID encodes meaning for programme staff and downstream systems — for example, a 12-digit identifier for an individual farmer or a 10-digit identifier for a household — and is issued by the OpenG2P ID Generator service, which is bundled as an optional sub-chart in the Registry Gen2 deployment. Generation is opt-in per register and asynchronous: records exist in the registry before a functional ID is assigned, so the pipeline runs in the background after initial record insertion. Functional IDs become the stable, portable identifiers that link registrants across the registry, programme management, and payment systems. The design is specified in [[source-gitbook-products-registry-registry-design-functional-id-generation]].
 
 ## Where it appears
 
-- [[entity-farmer-registry]] — configures two ID types via the Helm chart: `farmer` (12-digit IDs) and `household` (10-digit IDs), both issued by the ID Generator service wired through the base chart's `idTypes` configuration.
-- [[entity-national-social-registry]] — configures two ID types: `individual` (12-digit IDs) and `household` (10-digit IDs). Inherits a residual `farmer` id-type from the base chart defaults but does not use it at runtime.
-- [[entity-openg2p-registry-gen2-deployment]] — ships the `openg2p-id-generator` as a conditional sub-chart (v1.0.0, alias `idgenerator`); enabled via `idgenerator.enabled` in the Helm values. The sub-chart exposes the ID Generator service at `idgenerator-{release-name}.{namespace}.openg2p.org`.
-- [[source-gitbook-products-registry-registry-design-functional-id-generation]] — canonical design document specifying the two-stage async pipeline, the per-register opt-in toggle, format configuration rules, and the timing relationship between Change Request approval and ID assignment.
-- [[source-gitbook-products-registry-registry-concepts]] — defines functional IDs as a foundational concept of the OpenG2P Registry platform alongside registers, tables, and programme registers.
+- [[entity-farmer-registry]] — configures two ID types: `farmer` (12-digit foundational ID issued to individual farmer records) and `household` (10-digit foundational ID issued to household records). The distinct lengths distinguish individual-level from household-level enrolment at the ID layer without requiring format string parsing.
+- [[entity-national-social-registry]] — configures `individual` (12-digit) and `household` (10-digit) ID types. Due to Helm subchart map-merge semantics, NSR deployments also inherit the `farmer` ID type from the base chart's default `idTypes` map; this type is unused at runtime but visible in config. See [[comparison-registry-domain-wrappers]] for the full bleed analysis.
+- [[entity-openg2p-registry-gen2-deployment]] — bundles the ID Generator as an optional sub-chart (`openg2p-id-generator`, v1.0.0) with a `condition` guard. The `idgenerator.idTypes` Helm value is the operator-facing configuration surface for defining ID type formats across all domain registries that use this chart.
+- [[source-gitbook-products-registry-registry-concepts]] — defines the functional ID concept within the OpenG2P Registry data model, positioning it as the human-readable identifier layer issued by the platform.
+- [[source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-base-models]] — describes the base ORM models (`G2PRegister`, `G2PTable`, `G2PProgramRegister`) and their identity management attributes, providing the structural context into which functional IDs are written.
 
 ## Variants and decisions
 
-**Per-register opt-in**
-Functional ID generation is enabled at the register level, not globally. A registry deployment can mix registers with functional IDs and registers that rely solely on internal UUIDs. This supports deployments where, for example, a `Farmer` register uses functional IDs for field reference while a supporting `Farm Input` register does not.
+**Asynchronous assignment vs. synchronous at-insert.** Functional IDs are not assigned at record creation time. A background process (details in [[source-gitbook-products-registry-registry-design-functional-id-generation]]) picks up newly inserted records and requests IDs from the ID Generator service. This avoids a synchronous dependency on the ID Generator in the hot path of record creation, at the cost of a window during which records exist without a functional ID. Systems reading the registry must tolerate this transient null state.
 
-**ID format configuration**
-Format rules (type key, digit count) are declared in the Helm chart's `idTypes` configuration rather than in application code. Farmer Registry uses `farmer` (12 digits) and `household` (10 digits); NSR uses `individual` (12 digits) and `household` (10 digits). Changing digit count or introducing a new ID type requires a Helm values edit and chart upgrade, not a code change. Prefix strings (e.g. `FAR-`, `HH-`) are part of the ID Generator service configuration and are not visible in the structural files ingested.
+**Opt-in per register vs. always-on.** Functional ID generation is configured per register, not universally applied. Intermediate `TABLE`-type datasets (supporting lookup tables, attribute stores) skip ID generation entirely. Only `REGISTER` and `PROGRAM_REGISTER` type datasets that require stable participant identifiers enable it.
 
-**Asynchronous assignment timing**
-IDs are not assigned synchronously at record creation time. The design ([[source-gitbook-products-registry-registry-design-functional-id-generation]]) specifies an async two-stage pipeline triggered after Change Request approval. Implementers who need the functional ID available immediately — for example, to print a beneficiary card during a field registration event — must account for the async lag. No synchronous ID assignment path is documented in available sources.
+**ID format encoded in length vs. prefix.** The two concrete examples observable in the available entities use numeric length as the primary distinguisher: 12-digit for individuals/farmers, 10-digit for households. Design document examples suggest prefix-based formats (e.g., `FAR-00001`) are also possible via ID Generator configuration. The exact format template mechanism is in the ID Generator service, which is a separate sub-chart not further documented in the available sources.
 
-**Uniqueness scope**
-Functional IDs are scoped to a register within a single registry deployment. Cross-deployment uniqueness (e.g. two national deployments running the same register type) is an operational concern, not a platform guarantee.
+**Individual and household as separate identity planes.** All observed domain registries (Farmer Registry, NSR) issue functional IDs at both individual and household granularity. Programmes may target either grain depending on their transfer design — household-level cash transfers vs. individual-level in-kind benefits — and the ID length difference makes the identity plane unambiguous to downstream systems without out-of-band metadata.
+
+**ID Generator as optional sub-chart.** The ID Generator is bundled but conditional (`condition` guard in Chart.yaml). Operators who bring an external ID Generator or who do not need functional IDs at all can disable the sub-chart via a Helm flag without changing any other configuration.
 
 ## Related concepts
 
-- [[concept-registry-change-management]] — functional IDs are assigned after a Change Request is approved; the approval event is the trigger for the async ID assignment pipeline.
-- [[concept-registry-ingestion-pipeline]] — records ingested via the partner pipeline that result in approved change requests may subsequently receive functional IDs through the same async mechanism.
+- [[comparison-registry-domain-wrappers]] — both Farmer Registry and NSR instantiate functional ID generation with slightly different type configurations; the Helm map-merge limitation that causes ID-type bleed in NSR deployments is a direct consequence of how `idgenerator.idTypes` is configured in wrapper charts.
+- [[concept-partner-ingestion-pipeline]] — partner-ingested records that are approved through the change request workflow may subsequently enter the functional ID generation queue, linking the ingest flow to the identity issuance flow.

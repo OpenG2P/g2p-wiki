@@ -10,85 +10,86 @@ sources:
   - raw/repos/farmer-registry/helm/openg2p-farmer-registry/values.yaml
   - raw/repos/farmer-registry/helm/openg2p-farmer-registry/questions.yaml
 related: []
-tags:
-  - agriculture
-  - registry
-  - social-protection
-  - farmer
-  - household
-created: 2026-05-01
-updated: 2026-05-01
+tags: [farmer-registry, registry, agriculture, social-protection]
+created: 2026-05-05
+updated: 2026-05-05
 confidence: medium
 ---
 
 ## Purpose
 
-The Farmer Registry is an OpenG2P product built on top of the OpenG2P Registry Gen 2 platform, specialised for registering farmers and their associated agricultural assets: households, land parcels, crops, livestock, farm inputs, and membership details. It is used by social-protection and agricultural programmes to target, enrol, and deliver benefits. The repository contributes the domain-specific Python extension package (`farmer-extension/`) — containing SQLAlchemy models, Pydantic schemas, domain services, an ID generator configuration, and seed SQL — on top of the base registry infrastructure; no base-chart templates are redefined.
+Farmer Registry is a domain-specific instantiation of the OpenG2P Registry Gen 2 platform, configured for agricultural social-protection programmes. It extends the base registry with a Python domain package (`farmer-extension/`) that adds SQLAlchemy models, Pydantic schemas, domain services, and seeded configurations covering the agricultural domain: farmers, households, land parcels, crops, livestock, farm inputs, and membership details. The result is a registry purpose-built for targeting, enrolling, and delivering benefits to farmers — without forking the underlying platform infrastructure.
 
 ## Public surface
 
-No OpenAPI specification files were present in the ingested structural files. The helm chart exposes five networked services whose ingress hostnames are derived from the configured `registryHostname`:
+The Farmer Registry does not define its own API surface. All endpoints, auth patterns, and OpenAPI surface are inherited from the base OpenG2P Registry Gen 2 platform through the Helm subchart dependency. The `farmer-extension/` Python package adds domain models and services that are loaded into the same running processes; the HTTP surface exposed by `staffPortalApi` and `partnerApi` is the base registry's surface, extended with farmer-domain data models.
 
-| Service | Default hostname pattern |
-|---|---|
-| Staff Portal UI | `{registryHostname}` |
-| Staff Portal API | `staff-{registryHostname}` |
-| Partner API | `partner-{registryHostname}` |
-| ID Generator | `idgenerator-{release-name}.{namespace}.openg2p.org` |
-| DB Seed | Job (no ingress) |
-
-A Beneficiary Portal API component is available via the base chart (`benePortalApi`) but disabled by default in the Farmer Registry deployment.
-
-The ID Generator service issues two foundational ID types: `farmer` (12-digit IDs) and `household` (10-digit IDs).
+No custom OpenAPI spec was present in the ingested structural files. For the inherited surface, see the base registry entity and its spec files.
 
 ## Data model
 
-The `farmer-extension/` Python package defines the Farmer Registry domain model on top of the base registry schema. Per the README, the extension covers the following domain entities:
+The `farmer-extension/` package owns the agricultural domain model. The domain entities named in the README are:
 
-- **Farmer** — individual farmer record, issued a 12-digit foundational ID
-- **Household** — household unit grouping one or more farmers, issued a 10-digit foundational ID
-- **Land** — land parcels associated with a household or farmer
-- **Crop** — crop records linked to land
-- **Livestock** — livestock records
-- **Farm input** — input (seed, fertiliser, etc.) records
-- **Membership** — programme or group membership details
+- **Farmer** — individual person record; issued a 12-digit foundational ID by the ID Generator
+- **Household** — group/family unit; issued a 10-digit foundational ID; farmers belong to households
+- **Land** — land parcel associated with a farmer or household; supports programme eligibility based on holdings
+- **Crop** — crop records tied to land/farmers; captures what is grown each season
+- **Livestock** — animal husbandry records per farmer or household
+- **Farm inputs** — records of inputs (seeds, fertilizers, etc.) received or applied
+- **Membership** — programme or association membership details for a farmer
 
-The canonical model definitions reside in `farmer-extension/src/.../` (SQLAlchemy models) and the seed SQL and sample data live under `farmer-extension/src/.../sample_data/`. No migration files were included in the ingested structural files.
+The two foundational ID types (`farmer` / `household`) with distinct lengths signal that the platform treats individual and household-level enrolment as separate identity planes. The `farmer-extension/` package also ships sample SQL data (`sample_data/`) used by the dbSeed job in dev/test installs.
+
+Migration files and full schema are in `farmer-extension/src/`; they are not present in the ingested structural files. See `Where to read deeper`.
+
+## Rationale
+
+The thin-wrapper pattern — a Python extension package plus a wrapper Helm chart — is a deliberate architectural choice. The base registry platform carries all infrastructure concerns (deployments, ingress, Keycloak wiring, PostgreSQL, RabbitMQ, celery worker topology, ID Generator service). The Farmer Registry contributes only what is domain-specific: the agricultural data model, domain services, ID type configuration, and seeded configuration data. This means upgrades to the base platform propagate to the Farmer Registry by bumping a single dependency version in `Chart.yaml`, without re-engineering infrastructure.
+
+The decision to use two ID types at different lengths (`farmer`: 12-digit, `household`: 10-digit) reflects that programmes may target either the individual or the household unit, and those must be distinguishable at the ID layer.
+
+The branch-name-equals-version convention (`develop` branch → `0.0.0-develop` chart version) means the wrapper and the base chart are always pinned to the same pre-release lifecycle stage. On release, both drop the `-develop` suffix in lockstep.
+
+## State and lifecycle
+
+No farmer-specific state machine is visible in the structural files. Registry record lifecycle (draft, active, deactivated, etc.) is owned by the base platform. The `loadSampleData` flag on the dbSeed job controls whether demo rows are inserted at install time — this is an install-time state concern, not a runtime lifecycle.
 
 ## Dependencies
 
-**Internal (OpenG2P):**
-- OpenG2P Registry Gen 2 platform (`openg2p-registry` base Helm chart, version `0.0.0-develop`) — provides all infrastructure templates, deployments, services, ingress rules, and default configuration
-- OpenG2P ID Generator service — integrated via the base chart; configured with Farmer Registry ID types
+**Internal (OpenG2P stack):**
+- OpenG2P Registry Gen 2 (`openg2p-registry`, `0.0.0-develop`) — the platform this wraps; supplies all infrastructure templates, API surface, auth integration, and worker topology
 
 **External:**
-- PostgreSQL — primary relational data store (host configured via `global.postgresqlHost`)
-- Keycloak — OIDC identity provider used by all components (URL configured via `global.keycloakBaseUrl`); optional Keycloak Init Job creates the realm and OIDC client
-- RabbitMQ — message broker for Celery asynchronous task processing (wired by the base chart)
+- PostgreSQL — primary data store (host configured via `global.postgresqlHost`)
+- Keycloak — OIDC identity provider for all components; optional init job creates realm and client
+- RabbitMQ — message broker for Celery (inherited from base chart)
+- OpenSearch — log destination, via Fluent operator output (namespace-scoped `outputRef` resource created by `commons-base`)
+
+## Cross-layer flows
+
+No flow pages for farmer-specific flows exist yet. Flows for programme enrolment, partner data ingestion, and ID issuance that the base registry supports are also available to this deployment; cross-layer flow pages should be created in the context of the base registry entity.
 
 ## Deployment shape
 
-The Farmer Registry deploys as five components, each built from a distinct Docker image produced by this repository:
+Five services, matching the base registry topology exactly:
 
-| Component | Image | Mode |
+| Service | Image | Notes |
 |---|---|---|
-| Staff Portal API | `openg2p/openg2p-farmer-registry-staff-portal-api:develop` | Long-running API server |
-| Partner API | `openg2p/openg2p-farmer-registry-partner-api:develop` | Long-running API server |
-| Staff Portal UI | `openg2p/openg2p-farmer-registry-staff-portal-ui:develop` | Long-running web server |
-| Celery Beat Producer | `openg2p/openg2p-farmer-registry-celery:develop` | Scheduler mode (env-var-selected) |
-| Celery Worker | `openg2p/openg2p-farmer-registry-celery:develop` | Worker mode (env-var-selected) |
-| DB Seed | `openg2p/openg2p-farmer-registry-db-seed:develop` | One-shot Kubernetes Job |
+| `staffPortalApi` | `openg2p-farmer-registry-staff-portal-api` | Staff-facing API |
+| `partnerApi` | `openg2p-farmer-registry-partner-api` | Partner data ingest API |
+| `staffPortalUi` | `openg2p-farmer-registry-staff-portal-ui` | Frontend |
+| `celeryBeatProducer` / `celeryWorker` | `openg2p-farmer-registry-celery` (shared image) | Mode selected by env vars, not separate images |
+| `dbSeed` (Job) | `openg2p-farmer-registry-db-seed` | Loads register definitions and optionally sample data |
 
-The Helm deployment is a thin wrapper chart (`openg2p-farmer-registry`, version `0.0.0-develop`) that adds only image overrides and ID-type configuration on top of the `openg2p-registry` base chart. All infrastructure templates, ingress, resource defaults, and helper jobs come from the base chart.
+The wrapper chart overrides only image repositories and `idgenerator.idTypes`; all deployment templates, service accounts, ingress rules, and resource limits come from the base chart. The config surface exposed to operators via the Rancher `questions.yaml` covers: hostname, PostgreSQL host, Keycloak URL, per-component enable flags, per-image tag overrides, logging output target, and dbSeed toggles.
 
-The DB Seed job loads register definitions, schemas, tabs, sections, and attribute lookups; an optional `loadSampleData` flag inserts demo households, farmers, lands, crops, livestock, and farm inputs (intended for dev/test only).
-
-The chart carries Rancher catalog annotations (`catalog.cattle.io/certified: partner`) and ships a `questions.yaml` for Rancher UI-driven installs. Minimum Kubernetes version: 1.23.0.
+See `helm/openg2p-farmer-registry/Chart.yaml` for the exact base chart dependency version and `helm/openg2p-farmer-registry/values.yaml` for the complete override set.
 
 ## Where to read deeper
 
-- `raw/repos/farmer-registry/README.md` — repository layout overview and pointer to full documentation
-- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml` — versioning convention and base-chart dependency declaration
-- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/values.yaml` — complete list of Farmer Registry image overrides and ID-type configuration
-- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/README.md` — installation instructions, upgrade guidance, and Rancher form notes
-- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/questions.yaml` — full Rancher UI form surface (all configurable knobs)
+- `raw/repos/farmer-registry/README.md` — repository layout and domain overview
+- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml` — base chart dependency and versioning convention
+- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/values.yaml` — complete set of wrapper overrides (images + ID types)
+- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/README.md` — override map and install instructions
+- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/questions.yaml` — Rancher operator form; reveals the config surface operators interact with
+- `farmer-extension/src/` (not ingested) — SQLAlchemy models, migrations, Pydantic schemas, sample SQL; authoritative source for the domain data model
