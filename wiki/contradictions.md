@@ -25,6 +25,29 @@ Items in `## Resolved` are preserved verbatim across regenerations.
 
 ### Severity: high
 
+#### celery-broker-rabbitmq-vs-redis
+
+- **Topic:** Whether RabbitMQ or Redis serves as the Celery message broker in the Registry Gen2 base chart
+- **Page A:** [[entity-farmer-registry]] — RabbitMQ is the Celery message broker, inherited from the base openg2p-registry Helm chart.
+- **Page B:** [[entity-openg2p-registry-gen2-deployment]] — Redis (in-cluster sub-chart v19.6.4) is the Celery broker; no RabbitMQ dependency exists in the chart.
+- **Notes:** entity-national-social-registry also asserts RabbitMQ, and source-gitbook-products-registry-registry-design-readme corroborates Redis; an operator configuring the broker would receive directly contradictory guidance depending on which page they read.
+
+### Severity: medium
+
+#### partner-api-ownership-core-vs-apis-repo
+
+- **Topic:** Which repository owns and exposes the Partner API HTTP surface
+- **Page A:** [[entity-openg2p-registry-gen2-core]] — The core repository itself exposes a Partner API with an IngestData endpoint that accepts partner payloads.
+- **Page B:** [[entity-openg2p-registry-gen2-apis]] — The apis monorepo is the dedicated home of the Partner API as one of four bundled FastAPI surfaces, including POST /partner/ingest_data.
+- **Notes:** source-gitbook-products-registry-registry-developer-zone-api-documentation-partner-api explicitly locates the OpenAPI spec in the apis repository, not the core repo; the core entity likely conflates the ingestion-pipeline controller service with the HTTP API layer that sits in front of it.
+
+## Resolved` and add a `Resolved:` line with date + notes.
+Items in `## Resolved` are preserved verbatim across regenerations.
+
+## Open
+
+### Severity: high
+
 #### farmer-registry-celery-broker-rabbitmq-vs-redis
 
 - **Topic:** Whether the Celery message broker supplied by the base Registry Gen2 Helm chart is RabbitMQ or Redis
