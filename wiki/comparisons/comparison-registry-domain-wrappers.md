@@ -3,8 +3,8 @@ title: "Registry Domain Wrappers: Farmer Registry and NSR"
 type: comparison
 slug: comparison-registry-domain-wrappers
 sources:
-  - raw/repos/openg2p-farmer-registry/README.md
-  - raw/repos/openg2p-national-social-registry/README.md
+  - raw/repos/farmer-registry/README.md
+  - raw/repos/national-social-registry/README.md
 related:
   - entity-farmer-registry
   - entity-national-social-registry

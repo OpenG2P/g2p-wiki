@@ -78,7 +78,7 @@ Created (requires `changeRequest:create`) → Approved or Rejected (both require
 
 ## Cross-layer flows
 
-- Partner data ingestion flow (partner calls `POST /partner/ingest_data` → `G2PIngestControllerService` → registry core persistence) — no flow page exists yet.
+- [[flow-partner-ingest]] — `POST /partner/ingest_data` is the entry point; dispatches to `G2PIngestControllerService` based on the `?data_model=` query parameter, then hands off to registry core's two-stage async pipeline.
 - DCI sync-search flow (`POST /dci/registry/sync/search` → core search → DCI envelope response) — no flow page exists yet.
 - Intake form approval flow (beneficiary submits via bene portal → staff reviews via staff portal `intake-form-data` endpoints → APPROVED/REJECTED) — no flow page exists yet.
 - Change request flow (staff creates change request → approver approves/rejects via `change-requests-core-data`) — no flow page exists yet.

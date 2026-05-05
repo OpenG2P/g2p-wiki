@@ -1,5 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
+import matter from "gray-matter";
 import yaml from "js-yaml";
 import { RAW_DIR, WIKI_DIR } from "../config.js";
 import { writeFileEnsured } from "../util/files.js";
@@ -35,7 +36,7 @@ DO carry, even when sources are sparse:
 - Purpose and domain meaning.
 - Rationale for design decisions visible in the structural files (monorepo splits, sync-vs-async choices, why these dependencies, what problem the architecture is solving). If sources are silent on rationale, leave the section short and set \`confidence: needs-review\`.
 - State machines that emerge across multiple files (e.g., \`PENDING → APPROVED → REJECTED\`).
-- Cross-layer flows the entity participates in — name them in \`## Cross-layer flows\` even if the corresponding flow page does not yet exist (use prose names; the cross-repo pass resolves them).
+- Cross-layer flows the entity participates in. The user message will list every flow page that already exists in the wiki under "EXISTING FLOW PAGES". When a flow you want to reference is in that list, write the bullet as \`[[flow-slug]] — short description\`. When a flow is not in that list, write a prose-name bullet ending with \`— no flow page exists yet\`. Do NOT invent flow slugs that are not in the list; lint will fail on broken wiki-links.
 - Operator vs developer vocabulary mismatches you notice.
 
 WORKED EXAMPLES:
@@ -126,7 +127,45 @@ async function gatherRepoFiles(repoDir: string, manifest: RepoManifest, charBudg
   return parts.join("\n");
 }
 
-async function synthesiseRepo(repoDir: string, system: string): Promise<void> {
+interface FlowSummary {
+  slug: string;
+  title: string;
+}
+
+async function loadFlowSummaries(): Promise<FlowSummary[]> {
+  const dir = resolve(WIKI_DIR, "flows");
+  let names: string[];
+  try {
+    names = await readdir(dir);
+  } catch {
+    return [];
+  }
+  const out: FlowSummary[] = [];
+  for (const name of names) {
+    if (!name.endsWith(".md")) continue;
+    let text: string;
+    try {
+      text = await readFile(join(dir, name), "utf8");
+    } catch {
+      continue;
+    }
+    const fm = matter(text).data as { slug?: string; title?: string };
+    out.push({
+      slug: fm.slug ?? name.replace(/\.md$/, ""),
+      title: fm.title ?? name,
+    });
+  }
+  return out.sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+function formatFlowList(flows: FlowSummary[]): string {
+  if (flows.length === 0) {
+    return "(none — every flow you reference must use a prose name; no [[flow-...]] wiki-links allowed in this run)";
+  }
+  return flows.map((f) => `  - [[${f.slug}]] — ${f.title}`).join("\n");
+}
+
+async function synthesiseRepo(repoDir: string, system: string, flows: FlowSummary[]): Promise<void> {
   const manifest = await loadRepoManifest(repoDir);
   if (!manifest) {
     warn(`No manifest at ${repoDir}, skipping.`);
@@ -156,8 +195,13 @@ async function synthesiseRepo(repoDir: string, system: string): Promise<void> {
     "",
     "Set frontmatter `sources:` to the list of rel_paths you actually used (each prefixed with the sources root above).",
     "",
-    "Files follow below.",
-    "================",
+    "================ EXISTING FLOW PAGES ================",
+    "When citing a flow in `## Cross-layer flows`, use [[slug]] only if the flow appears in this list.",
+    "Otherwise use a prose name and append `— no flow page exists yet`. Do not invent flow slugs.",
+    "",
+    formatFlowList(flows),
+    "",
+    "================ STRUCTURAL FILES ================",
     corpus,
   ].join("\n");
 
@@ -196,9 +240,13 @@ export async function synthesiseEntities(filter?: string): Promise<void> {
   info(`Synthesising entity pages for ${dirs.length} repo(s)${filter ? ` (filter: ${filter})` : ""}.`);
 
   const system = await buildSystemPrompt(PASS_DIRECTIVE);
+  const flows = await loadFlowSummaries();
+  if (flows.length > 0) {
+    info(`Found ${flows.length} existing flow page(s) — entity prompts will receive their slugs.`);
+  }
 
   for (const d of dirs) {
-    await synthesiseRepo(d, system);
+    await synthesiseRepo(d, system, flows);
   }
 
   await logEvent("synthesise", `entities → wiki/entities/ (${dirs.length} repos${filter ? `, filter=${filter}` : ""})`);

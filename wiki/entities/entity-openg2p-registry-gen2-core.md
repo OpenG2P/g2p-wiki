@@ -5,102 +5,70 @@ slug: entity-openg2p-registry-gen2-core
 commit_sha: 825743f3e915676030502ecfd7082f0f34ca83f6
 sources:
   - raw/repos/openg2p-registry-gen2-core/README.md
-related:
-  - entity-openg2p-registry-gen2-apis
-  - entity-openg2p-registry-gen2-celery
-tags:
-  - registry
-  - gen2
-  - ingestion
-  - celery
-  - pipeline
+related: []
+tags: [registry, ingestion, gen2, partner-api, python]
 created: 2026-05-05
 updated: 2026-05-05
-confidence: medium
+confidence: low
 ---
 
 ## Purpose
 
-`openg2p-registry-gen2-core` is the shared foundation of the Gen 2 Registry ingestion system. It defines the data models, ingestion pipeline logic, and the three-service architecture (Partner API, Beat scheduler, Worker) that together move externally-supplied partner data from raw receipt through semantic classification, optional enrichment, template transformation, and final persistence into OpenG2P via the Changerequest Controller Service. The "core" role means the API and Celery repos build on top of the models and business rules defined here rather than duplicating them.
+`openg2p-registry-gen2-core` is the second-generation ingestion engine for the OpenG2P registry. It receives raw beneficiary data from partner systems, classifies and enriches it against configured semantic patterns, and ultimately persists it into the OpenG2P registry through the Changerequest Controller. The repository defines the shared pipeline stages — raw intake, classification, enrichment, and template-driven transformation — that are used across all Gen2 registry deployments.
 
 ## Public surface
 
-This is a library/framework package, not a standalone HTTP service. Its primary consumer surfaces are:
-
-- The **Partner API** ingest endpoint (`IngestData`) — validates partner signatures against `IncomingModelSignaturePatterns`, then writes to `IncomingRawData` and `IncomingRawDataPayload`.
-- The **Beat scheduler** — two scheduled tasks that poll `IncomingRawData` (PENDING) and `IncomingClassifiedData` (PENDING), emitting `ingest_id` tokens onto the worker queue.
-- The **Worker** task handlers — two async handlers that drive classification/enrichment (stage 1) and template transformation + Changerequest dispatch (stage 2).
-
-No machine-readable OpenAPI spec was present in the structural files. See `entity-openg2p-registry-gen2-apis` for the HTTP surface layer that exposes the ingest endpoint.
+The repository exposes a **Partner API** with at minimum one ingest endpoint (`IngestData`) that accepts partner payloads. The endpoint iterates `IncomingModelSignaturePatterns` to identify the partner and data model, validates a signature, and writes into `IncomingRawData` / `IncomingRawDataPayload`. No OpenAPI spec file was present in the ingested structural files; the full endpoint list cannot be confirmed from available sources.
 
 ## Data model
 
-The pipeline owns a staged set of tables that track data through each processing phase:
+The pipeline owns several staging tables that form a sequential processing chain:
 
-- **`IncomingModelSignaturePatterns`** — registry of known partners and their payload signatures; used at API ingest to authenticate and identify the sender and data model.
-- **`IncomingRawData`** — header record per ingest event; carries lifecycle state (PENDING → PROCESSED) and is the unit of work consumed by Beat Service 1.
-- **`IncomingRawDataPayload`** — raw payload body attached to `IncomingRawData`; kept separate to allow large blobs without polluting the header table.
-- **`IncomingModelSemanticPatterns`** — per data_model rules for determining `register_id` and `operation_id` from the raw payload; the classification config.
-- **`IncomingPayloadEnricher`** — optional enrichment config keyed on `(data_model_id, register_id, operation_id)`; when present, transforms the raw payload before classification.
-- **`IncomingEnrichedDataPayload`** — result of enrichment; parallel to `IncomingRawDataPayload` but post-enrichment.
-- **`IncomingClassifiedData`** — output of stage-1 worker; carries its own PENDING state consumed by Beat Service 2.
-- **`IncomingTemplate`** — template per `(data_model, register, operation)` that maps classified data to OpenG2P schema format; consumed by stage-2 worker.
+- **IncomingRawData / IncomingRawDataPayload** — raw partner payload at point of receipt; carries `PENDING → PROCESSED` lifecycle.
+- **IncomingClassifiedData** — output of the classification worker; records the resolved `register_id` and `operation_id` for a given ingest.
+- **IncomingEnrichedDataPayload** — enriched payload produced when an `IncomingPayloadEnricher` record exists for the `(data_model_id, register_id, operation_id)` triple; falls back to the raw payload when no enricher is configured.
+- **IncomingPayloadEnricher** — configuration table mapping a `(data_model, register, operation)` triple to an enrichment rule; its presence gates whether enrichment runs.
+- **IncomingModelSignaturePatterns** — lookup table used at ingest time to decode which partner and model a payload belongs to.
+- **IncomingModelSemanticPatterns** — lookup table used during classification to resolve a data model into its canonical `register_id` and `operation_id`.
+- **IncomingTemplate** — per `(data_model, register, operation)` template that drives the transformation of an enriched payload into OpenG2P schema format before handing off to the Changerequest Controller.
 
-The key design is a **double-queue**: raw receipt and classification are decoupled from template transformation and downstream dispatch. This allows each stage to fail and retry independently.
+Migration files were not present in the ingested structural files; point at the repository's `migrations/` directory for column-level detail.
 
 ## Rationale
 
-The two-stage async pipeline (classify/enrich → transform/dispatch) isolates the concerns of "understanding what arrived" from "writing it into OpenG2P". This matters because:
-- Signature validation and semantic classification are partner-specific and may require config lookup; keeping them in stage 1 avoids blocking the ingest API.
-- The enrichment step (`IncomingPayloadEnricher`) is optional and per-(data_model, register, operation) — the architecture accommodates partners whose payloads need augmentation before they can be mapped to OpenG2P schema, without forcing all partners through an enrichment step.
-- Template-based transformation (stage 2) allows new partner/data-model mappings to be added via configuration (`IncomingTemplate`) rather than code changes.
-
-Sources do not explicitly state these rationale points; they are inferred from the structure. `confidence: medium`.
+The Gen2 design separates raw intake from classification and enrichment into distinct asynchronous stages connected by a beat-scheduler and a worker pool. This decoupling allows the Partner API to remain thin and low-latency (write-and-forget into `IncomingRawData`) while heavy work — signature validation already done at ingest, semantic resolution, enrichment lookups, and template processing — runs asynchronously. The two-worker split (Beat Service 1 picks PENDING raw records → emits to worker; Beat Service 2 picks PENDING classified records → emits to worker) means the pipeline can independently scale or throttle each stage. The template-driven final transformation step avoids hard-coding OpenG2P schema logic in the partner-specific path, enabling new data models and operations to be configured without code changes. Sources are silent on why Gen2 was introduced over Gen1 — `confidence: low` until that rationale is confirmed.
 
 ## State and lifecycle
 
-Two independent state machines:
+Two independent state machines run in sequence:
 
-**`IncomingRawData`**
-```
-PENDING  →  (Beat Service 1 emits ingest_id)  →  Worker stage 1 processes
-         →  PROCESSED  (set after IncomingClassifiedData is written)
-```
+**Raw ingestion state** (`IncomingRawData.status`):
+`PENDING` → *(Beat Service 1 picks up)* → worker classifies and enriches → `PROCESSED`
 
-**`IncomingClassifiedData`**
-```
-PENDING  →  (Beat Service 2 emits ingest_id)  →  Worker stage 2 processes
-         →  (state after stage-2 dispatch not described in source)
-```
+**Classification state** (`IncomingClassifiedData.status`):
+`PENDING` → *(Beat Service 2 picks up)* → worker transforms via template and calls Changerequest Controller → (terminal state not named in source; implied complete/failed)
 
-Stage-2 completion state is not documented in the available structural files; an admin should verify whether a terminal state (PROCESSED, FAILED, etc.) exists.
+A record stays `PENDING` in each table until the corresponding beat service emits it to the worker queue. The two stages are gated — Stage 2 cannot begin until Stage 1 has written `IncomingClassifiedData`.
 
 ## Dependencies
 
-**Internal (OpenG2P)**
-- Changerequest Controller Service — stage-2 worker dispatches transformed records here for persistence into OpenG2P; consumed downstream, not a library dependency.
-- `entity-openg2p-registry-gen2-apis` — HTTP layer that exposes the Partner ingest endpoint on top of core's models.
-- `entity-openg2p-registry-gen2-celery` — Beat + Worker runtime that executes core's scheduled tasks and async handlers.
+**Internal (OpenG2P):**
+- Changerequest Controller — receives the final transformed payload; called at the end of Stage 2 to persist data into OpenG2P. Identity of the specific service not confirmed from available sources.
 
-**External**
-- A message queue / broker (implied by "Emit ingest_id into Worker" and the Celery worker pattern; likely Redis or RabbitMQ, not confirmed in available sources).
-- A relational database (all staging tables above).
+**External:**
+- A task queue / message broker (implied by the beat + worker pattern; likely Celery + Redis or RabbitMQ — not confirmed from available sources).
+- A relational database for all staging tables.
 
 ## Cross-layer flows
 
-- Partner ingest flow (no dedicated flow page yet): Partner API → `IncomingRawData` write → Beat Service 1 → Worker stage 1 (classify/enrich → `IncomingClassifiedData`) → Beat Service 2 → Worker stage 2 (template transform → Changerequest Controller Service).
+- [[flow-partner-ingest]] — Partner ingest flow: partner POST → Partner API → raw staging → classification worker → enrichment → template transform → Changerequest Controller.
 
 ## Deployment shape
 
-Three logical services share this codebase:
-1. **Partner API** — HTTP service accepting partner payload submissions.
-2. **Beat** — Celery beat scheduler; two periodic tasks polling PENDING queues.
-3. **Worker** — Celery worker; two task handlers for the two pipeline stages.
-
-No Dockerfile, helm chart, or docker-compose was present in the ingested structural files. See `entity-openg2p-registry-gen2-celery` for the deployment artefacts for the async components.
+The repository implies at least three runtime processes: the Partner API (web process), Beat Service (scheduler, two logical services), and Worker Service. A shared database backs all staging tables. Helm chart, Dockerfile, and compose files were not present in the ingested structural files — point at the repository root for deployment artefacts.
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-registry-gen2-core/README.md` — pipeline architecture overview; the primary source for this page.
-- `entity-openg2p-registry-gen2-apis` — HTTP ingest surface (Partner API layer).
-- `entity-openg2p-registry-gen2-celery` — Beat + Worker runtime and deployment shape.
+- `raw/repos/openg2p-registry-gen2-core/README.md` — pipeline architecture narrative; the only confirmed source for this page.
+- `raw/repos/openg2p-registry-gen2-core/migrations/` — staging table schemas (not confirmed present; check the repo).
+- `raw/repos/openg2p-registry-gen2-core/` — Dockerfile, helm chart, and pyproject.toml for runtime and dependency detail.

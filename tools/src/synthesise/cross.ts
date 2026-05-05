@@ -51,6 +51,7 @@ CRITICAL OUTPUT RULES:
 Strict rules:
 - Do NOT invent facts not visible in the inputs.
 - Use [[wiki-link]] syntax for all references. Both entity slugs (e.g., [[entity-openg2p-registry-gen2-core]]) and source slugs (e.g., [[source-gitbook-products-registry-registry-concepts]]) are valid link targets — cite both kinds where relevant.
+- For the page's frontmatter \`sources:\` field, use ONLY paths that appear verbatim in the "Canonical raw/ paths" lines of the ENTITY blocks above, or paths matching the source-page slugs you cite. Do NOT construct paths from repository names (e.g., do not write \`raw/repos/openg2p-foo/README.md\` if the canonical line says \`raw/repos/foo/README.md\`). Lint will fail otherwise.
 - When you observe a concept appearing in BOTH a source and an entity, prefer to write a concept page that links both. Do not split into two pages.
 - When a source describes something but no entity matches (or vice versa), note that asymmetry in the page body — gaps are useful signal.
 - Set confidence honestly per page, per CLAUDE.md.
@@ -65,6 +66,8 @@ export interface EntitySummary {
   title: string;
   filepath: string;
   body: string;
+  /** `sources:` paths from the entity page's frontmatter (under raw/...). */
+  sources: string[];
 }
 
 export interface SourceSummary {
@@ -126,12 +129,16 @@ export async function loadEntities(): Promise<EntitySummary[]> {
     const fp = join(dir, name);
     const text = await readFile(fp, "utf8");
     const parsed = matter(text);
-    const fm = parsed.data as { slug?: string; title?: string };
+    const fm = parsed.data as { slug?: string; title?: string; sources?: unknown };
+    const sources = Array.isArray(fm.sources)
+      ? fm.sources.filter((s): s is string => typeof s === "string")
+      : [];
     out.push({
       slug: fm.slug ?? name.replace(/\.md$/, ""),
       title: fm.title ?? name,
       filepath: fp,
       body: parsed.content,
+      sources,
     });
   }
   return out;
@@ -186,7 +193,11 @@ function buildEntityCorpus(entities: EntitySummary[], charBudget: number): strin
   const parts: string[] = [];
   let used = 0;
   for (const e of entities) {
-    const block = `\n--- ENTITY slug=${e.slug} title="${e.title}" ---\nWhen referencing this entity in a wiki-link, use exactly: [[${e.slug}]]\n\n${e.body.slice(0, 6000)}${e.body.length > 6000 ? "\n... [truncated]" : ""}\n`;
+    const sourcesLine =
+      e.sources.length > 0
+        ? `Canonical raw/ paths for this entity (use these EXACT strings if you cite them in your output's \`sources:\` frontmatter — do not invent or rewrite them):\n${e.sources.map((s) => `  - ${s}`).join("\n")}\n`
+        : "";
+    const block = `\n--- ENTITY slug=${e.slug} title="${e.title}" ---\nWhen referencing this entity in a wiki-link, use exactly: [[${e.slug}]]\n${sourcesLine}\n${e.body.slice(0, 6000)}${e.body.length > 6000 ? "\n... [truncated]" : ""}\n`;
     if (used + block.length > charBudget) break;
     parts.push(block);
     used += block.length;

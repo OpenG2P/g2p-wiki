@@ -3,8 +3,8 @@ title: "Functional ID Generation"
 type: concept
 slug: concept-functional-id-generation
 sources:
-  - raw/repos/openg2p-farmer-registry/README.md
-  - raw/repos/openg2p-national-social-registry/README.md
+  - raw/repos/farmer-registry/README.md
+  - raw/repos/national-social-registry/README.md
   - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/questions.yaml
 related:
   - entity-farmer-registry
