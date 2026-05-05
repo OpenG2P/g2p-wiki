@@ -1,6 +1,6 @@
 import matter from "gray-matter";
 
-export type WikiPageType = "concept" | "entity" | "source" | "comparison" | "playbook" | "index" | "log" | "overview" | "research-queue";
+export type WikiPageType = "concept" | "entity" | "source" | "comparison" | "playbook" | "index" | "log" | "overview" | "research-queue" | "contradictions";
 export type Confidence = "high" | "medium" | "low" | "needs-review";
 
 export interface WikiFrontmatter {

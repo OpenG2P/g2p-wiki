@@ -7,6 +7,7 @@ import { info, logEvent, warn } from "../util/log.js";
 import { generate, stripFences } from "../util/llm.js";
 import { buildSystemPrompt } from "../util/claudeMd.js";
 import { rebuildIndex } from "../rebuildIndex.js";
+import { detectContradictions } from "./contradictions.js";
 
 const CROSS_STATE_PATH = resolve(WIKI_DIR, ".cross-state.json");
 
@@ -59,14 +60,14 @@ You decide:
 - Which clusters of entities and sources form meaningful comparison pages.
 - Which abstract ideas appearing across both kinds deserve their own concept page.`;
 
-interface EntitySummary {
+export interface EntitySummary {
   slug: string;
   title: string;
   filepath: string;
   body: string;
 }
 
-interface SourceSummary {
+export interface SourceSummary {
   slug: string;
   title: string;
   oneLine: string;
@@ -110,7 +111,7 @@ async function computeCrossInputHash(entities: EntitySummary[]): Promise<string>
   return sha256(combined);
 }
 
-async function loadEntities(): Promise<EntitySummary[]> {
+export async function loadEntities(): Promise<EntitySummary[]> {
   const dir = resolve(WIKI_DIR, "entities");
   let names: string[];
   try {
@@ -156,7 +157,7 @@ function extractOneLineSummary(body: string): string {
   return oneLine.length > 250 ? `${oneLine.slice(0, 247)}…` : oneLine;
 }
 
-async function loadSources(): Promise<SourceSummary[]> {
+export async function loadSources(): Promise<SourceSummary[]> {
   const dir = resolve(WIKI_DIR, "sources");
   let names: string[];
   try {
@@ -352,6 +353,16 @@ export async function synthesiseCross(): Promise<void> {
     "synthesise",
     `cross → ${written} concept/comparison pages, ${staleRemoved.length} stale removed (from ${entities.length} entities + ${sources.length} sources)`,
   );
+
+  // Contradiction-detection pass — implements Karpathy's "flag for review"
+  // pattern. Reuses the entities + sources we already loaded. Runs only when
+  // cross actually produced output (skipped path above bypasses this).
+  // Failures here are non-fatal; we still want the cross pages persisted.
+  try {
+    await detectContradictions({ entities, sources });
+  } catch (e) {
+    warn(`Contradiction-detection pass failed: ${(e as Error).message}. Cross pages were still written.`);
+  }
 
   // Persist input hash so the next run can detect "nothing changed" and skip.
   await writeCrossState({
