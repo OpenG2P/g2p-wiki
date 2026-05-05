@@ -45,6 +45,31 @@ Operational state (active sessions, message logs, working_case JSON) lives in th
 
 Every file under `wiki/` has YAML frontmatter and a markdown body.
 
+### Governing principle — lens, not mirror
+
+The wiki is a **lens** on the source material, not a **mirror** of it. Its job is to document what the sources cannot tell an agent on their own, and to point at the sources for everything else.
+
+The test for any piece of content: *can an agent reconstruct this by reading the source directly with reasonable effort?* If yes, the wiki should point at the source rather than duplicate its contents. If no, the content belongs in the wiki.
+
+What sources ARE good at providing (so the wiki should point, not duplicate):
+- exact endpoint paths and methods (OpenAPI / proto / GraphQL specs)
+- exact column names, types, and FK constraints (migration files / schema files)
+- method signatures and trigger bodies (controllers / handlers)
+- file paths, dependency versions, general syntax
+
+What sources are NOT good at providing (so the wiki must carry them):
+- purpose and domain meaning
+- rationale for design decisions
+- cross-cutting patterns that only become visible after reading multiple files
+- non-FK relationships and inbound reference graphs
+- state machines that emerge from fragmented code
+- business rules implemented across many handlers / SPs
+- market and site variations, known dead code, deprecated paths
+- operator-vocabulary mappings (what ops calls X vs what code calls X)
+- cross-layer flows (request → handler → store → events → downstream)
+
+A wiki that deliberately doesn't duplicate sources is dramatically more stable against churn. Endpoint additions and column edits don't invalidate it, because it never claimed those specific details in the first place. What changes in the wiki is what changes in **meaning**, not what changes in spelling.
+
 ### Required frontmatter
 
 ```yaml
