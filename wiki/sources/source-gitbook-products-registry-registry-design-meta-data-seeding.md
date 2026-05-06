@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-design-meta-data-seeding
 sources:
   - gitbook/products/registry/registry/design/meta-data-seeding.md
-related: []
+related:
+  - entity-farmer-registry
 tags:
   - registry
   - seeding

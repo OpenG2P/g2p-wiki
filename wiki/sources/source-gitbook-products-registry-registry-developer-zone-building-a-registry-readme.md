@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/README.md
-related: []
+related:
+  - entity-farmer-registry
 tags:
   - registry
   - developer-zone

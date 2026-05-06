@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisterdefinition.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-openg2p-registry-gen2-core
 tags:
   - registry
   - metadata

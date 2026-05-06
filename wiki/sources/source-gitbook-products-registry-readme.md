@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-readme
 sources:
   - gitbook/products/registry/README.md
-related: []
+related:
+  - entity-farmer-registry
 tags:
   - registry
   - navigation

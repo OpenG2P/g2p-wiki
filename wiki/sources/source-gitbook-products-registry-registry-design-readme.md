@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-design-readme
 sources:
   - gitbook/products/registry/registry/design/README.md
-related: []
+related:
+  - concept-openg2p-stack
 tags:
   - registry
   - architecture

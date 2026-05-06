@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/api-documentation/partner-api.md
-related: []
+related:
+  - entity-openg2p-registry-gen2-apis
 tags:
   - registry
   - api

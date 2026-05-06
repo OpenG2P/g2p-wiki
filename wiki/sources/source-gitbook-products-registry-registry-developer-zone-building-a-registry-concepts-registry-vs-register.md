@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-vs-register.md
-related: []
+related:
+  - entity-openg2p-registry-gen2-core
 tags:
   - registry
   - register

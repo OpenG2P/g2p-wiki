@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisteruitab.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-openg2p-registry-gen2-core
 tags:
   - registry
   - ui

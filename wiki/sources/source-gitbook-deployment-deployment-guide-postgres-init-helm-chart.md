@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-postgres-init-helm-chart
 sources:
   - gitbook/deployment/deployment-guide/postgres-init-helm-chart.md
-related: []
+related:
+  - concept-openg2p-deployment
 tags:
   - deployment
   - postgresql

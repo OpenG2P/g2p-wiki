@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-products-registry-registry-design-intake-forms
 sources:
   - gitbook/products/registry/registry/design/intake-forms.md
-related: []
+related:
+  - concept-ingestion-pipeline
+  - entity-farmer-registry
 tags:
   - registry
   - intake-forms

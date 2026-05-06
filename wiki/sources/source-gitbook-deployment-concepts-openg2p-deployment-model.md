@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-concepts-openg2p-deployment-model
 sources:
   - gitbook/deployment/concepts/openg2p-deployment-model.md
-related: []
+related:
+  - concept-openg2p-deployment
 tags:
   - deployment
   - kubernetes

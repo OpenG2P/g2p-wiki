@@ -6,7 +6,10 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/design/registrant-authentication-oidc-widget/detailed-design.md
-related: []
+related:
+  - entity-openg2p-registry-gen2-apis
+  - entity-openg2p-registry-gen2-core
+  - entity-openg2p-registry-gen2-ui-widgets
 tags:
   - registry
   - authentication

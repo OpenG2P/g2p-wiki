@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-scaling-v4-deployment-architecture
 sources:
   - gitbook/deployment/scaling/v4-deployment-architecture.md
-related: []
+related:
+  - concept-openg2p-deployment
 tags:
   - deployment
   - kubernetes

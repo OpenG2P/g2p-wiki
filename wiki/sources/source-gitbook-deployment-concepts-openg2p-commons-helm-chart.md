@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-concepts-openg2p-commons-helm-chart
 sources:
   - gitbook/deployment/concepts/openg2p-commons-helm-chart.md
-related: []
+related:
+  - concept-openg2p-deployment
 tags:
   - helm
   - deployment

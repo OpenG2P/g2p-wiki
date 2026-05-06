@@ -4,7 +4,10 @@ type: source
 slug: source-gitbook-products-registry-registry-deployment-helm-chart-4-x
 sources:
   - gitbook/products/registry/registry/deployment/helm-chart-4.x.md
-related: []
+related:
+  - concept-registry-gen2-architecture
+  - entity-farmer-registry
+  - entity-openg2p-registry-gen2-deployment
 tags:
   - registry
   - helm

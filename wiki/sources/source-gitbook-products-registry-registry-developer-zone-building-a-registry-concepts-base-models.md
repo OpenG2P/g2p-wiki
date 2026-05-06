@@ -6,7 +6,10 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/base-models.md
-related: []
+related:
+  - concept-registry-data-model
+  - entity-farmer-registry
+  - entity-openg2p-registry-gen2-core
 tags:
   - registry
   - orm

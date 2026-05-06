@@ -56,11 +56,24 @@ Strict rules:
 - When you observe a concept appearing in BOTH a source and an entity, prefer to write a concept page that links both. Do not split into two pages.
 - When a source describes something but no entity matches (or vice versa), note that asymmetry in the page body — gaps are useful signal.
 - Set confidence honestly per page, per CLAUDE.md.
-- Produce only the pages you have evidence for. Quality over quantity.
+- Produce pages you have evidence for. Aim for **broad coverage** of cross-cutting topics — the wiki's main failure mode is missing concept pages for ideas that span many sources but never get lifted up. Karpathy's principle: *"hub pages with many inbound connections."* If a topic is mentioned in 3+ source pages or by multiple entities, it almost certainly deserves a concept page.
+
+YOU MUST EMIT CONCEPT PAGES (not just comparisons) for the following platform-level topics whenever the input contains any evidence for them. These are the cross-cutting answer surfaces that questions like "is OpenG2P secure?", "what is OpenG2P?", "how does it deploy?" need to land on:
+
+- **Platform overview** (\`concept-openg2p-platform\`) — what OpenG2P is, the four core modules (Registry / PBMS / SPAR / G2P Bridge), DPG/DPI positioning. Source: \`source-gitbook-readme\` and the OpenG2P website source pages.
+- **Security posture** (\`concept-openg2p-security\`) — third-party audit results (e.g., A+ rating from June 2025), encryption-at-rest, audit trail, RBAC, security NFRs. Pull claims from any source page mentioning audit, rating, encryption, or security NFRs.
+- **Technology stack** (\`concept-openg2p-stack\`) — Python/FastAPI backends, TypeScript/React frontends, Celery, Helm, Kubernetes, Keycloak. Pull from entity pages and any deployment / NFR sources.
+- **Deployment model** (\`concept-openg2p-deployment\`) — Helm subchart pattern, environments, single-tenant vs multi-tenant, hosting options. Pull from deployment entity pages and gitbook deployment-concepts sources.
+- **Modules and their relationships** (\`concept-openg2p-modules\`) — Registry, PBMS, SPAR, Bridge, Beneficiary Portal — what each does, how they fit together, the delivery chain. Pull from \`source-gitbook-readme\` and product README sources.
+- **Release versioning and quality gates** (\`concept-openg2p-releases\`) — Semantic Versioning conventions, helm chart vs docker vs git tag relationships, release-notes pattern, test results spreadsheets.
+
+If the input has insufficient evidence for one of these topics, emit a thin page with \`confidence: low\` or \`needs-review\` and note in the body what's missing — DO NOT skip it. Thin pages are better than absent pages: they exist as graph nodes the agent can land on, with an explicit "this is the home for X but the wiki is light on detail" message.
+
+For domain-specific (Registry-internal, PBMS-internal, etc.) concepts, use your judgement — these are the original concept-generation territory and the existing pattern continues to apply.
 
 You decide:
 - Which clusters of entities and sources form meaningful comparison pages.
-- Which abstract ideas appearing across both kinds deserve their own concept page.`;
+- Which additional abstract ideas (beyond the mandatory list above) appearing across both kinds deserve their own concept page.`;
 
 export interface EntitySummary {
   slug: string;

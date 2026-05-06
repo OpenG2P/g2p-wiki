@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-features-unified-registry-model
 sources:
   - gitbook/products/registry/registry/features/unified-registry-model.md
-related: []
+related:
+  - entity-farmer-registry
 tags:
   - registry
   - data-model

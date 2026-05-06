@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-use-case-implementation
 sources:
   - gitbook/products/registry/registry/use-case-implementation.md
-related: []
+related:
+  - entity-farmer-registry
 tags:
   - registry
   - playbook

@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/non-functional-requirements.md
-related: []
+related:
+  - concept-openg2p-deployment
+  - entity-farmer-registry
 tags:
   - registry
   - performance

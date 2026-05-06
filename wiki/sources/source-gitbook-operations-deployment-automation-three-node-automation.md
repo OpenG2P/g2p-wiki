@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-operations-deployment-automation-three-node-automation
 sources:
   - gitbook/operations/deployment/automation/three-node-automation.md
-related: []
+related:
+  - concept-openg2p-deployment
 tags:
   - deployment
   - automation

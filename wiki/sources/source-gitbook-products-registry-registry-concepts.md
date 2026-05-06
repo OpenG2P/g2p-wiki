@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-products-registry-registry-concepts
 sources:
   - gitbook/products/registry/registry/concepts.md
-related: []
+related:
+  - concept-functional-id-generation
+  - entity-farmer-registry
 tags:
   - registry
   - concepts

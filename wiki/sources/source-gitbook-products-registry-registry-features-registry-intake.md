@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-features-registry-intake
 sources:
   - gitbook/products/registry/registry/features/registry-intake.md
-related: []
+related:
+  - entity-openg2p-registry-gen2-ui-widgets
 tags:
   - registry
   - intake

@@ -5,7 +5,10 @@ slug: >-
   source-gitbook-products-registry-registry-versions-registry-release-notes-v4-0-0
 sources:
   - gitbook/products/registry/registry/versions/registry-release-notes-v4.0.0.md
-related: []
+related:
+  - concept-functional-id-generation
+  - entity-farmer-registry
+  - entity-openg2p-registry-gen2-deployment
 tags:
   - registry
   - release-notes

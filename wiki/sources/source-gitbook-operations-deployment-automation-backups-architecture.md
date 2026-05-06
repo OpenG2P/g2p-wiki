@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-operations-deployment-automation-backups-architecture
 sources:
   - gitbook/operations/deployment/automation/backups/architecture.md
-related: []
+related:
+  - concept-openg2p-deployment
 tags:
   - backup
   - pgbackrest

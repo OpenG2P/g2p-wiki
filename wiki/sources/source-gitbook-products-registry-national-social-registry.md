@@ -4,7 +4,11 @@ type: source
 slug: source-gitbook-products-registry-national-social-registry
 sources:
   - gitbook/products/registry/national-social-registry.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-national-social-registry
+  - entity-openg2p-registry-gen2-deployment
+  - entity-openg2p-registry-gen2-staff-portal-ui
 tags:
   - nsr
   - registry

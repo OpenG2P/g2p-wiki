@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-private-access-channel
 sources:
   - gitbook/deployment/deployment-guide/private-access-channel.md
-related: []
+related:
+  - concept-openg2p-deployment
 tags:
   - deployment
   - networking

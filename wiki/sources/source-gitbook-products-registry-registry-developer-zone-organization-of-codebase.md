@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/organization-of-codebase.md
-related: []
+related:
+  - concept-functional-id-generation
 tags:
   - registry
   - codebase

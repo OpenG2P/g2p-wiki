@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-scaling-base-infrastructure-readme
 sources:
   - gitbook/deployment/scaling/base-infrastructure/README.md
-related: []
+related:
+  - concept-openg2p-deployment
 tags:
   - deployment
   - infrastructure

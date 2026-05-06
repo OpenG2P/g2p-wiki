@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/design/registrant-authentication-oidc-widget/README.md
-related: []
+related:
+  - entity-farmer-registry
 tags:
   - registry
   - oidc

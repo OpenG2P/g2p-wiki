@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-deployment-instructions-production
 sources:
   - gitbook/deployment/deployment-instructions/production.md
-related: []
+related:
+  - concept-openg2p-deployment
 tags:
   - deployment
   - production

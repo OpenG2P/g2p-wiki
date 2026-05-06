@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-products-registry-farmer-registry
 sources:
   - gitbook/products/registry/farmer-registry.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-openg2p-registry-gen2-core
 tags:
   - registry
   - farmer-registry

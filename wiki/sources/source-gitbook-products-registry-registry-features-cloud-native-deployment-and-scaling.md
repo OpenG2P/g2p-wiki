@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/features/cloud-native-deployment-and-scaling.md
-related: []
+related:
+  - concept-ingestion-pipeline
 tags:
   - registry
   - cloud-native
