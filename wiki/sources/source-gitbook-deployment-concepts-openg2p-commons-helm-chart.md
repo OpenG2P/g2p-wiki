@@ -17,6 +17,9 @@ created: 2026-05-05T00:00:00.000Z
 updated: 2026-05-05T00:00:00.000Z
 confidence: high
 source_hash: d678170d0c3d0d36a3479215cb478f0c0e4aaf1c849a9528d882122be1dabc11
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/concepts/openg2p-commons-helm-chart
 ---
 ## Origin
 

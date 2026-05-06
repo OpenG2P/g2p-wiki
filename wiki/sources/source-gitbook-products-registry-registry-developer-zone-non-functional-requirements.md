@@ -19,6 +19,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: b5c2b6d72ee5b4dbaaa62c5e7b4c29b0f392387e6a3c4ab4e5f629535eabaef8
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/non-functional-requirements
 ---
 ## Origin
 

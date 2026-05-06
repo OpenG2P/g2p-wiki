@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 35606da706a2f1f83139be0f50d9314c8f850f62c59c1505ccc6baf0a9a2e45b
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/scaling/base-infrastructure/openg2p-cluster/prometheus-and-grafana
 ---
 ## Origin
 

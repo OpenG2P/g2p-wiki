@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 1dc49b6c747497b832d1337fb350cc8cc11a4d0bbe58df2436cd7978b10b6f2a
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/operations/deployment/automation/backups/what-gets-backed-up
 ---
 ## Origin
 

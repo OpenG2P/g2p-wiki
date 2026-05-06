@@ -7,27 +7,84 @@ sources:
   - raw/repos/openg2p-registry-gen2-apis/README.md
   - raw/repos/openg2p-registry-gen2-apis/docs/openapi/openapi-partner.json
   - raw/repos/openg2p-registry-gen2-apis/docs/openapi/openapi-staff-portal.json
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-bene-portal-api/src/openg2p_registry_bene_portal_api/controllers/__init__.py
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-bene-portal-api/src/openg2p_registry_bene_portal_api/controllers/register_controller.py
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-bene-portal-api/src/openg2p_registry_bene_portal_api/controllers/application_controller.py
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/__init__.py
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/g2p_ingest_controller.py
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/__init__.py
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_attribute_controller.py
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_change_request_core_controller.py
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_completion_score_controller.py
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_data_model_controller.py
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_document_controller.py
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_ingestion_configuration_controller.py
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_ingestion_data_controller.py
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_intake_form_data_controller.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-bene-portal-api/src/openg2p_registry_bene_portal_api/controllers/__init__.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-bene-portal-api/src/openg2p_registry_bene_portal_api/controllers/register_controller.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-bene-portal-api/src/openg2p_registry_bene_portal_api/controllers/application_controller.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/__init__.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/g2p_ingest_controller.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/__init__.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_attribute_controller.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_change_request_core_controller.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_completion_score_controller.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_data_model_controller.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_document_controller.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_ingestion_configuration_controller.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_ingestion_data_controller.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_intake_form_data_controller.py
 related: []
-tags: [registry, gen2, api, partner, staff-portal, beneficiary-portal, dci, ingestion, fastapi]
-created: 2026-05-05
-updated: 2026-05-05
+tags:
+  - registry
+  - gen2
+  - api
+  - partner
+  - staff-portal
+  - beneficiary-portal
+  - dci
+  - ingestion
+  - fastapi
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: medium
+source_urls:
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/docs/openapi/openapi-partner.json
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/docs/openapi/openapi-staff-portal.json
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-bene-portal-api/src/openg2p_registry_bene_portal_api/controllers/__init__.py
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-bene-portal-api/src/openg2p_registry_bene_portal_api/controllers/register_controller.py
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-bene-portal-api/src/openg2p_registry_bene_portal_api/controllers/application_controller.py
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/__init__.py
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/g2p_ingest_controller.py
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/__init__.py
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_attribute_controller.py
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_change_request_core_controller.py
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_completion_score_controller.py
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_data_model_controller.py
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_document_controller.py
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_ingestion_configuration_controller.py
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_ingestion_data_controller.py
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-staff-portal-api/src/openg2p_registry_staff_portal_api/controllers/g2p_intake_form_data_controller.py
 ---
-
 ## Purpose
 
 This repository is a monorepo bundling four distinct FastAPI API surfaces for Registry Gen 2: the **Staff Portal API** (administrative back-office), the **Beneficiary Portal API** (self-service for beneficiaries), the **Partner API** (external data providers and DCI-protocol consumers), and the **Agency App API** (field staff, mentioned in the description but not yet surfaced in the structural files). Each surface is a thin controller layer — all business logic is delegated to `openg2p_registry_core` controller services. The repo's sole job is to translate HTTP requests from four different audiences into calls on those shared core services, while enforcing the correct authentication and permission model for each audience.

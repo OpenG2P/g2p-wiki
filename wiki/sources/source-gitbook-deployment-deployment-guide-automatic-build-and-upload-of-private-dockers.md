@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: b1323f8ace2044438d8f4c749c37206a59d00d63f8837e22bbcc29c5aaae544e
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/automatic-build-and-upload-of-private-dockers
 ---
 ## Origin
 

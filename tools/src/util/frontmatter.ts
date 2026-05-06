@@ -20,6 +20,14 @@ export interface WikiFrontmatter {
    * needing re-synthesis.
    */
   source_hash?: string;
+  /**
+   * Public URLs for each entry in `sources`, in parallel order. A null
+   * entry means no public URL is derivable for that source (kind not
+   * yet implemented, or source was unmappable). Synthesis populates
+   * this; the advisor reads it directly to render citation links
+   * without runtime string surgery. See util/sourceUrls.ts.
+   */
+  source_urls?: (string | null)[];
   [k: string]: unknown;
 }
 

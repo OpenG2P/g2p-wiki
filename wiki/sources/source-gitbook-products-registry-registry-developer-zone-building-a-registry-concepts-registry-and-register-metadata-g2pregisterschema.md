@@ -19,6 +19,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 8bb0062186994c38a4f00164b3b14b07fe53df8d7b1254e8ad6460af0815caa5
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisterschema
 ---
 ## Origin
 

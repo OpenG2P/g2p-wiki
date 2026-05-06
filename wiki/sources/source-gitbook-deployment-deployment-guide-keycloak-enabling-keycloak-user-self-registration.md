@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 4eb5a99da18bbb6d540b70c3d141af2d99a0fb4fb76d0621bf5d681168b71035
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/keycloak/enabling-keycloak-user-self-registration
 ---
 ## Origin
 

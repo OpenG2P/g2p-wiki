@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 1329b3ca1a1c793d1e626db5be2f8896b44f7dbba358dec0693f235235119839
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/troubleshooting-fsnotify-watcher-warning
 ---
 ## Origin
 

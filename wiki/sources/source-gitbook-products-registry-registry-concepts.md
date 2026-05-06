@@ -16,6 +16,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: d4ef97479ce4266fe7c24caafbffcb1c514b59a580c9d3ef62fdf08b736b9902
+source_urls:
+  - 'https://docs.openg2p.org/latest/products/registry/registry/concepts'
 ---
 ## Origin
 

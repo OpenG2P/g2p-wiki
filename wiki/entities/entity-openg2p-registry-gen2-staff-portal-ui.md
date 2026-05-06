@@ -17,11 +17,17 @@ tags:
   - staff-portal
   - nextjs
   - gen2
-created: 2026-05-05
-updated: 2026-05-05
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: medium
+source_urls:
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-staff-portal-ui/blob/d2a69681d4bb37835a6b7824e80c3f1c0c463c0c/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-staff-portal-ui/blob/d2a69681d4bb37835a6b7824e80c3f1c0c463c0c/package.json
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-staff-portal-ui/blob/d2a69681d4bb37835a6b7824e80c3f1c0c463c0c/.env.example
 ---
-
 ## Purpose
 
 The Staff Portal UI is the browser-based operator interface for the OpenG2P Gen 2 social registry. Staff users interact with it to browse and manage registrant records, trigger partner data imports, configure master data, and verify verifiable credentials presented by registrants. It is a Next.js 16 / React 19 application that sits exclusively in front of the Gen 2 backend APIs — it holds no registry data of its own and does not own a database.

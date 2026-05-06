@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 6f80ebadb75935d7707fd439af645b6efa1859b8031a60ee3a3997c50cdea249
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/rerun-jobs-in-kubernetes-cluster
 ---
 ## Origin
 

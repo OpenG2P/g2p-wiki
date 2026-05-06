@@ -16,6 +16,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: afc0dcc79ec8cfb3c9cda9501655f837c13c7070ab8cfa11206bd699a6fe41ca
+source_urls:
+  - 'https://docs.openg2p.org/latest/deployment/concepts/dns-and-certificates'
 ---
 ## Origin
 

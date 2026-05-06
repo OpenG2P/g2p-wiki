@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 46cd04277e3d5dba635804df5effdba06b4e8a5f7b98775df6dbb78bfd430e80
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/view-system-logs-on-the-opensearch-dashboard
 ---
 ## Origin
 

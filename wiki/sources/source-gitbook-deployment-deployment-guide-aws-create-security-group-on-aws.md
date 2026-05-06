@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 55d63d428a45713572499d0c2ae8b33c97b3cec27f45ddb0712d530f1e896075
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/aws/create-security-group-on-aws
 ---
 ## Origin
 

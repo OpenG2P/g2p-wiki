@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: efa39b850da9efc1218e9243be657fbf821da35fc0fc9531bbf47ef05369aeb1
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/importing-dashboards-on-the-superset-ui-for-openg2p-applications
 ---
 ## Origin
 

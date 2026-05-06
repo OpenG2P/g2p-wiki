@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: d8d8a7debd902635fb2e9f55e0c676f518ef1c7017ab495abb2f420d647c6eed
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/configure-external-database-to-connect-openg2p-environment
 ---
 ## Origin
 

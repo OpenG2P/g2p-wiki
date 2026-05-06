@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 06f4d527c2d9d8bd6f5deaecd44d1603942f2b2f8ce87aeeb7e9b00ec9de3330
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/api-documentation
 ---
 ## Origin
 

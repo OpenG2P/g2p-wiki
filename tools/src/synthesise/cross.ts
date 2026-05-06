@@ -6,6 +6,7 @@ import { sha256, writeFileEnsured } from "../util/files.js";
 import { info, logEvent, warn } from "../util/log.js";
 import { generate, stripFences } from "../util/llm.js";
 import { buildSystemPrompt } from "../util/claudeMd.js";
+import { sourceUrlsFor } from "../util/sourceUrls.js";
 import { rebuildIndex } from "../rebuildIndex.js";
 import { detectContradictions } from "./contradictions.js";
 
@@ -229,6 +230,22 @@ function splitIntoFiles(output: string): string[] {
     .filter((s) => s.length > 0);
 }
 
+/**
+ * Parse one cross-page output, compute `source_urls` parallel to `sources`,
+ * inject into frontmatter. See util/sourceUrls.ts for the URL formula.
+ */
+async function injectSourceUrls(fileText: string): Promise<string> {
+  const parsed = matter(fileText);
+  const fmIn = parsed.data as Record<string, unknown>;
+  const sourcesRaw = fmIn.sources;
+  const sources = Array.isArray(sourcesRaw)
+    ? sourcesRaw.filter((s): s is string => typeof s === "string")
+    : [];
+  const source_urls = await sourceUrlsFor(sources);
+  const fm = { ...fmIn, source_urls };
+  return matter.stringify(parsed.content.trimStart(), fm);
+}
+
 function inferTargetPath(fileText: string): string | null {
   const parsed = matter(fileText);
   const fm = parsed.data as { type?: string; slug?: string };
@@ -318,7 +335,9 @@ export async function synthesiseCross(): Promise<void> {
       continue;
     }
 
-    await writeFileEnsured(target, fileText.endsWith("\n") ? fileText : `${fileText}\n`);
+    const withUrls = await injectSourceUrls(fileText);
+    const finalText = withUrls.endsWith("\n") ? withUrls : `${withUrls}\n`;
+    await writeFileEnsured(target, finalText);
     expectedFiles.add(target);
     info(`cross-page → ${relative(WIKI_DIR, target)}`);
     written++;

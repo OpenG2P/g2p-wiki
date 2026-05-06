@@ -7,7 +7,8 @@ sources:
   - raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml
   - raw/repos/national-social-registry/README.md
   - raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
+  - >-
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
 related:
   - entity-farmer-registry
   - entity-national-social-registry
@@ -18,12 +19,28 @@ related:
   - source-gitbook-products-registry-farmer-registry
   - source-gitbook-products-registry-national-social-registry
   - source-gitbook-products-registry-registry-concepts
-tags: [registry, gen2, architecture, pattern, helm, extension]
-created: 2026-05-05
-updated: 2026-05-05
+tags:
+  - registry
+  - gen2
+  - architecture
+  - pattern
+  - helm
+  - extension
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: high
+source_urls:
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/README.md
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/helm/openg2p-farmer-registry/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/README.md
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/helm/openg2p-nsr/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/Chart.yaml
 ---
-
 ## Definition
 
 The Registry Domain Extension Pattern is the architectural convention for creating domain-specific OpenG2P Registry products. A domain registry is built as two coordinated artefacts: (1) a Python extension package that adds domain-specific SQLAlchemy models, Pydantic schemas, domain services, and metadata/sample SQL to the base registry runtime; (2) a Helm wrapper chart in a separate repository that declares the published `openg2p-registry` chart as a sub-chart dependency and overrides only Docker image repositories and ID-type configuration. All infrastructure concerns — Kubernetes Deployments, ingress rules, Keycloak wiring, PostgreSQL and RabbitMQ integration, Celery worker topology, logging — are inherited from the base chart without modification. Platform upgrades propagate to every domain registry by bumping one dependency version in `Chart.yaml`.

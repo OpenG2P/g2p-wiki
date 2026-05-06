@@ -16,6 +16,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 06ab0ecde8015cfd311936eca5a4fc60a9517aac3e2fd126cdb80c005a41d2b2
+source_urls:
+  - 'https://docs.openg2p.org/latest/deployment/automation/single-node-automation'
 ---
 ## Origin
 

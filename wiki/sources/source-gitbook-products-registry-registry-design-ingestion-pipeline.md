@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: c9acdff07d369325214b98ec1fe105a9a6d6890804dbfa127665620034015785
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/ingestion-pipeline
 ---
 ## Origin
 

@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 07d7a2ff00e3a0a09d9dec91c0250365f5bea072456031f71b96d617c81cbdd0
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/transitioning-postgresql-from-docker-on-k8s-to-standalone-postgresql
 ---
 ## Origin
 

@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 5cdfb455f5fccee3f4ec1ffe5415b1e85954335dc1eb2a50052bd499f529ef49
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/features/standards-compliance
 ---
 ## Origin
 

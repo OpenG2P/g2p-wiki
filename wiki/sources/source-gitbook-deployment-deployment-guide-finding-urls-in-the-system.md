@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: a64e8d273c603cc4bc02d44ac750244cb02c32fde7850aa1b38277d0e35f0a69
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/finding-urls-in-the-system
 ---
 ## Origin
 

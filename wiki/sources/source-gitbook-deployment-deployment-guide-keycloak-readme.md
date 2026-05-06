@@ -13,6 +13,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: needs-review
 source_hash: 45cb8cbc7476bcc891b7fb1e675dd1a2d3815ff59e28fd2d7a1b7b25980f5ee2
+source_urls:
+  - 'https://docs.openg2p.org/latest/deployment/deployment-guide/keycloak'
 ---
 ## Origin
 

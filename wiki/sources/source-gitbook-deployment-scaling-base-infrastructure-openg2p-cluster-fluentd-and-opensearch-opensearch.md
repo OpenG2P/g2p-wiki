@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 00d465c00af72404378a325001c6c4cb9130b7c01f2f1a3302af2b1732d9d885
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/scaling/base-infrastructure/openg2p-cluster/fluentd-and-opensearch/opensearch
 ---
 ## Origin
 

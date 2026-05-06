@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 8a94a0e490cdb2a13057a40ca0b8f5200ebae547ede99418b0da1cd2dbc48c33
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/scaling/base-infrastructure/openg2p-cluster/cluster-setup/adding-nodes-to-cluster
 ---
 ## Origin
 

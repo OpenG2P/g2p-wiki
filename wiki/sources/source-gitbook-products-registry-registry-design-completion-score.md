@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 9c38ec2b14aeb1104f95c032e6a4e20150057dc9040808fe659a3657926b1253
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/completion-score
 ---
 ## Origin
 

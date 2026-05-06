@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 5cd8d67cef1e95e9a5c9df29550ab477676aed6382fc7cc37cbe4993206f81c0
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/automation/environment-setup-multi-node
 ---
 ## Origin
 

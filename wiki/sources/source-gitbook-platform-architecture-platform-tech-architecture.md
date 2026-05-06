@@ -13,6 +13,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 97e8c9c5d92680122aad765b8664cc2d40320f4a877448d9b7dacc0e32ecc338
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/platform/architecture/platform-tech-architecture
 ---
 ## Origin
 

@@ -14,6 +14,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 3663fd475fee85c334f556ef8e31cabf2c1077a0911273daac0d45eed7d4b4af
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/vc-issuance
 ---
 ## Origin
 

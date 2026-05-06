@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 3747dc5d0d51327e38ed359b9927a8650b9d70c75ce05781b255100eb272685c
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-configuration/g2pregistryconfiguration
 ---
 ## Origin
 

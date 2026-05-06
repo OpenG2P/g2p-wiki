@@ -13,6 +13,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: a79aca05eeb44653af3f3468ed1b16ac66b74bfd01ee5dc1d35aced0d6972fec
+source_urls:
+  - 'https://docs.openg2p.org/latest/platform/architecture/pbms-tech-architecture'
 ---
 ## Origin
 

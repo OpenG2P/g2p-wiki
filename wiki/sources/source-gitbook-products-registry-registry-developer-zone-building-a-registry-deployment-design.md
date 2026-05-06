@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: medium
 source_hash: b46b78a653db7605fa57bcfe885017036ca40fbf654fdd968c51b4ed1ec1f3d4
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/deployment-design
 ---
 ## Origin
 

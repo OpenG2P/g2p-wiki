@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: e862fce78db9774ffd7ac309932ad7de3a6aa9a0778449f26b4fb890182f2da2
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/ui-engineering-design/widget-reference
 ---
 ## Origin
 

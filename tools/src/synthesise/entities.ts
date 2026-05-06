@@ -7,6 +7,7 @@ import { writeFileEnsured } from "../util/files.js";
 import { info, logEvent, warn } from "../util/log.js";
 import { generate, stripFences } from "../util/llm.js";
 import { buildSystemPrompt } from "../util/claudeMd.js";
+import { sourceUrlsFor } from "../util/sourceUrls.js";
 import { rebuildIndex } from "../rebuildIndex.js";
 
 const PASS_DIRECTIVE = `You are an editor for the OpenG2P wiki running the ENTITY synthesis pass.
@@ -213,9 +214,26 @@ async function synthesiseRepo(repoDir: string, system: string, flows: FlowSummar
     return;
   }
 
+  const withUrls = await injectSourceUrls(output);
   const target = resolve(WIKI_DIR, "entities", `entity-${repoName}.md`);
-  await writeFileEnsured(target, output.endsWith("\n") ? output : `${output}\n`);
+  await writeFileEnsured(target, withUrls.endsWith("\n") ? withUrls : `${withUrls}\n`);
   info(`entity page → ${relative(WIKI_DIR, target)}`);
+}
+
+/**
+ * Parse the LLM-emitted page, compute `source_urls` parallel to `sources`,
+ * inject into frontmatter. See util/sourceUrls.ts for the URL formula.
+ */
+async function injectSourceUrls(rawOutput: string): Promise<string> {
+  const parsed = matter(rawOutput);
+  const fmIn = parsed.data as Record<string, unknown>;
+  const sourcesRaw = fmIn.sources;
+  const sources = Array.isArray(sourcesRaw)
+    ? sourcesRaw.filter((s): s is string => typeof s === "string")
+    : [];
+  const source_urls = await sourceUrlsFor(sources);
+  const fm = { ...fmIn, source_urls };
+  return matter.stringify(parsed.content.trimStart(), fm);
 }
 
 export async function synthesiseEntities(filter?: string): Promise<void> {

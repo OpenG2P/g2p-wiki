@@ -13,6 +13,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 5474610f802b001e21a991c94dadc62dee1de0ee45c6afc37a6be1768d5a402a
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/utilities-and-tools/beneficiary-portal/developer-zone
 ---
 ## Origin
 

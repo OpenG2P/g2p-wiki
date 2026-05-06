@@ -13,6 +13,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 912eaa9811fa5ab91d99cf1fac83444ab180dad39c6e116de7033dd22e16a74c
+source_urls:
+  - 'https://docs.openg2p.org/latest/platform/architecture'
 ---
 ## Origin
 

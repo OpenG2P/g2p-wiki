@@ -1,5 +1,5 @@
 ---
-title: Registry README (GitBook)
+title: Registry — Products README
 type: source
 slug: source-gitbook-products-registry-readme
 sources:
@@ -8,35 +8,37 @@ related: []
 tags:
   - registry
   - navigation
-  - gitbook
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - products
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: low
 source_hash: 99cf402a030df183d4ecbc2af5b8ff12b77f0c4e83c3b720fdbb0f31cee89866
+source_urls:
+  - 'https://docs.openg2p.org/latest/products/registry'
 ---
 ## Origin
 
-GitBook documentation file at `gitbook/products/registry/README.md`, serving as the top-level index page for the Registry product section.
+GitBook page at `gitbook/products/registry/README.md` — the top-level README for the Registry product section of the OpenG2P documentation.
 
 ## Summary
 
-This is a minimal navigation page for the OpenG2P Registry product area. It contains only a title ("Registry") and two links: one to the OpenG2P Registry Platform sub-section and one to the Farmer Registry page. No descriptive or substantive content is present beyond these navigation pointers.
+This page is a bare navigation index for the Registry product area. It contains no descriptive prose, only two links: one to the OpenG2P Registry Platform sub-section and one to a Farmer Registry page. No architecture, purpose, or feature information is provided here.
 
 ## Key claims
 
-- The Registry product area contains at least two sub-topics: the OpenG2P Registry Platform and the Farmer Registry.
-- The Farmer Registry is a distinct documented topic within the Registry product family.
+- The Registry product area contains at least two distinct sub-topics: the OpenG2P Registry Platform and a Farmer Registry.
+- The Farmer Registry is treated as a peer topic to the main Registry Platform, suggesting it is a distinct specialisation or deployment variant.
 
 ## Terminology introduced
 
-- **Registry** — the top-level product grouping name used in OpenG2P documentation for registry-related modules.
-- **Farmer Registry** — a named registry variant within the OpenG2P Registry product family.
+- **OpenG2P Registry Platform** — the primary registry product, referenced as a sub-section.
+- **Farmer Registry** — a named registry variant, presented alongside but separate from the main Registry Platform.
 
 ## Cross-references
 
-- OpenG2P Registry Platform (linked as `registry/` sub-section)
-- Farmer Registry (linked as `farmer-registry.md`)
+- OpenG2P Registry Platform (gitbook sub-section: `registry/`)
+- Farmer Registry (gitbook page: `farmer-registry.md`)
 
 ## Notes for synthesis
 
-Source is a near-empty navigation stub with no substantive claims. Confidence is low because the page provides no descriptive content. Entity and concept pages for the Registry should be built from the linked sub-pages, not this file.
+Source is a navigation stub with no substantive content. All meaning must be drawn from the linked child pages (`registry/` and `farmer-registry.md`). The existence of a Farmer Registry as a top-level sibling to the generic Registry Platform is worth noting for entity synthesis — it may represent a domain-specific deployment or a separate product line.

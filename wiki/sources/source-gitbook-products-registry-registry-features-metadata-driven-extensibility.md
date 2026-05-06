@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: b4a673531a4961667077efed336da08462622114a493d7911d40e8dfe5959d8c
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/features/metadata-driven-extensibility
 ---
 ## Origin
 

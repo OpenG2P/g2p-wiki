@@ -13,6 +13,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 77cf4e657bd4c2ebd500bf17f226040330cb77583154c9e59dee5c35b7ccb90b
+source_urls:
+  - 'https://docs.openg2p.org/latest/deployment/deployment-guide/aws'
 ---
 ## Origin
 

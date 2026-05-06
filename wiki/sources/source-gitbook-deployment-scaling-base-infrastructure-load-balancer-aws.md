@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 736d3fa43186b068e4191083ea0b70905a59cec62772c7678fb8f86dc21f83ed
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/scaling/base-infrastructure/load-balancer/aws
 ---
 ## Origin
 

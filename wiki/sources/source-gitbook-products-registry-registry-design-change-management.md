@@ -8,54 +8,61 @@ related: []
 tags:
   - registry
   - change-management
-  - audit-trail
   - approval-workflow
+  - audit
   - openg2p
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: high
 source_hash: ac5ea4f141911bdece0655fb9443ae610874a46347e4c8de7c575adff5582ed9
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/change-management
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/products/registry/registry/design/change-management.md`, part of the OpenG2P Registry design documentation.
+GitBook page at `gitbook/products/registry/registry/design/change-management.md`, part of the OpenG2P Registry product documentation under the Design section.
 
 ## Summary
 
-The OpenG2P Registry enforces that every mutation to registry data flows through a change request (change log) before being committed to the master register table. Change requests are staged in the `g2p_register_change_log` table and may require one or more verifications (configured per section/operation) before becoming eligible for approval. On approval, three operations execute atomically: a history snapshot is written, the register table is upserted, and the change log status is updated. Auto-approval can be configured per section per source channel, enabling trusted ingestion pipelines to bypass manual review. All domain register services inherit this mechanism from the `g2p_register_service` base class.
+Every mutation to registry data is staged as a change request (change log) before being committed to the master register table. The `g2p_register_change_log` table is the central staging area, holding the proposed payload, source channel, initiator identity, and approval status. Change requests may require one or more verifications (configured per section/operation) before becoming eligible for approval. Approval executes atomically in a single transaction: snapshot written to history table, values upserted into the register table, and change log status updated. The base service class `g2p_register_service` provides the change management API, with domain-specific services extending it to implement `validate_change_log` with their own business rules.
 
 ## Key claims
 
-- No record (new or updated) is written to the master register table until its change request has been approved.
-- The `g2p_register_change_log` table is the central staging area; key columns include `change_payload` (JSONB), `source_channel_id`, `approval_status`, `approved_by`, and `approved_at`.
-- Supporting documents for a change request are stored in MinIO and referenced via the `g2p_register_change_log_documents` table.
-- Verifications are recorded in `g2p_register_verifications`; the number of required verifications is configurable per section (operation); all must pass before approval.
-- Approval executes three steps in a single transaction: insert into the domain history table, upsert into the domain register table, update the change log status.
-- Auto-approval is configurable per section per source channel; when enabled, the change request is created and immediately approved without manual intervention.
-- `g2p_register_service` is the base service class providing the change management API; all domain register services extend it.
-- `validate_change_log` is an abstract method that each domain register service implements with its own business validation logic.
+- No registry record (new or updated) is written to the master register table until its change request is approved — this is a core design principle.
+- All proposed changes are staged in `g2p_register_change_log`, which carries the change payload as a JSONB document, source channel, initiator, and approval status (pending / approved / rejected).
+- Supporting documents can be attached to a change request via `g2p_register_change_log_documents`; documents themselves are stored in MinIO.
+- Verifications are tracked in `g2p_register_verifications`; the number required is configurable per section (operation), and all must pass before approval is possible.
+- The approval flow runs in a single transaction: (1) insert snapshot into domain-specific history table via dynamic SQL, (2) upsert approved values into domain-specific register table, (3) update change log status fields.
+- Auto-approval can be configured per section per source channel, enabling trusted ingestion channels to bypass manual review.
+- `g2p_register_service` is a base service class; all domain register services extend it. The `validate_change_log` method is abstract and must be implemented by each domain service with domain-specific validation logic.
+- Dynamic SQL is used to resolve the correct history and register tables from the register mnemonic at approval time.
 
 ## Terminology introduced
 
-- **Change request / change log** — the staged representation of a proposed registry mutation, stored in `g2p_register_change_log` before any write to the master register.
-- **`g2p_register_change_log`** — the central staging table for all proposed changes.
-- **`g2p_register_change_log_documents`** — table linking supporting documents (stored in MinIO) to a change log entry.
-- **`g2p_register_verifications`** — table recording per-verifier sign-offs required before a change log can be approved.
-- **`g2p_register_service`** — base service class providing the full change management API; extended by all domain register services.
-- **`validate_change_log`** — abstract method overridden by domain services to enforce domain-specific business rules on the change payload.
-- **Auto-approval** — configuration flag (per section, per source channel) that causes a change request to be created and immediately approved without manual intervention.
-- **Operation / section** — the unit of configuration for verification count and auto-approval rules within a register.
+- **Change request / change log** — the internal term for a staged, pending modification to registry data; stored as a row in `g2p_register_change_log`.
+- **Change payload** — a JSONB document containing the proposed field values for a change request.
+- **Source channel** — identifies the origin of a change request (staff portal, partner API, ingestion pipeline); used to determine auto-approval eligibility.
+- **Section / operation** — a named subdivision of a register that governs how many verifications are required and whether auto-approval applies.
+- **Auto-approval** — a configuration per section per source channel that causes a change request to be created and immediately approved without manual intervention.
+- **Register mnemonic** — a short identifier for a register, used at runtime to resolve the correct domain-specific history and register tables via dynamic SQL.
+- **`g2p_register_service`** — the base service class providing the full change management API; extended by all domain register services.
 
 ## Cross-references
 
 - OpenG2P Registry (the product this design belongs to)
-- Registry change-management-and-approval-workflow feature page (cross-referenced via `content-ref` in the source)
-- MinIO (external object store used for supporting documents)
-- Domain-specific history tables and register tables (resolved dynamically from the register mnemonic at approval time)
+- Staff portal (a source channel)
+- Partner API (a source channel)
+- Ingestion pipeline (a source channel)
+- MinIO (document storage backend)
+- `g2p_register_change_log` table
+- `g2p_register_change_log_documents` table
+- `g2p_register_verifications` table
+- Change management and approval workflow feature page (`gitbook/products/registry/registry/features/change-management-and-approval-workflow.md`)
 
 ## Notes for synthesis
 
-- The source does not specify the exact dynamic SQL resolution mechanism for determining which history and register tables to target at approval time — only that it is resolved from the "register mnemonic."
-- The `source_channel_id` column identifies the origin channel (staff portal, partner API, ingestion pipeline) but the source does not enumerate all valid channel types or their identifiers.
-- The relationship between "section" and "operation" appears to be used interchangeably in the source (`operation_id` column, "configured per section (operation)") — synthesis should clarify whether these are synonymous or distinct concepts.
-- No information is given about rejection flow beyond the `approval_status` field being set to `rejected`; there is no description of what happens to the underlying record or whether a rejection triggers notifications.
+- The source enumerates all columns of three tables (`g2p_register_change_log`, `g2p_register_change_log_documents`, `g2p_register_verifications`) and all methods of `g2p_register_service`. Entity pages should characterise these rather than reproduce the column lists; the source file is the authoritative reference.
+- Use of dynamic SQL to resolve domain-specific tables from a register mnemonic is an architectural decision worth capturing in the entity rationale — it enables a generic base class to serve multiple domain registers without per-domain approval code.
+- The `validate_change_log` abstract method is a notable extension point; entity synthesis should flag this as the place where domain business rules are enforced.
+- A companion feature page exists at `../features/change-management-and-approval-workflow.md` and may contain additional detail not present here.

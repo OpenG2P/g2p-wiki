@@ -10,12 +10,26 @@ sources:
   - raw/repos/farmer-registry/helm/openg2p-farmer-registry/values.yaml
   - raw/repos/farmer-registry/helm/openg2p-farmer-registry/questions.yaml
 related: []
-tags: [farmer-registry, registry, agriculture, social-protection]
-created: 2026-05-05
-updated: 2026-05-05
+tags:
+  - farmer-registry
+  - registry
+  - agriculture
+  - social-protection
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: medium
+source_urls:
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/README.md
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/helm/openg2p-farmer-registry/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/helm/openg2p-farmer-registry/README.md
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/helm/openg2p-farmer-registry/values.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/helm/openg2p-farmer-registry/questions.yaml
 ---
-
 ## Purpose
 
 Farmer Registry is a domain-specific instantiation of the OpenG2P Registry Gen 2 platform, configured for agricultural social-protection programmes. It extends the base registry with a Python domain package (`farmer-extension/`) that adds SQLAlchemy models, Pydantic schemas, domain services, and seeded configurations covering the agricultural domain: farmers, households, land parcels, crops, livestock, farm inputs, and membership details. The result is a registry purpose-built for targeting, enrolling, and delivering benefits to farmers — without forking the underlying platform infrastructure.

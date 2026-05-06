@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: medium
 source_hash: da3164f00aa3cc8b0281cb81d813c2d67c97b0f4bf026f53e4549fd6133089ef
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata
 ---
 ## Origin
 

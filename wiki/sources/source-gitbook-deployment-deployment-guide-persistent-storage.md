@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: d2c8a811232ef652b422dfd864e30c21098f078fe2cdb0477d0a28637b81c9a9
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/persistent-storage
 ---
 ## Origin
 

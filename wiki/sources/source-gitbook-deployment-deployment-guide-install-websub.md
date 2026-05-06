@@ -16,6 +16,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: b6901cc84105e3ee04b84864c6e8e76be11b6e59760506550294193cef60e1f9
+source_urls:
+  - 'https://docs.openg2p.org/latest/deployment/deployment-guide/install-websub'
 ---
 ## Origin
 

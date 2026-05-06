@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: c9fc1882275e50e73c825d32d566e7449b69de2186291c13c2365abfa60f3925
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/operations/deployment/automation/three-node-automation
 ---
 ## Origin
 

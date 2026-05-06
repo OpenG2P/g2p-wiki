@@ -19,6 +19,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 26d114346e29dc0df691e98388dfd5b7b4ef541c805654974f84b517697b03d8
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/set-up-clamav-virus-scanning-for-incoming-traffic
 ---
 ## Origin
 

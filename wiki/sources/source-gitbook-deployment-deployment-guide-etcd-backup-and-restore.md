@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 746a51107b363d985845758069c31295c437c553302bbb7e63b2aa5003089fd0
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/etcd-backup-and-restore
 ---
 ## Origin
 

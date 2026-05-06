@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 699b8b13e7c1154473d9a290b17d9fe0554d79b09517255f0476451678f4ad1e
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/partner-apis
 ---
 ## Origin
 

@@ -13,6 +13,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 04004ae48ddac6363672ee2095d6b04f27b2d84f0e451e4d85bf7df80ba4b516
+source_urls:
+  - 'https://docs.openg2p.org/latest/deployment/deployment-instructions'
 ---
 ## Origin
 

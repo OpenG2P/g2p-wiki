@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 26b4a66e08b08d06ddb288873ade1d7ab099e00cccf50941761abc6b5c32731c
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/troubleshooting/no-space-left-on-the-device-warning
 ---
 ## Origin
 

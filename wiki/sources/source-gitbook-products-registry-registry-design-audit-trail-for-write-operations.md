@@ -19,6 +19,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: e7138453aa1569be7333e80d27b20d67baa048194bff9b2d7637085998eee471
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/audit-trail-for-write-operations
 ---
 ## Origin
 

@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: cac04b6d605eed01edfba7b6d383b04f533f4e1def530d52b5e5edf07bff6e86
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/scaling/base-infrastructure/openg2p-cluster/cluster-setup/firewall
 ---
 ## Origin
 

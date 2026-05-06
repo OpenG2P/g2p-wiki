@@ -15,6 +15,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 22d0be3b51bc406fd9eb6ebc3eb250448c91095d736b3e027bd084bdaf326134
+source_urls:
+  - 'https://docs.openg2p.org/latest/deployment/concepts/openg2p-deployment-model'
 ---
 ## Origin
 

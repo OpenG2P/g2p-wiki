@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: db46f3aacb880218ebe7121047c7e42fc3e61615d09bd2e3b894d7111dfe7101
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/operations/deployment/automation/backups/alerting
 ---
 ## Origin
 

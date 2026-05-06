@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 1fa52015f7ad6d04fedda716bdc14f30c5c754b0383f262478f2984d14df4076
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/base-models
 ---
 ## Origin
 

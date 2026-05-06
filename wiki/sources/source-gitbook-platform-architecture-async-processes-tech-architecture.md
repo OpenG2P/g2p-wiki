@@ -14,6 +14,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 0e514fb297d49c804e3256fe466c7114ba505c63330c2d67b019c1d3ce8abcba
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/platform/architecture/async-processes-tech-architecture
 ---
 ## Origin
 

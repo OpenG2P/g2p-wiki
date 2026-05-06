@@ -16,6 +16,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 7c6fdd77ec086892fa4ead6c415dc45f8e419f74c564270e49a0dd478a504e5e
+source_urls:
+  - 'https://docs.openg2p.org/latest/releases/helm-charts'
 ---
 ## Origin
 

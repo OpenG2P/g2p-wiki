@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: e0869a91597b74b875545fed4b909c6c4207f873c58b3c52f1ed008fdb9a3d50
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/operations/deployment/automation/backups/prerequisites
 ---
 ## Origin
 

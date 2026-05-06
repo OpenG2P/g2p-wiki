@@ -15,6 +15,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: dc9a840e0fa8b987b5221061649e8a5618a58c5710258c34791caff363ab4385
+source_urls:
+  - 'https://docs.openg2p.org/latest/staff-portal/developer-install'
 ---
 ## Origin
 

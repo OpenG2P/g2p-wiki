@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: dc0b8e39120f11a8d15295f16211ce1e48363bdc1b542c03eff6562bfc4c07c6
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-instructions/environment-installation
 ---
 ## Origin
 

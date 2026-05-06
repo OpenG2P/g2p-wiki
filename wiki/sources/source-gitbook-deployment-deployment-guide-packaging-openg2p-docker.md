@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: e1eef01c27d9cb819b38d97f03c66e331ced327728b5a91897f0df114ba4b530
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/packaging-openg2p-docker
 ---
 ## Origin
 

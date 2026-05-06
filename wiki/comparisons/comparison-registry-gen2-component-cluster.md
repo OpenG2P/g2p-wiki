@@ -7,8 +7,10 @@ sources:
   - raw/repos/openg2p-registry-gen2-apis/README.md
   - raw/repos/openg2p-registry-gen2-celery/README.md
   - raw/repos/openg2p-registry-gen2-deployment/README.md
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/questions.yaml
+  - >-
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
+  - >-
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/questions.yaml
   - raw/repos/openg2p-registry-gen2-staff-portal-ui/README.md
   - raw/repos/openg2p-registry-gen2-standards/README.md
   - raw/repos/openg2p-registry-gen2-ui-widgets/README.md
@@ -33,12 +35,39 @@ related:
   - source-gitbook-products-registry-registry-design-readme
   - source-gitbook-products-registry-registry-concepts
   - source-gitbook-products-registry-registry-deployment-helm-chart-4-x
-tags: [registry, gen2, architecture, comparison, cluster]
-created: 2026-05-05
-updated: 2026-05-05
+tags:
+  - registry
+  - gen2
+  - architecture
+  - comparison
+  - cluster
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: medium
+source_urls:
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-core/blob/825743f3e915676030502ecfd7082f0f34ca83f6/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-celery/blob/23b159e7616d2207e976d8f79a40eac55ecdaed3/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/questions.yaml
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-staff-portal-ui/blob/d2a69681d4bb37835a6b7824e80c3f1c0c463c0c/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-standards/blob/61df448e32ee2d63f8b16fd3fcaefd135ffce90e/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-ui-widgets/blob/5d73b90b841d9a658b8534d4f3fe582bc9ff8c34/README.md
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/README.md
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/README.md
 ---
-
 ## Purpose
 
 What repositories make up the OpenG2P Registry Gen2 stack, how do they divide responsibility across data, API, async, UI, and deployment layers, and how do domain instantiations (Farmer Registry, NSR) relate to the base platform?

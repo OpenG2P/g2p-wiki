@@ -18,11 +18,21 @@ tags:
   - nsr
   - helm
   - python
-created: 2026-05-05
-updated: 2026-05-05
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: medium
+source_urls:
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/README.md
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/helm/openg2p-nsr/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/helm/openg2p-nsr/README.md
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/helm/openg2p-nsr/questions.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/helm/openg2p-nsr/values.yaml
 ---
-
 ## Purpose
 
 The National Social Registry (NSR) is a country-level social registry product built as a thin customisation layer on top of the OpenG2P Registry Gen 2 platform. Its purpose is to maintain a national population of poor and vulnerable **individuals** and **households** that can be targeted, enrolled in, and served by social-protection programmes. NSR does not re-implement registry mechanics — it supplies NSR-branded Docker images, domain-specific ID-type configuration (individual, household), metadata seeding, and a Helm wrapper chart. The generic registry engine underneath handles data models, APIs, change-request workflows, and asynchronous processing. NSR is described in the README as a "prototype" of this pattern, signalling that it is the canonical worked example of how to instantiate the Registry Platform for a specific national context.

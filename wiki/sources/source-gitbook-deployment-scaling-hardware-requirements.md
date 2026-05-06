@@ -16,6 +16,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 6ac3b8e974c67a7bfbbe59a063994843b7b143e4ad014dc822f01ce7d6c2c878
+source_urls:
+  - 'https://docs.openg2p.org/latest/deployment/scaling/hardware-requirements'
 ---
 ## Origin
 

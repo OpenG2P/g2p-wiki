@@ -6,8 +6,10 @@ sources:
   - raw/repos/openg2p-registry-gen2-celery/README.md
   - raw/repos/openg2p-registry-gen2-core/README.md
   - raw/repos/openg2p-registry-gen2-deployment/README.md
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/db-seed/job.yaml
+  - >-
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
+  - >-
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/db-seed/job.yaml
 related:
   - entity-openg2p-registry-gen2-celery
   - entity-openg2p-registry-gen2-core
@@ -16,12 +18,28 @@ related:
   - concept-partner-data-ingestion
   - concept-functional-id-generation
   - source-gitbook-platform-architecture-async-processes-tech-architecture
-tags: [registry, gen2, async, celery, background-processing, architecture]
-created: 2026-05-05
-updated: 2026-05-05
+tags:
+  - registry
+  - gen2
+  - async
+  - celery
+  - background-processing
+  - architecture
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: medium
+source_urls:
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-celery/blob/23b159e7616d2207e976d8f79a40eac55ecdaed3/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-core/blob/825743f3e915676030502ecfd7082f0f34ca83f6/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/templates/db-seed/job.yaml
 ---
-
 ## Definition
 
 OpenG2P Registry Gen2 uses two distinct asynchronous processing systems that both follow the Celery Beat+Worker topology but serve different concerns and are deployed from separate repositories. The first is the deterministic ingestion pipeline inside [[entity-openg2p-registry-gen2-core]]: two Beat services drive staged processing of partner payloads through explicit `PENDING → PROCESSED` state machines, enabling independent scaling and throttling per pipeline stage. The second is the general-purpose background task system in [[entity-openg2p-registry-gen2-celery]]: a singleton Celery Beat scheduler emits periodic tasks (bulk imports, sync jobs, notifications, scheduled cleanup) onto a broker queue, consumed by a horizontally scalable worker pool. These two systems are independently deployable — the deployment chart ([[entity-openg2p-registry-gen2-deployment]]) manages them as separate Kubernetes Deployments — but whether they share a broker and Celery application context is not confirmed in available sources.

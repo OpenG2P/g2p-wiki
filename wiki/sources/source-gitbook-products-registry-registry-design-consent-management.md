@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 3010141d518a11c22c9b1d8c4319c268f6054e431edd892238479d8066f2f7fa
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/consent-management
 ---
 ## Origin
 

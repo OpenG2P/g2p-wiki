@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: d67d1c7352a5bf4a06e8df3627ab6272815cc6c18b9d4666e1937dab3d884c0b
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/redistribute-pods-across-nodes-by-restarting-deployment-statefulsets
 ---
 ## Origin
 

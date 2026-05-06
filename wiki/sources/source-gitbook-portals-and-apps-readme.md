@@ -15,6 +15,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 60ba6e58932efdc78821b71a609b283b2ee7f07ee7aa76c442aa60c4e7710189
+source_urls:
+  - 'https://docs.openg2p.org/latest/portals-and-apps'
 ---
 ## Origin
 

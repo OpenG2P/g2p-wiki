@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 1e80cf1c665b12751ec69b27ace8b66aea701cc27f049be862403c21aec87b33
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/encryption-at-rest
 ---
 ## Origin
 

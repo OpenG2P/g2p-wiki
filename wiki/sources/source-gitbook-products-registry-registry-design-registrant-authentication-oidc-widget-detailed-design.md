@@ -20,6 +20,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 6bd781728ed14b8c2464f48271bd774667e932046532e7d1f5d125c4fd4b21c4
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/registrant-authentication-oidc-widget/detailed-design
 ---
 ## Origin
 

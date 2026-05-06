@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 866b49aca961cf964736f0857a4848decef700fc56b1fd56518115e1ed1ba5fe
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/scaling/v4-deployment-architecture
 ---
 ## Origin
 

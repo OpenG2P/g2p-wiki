@@ -13,6 +13,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 9402d9af3d2ac0c8799362dc1e871d9ab011dd701f7af76a7458238fb1d913f1
+source_urls:
+  - 'https://docs.openg2p.org/latest/deployment/scaling'
 ---
 ## Origin
 

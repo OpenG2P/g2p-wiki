@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 551302718936d96bafa2d180c35f15f4ac630405a93e8588808f82dd5b675a70
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/scaling/base-infrastructure/wireguard-bastion
 ---
 ## Origin
 

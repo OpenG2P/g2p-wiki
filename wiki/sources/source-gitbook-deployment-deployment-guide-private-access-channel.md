@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: a77526620a6b7cb97e7e7df716416a92deb4fd5f2c9eed0c54c939cee727a9cb
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/private-access-channel
 ---
 ## Origin
 

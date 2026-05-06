@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 22a5577205c243c0976a245ce51d546c965f48e35e2dcbeaef8f454f0c43e00e
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/scaling/base-infrastructure/wireguard-bastion/install-wireguard-client-on-machine
 ---
 ## Origin
 

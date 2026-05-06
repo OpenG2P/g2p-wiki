@@ -19,6 +19,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 320ab29e7bb87fd775f3a87aaa1451709b045db4347ef0ba4d508acae726de18
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/set-up-slack-alerts-for-a-kubernetes-cluster
 ---
 ## Origin
 

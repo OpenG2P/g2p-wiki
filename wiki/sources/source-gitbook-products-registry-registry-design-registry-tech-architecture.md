@@ -13,6 +13,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: needs-review
 source_hash: 1e33260c75672e804e3e9603837ab4d434389a91a792fcd1116be1160b415a8e
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/registry-tech-architecture
 ---
 ## Origin
 

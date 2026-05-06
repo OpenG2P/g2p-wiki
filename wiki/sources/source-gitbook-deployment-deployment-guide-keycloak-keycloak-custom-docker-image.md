@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 003a2e7edd5f02c7948ddef5bf62af2d565d137a2906f1ac53e44e6d0a3579d2
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/keycloak/keycloak-custom-docker-image
 ---
 ## Origin
 

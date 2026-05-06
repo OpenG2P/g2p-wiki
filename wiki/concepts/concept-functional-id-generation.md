@@ -9,8 +9,10 @@ sources:
   - raw/repos/national-social-registry/README.md
   - raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml
   - raw/repos/national-social-registry/helm/openg2p-nsr/values.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/questions.yaml
+  - >-
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
+  - >-
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/questions.yaml
 related:
   - entity-farmer-registry
   - entity-national-social-registry
@@ -19,12 +21,33 @@ related:
   - concept-registry-async-processing
   - source-gitbook-products-registry-registry-design-functional-id-generation
   - source-gitbook-products-registry-registry-concepts
-tags: [registry, gen2, id-generation, functional-id, domain]
-created: 2026-05-05
-updated: 2026-05-05
+tags:
+  - registry
+  - gen2
+  - id-generation
+  - functional-id
+  - domain
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: medium
+source_urls:
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/README.md
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/helm/openg2p-farmer-registry/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/helm/openg2p-farmer-registry/values.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/README.md
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/helm/openg2p-nsr/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/helm/openg2p-nsr/values.yaml
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/questions.yaml
 ---
-
 ## Definition
 
 Functional ID generation is an opt-in, asynchronous two-stage pipeline that assigns domain-specific, human-readable identifiers (e.g., `FAR-00001`, `HH-00045`) to registry records, replacing system-generated UUIDs in citizen-facing and inter-system contexts. It is enabled per register and operates as a background job after a record is committed — not synchronously during record creation. The base Registry Gen2 platform provides the ID Generator service and pipeline infrastructure; domain registries configure it by supplying ID-type definitions (type name, digit length, prefix pattern) via the `idgenerator.idTypes` Helm values map. The ID Generator is bundled as a conditional sub-chart in [[entity-openg2p-registry-gen2-deployment]] and can be replaced by an external ID generator service by setting the sub-chart `enabled` flag to false.

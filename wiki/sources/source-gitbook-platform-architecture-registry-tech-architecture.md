@@ -13,6 +13,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 732d53b1949704fd5c71ea9b7293c26636205c7cb6ce3a2f7d130c07609a5a52
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/platform/architecture/registry-tech-architecture
 ---
 ## Origin
 

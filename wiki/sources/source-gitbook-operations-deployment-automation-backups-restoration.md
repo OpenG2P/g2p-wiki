@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 59682d7cfc989e9b7a01a7573c9d62c24fe31b262a7c7fe199973b30cabbfef4
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/operations/deployment/automation/backups/restoration
 ---
 ## Origin
 

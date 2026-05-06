@@ -13,6 +13,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 485d34fc3f7d2692c3a1f1cd7ef95713f4fda39064af6ce16cb393a2293ca344
+source_urls:
+  - 'https://docs.openg2p.org/latest/staff-portal'
 ---
 ## Origin
 

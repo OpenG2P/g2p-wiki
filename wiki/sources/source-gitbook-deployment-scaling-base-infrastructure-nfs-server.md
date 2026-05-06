@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 86bf66a446e1d9467e695822ae7a65f771b05b6e3dee49f1b1de16da8f00b69f
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/scaling/base-infrastructure/nfs-server
 ---
 ## Origin
 

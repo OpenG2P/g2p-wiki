@@ -288,6 +288,62 @@ function checkEntityMissingRationale(pages: LoadedPage[]): LintIssue[] {
   return issues;
 }
 
+const ALLOWED_PUBLIC_URL_HOSTS = new Set([
+  "docs.openg2p.org",
+  "github.com",
+  "docs.google.com",
+  "drive.google.com",
+  "www.openg2p.org",
+]);
+
+function checkSourceUrls(pages: LoadedPage[]): LintIssue[] {
+  const issues: LintIssue[] = [];
+  for (const p of pages) {
+    const sourceUrlsRaw = p.fm.source_urls;
+    if (sourceUrlsRaw === undefined) continue; // field not yet populated — fine during migration
+    if (!Array.isArray(sourceUrlsRaw)) {
+      issues.push({ file: p.rel, level: "error", message: `source_urls must be an array, got ${typeof sourceUrlsRaw}` });
+      continue;
+    }
+    const sources = Array.isArray(p.fm.sources) ? p.fm.sources : [];
+    if (sourceUrlsRaw.length !== sources.length) {
+      issues.push({
+        file: p.rel,
+        level: "error",
+        message: `source_urls length (${sourceUrlsRaw.length}) does not match sources length (${sources.length}) — entries must be parallel`,
+      });
+      continue;
+    }
+    for (let i = 0; i < sourceUrlsRaw.length; i++) {
+      const u = sourceUrlsRaw[i];
+      if (u === null || u === undefined) continue; // null = "no public URL" — allowed
+      if (typeof u !== "string") {
+        issues.push({ file: p.rel, level: "error", message: `source_urls[${i}] is not a string or null` });
+        continue;
+      }
+      let parsed: URL;
+      try {
+        parsed = new URL(u);
+      } catch {
+        issues.push({ file: p.rel, level: "error", message: `source_urls[${i}] is not a valid URL: ${u}` });
+        continue;
+      }
+      if (parsed.protocol !== "https:") {
+        issues.push({ file: p.rel, level: "error", message: `source_urls[${i}] must be https://: ${u}` });
+        continue;
+      }
+      if (!ALLOWED_PUBLIC_URL_HOSTS.has(parsed.host)) {
+        issues.push({
+          file: p.rel,
+          level: "warning",
+          message: `source_urls[${i}] points at an unrecognised host '${parsed.host}': ${u}`,
+        });
+      }
+    }
+  }
+  return issues;
+}
+
 function checkOrphans(pages: LoadedPage[], slugIdx: Map<string, LoadedPage>): LintIssue[] {
   const inbound = new Map<string, number>();
   const linkRe = /\[\[([a-z0-9][a-z0-9-]*)\]\]/g;
@@ -351,6 +407,7 @@ export async function lint(): Promise<void> {
   allIssues.push(...checkEntityPublicSurfaceMirror(pages));
   allIssues.push(...checkEntityDataModelMirror(pages));
   allIssues.push(...checkEntityMissingRationale(pages));
+  allIssues.push(...checkSourceUrls(pages));
   allIssues.push(...checkOrphans(pages, slugIdx));
   allIssues.push(...checkDates(pages));
 

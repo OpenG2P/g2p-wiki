@@ -17,6 +17,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: medium
 source_hash: ef353110ff6ecb31737a335979afc073ae495370900785e170376d6325bb237c
+source_urls:
+  - 'https://docs.openg2p.org/latest/utilities-and-tools/beneficiary-portal'
 ---
 ## Origin
 

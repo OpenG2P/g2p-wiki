@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 45b46399fdcb6bf1a24f78918fd179d5af89183037ec00f9fd060bf5b802ae66
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/scaling/base-infrastructure/load-balancer
 ---
 ## Origin
 

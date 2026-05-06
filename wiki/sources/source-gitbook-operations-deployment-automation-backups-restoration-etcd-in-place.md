@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: a2433ac756df10da254f50c14f80506978ca413034c93aaad346e2774cedff23
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/operations/deployment/automation/backups/restoration/etcd-in-place
 ---
 ## Origin
 

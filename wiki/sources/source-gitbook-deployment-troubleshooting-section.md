@@ -12,6 +12,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: b435cd06fadd8c192cf84d65a39250983098638487cabece34dcbd49c08ab13d
+source_urls:
+  - 'https://docs.openg2p.org/latest/deployment/troubleshooting-section'
 ---
 ## Origin
 

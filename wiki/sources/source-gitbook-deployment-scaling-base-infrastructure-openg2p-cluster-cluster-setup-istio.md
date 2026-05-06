@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: d814b7230ac1b1e6d656dcb8a0bb84e29689090a4e4480c112fafc9bd9ca5fb6
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/scaling/base-infrastructure/openg2p-cluster/cluster-setup/istio
 ---
 ## Origin
 

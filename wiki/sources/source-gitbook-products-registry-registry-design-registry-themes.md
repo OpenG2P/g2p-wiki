@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 370314274e3b9943e002e9fa308bb575556050c2e846e861d17a09cad7f5b88b
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/registry-themes
 ---
 ## Origin
 

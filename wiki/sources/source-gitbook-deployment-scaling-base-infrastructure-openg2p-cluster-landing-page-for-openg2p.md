@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 24c646fcb9b900a36aa6558a8128d8919719ee0faa93b5027d7f9b1eb4ab79b0
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/scaling/base-infrastructure/openg2p-cluster/landing-page-for-openg2p
 ---
 ## Origin
 

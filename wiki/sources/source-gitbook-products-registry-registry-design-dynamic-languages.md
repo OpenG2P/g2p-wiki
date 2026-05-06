@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 721569ba2d62321d55829898f268db5c9a0d3e8d12b70518aa4ab2f6ce5be946
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/dynamic-languages
 ---
 ## Origin
 

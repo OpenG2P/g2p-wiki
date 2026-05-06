@@ -14,6 +14,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 2511641ac3340214c78398ea5500a6f50f95b41478fc5a780dce9de80e27513f
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/outgestion-pipeline
 ---
 ## Origin
 

@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: a1b989d57e8854346c4cb836f4a70e4c6b7d054d09296dc7bb4d5a94d05dee9c
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/scaling/base-infrastructure/load-balancer/nginx
 ---
 ## Origin
 

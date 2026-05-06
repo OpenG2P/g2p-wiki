@@ -14,6 +14,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 58f2d5009219215896f9ee116ae58485fb3b0fe1a08f0186066d7a8ac94235b8
+source_urls:
+  - 'https://docs.openg2p.org/latest/products/registry/farmer-registry'
 ---
 ## Origin
 

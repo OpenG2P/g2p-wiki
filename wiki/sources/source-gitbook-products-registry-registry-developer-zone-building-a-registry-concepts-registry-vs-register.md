@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 74fc51977da92dc1e5e676414e887b2652b199ff14ead37d3df2f8148f88f289
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-vs-register
 ---
 ## Origin
 

@@ -15,6 +15,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 251773d1884c4530284c06b8f275a213037f20d53fccc3e3a5c8335f22222550
+source_urls:
+  - 'https://docs.openg2p.org/latest/products/registry/registry/deployment'
 ---
 ## Origin
 

@@ -1,15 +1,21 @@
 ---
-title: "OpenG2P Registry — Use Case Implementation"
+title: OpenG2P Registry — Use Case Implementation
 type: playbook
 slug: playbook-registry-use-case-implementation
 sources:
   - raw/gitbook/products/registry/registry/use-case-implementation.md
 related: []
-tags: ["playbook", "registry", "phased"]
+tags:
+  - playbook
+  - registry
+  - phased
 created: '2026-05-05'
 updated: '2026-05-05'
 confidence: high
 mirrored: true
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/use-case-implementation
 ---
 # Use Case Implementation
 

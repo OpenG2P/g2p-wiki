@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 6a75179286b0b11c75785708ad2073ee977942cdace48fabffb3e12fb61c9207
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/keycloak/keycloak-init-automation
 ---
 ## Origin
 

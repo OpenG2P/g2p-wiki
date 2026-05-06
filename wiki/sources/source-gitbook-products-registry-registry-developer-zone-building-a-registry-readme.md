@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 7cb8c1897d3e9cc5fa3fff5421d723d11135963e48771ceb30a1042a23f5b1fb
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry
 ---
 ## Origin
 

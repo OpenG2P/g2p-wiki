@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 39a310e6ee2fe48b236f9502ef67c0740402c94da357e1ad78fdf197fe5420ef
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/features/audit-ability-and-trace-ability
 ---
 ## Origin
 

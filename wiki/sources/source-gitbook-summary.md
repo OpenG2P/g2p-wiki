@@ -18,6 +18,8 @@ created: 2026-05-05T00:00:00.000Z
 updated: 2026-05-05T00:00:00.000Z
 confidence: high
 source_hash: 29b21879981da20b9c54c4f36390301cd4a899ae69f06971aeb8d5c84b9d466b
+source_urls:
+  - 'https://docs.openg2p.org/latest/SUMMARY'
 ---
 ## Origin
 

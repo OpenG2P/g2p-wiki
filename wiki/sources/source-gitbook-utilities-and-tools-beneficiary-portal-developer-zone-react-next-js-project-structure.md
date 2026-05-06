@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 075ef8081813e04c11fa1d458f4d8a464d96a30d0b3791e7e0fcc657f832cf25
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/utilities-and-tools/beneficiary-portal/developer-zone/react-next.js-project-structure
 ---
 ## Origin
 

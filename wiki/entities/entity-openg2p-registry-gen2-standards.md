@@ -18,11 +18,13 @@ tags:
   - jinja
   - templates
   - interoperability
-created: 2026-05-05
-updated: 2026-05-05
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: low
+source_urls:
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-standards/blob/61df448e32ee2d63f8b16fd3fcaefd135ffce90e/README.md
 ---
-
 ## Purpose
 
 `openg2p-registry-gen2-standards` is a template library that holds Jinja payload templates for the Registry Gen2 stack. Its role is to centralise the formatting rules that map internal Registry data structures to standardised wire payloads — enabling Gen2 services to speak interoperability standards (such as G2P Connect or DCI protocols) without embedding format logic inside each service. Separating templates into a dedicated repo allows them to be versioned and consumed independently across the Gen2 component family.

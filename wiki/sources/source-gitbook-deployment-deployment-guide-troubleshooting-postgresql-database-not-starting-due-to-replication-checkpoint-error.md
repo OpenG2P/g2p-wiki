@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 31d1f26684a6ba8a8ad7a98e88f33e459084fee8af96960535073667204f07f0
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/troubleshooting/postgresql-database-not-starting-due-to-replication-checkpoint-error.
 ---
 ## Origin
 

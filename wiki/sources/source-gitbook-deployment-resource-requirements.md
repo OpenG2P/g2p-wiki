@@ -15,6 +15,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: efdb0735d9d87050d2fff669f632281331dc10e1d1b2e216c5596f74d58e105f
+source_urls:
+  - 'https://docs.openg2p.org/latest/deployment/resource-requirements'
 ---
 ## Origin
 

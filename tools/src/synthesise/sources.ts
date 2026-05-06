@@ -6,6 +6,7 @@ import { rel, sha256, walk, writeFileEnsured } from "../util/files.js";
 import { info, logEvent, warn } from "../util/log.js";
 import { generate, stripFences } from "../util/llm.js";
 import { buildSystemPrompt } from "../util/claudeMd.js";
+import { sourceUrlsFor } from "../util/sourceUrls.js";
 import { rebuildIndex } from "../rebuildIndex.js";
 
 const PASS_DIRECTIVE = `You are an editor for the OpenG2P wiki running the SOURCE synthesis pass.
@@ -108,12 +109,20 @@ async function readExistingHash(targetPath: string): Promise<string | null> {
 }
 
 /**
- * After the LLM emits a wiki page, parse it and inject `source_hash` into
- * frontmatter so the next run can skip if the input is unchanged.
+ * After the LLM emits a wiki page, parse it and inject:
+ *  - `source_hash` so the next run can skip if the input is unchanged.
+ *  - `source_urls` parallel to `sources`, so the advisor can cite each
+ *    source with a public URL without runtime string surgery.
  */
-function injectSourceHash(rawOutput: string, hash: string): string {
+async function injectSynthMetadata(rawOutput: string, hash: string): Promise<string> {
   const parsed = matter(rawOutput);
-  const fm = { ...(parsed.data as Record<string, unknown>), source_hash: hash };
+  const fmIn = parsed.data as Record<string, unknown>;
+  const sourcesRaw = fmIn.sources;
+  const sources = Array.isArray(sourcesRaw)
+    ? sourcesRaw.filter((s): s is string => typeof s === "string")
+    : [];
+  const source_urls = await sourceUrlsFor(sources);
+  const fm = { ...fmIn, source_hash: hash, source_urls };
   return matter.stringify(parsed.content.trimStart(), fm);
 }
 
@@ -162,8 +171,8 @@ async function synthesiseOne(job: Job, system: string): Promise<"written" | "ski
 
   // Note: store the *body* hash (not the full-file hash) so future runs that
   // re-fetch gdrive content with a new fetched_at timestamp can correctly skip.
-  const withHash = injectSourceHash(output, inputHash);
-  const final = withHash.endsWith("\n") ? withHash : `${withHash}\n`;
+  const withMeta = await injectSynthMetadata(output, inputHash);
+  const final = withMeta.endsWith("\n") ? withMeta : `${withMeta}\n`;
   await writeFileEnsured(job.targetPath, final);
   info(`source page → ${relative(WIKI_DIR, job.targetPath)}`);
   return "written";

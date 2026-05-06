@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: cf0e13d6ba08c0a08208f8ae01a459e42ade8fb172bd51bc59e1665c9e281232
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/features/dynamic-ui-rendering
 ---
 ## Origin
 

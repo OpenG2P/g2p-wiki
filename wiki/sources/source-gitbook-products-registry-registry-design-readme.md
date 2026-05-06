@@ -18,6 +18,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: ace83ec4021261476590c4fed643c19a65080064cb2f68589aa71817c2dbbc32
+source_urls:
+  - 'https://docs.openg2p.org/latest/products/registry/registry/design'
 ---
 ## Origin
 

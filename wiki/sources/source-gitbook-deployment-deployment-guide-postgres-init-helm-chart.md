@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 60200db885b1b20eed952ffd2f091388488501f21b756565dbcb1dd55fe54f90
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/postgres-init-helm-chart
 ---
 ## Origin
 

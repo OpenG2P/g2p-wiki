@@ -14,6 +14,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 2e41fa9ce6f2a28984d0f001dbd72d679ecc8e87c9b26207e8dac9931645f45a
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/deployment/upgrade-guide
 ---
 ## Origin
 

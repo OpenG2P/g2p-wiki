@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: f0af18171b011880393f8c1d3b1d28297b302fac8783ee650a86589357a5f6a3
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/features/registry-intake
 ---
 ## Origin
 

@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: medium
 source_hash: 72d24005852227dd3a2a3d21bd1184be1d95711d3415e82e274731eaf05b7182
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/keycloak/keycloak-advanced-security
 ---
 ## Origin
 

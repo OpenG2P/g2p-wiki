@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 43749170788484c3951301873444658afe877434214722d677a5f7d56e2d82cc
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/operations/deployment/automation/backups/restoration/single-pvc
 ---
 ## Origin
 

@@ -6,12 +6,19 @@ commit_sha: 825743f3e915676030502ecfd7082f0f34ca83f6
 sources:
   - raw/repos/openg2p-registry-gen2-core/README.md
 related: []
-tags: [registry, ingestion, gen2, partner-api, python]
-created: 2026-05-05
-updated: 2026-05-05
+tags:
+  - registry
+  - ingestion
+  - gen2
+  - partner-api
+  - python
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: low
+source_urls:
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-core/blob/825743f3e915676030502ecfd7082f0f34ca83f6/README.md
 ---
-
 ## Purpose
 
 `openg2p-registry-gen2-core` is the second-generation ingestion engine for the OpenG2P registry. It receives raw beneficiary data from partner systems, classifies and enriches it against configured semantic patterns, and ultimately persists it into the OpenG2P registry through the Changerequest Controller. The repository defines the shared pipeline stages — raw intake, classification, enrichment, and template-driven transformation — that are used across all Gen2 registry deployments.

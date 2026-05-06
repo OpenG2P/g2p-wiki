@@ -17,6 +17,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 82ae5fcd6f21677fd18eca9502493f07540d353b24fdee3d05f5f533101f6a6e
+source_urls:
+  - 'https://docs.openg2p.org/latest/products/registry/national-social-registry'
 ---
 ## Origin
 

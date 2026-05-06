@@ -17,6 +17,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 78ef99edb0e099d5ac3e23206133339e5bc07d5b250d1a16419d75f9109d4e09
+source_urls:
+  - 'https://docs.openg2p.org/latest/releases/versioning'
 ---
 ## Origin
 

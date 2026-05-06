@@ -5,11 +5,16 @@ slug: entity-openg2p-registry-gen2-deployment
 commit_sha: a535f89e8ec52b9d62fcc5fca40b91d42a814a4c
 sources:
   - raw/repos/openg2p-registry-gen2-deployment/README.md
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/questions.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/db-seed/job.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/logging/flow.yaml
-  - raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/_helpers.tpl
+  - >-
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
+  - >-
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/questions.yaml
+  - >-
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/db-seed/job.yaml
+  - >-
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/logging/flow.yaml
+  - >-
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/_helpers.tpl
 related:
   - entity-openg2p-registry-gen2-apis
   - entity-openg2p-registry-gen2-celery
@@ -20,11 +25,23 @@ tags:
   - deployment
   - kubernetes
   - gen2
-created: 2026-05-05
-updated: 2026-05-05
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: high
+source_urls:
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/questions.yaml
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/templates/db-seed/job.yaml
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/templates/logging/flow.yaml
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/templates/_helpers.tpl
 ---
-
 ## Purpose
 
 This repository is the Kubernetes deployment artefact for OpenG2P Registry Gen2. It contains a single Helm umbrella chart (`openg2p-registry`) that coordinates the full Registry stack — Staff Portal API, Staff Portal UI, Partner API, Beneficiary Portal API, Celery Beat Producer, and Celery Worker — as one installable unit. Operators configure and install one chart to get the entire Registry; each component is independently toggleable. The chart is listed in the Rancher catalog (`catalog.cattle.io/display-name: "OpenG2P Registry"`) and uses `questions.yaml` to expose a structured installer UI.

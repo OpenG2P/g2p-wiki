@@ -21,6 +21,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 671371a321913e4fcebf3e83991fd07fe21a4589956ea963773ac7cd22948bb0
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-instructions/infrastructure-setup
 ---
 ## Origin
 

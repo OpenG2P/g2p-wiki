@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: needs-review
 source_hash: c16ee05646597fa387b702830a105b30d3d13a9c7a2e79a33df23a0c2720e339
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/build-and-deploy-a-registry
 ---
 ## Origin
 

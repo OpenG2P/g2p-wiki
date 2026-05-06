@@ -15,6 +15,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 260223e7224324db6cab582a2ce4342cc5a579dc145f756512e690f7ec455b30
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/meta-data-seeding
 ---
 ## Origin
 

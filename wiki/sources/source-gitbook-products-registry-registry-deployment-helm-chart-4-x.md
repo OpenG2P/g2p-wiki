@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 5a0a2548c82e109696e6c10a17b2c088f36c609df282525f75981c7a9d91e598
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/deployment/helm-chart-4.x
 ---
 ## Origin
 

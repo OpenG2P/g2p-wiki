@@ -15,6 +15,8 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: 84de61ab36add4fc71b7e6ebca9cfd3390dd0a098e806567eef98d41d7209e5d
+source_urls:
+  - 'https://docs.openg2p.org/latest/products/registry/registry/developer-zone'
 ---
 ## Origin
 

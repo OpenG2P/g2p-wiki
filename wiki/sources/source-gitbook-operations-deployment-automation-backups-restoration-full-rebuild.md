@@ -19,6 +19,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 21e7c754e587f11fa1e92cfb438bba1ba1e5e0cb40b9b2f1701d447e06f4d9ef
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/operations/deployment/automation/backups/restoration/full-rebuild
 ---
 ## Origin
 

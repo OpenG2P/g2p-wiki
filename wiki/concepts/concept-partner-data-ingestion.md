@@ -5,7 +5,8 @@ slug: concept-partner-data-ingestion
 sources:
   - raw/repos/openg2p-registry-gen2-core/README.md
   - raw/repos/openg2p-registry-gen2-apis/README.md
-  - raw/repos/openg2p-registry-gen2-apis/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/g2p_ingest_controller.py
+  - >-
+    raw/repos/openg2p-registry-gen2-apis/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/g2p_ingest_controller.py
   - raw/repos/openg2p-registry-gen2-standards/README.md
 related:
   - entity-openg2p-registry-gen2-core
@@ -15,14 +16,29 @@ related:
   - concept-registry-async-processing
   - concept-registry-domain-extension
   - source-gitbook-products-registry-registry-design-ingestion-pipeline
-  - source-gitbook-products-registry-registry-developer-zone-api-documentation-partner-api
+  - >-
+    source-gitbook-products-registry-registry-developer-zone-api-documentation-partner-api
   - source-gitbook-products-registry-registry-design-partner-apis
-tags: [registry, gen2, ingestion, partner, pipeline, async]
-created: 2026-05-05
-updated: 2026-05-05
+tags:
+  - registry
+  - gen2
+  - ingestion
+  - partner
+  - pipeline
+  - async
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: medium
+source_urls:
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-core/blob/825743f3e915676030502ecfd7082f0f34ca83f6/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/g2p_ingest_controller.py
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-standards/blob/61df448e32ee2d63f8b16fd3fcaefd135ffce90e/README.md
 ---
-
 ## Definition
 
 Partner data ingestion is the process by which external partner systems push beneficiary datasets into the OpenG2P Registry. It is a multi-stage asynchronous pipeline spanning two repositories: [[entity-openg2p-registry-gen2-apis]] provides the thin HTTP intake surface; [[entity-openg2p-registry-gen2-core]] owns the pipeline stages, staging tables, and processing logic. The pipeline proceeds as follows: a partner POST to `/partner/ingest_data` writes the payload into raw staging (`IncomingRawData`); a Beat service picks up `PENDING` raw records and classifies them against `IncomingModelSignaturePatterns` and `IncomingModelSemanticPatterns`, writing `IncomingClassifiedData`; a second Beat service picks up `PENDING` classified records, applies enrichment (if an `IncomingPayloadEnricher` is configured for the `(data_model, register, operation)` triple), renders the payload through an `IncomingTemplate`, and calls the Change Request Controller to persist the record into the master register. [[entity-openg2p-registry-gen2-standards]] supplies the Jinja templates used in the final transformation step. The entire pipeline is stateful with gated stages — Stage 2 cannot begin for a record until Stage 1 has written `IncomingClassifiedData`.

@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: low
 source_hash: b20fe28bc14b3ba096dced931db4c4e2e55c75d04ce5e696b7b77733441493e3
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/deployment-guide/deployment-of-novu
 ---
 ## Origin
 

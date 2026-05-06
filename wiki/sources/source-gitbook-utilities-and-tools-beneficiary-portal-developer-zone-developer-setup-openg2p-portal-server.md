@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: c11a186caeddb2c017355655fc99144b7e6672d7b6532364960dd770b2f2833b
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/utilities-and-tools/beneficiary-portal/developer-zone/developer-setup/openg2p-portal-server
 ---
 ## Origin
 

@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: d30012377e4cb1312360a535c97ad98139a69a1d5503ecb811d56091d9df14b8
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/deployment/scaling/base-infrastructure/wireguard-bastion/install-wireguard-app-and-activate-tunnel
 ---
 ## Origin
 

@@ -18,6 +18,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 5e89160612425a08f739aa67184fcdfa183c1fba088b2fa431c5bd0f59016e45
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/operations/deployment/automation/backups/architecture
 ---
 ## Origin
 

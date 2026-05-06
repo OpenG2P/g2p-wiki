@@ -20,6 +20,9 @@ created: 2026-05-05T00:00:00.000Z
 updated: 2026-05-05T00:00:00.000Z
 confidence: high
 source_hash: c980253b5d2b43940a9852abfa0bc9abbef2f0e105a6ab06eba01d9f9ad789f8
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/use-case-implementation
 ---
 ## Origin
 

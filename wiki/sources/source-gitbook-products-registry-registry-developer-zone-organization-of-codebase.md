@@ -17,6 +17,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 1a87f31bdbd3a8fcd53445dd5d992d1314c23fe771db889ed8de2690fb44b707
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/organization-of-codebase
 ---
 ## Origin
 

@@ -16,6 +16,9 @@ created: 2026-05-02T00:00:00.000Z
 updated: 2026-05-02T00:00:00.000Z
 confidence: high
 source_hash: 8abb192fa16c4bffdebfd77f009877df2381673b0bfb4f9dff7b47f7e73b9580
+source_urls:
+  - >-
+    https://docs.openg2p.org/latest/products/registry/registry/design/functional-id-generation
 ---
 ## Origin
 

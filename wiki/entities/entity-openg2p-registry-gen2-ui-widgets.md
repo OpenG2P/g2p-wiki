@@ -8,7 +8,8 @@ sources:
   - raw/repos/openg2p-registry-gen2-ui-widgets/package.json
   - raw/repos/openg2p-registry-gen2-ui-widgets/docs/section-builder-design.md
   - raw/repos/openg2p-registry-gen2-ui-widgets/docs/jsoneditor-usage.md
-  - raw/repos/openg2p-registry-gen2-ui-widgets/docs/section-builder-host-integration.md
+  - >-
+    raw/repos/openg2p-registry-gen2-ui-widgets/docs/section-builder-host-integration.md
 related:
   - entity-openg2p-registry-gen2-staff-portal-ui
 tags:
@@ -18,11 +19,21 @@ tags:
   - registry-gen2
   - form-rendering
   - ui
-created: 2026-05-05
-updated: 2026-05-05
+created: 2026-05-05T00:00:00.000Z
+updated: 2026-05-05T00:00:00.000Z
 confidence: medium
+source_urls:
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-ui-widgets/blob/5d73b90b841d9a658b8534d4f3fe582bc9ff8c34/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-ui-widgets/blob/5d73b90b841d9a658b8534d4f3fe582bc9ff8c34/package.json
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-ui-widgets/blob/5d73b90b841d9a658b8534d4f3fe582bc9ff8c34/docs/section-builder-design.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-ui-widgets/blob/5d73b90b841d9a658b8534d4f3fe582bc9ff8c34/docs/jsoneditor-usage.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-ui-widgets/blob/5d73b90b841d9a658b8534d4f3fe582bc9ff8c34/docs/section-builder-host-integration.md
 ---
-
 ## Purpose
 
 `@openg2p/registry-widgets` is a declarative React component library that renders dynamic forms from JSON UI schemas. It is the shared frontend rendering layer for the OpenG2P Registry Gen2 system — consumed by the Staff Portal UI and potentially other Registry Gen2 frontends. Rather than encoding form layouts in code, host applications define sections and widgets as JSON configurations; this library interprets those configurations and renders the appropriate React components, handling state management, validation, conditional visibility, data binding, and formatting entirely within the library boundary. It is distributed as an npm package (MPL-2.0), not deployed as a standalone service.
