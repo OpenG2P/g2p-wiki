@@ -9,6 +9,7 @@ import { lint } from "./lint.js";
 import { rebuildIndex } from "./rebuildIndex.js";
 import { backfillSourceHashes } from "./backfillSourceHashes.js";
 import { backfillSourceUrls } from "./backfillSourceUrls.js";
+import { backfillExternalRefs } from "./backfillExternalRefs.js";
 import { discoverGdrive } from "./discoverGdrive.js";
 import { mirrorPlaybooks } from "./mirror/playbooks.js";
 import { error } from "./util/log.js";
@@ -23,6 +24,7 @@ Usage:
   wiki lint
   wiki backfill-hashes              (one-shot — populate source_hash on legacy pages)
   wiki backfill-source-urls         (one-shot — populate source_urls deterministically; no LLM)
+  wiki backfill-external-refs       (one-shot — populate external_refs from raw content; no LLM)
 
 Examples:
   npx tsx src/cli.ts ingest gitbook
@@ -90,6 +92,10 @@ async function main(): Promise<void> {
 
   if (cmd === "backfill-source-urls") {
     return await backfillSourceUrls();
+  }
+
+  if (cmd === "backfill-external-refs") {
+    return await backfillExternalRefs();
   }
 
   if (cmd === "lint") {

@@ -20,6 +20,37 @@ source_hash: dd00ad7d7ba4c91e9eb0d5e4a56035dd9feceec14792384cb4e381b2a679b97e
 source_urls:
   - >-
     https://docs.openg2p.org/latest/releases/previous-releases/1.1.0/release-notes
+external_refs:
+  - kind: jira
+    key: G2P-1011
+    url: 'https://openg2p.atlassian.net/browse/G2P-1011'
+  - kind: jira
+    key: G2P-180
+    url: 'https://openg2p.atlassian.net/browse/G2P-180'
+  - kind: jira
+    key: G2P-206
+    url: 'https://openg2p.atlassian.net/browse/G2P-206'
+  - kind: jira
+    key: G2P-1047
+    url: 'https://openg2p.atlassian.net/browse/G2P-1047'
+  - kind: jira
+    key: G2P-1048
+    url: 'https://openg2p.atlassian.net/browse/G2P-1048'
+  - kind: jira
+    key: G2P-1072
+    url: 'https://openg2p.atlassian.net/browse/G2P-1072'
+  - kind: jira
+    key: G2P-1040
+    url: 'https://openg2p.atlassian.net/browse/G2P-1040'
+  - kind: jira
+    key: G2P-1060
+    url: 'https://openg2p.atlassian.net/browse/G2P-1060'
+  - kind: jira
+    key: G2P-1041
+    url: 'https://openg2p.atlassian.net/browse/G2P-1041'
+  - kind: jira
+    key: G2P-336
+    url: 'https://openg2p.atlassian.net/browse/G2P-336'
 ---
 ## Origin
 

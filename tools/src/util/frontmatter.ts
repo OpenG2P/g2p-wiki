@@ -28,6 +28,16 @@ export interface WikiFrontmatter {
    * without runtime string surgery. See util/sourceUrls.ts.
    */
   source_urls?: (string | null)[];
+  /**
+   * Structured external references extracted from raw source content —
+   * URLs to systems we haven't ingested as first-class sources but want
+   * surfaced in advisor responses (e.g. Atlassian Jira issues linked
+   * from gitbook pages for "Known issues" / "TODO" / "Work in Progress").
+   * Each entry has `{kind, key, url}`. Populated by synthesis via
+   * util/externalRefs.ts; the advisor renders these as a "Referenced
+   * external" footer in answers about that page.
+   */
+  external_refs?: { kind: string; key: string; url: string }[];
   [k: string]: unknown;
 }
 

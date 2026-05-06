@@ -344,6 +344,51 @@ function checkSourceUrls(pages: LoadedPage[]): LintIssue[] {
   return issues;
 }
 
+const ALLOWED_EXTERNAL_KINDS = new Set(["jira"]);
+
+function checkExternalRefs(pages: LoadedPage[]): LintIssue[] {
+  const issues: LintIssue[] = [];
+  for (const p of pages) {
+    const refs = p.fm.external_refs;
+    if (refs === undefined) continue;
+    if (!Array.isArray(refs)) {
+      issues.push({ file: p.rel, level: "error", message: `external_refs must be an array` });
+      continue;
+    }
+    for (let i = 0; i < refs.length; i++) {
+      const r = refs[i] as { kind?: unknown; key?: unknown; url?: unknown } | undefined;
+      if (!r || typeof r !== "object") {
+        issues.push({ file: p.rel, level: "error", message: `external_refs[${i}] must be an object {kind,key,url}` });
+        continue;
+      }
+      const { kind, key, url } = r;
+      if (typeof kind !== "string" || !ALLOWED_EXTERNAL_KINDS.has(kind)) {
+        issues.push({
+          file: p.rel,
+          level: "warning",
+          message: `external_refs[${i}].kind '${String(kind)}' not in allow-list (${[...ALLOWED_EXTERNAL_KINDS].join(", ")})`,
+        });
+      }
+      if (typeof key !== "string" || key.trim() === "") {
+        issues.push({ file: p.rel, level: "error", message: `external_refs[${i}].key must be a non-empty string` });
+      }
+      if (typeof url !== "string") {
+        issues.push({ file: p.rel, level: "error", message: `external_refs[${i}].url must be a string` });
+        continue;
+      }
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== "https:") {
+          issues.push({ file: p.rel, level: "error", message: `external_refs[${i}].url must be https://: ${url}` });
+        }
+      } catch {
+        issues.push({ file: p.rel, level: "error", message: `external_refs[${i}].url is not a valid URL: ${url}` });
+      }
+    }
+  }
+  return issues;
+}
+
 function checkOrphans(pages: LoadedPage[], slugIdx: Map<string, LoadedPage>): LintIssue[] {
   const inbound = new Map<string, number>();
   const linkRe = /\[\[([a-z0-9][a-z0-9-]*)\]\]/g;
@@ -408,6 +453,7 @@ export async function lint(): Promise<void> {
   allIssues.push(...checkEntityDataModelMirror(pages));
   allIssues.push(...checkEntityMissingRationale(pages));
   allIssues.push(...checkSourceUrls(pages));
+  allIssues.push(...checkExternalRefs(pages));
   allIssues.push(...checkOrphans(pages, slugIdx));
   allIssues.push(...checkDates(pages));
 

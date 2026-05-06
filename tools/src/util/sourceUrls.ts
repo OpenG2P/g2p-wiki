@@ -50,10 +50,42 @@ export async function publicUrlForSource(sourcePath: string): Promise<string | n
   if (normalised.startsWith("repos/")) {
     return await githubUrl(normalised);
   }
-  // gdrive and website snapshots — not yet implemented. Returning null here
-  // keeps the parallel array shape correct; the lint rule treats null as
-  // "intentionally absent", not a violation.
+  if (normalised.startsWith("gdrive/")) {
+    return await gdriveUrl(normalised);
+  }
+  // Website snapshots — not yet implemented. Returning null here keeps the
+  // parallel array shape correct; the lint rule treats null as "intentionally
+  // absent", not a violation.
   return null;
+}
+
+/**
+ * Drive URL: read the original `source_url` from the HTML-comment metadata
+ * block at the top of `raw/gdrive/<file>.md`. Ingest stamps that block with
+ * `gdrive_id`, `gdrive_kind`, `source_url`, `fetched_at`, and `referenced_from`.
+ *
+ * This is a reverse of the gitbook/github strategy (pure path transform):
+ * Drive URLs cannot be derived from a path because the path is opaque
+ * (the local filename is `sheet-<id>.md`; the original Drive URL — including
+ * the `/edit` suffix and any folder context — is only known at ingest time).
+ *
+ * Returns null if the file is missing or has no `source_url:` in metadata.
+ */
+async function gdriveUrl(normalisedPath: string): Promise<string | null> {
+  try {
+    const abs = resolve(RAW_DIR, normalisedPath);
+    const text = await readFile(abs, "utf8");
+    const m = text.match(/^\s*<!--([\s\S]*?)-->/);
+    if (!m) return null;
+    const block = m[1];
+    const urlMatch = block.match(/^\s*source_url:\s*(\S+)\s*$/m);
+    if (!urlMatch) return null;
+    const url = urlMatch[1].trim();
+    if (!/^https?:\/\//.test(url)) return null;
+    return url;
+  } catch {
+    return null;
+  }
 }
 
 /**
