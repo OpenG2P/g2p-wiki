@@ -5,54 +5,56 @@ slug: concept-openg2p-releases
 sources:
   - raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml
   - raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml
-  - source-gitbook-products-registry-registry-deployment-helm-chart-4-x
-  - source-gdrive-sheet-1bnkfyo0dai2m9mvath17tuaagkoaei-k-v9vggi-iw
-  - source-gdrive-sheet-1ifbrcoybotczyd-yqz-kcglzrxll4qnczmidh9xqs1a
+  - >-
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
 related:
-  - concept-registry-gen2-architecture
-  - concept-openg2p-modules
+  - concept-openg2p-platform
+  - concept-openg2p-deployment
+  - concept-registry-extension-pattern
   - entity-farmer-registry
   - entity-national-social-registry
   - entity-openg2p-registry-gen2-deployment
 tags:
   - releases
-  - versioning
   - semver
+  - versioning
   - helm
-  - testing
   - quality-gates
-created: 2026-05-06T00:00:00.000Z
-updated: 2026-05-06T00:00:00.000Z
-confidence: low
+  - test-results
+  - develop-branch
+created: 2026-05-07T00:00:00.000Z
+updated: 2026-05-07T00:00:00.000Z
+confidence: medium
 source_urls:
   - >-
     https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/helm/openg2p-farmer-registry/Chart.yaml
   - >-
     https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/helm/openg2p-nsr/Chart.yaml
-  - null
-  - null
-  - null
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/Chart.yaml
 ---
 ## Definition
 
-OpenG2P uses Semantic Versioning (SemVer) for all release artefacts: Helm charts, Docker images, and git tags move together. The pre-release convention uses a **branch-name-equals-version** pattern: the `develop` branch carries version `0.0.0-develop` in `Chart.yaml`, signalling that the chart is in active development. On release, the `-develop` suffix is dropped from both the wrapper chart and its base chart dependency simultaneously, producing a clean `X.Y.Z` version. Test results are documented in Google Sheets spreadsheets linked from release documentation, with one spreadsheet per release tracking pass/fail counts per module and per test story. The Registry Helm chart 4.x line (first release 4.0.0 on 21 April 2026) corresponds to the Gen2 architecture. The 1.1.0 release spreadsheet covers 7 modules with 21 verified stories, giving a sense of the release's scope. The wiki lacks a comprehensive release notes pattern or changelog for most modules; this page is a thin placeholder for release-related knowledge.
+OpenG2P uses a Semantic Versioning (SemVer) convention that tightly couples Helm chart versions, Docker image tags, and Git branch names. The active development branch is always named `develop` and corresponds to a chart and image version of `0.0.0-develop`. On release, the `-develop` pre-release suffix is dropped in lockstep across the Git tag, Helm chart version, and Docker image tag. Domain-specific registry wrappers (Farmer Registry, NSR) track the same lifecycle: their wrapper chart versions mirror the base chart's pre-release stage, and both drop the suffix together on release. Releases are validated against test case spreadsheets maintained externally (Google Sheets), with pass/fail/pending counts recorded per module before shipping.
 
 ## Where it appears
 
-- [[entity-farmer-registry]] — `0.0.0-develop` chart version; base chart dependency also pinned to `0.0.0-develop`; both drop suffix together on release
-- [[entity-national-social-registry]] — same branch-name-equals-version convention; explicitly states both sides drop the suffix in lockstep
-- [[source-gitbook-products-registry-registry-deployment-helm-chart-4-x]] — Helm chart 4.0.0 released 21 Apr 2026; 6-component Gen2 architecture; documents the chart as the Kubernetes deployment package
-- [[source-gdrive-sheet-1bnkfyo0dai2m9mvath17tuaagkoaei-k-v9vggi-iw]] — Registry v4.0.0 test results spreadsheet: Staff Portal module, total test cases with pass/fail/pending counts
-- [[source-gdrive-sheet-1ifbrcoybotczyd-yqz-kcglzrxll4qnczmidh9xqs1a]] — OpenG2P 1.1.0 release test results: 7 modules (Registry, MTS Connectors, Program Management, Self Service Portal, Service Provider Portal, ODK, Smart Scanner), 21 verified stories
+- [[entity-farmer-registry]] — branch-name-equals-version convention (`develop` → `0.0.0-develop`); base chart dependency version tracked in `Chart.yaml`; releases drop `-develop` in lockstep with base
+- [[entity-national-social-registry]] — same convention; NSR and base chart drop the suffix together; Rancher `partner` annotation on chart indicates production delivery intent
+- [[entity-openg2p-registry-gen2-deployment]] — umbrella chart version; sub-chart version pinning for Redis (v19.6.4) and ID Generator (v1.0.0) show versioned external dependencies
+- [[source-gdrive-sheet-1bnkfyo0dai2m9mvath17tuaagkoaei-k-v9vggi-iw]] — Registry v4.0.0 test results spreadsheet: total test cases, pass/fail/pending counts for the Registry Staff Portal
+- [[source-gdrive-sheet-1ifbrcoybotczyd-yqz-kcglzrxll4qnczmidh9xqs1a]] — OpenG2P 1.1.0 release test results across seven modules: Registry, MTS Connectors, Program Management, Self Service Portal, Service Provider Portal, ODK, Smart Scanner; 21 verified stories
 
 ## Variants and decisions
 
-- **Helm chart version vs application version** — the Helm chart version (e.g., `4.0.0`) and the container image tags may differ. The chart is the install unit; images are tagged independently. Whether they are always aligned is not confirmed in available sources.
-- **Domain wrapper versioning** — wrapper charts (Farmer Registry, NSR) track the base chart's version independently. There is no monorepo tag; each repo releases separately. Version drift between wrapper and base chart is prevented by the Helm dependency constraint in `Chart.yaml`.
-- **Test spreadsheets** — used as quality gates per release, linked from documentation. No automated test result publication (e.g., CI badge or API) is documented; spreadsheets are manually populated.
-- **Gap**: No CHANGELOG or release-notes file is visible in the ingested structural files for Registry Gen2 components. Release notes may exist in GitHub releases rather than in-repo files.
+- **Chart version = Docker tag**: The convention enforces that the Helm chart version string and the default Docker image tag are always identical, eliminating version-skew bugs between the chart's template defaults and the image it pulls.
+- **Lockstep release between wrapper and base**: Domain extension charts (Farmer Registry, NSR) must release in lockstep with the base `openg2p-registry` chart. The wrapper chart cannot carry a different version than the base chart version it depends on.
+- **Pre-release binary**: Only two states are evidenced: pre-release (`0.0.0-develop`) and release (numbered SemVer). Numbered release candidates (e.g., `1.0.0-rc.1`) are not evidenced in the available source files.
+- **Test results as external spreadsheets**: Release quality is gated on a Google Sheets spreadsheet, not a CI/CD pipeline artefact. The v4.0.0 spreadsheet covers only the Registry Staff Portal; the 1.1.0 spreadsheet covers seven modules. This suggests test scope varies per release.
 
 ## Related concepts
 
-- [[concept-registry-gen2-architecture]] — the cluster whose release lifecycle this page describes
-- [[concept-openg2p-deployment]] — Helm charts are the primary release artefact for deployment
+- [[concept-openg2p-deployment]] — Helm chart patterns and deployment lifecycle
+- [[concept-registry-extension-pattern]] — how wrapper chart versioning follows the base chart
+
+**Gap**: A dedicated versioning policy document (e.g., `RELEASE.md` or a GitBook versioning page) is not present in the ingested sources. The branch-name-equals-version convention is inferred from entity pages, not confirmed by an authoritative policy source.

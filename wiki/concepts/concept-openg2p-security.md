@@ -5,72 +5,67 @@ slug: concept-openg2p-security
 sources:
   - raw/repos/openg2p-registry-gen2-apis/README.md
   - >-
-    raw/repos/openg2p-registry-gen2-apis/src/openg2p_registry_staff_portal_api/controllers/__init__.py
-  - source-gitbook-products-registry-registry-design-encryption-at-rest
-  - >-
-    source-gitbook-products-registry-registry-design-audit-trail-for-write-operations
-  - source-gitbook-products-registry-registry-design-consent-management
-  - >-
-    source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security
-  - >-
-    source-gitbook-deployment-deployment-guide-set-up-clamav-virus-scanning-for-incoming-traffic
-  - source-gitbook-deployment-concepts-dns-and-certificates
-  - source-gitbook-deployment-deployment-guide-private-access-channel
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
+  - raw/repos/openg2p-registry-gen2-staff-portal-ui/.env.example
 related:
+  - concept-iam-rbac
+  - concept-audit-trail
+  - concept-openg2p-platform
   - concept-openg2p-deployment
-  - concept-openg2p-stack
-  - concept-change-management
   - entity-openg2p-registry-gen2-apis
+  - entity-openg2p-registry-gen2-deployment
+  - entity-openg2p-registry-gen2-staff-portal-ui
 tags:
   - security
+  - iam
   - rbac
-  - encryption
   - audit
+  - encryption
   - keycloak
-  - vpn
-created: 2026-05-06T00:00:00.000Z
-updated: 2026-05-06T00:00:00.000Z
+  - mfa
+  - cors
+  - csrf
+created: 2026-05-07T00:00:00.000Z
+updated: 2026-05-07T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
     https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/README.md
   - >-
-    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/src/openg2p_registry_staff_portal_api/controllers/__init__.py
-  - null
-  - null
-  - null
-  - null
-  - null
-  - null
-  - null
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-staff-portal-ui/blob/d2a69681d4bb37835a6b7824e80c3f1c0c463c0c/.env.example
 ---
 ## Definition
 
-OpenG2P's security posture is layered across four planes: **network isolation** (admin tools behind WireGuard VPN, citizen services on public internet), **authentication and authorisation** (Keycloak OIDC for all components, RBAC via `iam_core` permission decorators on every staff API handler), **data protection** (column-level envelope encryption for sensitive PostgreSQL fields, enforced via a Data Encryption Key / Key Encryption Key scheme), and **auditability** (JWT-extracted `user_id` injected into all write operations, emitted to an optional Audit Manager service). An additional ingress layer adds ClamAV antivirus scanning for HTTP traffic.
-
-**Third-party security rating.** The OpenG2P Platform was subjected to a security audit by a 3rd party in **June 2025** and certified at **A+ (highest rating)** — covering both the application and the deployment architecture. All findings from that audit have been incorporated into Registry Gen-2's design. The full announcement is at [openg2p.org/post/openg2p-achieves-highest-security-rating](https://www.openg2p.org/post/openg2p-achieves-highest-security-rating). A repeat audit is planned for upcoming releases. Source: [[source-gitbook-products-registry-registry-developer-zone-non-functional-requirements]].
+OpenG2P's security posture is layered across identity, network, application, and audit dimensions. Authentication is delegated to Keycloak as an external OIDC identity provider; authorisation is centralised in a dedicated `openg2p-iam-service` that enforces role-based access control (RBAC) at the API level. Every handler on the Staff Portal API is gated by an `iam_core` `@require_permissions` decorator using `<resource>:<action>` permission strings. Network-level security uses WireGuard VPN to isolate admin and operator surfaces from the public internet; citizen-facing services are public but separately scoped at the DNS and TLS layer. ClamAV antivirus scanning is available for HTTP ingress traffic via a Clammit proxy. Every Staff Portal API call emits a CloudEvents 1.0 audit event to the Audit Manager service. Keycloak supports MFA, configurable password-strength policies, and brute-force detection with account lockout. Access tokens are stored in HttpOnly cookies (not localStorage) to prevent XSS-based token theft.
 
 ## Where it appears
 
-- [[entity-openg2p-registry-gen2-apis]] — every staff portal handler gated by `@require_permissions(<resource>:<action>)`; partner API uses a separate auth mechanism at the gateway level
-- [[source-gitbook-products-registry-registry-design-encryption-at-rest]] — column-level DEK/KEK envelope encryption design for PostgreSQL; sensitive columns encrypted individually, non-sensitive columns remain plaintext and indexable
-- [[source-gitbook-products-registry-registry-design-audit-trail-for-write-operations]] — four-layer strategy for capturing `user_id` from JWT `subject` claim and injecting it into write operations; emitted to [[entity-openg2p-registry-gen2-deployment]]'s optional Audit Manager
-- [[source-gitbook-products-registry-registry-design-consent-management]] — dedicated Consent Management microservice governs all outbound data sharing; registry delegates consent decisions rather than interpreting them internally
-- [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security]] — password strength policies, brute-force account lockout, and MFA configurable per Keycloak realm
-- [[source-gitbook-deployment-concepts-dns-and-certificates]] — admin/operator tools served only on WireGuard-gated URLs; citizen-facing URLs on public internet with TLS; two distinct URL namespaces per deployment
-- [[source-gitbook-deployment-deployment-guide-private-access-channel]] — WireGuard-based Private Access Channel (PAC) restricts which users can reach admin domains
-- [[source-gitbook-deployment-deployment-guide-set-up-clamav-virus-scanning-for-incoming-traffic]] — Clammit proxy routes HTTP ingress through ClamAV before it reaches application pods
+- [[source-gitbook-identity-and-access-management-readme]] — IAM architecture: Keycloak for authentication, `openg2p-iam-service` for RBAC; three user channels (Staff, Beneficiary, Partner) with distinct auth mechanisms
+- [[source-gitbook-identity-and-access-management-security-controls]] — token strategy (HttpOnly cookies), HTTP security headers, CORS configuration, CSRF protection on mutations
+- [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security]] — Keycloak password-strength policies, brute-force detection, account lockout, MFA configuration
+- [[source-gitbook-deployment-deployment-guide-set-up-clamav-virus-scanning-for-incoming-traffic]] — ClamAV scanning via Clammit proxy at Kubernetes ingress; traffic routed through scanner before reaching application
+- [[source-gitbook-platform-platform-services-audit-manager-functional-specifications]] — CloudEvents v1.0 audit event schema; append-only log; Kafka DLQ for failed event delivery
+- [[source-gitbook-platform-platform-services-approval-workflow-engine-how-to-segregation-of-duties]] — self-approval prevention and repeat-approver prohibition enforced in AWE policy configuration
+- [[source-gitbook-deployment-concepts-dns-and-certificates]] — admin layer (WireGuard VPN-only) vs citizen-facing layer (public internet) DNS and TLS split
+- [[entity-openg2p-registry-gen2-apis]] — `iam_core` `@require_permissions` on every staff portal handler; partner API uses gateway-level auth (separate from iam_core RBAC)
+- [[entity-openg2p-registry-gen2-deployment]] — `global.auditEnabled` flag; `global.auditManagerUrl`; audit middleware available from staff-portal-api 1.1.x onward
+- [[entity-openg2p-registry-gen2-staff-portal-ui]] — access tokens in HttpOnly cookies; `COOKIE_DOMAIN` scoping; Keycloak logout flow via `KEYCLOAK_LOGOUT_URL`
 
 ## Variants and decisions
 
-- **Audit Manager** — optional; enabled via `global.auditEnabled` + `global.auditManagerUrl` in the Registry Helm chart. Available from staff-portal-api 1.1.x only. Deployments without it lose the centralised audit trail but retain per-table write timestamps.
-- **Encryption at rest** — column-level rather than full-disk. This choice preserves indexability of non-sensitive columns at the cost of more complex key management. The KEK lives outside the database (likely in a secrets manager or SoftHSM); the exact key storage is not confirmed in available sources.
-- **MFA** — optional per realm in Keycloak; not enforced by the platform by default. Production deployments are expected to enable it for staff-facing portals.
-- **Consent microservice** — external to registry core. Countries that have not deployed it will have no consent gate on outbound data sharing; the registry does not fall back to a default-deny posture without it.
-- **ClamAV scanning** — an optional add-on; not wired into the default Helm chart. Implementers must configure the Clammit proxy separately.
+- **Authentication provider swappability**: The IAM architecture is described as swappable at the IDP layer, but only Keycloak is documented in deployment guides, client creation guides, and init automation. Alternative IDPs are theoretical, not demonstrated.
+- **Audit as opt-in**: Audit is not on by default in the Registry Helm chart. Operators must explicitly set `global.auditEnabled` and `global.auditManagerUrl`. This is pragmatic for environments where a standalone Audit Manager is not deployed.
+- **Network isolation by DNS split**: The admin/operator surface is WireGuard VPN-only — enforced at the DNS and TLS level, not solely in application code. This means an attacker who bypasses application auth still cannot reach admin endpoints without VPN access.
+- **Staff vs Beneficiary auth**: Staff use `iam_core` RBAC (fine-grained `<resource>:<action>` permission strings); beneficiaries use `openg2p_fastapi_auth`'s `AuthFactory` (lighter mechanism). This reflects different trust and permission granularity requirements.
+- **Partner API auth**: Partner authentication is handled at the gateway level (API key or OAuth), not via `iam_core`. The controller files do not implement per-endpoint auth — the gateway is the enforcement boundary.
 
 ## Related concepts
 
-- [[concept-openg2p-deployment]] — network topology (VPN bastion, TLS split) realises the network isolation layer
-- [[concept-change-management]] — change-request staging is itself an audit mechanism: every mutation is traceable before commit
-- [[concept-openg2p-stack]] — Keycloak and SoftHSM are stack-level components underpinning auth and key management
+- [[concept-iam-rbac]] — detailed IAM and RBAC architecture
+- [[concept-audit-trail]] — the Audit Manager service, CloudEvents schema, and audit middleware
+- [[concept-openg2p-deployment]] — network topology, WireGuard VPN, and TLS configuration
+- [[concept-approval-workflow]] — segregation-of-duties controls in AWE
+
+**Gap**: No source in the provided corpus confirms a specific third-party security audit result or rating for OpenG2P. If such an audit exists, its findings are not yet captured in the wiki. The encryption-at-rest posture (whether PostgreSQL, OpenSearch, or MinIO data volumes are encrypted at rest by default) is not directly stated in available sources.
