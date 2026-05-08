@@ -6,8 +6,8 @@ sources:
   - raw/gitbook/products/registry/registry/use-case-implementation.md
 related: []
 tags: ["playbook", "registry", "phased"]
-created: '2026-05-07'
-updated: '2026-05-07'
+created: '2026-05-08'
+updated: '2026-05-08'
 confidence: high
 mirrored: true
 ---
@@ -1073,6 +1073,16 @@ Phase 2 runs as **one linear, abort-on-error job** per project.
 ### Discovery items
 
 **Build identity**
+
+#### organisation_mnemonic
+
+* **Ask:** What is a short identifier for the implementing organisation? Pick a 2–15-character lowercase code that reads as the org's "stamp" on the generated artefacts (e.g. `doh` for Department of Health, `moh` for Ministry of Health, `tnsr` for Tanzania National Social Registry).
+* **Why:** Becomes the leading segment of every generated Docker image name (`<org>-<registry_mnemonic>-<service>:develop`) and the Helm wrapper-chart name (`<org>-<registry_mnemonic>-registry`). Without this, image names default to `openg2p-...` and read as generic OpenG2P artefacts rather than this implementer's customised stack.
+* **Required:** yes
+* **Type:** text
+* **Impact:** configuration
+* **Validation:** lowercase letters, digits, and hyphens only; 2–15 characters; cannot start or end with a hyphen.
+* **Examples:** `doh` ✓, `tnsr` ✓, `dept-of-health` ✓, `Department of Health` ✗ (use the org's name elsewhere; this is just a short identifier).
 
 #### registry_mnemonic
 
