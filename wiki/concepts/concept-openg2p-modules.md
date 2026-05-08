@@ -1,17 +1,19 @@
 ---
-title: OpenG2P Modules and Relationships
+title: OpenG2P Modules and Their Relationships
 type: concept
 slug: concept-openg2p-modules
-sources: []
+sources:
+  - raw/repos/openg2p-registry-gen2-deployment/README.md
+  - raw/repos/openg2p-registry-gen2-apis/README.md
+  - raw/repos/openg2p-registry-gen2-core/README.md
+  - raw/repos/national-social-registry/README.md
+  - raw/repos/farmer-registry/README.md
 related:
   - concept-openg2p-platform
+  - concept-openg2p-stack
   - concept-openg2p-deployment
-  - concept-registry-gen2-architecture
-  - concept-approval-workflow
-  - concept-audit-trail
-  - entity-openg2p-registry-gen2-deployment
-  - entity-farmer-registry
-  - entity-national-social-registry
+  - concept-registry-gen2-extension-pattern
+  - concept-approval-workflow-engine
 tags:
   - modules
   - registry
@@ -19,40 +21,58 @@ tags:
   - spar
   - g2p-bridge
   - beneficiary-portal
-  - awe
-  - audit
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
-confidence: low
-source_urls: []
+  - architecture
+created: 2026-05-08T00:00:00.000Z
+updated: 2026-05-08T00:00:00.000Z
+confidence: medium
+source_urls:
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/README.md
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-core/blob/825743f3e915676030502ecfd7082f0f34ca83f6/README.md
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/README.md
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/README.md
 ---
 ## Definition
 
-OpenG2P is organised into functional modules, each independently deployable as a Helm chart cluster. The four primary modules are: **Registry** (beneficiary and social data management — collecting, validating, and managing records of individuals and households eligible for social protection), **PBMS** (Program and Beneficiary Management System — programme design, eligibility determination, enrolment, and disbursement orchestration), **SPAR** (Social Protection Account Registry — linking beneficiaries to payment accounts), and **G2P Bridge** (connecting disbursements to payment system rails). A **Beneficiary Portal** provides self-service access for registrants. These modules interact along a social protection delivery chain: a person is registered in the Registry, enrolled in a programme via PBMS, their payment account is resolved through SPAR, and benefit payment is dispatched via G2P Bridge. Two cross-cutting platform services are consumed by multiple modules: the Approval Workflow Engine (AWE) for multi-stage approval flows, and the Audit Manager for tamper-evident event logging.
+OpenG2P is structured as a set of distinct but interoperable modules, each owning a defined segment of the government-to-person benefit delivery chain. The **Registry** identifies and manages the population of potential beneficiaries. **PBMS** (Programme and Beneficiary Management System) determines who qualifies for which programme, manages enrolment, and orchestrates disbursements. **SPAR** (Social Payment Account Registry) stores and resolves payment account linkages for registrants. **G2P Bridge** connects PBMS disbursement instructions to real payment rails. The **Beneficiary Portal** gives citizens self-service access to programme information and application status. Platform services — the **Approval Workflow Engine (AWE)**, **Consent Management**, and **IAM Service** — are shared across modules rather than embedded in any one.
 
 ## Where it appears
 
-- [[source-gitbook-platform-architecture-platform-tech-architecture]] — top-level platform architecture diagram (visual only; enumerates modules graphically)
-- [[source-gitbook-platform-architecture-pbms-tech-architecture]] — PBMS internal architecture diagram
-- [[source-gitbook-platform-architecture-registry-tech-architecture]] — Registry internal architecture diagram
-- [[source-gitbook-platform-architecture-async-processes-tech-architecture]] — background processing architecture
-- [[source-gitbook-platform-platform-services-approval-workflow-engine-readme]] — AWE consumed by Registry (change requests) and PBMS (disbursements) as the first documented callers
-- [[source-gitbook-platform-platform-services-audit-manager-functional-specifications]] — Audit Manager as a cross-module shared service
-- [[entity-openg2p-registry-gen2-deployment]] — Registry module deployed as Helm umbrella chart with staff portal, partner API, beneficiary portal, and Celery components
-- [[entity-farmer-registry]] and [[entity-national-social-registry]] — domain-specific Registry instantiations showing the module's extensibility
+**Registry:**
+- [[entity-openg2p-registry-gen2-deployment]] — Helm chart; the operational view of the Registry module
+- [[entity-openg2p-registry-gen2-apis]] — Staff Portal API, Partner API, Beneficiary Portal API, Agency App API
+- [[entity-openg2p-registry-gen2-core]] — Gen2 ingestion pipeline
+- [[entity-openg2p-registry-gen2-celery]] — async background processing
+- [[entity-openg2p-registry-gen2-staff-portal-ui]] — operator browser interface
+- [[entity-farmer-registry]] — agricultural domain variant
+- [[entity-national-social-registry]] — national social protection variant
+
+**Platform services:**
+- [[source-gitbook-platform-platform-services-approval-workflow-engine-readme]] — AWE: multi-stage approval orchestration for Registry change requests and PBMS disbursements
+- [[source-gitbook-consent-management-design-detailed-design-notes]] — Consent Management: 17-endpoint module governing data-sharing consent lifecycle
+- [[source-gitbook-identity-and-access-management-readme]] — IAM: Keycloak (auth) + iam-service (RBAC)
+
+**PBMS / SPAR / Bridge / Beneficiary Portal:**
+- [[source-gitbook-platform-architecture-pbms-tech-architecture]] — PBMS architecture (diagram only; no entity page yet)
+- [[source-gitbook-interoperability]] — describes how modules connect to external systems via G2P Connect and DCI
+- No entity pages yet for PBMS, SPAR, G2P Bridge, or Beneficiary Portal — these are a significant wiki gap.
 
 ## Variants and decisions
 
-- **Module selection**: A standalone social registry (Registry only, no PBMS) is a documented and supported configuration, as evidenced by NSR. Full-stack deployments include all four modules plus the Beneficiary Portal.
-- **Shared infrastructure**: All modules share a PostgreSQL cluster (separate databases per module provisioned by `postgres-init`), a Kafka cluster, and an OpenSearch cluster from the commons layer.
-- **Platform services as opt-in**: AWE and Audit Manager are standalone services that modules integrate with. They are not forced dependencies — each module's Helm chart configures whether to wire up these services.
+- **Registry instantiation model**: The Registry module is not a single deployment but a platform that is instantiated per domain (agriculture, national social protection, etc.) via thin wrapper repos. Each instantiation is independently versioned but shares all core infrastructure. See [[concept-registry-gen2-extension-pattern]].
+- **Platform services vs module services**: AWE, Consent Management, and IAM are deliberately platform-scoped — they serve any module — rather than being embedded in the Registry or PBMS. This avoids duplicating approval logic across modules.
+- **Delivery chain integration**: The chain Registry → PBMS → G2P Bridge / SPAR is logical, not hard-coded. Modules communicate through the Partner API (for data sharing) and G2P Connect / DCI standards (for interoperability), not direct service calls in the ingest path.
+- **Beneficiary Portal API gap**: The Beneficiary Portal API's application submission surface (`get_my_applications`, `get_application`, `submit_application`) is entirely TODO in the current codebase. The portal can display programme information but cannot accept applications programmatically. See [[entity-openg2p-registry-gen2-apis]].
 
 ## Related concepts
 
-- [[concept-openg2p-platform]] — platform overview and DPG/DPI positioning
-- [[concept-registry-gen2-architecture]] — detailed Registry module architecture
-- [[concept-approval-workflow]] — AWE shared service
-- [[concept-audit-trail]] — Audit Manager shared service
-- [[concept-openg2p-deployment]] — how module Helm charts relate to the commons infrastructure layer
-
-**Gap**: SPAR and G2P Bridge modules are not covered by any of the nine entity pages in this synthesis pass. Their internal architecture, APIs, and data models are absent from the current wiki. The module descriptions here are inferred from platform architecture diagram page titles and interoperability references. This page requires updates when SPAR and Bridge entity pages are synthesised.
+- [[concept-openg2p-platform]]
+- [[concept-openg2p-stack]]
+- [[concept-openg2p-deployment]]
+- [[concept-approval-workflow-engine]]
+- [[concept-registry-gen2-extension-pattern]]

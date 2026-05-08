@@ -2,56 +2,60 @@
 title: OpenG2P Platform Overview
 type: concept
 slug: concept-openg2p-platform
-sources: []
+sources:
+  - raw/repos/openg2p-registry-gen2-deployment/README.md
+  - raw/repos/national-social-registry/README.md
+  - raw/repos/farmer-registry/README.md
 related:
   - concept-openg2p-modules
   - concept-openg2p-stack
   - concept-openg2p-deployment
   - concept-openg2p-security
-  - concept-interoperability
-  - concept-registry-gen2-architecture
-  - entity-openg2p-registry-gen2-deployment
+  - concept-registry-gen2-extension-pattern
 tags:
   - platform
   - overview
   - dpg
   - dpi
   - g2p
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
-confidence: low
-source_urls: []
+created: 2026-05-08T00:00:00.000Z
+updated: 2026-05-08T00:00:00.000Z
+confidence: medium
+source_urls:
+  - >-
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/README.md
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/README.md
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/README.md
 ---
 ## Definition
 
-OpenG2P (Open Government-to-Person) is an open-source digital public infrastructure (DPI) platform for governments to implement social protection delivery at scale. It is recognised as a Digital Public Good (DPG) and is designed to be adopted by countries as a configurable, extensible platform rather than a monolithic application. The platform provides core functional modules — Registry (beneficiary and social registry), PBMS (Program and Beneficiary Management System), SPAR (Social Protection Account Registry), and G2P Bridge (payment system integration) — alongside shared platform services including an Approval Workflow Engine, Audit Manager, and an IAM layer. OpenG2P runs on Kubernetes, is packaged as Helm charts, and is designed end-to-end for interoperability with open standards including G2P Connect, DCI, and GovStack Building Blocks.
+OpenG2P (Open Government-to-Person) is an open-source Digital Public Good (DPG) and Digital Public Infrastructure (DPI) platform that enables governments and humanitarian organisations to target, enrol, and deliver social benefits to populations at scale. The platform is composed of four core modules — **Registry** (maintaining and managing registrant populations), **PBMS** (Programme and Beneficiary Management System, handling programme logic and disbursements), **SPAR** (Social Payment Account Registry, linking registrants to payment accounts), and **G2P Bridge** (connecting disbursements to payment rails) — plus a **Beneficiary Portal** for citizen self-service. All modules share a common infrastructure layer: Keycloak for identity and access management, Kubernetes and Helm for deployment, PostgreSQL for persistence, and open interoperability standards (G2P Connect, DCI, GovStack). OpenG2P is licensed MPL 2.0 for its own modules and LGPLv3 for Odoo-derived components, enabling free distribution as DPG while also functioning as shared DPI when deployed nationally.
 
 ## Where it appears
 
-- [[source-gitbook-interoperability]] — describes OpenG2P's positioning as DPG/DPI and its implementation of open interoperability standards (G2P Connect, DCI, GovStack); active participation in standards bodies
-- [[source-gitbook-platform-architecture-platform-tech-architecture]] — top-level platform architecture diagram (visual only; no prose enumeration of components)
-- [[source-gitbook-platform-architecture-pbms-tech-architecture]] — PBMS module architecture diagram
-- [[source-gitbook-platform-architecture-registry-tech-architecture]] — Registry module architecture diagram
-- [[source-gitbook-platform-architecture-async-processes-tech-architecture]] — background processing architecture diagram
-- [[source-gitbook-platform-platform-services-approval-workflow-engine-readme]] — AWE as a platform-level shared service consumed by Registry and PBMS
-- [[source-gitbook-platform-platform-services-audit-manager-functional-specifications]] — Audit Manager as a platform-level shared service
-- [[entity-openg2p-registry-gen2-deployment]] — Registry module deployed as a Helm umbrella chart
-- [[entity-farmer-registry]] and [[entity-national-social-registry]] — domain-specific Registry instantiations, illustrating the platform's extensibility
+- [[entity-openg2p-registry-gen2-deployment]] — the Helm umbrella chart coordinating the full Registry stack
+- [[entity-openg2p-registry-gen2-apis]] — four API surfaces (staff, partner, beneficiary, field-agent) realising Registry access
+- [[entity-farmer-registry]] — Registry domain variant instantiated for agricultural social-protection
+- [[entity-national-social-registry]] — national-context Registry variant; the canonical worked example of the extension pattern
+- [[entity-openg2p-registry-gen2-core]] — second-generation data ingestion engine shared across all Registry deployments
+- [[source-gitbook-interoperability]] — lists the open standards OpenG2P has implemented (G2P Connect, DCI, GovStack)
+- [[source-gitbook-platform-architecture-platform-tech-architecture]] — platform tech architecture (diagram only)
+- [[source-gitbook-deployment-concepts-openg2p-deployment-model]] — three-tier deployment model overview
 
 ## Variants and decisions
 
-- **Module selection**: Governments adopt subsets of the platform based on programme type — a standalone national social registry is documented (NSR); full PBMS + Registry + SPAR + Bridge deployments are the complete stack.
-- **Hosting options**: Self-hosted on-premises (bare-metal or VMware) or cloud (AWS, Azure). The platform prescribes Kubernetes as the only documented runtime. See [[concept-openg2p-deployment]].
-- **Extensibility via thin wrappers**: Domain-specific registries extend the base Registry platform with a Python extension package and a Helm wrapper chart, contributing only domain-specific concerns. See [[concept-registry-extension-pattern]].
-- **Single-tenant per environment**: Multi-programme deployments run separate namespaces within the same Kubernetes cluster rather than a multi-tenant application layer.
+- **DPG vs DPI framing**: OpenG2P is simultaneously a freely licensed codebase (DPG) and a shared infrastructure platform (DPI). Countries deploying it as DPI operate an extensible running platform; those using it as DPG treat the source as an adoptable baseline.
+- **Module coupling**: The four core modules form a logical delivery chain (Registry → PBMS → G2P Bridge / SPAR), but are independently deployable. Interoperability via open standards is the coupling mechanism, not hard dependencies.
+- **Extension vs fork**: The Registry is explicitly designed for domain-specific extension via thin wrapper repos rather than forking, preserving upgrade paths across national and sectoral contexts. See [[concept-registry-gen2-extension-pattern]].
+- **Coverage gap**: The entities currently ingested cover the Registry module family in depth. PBMS, SPAR, and G2P Bridge entity pages have not yet been created. This page will increase in confidence once those entities are ingested.
 
 ## Related concepts
 
-- [[concept-openg2p-modules]] — what each module does and how they interconnect
-- [[concept-openg2p-stack]] — the technology stack underpinning the platform
-- [[concept-openg2p-deployment]] — how the platform deploys to Kubernetes
-- [[concept-openg2p-security]] — the platform's security posture
-- [[concept-interoperability]] — the open standards the platform implements
-- [[concept-registry-gen2-architecture]] — the Registry module's internal architecture
-
-**Gap**: The primary platform README (`source-gitbook-readme`) was not present in the source summaries for this synthesis pass. Module descriptions here (PBMS, SPAR, G2P Bridge) are inferred from architecture diagram page titles and the interoperability source; authoritative prose descriptions of each module's purpose are not yet captured. This page should be revisited when `raw/gitbook/README.md` or the OpenG2P website snapshot is ingested.
+- [[concept-openg2p-modules]]
+- [[concept-openg2p-stack]]
+- [[concept-openg2p-deployment]]
+- [[concept-openg2p-security]]
+- [[concept-openg2p-releases]]
+- [[concept-registry-gen2-extension-pattern]]

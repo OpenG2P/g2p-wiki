@@ -8,30 +8,23 @@ sources:
     raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/Chart.yaml
   - >-
     raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/questions.yaml
-  - raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml
+  - >-
+    raw/repos/openg2p-registry-gen2-deployment/charts/openg2p-registry/templates/db-seed/job.yaml
   - raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml
+  - raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml
 related:
-  - concept-openg2p-stack
   - concept-openg2p-platform
-  - concept-openg2p-modules
-  - concept-openg2p-security
-  - concept-registry-extension-pattern
-  - entity-openg2p-registry-gen2-deployment
-  - entity-farmer-registry
-  - entity-national-social-registry
+  - concept-openg2p-stack
+  - concept-registry-gen2-extension-pattern
 tags:
   - deployment
   - helm
   - kubernetes
-  - infrastructure
   - rancher
-  - rke2
-  - single-node
-  - three-node
-  - wireguard
-  - istio
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+  - single-tenant
+  - infrastructure
+created: 2026-05-08T00:00:00.000Z
+updated: 2026-05-08T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
@@ -41,40 +34,41 @@ source_urls:
   - >-
     https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/questions.yaml
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/helm/openg2p-farmer-registry/Chart.yaml
+    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/charts/openg2p-registry/templates/db-seed/job.yaml
   - >-
     https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/helm/openg2p-nsr/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/helm/openg2p-farmer-registry/Chart.yaml
 ---
 ## Definition
 
-OpenG2P deploys exclusively on Kubernetes, packaged as Helm charts. Three deployment tiers are supported: single-node (development and pilots), three-node (minimal production), and full-scale multi-node Kubernetes. All modules share a common infrastructure layer provisioned by `openg2p-commons-base` (Keycloak, PostgreSQL, Redis, Kafka, OpenSearch, MinIO, SoftHSM) and `openg2p-commons-services` (shared application services). Module-specific umbrella charts layer on top, declaring sub-chart dependencies and exposing operator-facing configuration via `questions.yaml` for the Rancher app catalog. Each environment is a Kubernetes namespace. The V4 architecture uses a dedicated Rancher cluster as an observation and management plane, with one or more separate OpenG2P clusters hosting application workloads. WireGuard VPN segregates the admin and operator network surface from public internet exposure; Istio Ingressgateway routes external traffic into services.
+OpenG2P deploys on Kubernetes, packaged exclusively as Helm charts. The deployment model operates at two levels: a **base infrastructure layer** (the OpenG2P Commons charts: `openg2p-commons-base` for shared infrastructure, `openg2p-commons-services` for shared platform services) and **module-level umbrella charts** (one per module or domain variant, e.g., `openg2p-registry`, `openg2p-nsr`, `openg2p-farmer-registry`). The recommended cluster manager is Rancher (RKE2); charts are listed in the Rancher app catalog with a `questions.yaml`-driven installer UI. Three deployment tiers are documented: single-node (dev/pilots), three-node (standard production), and multi-node Kubernetes (scaled production). The V4 architecture uses a dedicated Rancher management cluster to operate one or more separate OpenG2P application clusters.
 
 ## Where it appears
 
-- [[source-gitbook-deployment-concepts-openg2p-deployment-model]] — three deployment tiers; Kubernetes-only runtime; Helm-based packaging
-- [[source-gitbook-deployment-concepts-openg2p-commons-helm-chart]] — `openg2p-commons-base` and `openg2p-commons-services` chart split; shared infrastructure components
-- [[source-gitbook-deployment-scaling-v4-deployment-architecture]] — V4 architecture: dedicated Rancher cluster + separate OpenG2P cluster; environments as namespaces within the cluster
-- [[source-gitbook-deployment-automation-single-node-automation]] — two shell scripts (`openg2p-infra.sh`, `openg2p-environment.sh`) automate bare Ubuntu 24.04 → running modules
-- [[source-gitbook-operations-deployment-automation-three-node-automation]] — three-node production automation: Reverse Proxy node, Compute (Kubernetes) node, Storage node
-- [[source-gitbook-deployment-concepts-dns-and-certificates]] — admin vs public DNS/TLS split; admin layer is WireGuard VPN-only; citizen-facing services are public internet
-- [[source-gitbook-deployment-deployment-guide-private-access-channel]] — Private Access Channel (PAC): WireGuard VPN + DNS scoping + TLS as a three-component access control tuple
-- [[source-gitbook-deployment-scaling-base-infrastructure-openg2p-cluster-cluster-setup-readme]] — on-premises Kubernetes setup using RKE2; cloud options include EKS and AKS
-- [[source-gitbook-deployment-scaling-base-infrastructure-openg2p-cluster-cluster-setup-istio]] — Istio used primarily for Ingressgateway; full service mesh capabilities not utilised
-- [[source-gitbook-deployment-resource-requirements]] — hardware specs for each tier: single-node, three-node, full-scale
-- [[source-gitbook-deployment-deployment-guide-air-gapped-deployment-setup-using-gitlab]] — air-gapped deployment via self-hosted GitLab as internal host for code, Helm charts, and Docker registries
-- [[entity-openg2p-registry-gen2-deployment]] — Registry umbrella chart: up to 6 Deployments, Jobs, HPAs, Istio VirtualServices, Banzai Cloud Logging Flow; ORM auto-migrate on startup; db-seed sequencing logic
+- [[entity-openg2p-registry-gen2-deployment]] — the canonical Registry umbrella chart; documents the Helm subchart pattern, ORM auto-migrate startup sequence, and Istio ingress topology
+- [[entity-farmer-registry]] — wrapper chart overriding only images and ID types atop the base Registry chart
+- [[entity-national-social-registry]] — same wrapper pattern for a national context
+- [[source-gitbook-deployment-concepts-openg2p-deployment-model]] — three-tier deployment architecture summary
+- [[source-gitbook-deployment-concepts-openg2p-commons-helm-chart]] — Commons charts v2.x: base (infrastructure) + services (applications)
+- [[source-gitbook-deployment-scaling-v4-deployment-architecture]] — V4: dedicated Rancher cluster managing separate OpenG2P application clusters per environment
+- [[source-gitbook-deployment-automation-single-node-automation]] — single-script automation from bare Ubuntu 24.04 to running modules
+- [[source-gitbook-operations-deployment-automation-three-node-automation]] — three-node production automation via bash orchestrator
+- [[source-gitbook-deployment-deployment-instructions-environment-installation]] — manual Helm installation procedure for commons-base and commons-services
+- [[source-gitbook-deployment-concepts-dns-and-certificates]] — two URL layers: admin/VPN-only (WireGuard) and citizen-facing (public internet)
 
 ## Variants and decisions
 
-- **Helm subchart pattern**: Module charts depend on the base `openg2p-registry` chart as a subchart. A version bump in `Chart.yaml` upgrades the entire infrastructure stack for a domain extension. See [[concept-registry-extension-pattern]].
-- **Cloud vs on-premises**: On-prem uses RKE2 (Rancher's production-grade Kubernetes distribution). Cloud deployments use managed Kubernetes (EKS, AKS). AWS-specific guides cover NLB, Route 53, ACM certificates, and security groups.
-- **Automation tiers**: V4 provides bash orchestrators for single-node and three-node automation; fully scaled environments require manual provisioning guided by documented VM sizing requirements.
-- **Air-gapped support**: Documented via GitLab as internal registry, Helm repository, and code host. All Docker images and Helm charts must be mirrored to the internal GitLab instance.
-- **Rancher as management plane**: Rancher is installed on a separate cluster (the "observation cluster") to manage downstream OpenG2P clusters. This isolation means Rancher failures do not affect running workloads.
+- **Umbrella chart pattern**: Each module deploys as a single Helm release that coordinates all its services. Components are individually toggleable via `enabled` flags. This avoids per-service release coordination at the cost of a larger chart surface.
+- **ORM auto-migrate on startup**: Tables are created by the application services at startup (not by Helm-managed migrations). The `db-seed` post-install Job explicitly waits for all API `/ping` endpoints before loading configuration SQL, ensuring the schema exists before seed data is inserted.
+- **Wrapper chart pattern**: Domain variants (Farmer Registry, NSR) are separate repositories with thin Helm wrapper charts that declare the base Registry chart as a dependency and override only image repositories and `idgenerator.idTypes`. This keeps variants independently versioned. See [[concept-registry-gen2-extension-pattern]].
+- **Single-tenant per namespace**: Each OpenG2P environment occupies one Kubernetes namespace. Multi-tenant deployments are achieved by deploying multiple environments across namespaces within a shared cluster, not by multi-tenancy within a single install.
+- **WireGuard for private access**: Admin and operator tooling is only accessible via WireGuard VPN; citizen-facing services are public. This is a deliberate network-level separation, not just an application-level one. See [[source-gitbook-deployment-concepts-dns-and-certificates]].
+- **Istio for ingress**: Istio's Ingressgateway is the recommended ingress mechanism. Nginx is documented as an alternative for on-premises non-Istio setups. See [[source-gitbook-deployment-scaling-base-infrastructure-openg2p-cluster-cluster-setup-istio]].
+- **Backup architecture**: The 3-node automation includes a fourth dedicated backup node running pgBackRest, RKE2 etcd snapshots, rancher-backup operator, and restic for NFS — separate tooling per data type. See [[source-gitbook-operations-deployment-automation-backups]].
 
 ## Related concepts
 
-- [[concept-openg2p-stack]] — the technology stack being deployed
-- [[concept-openg2p-modules]] — the module charts being installed
-- [[concept-openg2p-security]] — WireGuard VPN isolation, TLS, and network security
-- [[concept-openg2p-releases]] — Helm chart versioning conventions
+- [[concept-openg2p-platform]]
+- [[concept-openg2p-stack]]
+- [[concept-registry-gen2-extension-pattern]]

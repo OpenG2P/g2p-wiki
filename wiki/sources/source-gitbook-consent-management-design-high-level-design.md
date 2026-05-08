@@ -1,5 +1,5 @@
 ---
-title: 'Consent Management: High Level Design'
+title: 'Consent Management: High-Level Design — Information Flow'
 type: source
 slug: source-gitbook-consent-management-design-high-level-design
 sources:
@@ -8,34 +8,36 @@ related: []
 tags:
   - consent-management
   - design
-  - high-level
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
-confidence: needs-review
-source_hash: 8bc4a40e6bdbdc88b1f32f13ab6ec87c80e0483e75d6c927f511eb0110a1e55c
+  - architecture
+created: 2026-05-08T00:00:00.000Z
+updated: 2026-05-08T00:00:00.000Z
+confidence: low
+source_hash: cd160269c9a0c55a010107e9faf33571c03bbea62ad730519c87d4562a7c8c03
 source_urls:
   - 'https://docs.openg2p.org/latest/consent-management/design/high-level-design'
 ---
 ## Origin
 
-GitBook page at `gitbook/consent-management/design/high-level-design.md`, under the Consent Management design section of the OpenG2P documentation.
+GitBook page at `gitbook/consent-management/design/high-level-design.md`, part of the Consent Management design section.
 
 ## Summary
 
-The source document contains only a page title ("High level design") with no body content. No architectural diagrams, component descriptions, data flows, or design decisions are present. The page appears to be a placeholder stub that has not yet been authored.
+The source page is titled "Information flow" and contains a single embedded diagram image (referenced as `../../.gitbook/assets/image (4).png`). No textual description, annotations, or narrative accompany the diagram. The page's content is entirely visual and cannot be interpreted from the markdown source alone.
 
 ## Key claims
 
-- No substantive claims are present in this source; the document body is empty.
+- The consent management design includes an information flow diagram.
+- The diagram is the sole content of this high-level design page; no textual explanation is provided in the source.
 
 ## Terminology introduced
 
-- (none)
+- Information flow (as it applies to consent management in OpenG2P — meaning is implied by the diagram title but not defined in text)
 
 ## Cross-references
 
-- (none)
+- Consent Management module (parent section)
+- Consent Management detailed design notes (sibling page in the design subsection)
 
 ## Notes for synthesis
 
-This page is an empty stub. Any entity or concept page that references high-level consent management design cannot cite this source for content. A synthesis pass should treat the consent management high-level design as an open gap until this document is populated. Flag for follow-up in the research queue.
+The source is almost entirely opaque — the page consists of a diagram image with no alt text, caption detail, or surrounding prose. Confidence is set to `low` because the actual information flow cannot be derived from the markdown. A synthesis pass that can render or retrieve the image asset (`gitbook/.gitbook/assets/image (4).png`) should revisit this page. Until then, no factual claims about the consent information flow should be attributed to this source.
