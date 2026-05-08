@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/platform/platform-services/audit-manager/integration-with-registry/local-install.md
-related: []
+related:
+  - entity-openg2p-registry-gen2-core
 tags:
   - local-dev
   - staff-portal

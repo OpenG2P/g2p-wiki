@@ -6,8 +6,7 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/features/audit-ability-and-trace-ability.md
-related:
-  - concept-change-management
+related: []
 tags:
   - registry
   - audit

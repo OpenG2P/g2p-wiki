@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-releases-previous-releases-1-1-0-release-notes
 sources:
   - gitbook/releases/previous-releases/1.1.0/release-notes.md
-related: []
+related:
+  - concept-monitoring-reporting
 tags:
   - release-notes
   - v1.1.0

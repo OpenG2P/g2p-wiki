@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/platform/platform-services/audit-manager/integration-with-registry/audit-middleware.md
-related: []
+related:
+  - entity-openg2p-registry-gen2-apis
+  - entity-openg2p-registry-gen2-deployment
 tags:
   - audit
   - middleware

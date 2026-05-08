@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-monitoring-and-reporting-apache-superset-readme
 sources:
   - gitbook/monitoring-and-reporting/apache-superset/README.md
-related: []
+related:
+  - concept-monitoring-reporting
 tags:
   - monitoring
   - reporting

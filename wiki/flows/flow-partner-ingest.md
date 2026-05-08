@@ -9,7 +9,7 @@ related:
   - entity-openg2p-registry-gen2-apis
   - entity-openg2p-registry-gen2-core
   - entity-openg2p-registry-gen2-celery
-  - concept-ingestion-pipeline
+  - concept-partner-ingest-pipeline
 tags:
   - registry
   - ingestion
@@ -79,7 +79,7 @@ After dispatch, the resulting Change Request enters its own state machine (`CREA
 
 - **Enricher present vs. absent.** When `IncomingPayloadEnricher` matches, the payload passes through `IncomingEnrichedDataPayload` before classification completes; otherwise the raw payload is used directly. No code path difference at the API layer or downstream — purely a Stage-1 internal branch.
 - **Auto-approve vs. human-review Change Request.** Once the flow dispatches into the Change Request workflow, the partner may be configured for auto-approval (trusted source, skip staff review) or for staff review. This decision lives downstream and is not part of this flow.
-- **DCI sync-search is a sibling, not a variant.** `POST /dci/registry/sync/search` is the *read* counterpart for DCI-compliant consumers. It is not a variant of this flow — it has its own envelope protocol and does not produce Change Requests. See [[concept-ingestion-pipeline]] for the relationship.
+- **DCI sync-search is a sibling, not a variant.** `POST /dci/registry/sync/search` is the *read* counterpart for DCI-compliant consumers. It is not a variant of this flow — it has its own envelope protocol and does not produce Change Requests. See [[concept-partner-ingest-pipeline]] for the relationship.
 
 ## Where to read deeper
 

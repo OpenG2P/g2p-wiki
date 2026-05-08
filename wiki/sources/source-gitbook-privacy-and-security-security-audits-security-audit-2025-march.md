@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-privacy-and-security-security-audits-security-audit-2025-march
 sources:
   - gitbook/privacy-and-security/security-audits/security-audit-2025-march.md
-related: []
+related:
+  - concept-openg2p-security
 tags:
   - security
   - audit

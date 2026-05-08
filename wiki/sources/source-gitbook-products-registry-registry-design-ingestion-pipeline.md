@@ -4,8 +4,7 @@ type: source
 slug: source-gitbook-products-registry-registry-design-ingestion-pipeline
 sources:
   - gitbook/products/registry/registry/design/ingestion-pipeline.md
-related:
-  - concept-ingestion-pipeline
+related: []
 tags:
   - registry
   - ingestion

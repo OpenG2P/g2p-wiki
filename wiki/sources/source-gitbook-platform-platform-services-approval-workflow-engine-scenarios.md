@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-platform-platform-services-approval-workflow-engine-scenarios
 sources:
   - gitbook/platform/platform-services/approval-workflow-engine/scenarios.md
-related: []
+related:
+  - concept-approval-workflow
 tags:
   - approval-workflow
   - awe

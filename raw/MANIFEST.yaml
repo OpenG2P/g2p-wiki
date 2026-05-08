@@ -89,10 +89,13 @@ sources:
     # Which raw/ subdir to scan for Drive references.
     scan_root: gitbook
     # Kinds to ingest by default.
-    # - document, spreadsheet, presentation: fetched via public export URLs.
-    # - folder: enumerated via Drive API; native docs/sheets/slides inside are
-    #   added to the ingest set, sub-folders are recursed (depth-limited).
-    #   Non-native items inside folders (PDFs, Office files, APKs, images, etc.)
+    # - document, spreadsheet, presentation: fetched via public export URLs (no auth).
+    # - pdf: PDFs hosted on Drive — downloaded as binary via Drive API and run
+    #   through pdf-parse for text extraction. REQUIRES GOOGLE_API_KEY in .env.
+    #   Scanned-image PDFs yielding no extractable text are recorded as failed.
+    # - folder: enumerated via Drive API; native docs/sheets/slides AND PDFs
+    #   inside are added to the ingest set; sub-folders are recursed
+    #   (depth-limited). Other binary items (Office files, APKs, images, videos)
     #   are listed in the failure report but not ingested.
     #   REQUIRES GOOGLE_API_KEY in .env (see .env.example for setup).
     # - file: generic drive.google.com/file/d/... links — could be anything,
@@ -101,6 +104,7 @@ sources:
       - document
       - spreadsheet
       - presentation
+      - pdf
       - folder
     # Specific doc IDs to skip even if their kind is otherwise ingested.
     deny: []

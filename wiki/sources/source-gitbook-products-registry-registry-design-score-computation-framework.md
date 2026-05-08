@@ -5,7 +5,6 @@ slug: source-gitbook-products-registry-registry-design-score-computation-framewo
 sources:
   - gitbook/products/registry/registry/design/score-computation-framework.md
 related:
-  - concept-functional-id-generation
   - entity-openg2p-registry-gen2-apis
   - entity-openg2p-registry-gen2-celery
   - entity-openg2p-registry-gen2-core

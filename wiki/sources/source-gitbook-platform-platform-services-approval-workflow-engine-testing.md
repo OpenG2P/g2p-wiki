@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-platform-platform-services-approval-workflow-engine-testing
 sources:
   - gitbook/platform/platform-services/approval-workflow-engine/testing.md
-related: []
+related:
+  - concept-approval-workflow
 tags:
   - approval-workflow
   - testing

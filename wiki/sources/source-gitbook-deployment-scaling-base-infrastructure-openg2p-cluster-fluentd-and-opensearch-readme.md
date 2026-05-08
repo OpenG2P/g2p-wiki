@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/scaling/base-infrastructure/openg2p-cluster/fluentd-and-opensearch/README.md
-related: []
+related:
+  - concept-monitoring-reporting
 tags:
   - deployment
   - logging

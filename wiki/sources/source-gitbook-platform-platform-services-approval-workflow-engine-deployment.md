@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-platform-platform-services-approval-workflow-engine-deployment
 sources:
   - gitbook/platform/platform-services/approval-workflow-engine/deployment.md
-related: []
+related:
+  - concept-approval-workflow
+  - concept-openg2p-deployment
 tags:
   - deployment
   - approval-workflow-engine

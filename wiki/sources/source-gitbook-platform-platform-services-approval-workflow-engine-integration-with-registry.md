@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/platform/platform-services/approval-workflow-engine/integration-with-registry.md
-related: []
+related:
+  - concept-approval-workflow
 tags:
   - awe
   - registry

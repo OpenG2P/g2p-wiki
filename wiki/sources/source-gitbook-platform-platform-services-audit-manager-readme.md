@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-platform-platform-services-audit-manager-readme
 sources:
   - gitbook/platform/platform-services/audit-manager/README.md
-related: []
+related:
+  - concept-openg2p-stack
 tags:
   - audit
   - kafka

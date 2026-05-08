@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-summary
 sources:
   - gitbook/SUMMARY.md
-related: []
+related:
+  - entity-farmer-registry
 tags:
   - gitbook
   - documentation

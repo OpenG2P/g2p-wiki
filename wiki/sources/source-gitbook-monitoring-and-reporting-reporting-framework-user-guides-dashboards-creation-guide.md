@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/monitoring-and-reporting/reporting-framework/user-guides/dashboards-creation-guide.md
-related: []
+related:
+  - concept-monitoring-reporting
 tags:
   - monitoring
   - reporting

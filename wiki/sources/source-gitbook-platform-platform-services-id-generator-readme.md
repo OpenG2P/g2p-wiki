@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-platform-platform-services-id-generator-readme
 sources:
   - gitbook/platform/platform-services/id-generator/README.md
-related: []
+related:
+  - concept-openg2p-stack
+  - entity-farmer-registry
 tags:
   - id-generator
   - platform-services

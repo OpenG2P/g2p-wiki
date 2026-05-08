@@ -1,5 +1,5 @@
 ---
-title: Use Case Implementation — OpenG2P Registry Playbook
+title: Use Case Implementation — OpenG2P Registry Advisor Playbook
 type: source
 slug: source-gitbook-products-registry-registry-use-case-implementation
 sources:
@@ -9,75 +9,79 @@ related:
 tags:
   - registry
   - playbook
-  - implementation
   - advisor
-  - discovery
   - requirements
-  - build
-  - sandbox
-  - pilot
-  - rollout
-created: 2026-05-05T00:00:00.000Z
-updated: 2026-05-05T00:00:00.000Z
+  - implementation
+  - discovery
+created: 2026-05-08T00:00:00.000Z
+updated: 2026-05-08T00:00:00.000Z
 confidence: high
-source_hash: c980253b5d2b43940a9852abfa0bc9abbef2f0e105a6ab06eba01d9f9ad789f8
+source_hash: c1e6fb8137fca92b06a69f5b57075a83fe91bf94526bbd0b6ce2423a73e0a8ab
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/use-case-implementation
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/use-case-implementation.md` in the OpenG2P documentation repository; describes the five-phase implementation playbook for OpenG2P Registry, structured for machine consumption by the G2P Advisor.
+GitBook page at `gitbook/products/registry/registry/use-case-implementation.md`, part of the OpenG2P Registry product documentation tree.
 
 ## Summary
 
-This document is the operating contract for the G2P Advisor when guiding an implementer through a full OpenG2P Registry deployment. It defines five sequential phases — Requirements Analysis, Build, Sandbox, Pilot, and Full Rollout — each sharing a common internal structure: Purpose, Enter/Exit criteria, Discovery items, Activities, References, Gap analysis, Output, and Common pitfalls. Phase 1 (Requirements Analysis) is fully elaborated with ~80 typed Discovery items organised into 18 thematic blocks, three core Activities (walk_discovery, product_feature_discovery, gap_classification), and a structured Requirements Analysis Report output. Phase 2 (Build) is fully elaborated, covering code generation from the Farmer Registry reference, Docker image production, and a Build Report. Phases 3–5 (Sandbox, Pilot, Full Rollout) have skeletal structures with entry/exit criteria and, for Phase 3, a set of production-infrastructure Discovery items about SSL, DNS, and wildcard certificates; their Activities, Gap analysis, and Output sections are marked "to be added." The Discovery item schema is explicit: every item carries Ask, Why, Required, Type, and Impact fields, with optional Affects, Follow-ups, Validation, and Examples.
+This document is the machine-readable operating contract for the OpenG2P Advisor when guiding an implementer through a Registry deployment. It defines five implementation phases — Requirements, Build, Sandbox, Pilot, and Full Rollout — each with a fixed internal structure: Purpose, Enter/Exit criteria, Discovery items, Activities, References, Gap analysis, Output, and Common pitfalls. Phase 1 captures ~70 structured Discovery items covering registry typology, schema design, foundational and functional ID configuration, scoring, registration channels, integrations, benefit programmes, verifiable credentials, infrastructure, and volumetrics; the phase ends with a Requirements Analysis Report that the advisor generates and the implementer explicitly approves. Phase 2 takes the approved specification and produces two GitLab repositories (`<mnemonic>-extension` and `<mnemonic>-deployment`), publishes Docker images via GitLab CI to the Container Registry, generates a Python test suite, brings up a local sandbox, and runs smoke tests — all as one linear abort-on-error job. The document's Discovery item schema defines eight fields (Ask, Why, Required, Type, Impact, Affects, Follow-ups, Validation, Examples), and the Phase Transition Protocol mandates explicit implementer approval before any phase advance. The source was truncated at Phase 2 activity step 10 and does not include Phases 3–5.
 
 ## Key claims
 
-- A typical Registry implementation proceeds through exactly five phases: Requirements, Build, Sandbox, Pilot, Full Rollout.
-- Every Discovery item carries a mandatory `Impact` field with one of five values: `code`, `configuration`, `informational`, `deployment`, `migration`.
-- Phase 1 has ~80 Discovery items across 18 thematic blocks; all must be recorded before the phase can close.
-- Product Feature Discovery in Phase 1 is mandatory: every documented OpenG2P Registry feature must be classified as `required`, `not_required`, or `gap` before phase exit.
-- The Farmer Registry (`https://github.com/OpenG2P/farmer-registry`) is the canonical reference template for Phase 2 code generation.
-- Phase 2 produces Docker images tagged `<registry_mnemonic>-<service>:<version>` and pushes them to a private Docker Hub repository.
-- Phase 2 generates an extension package renamed from `farmer-extension` to `<registry_mnemonic>-extension`.
-- Phase Transition Protocol requires explicit implementer approval of each phase report before the advisor advances.
-- Phase 3 Discovery items capture production SSL/DNS information (not needed for sandbox itself) because SSL/DNS lead times are long-pole items for Phase 5 scheduling.
-- Brownfield implementations trigger a data-migration sub-track; the `existing_data` Discovery item gates this.
-- Scores, Verifiable Credentials, beneficiary portal, cards/printouts, ODK integration, and offline features are all optional subsystems gated by boolean Discovery items.
-- The `registry_mnemonic` must be lowercase letters and hyphens only, must not include the word "registry", and drives filenames, image names, service names, and URLs throughout.
+- A typical Registry implementation has five phases: Requirements, Build, Sandbox, Pilot, Full Rollout.
+- Every Discovery item carries an `Impact` field classifying downstream effect as one of: `code`, `configuration`, `informational`, `deployment`, or `migration`.
+- Phase 1 ends only when a Requirements Analysis Report is explicitly approved by the implementer; the Phase Transition Protocol applies identically after every phase.
+- Phase 1 Product Feature Discovery is mandatory: every documented Registry feature must be classified as `required`, `not_required`, or `gap` before the phase can close.
+- Gap classification uses three sub-categories: `configurable-at-deploy`, `requires-customisation`, `requires-upstream-change`.
+- Phase 2 runs as one linear abort-on-error job; there is no mid-flight resume — a failure requires fixing the root cause and rerunning from scratch.
+- The structural baseline for Phase 2 code generation is the Farmer Registry reference repository (`github.com/OpenG2P/farmer-registry`), pinned at the latest `develop` SHA.
+- Generated artefacts follow naming conventions driven by `organisation_mnemonic` and `registry_mnemonic`: Docker images, Helm chart names, Python package names, database table prefixes, and GitLab project slugs all derive from these two Discovery items.
+- Phase 2 produces two private GitLab repositories under `OpenG2P/g2p-advisor/<gitlab_user_handle>/`: `<registry_mnemonic>-extension` and `<registry_mnemonic>-deployment`.
+- The generated test suite has two layers: API tests (`pytest` + `httpx`) and UI tests (`pytest-playwright`, headless Chromium); the phase exits only if both pass.
+- Brownfield implementations (existing data to import) trigger a migration sub-track; this is gated by the `existing_data` Discovery item.
+- The `registry_typology` enum distinguishes `specific-programme` from `general-purpose` registries; this drives the feature surface surfaced during Product Feature Discovery.
+- Each Register's physical object kind (PERSON, HOUSE, VEHICLE, SCHOOL, FARM, LAND PARCEL, etc.) anchors ID generation rules and UI defaults.
+- Scoring is an optional subsystem controlled by `has_scores`; scores can be event-driven (recomputed on attribute change) and/or periodic (scheduled celery jobs).
+- Keycloak is the identity/authentication layer for staff users, agents, and (optionally) beneficiaries; configuration is driven by `supported_languages`, `agent_profile_management`, and `beneficiary_portal_access_management`.
+- The Phase 2 Helm wrapper chart wraps the `openg2p-registry` base chart; resource sizing is driven by `helm_resource_profile` (t-shirt sizes or per-component overrides).
 
 ## Terminology introduced
 
-- **Registry mnemonic** — short identifier code (lowercase, hyphens only, no "registry") used across filenames, Docker image names, service names, and URLs for a customised registry deployment.
-- **Register** — a distinct top-level entity table in the registry (e.g., Households Register, Individuals Register); each becomes an ORM model and a UI section.
-- **Supporting table** — a child entity linked to a Register by foreign key, capturing multi-valued attributes (e.g., a Land table per Individual).
-- **Register mnemonic** — per-Register/Table short identifier (distinct from registry mnemonic), feeding ORM class names, table names, and generated service paths.
-- **Foundational ID** — a nationwide identity credential (e.g., AADHAAR, PHILSYS) that the registry can verify against via OIDC/eSignet.
-- **Functional ID** — a programme- or department-issued ID generated or allocated for registrants within the registry (e.g., Household ID, Pension ID).
-- **KYC periodicity** — the scheduled interval at which individuals must re-verify against the Foundational ID provider.
-- **Product Feature Discovery** — the mandatory Phase 1 activity that classifies every documented OpenG2P Registry feature as required, not_required, or gap.
-- **Gap classification** — the Phase 1 activity that assigns `Supported` or `Gap` (with sub-type) to every functional requirement and feature.
-- **Phase Transition Protocol** — the fixed six-step process for closing any phase: inform, capture changes, obtain approval, brief next phase, confirm readiness, advance.
-- **working_case** — the advisor's internal JSON accumulating all recorded Discovery answers across phases.
-- **compile_until_success** — the Phase 2 activity that iteratively fixes and rebuilds generated code until all components compile cleanly.
+- **Discovery item** — a structured fact the advisor must elicit, with fixed fields: Ask, Why, Required, Type, Impact, and optional Affects / Follow-ups / Validation / Examples.
+- **Impact** — classification of a Discovery item's downstream effect: `code`, `configuration`, `informational`, `deployment`, `migration`.
+- **Phase Transition Protocol** — the fixed sequence (report → implementer review → corrections → approval → next-phase preview → explicit confirmation) that governs every phase boundary.
+- **Product Feature Discovery** — the mandatory activity in Phase 1 where the advisor surfaces every documented Registry feature not raised by the implementer and classifies it as `required`, `not_required`, or `gap`.
+- **Gap classification** — categorising unsupported requirements as `configurable-at-deploy`, `requires-customisation`, or `requires-upstream-change`.
+- **organisation_mnemonic** — 2–15 character lowercase identifier for the implementing organisation; prefixes Docker image names and Helm chart names.
+- **registry_mnemonic** — 3–30 character lowercase identifier for the specific registry; drives Python package names, table prefixes, GitLab project slugs, service paths.
+- **register_mnemonic** — per-Register/Table short identifier used in ORM class names, table names (`g2p_register_<mnemonic>s`), and service path components.
+- **Foundational ID** — the nationwide identity credential (e.g., AADHAAR, PHILSYS, Fayda); governs identity verification integration design.
+- **Functional ID** — a programme- or department-issued identifier for Register records, distinct from the Foundational ID; generated locally or via external department.
+- **Brownfield** — implementation mode where existing registry data must be imported; triggers the migration sub-track.
+- **Greenfield** — implementation mode with fresh data collection; no migration sub-track.
+- **Farmer Registry** — the reference OpenG2P Registry implementation used as the structural substitution baseline in Phase 2 code generation.
+- **working_case** — the advisor's per-project state store (in Postgres, not this repo) that holds recorded Discovery item values.
 
 ## Cross-references
 
 - OpenG2P Registry (the product being deployed)
-- Farmer Registry (reference implementation used as Phase 2 code-generation template)
-- MOSIP / eSignet (foundational ID and OIDC integration touchpoints)
-- Keycloak (identity and access management for staff, agents, and beneficiaries)
-- ODK (open-source enumeration framework, optional integration)
-- G2P Connect (interoperability standard referenced in Phase 1)
-- Docker Hub (private image registry used in Phase 2 build output)
-- Celery (async worker component in the registry service stack)
+- Farmer Registry (reference repository at `github.com/OpenG2P/farmer-registry`)
+- Keycloak (IAM layer for staff, agent, and beneficiary authentication)
+- eSignet / OAuth-OIDC (Foundational ID verification integration mechanism)
+- MOSIP (referenced as an interoperability integration example)
+- G2P Connect (referenced as an interoperability standard)
+- ODK (optional field-agent enumeration framework)
+- GitLab (workspace hosting generated extension and deployment repositories)
+- Celery (background worker for scoring and scheduled jobs)
 
 ## Notes for synthesis
 
-- Phases 3 (Sandbox Activities/Gap analysis/Output), 4, and 5 are explicitly incomplete ("to be added"); the entity/playbook synthesis pass should record these sections as stubs and set confidence to `needs-review` for those phases.
-- The Phase 1 Discovery item list is very long (~80 items); the playbook synthesis pass should structure these faithfully using the schema fields rather than abbreviating.
-- The `Impact` field on Discovery items is a newer addition to the schema not always present in older playbook pages — it should be treated as canonical here.
-- The document explicitly states it is "structured for machine consumption" and that "the advisor relies on that shape," making schema fidelity critical for any derived playbook pages.
-- No Common pitfalls are recorded for any phase yet; these sections are present but empty.
+- The source is truncated: the content ends mid-sentence at Phase 2 Activity step 10 (`produce_build_report`) and Phases 3 (Sandbox), 4 (Pilot), and 5 (Full Rollout) are entirely absent. Any playbook pages covering those phases must be sourced from another document.
+- The document states it is "structured for machine consumption" — it is the advisor's operating contract, not a human narrative. The Discovery item schema and Phase Transition Protocol are normative; the entity synthesis pass should treat them as canonical.
+- `working_case` is explicitly stated to live in the advisor's Postgres, not in this repo — confirm this matches the deployment architecture when writing entity pages for the advisor.
+- The Phase 2 execution model (linear, abort-on-error, idempotent-at-whole-run) is an architectural constraint worth capturing in any entity page for the advisor build system.
+- "Common pitfalls" sections are empty in both Phase 1 and Phase 2 as of this source version — "(none recorded yet)" — indicating the playbook is still being populated from field experience.
+- The `helm_resource_profile` t-shirt sizing (small/medium/large) and the five expected Docker image names (`staff-portal-api`, `partner-api`, `celery`, `staff-portal-ui`, `db-seed`) are the canonical deployment surface for a generated registry stack.

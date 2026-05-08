@@ -88,7 +88,7 @@ export interface WebsiteSource {
   max_depth: number;
 }
 
-export type GdriveKind = "document" | "spreadsheet" | "presentation" | "file" | "folder";
+export type GdriveKind = "document" | "spreadsheet" | "presentation" | "pdf" | "file" | "folder";
 
 export interface GdriveSource {
   id: "gdrive";

@@ -1,18 +1,20 @@
 import { readdir, readFile, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import yaml from "js-yaml";
+import { PDFParse } from "pdf-parse";
 import { getSource, GOOGLE_API_KEY, RAW_DIR, SYNTHESISE_INCLUDE_PREFIX, type GdriveKind } from "../config.js";
 import { ensureDir, fileExists, rel, sha256, walk, writeFileEnsured } from "../util/files.js";
 import { info, logEvent, warn } from "../util/log.js";
 
 const MAX_FOLDER_DEPTH = 6;
 
-/** Mime types Google reports for native Workspace types. */
+/** Mime types Google reports for native Workspace types and PDFs. */
 const MIME_TO_KIND: Record<string, GdriveKind> = {
   "application/vnd.google-apps.document": "document",
   "application/vnd.google-apps.spreadsheet": "spreadsheet",
   "application/vnd.google-apps.presentation": "presentation",
   "application/vnd.google-apps.folder": "folder",
+  "application/pdf": "pdf",
 };
 
 interface DriveFileMeta {
@@ -52,6 +54,9 @@ function viewUrl(kind: GdriveKind, id: string): string {
       return `https://docs.google.com/spreadsheets/d/${id}/edit`;
     case "presentation":
       return `https://docs.google.com/presentation/d/${id}/edit`;
+    case "pdf":
+      // PDFs hosted on Drive use the generic file viewer — same URL shape as `file`.
+      return `https://drive.google.com/file/d/${id}/view`;
     case "file":
       return `https://drive.google.com/file/d/${id}/view`;
     case "folder":
@@ -199,8 +204,77 @@ function txtToMarkdownWrapper(txt: string): string {
 }
 
 function targetPath(target: string, ref: DiscoveredRef): string {
-  const prefix = ref.kind === "document" ? "doc" : ref.kind === "spreadsheet" ? "sheet" : "slide";
+  const prefix =
+    ref.kind === "document"
+      ? "doc"
+      : ref.kind === "spreadsheet"
+        ? "sheet"
+        : ref.kind === "presentation"
+          ? "slide"
+          : ref.kind === "pdf"
+            ? "pdf"
+            : "file";
   return resolve(target, `${prefix}-${ref.id}.md`);
+}
+
+/**
+ * Download a PDF binary from Drive via the API (alt=media) and extract its
+ * text content via pdf-parse. Returns plain text suitable for wrapping into
+ * the standard raw/gdrive/<id>.md envelope.
+ *
+ * Requires GOOGLE_API_KEY (the public CSV-export trick used for native docs
+ * doesn't work for PDFs — they need the binary stream from the API).
+ *
+ * Caps the extracted text at 200K chars; PDFs can be huge and the synthesis
+ * pass truncates inputs at 60K anyway. Keeps raw/ files reviewable.
+ */
+async function fetchPdfAsText(
+  id: string,
+  apiKey: string,
+): Promise<{ ok: true; body: string; bytes: number } | { ok: false; reason: string }> {
+  const params = new URLSearchParams({
+    alt: "media",
+    key: apiKey,
+    supportsAllDrives: "true",
+  });
+  let resp: Response;
+  try {
+    resp = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?${params}`);
+  } catch (e) {
+    return { ok: false, reason: `network error: ${(e as Error).message}` };
+  }
+  if (!resp.ok) {
+    const body = await resp.text().catch(() => "");
+    return { ok: false, reason: `Drive API ${resp.status}: ${body.slice(0, 200)}` };
+  }
+  let buf: Buffer;
+  try {
+    const ab = await resp.arrayBuffer();
+    buf = Buffer.from(ab);
+  } catch (e) {
+    return { ok: false, reason: `read body: ${(e as Error).message}` };
+  }
+  if (buf.length === 0) return { ok: false, reason: "empty body" };
+
+  let text: string;
+  try {
+    // pdf-parse v2 takes a Uint8Array via the LoadParameters.data field, not
+    // a Buffer directly. Buffer is a Uint8Array subclass so the cast is safe.
+    const parser = new PDFParse({ data: new Uint8Array(buf) });
+    const result = await parser.getText();
+    await parser.destroy();
+    // TextResult.text is the concatenated whole-document string in v2.
+    text = ((result as { text?: string }).text ?? "").trim();
+  } catch (e) {
+    return { ok: false, reason: `pdf-parse failed: ${(e as Error).message}` };
+  }
+  if (!text) return { ok: false, reason: "pdf yielded no extractable text (scanned image?)" };
+  if (text.length > 200_000) text = `${text.slice(0, 200_000)}\n\n... [PDF text truncated at 200,000 chars]`;
+  return { ok: true, body: text, bytes: buf.length };
+}
+
+function pdfToMarkdownWrapper(text: string): string {
+  return [text.trim(), ""].join("\n");
 }
 
 interface IngestedRecord {
@@ -349,7 +423,12 @@ async function expandFolder(
       continue;
     }
 
-    if (itemKind === "document" || itemKind === "spreadsheet" || itemKind === "presentation") {
+    if (
+      itemKind === "document" ||
+      itemKind === "spreadsheet" ||
+      itemKind === "presentation" ||
+      itemKind === "pdf"
+    ) {
       const key = `${itemKind}:${item.id}`;
       let ref = byKey.get(key);
       if (!ref) {
@@ -367,7 +446,7 @@ async function expandFolder(
       continue;
     }
 
-    // Anything else — PDFs, docx/xlsx/pptx, APKs, images, videos, etc. — skipped as binary.
+    // Anything else — docx/xlsx/pptx, APKs, images, videos, etc. — skipped as binary.
     skippedBinary.push({
       id: item.id,
       mimeType: item.mimeType,
@@ -401,7 +480,7 @@ export async function ingestGdrive(): Promise<void> {
   const summary: RunSummary = {
     scanned_files: 0,
     total_refs: 0,
-    by_kind: { document: 0, spreadsheet: 0, presentation: 0, file: 0, folder: 0 },
+    by_kind: { document: 0, spreadsheet: 0, presentation: 0, pdf: 0, file: 0, folder: 0 },
     ingested: [],
     unchanged: [],
     skipped_kind: [],
@@ -507,6 +586,49 @@ export async function ingestGdrive(): Promise<void> {
         target: rel(RAW_DIR, dst),
         modifiedTime: currentModifiedTime,
         fetched_at: priorRecord.fetched_at,
+      });
+      continue;
+    }
+
+    // PDFs go through the Drive API binary-download path with pdf-parse.
+    // Native docs (document/spreadsheet/presentation) use the public export
+    // URL — no API key needed for those.
+    if (ref.kind === "pdf") {
+      if (!GOOGLE_API_KEY) {
+        summary.failed.push({
+          id: ref.id,
+          kind: ref.kind,
+          url: ref.url,
+          reason: "PDF ingest requires GOOGLE_API_KEY (binary download via Drive API)",
+          referenced_from: ref.referenced_from,
+        });
+        expectedFiles.delete(dst);
+        continue;
+      }
+      info(`fetching pdf ${ref.id} ...`);
+      const pdfOutcome = await fetchPdfAsText(ref.id, GOOGLE_API_KEY);
+      if (!pdfOutcome.ok) {
+        warn(`  failed: ${pdfOutcome.reason}`);
+        summary.failed.push({
+          id: ref.id,
+          kind: ref.kind,
+          url: ref.url,
+          reason: pdfOutcome.reason,
+          referenced_from: ref.referenced_from,
+        });
+        expectedFiles.delete(dst);
+        continue;
+      }
+      const header = metadataHeader(ref, fetchedAt);
+      const body = pdfToMarkdownWrapper(pdfOutcome.body);
+      const finalContent = `${header}${body.endsWith("\n") ? body : `${body}\n`}`;
+      await writeFileEnsured(dst, finalContent);
+      summary.ingested.push({
+        id: ref.id,
+        kind: ref.kind,
+        target: rel(RAW_DIR, dst),
+        modifiedTime: currentModifiedTime ?? undefined,
+        fetched_at: fetchedAt,
       });
       continue;
     }

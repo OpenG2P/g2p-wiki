@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/platform/platform-services/approval-workflow-engine/technical-architecture.md
-related: []
+related:
+  - concept-approval-workflow
 tags:
   - approval-workflow
   - architecture

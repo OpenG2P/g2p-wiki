@@ -5,7 +5,8 @@ slug: >-
   source-gitbook-platform-platform-services-approval-workflow-engine-api-reference
 sources:
   - gitbook/platform/platform-services/approval-workflow-engine/api-reference.md
-related: []
+related:
+  - concept-approval-workflow
 tags:
   - approval-workflow
   - api

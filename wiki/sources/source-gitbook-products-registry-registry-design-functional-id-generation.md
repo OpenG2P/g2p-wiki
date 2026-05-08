@@ -5,7 +5,6 @@ slug: source-gitbook-products-registry-registry-design-functional-id-generation
 sources:
   - gitbook/products/registry/registry/design/functional-id-generation.md
 related:
-  - concept-functional-id-generation
   - entity-openg2p-registry-gen2-celery
   - entity-openg2p-registry-gen2-core
 tags:

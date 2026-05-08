@@ -4,7 +4,10 @@ type: source
 slug: source-gitbook-platform-platform-services-approval-workflow-engine-readme
 sources:
   - gitbook/platform/platform-services/approval-workflow-engine/README.md
-related: []
+related:
+  - concept-approval-workflow
+  - concept-openg2p-deployment
+  - concept-openg2p-stack
 tags:
   - approval-workflow
   - awe

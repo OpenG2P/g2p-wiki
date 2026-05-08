@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-monitoring-and-reporting-system-health
 sources:
   - gitbook/monitoring-and-reporting/system-health.md
-related: []
+related:
+  - concept-monitoring-reporting
 tags:
   - monitoring
   - observability

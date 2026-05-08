@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/platform/platform-services/approval-workflow-engine/functional-specifications.md
-related: []
+related:
+  - concept-approval-workflow
 tags:
   - approval-workflow-engine
   - awe

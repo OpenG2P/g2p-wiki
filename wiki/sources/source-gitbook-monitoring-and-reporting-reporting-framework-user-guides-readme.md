@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-monitoring-and-reporting-reporting-framework-user-guides-readme
 sources:
   - gitbook/monitoring-and-reporting/reporting-framework/user-guides/README.md
-related: []
+related:
+  - concept-monitoring-reporting
 tags:
   - monitoring
   - reporting

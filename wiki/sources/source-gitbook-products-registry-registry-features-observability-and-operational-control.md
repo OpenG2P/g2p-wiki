@@ -6,8 +6,7 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/features/observability-and-operational-control.md
-related:
-  - concept-ingestion-pipeline
+related: []
 tags:
   - registry
   - observability

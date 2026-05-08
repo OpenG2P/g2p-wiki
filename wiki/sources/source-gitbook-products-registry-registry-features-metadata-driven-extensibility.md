@@ -5,8 +5,7 @@ slug: >-
   source-gitbook-products-registry-registry-features-metadata-driven-extensibility
 sources:
   - gitbook/products/registry/registry/features/metadata-driven-extensibility.md
-related:
-  - concept-registry-data-model
+related: []
 tags:
   - registry
   - extensibility

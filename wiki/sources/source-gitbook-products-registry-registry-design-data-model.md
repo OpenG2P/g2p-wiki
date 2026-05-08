@@ -4,9 +4,7 @@ type: source
 slug: source-gitbook-products-registry-registry-design-data-model
 sources:
   - gitbook/products/registry/registry/design/data-model.md
-related:
-  - concept-change-management
-  - concept-registry-data-model
+related: []
 tags:
   - registry
   - data-model
