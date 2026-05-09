@@ -1,5 +1,5 @@
 ---
-title: 'OpenG2P Registry: Use Case Implementation Playbook'
+title: Registry Use-Case Implementation — Advisor Operating Contract
 type: source
 slug: source-gitbook-products-registry-registry-use-case-implementation
 sources:
@@ -7,79 +7,90 @@ sources:
 related: []
 tags:
   - registry
+  - use-case
   - playbook
   - advisor
-  - implementation
   - discovery
-  - deployment
-created: 2026-05-08T00:00:00.000Z
-updated: 2026-05-08T00:00:00.000Z
+  - implementation
+  - phases
+created: 2026-05-09T00:00:00.000Z
+updated: 2026-05-09T00:00:00.000Z
 confidence: high
-source_hash: 934d6401e843041e44ad02e6d6af1d6f6d0904322b2a0384e4a880af9dd38c5b
+source_hash: 085f0a076c153671c794b6540c98f20a8c81256f0b26099dd3f9542489071a69
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/use-case-implementation
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/use-case-implementation.md` — the operating contract for the OpenG2P Advisor when guiding an implementer through a full Registry deployment.
+GitBook page at `gitbook/products/registry/registry/use-case-implementation.md`, part of the OpenG2P documentation's Registry product section.
 
 ## Summary
 
-This document defines a five-phase implementation playbook (Requirements, Build, Sandbox, Pilot, Full Rollout) structured for machine consumption by the G2P Advisor. Phase 1 (Requirements Analysis) comprises an exhaustive set of Discovery items covering project context, registry typology, data model, identity (foundational and functional IDs), scoring, registration channels, documents, workflows, integrations, benefit programmes, verifiable credentials, notifications, greenfield vs. brownfield, infrastructure, and volumetrics. Phase 2 (Build) takes the approved Phase 1 specification and produces two GitLab repositories (`<mnemonic>-extension` and `<mnemonic>-deployment`), locally-built Docker images, and a smoke-tested sandbox; it runs as a linear abort-on-error, build-locally-first job. Each Discovery item carries a fixed schema (`Ask`, `Why`, `Required`, `Type`, `Impact`, and optional `Affects`, `Follow-ups`, `Validation`, `Examples`). The Phase Transition Protocol requires explicit implementer approval of the phase report before the advisor advances to the next phase.
+This document is the machine-readable operating contract the OpenG2P Advisor follows when guiding an implementer through a Registry deployment. It defines five sequential phases — Requirements, Build, Sandbox, Pilot, and Full Rollout — each with a fixed internal structure: Purpose, Enter/Exit preconditions, Discovery items (structured fact-collection), Activities, References, Gap analysis, Output, and Common pitfalls. Phase 1 (Requirements Analysis) is the most detailed, containing over 80 Discovery items organised into thematic blocks covering project context, registry typology, schema design, identity, scoring, channels, workflows, integrations, infrastructure, and volumetrics. Phase 2 (Build) describes a linear, abort-on-error, build-locally-first job that generates two GitLab repositories (an extension repo and a deployment repo) by adapting the Farmer Registry as a reference template, builds Docker images locally, runs a sandbox, and publishes artefacts to GitLab only after all local checks are green. A Phase Transition Protocol governs advancement between phases, requiring explicit implementer approval of each phase's output report before the next phase begins.
 
 ## Key claims
 
-- The implementation proceeds through five named phases: Requirements, Build, Sandbox, Pilot, and Full Rollout; each phase has a defined internal structure of Purpose, Enter/Exit, Discovery items, Activities, References, Gap analysis, Output, and Common pitfalls.
-- Every Discovery item includes an `Impact` field typed as one of: `code`, `configuration`, `informational`, `deployment`, `migration`; this field determines downstream effect on generated artefacts.
-- Phase 1 produces a Requirements Analysis Report that must be explicitly approved by the implementer before Phase 2 begins.
-- Phase 2 is a linear, abort-on-error, build-locally-first job comprising 15 sequentially numbered Activities; Activities 1–11 produce no GitLab side effects; Activities 12–15 publish to GitLab only after all local checks pass.
-- The generated Phase 2 artefacts are: an `<org>-<mnemonic>-extension` GitLab project (customised Python extension package), an `<org>-<mnemonic>-deployment` GitLab project (Dockerfiles, Helm wrapper chart, sandbox compose file), and a generated pytest suite (API + Playwright UI tests).
-- The Phase 2 build is idempotent at the granularity of the whole run: re-running rewrites the workspace, replaces the local sandbox, force-pushes to GitLab, and overwrites the same image tags.
-- The Farmer Registry (`https://github.com/OpenG2P/farmer-registry`) serves as the reference implementation that Phase 2 adapts via code generation and name substitution.
-- Product Feature Discovery (Phase 1 Activity `product_feature_discovery`) is mandatory: every documented Registry feature must be classified as `required`, `not_required`, or `gap` before Phase 1 can end.
-- Gap classification distinguishes three kinds of gap: `configurable-at-deploy`, `requires-customisation`, and `requires-upstream-change`.
-- A functional ID encoding pattern is captured per Register with fields: `prefix`, `suffix`, `separator`, `body_kind` (sequential | random | year_seq), and `body_length`.
-- The Phase 2 `.gitlab-ci.yml` is generated with `workflow.rules: when: never` (CI intentionally disabled in v0.x; preserved as a hook for future toggling).
-- Brownfield implementations trigger a migration sub-track; the Phase 2 `migration_plan_summary` item is informational only in v2.0 and does not affect generated code.
+- The document is explicitly structured for machine consumption; its rigid schema is intentional.
+- A typical Registry implementation has five phases: Requirements, Build, Sandbox, Pilot, and Full Rollout.
+- Every Discovery item carries seven potential fields: Ask, Why, Required, Type, Impact, Affects (optional), Follow-ups (optional), Validation (optional), Examples (optional).
+- The `Impact` field classifies the downstream effect of each Discovery answer into one of five categories: `code`, `configuration`, `informational`, `deployment`, `migration`.
+- Phase 1 Discovery items are grouped into thematic blocks: project context, registry typology, registers and structure, foundational ID, functional ID, scores, registration channel and enumeration, required documents, workflow (record acceptance), changes/edits, agent support, beneficiary portal, integrations with other departments, benefit programs, verifiable credentials, cards and printouts, notifications, greenfield vs brownfield decision, open-ended functional requirements, infrastructure, technology operations, volumetrics, usage stats, and interoperability.
+- Phase 1 ends only when a Requirements Analysis Report has been produced and explicitly approved; the report must include project context, all discovered facts, a requirements-vs-OpenG2P mapping, a gaps summary, and resource requirements.
+- Phase 1 gap analysis classifies every requirement as `Supported` (native or via configuration) or `Gap`, and every gap as `configurable-at-deploy`, `requires-customisation`, or `requires-upstream-change`.
+- Phase 2 uses two governing policies: build-locally-first (no GitLab side effects until all local checks pass) and abort-on-error (any failed Activity halts the entire phase).
+- Phase 2 generates code by adapting the Farmer Registry (`https://github.com/OpenG2P/farmer-registry`) as a reference template, substituting implementer-specific mnemonics, models, schemas, services, ID generators, seed SQL, Dockerfiles, Helm charts, and sandbox compose files.
+- Phase 2 produces two GitLab repositories per implementation: `<registry_mnemonic>-extension` and `<registry_mnemonic>-deployment`, created under a per-implementer subgroup at `OpenG2P/g2p-advisor/<gitlab_user_handle>/`.
+- Phase 2 includes a structured LLM-driven code review step (Activity 5) that checks generated files against Discovery inputs as ground truth, with `critical` findings aborting the phase and `warning` findings logged but non-blocking.
+- Phase 2 generated Docker images are tagged `:develop` and named `<org>-<registry_mnemonic>-<service>:develop`.
+- The Phase Transition Protocol requires: informing the implementer the phase report is ready, capturing requested changes and regenerating, obtaining explicit approval, describing the next phase, and receiving explicit confirmation before advancing.
+- The beneficiary portal, verifiable credential issuance, card generation, scoring subsystem, notification subsystem, ODK integration, and offline/sync features are all conditional on specific Discovery answers.
+- Brownfield implementations trigger a data-migration sub-track gated on `existing_data = brownfield`.
+- The functional ID generator's exact encoding pattern (prefix, suffix, separator, body kind, body length) is a required Phase 2 Discovery item, separate from Phase 1's high-level format capture.
 
 ## Terminology introduced
 
-- **Discovery item** — a structured fact the Advisor must establish from the implementer, with mandatory fields Ask, Why, Required, Type, and Impact.
-- **Impact** — Discovery item field classifying downstream effect: `code`, `configuration`, `informational`, `deployment`, `migration`.
-- **registry_mnemonic** — short lowercase identifier code for the registry; drives Python package names, table prefixes, image names, GitLab project slugs.
-- **organisation_mnemonic** — short lowercase identifier for the implementing organisation; prefixes generated Docker image names and Helm chart names.
-- **register_mnemonic** — per-Register short identifier; becomes Python module name, ORM class suffix, DB table name.
-- **Product Feature Discovery** — the mandatory Phase 1 activity that reviews every documented Registry feature and classifies each as `required`, `not_required`, or `gap`.
-- **Gap classification** — the Phase 1 activity that marks each functional requirement and feature as `Supported` or `Gap`, with gap sub-type.
-- **Phase Transition Protocol** — the fixed 6-step protocol (report → review → approval → next-phase briefing → readiness check → advance) that gates every phase transition.
-- **Build-locally-first** — Phase 2 execution policy: no GitLab side effects until all local checks (compile, build, sandbox, tests) pass.
-- **Abort-on-error** — Phase 2 execution policy: any Activity failure stops the phase; no mid-flight resume.
-- **extension repo** — the customised Python extension package produced in Phase 2 (`<mnemonic>-extension`).
-- **deployment repo** — the customised deployment artefacts produced in Phase 2 (`<mnemonic>-deployment`).
-- **Functional ID** — a department-issued programmatic identifier for a Register record, distinct from the national Foundational ID.
-- **Foundational ID** — a nationwide identity credential (e.g., AADHAAR, PHILSYS) that the registry can use for identity verification.
-- **brownfield** — implementation track involving migration of existing data from a prior system.
-- **greenfield** — implementation track starting from fresh data collection.
-- **KYC periodicity** — the frequency at which individuals must re-verify themselves against the Foundational ID provider.
+- **Discovery item** — a structured fact-collection unit with fixed fields (Ask, Why, Required, Type, Impact, and optional Affects/Follow-ups/Validation/Examples); the advisor's atomic unit of requirements capture.
+- **Impact** — a Discovery item field classifying the downstream effect: `code`, `configuration`, `informational`, `deployment`, or `migration`.
+- **Phase Transition Protocol** — the mandatory approval and hand-off procedure between any two consecutive phases.
+- **build-locally-first** — the Phase 2 policy that all generation, compilation, Docker build, sandbox, and smoke tests complete on the advisor host before any GitLab push or publish.
+- **abort-on-error** — the Phase 2 policy that a failed Activity halts the entire phase with no mid-flight resume.
+- **organisation_mnemonic** — a 2–15-character lowercase identifier for the implementing organisation, prefixed to all generated Docker image names.
+- **registry_mnemonic** — a 3–30-character lowercase identifier for the specific registry, used in Python package names, table prefixes, image names, and GitLab project slugs.
+- **register_mnemonic** — a per-Register/Table short identifier used in ORM class names, table names (`g2p_register_<mnemonic>s`), and service paths; distinct from `registry_mnemonic`.
+- **extension repo** — the generated GitLab repository (`<registry_mnemonic>-extension`) containing customised Python models, schemas, services, ID generators, and seed SQL.
+- **deployment repo** — the generated GitLab repository (`<registry_mnemonic>-deployment`) containing Dockerfiles, Helm wrapper chart, sandbox compose file, and CI stub.
+- **Product Feature Discovery** — a mandatory Phase 1 activity that classifies every documented OpenG2P Registry feature as `required`, `not_required`, or `gap` for the specific implementation.
+- **gap_classification** — the Phase 1 activity that marks each requirement/feature as `Supported` or `Gap`, and further classifies gaps as `configurable-at-deploy`, `requires-customisation`, or `requires-upstream-change`.
+- **Foundational ID** — the nationwide identity issued by a national identity authority (e.g., AADHAAR, PHILSYS, Fayda); distinct from the registry's own Functional ID.
+- **Functional ID** — the registry-specific identifier issued to registrants, which the registry may generate locally or obtain from an external department.
+- **Registry typology** — the high-level classification of a registry as `specific-programme` or `general-purpose`.
+- **Register** — a distinct entity type managed by the registry (e.g., Households, Individuals), each becoming a table in the generated schema.
+- **Supporting table** — a child entity capturing multi-valued attributes linked to a Register via foreign key (e.g., Land Holdings per Individual).
+- **brownfield** — an implementation that imports data from an existing system, triggering a data-migration sub-track.
+- **greenfield** — an implementation starting from fresh data collection with no existing data to import.
+- **Programme Register** — a feature tracking benefit-programme memberships for registrants.
+- **KYC periodicity** — the scheduled frequency at which individuals re-verify themselves against the Foundational ID provider.
 
 ## Cross-references
 
-- OpenG2P Registry (the product being deployed)
-- Farmer Registry (reference implementation used as the Phase 2 substitution template)
-- MOSIP (referenced as an interoperability touchpoint)
-- eSignet (OAuth/OIDC integration for Foundational ID verification)
-- ODK (optional field-agent enumeration framework)
-- Keycloak (identity provider referenced for realm configuration and agent authentication)
-- GitLab (CI/CD and container registry hosting for generated artefacts)
-- G2P Connect (interoperability standard referenced in the requirements discovery)
-- Verifiable Credentials / VC platform (issuance and ingestion subsystem)
-- Celery (referenced as the worker for scheduled scoring and notification jobs)
+- OpenG2P Registry (the product being implemented)
+- Farmer Registry (used as the reference template for Phase 2 code generation)
+- OpenG2P Advisor (the system this document governs)
+- MOSIP (referenced as an integration touchpoint for foundational identity)
+- eSignet (referenced for OAuth/OIDC integration with foundational ID providers)
+- ODK (referenced as a potential field-agent enumeration framework)
+- G2P Connect (referenced as an interoperability standard)
+- Keycloak (referenced for authentication realm configuration, agent and beneficiary portal access)
+- GitLab (the platform where generated repositories and Docker images are published)
+- Verifiable Credentials (referenced as both an ingestion mechanism and an issuance output)
+- DCI (Digital Convergence Initiative, implied by G2P Connect mention)
 
 ## Notes for synthesis
 
-- The source is truncated after Phase 2 Activity 9 (`generate_test_suite`); Activities 10–15 and all of Phases 3–5 (Sandbox, Pilot, Full Rollout) are missing from the ingested content. Any playbook page covering Phase 3 onward must be sourced from a separate document or a later fetch of this page.
-- The Phase 2 Activity list is defined as 15 steps in the prose ("Activities 12–15 publish to GitLab") but only Activities 1–9 appear in full in this source; the remaining activities are not available for citation.
-- The document explicitly states Common Pitfalls for Phase 1 is "(none recorded yet)" — this is a live, evolving contract document and may accumulate pitfall entries over time.
-- The `existing_system_to_replace` item referenced in Phase 2 Discovery item `migration_plan_summary` does not appear under that name in Phase 1; the closest Phase 1 item is `existing_registry_platform`. This naming inconsistency should be flagged if a playbook page formalises the brownfield sub-track.
-- The document conflates two slightly different concepts: the Phase 1 `functional_requirements` list (open-ended catch-all) and the structured Discovery items — both feed the gap analysis but through different paths. Synthesis of a playbook page should preserve this distinction.
+- The document is truncated in the provided content — Phase 2 ends mid-sentence at Activity 8 (`compile_deployment`), and Phases 3–5 (Sandbox, Pilot, Full Rollout) are not present in this source. The playbook synthesis pass should flag that the source covers only Phases 1 and 2 completely; Phases 3–5 require additional source files.
+- The `Common pitfalls` section for Phase 1 is explicitly empty ("none recorded yet"), indicating this document is a living contract still being populated from real implementations.
+- The Phase 2 execution model note that "CI is disabled in v0.x because builds happen locally" and the `.gitlab-ci.yml` is stubbed with `workflow.rules: when: never` is a significant architectural decision worth capturing in the entity page: the build toolchain is advisor-hosted, not GitLab-CI-driven.
+- The distinction between `organisation_mnemonic` and `registry_mnemonic` and `register_mnemonic` is a three-level naming hierarchy that the code generation pass depends on; synthesis should preserve this distinction precisely.
+- The Phase 2 code-review Activity (Activity 5) is itself LLM-driven — it's a structured second-pass review comparing generated files against Discovery items, with a `submit_findings` tool call. This means Phase 2 nests an LLM call inside an LLM-orchestrated build job, which is architecturally notable.
+- The `functional_id_encoding_pattern` Discovery item in Phase 2 is explicitly described as refining Phase 1's high-level capture — synthesis should note that ID generation requires both Phase 1 and Phase 2 inputs, and neither alone is sufficient.

@@ -1,84 +1,81 @@
 ---
-title: Helm Chart 4.x — OpenG2P Registry Deployment
+title: Registry Helm Chart 4.x
 type: source
 slug: source-gitbook-products-registry-registry-deployment-helm-chart-4-x
 sources:
   - gitbook/products/registry/registry/deployment/helm-chart-4.x.md
-related:
-  - entity-farmer-registry
-  - entity-openg2p-registry-gen2-deployment
+related: []
 tags:
   - registry
   - helm
-  - kubernetes
   - deployment
+  - kubernetes
   - gen2
-  - celery
-  - keycloak
-  - idgenerator
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-05-09T00:00:00.000Z
+updated: 2026-05-09T00:00:00.000Z
 confidence: high
-source_hash: 5a0a2548c82e109696e6c10a17b2c088f36c609df282525f75981c7a9d91e598
+source_hash: de3a04d11ab7cbb04e17509aca450ddc4ac14df28e6bf77f991542b21f41f593
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/deployment/helm-chart-4.x
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/deployment/helm-chart-4.x.md`, documenting the `openg2p-registry` Helm chart version 4.x for Gen2 Registry architecture.
+GitBook page at `gitbook/products/registry/registry/deployment/helm-chart-4.x.md`, part of the OpenG2P documentation for the Registry Gen2 deployment.
 
 ## Summary
 
-The `openg2p-registry` Helm chart (version 4.x) is the Kubernetes deployment package for the OpenG2P Registry Gen2 architecture. Chart 4.0.0 (released 21 Apr 2026) deploys six application components — Staff Portal API, Staff Portal UI, Partner API, Celery Beat Producer, Celery Worker, and an optionally disabled Beneficiary Portal API — plus subcharts for Redis, postgres-init, ID Generator, Keycloak Init, and a metadata seeding hook Job. The chart depends on a pre-existing `commons` release that provides shared PostgreSQL, Keycloak, MinIO, IAM, and Keymanager services. Hostnames, database names, and Kubernetes resource names are all derived from the Helm release name and namespace using Go template expressions in `values.yaml`. Chart 4.1.0 (planned) will add optional integration with the OpenG2P Audit Manager via an `AuditMiddleware` in `staff-portal-api`.
+The `openg2p-registry` Helm chart (version 4.x) is the Kubernetes deployment package for the Registry Gen2 architecture. It bundles six application components — Staff Portal API, Staff Portal UI, Partner API, Beneficiary Portal API, Celery Beat Producer, and Celery Worker — alongside subcharts for Redis, postgres-init, ID Generator, and Keycloak Init. The chart depends on a pre-existing `commons` release that provides PostgreSQL, Keycloak, MinIO, IAM, and Keymanager. Hostnames, database names, and resource names are derived automatically from the Helm release name and namespace using Go template expressions, making it portable across tenants and namespaces. The chart supports a wrapper-chart strategy for maintaining multiple domain variants (farmer, family, NSR, livestock) without duplicating the base chart, with each variant published as an independently versioned package from its own repo.
 
 ## Key claims
 
-- Chart version 4.x is designed specifically for the Gen2 Registry architecture; the chart name is `openg2p-registry`.
-- Chart 4.0.0 (stable, released 21 Apr 2026) ships component images: `farmer-registry-staff-portal-api:v1.0.2`, `farmer-registry-partner-api:v1.0.2`, `farmer-registry-celery:v1.0.2`, `registry-staff-portal-ui:v1.0.2`.
-- The chart requires Commons Base 2.0.0, Commons Services 2.0.0, IAM Service 1.0.0, ID Generator 1.0.0, and Master Data 0.0.0-develop as compatibility dependencies.
-- The Beneficiary Portal API component is disabled by default; all other application components are enabled by default.
-- Database and user names are derived from the release name (hyphens replaced with underscores); e.g., release `farmer-registry` creates databases `farmer_registry` and `farmer_registry_idgenerator`.
-- The `postgres-init` subchart uses Helm's `lookup` function to avoid overwriting existing DB secrets; secrets are annotated `helm.sh/resource-policy: keep` to survive uninstalls.
-- The `keycloak-init` subchart creates the Keycloak realm, OIDC client (`registry-staff-portal`), eleven RBAC roles across Operations and Configuration categories, and a default `admin/admin` user.
-- Chart 4.1.0 (planned) adds Audit Manager integration: three `global.audit*` values (`auditEnabled`, `auditManagerUrl`, `auditAnonymousFailures`) wire the `AuditMiddleware` into `staff-portal-api`; emission is fire-and-forget and disabled by default.
-- The metadata seeding hook Job runs as a `post-install`/`post-upgrade` hook with two init containers (`wait-for-db`, `wait-for-apps`) before executing seed SQL; sample data loading is off by default (`dbSeed.loadSampleData: false`).
-- The recommended multi-variant strategy uses thin wrapper charts in separate repos, each declaring a versioned dependency on the base `openg2p-registry` chart; variant overrides (image names, ID types, seed image) nest under `openg2p-registry:` in the wrapper's `values.yaml`.
-- When installing multiple registry releases in the same namespace, `global.authClientId`, `global.authClientSecret`, and the `keycloak-init` client ID must be overridden to unique values per release to avoid collisions.
-- Logging uses Fluent Operator `Flow` resources routing JSON logs from application containers to a namespace-scoped OpenSearch Output (`commons-opensearch`); init containers are excluded via an explicit container name allowlist.
-- The ID Generator maintains a pre-generated pool; default configuration: `poolMinThreshold: 1000`, `poolGenerationBatchSize: 5000`, `poolCheckIntervalSeconds: 30`, ID types `farmer_id` (length 12) and `household_id` (length 10).
+- Chart version 4.x is explicitly designed for the Gen2 Registry architecture; earlier chart versions target a different architecture.
+- The chart requires a `commons` release providing PostgreSQL, Keycloak, MinIO, IAM Service, Keymanager, and Master Data API as prerequisites; it does not install these services itself.
+- Four application images ship in 4.0.0: `farmer-registry-staff-portal-api:v1.0.2`, `farmer-registry-partner-api:v1.0.2`, `farmer-registry-celery:v1.0.2` (shared for beat and worker roles via an input parameter), and `registry-staff-portal-ui:v1.0.2`.
+- The Beneficiary Portal API is deployed but disabled by default; all other application components are enabled by default.
+- Database and user names are deterministically derived from the Helm release name (hyphens replaced with underscores), e.g. release `farmer-registry` → databases `farmer_registry` and `farmer_registry_idgenerator`.
+- The `postgres-init` subchart uses Helm's `lookup` function so that the database user secret is preserved on upgrade and annotated with `helm.sh/resource-policy: keep` to survive uninstalls.
+- The `keycloak-init` subchart creates the realm, OIDC client, RBAC roles (11 named roles across Operations and Configuration categories), and a default `admin/admin` user — operators must change this password immediately.
+- Audit Manager integration (available from chart 4.1.0 with staff-portal-api 1.1.x) is opt-in via `global.auditEnabled`; emission is fire-and-forget and cannot delay user requests.
+- Meta Data Seeding runs as a Helm `post-install`/`post-upgrade` hook Job with two init containers that wait for DB and API readiness before executing; sample data loading is disabled by default.
+- Installing multiple registry releases in the same namespace requires overriding `global.authClientId` and `global.authClientSecret` per release, as these values are currently hardcoded to `registry-staff-portal`.
+- The recommended multi-variant strategy uses thin wrapper charts in separate repos, each depending on the base chart by pinned version, all publishing to the shared `openg2p.github.io/openg2p-helm` repository.
+- Chart 4.1.0 switches intra-cluster service-to-service calls for ID Generator, MinIO, and Staff Portal API to internal Kubernetes service DNS, removing the ingress hop.
+- Logging is handled by a Fluent Operator `Flow` resource that ships with the chart; the chart does not deploy Fluentbit itself.
 
 ## Terminology introduced
 
-- **openg2p-registry** — the Helm chart name for the Gen2 Registry deployment package.
-- **commons release** — a prerequisite Helm release that provides shared services (PostgreSQL, Keycloak, MinIO, IAM, Keymanager, Master Data API) consumed by the Registry chart.
-- **postgres-init** — a subchart responsible for creating the database, user, and extensions in the shared PostgreSQL instance.
-- **keycloak-init** — a subchart (hook Job) that provisions the Keycloak realm, OIDC client, RBAC roles, and default admin user.
-- **Meta Data Seeding** — a `post-install`/`post-upgrade` hook Job that seeds mandatory configuration and optional sample data into the registry database.
-- **AuditMiddleware** — a middleware component in `staff-portal-api` (introduced in chart 4.1.0 / image v1.1.x) that emits CloudEvents to the Audit Manager for every authenticated API call and rejected anonymous attempt.
-- **wrapper chart strategy** — the recommended pattern for maintaining multiple domain variants of the Registry by creating thin Helm charts in separate repos that declare a versioned dependency on the base `openg2p-registry` chart.
-- **global.registryVariant** — a Helm value that sets the registry domain variant (e.g., `farmer`) and affects Docker image name resolution.
-- **idgen-pg-init** — the `nameOverride` used by the ID Generator's own `postgres-init` instance to avoid Kubernetes resource name collisions with the parent chart's `postgres-init`.
+- **openg2p-registry** — the Helm chart name for the Registry Gen2 Kubernetes package.
+- **commons release** — a prerequisite Helm release (named `commons` by convention) that provides shared infrastructure services (PostgreSQL, Keycloak, MinIO, IAM, Keymanager, Master Data API) consumed by the Registry chart.
+- **global.registryVariant** — a chart parameter that identifies the domain variant (e.g. `farmer`) and affects Docker image name resolution.
+- **global.registryHostname** — the base hostname from which all service hostnames are derived using Go template patterns.
+- **postgres-init** — a subchart responsible for creating the registry database, user, and extensions in the shared PostgreSQL instance; uses Helm `lookup` to preserve existing secrets.
+- **keycloak-init** — a subchart that creates the Keycloak realm, OIDC client, RBAC roles, and initial admin user.
+- **Meta Data Seeding** — a Helm hook Job that loads mandatory configuration data (and optionally sample data) into the registry database after deployment.
+- **dbSeed.loadSampleData** — toggle parameter (default `false`) controlling whether demo data is loaded alongside mandatory seed data.
+- **wrapper chart strategy** — the recommended pattern for Registry domain variants: a thin Helm chart in its own repo that depends on the base `openg2p-registry` chart by pinned version.
+- **Celery Beat Producer / Celery Worker** — two distinct deployment roles sharing the same Docker image, differentiated by an input parameter at container start.
+- **ID Generator** — a subchart providing a pool-based unique ID generation service for registrants and households, with configurable pool size and check interval.
+- **auditEnabled / auditManagerUrl / auditAnonymousFailures** — three chart parameters controlling Audit Manager integration, available from chart 4.1.0.
 
 ## Cross-references
 
-- OpenG2P Registry (Gen2 architecture) — the product this chart deploys
-- OpenG2P Commons Helm Chart — provides shared PostgreSQL, Keycloak, MinIO, IAM, Keymanager, and Master Data API
-- OpenG2P Audit Manager — target service for CloudEvent audit emission (chart 4.1.0+)
-- Audit Manager Integration with Registry — design document for the AuditMiddleware and CloudEvent schema
-- ID Generator service — subchart providing unique ID generation for registrants and households
-- openg2p-registry-gen2-deployment — GitHub repository holding the base chart source
-- openg2p-registry-gen2-extensions — GitHub repository holding per-variant metadata seed SQL
-- openg2p-helm — GitHub repository (gh-pages) serving as the published Helm repository
-- Fluent Operator — infrastructure component used for log collection and routing to OpenSearch
-- RBAC Roles and Permissions — design document detailing the eleven roles created by keycloak-init
-- Meta Data Seeding design — referenced document for seed job details and extension repository structure
+- OpenG2P Commons Helm Chart (shared infrastructure prerequisites)
+- OpenG2P Audit Manager (integration target for authenticated API call auditing)
+- Registry Staff Portal API (one of the core application components)
+- Registry Partner API (external/partner integration component)
+- Fluent Operator (cluster-level log collection infrastructure)
+- ID Generator (subchart providing pool-based unique ID generation)
+- Keycloak (OIDC/RBAC provider from the commons release)
+- Meta Data Seeding design page (`registry/design/meta-data-seeding.md`)
+- RBAC Roles and Permissions documentation
+- openg2p-registry-gen2-deployment (base chart GitHub repository)
+- openg2p-registry-gen2-extensions (variant-specific seed SQL repository)
 
 ## Notes for synthesis
 
-- Chart 4.1.0 is marked "Planned" with no release date; the Audit Manager integration it introduces should not be treated as generally available until a stable release is confirmed.
-- The document states `global.registryVariant` defaults to `farmer` and "affects Docker image names" but does not fully specify the image-name derivation template — entity pages for the Registry should note this gap.
-- The `LOGIN_PROVIDER_ID` default value of `4` in Staff Portal UI is flagged as environment-specific and potentially incorrect; this is a known misconfiguration risk.
-- The wrapper chart strategy section is explicitly a "handover note" and does not yet have corresponding published wrapper repos (NSR, family, livestock) confirmed as existing — synthesis should verify repo existence before treating them as entities.
-- The source references a `questions.yaml` Rancher UI form but notes that ID type configuration cannot be expressed as simple form fields, directing users to Edit YAML — this is a UX limitation worth noting in any deployment entity page.
-- The document describes secret lifecycle risks (password mismatch after reinstall, authClientSecret collisions in multi-release namespaces) that represent operational gotchas not captured elsewhere; these belong in a deployment entity or playbook page.
+- The chart's `global.registryVariant` parameter and the wrapper chart strategy are the primary mechanism for multi-variant Registry deployments; entity pages for specific variants (farmer, NSR, family) should reference this as the deployment substrate.
+- The "multiple releases in same namespace" collision on `authClientId`/`authClientSecret` is a known limitation documented explicitly — worth capturing in any Registry deployment playbook as a common pitfall.
+- Chart 4.1.0-develop is in progress at the time of source writing (release date listed as "In progress"); the intra-cluster DNS routing change it introduces may not yet be in the stable release.
+- The `benePortalApi` component appears in the component list and toggle configuration but is disabled by default; no description of its API surface or purpose is given in this source — synthesis passes should flag its purpose as under-documented.
+- The audit integration section states it is "fire-and-forget" and "cannot delay or fail a user request" — this is a design claim about the middleware, not just configuration; it should be reflected in any Audit Manager entity page.

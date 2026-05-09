@@ -1,5 +1,5 @@
 ---
-title: API Documentation — OpenG2P Registry
+title: API Documentation — OpenG2P Registry (1.1.0 overview)
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-api-documentation-readme
@@ -10,44 +10,42 @@ related: []
 tags:
   - registry
   - api
-  - rest
-  - developer-zone
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - staff-portal
+  - partner-api
+created: 2026-05-09T00:00:00.000Z
+updated: 2026-05-09T00:00:00.000Z
 confidence: high
-source_hash: 06f4d527c2d9d8bd6f5deaecd44d1603942f2b2f8ce87aeeb7e9b00ec9de3330
+source_hash: aa0e1c2e0e4dbb21922dbea2ecefaec13dd8bbdfe97baeb0c77bff6dcbf2ec60
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/api-documentation
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/api-documentation/README.md`, the index of the OpenG2P Registry API documentation section.
+GitBook page at `gitbook/products/registry/registry/developer-zone/api-documentation/README.md` — the top-level API documentation index for the OpenG2P Registry.
 
 ## Summary
 
-The OpenG2P Registry exposes two primary REST API surfaces: the Staff Portal API and the Partner API. The Staff Portal API is consumed by the Registry Staff Portal UI and covers registry configuration, record management, change requests, intake forms, and search. The Partner API is designed for external system integration and supports data ingestion as well as DCI-compliant search. The page serves as an index, pointing to two child pages (`staff-portal-api.md` and `partner-api.md`) for full reference detail.
+This page is an index that introduces the two primary REST API surfaces exposed by the OpenG2P Registry. The Staff Portal API serves the Registry Staff Portal UI, covering registry configuration, record management, change requests, intake forms, and search. The Partner API serves external system integration, including data ingestion and DCI-compliant search. No endpoints, versioning, or authentication details are provided in this index page; those are delegated to the two child pages (`staff-portal-api.md` and `partner-api.md`).
 
 ## Key claims
 
-- The Registry has exactly two primary API surfaces: Staff Portal API and Partner API.
-- The Staff Portal API is a REST API consumed by the Registry Staff Portal UI.
-- Staff Portal API capabilities include: registry configuration, record management, change requests, intake forms, and search.
-- The Partner API is a REST API intended for external system integration.
-- Partner API capabilities include: data ingestion and DCI-compliant search.
+- The OpenG2P Registry exposes exactly two primary API surfaces: the Staff Portal API and the Partner API.
+- The Staff Portal API is consumed by the Registry Staff Portal UI and covers registry configuration, record management, change requests, intake forms, and search.
+- The Partner API is intended for external system integration and includes data ingestion and DCI-compliant search.
 
 ## Terminology introduced
 
-- **Staff Portal API** — REST API surface consumed by the Registry Staff Portal UI for administrative and configuration operations.
-- **Partner API** — REST API surface for external system integration, supporting ingestion and DCI-compliant search.
-- **DCI-compliant search** — search functionality that conforms to the Data and Credential Interoperability (DCI) standard.
+- **Staff Portal API** — REST API surface consumed by the Registry Staff Portal UI.
+- **Partner API** — REST API surface for external system integration, with DCI-compliant search support.
+- **DCI-compliant search** — a search mode conforming to the DCI (Digital Convergence Initiative) protocol, exposed via the Partner API.
 
 ## Cross-references
 
-- OpenG2P Registry (the module exposing these APIs)
 - Registry Staff Portal (UI consumer of the Staff Portal API)
-- DCI (Data and Credential Interoperability) — referenced as a compliance standard for the Partner API search surface
+- Partner systems / external integrators (consumers of the Partner API)
+- DCI (Digital Convergence Initiative) — referenced as a compliance standard for the Partner API search
 
 ## Notes for synthesis
 
-The page is an index with no implementation detail; the substantive API content lives in `staff-portal-api.md` and `partner-api.md` (sibling pages). Synthesis of entity pages for the Registry should note both API surfaces and pull specifics from those child pages once ingested. The DCI-compliant search claim is worth verifying against the Partner API page — no endpoint details are provided here.
+This is a thin index page with no substantive detail beyond naming the two API surfaces and their audiences. The actual endpoint documentation lives in the sibling pages `staff-portal-api.md` and `partner-api.md`. Synthesis of entity or concept pages should draw from those child pages, not this one.

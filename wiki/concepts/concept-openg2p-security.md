@@ -3,53 +3,63 @@ title: OpenG2P Security Posture
 type: concept
 slug: concept-openg2p-security
 sources:
-  - raw/repos/openg2p-registry-gen2-deployment/README.md
+  - raw/repos/openg2p-registry-gen2-apis/README.md
 related:
   - concept-openg2p-platform
+  - concept-openg2p-iam
   - concept-openg2p-stack
-  - concept-openg2p-modules
+  - concept-openg2p-deployment
 tags:
   - security
   - penetration-testing
   - audit
   - rbac
   - keycloak
-  - iam
-created: 2026-05-08T00:00:00.000Z
-updated: 2026-05-08T00:00:00.000Z
+  - owasp
+created: 2026-05-09T00:00:00.000Z
+updated: 2026-05-09T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/openg2p-registry-gen2-deployment/blob/a535f89e8ec52b9d62fcc5fca40b91d42a814a4c/README.md
+    https://github.com/OpenG2P/openg2p-registry-gen2-apis/blob/cab0a3af4061d5223bb42795706ccad7856b095b/README.md
 ---
 ## Definition
 
-OpenG2P's security posture is established through layered controls: a decoupled IAM architecture (Keycloak for authentication, a dedicated `openg2p-iam-service` for RBAC), transport and session security controls (HttpOnly cookies, CORS, CSRF protection), and third-party penetration testing of all major modules. In June 2025, GH Solutions Consultants (GHSC) issued a security assurance letter covering the four primary OpenG2P applications — G2P Bridge API, PBMS, Social Registry, and SPAR — following OWASP-methodology penetration tests conducted between February and June 2025. All identified vulnerabilities were remediated before the assurance letter was issued.
+OpenG2P's security posture rests on three pillars: a completed third-party penetration testing programme (June 2025), a layered identity and access control architecture, and application-level hardening including antivirus scanning, TLS, and secure HTTP headers. GH Solutions Consultants (GHSC) conducted web and API penetration tests on four OpenG2P applications between February and June 2025 following OWASP and industry best practices — G2P Bridge API, PBMS, SPAR, and Social Registry — and issued a Security Assurance Letter confirming that all identified vulnerabilities were remediated and re-tested clear ([[source-gdrive-pdf-1iwgumdbj-rkff5o1u5f9kre1wgpiwy-6]]).
 
 ## Where it appears
 
-- [[source-gdrive-pdf-1iwgumdbj-rkff5o1u5f9kre1wgpiwy-6]] — GHSC security assurance letter for the full platform (June 2025)
-- [[source-gdrive-pdf-1gdijqbeusw9p7h9wlr0qwxiyfk5kepwy]] — PBMS penetration re-test report (15 initial findings, all remediated)
-- [[source-gdrive-pdf-1klzcdq2wdrie4kkqd-rysysp7hzdn98]] — Social Registry penetration re-test report (20 initial findings, all remediated)
-- [[source-gdrive-pdf-1pxdivhyihevk07s6teyswvwlqhsmon7u]] — SPAR API penetration re-test report (3 findings: 2 medium, 1 informational, all remediated)
-- [[source-gdrive-pdf-1szuivgsq2bpnqk69al8r5h7vdwqri3nf]] — G2P Bridge API penetration re-test report (7 findings: 1 high, 6 medium, all remediated)
-- [[source-gitbook-identity-and-access-management-readme]] — IAM architecture overview; RBAC via iam-service, auth via Keycloak
-- [[source-gitbook-identity-and-access-management-security-controls]] — token strategy, HttpOnly cookies, CORS, CSRF protection
-- [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security]] — Keycloak-level controls: password policies, brute-force detection, MFA
-- [[source-gitbook-deployment-deployment-guide-set-up-clamav-virus-scanning-for-incoming-traffic]] — ClamAV antivirus proxy for HTTP ingress traffic
+**Third-party audit reports (GHSC, June 2025):**
+- [[source-gdrive-pdf-1iwgumdbj-rkff5o1u5f9kre1wgpiwy-6]] — Security Audit Assurance Letter; covers all four applications; confirms all-clear post-remediation
+- [[source-gdrive-pdf-1gdijqbeusw9p7h9wlr0qwxiyfk5kepwy]] — PBMS penetration re-test; 15 vulnerabilities initially found across severity bands; all remediated
+- [[source-gdrive-pdf-1klzcdq2wdrie4kkqd-rysysp7hzdn98]] — Social Registry penetration re-test; 20 vulnerabilities initially found; all remediated
+- [[source-gdrive-pdf-1pxdivhyihevk07s6teyswvwlqhsmon7u]] — SPAR penetration re-test; 3 vulnerabilities (2 medium, 1 informational); all remediated
+- [[source-gdrive-pdf-1szuivgsq2bpnqk69al8r5h7vdwqri3nf]] — G2P Bridge API penetration re-test; 7 vulnerabilities (1 High, 6 Medium); all remediated
+
+**IAM and access controls:**
+- [[source-gitbook-identity-and-access-management-security-controls]] — token strategy (HttpOnly cookies), CORS restrictions, CSRF protection, HTTP security headers
+- [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security]] — Keycloak brute-force detection, MFA, password strength policies
+- [[entity-openg2p-registry-gen2-apis]] — `@require_permissions` decorator with `<resource>:<action>` strings on every staff handler; distinct auth models per audience
+
+**Application hardening:**
+- [[source-gitbook-deployment-deployment-guide-set-up-clamav-virus-scanning-for-incoming-traffic]] — ClamAV antivirus scanning via Clammit proxy at Istio ingress for all incoming HTTP traffic
+- [[source-gitbook-deployment-concepts-dns-and-certificates]] — admin interfaces restricted to WireGuard VPN; citizen-facing services on public internet with TLS
 
 ## Variants and decisions
 
-- **IAM split**: Authentication is delegated to an external IdP (Keycloak by default, but swappable). Authorisation (RBAC) is centralised in `openg2p-iam-service` — a deliberate separation that allows the auth provider to be replaced without rewriting permission logic across modules.
-- **Token storage**: Access tokens are stored in HttpOnly cookies (not localStorage), preventing JavaScript-based exfiltration. This is an explicit security control documented in [[source-gitbook-identity-and-access-management-security-controls]].
-- **Staff vs partner auth**: The Staff Portal API uses `iam_core`'s `@require_permissions` decorator with `<resource>:<action>` strings. The Partner API uses a distinct authentication mechanism (API key or OAuth at the gateway), not the same role-based system. See [[entity-openg2p-registry-gen2-apis]].
-- **Keycloak hardening**: Keycloak deployments can optionally enable password strength policies, account lockout via brute-force detection, and MFA — all documented as available but not enforced by default. Operators are expected to activate these for production.
-- **Virus scanning**: ClamAV is available as an HTTP ingress proxy for scanning uploaded files. This is an optional deployment concern, not a hard platform requirement.
-- **Audit trail**: The Registry deployment chart exposes `global.auditEnabled` and `global.auditManagerUrl` to route audit events to the OpenG2P Audit Manager service — available from staff-portal-api 1.1.x. This is a platform-level audit control, not module-specific.
-- **Findings profile**: The four GHSC pen tests show an initial aggregate of 45 findings (across all severity bands) across four modules, with zero findings surviving remediation by June 2025. The single High finding was in the G2P Bridge API. No Critical findings were reported across any module.
+- **Authentication delegation**: All authentication is handled by Keycloak (OIDC-compliant), keeping auth logic out of individual services. Keycloak supports configurable brute-force detection, MFA, and password policies per realm.
+- **Centralised RBAC**: Authorisation is centralised in `openg2p-iam-service` rather than per-module. Staff portal endpoints enforce `<resource>:<action>` permission strings via `iam_core`'s `@require_permissions` decorator; the same pattern applies across all Gen2 staff APIs ([[entity-openg2p-registry-gen2-apis]]).
+- **Token storage**: Access tokens are stored in HttpOnly cookies (not localStorage), preventing JavaScript XSS access. CORS is restricted to allowed origins; CSRF protection is applied ([[source-gitbook-identity-and-access-management-security-controls]]).
+- **Network-layer segmentation**: Admin tooling (Rancher, OpenSearch, Keycloak admin) is only accessible over WireGuard VPN. ClamAV scans all inbound HTTP traffic at the Istio ingress layer before it reaches application services.
+- **Audit trail**: The Registry deployment chart exposes `global.auditEnabled` and `global.auditManagerUrl` configuration for emitting audit events to an OpenG2P Audit Manager service (available from staff-portal-api 1.1.x). The Audit Manager itself is not yet ingested as an entity page.
+
+**Gaps in available sources:**
+- Encryption-at-rest policy (database-level encryption) is not documented in ingested sources.
+- The tested applications (PBMS, SPAR, G2P Bridge) do not yet have entity pages; their internal security controls are known only from audit summaries.
+- The Registry Gen2 APIs were under development at the time of the February–June 2025 test window; their audit status is not confirmed in the ingested sources.
 
 ## Related concepts
 
+- [[concept-openg2p-iam]]
 - [[concept-openg2p-platform]]
-- [[concept-openg2p-stack]]
 - [[concept-openg2p-deployment]]

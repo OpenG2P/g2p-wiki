@@ -1,78 +1,74 @@
 ---
-title: Farmer Registry
+title: Farmer Registry — Product Overview
 type: source
 slug: source-gitbook-products-registry-farmer-registry
 sources:
   - gitbook/products/registry/farmer-registry.md
-related:
-  - entity-farmer-registry
-  - entity-openg2p-registry-gen2-core
+related: []
 tags:
   - registry
   - farmer-registry
   - domain-model
-  - extensions
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - agriculture
+created: 2026-05-09T00:00:00.000Z
+updated: 2026-05-09T00:00:00.000Z
 confidence: high
-source_hash: 58f2d5009219215896f9ee116ae58485fb3b0fe1a08f0186066d7a8ac94235b8
+source_hash: 9e4d83eaba053009a264170bc82890d64e75c1b7cbdf6d04c49b4c6b5a4d93a4
 source_urls:
   - 'https://docs.openg2p.org/latest/products/registry/farmer-registry'
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/farmer-registry.md`, part of the OpenG2P documentation under Products > Registry.
+GitBook page at `gitbook/products/registry/farmer-registry.md`, part of the OpenG2P product documentation for the Registry product family.
 
 ## Summary
 
-The Farmer Registry is a concrete instantiation of the OpenG2P Registry Platform combined with farmer-domain extensions from the `openg2p-registry-gen2-extensions` repository. It exposes two registers — Farmer Register and Household Register — and adds nine domain-specific database tables on top of the core platform base classes. Each domain model extends one or more core base classes (`G2PRegister`, `G2PPerson`, `G2PGeo`, `G2PGeoShape`) and adds domain columns for agricultural attributes such as land ownership, crop cultivation, livestock, farm inputs, cooperative membership, and poverty scoring. Every register model has a corresponding history table for version snapshots. The page provides exhaustive column-level documentation for all nine tables, including enumerations and data types.
+Farmer Registry is a vertical instantiation of the OpenG2P Registry Platform, combining the base registry chart with a farmer-specific extension layer. It ships two top-level registers — Farmer and Household — and seven supporting domain tables (Household Member, Land, Crop, Livestock, Farm Inputs, Membership Details, Poverty Score). All models extend core platform base classes (`G2PRegister`, `G2PPerson`, `G2PGeo`, `G2PGeoShape`) and inherit shared fields such as `internal_record_id`, `functional_record_id`, `status`, name, date of birth, gender, and geo-coordinates. The current release is version 1.1.0 (Helm wrapper chart and Docker images, released 08-May-2026), built on base registry chart 4.1.0. Domain model source lives in the `openg2p-registry-gen2-extensions` repository; every register table has a corresponding history table for version snapshots.
 
 ## Key claims
 
-- Farmer Registry = OpenG2P Registry Platform + Farmer Extensions; it inherits all registry platform features.
-- Two registers: Farmer Register (`g2p_register_farmers`) and Household Register (`g2p_register_households`).
-- Domain models live in the `openg2p-registry-gen2-extensions` repository under the `openg2p-registry-farmer-extension` package.
-- Core base class `G2PRegister` provides `internal_record_id`, `functional_record_id`, `record_name`, `status`, `link_internal_record_id`, and change management fields.
-- `G2PPerson` mixin adds person-level fields: given name, family name, date of birth, gender, marital status, foundational ID, email, phone.
-- `G2PGeo` mixin adds point-location fields (latitude, longitude, address); `G2PGeoShape` adds polygon/boundary geometry.
-- Every register model has a corresponding history table (e.g., `g2p_register_history_farmers`) for version snapshots.
-- Farmer table (`g2p_register_farmers`) adds disability type/severity, source of income, education level, language spoken, phone possession, and masked national ID columns.
-- Household table (`g2p_register_households`) tracks group-level data: household head, size, member counts by gender/age, and land ownership flag.
-- Household Member table (`g2p_register_household_members`) is linked to a Household via `link_internal_record_id` and adds a single `is_disabled` boolean.
-- Land table (`g2p_register_lands`) extends `G2PGeoShape` for polygon geometry and tracks ownership type, land size, soil fertility, farming type, and year/means of acquisition.
-- Crop table (`g2p_register_crops`) captures commodity, planting date, season, and end use (human consumption, animal feed, biofuels, other).
-- Livestock table (`g2p_register_livestocks`) is linked to a Land record and stores livestock type, breed, head count, and rearing system.
-- Farm Inputs table (`g2p_register_farm_inputs`) records access to fertilizers, pesticides, improved seeds, water sources, machinery, and finance.
-- Membership Details table (`g2p_register_membership_details`) captures primary cooperative, cooperative union, and farmer cluster membership plus role within the cluster.
-- Poverty Score table (`g2p_register_poverty_scores`) stores assessed poverty score value and methodology type (e.g., PMT, PPI), linked to a Household.
+- Farmer Registry is OpenG2P Registry Platform plus Farmer Extensions — it inherits all platform features unchanged.
+- The two primary registers are **Farmer** (`g2p_register_farmers`) and **Household** (`g2p_register_households`).
+- Supporting tables linked via `link_internal_record_id`: Household Member, Land, Crop, Livestock, Farm Inputs, Membership Details, Poverty Score.
+- The Land model extends both `G2PGeo` (point location) and `G2PGeoShape` (polygon/boundary geometry) — the only model to carry boundary data.
+- Livestock is linked to Land (not directly to Farmer), establishing a Land → Livestock hierarchy.
+- Every register model has a parallel history table (e.g., `g2p_register_history_farmers`) for version snapshots.
+- Current Helm wrapper chart version: `1.1.0`; base registry chart dependency: `4.1.0`; Docker images tagged `1.1.0` on Docker Hub under `openg2p/openg2p-farmer-registry-*`.
+- Release date for version 1.1.0: 08-May-2026.
+- The repository follows a branch-name-equals-version convention; `develop` branch carries `-develop` pre-release tags.
+- Domain model source is in `github.com/OpenG2P/openg2p-registry-gen2-extensions` (farmer extension sub-package).
+- Disability data (type and severity) is captured on the Farmer record using controlled enumerations.
+- Cooperative and farmer-cluster membership, including role within the cluster (`LEAD`, `DEPUTY`, `SECRETARY`, `ACCOUNTANT`, `MEMBER`), is stored in the Membership Details table.
+- Poverty scores are stored in a dedicated table linked to Household, with a field for score methodology (e.g., PMT, PPI).
 
 ## Terminology introduced
 
-- **Farmer Registry** — the product combining OpenG2P Registry Platform with farmer-domain extensions.
-- **Register** — a core registry concept; a top-level data entity (e.g., Farmer Register, Household Register) extending `G2PRegister`.
-- **G2PRegister** — the abstract base class for all registers, providing internal/functional record IDs, status, and change management fields.
-- **G2PPerson** — mixin base class for person-level demographic fields.
-- **G2PGeo** — mixin base class for point-location (lat/lon/address) fields.
-- **G2PGeoShape** — mixin base class for polygon/boundary geometry data.
-- **G2PRegisterHistory** — abstract base for history/version snapshot tables.
-- **link_internal_record_id** — the foreign-key column used to link supporting tables (members, land, crop, livestock, inputs, membership, poverty score) back to their parent register record.
-- **Farmer cluster** — an agricultural grouping with defined roles (LEAD, DEPUTY, SECRETARY, ACCOUNTANT, MEMBER).
-- **PMT / PPI** — poverty measurement methodologies referenced as poverty score types.
+- **Farmer Register** — the primary register of individual farmer records within Farmer Registry.
+- **Household Register** — the register of farmer household records within Farmer Registry.
+- **Farmer Extensions** — the extension layer (Odoo modules) that adds farmer-domain tables on top of the base registry platform.
+- **G2PRegister** — abstract base class for all register models; provides `internal_record_id`, `functional_record_id`, `record_name`, `status`, `link_internal_record_id`, and change management fields.
+- **G2PPerson** — mixin providing person-level fields (name, date of birth, gender, marital status, foundational ID, phone, email).
+- **G2PGeo** — mixin providing point-location fields (latitude, longitude, address components).
+- **G2PGeoShape** — mixin providing polygon/boundary geometry data.
+- **G2PRegisterHistory** — abstract base for history/snapshot tables that shadow each register model.
+- **link_internal_record_id** — the foreign-key mechanism used by supporting tables to link back to their parent register record.
+- **Helm wrapper chart** — the Farmer Registry-specific Helm chart that wraps the base registry chart as a dependency.
+- **branch-name-equals-version** — the versioning convention where the release branch name equals the version tag (e.g., branch `1.1.0` produces tag `1.1.0`).
 
 ## Cross-references
 
-- OpenG2P Registry Platform (the base platform Farmer Registry extends)
-- Registry Concepts (defines the concept of a "register")
-- Registry Features (all of which are inherited by Farmer Registry)
-- Registry Versions (versioning information applies to Farmer Registry)
-- openg2p-registry-gen2-extensions repository (houses the farmer extension package)
-- openg2p-registry-gen2-core repository (defines G2PRegister, G2PPerson, G2PGeo, G2PGeoShape, G2PRegisterHistory base classes)
-- National Social Registry (sibling registry product on the same platform)
+- OpenG2P Registry Platform (the base platform Farmer Registry is built on)
+- OpenG2P Registry Gen2 Extensions repository (`openg2p-registry-gen2-extensions`) — farmer extension source code
+- Farmer Registry GitHub repository (`github.com/OpenG2P/farmer-registry`)
+- Registry Platform features documentation
+- Registry release notes (platform-level, covering Farmer Registry releases)
+- Household (register within Farmer Registry)
+- Farmer (register within Farmer Registry)
 
 ## Notes for synthesis
 
-- The source does not document API endpoints or UI surfaces — only the data model layer. Entity synthesis should note this gap and look to the registry platform and extensions repos for API/UI coverage.
-- The Poverty Score table is linked to a Household, not a Farmer — this is worth surfacing explicitly in entity pages to avoid confusion.
-- Livestock is linked to a Land record (not directly to a Farmer), which is a non-obvious indirection that entity synthesis should flag.
-- The source references Registry versions but does not enumerate them; the `registry/versions/` page is the authoritative source for that detail.
-- Enum values are fully documented in this source and should be treated as high-confidence for entity pages describing the Farmer domain model.
+- The document is dense with column-level detail for all nine domain tables; the entity page for Farmer Registry should characterise these tables by role and meaning rather than reproduce the column lists — the source itself and the GitHub extension repository are authoritative for column spellings.
+- Livestock links to Land (not Farmer directly); this indirect hierarchy is non-obvious and worth surfacing in the entity page's data model section.
+- The Poverty Score table is linked to Household, not Farmer — which implies poverty assessment is a household-level construct in this model.
+- No API surface or authentication information is present in this source; those details must come from the registry platform documentation or extension OpenAPI specs.
+- Version 1.1.0 was released on 08-May-2026, one day before the current date — this is the freshest release at time of ingest.
