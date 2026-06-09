@@ -37,15 +37,22 @@ sources:
       - .github
     # Only repos to include. Empty list means "include all that pass deny + auto filters".
     allow: 
-      - openg2p-registry-gen2-celery
-      - openg2p-registry-gen2-staff-portal-ui
-      - openg2p-registry-gen2-apis
-      - openg2p-registry-gen2-core
+      - registry-platform
       - farmer-registry
       - national-social-registry
-      - openg2p-registry-gen2-deployment
-      - openg2p-registry-gen2-ui-widgets
-      - openg2p-registry-gen2-standards
+      - openg2p-deployment
+      - openg2p-commons-deployment
+      - openg2p-helm
+      - awe
+      - audit-manager
+      - postgres-init
+      - audit-manager
+      - openg2p-staff-portal-ui
+      - keycloak-init
+      - openg2p-iam-service
+      - id-generator
+      - openg2p-iam-service-deployment
+      -  
 
     # Files to extract per repo (glob patterns, anchored at repo root).
     extract_globs:

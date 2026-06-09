@@ -1,0 +1,718 @@
+# Deployment-knowledge taxonomy — the completeness spec for a superhuman
+# OpenG2P Registry deployment advisor.
+#
+# Each AREA has a `weight` (1-5 deployment impact). Each CELL is one unit of
+# knowledge the advisor must hold. The scanner (tools/src/elicit/scan.ts)
+# classifies every cell covered/partial/gap against the wiki, scores priority,
+# and emits the gap ledger. `tacit_likely: true` marks cells the docs can't
+# close — those route to expert interview / artifact harvest.
+#
+# Fields per cell:
+#   question      — the thing the advisor must be able to answer
+#   why           — why it matters for a deployment
+#   tacit_likely  — true if experiential knowledge (docs insufficient)
+#   axes          — the decision dimensions this varies on
+#   keywords      — substrings the scanner matches against wiki page text
+#   expect_tags   — wiki tags that would indicate coverage
+#   expect_slugs  — specific wiki slugs expected to cover this (best signal)
+#   elicit        — questions to put to an expert when this is a gap
+#   artifacts     — real artifacts to request that would close the gap
+
+version: 1
+
+areas:
+  - id: requirements-elicitation
+    title: Requirements elicitation (pre-deployment discovery)
+    weight: 4
+    cells:
+      - id: requirements-elicitation.program-scope
+        question: What program/registry is being deployed, who owns it, and what is the end-to-end use case?
+        why: Anchors every later decision; wrong scope = wrong everything.
+        tacit_likely: false
+        axes: [program-type, owner]
+        keywords: [use case, programme, registry typology, implementing organisation]
+        expect_tags: [playbook, registry]
+        expect_slugs: [playbook-registry-use-case-implementation]
+        elicit:
+          - What questions, beyond the playbook's Phase-1 items, do you always end up asking a new client that aren't written down?
+        artifacts: [a filled requirements doc from a real past engagement]
+      - id: requirements-elicitation.scale-volumetrics
+        question: How do current and 5-year record volumes, user counts, and traffic translate into topology and sizing?
+        why: Drives node tier, DB sizing, replica counts.
+        tacit_likely: true
+        axes: [scale, growth]
+        keywords: [volumetric, record volume, 5-year, capacity]
+        expect_tags: [deployment]
+        expect_slugs: [source-gitbook-deployment-resource-requirements]
+        elicit:
+          - Give concrete record-count thresholds where you change topology or DB sizing, with a real example.
+        artifacts: [a sizing spreadsheet or capacity calc from a real site]
+      - id: requirements-elicitation.data-residency
+        question: What data-residency / sovereignty / regulatory constraints apply and how do they shape hosting?
+        why: Often legally binding; constrains cloud vs on-prem and region.
+        tacit_likely: true
+        axes: [country, regulatory]
+        keywords: [data residency, sovereignty, within country, on-premises]
+        expect_tags: [deployment, security]
+        elicit:
+          - Which countries have forced an architecture change for residency, and what exactly changed?
+        artifacts: [a redacted compliance/residency requirement from a real engagement]
+      - id: requirements-elicitation.brownfield-migration
+        question: How is existing beneficiary data assessed and migrated (greenfield vs brownfield)?
+        why: Brownfield adds an ETL/cutover track that dominates timelines.
+        tacit_likely: true
+        axes: [existing-system, data-form]
+        keywords: [brownfield, existing data, migration, cutover, import]
+        expect_tags: [migration, deployment]
+        elicit:
+          - Walk through a real brownfield import — source system, ETL approach, what broke, cutover strategy.
+        artifacts: [migration runbook / ETL scripts from a real brownfield site]
+
+  - id: infra-topology
+    title: Infrastructure topology & sizing
+    weight: 5
+    cells:
+      - id: infra-topology.node-tiers
+        question: How to choose single vs three-node vs full-scale, and what does each require?
+        why: The foundational topology decision; drives all sizing.
+        tacit_likely: false
+        axes: [scale, availability, environment]
+        keywords: [single-node, three-node, full-scale, deployment architecture]
+        expect_tags: [deployment, kubernetes]
+        expect_slugs: [concept-openg2p-deployment, source-gitbook-deployment-concepts-openg2p-deployment-model]
+        elicit:
+          - At what record volume / user count do you move three-node → full-scale, and what breaks first if you don't?
+        artifacts: [node spec + values.yaml from a three-node and a full-scale prod site]
+      - id: infra-topology.hardware-sizing
+        question: What concrete CPU/RAM/disk does each node/service need at a given scale?
+        why: Under-provisioning fails; over-provisioning wastes scarce gov budget.
+        tacit_likely: true
+        axes: [scale, service]
+        keywords: [resource requirements, cpu, memory, disk, sizing, hardware]
+        expect_tags: [deployment]
+        expect_slugs: [source-gitbook-deployment-resource-requirements]
+        elicit:
+          - Give real per-service resource numbers that worked (and ones that didn't) at a named scale.
+        artifacts: [actual resources.requests/limits from a production values.yaml]
+      - id: infra-topology.cloud-vs-onprem-airgapped
+        question: How does the deployment differ across cloud, on-prem, and air-gapped?
+        why: Three substantially different execution paths and skill needs.
+        tacit_likely: true
+        axes: [environment]
+        keywords: [aws, on-premises, air-gapped, gitlab, cloud]
+        expect_tags: [deployment, infrastructure]
+        expect_slugs: [source-gitbook-deployment-deployment-guide-air-gapped-deployment-setup-using-gitlab]
+        elicit:
+          - What are the non-obvious gotchas unique to air-gapped vs on-prem vs cloud that aren't in the docs?
+        artifacts: [an air-gapped install runbook from a real engagement]
+
+  - id: kubernetes-cluster
+    title: Kubernetes cluster setup (RKE2 / Rancher / Istio)
+    weight: 5
+    cells:
+      - id: kubernetes-cluster.rke2-rancher
+        question: How is the RKE2 cluster and Rancher management set up and operated?
+        why: The substrate everything runs on.
+        tacit_likely: false
+        axes: [environment, ha]
+        keywords: [rke2, rancher, kubernetes, cluster setup]
+        expect_tags: [kubernetes, deployment, infrastructure]
+        expect_slugs: [concept-openg2p-deployment]
+        elicit:
+          - What RKE2/Rancher setup steps do you always have to fix by hand that the automation doesn't cover?
+        artifacts: [a real cluster bootstrap script set]
+      - id: kubernetes-cluster.master-quorum
+        question: How many control-plane nodes, and how is etcd quorum protected?
+        why: Quorum loss = cluster down; recovery is painful.
+        tacit_likely: false
+        axes: [ha]
+        keywords: [master node, control plane, etcd, quorum]
+        expect_tags: [kubernetes]
+        expect_slugs: [source-gitbook-deployment-deployment-guide-kubernetes-master-nodes]
+        elicit:
+          - Describe a real etcd quorum-loss incident and exactly how you recovered.
+        artifacts: [an etcd recovery runbook]
+      - id: kubernetes-cluster.istio-ingress
+        question: How is Istio configured as service mesh + ingress gateway, and what tuning is needed?
+        why: All external traffic + mTLS + routing flows through it.
+        tacit_likely: true
+        axes: [environment, scale]
+        keywords: [istio, ingress, gateway, service mesh, mtls]
+        expect_tags: [deployment, kubernetes]
+        elicit:
+          - What Istio settings have you had to tune in production that defaults get wrong?
+        artifacts: [a real Istio Gateway/VirtualService config]
+      - id: kubernetes-cluster.storage
+        question: How is persistent storage (NFS, PVCs, StorageClass, MinIO) provisioned and sized?
+        why: Stateful data + object storage; resize/restore are common pain points.
+        tacit_likely: true
+        axes: [environment, scale]
+        keywords: [nfs, persistent volume, pvc, storageclass, minio, object storage]
+        expect_tags: [deployment, infrastructure]
+        elicit:
+          - What storage layout do you standardise on, and what PVC/NFS failures recur?
+        artifacts: [storage layout + StorageClass definitions from a real site]
+
+  - id: data-layer
+    title: Data layer (PostgreSQL, OpenSearch, Kafka, Redis)
+    weight: 5
+    cells:
+      - id: data-layer.postgres-placement
+        question: In-cluster vs external/standalone PostgreSQL — when, and how is it set up?
+        why: The single most important stateful component.
+        tacit_likely: true
+        axes: [scale, ha, environment]
+        keywords: [postgresql, postgres, external database, standalone]
+        expect_tags: [deployment]
+        elicit:
+          - At what point do you move Postgres out of the cluster, and how do you migrate it live?
+        artifacts: [Postgres config (postgresql.conf/HBA) from a real prod site]
+      - id: data-layer.postgres-ha-tuning
+        question: How is PostgreSQL sized, tuned, and made highly available?
+        why: Performance + uptime of the whole platform depend on it.
+        tacit_likely: true
+        axes: [scale, ha]
+        keywords: [postgres, replication, tuning, high availability, connection pool]
+        expect_tags: [deployment]
+        elicit:
+          - What Postgres tuning params / HA setup do you always apply that aren't documented?
+        artifacts: [a tuned postgresql.conf + HA topology from production]
+      - id: data-layer.reporting-pipeline
+        question: How are OpenSearch + Kafka/Debezium CDC + Superset set up for logs and reporting?
+        why: The reporting/observability data plane.
+        tacit_likely: false
+        axes: [scale]
+        keywords: [opensearch, kafka, debezium, cdc, superset, reporting]
+        expect_tags: [monitoring, deployment]
+        elicit:
+          - What CDC/OpenSearch pitfalls have you hit at scale?
+        artifacts: [a real reporting-pipeline config]
+      - id: data-layer.redis-broker
+        question: How is the Redis broker for Celery deployed and sized?
+        why: Async pipeline depends on it (broker is Redis, not RabbitMQ).
+        tacit_likely: false
+        axes: [scale]
+        keywords: [redis, celery, broker]
+        expect_tags: [deployment, celery]
+        expect_slugs: [concept-openg2p-stack]
+        elicit:
+          - Any Redis/Celery scaling or persistence issues seen in production?
+        artifacts: [Redis subchart values from a real site]
+
+  - id: identity-access
+    title: Identity & access (Keycloak + national ID)
+    weight: 5
+    cells:
+      - id: identity-access.keycloak-init
+        question: How are Keycloak realms, clients, roles, themes, and users provisioned (keycloak-init)?
+        why: Every module authenticates here; misconfig blocks all logins.
+        tacit_likely: false
+        axes: [environment]
+        keywords: [keycloak, realm, client, keycloak-init, oidc]
+        expect_tags: [iam, keycloak, authentication]
+        expect_slugs: [concept-iam-rbac, source-gitbook-deployment-deployment-guide-keycloak-keycloak-init-automation]
+        elicit:
+          - What Keycloak client/realm settings do you always hand-fix after keycloak-init?
+        artifacts: [a real keycloak-init config / realm export (sanitised)]
+      - id: identity-access.keycloak-hardening
+        question: How is Keycloak hardened (password policy, brute-force lockout, MFA) per realm?
+        why: Government-grade auth security baseline.
+        tacit_likely: false
+        axes: [security]
+        keywords: [keycloak, mfa, brute force, password policy, hardening]
+        expect_tags: [security, keycloak, iam]
+        expect_slugs: [source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security]
+        elicit:
+          - What hardening do you apply beyond the docs, and what have clients pushed back on?
+        artifacts: [a hardening checklist used on a real engagement]
+      - id: identity-access.national-id-integration
+        question: How is the country's foundational ID (MOSIP / eSignet / Fayda / Aadhaar / PHILSYS) integrated for verification?
+        why: Per-country, high-variation, central to onboarding beneficiaries.
+        tacit_likely: true
+        axes: [country, id-system]
+        keywords: [mosip, esignet, fayda, aadhaar, philsys, foundational id, oidc]
+        expect_tags: [iam, integration]
+        elicit:
+          - For each national ID system you've integrated, what was different and what broke?
+        artifacts: [a national-ID integration config + sequence from a real site]
+      - id: identity-access.national-id-mosip-esignet
+        question: How is the MOSIP + eSignet stack integrated for authentication and KYC?
+        why: The most common foundational-ID stack OpenG2P integrates with; intricate and version-sensitive.
+        tacit_likely: true
+        axes: [country, id-system, version]
+        keywords: [mosip, esignet, oidc, kyc, authentication, ida]
+        expect_tags: [iam, integration]
+        elicit:
+          - Walk through a real MOSIP/eSignet integration — client setup, OIDC config, KYC flow, and what version mismatches caused.
+        artifacts: [a sanitised eSignet/MOSIP client + OIDC config from a real site]
+      - id: identity-access.national-id-country-variants
+        question: How does national-ID integration differ across countries (Fayda, Aadhaar, PHILSYS, and others)?
+        why: Each country's ID system has its own API, auth model, and quirks — pure experiential knowledge.
+        tacit_likely: true
+        axes: [country, id-system]
+        keywords: [fayda, aadhaar, philsys, national id, foundational id, verification]
+        expect_tags: [iam, integration]
+        elicit:
+          - For each country ID system you've worked with, what's the integration mechanism and the non-obvious pitfalls?
+          - Which support biometrics / OTP / demographic auth, and how does that change the registry flow?
+        artifacts: [a per-country ID-integration comparison from real engagements]
+
+  - id: networking-dns-tls
+    title: Networking, DNS & TLS
+    weight: 4
+    cells:
+      - id: networking-dns-tls.public-vs-vpn
+        question: How is the public-vs-VPN split set up (citizen portals public; admin behind WireGuard)?
+        why: Core security perimeter of every deployment.
+        tacit_likely: false
+        axes: [environment, security]
+        keywords: [wireguard, vpn, private access channel, public, bastion]
+        expect_tags: [deployment, security]
+        expect_slugs: [source-gitbook-deployment-deployment-guide-private-access-channel]
+        elicit:
+          - How do you decide the PAC/WireGuard layout, and what access issues recur?
+        artifacts: [a real WireGuard/PAC config]
+      - id: networking-dns-tls.dns-tls
+        question: How are DNS and TLS certificates handled across cloud (Route53/ACM) and on-prem (Let's Encrypt/self-signed)?
+        why: Cert/DNS misconfig is a top cause of failed first deployments.
+        tacit_likely: false
+        axes: [environment]
+        keywords: [dns, route53, acm, certificate, letsencrypt, tls, self-signed]
+        expect_tags: [deployment]
+        expect_slugs: [source-gitbook-deployment-concepts-dns-and-certificates]
+        elicit:
+          - What DNS/TLS mistakes do new deployers always make?
+        artifacts: [DNS + cert setup notes from a real site]
+      - id: networking-dns-tls.external-connectivity
+        question: How is connectivity to external systems (IPsec VPN, partner endpoints) established?
+        why: Integrations to ID providers / payment systems need secure links.
+        tacit_likely: true
+        axes: [integration]
+        keywords: [ipsec, strongswan, vpn gateway, external system]
+        expect_tags: [deployment]
+        elicit:
+          - Describe a real external-system link setup and its failure modes.
+        artifacts: [an IPsec/strongSwan config from a real engagement]
+
+  - id: application-config
+    title: Application configuration (Helm / commons / values)
+    weight: 4
+    cells:
+      - id: application-config.commons-helm
+        question: How do the commons-base / commons-services charts and the module umbrella chart fit and install?
+        why: The install order + commons split is non-obvious and error-prone.
+        tacit_likely: false
+        axes: [environment]
+        keywords: [commons, helm, umbrella chart, values, subchart]
+        expect_tags: [deployment, helm]
+        expect_slugs: [concept-openg2p-deployment, entity-openg2p-registry-gen2-deployment, source-gitbook-deployment-concepts-openg2p-commons-helm-chart]
+        elicit:
+          - What values.yaml overrides do you always set that aren't defaulted sensibly?
+        artifacts: [a complete production values.yaml (sanitised)]
+      - id: application-config.db-seed-sequencing
+        question: How does db-seed sequencing (wait-for-ping init chain) work and fail?
+        why: Seed ordering failures block first boot.
+        tacit_likely: true
+        axes: [environment]
+        keywords: [db-seed, init container, seed, migration, ping]
+        expect_tags: [deployment]
+        elicit:
+          - What db-seed / ORM-migrate ordering issues have you debugged?
+        artifacts: [db-seed logs/config from a real failure]
+      - id: application-config.thin-wrapper
+        question: How is a domain registry built via the thin-wrapper pattern (extension package + wrapper chart)?
+        why: The supported customisation path; the Advisor's Phase-2 build mirrors it.
+        tacit_likely: false
+        axes: [domain]
+        keywords: [thin wrapper, extension, wrapper chart, registryVariant]
+        expect_tags: [registry, helm]
+        expect_slugs: [concept-registry-thin-wrapper-pattern, entity-farmer-registry, entity-national-social-registry]
+        elicit:
+          - What customisations have needed more than the thin-wrapper pattern allows?
+        artifacts: [a real domain extension repo from a non-reference site]
+      - id: application-config.portals-deployment
+        question: How are the Registry portals (Staff Portal + Beneficiary/Self-Service Portal) deployed, themed, and wired to auth?
+        why: Multiple Next.js frontends with their own images, theming, INJI SDK, and Keycloak/session config — a common source of first-deploy friction.
+        tacit_likely: true
+        axes: [environment]
+        keywords: [staff portal, beneficiary portal, self service, portal, theme, cookie_domain]
+        expect_tags: [registry, deployment, gen2]
+        expect_slugs: [entity-openg2p-registry-gen2-staff-portal-ui]
+        elicit:
+          - What portal deployment / theming / auth-wiring steps do you always have to fix by hand?
+        artifacts: [portal deployment + theme config from a real site]
+      - id: application-config.approval-workflow-config
+        question: How is the change-request approval workflow (AWE) configured at deploy time — approval levels, roles, and correction/grievance handling?
+        why: Every registry mutation flows through approvals; mis-config blocks operations. Spans AWE + Keycloak roles + per-register approval levels.
+        tacit_likely: true
+        axes: [program-type]
+        keywords: [approval, workflow, awe, change request, correction, grievance, quorum]
+        expect_tags: [approval-workflow, registry]
+        expect_slugs: [concept-approval-workflow-engine]
+        elicit:
+          - How do you configure approval levels / approver roles for a real registry, and how are corrections and grievance-driven changes handled operationally?
+        artifacts: [an AWE policy + approval-level config from a real deployment]
+
+  - id: registry-subsystems
+    title: Registry subsystems — deduplication, master data, VC, audit
+    weight: 4
+    cells:
+      - id: registry-subsystems.deduplication
+        question: How is beneficiary deduplication / identity resolution deployed and tuned for the Registry?
+        why: Duplicate/ghost beneficiaries are the top fraud and integrity risk; OpenG2P ships a dedicated dedup engine (Duke) but the wiki has nothing on it.
+        tacit_likely: true
+        axes: [scale, data-quality]
+        keywords: [deduplication, dedup, duke, identity resolution, fuzzy match, demographic]
+        expect_tags: [registry, deduplication]
+        elicit:
+          - How do you configure and tune the dedup engine (match rules, thresholds), and how do you handle false positives/negatives at scale?
+          - What dedup failures or fraud patterns have you seen, and how did you respond?
+        artifacts: [a real dedup match-rule set + a tuning writeup]
+      - id: registry-subsystems.master-reference-data
+        question: How is the master / reference data service deployed and seeded for the Registry?
+        why: Registry config (regions, code lists, lookups) depends on shared master data, deployed as its own service and undocumented in the wiki.
+        tacit_likely: true
+        axes: [country]
+        keywords: [master data, reference data, lookup, code list]
+        expect_tags: [registry, deployment]
+        elicit:
+          - What master/reference data must be loaded for a Registry to function, and how do you manage it across environments?
+        artifacts: [a master-data seed set from a real deployment]
+      - id: registry-subsystems.verifiable-credentials
+        question: How are VC issuance and verification (incl. offline verify / ID scanning) deployed for registrants?
+        why: Registry issues/verifies Verifiable Credentials (INJI, smartscanner) — a distinct subsystem with key management, thin in the wiki.
+        tacit_likely: true
+        axes: [country, online-offline]
+        keywords: [verifiable credential, vci, inji, credential, qr, smartscanner, offline verify]
+        expect_tags: [registry, vc]
+        elicit:
+          - Walk through deploying VC issuance + verification for a Registry — components, key management, and offline/QR verification.
+          - What VC interop or device issues have you hit in the field?
+        artifacts: [a VC issuance/verification config + key-management notes (sanitised)]
+      - id: registry-subsystems.audit-logging
+        question: How is audit logging deployed and retained for the Registry (who-did-what trail)?
+        why: Government compliance requires a tamper-evident audit trail; OpenG2P ships an audit-manager service absent from the wiki.
+        tacit_likely: true
+        axes: [security, scale]
+        keywords: [audit, audit log, audit-manager, trail, tamper-evident, retention]
+        expect_tags: [security, registry]
+        elicit:
+          - How do you deploy and configure audit logging, what events are captured, and what retention/compliance requirements have clients imposed?
+        artifacts: [an audit-logging config + retention policy from a real engagement]
+
+  - id: module-composition
+    title: Module composition (Registry + PBMS/SPAR/Bridge/portals)
+    weight: 3
+    cells:
+      - id: module-composition.module-set
+        question: Which modules (Registry, PBMS, SPAR, G2P Bridge, Beneficiary Portal) are deployed for a given program, and how do they wire together?
+        why: Determines scope, infra, and integration surface.
+        tacit_likely: false
+        axes: [program-type]
+        keywords: [pbms, spar, g2p bridge, beneficiary portal, modules]
+        expect_tags: [modules, architecture]
+        expect_slugs: [concept-openg2p-modules]
+        elicit:
+          - How do you decide module scope with a client, and what gets added later vs up front?
+        artifacts: [a module-scope decision from a real program]
+      - id: module-composition.registry-generation
+        question: Which Registry generation/stack is being deployed — Gen2 (FastAPI) or Gen1 (Odoo/ERP) — and how do their deployments differ?
+        why: OpenG2P has two parallel Registry stacks with very different deployment models; the advisor targets Gen2 but must recognise and scope a Gen1 case.
+        tacit_likely: false
+        axes: [stack]
+        keywords: [gen2, gen1, odoo, erp, fastapi, registry-platform, social-registry]
+        expect_tags: [registry, architecture]
+        expect_slugs: [comparison-registry-gen2-architecture]
+        elicit:
+          - When do you encounter Gen1/Odoo registries vs Gen2, and what are the deployment differences and migration paths?
+        artifacts: [a Gen1-vs-Gen2 deployment comparison if available]
+
+  - id: additional-modules
+    title: Additional modules — PBMS, SPAR, G2P Bridge
+    weight: 4
+    cells:
+      - id: additional-modules.pbms-deployment
+        question: How is PBMS (Programme & Beneficiary Management System) deployed and wired to the Registry?
+        why: Turns a registry into actual programme enrolment + benefit calculation; thinly documented in the wiki.
+        tacit_likely: true
+        axes: [program-type, scale]
+        keywords: [pbms, programme management, beneficiary management, benefit, enrolment]
+        expect_tags: [pbms, modules, deployment]
+        expect_slugs: [concept-openg2p-modules]
+        elicit:
+          - Walk through deploying PBMS alongside a Registry — what infra/config it adds and how it connects.
+          - What PBMS-specific failures or gotchas have you hit?
+        artifacts: [a PBMS values.yaml / deployment config from a real site]
+      - id: additional-modules.spar-deployment
+        question: How is SPAR (Social Protection Account Registry) deployed and integrated for payment routing?
+        why: Holds the financial-account data disbursement depends on; almost no wiki coverage.
+        tacit_likely: true
+        axes: [program-type]
+        keywords: [spar, account registry, financial account, payment routing]
+        expect_tags: [spar, modules]
+        expect_slugs: [concept-openg2p-modules]
+        elicit:
+          - How is SPAR deployed and populated, and how does it feed the disbursement path?
+        artifacts: [a SPAR deployment + account-mapping config from a real site]
+      - id: additional-modules.g2p-bridge-deployment
+        question: How is G2P Bridge deployed and connected to payment systems / banks / PSPs?
+        why: The actual money-movement layer — highest-stakes, least-documented integration.
+        tacit_likely: true
+        axes: [country, payment-system]
+        keywords: [g2p bridge, disbursement, payment, bank, psp, mapper]
+        expect_tags: [g2p-bridge, modules]
+        expect_slugs: [concept-openg2p-modules]
+        elicit:
+          - For each payment system / bank you've integrated via G2P Bridge, what was different and what broke?
+          - What reconciliation / failure-handling does a real disbursement flow need?
+        artifacts: [a G2P Bridge connector config + a reconciliation runbook (sanitised)]
+      - id: additional-modules.payment-rails-integration
+        question: How are downstream payment rails (banks, mobile money, PSPs) actually connected and tested?
+        why: The last mile of G2P — per-country, per-provider, almost entirely tacit.
+        tacit_likely: true
+        axes: [country, payment-system]
+        keywords: [payment rail, mobile money, bank integration, psp, settlement]
+        expect_tags: [integration, g2p-bridge]
+        elicit:
+          - What does it take to onboard a new payment provider end-to-end, and how do you test it safely before real money flows?
+        artifacts: [a payment-provider onboarding checklist from a real engagement]
+
+  - id: integrations
+    title: Integrations (partner ingest, DCI, notifications, ODK)
+    weight: 3
+    cells:
+      - id: integrations.partner-ingest
+        question: How are partner data feeds onboarded (signature patterns, data models, ingest pipeline)?
+        why: Primary inbound data path for many registries.
+        tacit_likely: true
+        axes: [integration]
+        keywords: [partner, ingest, data model, signature pattern]
+        expect_tags: [partner-api, ingestion]
+        expect_slugs: [flow-partner-ingest, entity-openg2p-registry-gen2-core]
+        elicit:
+          - Walk through onboarding a real partner feed and the config you had to insert.
+        artifacts: [a real set of ingest signature/semantic/template rows]
+      - id: integrations.notifications
+        question: How are SMS/email notifications (Novu) and ODK enumeration integrations set up?
+        why: Common operational requirements for field programs.
+        tacit_likely: false
+        axes: [integration]
+        keywords: [novu, notification, sms, email, odk]
+        expect_tags: [integration, deployment]
+        elicit:
+          - What notification/ODK integration issues recur in the field?
+        artifacts: [a Novu/ODK integration config from a real site]
+      - id: integrations.field-enumeration
+        question: How is field/offline enumeration deployed (ODK, mobile app, FormIO, smartscanner) to populate the Registry?
+        why: Many registries are populated by field agents offline — a whole toolchain (ODK/mobile/forms/scanning) the wiki barely covers.
+        tacit_likely: true
+        axes: [connectivity, devices]
+        keywords: [odk, enumeration, mobile, formio, smartscanner, offline, field agent]
+        expect_tags: [integration, registry]
+        elicit:
+          - Walk through a real field-enumeration setup — tools, devices, offline sync, and what breaks in low-connectivity sites.
+        artifacts: [a field-enumeration toolchain + sync config from a real program]
+      - id: integrations.data-sharing-interop
+        question: How is standards-based data sharing & interoperability deployed (DCI / G2P Connect / IUDX)?
+        why: The Registry exposes and consumes data via interop standards; configuring conformant endpoints and onboarding partners is intricate and under-documented.
+        tacit_likely: true
+        axes: [integration, standard]
+        keywords: [dci, g2p connect, g2pconnect, iudx, data share, interoperability, sync search]
+        expect_tags: [integration, standards]
+        expect_slugs: [entity-openg2p-registry-gen2-standards]
+        elicit:
+          - How do you stand up DCI/G2P-Connect endpoints and onboard a data-sharing partner, and what conformance issues recur?
+        artifacts: [a DCI/G2P-Connect endpoint + partner config from a real integration]
+
+  - id: observability-ops
+    title: Observability & day-2 operations
+    weight: 3
+    cells:
+      - id: observability-ops.monitoring-stack
+        question: How are Prometheus/Grafana, Fluentd/OpenSearch logging, and alerting (Slack/Netdata) set up?
+        why: Without it, production issues are invisible.
+        tacit_likely: false
+        axes: [scale]
+        keywords: [prometheus, grafana, fluentd, opensearch, alert, netdata]
+        expect_tags: [monitoring, deployment]
+        elicit:
+          - What alerts do you always add that the defaults miss?
+        artifacts: [an Alertmanager/alert rule set from production]
+      - id: observability-ops.day2-runbooks
+        question: What are the routine day-2 operations (finding URLs, scaling, rerunning jobs, cache cleanup)?
+        why: The operator's daily reality; determines handover quality.
+        tacit_likely: true
+        axes: []
+        keywords: [runbook, scaling down, rerun jobs, cache cleanup, urls]
+        expect_tags: [operations, deployment]
+        elicit:
+          - What day-2 tasks do operators always get stuck on?
+        artifacts: [an operator runbook from a real handover]
+      - id: observability-ops.reporting-analytics
+        question: How is program reporting & analytics deployed for the Registry (Superset dashboards, CDC → OpenSearch, M&E feeds)?
+        why: Beyond ops metrics — the program-level reporting / M&E the registry must feed, via a distinct Kafka/Debezium → OpenSearch → Superset pipeline.
+        tacit_likely: false
+        axes: [scale]
+        keywords: [superset, reporting, analytics, m&e, monitoring and evaluation, dashboard, insight]
+        expect_tags: [monitoring, reporting]
+        elicit:
+          - What reporting/M&E dashboards do real programs need, and what CDC/OpenSearch/Superset setup and pitfalls have you hit?
+        artifacts: [a Superset dashboard set + the reporting pipeline config from a real site]
+
+  - id: security-compliance
+    title: Security & compliance
+    weight: 5
+    cells:
+      - id: security-compliance.baseline
+        question: What is the security baseline (token handling, CORS/CSRF, headers, ClamAV) and the pentest-remediation posture?
+        why: Government data; formally audited (GHSC A+); non-negotiable.
+        tacit_likely: false
+        axes: [security]
+        keywords: [security, pentest, clamav, cors, csrf, httponly, owasp]
+        expect_tags: [security]
+        expect_slugs: [concept-openg2p-security]
+        elicit:
+          - What security findings recur across sites, and what's your standard remediation?
+        artifacts: [a remediation checklist / pentest response from a real engagement]
+      - id: security-compliance.data-protection
+        question: How is PII / beneficiary-data protection handled at rest, in transit, and in backups?
+        why: Legal + ethical core of a social-protection system.
+        tacit_likely: true
+        axes: [security, country]
+        keywords: [pii, encryption, data protection, beneficiary data]
+        expect_tags: [security, privacy]
+        elicit:
+          - What data-protection controls have clients/regulators demanded beyond the defaults?
+        artifacts: [a data-protection control set from a real deployment]
+      - id: security-compliance.consent-management
+        question: How is beneficiary consent management deployed and configured (consent for data use and sharing)?
+        why: Consent is a GovStack building block and a legal requirement for using/sharing registrant data; OpenG2P has a consent module absent from the wiki and taxonomy.
+        tacit_likely: true
+        axes: [country, regulatory]
+        keywords: [consent, consent management, data use, data sharing consent]
+        expect_tags: [security, privacy, consent]
+        elicit:
+          - How is consent captured, stored, and enforced for registrant data, and what have regulators or clients required?
+        artifacts: [a consent configuration / policy from a real deployment]
+
+  - id: backup-dr
+    title: Backup & disaster recovery
+    weight: 5
+    cells:
+      - id: backup-dr.backup-strategy
+        question: How are backups configured (pgBackRest/Barman PITR, etcd snapshots, rancher-backup, restic/NFS)?
+        why: Loss of beneficiary data is catastrophic and unrecoverable.
+        tacit_likely: false
+        axes: [environment, scale]
+        keywords: [backup, pgbackrest, barman, etcd snapshot, restic, pitr]
+        expect_tags: [deployment, operations]
+        elicit:
+          - What's your standard backup topology + RPO/RTO, and where has it failed?
+        artifacts: [a real backup configuration + a tested restore log]
+      - id: backup-dr.recovery
+        question: How is recovery performed (PVC restore, cluster crash, quorum loss, PostgreSQL corruption)?
+        why: Backups are worthless if restore is untested.
+        tacit_likely: true
+        axes: [failure-mode]
+        keywords: [restore, recovery, crash, quorum loss, replication checkpoint]
+        expect_tags: [deployment, operations]
+        elicit:
+          - Describe a real recovery you performed end-to-end and what you wish you'd known.
+        artifacts: [a recovery runbook validated on a real incident]
+
+  - id: deployment-execution
+    title: Deployment execution & automation
+    weight: 5
+    cells:
+      - id: deployment-execution.automation-scripts
+        question: How do the single-node and three-node automation scripts work, and where do they need manual help?
+        why: This IS the automation the Advisor must eventually generate/drive.
+        tacit_likely: true
+        axes: [environment]
+        keywords: [automation, single-node, three-node, shell script, install]
+        expect_tags: [deployment, automation]
+        expect_slugs: [source-gitbook-deployment-automation-single-node-automation]
+        elicit:
+          - Where do the automation scripts reliably fail, and what manual steps do you always add?
+        artifacts: [the actual automation scripts + a deployment log from a real run]
+      - id: deployment-execution.docker-build-publish
+        question: How are images built and published (build.sh/parse_service, develop.txt, registry)?
+        why: Underpins both the Advisor's Phase-2 build and real deployments.
+        tacit_likely: false
+        axes: [environment]
+        keywords: [docker, build, develop.txt, registry, image]
+        expect_tags: [deployment]
+        elicit:
+          - What image-build/publish issues recur (private deps, registry auth, etc.)?
+        artifacts: [a real CI pipeline config for image build/publish]
+      - id: deployment-execution.rancher-catalog
+        question: How is the chart installed/operated via the Rancher app catalog vs raw helm?
+        why: Common production install path; questions.yaml form matters.
+        tacit_likely: false
+        axes: [environment]
+        keywords: [rancher, catalog, app, questions.yaml, uninstall]
+        expect_tags: [deployment]
+        elicit:
+          - What Rancher-catalog install issues do clients hit?
+        artifacts: [a Rancher catalog install walkthrough from a real site]
+      - id: deployment-execution.testing-qa
+        question: How is the Registry deployment tested before go-live (functional, performance, load)?
+        why: A whole QA discipline (OpenG2P ships test and load-test repos); skipping it is a top cause of pilot failure.
+        tacit_likely: true
+        axes: [scale]
+        keywords: [testing, qa, functional test, performance, load test, smoke test]
+        expect_tags: [testing, deployment]
+        elicit:
+          - What functional/performance/load testing do you run before a Registry go-live, at what scale, and what failures has it caught?
+        artifacts: [a test plan + load-test results from a real deployment]
+
+  - id: upgrades-lifecycle
+    title: Upgrades & lifecycle
+    weight: 4
+    cells:
+      - id: upgrades-lifecycle.versioning-upgrade
+        question: How does release versioning work and how is a live deployment upgraded safely?
+        why: Long-lived gov systems need repeatable, safe upgrades.
+        tacit_likely: true
+        axes: [scale]
+        keywords: [release, version, upgrade, helm chart bump, lockstep]
+        expect_tags: [releases, deployment]
+        expect_slugs: [concept-openg2p-releases]
+        elicit:
+          - Walk through a real production upgrade — pre-checks, rollback plan, what broke.
+        artifacts: [an upgrade runbook from a real version bump]
+      - id: upgrades-lifecycle.domain-db-migration
+        question: How are domain changes and PostgreSQL/NFS migrations performed on a running system?
+        why: Real systems move domains, DBs, and storage over their life.
+        tacit_likely: true
+        axes: [failure-mode]
+        keywords: [domain migration, postgres migration, nfs migration, transition]
+        expect_tags: [deployment, migration]
+        elicit:
+          - Describe a real domain/DB/storage migration and its pitfalls.
+        artifacts: [a migration runbook from a real engagement]
+
+  - id: troubleshooting
+    title: Troubleshooting & failure modes
+    weight: 3
+    cells:
+      - id: troubleshooting.common-failures
+        question: What are the most common deployment/runtime failures and their fixes?
+        why: First-line diagnostics; biggest time sink for new deployers.
+        tacit_likely: true
+        axes: [failure-mode]
+        keywords: [troubleshooting, fsnotify, no space, performance, not starting]
+        expect_tags: [deployment, operations]
+        elicit:
+          - Rank the failures you see most across sites and give the fast fix for each.
+        artifacts: [a troubleshooting log / FAQ from real support tickets]
+      - id: troubleshooting.performance
+        question: How is performance degradation diagnosed and tuned in production?
+        why: Slow systems erode trust and cause operational failure.
+        tacit_likely: true
+        axes: [scale]
+        keywords: [performance, slow, tuning, latency, degradation]
+        expect_tags: [operations, deployment]
+        elicit:
+          - What are the top performance bottlenecks at scale and how do you tune them?
+        artifacts: [a perf-tuning writeup from a real site]

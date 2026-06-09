@@ -18,6 +18,9 @@
     "index": "tsx src/cli.ts index",
     "backfill:hashes": "tsx src/cli.ts backfill-hashes",
     "lint": "tsx src/cli.ts lint",
+    "elicit:scan": "tsx src/cli.ts elicit scan",
+    "elicit:guide": "tsx src/cli.ts elicit guide",
+    "elicit:synthesise": "tsx src/cli.ts elicit synthesise",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

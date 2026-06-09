@@ -13,6 +13,9 @@ import { backfillExternalRefs } from "./backfillExternalRefs.js";
 import { backfillRelatedLinks } from "./backfillRelatedLinks.js";
 import { discoverGdrive } from "./discoverGdrive.js";
 import { mirrorPlaybooks } from "./mirror/playbooks.js";
+import { elicitScan } from "./elicit/scan.js";
+import { elicitGuide } from "./elicit/guide.js";
+import { elicitSynthesise } from "./elicit/synthesise.js";
 import { error } from "./util/log.js";
 
 const USAGE = `
@@ -22,6 +25,7 @@ Usage:
   wiki mirror <playbooks>
   wiki discover <gdrive>
   wiki index
+  wiki elicit <scan|guide|synthesise>
   wiki lint
   wiki backfill-hashes              (one-shot — populate source_hash on legacy pages)
   wiki backfill-source-urls         (one-shot — populate source_urls deterministically; no LLM)
@@ -102,6 +106,16 @@ async function main(): Promise<void> {
 
   if (cmd === "backfill-related-links") {
     return await backfillRelatedLinks();
+  }
+
+  if (cmd === "elicit") {
+    if (sub === "scan") return await elicitScan();
+    if (sub === "guide") return await elicitGuide();
+    if (sub === "synthesise" || sub === "synthesize") return await elicitSynthesise();
+    error(`Unknown elicit target: ${sub}`);
+    console.log(USAGE);
+    process.exitCode = 1;
+    return;
   }
 
   if (cmd === "lint") {
