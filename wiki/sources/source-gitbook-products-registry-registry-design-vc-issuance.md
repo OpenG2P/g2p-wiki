@@ -7,12 +7,12 @@ sources:
 related: []
 tags:
   - registry
+  - vc
   - verifiable-credentials
-  - vc-issuance
   - design
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
-confidence: low
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
+confidence: needs-review
 source_hash: 3663fd475fee85c334f556ef8e31cabf2c1077a0911273daac0d45eed7d4b4af
 source_urls:
   - >-
@@ -20,21 +20,20 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/vc-issuance.md` within the OpenG2P Registry product documentation.
+GitBook page at `gitbook/products/registry/registry/design/vc-issuance.md`, under the Registry product's design section.
 
 ## Summary
 
-This page is a stub in the OpenG2P GitBook documentation, marked explicitly as "under development" with no content yet added. It is intended to describe the design of verifiable credential (VC) issuance from the registry, covering credential types, issuance flow, verification, and standards compliance, but all sections are empty.
+This page is a stub marked "under development" with no substantive content yet. It declares sections for overview, credential types, issuance flow, verification, and standards compliance, but all sections are empty. The only informational element is a cross-reference to the Standards Compliance features page.
 
 ## Key claims
 
-- The page is described as covering verifiable credential issuance design from the registry.
-- Planned sections include: Overview, Credential types, Issuance flow, Verification, and Standards compliance.
-- The page is under development; no substantive content has been authored yet.
+- The page is explicitly marked as under development; no content has been added yet.
+- The intended scope covers: credential types, issuance flow, verification, and standards compliance for the Registry.
 
 ## Terminology introduced
 
-- **VC Issuance** — verifiable credential issuance from the registry (term introduced but not yet defined in this source).
+- VC Issuance — verifiable credential issuance from the registry (term used but not yet defined in this source).
 
 ## Cross-references
 
@@ -42,4 +41,4 @@ This page is a stub in the OpenG2P GitBook documentation, marked explicitly as "
 
 ## Notes for synthesis
 
-The entire page is a placeholder. No claims, definitions, or design details can be derived from it. Any synthesis involving VC issuance design in the registry should treat this source as a gap indicator rather than a content source. The existence of the page confirms that VC issuance is a planned or in-progress design area for the Registry product.
+This source carries no substantive information and should not be used to populate entity or concept pages. A future synthesis pass should revisit once the page is populated. The intended sections (credential types, issuance flow, verification, standards compliance) signal that a concept page around verifiable credentials and a flow page for VC issuance are planned but not yet supported by source material.

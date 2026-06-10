@@ -10,12 +10,12 @@ related: []
 tags:
   - deployment
   - kubernetes
-  - pvc
   - nfs
-  - storage
+  - pvc
   - disaster-recovery
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - storage
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: b3c68e7c974a45a53d68e55da954da0878ca9bb77a46f6edd38f71c54eb73e89
 source_urls:
@@ -28,35 +28,33 @@ GitBook deployment guide at `gitbook/deployment/deployment-guide/restore-a-pvc-f
 
 ## Summary
 
-This guide describes how to reconnect Kubernetes pods to their existing NFS-backed data after a complete cluster crash requiring StatefulSet or Deployment recreation. The approach creates a new PersistentVolume (PV) that explicitly references the original NFS subdirectory, then binds a PersistentVolumeClaim (PVC) to it so that redeployed pods attach to the same underlying data. The guide covers verifying NFS data availability, constructing the PV YAML with the correct NFS server IP, share path, and subDir referencing the original PVC folder, applying it via kubectl, deploying services with restored old secrets, and confirming data accessibility.
+This guide describes how to reconnect Kubernetes pods to their existing NFS-backed data after a full cluster crash and rebuild. The procedure involves verifying the NFS data folder is intact, manually creating a PersistentVolume (PV) that points to the original NFS subdirectory, and then deploying services so they auto-bind to the pre-existing PVCs. The guide uses the `nfs.csi.k8s.io` CSI driver for NFS-backed storage with the `nfs-csi` storage class. A critical step is restoring the old Kubernetes secrets alongside the PVs before deploying services, to preserve database credentials and service connectivity.
 
 ## Key claims
 
-- After a cluster crash, data persistence is achieved by creating a PV that points to the original NFS folder and binding the existing PVC to it, rather than provisioning fresh storage.
-- The PV must use `storageClassName: nfs-csi` and the `nfs.csi.k8s.io` CSI driver; the `volumeHandle` encodes NFS host, share path, and full PVC subdirectory name.
-- `claimRef` in the PV YAML must specify the exact PVC name and namespace so the PV binds to the correct claim.
-- `persistentVolumeReclaimPolicy: Retain` is specified, preventing automatic deletion of the underlying NFS data.
-- Old Kubernetes secrets (database passwords, application credentials) must be restored into the new cluster before deploying services; without them, pods cannot authenticate to their data stores even if storage is correctly attached.
-- After applying the PV YAML, the PV enters "Available" state; deploying the service then triggers automatic PVC binding to "Bound" state.
-- The `mountPermissions: '0777'` attribute is set on the NFS CSI volume to ensure pod access.
+- After a cluster crash, data in NFS persists and can be reattached by creating a new PV that references the original NFS subdirectory path and binding it to the original PVC name.
+- PVs must be created before deploying services so that the service pods automatically bind to the existing PVCs.
+- The `pv.yaml` must specify the correct PV name (matching the original), the exact NFS server IP, share path, and subdirectory (which encodes both namespace and PVC identity).
+- The `claimRef` block in the PV spec pre-binds the PV to a specific PVC by name and namespace, ensuring correct attachment.
+- `persistentVolumeReclaimPolicy: Retain` is used, which preserves the NFS data even if the PVC is deleted.
+- Old Kubernetes secrets (database passwords, service credentials) must be restored into the new cluster before deploying services; without them, pods will fail to connect to the restored databases.
+- Once the PV is applied, it enters "Available" state; after the service is deployed, the PV transitions to "Bound" automatically.
 
 ## Terminology introduced
 
-- **PV (PersistentVolume)** — a Kubernetes cluster-level storage resource manually created here to reference a specific NFS subdirectory.
-- **PVC (PersistentVolumeClaim)** — a namespace-scoped claim that binds to a PV; StatefulSet pods reference PVCs by name.
-- **nfs-csi** — the storage class name used in OpenG2P deployments for NFS-backed persistent volumes via the `nfs.csi.k8s.io` CSI driver.
-- **subDir** — the NFS CSI volume attribute that pins the volume to a specific subdirectory on the NFS share, named after the original PVC.
+- **NFS CSI driver** (`nfs.csi.k8s.io`) — the Container Storage Interface driver used to provision NFS-backed PersistentVolumes in OpenG2P Kubernetes deployments.
+- **nfs-csi** — the storage class name used for NFS-backed volumes in the OpenG2P deployment environment.
+- **volumeHandle** — a compound string in the CSI spec encoding the NFS server host, share path, and subdirectory; uniquely identifies the NFS-backed volume.
 
 ## Cross-references
 
-- NFS CSI storage class (`nfs-csi`) used as the storage backend for OpenG2P cluster deployments.
-- PostgreSQL StatefulSet pods (e.g., `pbms-postgresql-0`) as the primary consumers of NFS-backed PVCs.
-- Odoo application credentials as an example of secrets that must be restored alongside storage.
-- kubectl CLI for applying manifests and verifying cluster state.
+- Kubernetes StatefulSets and Deployment pods that use persistent storage (e.g., PostgreSQL pods such as `pbms-postgresql-0`)
+- NFS server used as the storage backend for the OpenG2P cluster's storage class
+- Helm chart values / service credential secrets (Odoo, PostgreSQL) that must be restored alongside PVs
 
 ## Notes for synthesis
 
-- The guide is concrete and operational but uses placeholder values (NFS IP `172.29.68.134`, path `/srv/nfs/dev`) that are environment-specific; synthesis passes should not treat these as canonical OpenG2P defaults.
-- The `status: phase` field at the end of the PV YAML snippet appears truncated — likely a documentation artifact, not a valid YAML value.
-- No mention of how to identify the correct original PV names if cluster metadata is lost; this is a gap for operators recovering without prior documentation.
-- Complements the ETCD backup/restore guide; together they cover storage-layer and cluster-state recovery respectively.
+- This guide is narrowly operational; it does not discuss backup strategy, NFS server recovery, or how the original PVC names/UUIDs are discovered after a crash (implies operators must retain this information externally).
+- The YAML example uses a specific real-looking IP (`172.29.68.134`) and namespace (`dev`) — these are illustrative, not canonical cluster values.
+- The guide implicitly assumes the NFS server itself survived the cluster crash; NFS server failure is out of scope.
+- The `status.phase` field in the example YAML is incomplete (truncated), which is a source artifact.

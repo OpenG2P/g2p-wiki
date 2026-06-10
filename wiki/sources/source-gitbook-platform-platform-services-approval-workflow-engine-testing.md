@@ -1,19 +1,17 @@
 ---
-title: 'Approval Workflow Engine: Testing'
+title: Testing — Approval Workflow Engine
 type: source
 slug: source-gitbook-platform-platform-services-approval-workflow-engine-testing
 sources:
   - gitbook/platform/platform-services/approval-workflow-engine/testing.md
-related:
-  - concept-approval-workflow
+related: []
 tags:
-  - approval-workflow
+  - approval-workflow-engine
   - testing
   - pytest
-  - sla
-  - webhook
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+  - platform-services
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 8c9d75dd417db590d12bc3a66cd1e420d358750bb5de3b4d93fca824d96c68e9
 source_urls:
@@ -22,51 +20,52 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/testing.md`, part of the OpenG2P platform services documentation for the Approval Workflow Engine.
+GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/testing.md`, part of the OpenG2P platform-services documentation for the Approval Workflow Engine.
 
 ## Summary
 
-The document describes the Approval Workflow Engine (AWE) test suite — a set of hermetic pytest smoke tests that require no external infrastructure (no Docker, Postgres, Keycloak, or network). Tests run the full FastAPI app over an in-process ASGI transport backed by an in-memory SQLite database via `aiosqlite`, completing in approximately one second. Five test modules cover health/version/config endpoints, policy CRUD and lifecycle, end-to-end approval request flows (happy path, reject, cancel, idempotency, search), HMAC webhook signing, and SLA expiry. The document also describes how to optionally run the suite against a real Postgres instance to catch database-specific behaviour, and notes that the webhook dispatcher integration path is not yet fully covered by automated tests.
+The document describes a hermetic pytest smoke-test suite for the Approval Workflow Engine (AWE). Tests run entirely in-process using an in-memory SQLite database (via `aiosqlite`) and an in-process ASGI transport, with no Docker, Postgres, Keycloak, or network dependencies; the full suite completes in approximately one second. Five test modules cover service health endpoints, policy CRUD and lifecycle, end-to-end approval request flows, HMAC webhook signing, and SLA expiry monitoring. An optional path exists to run the same suite against a real Postgres instance to catch database-specific behaviour. Webhook dispatcher and SLA monitor loops run as `asyncio.Task`s during lifespan but do not tick in smoke tests, requiring a manual integration test for full delivery verification.
 
 ## Key claims
 
-- All smoke tests are hermetic — no Docker, Postgres, Keycloak, or network required; the suite completes in ~1 second.
-- Tests use `aiosqlite` to host the SQLAlchemy schema in-memory and run the FastAPI app via in-process ASGI transport.
-- `test_health.py` verifies that `/v1/awe/config` does **not** leak Keycloak secrets.
-- `test_policies.py` covers policy CRUD, versioning, lifecycle transitions (draft → active), approver resolution (simulate), and authZ (401 for unauthenticated, 403 for non-admin); editing active or archived versions returns `409 AWE-007`.
-- `test_requests_and_tasks.py` covers a two-stage happy path (any-1 stage then all stage), reject path, admin cancel, idempotency via `Idempotency-Key` header, and search by `artifact_type`/`artifact_id`.
-- In the two-stage happy path, alice approving stage 1 with `any-1` mode causes bob's task to flip to `skipped`, then director approval of stage 2 transitions the request to `approved`; the event timeline records `request_created`, `stage_started`, `stage_completed`, `request_approved`.
-- `test_webhook_signing.py` asserts the signing contract: `"sha256=" + HMAC_SHA256(secret, timestamp + "." + body)`; different timestamps produce different signatures for the same body (replay-safety).
-- `test_sla_monitor.py` confirms that one monitor tick flips an overdue task to `expired`, appends a `task_expired` event with `task_id`, `stage_order`, `assignee`, and `due_at`, and enqueues a `webhook_delivery` row in `pending` state pointing at the request's `callback_url`.
-- Running against real Postgres requires `asyncpg` and catches Postgres-specific behaviour (SKIP LOCKED, JSONB coercion) that SQLite silently accepts.
-- The webhook dispatcher and SLA monitor loops are started during lifespan but never tick in smoke tests (they sleep on their poll interval); a dedicated integration test for delivery is flagged as a future addition.
-- The sample `registry.cr.v1` policy payload in the document is reusable against a running dev-mode instance via `curl`.
+- The test suite is hermetic: no Docker, no Postgres, no Keycloak, no network required.
+- SQLAlchemy schema is dropped onto in-memory SQLite via `aiosqlite`; dev-mode auth accepts unsigned JWTs.
+- The full suite runs in approximately one second.
+- `test_health.py` verifies `/v1/awe/health`, `/v1/awe/version`, and `/v1/awe/config` response envelopes, and asserts that `/config` does not leak Keycloak secrets.
+- `test_policies.py` covers policy CRUD, versioning, activation (draft → active), approver resolution via simulate, and AuthZ (401 for unauthenticated, 403 for non-admin); editing an active or archived policy version returns `409 AWE-007`.
+- `test_requests_and_tasks.py` covers a two-stage happy-path flow, a reject path, admin cancel (outstanding tasks flip to `skipped`), idempotency via `Idempotency-Key` header, and search by `artifact_type`/`artifact_id`.
+- The two-stage happy path verifies event timeline events: `request_created`, `stage_started`, `stage_completed`, `request_approved`.
+- HMAC webhook signature format is `"sha256=" + HMAC_SHA256(secret, timestamp + "." + body)`; two signatures with different timestamps differ for the same body, proving replay-safety.
+- `test_sla_monitor.py` verifies that a task with `due_at` in the past is flipped to `expired` by one SLA monitor tick, that a `task_expired` event is appended to the timeline, and that a `webhook_delivery` row is enqueued as `pending`.
+- Running against real Postgres requires only `DATABASE_URL` override; schema is ensured via `Base.metadata.create_all` so no migrations are needed.
+- Webhook dispatcher and SLA monitor run as `asyncio.Task`s during lifespan; in smoke tests they start but never tick (they sleep on their poll interval).
 
 ## Terminology introduced
 
-- **Hermetic tests** — tests with no external dependencies (no Docker, Postgres, Keycloak, network); all infrastructure is in-process.
-- **aiosqlite** — async SQLite driver used as the in-memory database backend for the smoke test suite.
-- **ASGI transport** — in-process transport used by the test client to exercise the FastAPI app without a real HTTP server.
-- **`any-n` mode** — approval stage mode where `n` out of the listed approvers must approve for the stage to complete.
-- **`all` mode** — approval stage mode where every listed approver must approve.
-- **`skipped`** — task status set automatically when a stage completes via `any-n` and the remaining approvers' tasks are no longer needed.
-- **`409 AWE-007`** — error code returned when attempting to edit a policy version that is in `active` or `archived` state.
-- **`Idempotency-Key`** — request header used to deduplicate repeated `POST /requests` calls; same key returns the same `request_id`.
-- **`task_expired`** — event type appended to the request timeline by the SLA monitor when a task's `due_at` passes.
-- **`webhook_delivery`** — table row enqueued in `pending` state by the SLA monitor; eventually consumed by the webhook dispatcher.
-- **SKIP LOCKED** — Postgres-specific locking hint used in the production code path, not testable under SQLite.
+- **AWE** — Approval Workflow Engine; the service under test.
+- **hermetic tests** — tests with zero external dependencies (no Docker, no Postgres, no Keycloak, no network), using in-memory SQLite and in-process ASGI transport.
+- **`any-n` mode** — approval stage mode where any N of the assigned approvers suffices to complete the stage.
+- **`all` mode** — approval stage mode where all assigned approvers must act to complete the stage.
+- **`AWE-007`** — error code returned when attempting to edit an active or archived policy version.
+- **`Idempotency-Key`** — HTTP header used to deduplicate `POST /requests` calls; same key returns the same `request_id`.
+- **SLA monitor** — background loop that flips overdue tasks to `expired` and enqueues `webhook_delivery` rows.
+- **`webhook_delivery`** — table/model tracking outbound webhook dispatch state (`pending` → `delivered`).
+- **`stage_order`** — integer field ordering stages within a policy.
+- **`policy_key`** — string identifier for a policy (e.g., `registry.cr.v1`).
+- **`artifact_type`** — categorisation field on approval requests (e.g., `registry.change_request`).
 
 ## Cross-references
 
-- Approval Workflow Engine (AWE) — the service under test.
-- FastAPI — web framework hosting the AWE application.
-- SQLAlchemy — ORM used for schema management; schema is created via `Base.metadata.create_all` without migrations in test mode.
-- Keycloak — IdP referenced in auth tests; dev-mode accepts unsigned JWTs, and the `/config` endpoint must not leak its secrets.
-- asyncpg — async Postgres driver used in the production code path.
+- Approval Workflow Engine (AWE) — the platform service being tested.
+- Keycloak — referenced as the identity provider whose secrets must not be leaked via `/config`.
+- FastAPI — web framework the AWE is built on; tests use its in-process ASGI transport.
+- SQLAlchemy / asyncpg — ORM and async Postgres driver used in production path.
+- Registry change request — cited as the example `artifact_type` in sample payloads (`registry.change_request`, `registry.cr.v1`).
 
 ## Notes for synthesis
 
-- The document explicitly flags that webhook dispatcher end-to-end delivery is not yet covered by automated tests — a gap worth tracking.
-- The SLA monitor test confirms the `webhook_delivery` row is enqueued but does not exercise the dispatcher consuming it; the two subsystems are tested in isolation only.
-- `409 AWE-007` is an error code documented only in this test file; the main AWE documentation should be checked to confirm it is defined in the error catalogue.
-- The document notes that `Base.metadata.create_all` is used at startup in dev/test mode with no migrations — this differs from a production Alembic migration approach and is worth noting in the entity page if one exists for AWE.
+- The document confirms `stage_order`, `mode` (`any-n`, `all`), `mode_value`, and `rules` as the canonical policy stage schema — useful for the AWE entity page's data model section.
+- The `409 AWE-007` error code for editing non-draft policy versions is a machine-readable contract detail worth capturing in the AWE entity page's state and lifecycle section.
+- The webhook signing format (`sha256=` prefix, `timestamp + "." + body` message) is an explicit contract; the entity page should characterise it rather than enumerate it.
+- The note that webhook delivery integration testing is incomplete ("A dedicated integration test for this path can be added later") is a known gap.
+- Dev-mode auth accepting unsigned JWTs is a test-only behaviour; the entity page should flag this as not reflecting production Keycloak validation.

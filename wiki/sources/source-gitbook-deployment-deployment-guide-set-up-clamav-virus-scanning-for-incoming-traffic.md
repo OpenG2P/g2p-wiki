@@ -1,5 +1,5 @@
 ---
-title: Set up ClamAV Virus Scanning for Incoming Traffic
+title: Set Up ClamAV Virus Scanning for Incoming Traffic
 type: source
 slug: >-
   source-gitbook-deployment-deployment-guide-set-up-clamav-virus-scanning-for-incoming-traffic
@@ -12,11 +12,10 @@ tags:
   - security
   - virus-scanning
   - clamav
-  - clammit
   - kubernetes
   - istio
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 26d114346e29dc0df691e98388dfd5b7b4ef541c805654974f84b517697b03d8
 source_urls:
@@ -29,33 +28,33 @@ GitBook deployment guide at `gitbook/deployment/deployment-guide/set-up-clamav-v
 
 ## Summary
 
-This guide describes how to set up ClamAV antivirus scanning for HTTP ingress traffic on OpenG2P modules running in Kubernetes. The architecture routes all incoming traffic through Clammit (a proxy), which forwards requests to ClamAV for scanning; clean requests are forwarded to the backend service while infected requests are denied. A single ClamAV + Clammit installation in the `clamav-system` namespace serves the entire cluster across all namespaces. Virus scanning is wired per-service by modifying Istio Virtual Service YAML to redirect traffic to the Clammit service and setting an `x-clammit-backend` header pointing to the original destination.
+This guide describes how to enable ClamAV-based virus scanning for HTTP ingress traffic to OpenG2P modules running on Kubernetes. The architecture uses Clammit as a proxy: all incoming traffic is routed through Clammit, which submits request payloads to ClamAV for scanning before forwarding clean requests to the backend service and blocking infected ones. A single ClamAV + Clammit installation serves the entire Kubernetes cluster and can be scaled independently. The configuration is done at the Istio Virtual Service level by redirecting traffic to the Clammit service and setting an `x-clammit-backend` header that tells Clammit where to forward clean requests.
 
 ## Key claims
 
-- This setup applies only to ingress (external HTTP) traffic scanning; service-to-service traffic is not covered.
-- One ClamAV + Clammit deployment in `clamav-system` namespace is sufficient for the entire Kubernetes cluster and can be scaled independently.
-- ClamAV is installed using the Wiremind Helm chart (`wiremind/clamav`) from `https://wiremind.github.io/wiremind-helm-charts`.
-- Clammit is installed using the OpenG2P Helm chart (`openg2p/clammit`) from `https://openg2p.github.io/openg2p-helm`.
-- Per-service virus scanning is enabled by editing the Istio Virtual Service for that service: the route destination is changed to `clammit.clamav-system.svc.cluster.local:80`, and the original backend is passed via the `x-clammit-backend` request header.
-- The OpenG2P Clammit Helm chart and Docker source code are maintained at `https://github.com/openg2p/clammit-k8s`.
+- Virus scanning applies only to external HTTP ingress traffic; service-to-service traffic is not covered.
+- One ClamAV + Clammit installation is sufficient for the entire Kubernetes cluster across all namespaces/sandboxes.
+- ClamAV is installed via the Wiremind Helm chart in a dedicated `clamav-system` namespace.
+- Clammit is installed from the OpenG2P Helm repo (`openg2p/clammit`) also in `clamav-system`.
+- Virus-scan routing is configured per-service at the Istio Virtual Service level: the destination host/port is changed to `clammit.clamav-system.svc.cluster.local:80` and the original destination is encoded in the `x-clammit-backend` request header.
+- If a virus is found, Clammit denies the request; if none found, it forwards to the backend.
 
 ## Terminology introduced
 
-- **Clammit** — a proxy service that intercepts HTTP requests, submits them to ClamAV for virus scanning, and either forwards or rejects them based on the result.
-- **ClamAV** — open-source antivirus engine used to perform the actual virus scan.
-- **`x-clammit-backend`** — HTTP request header used to tell the Clammit proxy where to forward a clean (virus-free) request.
-- **`clamav-system`** — the Kubernetes namespace designated for the shared ClamAV and Clammit installation.
+- **Clammit** — a proxy component that sits in front of a backend service, submits requests to ClamAV for scanning, and either forwards or rejects them based on scan results.
+- **`x-clammit-backend`** — HTTP request header used to specify the original backend destination so Clammit knows where to forward clean traffic.
+- **`clamav-system`** — the dedicated Kubernetes namespace where ClamAV and Clammit are installed cluster-wide.
 
 ## Cross-references
 
-- Istio Virtual Services (used to route per-service traffic through Clammit)
-- Rancher (used as the UI for managing namespaces, Istio Virtual Services, and access control)
-- Social Registry Odoo module (used as the example service in the configuration walkthrough)
-- OpenG2P Helm chart repository (`openg2p/clammit`)
-- Wiremind Helm chart repository (`wiremind/clamav`)
+- OpenG2P modules (e.g., Social Registry Odoo) — modules whose Istio Virtual Services are reconfigured to route through Clammit
+- Istio Virtual Services — the Kubernetes resource edited to enable per-service virus scanning
+- OpenG2P Helm charts (`openg2p/clammit`) — used for Clammit installation
+- Wiremind Helm charts — used for ClamAV installation on Kubernetes
+- Rancher — UI used to navigate and edit Istio Virtual Service YAML
 
 ## Notes for synthesis
 
-- The guide explicitly scopes the solution to ingress traffic only; there is no mention of how to handle virus scanning for inter-service (east-west) traffic, which may be a gap worth tracking.
-- The `x-clammit-backend` header value in the "After" example (`http://social-registry-odoo.dev`) appears to omit the port number that was shown in the general instructions; this minor inconsistency in the example YAML may confuse implementers.
+- The guide is purely operational/deployment-focused; it does not describe which OpenG2P modules have virus scanning enabled by default or whether it is recommended to enable it everywhere.
+- No mention of performance impact or recommended resource sizing for the ClamAV/Clammit deployment, which may be a gap for operators planning capacity.
+- The `x-clammit-backend` header format in the example (`http://social-registry-odoo.dev`) omits the port number, while the prose describes including `{destination_port}`; this minor inconsistency may confuse operators.

@@ -13,9 +13,9 @@ tags:
   - netdata
   - slack
   - alerts
-  - standalone-node
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - standalone
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: f9b2db1e963988b8d801c77a2e3447aebfbfbb8c95cc8d63761fa5363d951418
 source_urls:
@@ -24,35 +24,37 @@ source_urls:
 ---
 ## Origin
 
-GitBook deployment guide at `gitbook/deployment/deployment-guide/set-up-slack-alerts-for-a-standalone-node-using-netdata.md`.
+GitBook page at `gitbook/deployment/deployment-guide/set-up-slack-alerts-for-a-standalone-node-using-netdata.md`, part of the OpenG2P deployment guide series.
 
 ## Summary
 
-This guide provides a step-by-step procedure to install and configure Netdata on a standalone VM and wire it to send health alerts to a Slack channel. Netdata is installed via a kickstart shell script, then configured to use a Slack incoming webhook URL for notifications. A disk usage alarm template is provided as a concrete example, with warn/crit thresholds at 90% and 95% respectively. The guide covers installation, Slack notification configuration, disk alert customisation, service restart, alert testing, and uninstallation.
+This source is a step-by-step operational guide for installing and configuring Netdata on a standalone VM to send Slack alerts. It covers the full lifecycle: installing Netdata via its kickstart script, configuring Slack webhook-based notifications, defining a disk usage alarm threshold, restarting the service to apply changes, and testing alert delivery. An uninstall procedure is also provided. The guide is procedural and environment-specific, targeting sysadmins managing individual nodes rather than Kubernetes clusters.
 
 ## Key claims
 
-- Netdata is installed using `wget -O /tmp/netdata-kickstart.sh https://get.netdata.cloud/kickstart.sh && sh /tmp/netdata-kickstart.sh`.
-- Slack notifications are enabled by setting `SEND_SLACK="YES"`, `SLACK_WEBHOOK_URL`, and `DEFAULT_RECIPIENT_SLACK` in `/etc/netdata/health_alarm_notify.conf` (edited via `sudo ./edit-config health_alarm_notify.conf`).
-- The config directory is `/etc/netdata` or `/opt/netdata/etc/netdata` depending on install method.
-- Disk usage alarms are configured in `health.d/disk_usage.conf`; the example template warns at >90% and raises critical at >95% disk utilisation, checked every 1 minute.
-- Alert delivery can be tested by running `/usr/libexec/netdata/plugins.d/alarm-notify.sh test`.
-- Netdata is uninstalled by re-running the kickstart script with the `--uninstall` flag.
-- Further Netdata documentation is available at `https://learn.netdata.cloud/docs/netdata-agent/installation/linux/`.
+- Netdata is installed via a single `wget`-piped kickstart script from `get.netdata.cloud`.
+- Slack notifications are enabled by setting `SEND_SLACK="YES"` and a `SLACK_WEBHOOK_URL` in `/etc/netdata/health_alarm_notify.conf` (or `/opt/netdata/etc/netdata/health_alarm_notify.conf`).
+- The default Slack recipient channel is configured via `DEFAULT_RECIPIENT_SLACK`.
+- The example disk usage alarm warns at >90% and raises a critical at >95% utilization, checked every 1 minute.
+- Alert delivery can be tested with `/usr/libexec/netdata/plugins.d/alarm-notify.sh test`.
+- Netdata is managed as a `systemd` service (`systemctl restart netdata`).
+- Uninstall uses the same kickstart script with the `--uninstall` flag.
 
 ## Terminology introduced
 
-- **Netdata** — open-source real-time monitoring tool used here for system health alerting on standalone VMs.
+- **Netdata** — open-source real-time monitoring tool used for system/application performance metrics and health alarms.
+- **kickstart script** — Netdata's official installer script fetched from `get.netdata.cloud`.
 - **health_alarm_notify.conf** — Netdata configuration file controlling notification channels including Slack.
-- **health.d/disk_usage.conf** — Netdata alarm definition file for disk space utilisation thresholds.
-- **Slack Incoming Webhook** — Slack integration mechanism used to receive Netdata alarm notifications.
+- **health.d/disk_usage.conf** — Netdata alarm definition file for disk space utilization.
+- **SEND_SLACK / SLACK_WEBHOOK_URL / DEFAULT_RECIPIENT_SLACK** — the three config keys required to enable Slack notifications in Netdata.
 
 ## Cross-references
 
-- Slack webhook creation is cross-referenced to a separate guide for Kubernetes cluster Slack alerts (distinct from this standalone-node guide).
+- The guide cross-links to a companion page for setting up Slack alerts on a Kubernetes cluster (referenced as a separate deployment guide).
+- Relates to the broader OpenG2P deployment guide series covering standalone node operations.
 
 ## Notes for synthesis
 
-- The link provided for creating a Slack webhook points to the Kubernetes cluster Slack alert guide (`set-up-slack-alerts-for-a-kubernetes-cluster`), not an external Slack documentation page — the webhook creation steps are not reproduced here.
-- The disk alert example includes `ENV: sandbox` in the info field, which appears to be a placeholder specific to a sandbox environment rather than a production-ready default.
-- No mention of Netdata Cloud integration or authentication tokens; this covers only the self-hosted agent with local config.
+- This guide is purely operational/procedural; it does not describe any OpenG2P-specific business logic or data model. It belongs to the deployment operations layer.
+- The companion Kubernetes cluster alert guide is referenced by URL but not ingested here; synthesis should note the gap if a Kubernetes equivalent source page is absent.
+- The example disk alarm config contains a literal environment label (`ENV: sandbox`) which is environment-specific and should not be treated as a production default.

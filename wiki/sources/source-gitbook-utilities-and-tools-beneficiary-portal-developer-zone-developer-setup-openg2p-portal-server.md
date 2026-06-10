@@ -1,5 +1,5 @@
 ---
-title: 'OpenG2P Portal Server: Developer Setup'
+title: 'Source: OpenG2P Portal Server — Developer Setup'
 type: source
 slug: >-
   source-gitbook-utilities-and-tools-beneficiary-portal-developer-zone-developer-setup-openg2p-portal-server
@@ -12,9 +12,9 @@ tags:
   - portal-server
   - developer-setup
   - fastapi
-  - installation
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - authentication
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: c11a186caeddb2c017355655fc99144b7e6672d7b6532364960dd770b2f2833b
 source_urls:
@@ -23,46 +23,43 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/utilities-and-tools/beneficiary-portal/developer-zone/developer-setup/openg2p-portal-server.md`, part of the Beneficiary Portal developer documentation.
+GitBook page at `gitbook/utilities-and-tools/beneficiary-portal/developer-zone/developer-setup/openg2p-portal-server.md`, part of the Beneficiary Portal developer zone documentation.
 
 ## Summary
 
-This page documents the installation and local development setup for the OpenG2P Portal Server, a FastAPI-based Python service that powers the Beneficiary (Self-Service) Portal. It requires Python 3.10+, PostgreSQL, and two companion repositories (`openg2p-fastapi-common` and `openg2p-portal-server`). Configuration is driven by a `.env` file that sets database credentials, port, auth cookie settings, and OIDC issuer/JWKS URLs. After installing dependencies and running database migrations, an optional SQL seed step inserts an OAuth provider record (pre-configured for eSignet/MOSIP OIDC) and sets a Base64-encoded private key for `private_key_jwt` client authentication. The server runs on port 8001 by default and exposes Swagger docs at `/docs`.
+This source documents the local developer installation procedure for the OpenG2P Portal Server, a FastAPI-based backend for the beneficiary self-service portal. It covers system prerequisites, Python dependency installation from source (cloning `openg2p-portal-server` and `openg2p-fastapi-common`), environment configuration via a `.env` file, database migration, and an optional database seeding step that inserts a default OAuth provider record wired to an eSignet/MOSIP OIDC flow. The server runs on port 8001 by default and exposes Swagger docs at `/docs`. Authentication is JWT-based, with issuer and JWKS URLs configured externally to support multiple identity providers (Keycloak and eSignet shown as examples).
 
 ## Key claims
 
-- The portal server is built on FastAPI and served via Uvicorn/Gunicorn.
-- It depends on `openg2p-fastapi-common` and `openg2p-fastapi-auth` (both from the OpenG2P GitHub org), installed in development mode from source.
-- The default port is `8001`; the OpenAPI root path is `/v1/selfservice`.
-- Database migrations are run with `python3 main.py migrate`; the server starts with `python3 main.py run`.
-- Authentication is OIDC-based; the `.env` references Keycloak (`keycloak.openg2p.org`) and eSignet (`esignet.openg2p.org`) as default issuers.
-- The seed SQL inserts a single OAuth provider record for eSignet using the `oidc_auth_code` flow with `private_key_jwt` client authentication, PKCE enabled, and scopes `openid profile email`.
-- The client private key is stored in the `auth_oauth_provider` table as a Base64-encoded value loaded from a PEM file.
-- The token map field maps OIDC claims to portal user fields: `sub→user_id`, `name→name`, `email→email`, `phone_number→phone`, `birthdate→birthdate`, `gender→gender`, `address→address`, `picture→picture`, `individual_id→provider_unique_id`.
-- Swagger UI is accessible at `http://localhost:8001/docs` or at the deployed path `https://<host>/v1/selfservice/docs`.
+- The portal server is built on FastAPI with Uvicorn/Gunicorn and uses SQLAlchemy 2.x with PostgreSQL (both `psycopg2` and `asyncpg` drivers listed).
+- Core shared libraries are `openg2p-fastapi-common` and `openg2p-fastapi-auth`, installed from source alongside the portal server.
+- Environment configuration covers database connection, auth cookie security flag, OpenAPI root path (`/v1/selfservice`), and multi-issuer JWT validation via `PORTAL_AUTH_DEFAULT_ISSUERS` and `PORTAL_AUTH_DEFAULT_JWKS_URLS`.
+- The default OAuth provider seeded into `auth_oauth_provider` uses the `oidc_auth_code` flow with `private_key_jwt` client authentication, targeting eSignet endpoints; a Base64-encoded RSA private key is stored in the `client_private_key` column.
+- The OIDC scopes requested are `openid profile email`; token claims are mapped to portal user fields via a string map (`sub:user_id name:name ...`).
+- The `extra_authorize_params` include MOSIP-specific ACR values for biometrics, generated-code, and linked-wallet authentication levels.
+- Database migrations are run with `python3 main.py migrate`; the development server starts with `python3 main.py run`.
 
 ## Terminology introduced
 
-- **openg2p-portal-server** — the FastAPI backend service for the Beneficiary/Self-Service Portal.
-- **openg2p-fastapi-common** — shared FastAPI utilities library used across OpenG2P Python services.
-- **openg2p-fastapi-auth** — shared authentication library providing OIDC/OAuth2 support for OpenG2P FastAPI services.
-- **`private_key_jwt`** — OAuth 2.0 client authentication method where the client signs a JWT with its private key instead of sending a shared secret.
-- **`oidc_auth_code`** — OIDC Authorization Code flow, used as the OAuth flow for the portal's eSignet provider record.
-- **`auth_oauth_provider`** — PostgreSQL table that stores OAuth/OIDC provider configuration for the portal.
-- **`PORTAL_AUTH_COOKIE_SECURE`** — env flag controlling whether the auth session cookie is set with the `Secure` attribute.
+- **openg2p-portal-server** — the FastAPI backend component of the Beneficiary Portal.
+- **openg2p-fastapi-common / openg2p-fastapi-auth** — shared OpenG2P Python libraries providing common FastAPI utilities and authentication middleware.
+- **auth_oauth_provider** — database table storing OAuth/OIDC provider configurations, including endpoints, credentials, and token field mappings.
+- **private_key_jwt** — the client authentication method used; client authenticates to the token endpoint using a signed JWT rather than a client secret.
+- **PORTAL_OPENAPI_ROOT_PATH** — env var setting the URL prefix under which the portal server is mounted (e.g., `/v1/selfservice`).
+- **eSignet** — MOSIP's OIDC-compliant identity provider, used as the default authentication backend for the beneficiary portal.
 
 ## Cross-references
 
-- eSignet (MOSIP identity provider) — used as the default OIDC provider for beneficiary login
-- Keycloak — listed as a secondary default OIDC issuer alongside eSignet
-- MOSIP — referenced via ACR values (`mosip:idp:acr:*`) in the eSignet provider seed data
-- openg2p-fastapi-common repository (`github.com/OpenG2P/openg2p-fastapi-common`)
-- openg2p-portal-server repository (`github.com/OpenG2P/openg2p-portal-server`)
-- Beneficiary Portal (the broader product this server backs)
+- Beneficiary Portal (self-service portal frontend)
+- eSignet (MOSIP identity provider, OIDC token and userinfo endpoints)
+- Keycloak (listed as an alternative/additional JWT issuer)
+- openg2p-fastapi-common (shared Python library)
+- openg2p-fastapi-auth (shared Python auth library)
+- MOSIP (underlying identity platform; ACR values reference MOSIP-specific biometric levels)
 
 ## Notes for synthesis
 
-- The seed SQL hard-codes `id=1` for the OAuth provider record; the synthesis pass for the portal entity should note this is a one-time seed, not idempotent.
-- The callback URL in the seed (`http://selfservice17.openg2p.my/v1/selfservice/oauth2/callback`) appears to be a real but environment-specific test instance URL — not a generic placeholder.
-- The `.env` example omits several fields that appear in the seed SQL (e.g., `client_private_key`, `g2p_id_type`), suggesting the private key is managed separately via the psql seed script, not via env vars.
-- No Docker or Helm references appear in this page; deployment shape must be sourced elsewhere.
+- The seeding SQL includes a hardcoded example `g2p_portal_oauth_callback_url` pointing to a specific deployment (`selfservice17.openg2p.my`); this is example/dev data, not a canonical production URL.
+- The source lists both `psycopg2` and `SQLAlchemy` twice in the dependency list (apparent duplication in the source doc).
+- No information is given about how the portal server integrates with the Social Registry or other OpenG2P backend services — the source is purely a developer setup guide.
+- The `PORTAL_AUTH_COOKIE_SECURE="false"` default suggests this setup is explicitly for local dev, not production.

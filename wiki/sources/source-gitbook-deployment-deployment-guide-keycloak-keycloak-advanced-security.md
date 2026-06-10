@@ -10,9 +10,9 @@ tags:
   - security
   - authentication
   - mfa
-  - deployment
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - password-policy
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: medium
 source_hash: 72d24005852227dd3a2a3d21bd1184be1d95711d3415e82e274731eaf05b7182
 source_urls:
@@ -21,34 +21,32 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/deployment-guide/keycloak/keycloak-advanced-security.md`, part of the OpenG2P deployment guide series for Keycloak.
+GitBook page at `gitbook/deployment/deployment-guide/keycloak/keycloak-advanced-security.md` in the OpenG2P documentation repo.
 
 ## Summary
 
-This guide covers enabling advanced security features in Keycloak for a selected realm, including password strength policies, account lockout via brute-force detection, and multi-factor authentication (MFA). Password strength policies are configured under Authentication > Policies in the Keycloak Admin Console. Account lockout is set under Realm Settings > Security Defenses > Brute Force Detection, with a recommended threshold of 3 failed attempts. MFA is enabled by copying the default Browser flow, naming it "Browser with 2FA", changing the "Browser - Conditional OTP" step from Alternative to Required, and binding it as the active Browser flow. Password expiry and history policy is noted as TODO and not yet documented.
+This guide covers enabling advanced security features in Keycloak for OpenG2P deployments. It describes how to configure password strength policies, account lockout via brute-force detection, and multi-factor authentication (MFA) using OTP. All configurations apply at the realm level. The password expiry and history policy section is marked TODO and is not yet documented.
 
 ## Key claims
 
-- Password strength policies are configured at Keycloak Admin Console → Authentication → Policies.
-- Account lockout (brute-force detection) is configured at Realm Settings → Security Defenses, and the guide recommends locking after 3 wrong password attempts.
-- MFA is enabled by duplicating the Browser flow, setting the "Browser - Conditional OTP" sub-step to Required, and binding the copy as the active Browser flow.
-- All security configurations described apply to the currently selected realm; operators must be mindful of which realm they are modifying.
-- Password expiry and history policy is explicitly marked TODO — not yet implemented or documented.
-- Self-registration configuration is covered in a separate linked guide (Keycloak User self-registration).
+- Password strength policies are configured under Keycloak Admin Console → Authentication Menu → Policies Section.
+- Account lockout is enabled via Realm Settings → Security Defenses → Brute Force Detection, set to lock after 3 failed password attempts.
+- MFA is enabled by copying the default Browser flow, naming it "Browser with 2FA", binding it to the Browser flow, and changing the Browser - Conditional OTP step from `Alternative` to `Required`.
+- Self-registration is covered in a separate guide (`enabling-keycloak-user-self-registration.md`).
+- Password expiry and history policy configuration is documented as TODO (not yet written).
 
 ## Terminology introduced
 
-- **Browser with 2FA** — the name recommended for the copied Browser authentication flow used to enforce two-factor authentication.
-- **Browser - Conditional OTP** — a sub-step within the Browser authentication flow that controls whether OTP (one-time password) is required; set to `Required` to enforce MFA.
-- **Brute force detection** — Keycloak's built-in mechanism for detecting repeated failed login attempts and triggering account lockout.
+- **Browser with 2FA** — a copy of Keycloak's default Browser authentication flow with OTP set to Required, enabling 2FA for all browser logins.
+- **Brute force detection** — Keycloak's built-in mechanism to lock accounts after repeated failed login attempts.
 
 ## Cross-references
 
-- Keycloak Admin Console
-- Keycloak User self-registration guide (separate page: `enabling-keycloak-user-self-registration.md`)
+- Keycloak User Self-Registration guide (referenced as a separate page)
+- Keycloak Admin Console (the UI surface all configurations are made in)
 
 ## Notes for synthesis
 
-- The password expiry and history policy section is explicitly a TODO — any entity page for Keycloak security should flag this as a documented gap, not a complete feature.
-- The guide is realm-scoped; the source does not specify which realm(s) are expected to have these settings applied in a standard OpenG2P deployment, which may vary by environment.
-- No specific password strength rules (minimum length, complexity requirements) are listed in text — they are shown only in an embedded screenshot, so the exact policy values are not recoverable from this source.
+- Password expiry and history policy section is explicitly marked TODO — this is a known gap in the source.
+- The guide is scoped to a specific realm; synthesis passes should note that these are per-realm settings, not global Keycloak settings.
+- No mention of which realm is used by default in OpenG2P deployments — this may need cross-referencing with deployment setup docs.

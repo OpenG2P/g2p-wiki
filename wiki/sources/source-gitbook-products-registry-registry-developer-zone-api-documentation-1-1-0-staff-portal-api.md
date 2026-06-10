@@ -1,5 +1,5 @@
 ---
-title: Registry Staff Portal API — v1.1.0
+title: Staff Portal API — Registry Gen2 v1.1.0
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-api-documentation-1-1-0-staff-portal-api
@@ -11,10 +11,10 @@ tags:
   - registry
   - api
   - staff-portal
-  - openapi
   - gen2
-created: 2026-05-09T00:00:00.000Z
-updated: 2026-05-09T00:00:00.000Z
+  - openapi
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 10ef717c6ab49e0b989779baaf80f0533dbaf697ebe0c9dd8ae42aa4aea8ac37
 source_urls:
@@ -23,53 +23,61 @@ source_urls:
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/products/registry/registry/developer-zone/api-documentation/1.1.0/staff-portal-api.md`, embedding the OpenAPI spec for the Registry Gen2 Staff Portal API at version 1.1.0.
+GitBook page at `products/registry/registry/developer-zone/api-documentation/1.1.0/staff-portal-api.md`, rendering operations from the OpenAPI spec `openg2p-registry-gen2-apis` v1.1.0 at `https://raw.githubusercontent.com/OpenG2P/openg2p-registry-gen2-apis/1.1.0/docs/openapi/openapi-staff-portal.json`.
 
 ## Summary
 
-This source is a GitBook page that renders the full Staff Portal API surface for OpenG2P Registry Gen2 v1.1.0 by embedding individual OpenAPI operations from the canonical spec hosted at `https://raw.githubusercontent.com/OpenG2P/openg2p-registry-gen2-apis/1.1.0/docs/openapi/openapi-staff-portal.json`. The page lists approximately 160+ endpoints grouped into ~24 controller namespaces covering the complete admin surface: registry and register configuration, data access and search, change request lifecycle, ingestion and outgestion pipelines, intake forms, verifiable credentials, document management, completion scoring, and registrant authentication. With two exceptions (`/registrant-auth/callback` GET and `/ping` GET), every endpoint uses POST — confirming that this API is RPC-shaped rather than REST. The spec is authoritative for path spellings, request/response schemas, and parameter details; this GitBook page is a rendered view of it.
+This page is the v1.1.0 reference documentation for the OpenG2P Registry Gen2 Staff Portal API. It is structured entirely as a rendered OpenAPI spec — each `{% openapi-operation %}` directive pulls a single endpoint from the canonical JSON spec hosted on GitHub. The API spans roughly 150+ POST endpoints across approximately 25 controller groups, covering the full lifecycle of registry administration: configuration and theming, register and section/tab metadata management, data ingestion and outgestion, change request workflows, intake forms, deduplication, completion scoring, verifiable credential configuration, document storage, and registrant authentication. Nearly all endpoints are POST; only `/registrant-auth/callback` and `/ping` are GET. The authoritative machine-readable spec is the JSON file referenced throughout.
 
 ## Key claims
 
-- The canonical OpenAPI spec for Registry Staff Portal v1.1.0 is at `https://raw.githubusercontent.com/OpenG2P/openg2p-registry-gen2-apis/1.1.0/docs/openapi/openapi-staff-portal.json`.
-- All endpoints use POST except `/registrant-auth/callback` (GET) and `/ping` (GET).
-- The API surface spans ~24 controller groups: `registry-config`, `registry-theme`, `registry-language`, `register-metadata`, `register-tab-metadata`, `register-section-metadata`, `vc-config`, `register-data`, `change-requests`, `change-requests-core-data`, `ingestion-config`, `data-model`, `ingestion-data`, `outgestion-config`, `documents`, `templates`, `attributes`, `input-mechanism-metadata`, `input-mechanism-data`, `verifications`, `intake-form-data`, `intake-form-metadata`, `completion-score`, `registrant-auth`.
-- `register-metadata` is the largest controller group (~25 endpoints), managing register lifecycle, schema definitions, tabs, sections, deduplication settings, and search result schema.
-- `register-data` (~22 endpoints) covers record retrieval, versioned history, deduplication results, search, score access, and registrant authentication flows.
-- `change-requests` and `change-requests-core-data` are distinct namespaces — the former handles section-level change requests; the latter handles core subject data changes with its own create/approve/reject lifecycle.
-- `intake-form-data` and `intake-form-metadata` form a parallel subsystem to direct ingestion, with their own save/finalize/approve/reject lifecycle and deduplication results.
-- `outgestion-config` manages data publication topics (including toggle/re-register operations) and outbound templates separately from ingestion configuration.
-- `completion-score` exposes both ideal (configured) and computed (actual) scores at register and section granularity.
-- `ingestion-config` manages incoming key paths, semantic patterns, ingestion templates, and subscription activity logs.
-- The `registrant-auth` callback uses GET, making it the only OAuth-style redirect endpoint in an otherwise all-POST surface.
+- The Staff Portal API at v1.1.0 is defined by the OpenAPI spec at `https://raw.githubusercontent.com/OpenG2P/openg2p-registry-gen2-apis/1.1.0/docs/openapi/openapi-staff-portal.json`.
+- The API is RPC-shaped: virtually all operations use POST regardless of whether they read or write data.
+- Controller groups present in v1.1.0: `registry-config`, `registry-theme`, `registry-language`, `register-metadata`, `register-tab-metadata`, `register-section-metadata`, `vc-config`, `register-data`, `change-requests`, `change-requests-core-data`, `ingestion-config`, `data-model`, `ingestion-data`, `outgestion-config`, `documents`, `templates`, `attributes`, `input-mechanism-metadata`, `input-mechanism-data`, `verifications`, `intake-form-data`, `intake-form-metadata`, `completion-score`, `registrant-auth`, and a `/ping` health endpoint.
+- Deduplication is configurable per register: endpoints exist to toggle dedup (`update_dedup_is_enabled`), set a threshold score (`update_dedup_threshold_score`), and update the deduplication schema.
+- Change requests exist at two levels: general change requests (`/change-requests/`) and core-data change requests (`/change-requests-core-data/`) — both support create/approve/reject.
+- Cross-register change tracking is a distinct concept: `/change-requests/get_cross_register_changes` and `/change-requests/get_number_of_cross_register_changes` surface propagated changes across registers.
+- Intake forms have their own parallel metadata + data surface (`intake-form-metadata`, `intake-form-data`), with lifecycle operations (save → finalize → approve/reject) mirroring change-request patterns.
+- Completion scoring is per-register and per-section, with both ideal and computed score endpoints.
+- Registrant authentication has its own controller group (`register-data` auth endpoints + `/registrant-auth/callback`), supporting multiple authentication providers queried via `get_available_authentication_providers`.
+- Outgestion is configured via topics and templates under `/outgestion-config/`, with a `toggle_topicstatus` and `re_register_topic` lifecycle.
+- Ingestion configuration covers incoming key paths, semantic patterns, templates, and subscription activity logs.
+- The `/ingestion-data/` group exposes both raw payloads and enriched/transformed payloads for ingested records.
 
 ## Terminology introduced
 
-- **Staff Portal API** — the admin/internal-facing API for registry operations, distinct from the Partner API and DCI search API.
-- **intake-form** — a structured data-entry mechanism (with tabs and sections) that runs a separate submission/approval lifecycle from direct partner ingestion.
-- **outgestion-config** — configuration layer for publishing registry data changes to external subscribers via topics and templates.
-- **completion-score** — a configurable metric measuring how completely a record's fields are populated, with both ideal (target) and computed (actual) values.
-- **change-requests-core-data** — a distinct change request type scoped to core subject identity data, with its own approval flow separate from section-level change requests.
-- **ingestion-config** — the configuration layer for incoming data pipelines, covering key path mappings, semantic patterns, templates, and subscription logs.
-- **register-metadata** — the configuration layer describing a register's schema, tabs, sections, deduplication rules, and search result presentation.
-- **vc-config** — verifiable credential configuration linked to a register, including descriptor schema for issued credentials.
-- **incoming key path** — a mapping rule within ingestion config that defines how fields from partner payloads are routed into register sections.
-- **semantic pattern** — an ingestion-config construct for pattern-based field interpretation during ingest.
-- **outgestion topic** — a named publication channel in outgestion-config to which registry change events are published.
+- **Register** — a named data store within the registry, with its own schema, sections, tabs, and configuration; registers can be parent or child (hierarchical).
+- **Register section** — a sub-unit of a register that groups related data fields; has its own UI schema.
+- **Register tab** — a UI-level grouping of sections within a register.
+- **Change request** — a proposed modification to registry data requiring approval; exists at both general and core-data levels.
+- **Cross-register change** — a change request that propagates effects across multiple registers.
+- **Core data change request** — a separate change-request pathway for core (identity) data fields, distinct from the general change-request flow.
+- **Intake form** — a structured data-collection form associated with a register; submissions go through a save → finalize → approve/reject lifecycle.
+- **Completion score** — a computed measure of how complete a registry record is, relative to an ideal score defined per register/section.
+- **Deduplication schema** — per-register configuration defining which fields and logic are used for duplicate detection.
+- **Semantic pattern** — an ingestion-config concept that maps field patterns to semantic meaning during data ingestion.
+- **Incoming key path** — ingestion-config concept defining how to navigate the raw inbound payload to extract field values.
+- **Outgestion topic** — a configured publish target for registry change events; has enable/disable lifecycle and re-registration capability.
+- **VC configuration** — verifiable credential issuance configuration scoped to a register, including a descriptor schema.
+- **Input mechanism** — an abstraction over how data enters the registry (e.g., file import, VC scan); configuration is per-mechanism type.
+- **G2P attribute** — a standardised attribute type used across G2P systems, queried via `/attributes/get_g2p_attribute_values`.
+- **Subscription activity log** — an audit log entry for a partner's subscription activity within the ingestion pipeline.
 
 ## Cross-references
 
-- OpenG2P Registry Gen2 (the system this API serves)
-- openg2p-registry-gen2-apis repository (hosts the versioned OpenAPI spec)
-- Registry Partner API (a separate API surface for partner data submission, documented in a sibling page)
-- MOSIP / external identity providers (implicated by the registrant authentication endpoints)
-- DCI sync-search protocol (referenced in sibling API documentation pages for this version)
+- OpenG2P Registry Gen2 APIs repository (`openg2p-registry-gen2-apis` v1.1.0)
+- OpenG2P Registry Gen2 Staff Portal (the UI consuming this API)
+- OpenG2P Registry Gen2 Core (backend service implementing these endpoints)
+- OpenG2P IAM / identity provider (referenced by registrant authentication endpoints)
+- OpenG2P Social Registry (registers are the core data model of the social registry product)
+- MOSIP / other identity providers (implied by `get_available_authentication_providers`)
+- DCI sync-search protocol (implied by registry search patterns and cross-register concepts)
 
 ## Notes for synthesis
 
-- The entity page for Registry Gen2 should characterise this surface by controller group (not enumerate paths) and point at the canonical OpenAPI JSON. The ~160-endpoint count and all-POST pattern are the key architectural signals to surface.
-- The split between `change-requests` and `change-requests-core-data` is non-obvious from controller naming alone — entity/concept pages should call this out explicitly as a meaningful distinction.
-- The intake-form subsystem (metadata + data namespaces) represents a parallel data-entry path that appears to coexist with partner ingestion; the relationship between these two paths warrants a flow or comparison page.
-- `outgestion-config`'s `re_register_topic` and `toggle_topicstatus` endpoints suggest topics have a lifecycle state (enabled/disabled, registered/unregistered) worth capturing in an entity or concept page.
-- The `registrant-auth` GET callback is structurally anomalous in an all-POST API — it implies an OAuth/OIDC redirect flow for in-person authentication at the staff portal, which is domain-significant and not obvious from the endpoint name alone.
-- Completion score exposes both `ideal` and `computed` variants per register and per section — this is a data quality metric pattern that may also appear in the Partner API or intake form flows and is worth cross-referencing.
+- This page contains no prose — it is purely a rendered OpenAPI reference. All semantic meaning must be inferred from endpoint names and group structure; the JSON spec is authoritative for request/response schemas.
+- The existence of two separate change-request controller groups (`change-requests` vs `change-requests-core-data`) implies a meaningful domain distinction between core-identity data and register-level data changes; this split is worth surfacing in entity pages.
+- The `intake-form` surface (metadata + data + lifecycle) is substantial enough to merit its own treatment in an entity or concept page — it is not merely a UI form but a full data-entry and approval workflow.
+- The `outgestion-config` group with `toggle_topicstatus` and `re_register_topic` suggests a pub/sub or webhook-style notification system for downstream consumers; the mechanism (Kafka, webhooks, etc.) is not determinable from this source alone.
+- The `registrant-auth/callback` GET endpoint is anomalous in an otherwise all-POST API — it is likely an OAuth2/OIDC redirect callback.
+- The `completion-score` group's distinction between *ideal* and *computed* scores is a notable design choice worth capturing in a concept page.

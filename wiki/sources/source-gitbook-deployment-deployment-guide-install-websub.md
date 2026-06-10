@@ -1,19 +1,19 @@
 ---
-title: Install WebSub
+title: Install WebSub — Deployment Guide
 type: source
 slug: source-gitbook-deployment-deployment-guide-install-websub
 sources:
   - gitbook/deployment/deployment-guide/install-websub.md
 related: []
 tags:
-  - deployment
   - websub
+  - deployment
   - kafka
   - keycloak
-  - helm
   - rancher
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - helm
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: b6901cc84105e3ee04b84864c6e8e76be11b6e59760506550294193cef60e1f9
 source_urls:
@@ -21,38 +21,37 @@ source_urls:
 ---
 ## Origin
 
-GitBook deployment guide at `gitbook/deployment/deployment-guide/install-websub.md`, part of the OpenG2P deployment documentation.
+GitBook page at `gitbook/deployment/deployment-guide/install-websub.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-This page is a step-by-step installation and post-installation guide for the WebSub component within an OpenG2P Kubernetes environment managed via Rancher. WebSub is installed from the `openg2p-extras` Helm repository and must be connected to an existing Kafka service (Kafka bundled with WebSub is disabled). After installation, Keycloak realm roles must be assigned to the service account of the relevant OpenG2P client (Social Registry or PBMS) so that WebSub can publish events. Role names follow the convention `PUBLISH_<event_name>_ALL_INDIVIDUAL`.
+This page is a step-by-step operator guide for installing WebSub into an existing OpenG2P namespace via the Rancher UI and the `openg2p-helm` Helm repository. WebSub is not installed with its bundled Kafka; instead it is wired to an already-running Kafka service (e.g., `social-registry-kafka`) that is co-located in the same namespace as the OpenG2P module it serves. After installation, the operator must create and assign specific Keycloak realm roles to the service account of the target module client (`openg2p-sr-<ns>` for Social Registry, `openg2p-pbms-<ns>` for PBMS) so that the module is authorised to publish WebSub events.
 
 ## Key claims
 
-- WebSub is available as a Helm chart from the `https://openg2p.github.io/openg2p-helm` repository (repository alias `openg2p-extras`).
-- The bundled Kafka installation inside the WebSub chart must be disabled (`kafka.enabled: false`) because an existing Kafka service in the namespace is reused.
-- The existing Kafka service name (e.g., `social-registry-kafka`) must be explicitly set via the `kafkaInstallationName` value in `values.yaml`.
-- Post-installation requires assigning specific Keycloak realm roles to the service account of the OpenG2P client (`openg2p-sr-<ns>` for Social Registry, `openg2p-pbms-<ns>` for PBMS).
-- The four default realm roles to assign are: `PUBLISH_WEBSUB_GROUP_CREATED_ALL_INDIVIDUAL`, `PUBLISH_WEBSUB_GROUP_UPDATED_ALL_INDIVIDUAL`, `PUBLISH_WEBSUB_INDIVIDUAL_CREATED_ALL_INDIVIDUAL`, `PUBLISH_WEBSUB_INDIVIDUAL_UPDATED_ALL_INDIVIDUAL`.
-- Additional event roles follow the pattern `PUBLISH_<event_name>_ALL_INDIVIDUAL` and must be created and assigned as needed.
+- WebSub is installed from the `openg2p-extras` Helm repository at `https://openg2p.github.io/openg2p-helm/rancher`.
+- The bundled Kafka sub-chart must be disabled (`kafka.enabled: false`) in values.yaml during installation.
+- The `kafkaInstallationName` value must be set to the name of the existing Kafka service in the namespace (e.g., `social-registry-kafka`); the default templated value is commented out and replaced.
+- Post-installation, four realm roles must be created in Keycloak and assigned to the Social Registry service account: `PUBLISH_WEBSUB_GROUP_CREATED_ALL_INDIVIDUAL`, `PUBLISH_WEBSUB_GROUP_UPDATED_ALL_INDIVIDUAL`, `PUBLISH_WEBSUB_INDIVIDUAL_CREATED_ALL_INDIVIDUAL`, `PUBLISH_WEBSUB_INDIVIDUAL_UPDATED_ALL_INDIVIDUAL`.
+- The role naming convention for WebSub publish authorisation is `PUBLISH_<event_name>_ALL_INDIVIDUAL`; new events require new roles following this pattern.
+- For PBMS integration the same realm roles are assigned to the `openg2p-pbms-<ns>` client instead.
 
 ## Terminology introduced
 
-- **WebSub** — an OpenG2P publish/subscribe component installed via Helm, used to relay events between modules.
-- **kafkaInstallationName** — Helm values key that sets the name of the Kafka service WebSub should connect to.
-- `PUBLISH_<event_name>_ALL_INDIVIDUAL` — naming convention for Keycloak realm roles that authorise event publishing through WebSub.
+- **WebSub** — an OpenG2P pub/sub component deployed alongside Social Registry or PBMS to relay registry change events.
+- **kafkaInstallationName** — the Helm/Kubernetes service name of the Kafka instance WebSub should connect to; must match an existing service in the namespace.
+- `PUBLISH_<event_name>_ALL_INDIVIDUAL` — the Keycloak realm role naming pattern that grants a service account permission to publish a specific WebSub event type.
 
 ## Cross-references
 
-- Rancher (Kubernetes management UI used for chart installation and service discovery)
-- Kafka (message broker; an existing instance deployed with Social Registry or PBMS is reused)
-- Keycloak (identity provider; realm roles and service accounts are configured here post-install)
-- OpenG2P Social Registry module (primary consumer of WebSub events; Kafka service named `social-registry-kafka`)
-- OpenG2P PBMS module (alternative consumer; service account `openg2p-pbms-<ns>`)
-- OpenG2P Helm chart repository (`https://openg2p.github.io/openg2p-helm`)
+- Social Registry (OpenG2P module) — primary consumer of this WebSub installation path.
+- PBMS (Payments and Benefits Management System) — alternate consumer; uses `openg2p-pbms-<ns>` Keycloak client.
+- Keycloak — identity provider used for service-account-based publish authorisation.
+- Kafka — message broker; WebSub depends on an existing Kafka deployment in the same namespace.
+- Rancher — Kubernetes management UI used to install and configure WebSub via Helm charts.
 
 ## Notes for synthesis
 
-- The guide assumes Rancher is the cluster management layer; no kubectl-based alternative is provided.
-- The namespace placeholder `<ns>` in client names (`openg2p-sr-<ns>`, `openg2p-pbms-<ns>`) is not explained; synthesis of entity pages should note this dynamic naming convention.
-- No version pins are mentioned for the WebSub chart; the exact chart version in use is unknown from this source alone.
+- The guide assumes Kafka is already running in the namespace (installed by Social Registry or another module); it gives no guidance on what to do if Kafka is absent.
+- No version pinning for the WebSub chart is mentioned; the chart version pulled from `openg2p-extras` is whatever is current at install time — a potential reproducibility gap.
+- The post-install role list covers only individual and group created/updated events; deletion events are absent and are presumably handled by the "add roles accordingly" note, but no deletion event names are given.

@@ -11,11 +11,10 @@ tags:
   - deployment
   - nfs
   - kubernetes
-  - pvc
   - storage
   - migration
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 6a3b8523581e99aa7d2fee37e85af7563da83718585067dcc1bda64b526b8a68
 source_urls:
@@ -24,39 +23,39 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/deployment-guide/nfs-migration-migrating-pvcs-to-a-new-nfs-server.md`, part of the OpenG2P deployment guide section.
+GitBook page at `gitbook/deployment/deployment-guide/nfs-migration-migrating-pvcs-to-a-new-nfs-server.md`, part of the OpenG2P deployment guide.
 
 ## Summary
 
-This document provides a step-by-step procedure for migrating all Persistent Volume Claim (PVC) data from an existing NFS server to a new NFS server and updating a Kubernetes cluster to use the new NFS node. The migration requires stopping all workloads that use the PVCs before copying data to prevent corruption. Data transfer is performed via `rsync` over SSH. After copying, all Kubernetes PersistentVolumes (PVs) are patched using a provided bash script that updates the NFS server IP references in the PV specs and in the CSI `volumeHandle`. Finally, the NFS provisioner storage class is updated with the new IP and workloads are restarted.
+This document is an operational runbook for migrating all Persistent Volume Claim (PVC) data from an old NFS server to a new one and reconnecting a Kubernetes cluster to the new NFS node. The procedure has seven ordered steps: prepare the new NFS server with the same export path, scale down all workloads to quiesce I/O, use `rsync` to copy data from the old node to the new one, patch all PersistentVolume objects in Kubernetes to reference the new NFS IP via a provided bash script, update the NFS CSI storage class provisioner with the new IP, scale workloads back up, and validate data integrity and pod mount success. The script automates the PV patching by iterating over namespaces, exporting each PV's YAML, performing sed substitutions on the server IP and volumeHandle, deleting the PV (with finalizer removal to unblock the deletion), and re-applying the updated manifest.
 
 ## Key claims
 
-- The new NFS server must be configured with the **same export path** as the old server (e.g., `/srv/nfs/openg2p/<env-name>`).
-- Passwordless SSH must be set up between the new and old NFS servers before data copy.
-- All deployments and statefulsets using PVCs must be **scaled down to zero replicas** before copying data to prevent read/write conflicts.
-- Data is copied using `rsync -aADEHU` as the root user, preserving attributes, ACLs, hard links, extended attributes, and timestamps.
-- A bash script patches all PVs for specified namespaces: it exports the PV YAML, replaces the `server:` field and any IP address in the `volumeHandle`, deletes the PV (removing finalizers if needed), and re-applies it.
-- The NFS CSI YAML (storage class) must be deleted and re-applied with the new NFS IP after PVs are patched.
-- Post-migration validation includes confirming PVs point to the new server, verifying pods successfully mount PVCs, and checking data integrity.
+- The export path on the new NFS server must match the old server exactly (e.g., `/srv/nfs/openg2p/<env-name>`).
+- All deployments and statefulsets using PVCs must be scaled to zero before data copy to prevent read/write conflicts.
+- Data copy is performed with `rsync -aADEHU` run as root from the new NFS node, pulling from the old node over SSH.
+- PersistentVolumes are patched by exporting their YAML, performing `sed` replacement of the old NFS IP, removing finalizers to allow deletion, deleting the PV, and re-applying the modified YAML.
+- Both the `spec.nfs.server` field and the IP portion of the `volumeHandle` are updated in the PV YAML during patching.
+- The NFS CSI storage class YAML must be re-downloaded, updated with the new IP, and the old storage class deleted before re-applying.
+- Validation requires confirming PVs reference the new NFS server, pods successfully mount PVCs, and application data is intact.
 
 ## Terminology introduced
 
-- **PVC (Persistent Volume Claim)** — Kubernetes abstraction for requesting storage; data backed by NFS in this context.
-- **PV (PersistentVolume)** — Kubernetes cluster-level resource describing a piece of storage; contains the NFS server IP and export path.
-- **NFS CSI** — Container Storage Interface driver for NFS used to provision PVs dynamically via a storage class.
-- **volumeHandle** — CSI field within a PV spec that encodes the NFS server IP and path; must be updated alongside the `server:` field during migration.
-- **export path** — The directory path shared by the NFS server (e.g., `/srv/nfs/openg2p/<env-name>`).
+- **PVC (Persistent Volume Claim)** — Kubernetes resource used by workloads to request persistent storage; data lives on the NFS server.
+- **PV (PersistentVolume)** — Kubernetes resource representing the actual storage volume, containing the NFS server IP in its spec.
+- **NFS CSI** — the NFS Container Storage Interface driver used as the storage class provisioner; its YAML references the NFS server IP.
+- **volumeHandle** — a field in certain PV specs that encodes the NFS server IP as part of a composite identifier string.
+- **finalizers** — Kubernetes metadata fields that block object deletion until explicitly removed; the script patches these away to allow PV deletion during migration.
 
 ## Cross-references
 
-- Kubernetes (PersistentVolume, PersistentVolumeClaim, StorageClass, Deployment, StatefulSet resources)
-- NFS CSI driver / storage class configuration
-- OpenG2P Kubernetes cluster environments
+- Kubernetes (cluster runtime)
+- NFS (Network File System) server
+- OpenG2P deployment environments (namespace-scoped)
 
 ## Notes for synthesis
 
-- The patching script deletes PVs in the background and immediately patches finalizers to allow deletion — this is a potentially destructive operation that could cause data loss if misconfigured; synthesis passes covering storage or disaster recovery should flag this risk.
-- The document does not specify which NFS CSI driver is in use (e.g., `nfs.csi.k8s.io`); the YAML download step refers to "your NFS storage class" without a canonical source location.
-- No rollback procedure is described; if the migration fails partway through, recovery steps are not documented.
-- The rsync example uses a hardcoded IP (`172.51.12.117`) that is clearly a placeholder but could confuse readers if taken literally.
+- The script hard-codes the assumption that the NFS path and folder name on the new server are identical to the old server — operators must ensure this before running.
+- The `sed` pattern for `volumeHandle` (`s/[0-9]\{1,3\}\(\.[0-9]\{1,3\}\)\{3\}#/${NEW_NFS_SERVER_IP}#/g`) only replaces IPs followed by `#`; if the volumeHandle format differs in a deployment, this substitution will silently fail.
+- No rollback procedure is documented; the runbook is one-directional.
+- No mention of snapshot or backup before migration — a gap worth flagging for production use.

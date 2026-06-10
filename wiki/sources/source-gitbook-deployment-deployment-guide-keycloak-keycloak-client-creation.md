@@ -4,16 +4,15 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-keycloak-keycloak-client-creation
 sources:
   - gitbook/deployment/deployment-guide/keycloak/keycloak-client-creation.md
-related:
-  - concept-openg2p-security
+related: []
 tags:
   - keycloak
   - oidc
   - authentication
   - deployment
   - client-configuration
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 86a99156add21892f0995a7d67afd8ea796706362a48e1c658882cbf3ca1113d
 source_urls:
@@ -26,35 +25,35 @@ GitBook page at `gitbook/deployment/deployment-guide/keycloak/keycloak-client-cr
 
 ## Summary
 
-OpenG2P uses Keycloak as its OIDC authentication provider for all module logins and service connections. This guide describes how to create a Keycloak OIDC client with the settings required by OpenG2P modules, covering both a manual step-by-step procedure via the Keycloak Admin UI and a reference to an automated Helm-chart-based approach. The manual procedure spans client creation, credential retrieval, scope mapping (predefined mappers plus a custom Audience mapper), and removal of the default "roles" scope. The client ID and secret obtained must be supplied during OpenG2P module installation via the Rancher UI.
+OpenG2P uses Keycloak as its OIDC authentication provider across all modules, with users and clients (OAuth2 application registrations) configured within Keycloak realms. This guide covers two mechanisms to create a Keycloak client: a 13-step manual procedure via the Keycloak admin UI, and an automated approach via a Helm chart (referenced as Keycloak Init Automation). The manual procedure configures an OpenID Connect client with specific authentication flows, claim mappers, and scope adjustments required for OpenG2P module compatibility. Notably, the default "Audience Resolve" mapper must be replaced with an explicit Audience mapper, and the "roles" scope must be removed in favour of a custom `client_roles` claim.
 
 ## Key claims
 
-- Keycloak is the OIDC auth provider for all OpenG2P module logins; all users are configured there.
-- Clients must be created in Keycloak so that applications can connect to it.
-- Required client settings: type `OpenID Connect`, authentication `On`, flows `Standard flow` + `Service accounts roles`, valid redirect URIs `*`.
-- After client creation, the client ID and secret (from the Credentials tab) must be recorded for use during module installation.
-- Predefined mappers should be added from the Client Scopes tab; the "Audience Resolve" mapper must then be removed and replaced with a manually configured Audience mapper that adds to both Access Token and ID token.
-- The `Client Roles` mapper must be updated to set Token Claim Name to `client_roles` and enable "Add to ID token" and "Add to userinfo".
-- The default "roles" scope must be removed from the client after mapper configuration.
-- An automated alternative exists via the Keycloak Init Automation Helm chart (referenced as `keycloak-init-automation.md`).
+- Keycloak is the OIDC auth provider for all OpenG2P module login flows.
+- Clients must be created per module (or per environment) and have their client ID and secret noted for use during module installation via Rancher UI.
+- Required client settings: type `OpenID Connect`, authentication flows `Standard flow` and `Service accounts roles`, `Client authentication: On`, valid redirect URIs set to `*`.
+- The "Audience Resolve" predefined mapper must be removed and replaced with an explicit Audience mapper that adds the client's own audience to both Access Token and ID Token.
+- The "Client Roles" mapper must be updated to use `client_roles` as the token claim name and must be added to ID token and userinfo.
+- The "roles" scope must be removed from the client's scope list after mapper configuration.
+- An automated Helm-chart-based approach exists (Keycloak Init Automation) that can create all required clients in bulk.
 
 ## Terminology introduced
 
-- **Keycloak client** — a configuration entry in Keycloak representing an application that is permitted to use Keycloak for authentication.
-- **Client Scopes** — Keycloak mechanism for bundling claims/mappers that are attached to a client's tokens.
-- **Predefined Mappers** — a set of standard claim mappers available in Keycloak that can be added to a client scope in bulk.
-- **Audience mapper** — a Keycloak mapper that adds the client ID to the `aud` claim of access and ID tokens.
-- **Client Roles mapper** — a Keycloak mapper that exposes the client's roles as a token claim (`client_roles` in this config).
+- **Client** — an OAuth2/OIDC application registration in Keycloak that allows a module or service to authenticate users via Keycloak.
+- **Realm** — a Keycloak namespace grouping users, clients, and roles; OpenG2P deployments select or create a realm before configuring clients.
+- **Client Scopes** — Keycloak mechanism for bundling claim mappers; OpenG2P requires specific predefined mappers and removal of the default "roles" scope.
+- **Audience mapper** — a Keycloak token mapper that explicitly adds a named audience to Access and ID tokens; required because the default "Audience Resolve" mapper is insufficient for OpenG2P's needs.
+- **client_roles** — the token claim name OpenG2P modules expect for client-level role assignments, replacing Keycloak's default roles claim structure.
+- **Keycloak Init Automation** — a Helm chart that automates bulk creation of all Keycloak clients for an OpenG2P deployment.
 
 ## Cross-references
 
-- Keycloak Init Automation (Helm chart for automated client creation) — referenced as a companion guide (`keycloak-init-automation.md`)
-- OpenG2P module installation via Rancher UI — the downstream consumer of the client ID and secret
-- OpenG2P cluster — the environment where Keycloak is deployed
+- Keycloak Init Automation (referenced as the automated alternative, lives at `keycloak-init-automation.md`)
+- Rancher UI (used for OpenG2P module installation after client credentials are obtained)
+- OpenG2P modules generally (all modules share this Keycloak client pattern)
 
 ## Notes for synthesis
 
-- The guide is purely procedural; it does not specify which OpenG2P modules require which specific client configurations, so entity pages for individual modules may need their own client-specific notes.
-- The wildcard `*` for valid redirect URIs is noted without a security caveat — synthesis passes covering security posture should flag this.
-- The automated path is only referenced, not described here; the companion page `keycloak-init-automation.md` is the authoritative source for that flow.
+- The requirement to remove "Audience Resolve" and substitute an explicit Audience mapper, plus remove the "roles" scope, are non-obvious and error-prone manual steps that synthesis passes covering authentication should flag as a known pitfall.
+- Valid redirect URIs set to `*` is a permissive default appropriate for internal cluster deployments but may need tightening for production-facing deployments; the source does not flag this.
+- The source references `keycloak-init-automation.md` but does not reproduce its content; the automated path is underspecified here.

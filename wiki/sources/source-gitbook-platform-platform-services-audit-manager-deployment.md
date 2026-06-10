@@ -12,9 +12,9 @@ tags:
   - helm
   - kafka
   - postgres
-  - security
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+  - docker
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: ed70aeb16d027b21d025e4a4dd3da73ec2844ec5248a0dd7d630c5fd5392459a
 source_urls:
@@ -23,52 +23,47 @@ source_urls:
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/platform/platform-services/audit-manager/deployment.md`, covering local development, Kubernetes/Helm deployment, configuration, operational runbook, and security considerations for the Audit Manager service.
+GitBook page at `gitbook/platform/platform-services/audit-manager/deployment.md` — the official deployment guide for the OpenG2P Audit Manager service.
 
 ## Summary
 
-The Audit Manager is deployed via a Helm chart (`openg2p/openg2p-audit-manager`) that provisions a Postgres database (via `postgres-init` subchart), Kafka topics (`openg2p.audit.events` and `openg2p.audit.dlq`), a FastAPI/Uvicorn service, and an Istio VirtualService. For local development, a single `docker compose up --build` starts the full stack. Configuration is layered: environment variables override a YAML config file, which overrides built-in defaults. The service is explicitly not self-authenticating — it relies on an Istio or API gateway layer for service-to-service auth. Default data retention is 84 months (7 years), configurable via `partitionRetentionMonths`. A bundled uninstall script handles teardown of resources that `helm uninstall` deliberately leaves behind (Postgres DB/role, Kafka topics).
+The Audit Manager can be run locally via a single `docker compose up --build` command that starts Postgres, KRaft-mode Kafka, and the service on port 8000. For Kubernetes, it is installed via the `openg2p/openg2p-audit-manager` Helm chart, which provisions a `postgres-init` subchart, a Kafka topic-init Job, a ConfigMap, a Deployment with init-container readiness gating, a ClusterIP Service, an Istio VirtualService, and an HPA (2–12 replicas by default). Configuration is layered: environment variables override a YAML config file, which overrides built-in defaults. The service has no built-in authentication or per-caller authorisation; it expects to be deployed behind Istio or an API gateway enforcing mTLS or JWT. Retention defaults to 84 months (7 years) and is managed by a partition maintainer job configurable via Helm values.
 
 ## Key claims
 
-- Local stack: `docker compose up --build` starts Postgres, Kafka (KRaft single-node), and the service; API is available at `http://localhost:8000/v1/auditmanager/`.
-- Helm chart provisions resources in weighted hook order: Postgres DB init (weight 0) → Kafka topic init Job (weight 10) → ConfigMap → Deployment → Service + Istio VirtualService → HPA.
-- The `topicInit` Job is idempotent — it creates topics if missing and grows partition count if below target; can be disabled (`topicInit.enabled: false`) for externally managed topics (e.g., Strimzi `KafkaTopic` CR).
-- `helm uninstall` does NOT drop the Postgres DB/role, delete Kafka topics, or remove leftover hook Jobs; the bundled `scripts/uninstall-audit-manager.sh` performs full teardown.
+- `docker compose up --build` starts Postgres, Kafka (KRaft single-node), and the audit-manager; the API is available at `http://localhost:8000/v1/auditmanager/`.
+- The Helm chart provisions resources in a defined order via hook weights: postgres-init (weight 0), Kafka topic-init Job (weight 10), ConfigMap, Deployment, Service, Istio VirtualService, HPA.
+- The Kafka topic-init Job creates `openg2p.audit.events` and `openg2p.audit.dlq`; it is idempotent and can grow partition counts on `helm upgrade`.
+- `helm uninstall` does **not** drop the Postgres database/role, delete Kafka topics, or remove leftover hook Jobs; a bundled `scripts/uninstall-audit-manager.sh` is required for full teardown.
 - Configuration priority order: environment variables (using `__` as nested delimiter) > YAML config file at `$CONFIG_PATH` > built-in defaults in `src/audit_manager/config.py`.
-- Default Kafka bootstrap: `kafka:9092`; default audit topic: `openg2p.audit.events`; default DLQ: `openg2p.audit.dlq`.
-- Default in-process ingest queue bound: `10000`; a full queue causes `503` responses with backpressure log message.
-- Deployment uses a `postgres-checker` initContainer to gate startup until the DB is reachable; probes run on `/v1/auditmanager/health`.
-- HPA defaults: 2–12 replicas (CPU-based); production example sets min 3, max 12.
-- Authentication is not built in — the service must be deployed behind Istio or an API gateway enforcing JWT or mTLS; direct internet exposure is not supported.
-- The service DB user needs only `CONNECT`, `USAGE`, `INSERT`, `SELECT`; a separate read-only role is recommended for investigators since audit data is append-only.
-- The `details` JSONB column may carry PII (e.g., field diffs in `changes[]`); access should be restricted to compliance/investigators.
-- Hash-chaining for cryptographic non-repudiation is noted as a planned future capability, not present in this release.
-- Operational runbook covers: 503 backpressure diagnosis, growing consumer lag, schema-invalid events landing in DLQ, incident investigation SQL patterns (by actor, resource, outcome, trace ID, JSONB details), growing Kafka partition count, and changing retention.
+- Default partition retention is 84 months (7 years), configurable via `auditManager.appConfig.database.partitionRetentionMonths`.
+- In-process ingest queue is bounded (`AUDIT_MANAGER__INGEST__QUEUE_MAX_SIZE`, default 10 000); a full queue returns 503 with a backpressure log message.
+- The Deployment uses a `postgres-checker` initContainer that blocks startup until Postgres is reachable, plus startup/liveness/readiness probes on `/v1/auditmanager/health`.
+- The service DB user requires only `CONNECT`, `USAGE`, `INSERT`, `SELECT`; a separate read-only role is recommended for compliance investigators.
+- The `details` JSONB column may carry structured PII (field diffs, resource amounts); access should be restricted to compliance/investigator roles.
+- Cryptographic hash-chaining for tamper evidence is explicitly noted as a planned future release feature, not present in the current version.
+- Authentication is not built in; direct internet exposure of the service is not supported.
 
 ## Terminology introduced
 
-- `topicInit` — Helm hook Job that idempotently creates/grows Kafka topics for the Audit Manager.
-- `postgres-checker` — initContainer in the Audit Manager Deployment that blocks startup until Postgres is reachable.
-- `openg2p.audit.events` — primary Kafka topic for audit event ingestion.
-- `openg2p.audit.dlq` — dead-letter queue Kafka topic for schema-invalid events.
-- `partitionRetentionMonths` — config knob controlling how long Postgres partitions are retained (default 84 months / 7 years).
-- `ingest.queue_max_size` — in-process queue bound; when full, the service returns 503 with a backpressure log entry.
+- **KRaft** — Kafka Raft mode (no ZooKeeper), used in the local Docker Compose setup.
+- **topicInit Job** — a Helm hook Job that creates the audit event and DLQ Kafka topics idempotently.
+- **postgres-checker initContainer** — an init container in the Deployment that gates pod startup on Postgres reachability.
+- **`openg2p.audit.events`** — the primary Kafka topic for audit events.
+- **`openg2p.audit.dlq`** — the dead-letter queue Kafka topic for schema-invalid or unprocessable events.
+- **`partitionRetentionMonths`** — the Helm/config knob controlling how long time-partitioned audit data is retained.
 
 ## Cross-references
 
-- OpenG2P Audit Manager service (the subject of this guide)
-- OpenG2P `common` Helm chart (prerequisite)
-- OpenG2P `postgres-init` Helm chart (provisioning subchart)
-- Istio / API gateway (required for authentication and service-to-service auth)
-- Strimzi `KafkaTopic` CR (alternative Kafka topic management)
-- Audit Manager functional specifications (PII handling section cross-referenced)
-- `scripts/uninstall-audit-manager.sh` (full teardown script)
-- `config/default.yaml` and `helm/openg2p-audit-manager/values.yaml` / `questions.yaml` (configuration references)
+- Audit Manager functional specifications (referenced for PII handling detail)
+- OpenG2P `common` and `postgres-init` Helm charts (required prerequisites)
+- Istio VirtualService (used as the ingress/auth layer)
+- `scripts/uninstall-audit-manager.sh` (full teardown utility in the audit-manager repo)
+- `config/default.yaml` and `helm/openg2p-audit-manager/values.yaml` (full configuration references)
 
 ## Notes for synthesis
 
-- The security section explicitly states authentication is out-of-scope for the service itself — this is a deliberate architectural boundary, not an omission. Entity synthesis should capture this as a design decision.
-- Hash-chaining / cryptographic non-repudiation is flagged as a future release capability; entity page should note it as planned but absent.
-- The uninstall script's `--keep-pvs` flag hint (retaining volumes with long-retained audit data for reattachment) implies operators may intentionally preserve audit data across reinstalls — worth surfacing in the entity's operational notes.
-- The `openg2p-audit-consumer` consumer group name is embedded in the runbook SQL/CLI examples; entity synthesis should capture this as a named operational artefact.
+- The security model is explicitly "deploy behind Istio/gateway" — any entity page for the Audit Manager should flag that it has no built-in authn/authz and is not safe for direct internet exposure.
+- Hash-chaining / cryptographic non-repudiation is noted as a future release feature; synthesis should not claim it exists today.
+- The uninstall script's `--keep-pvs` flag hints that some deployments retain audit PVs across reinstalls for compliance continuity — worth noting in the entity's deployment shape section.
+- The DLQ pattern (malformed events dropped to `openg2p.audit.dlq`, main pipeline unblocked) is a key operational characteristic that synthesis should carry into the entity page.

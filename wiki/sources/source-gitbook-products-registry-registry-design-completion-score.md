@@ -1,5 +1,5 @@
 ---
-title: Completion Score Design
+title: Completion Score — Registry Design Document
 type: source
 slug: source-gitbook-products-registry-registry-design-completion-score
 sources:
@@ -9,10 +9,10 @@ tags:
   - registry
   - completion-score
   - design
-  - data-model
-  - api
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - celery
+  - data-quality
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 9c38ec2b14aeb1104f95c032e6a4e20150057dc9040808fe659a3657926b1253
 source_urls:
@@ -21,51 +21,47 @@ source_urls:
 ---
 ## Origin
 
-GitBook design document at `gitbook/products/registry/registry/design/completion-score.md`, part of the OpenG2P Registry product documentation.
+GitBook page at `gitbook/products/registry/registry/design/completion-score.md` — the official design document for the completion score feature in the OpenG2P Registry Gen2 system.
 
 ## Summary
 
-This document specifies the design for calculating and tracking completion scores for registers within a Registry instance. A completion score represents the percentage of required fields filled across a register's weighted sections. Scores are computed asynchronously via a Celery Beat producer and worker pipeline triggered on record creation or update, but only when the `completion_score_required` flag is enabled on the register definition. Two new data models are introduced (`g2p_register_section_completion_score` and `g2p_completion_score_computation_queue`), and existing models (`g2p_register_section`, `g2p_register_definition`) receive new attributes. Four REST APIs and two UI widgets expose the computed and ideal scores.
+The completion score feature tracks data quality for registry records by computing a weighted percentage of filled fields across a register's sections. Each section is assigned a `section_weightage` float; a section score is computed as `(filled_fields / total_fields) × section_weightage`, and the record-level score is the sum of all section scores against the sum of all weightages. Computation is asynchronous: trigger events (record creation via approval or intake form, or record update via approved change request) enqueue work into `g2p_completion_score_computation_queue`, which Celery Beat picks up and Celery Workers process. Scores are persisted per-section per-record in a dedicated table. Two UI widgets render section-level and register-level progress as `computed / ideal` scores. The feature is opt-in per register via a `completion_score_required` boolean on `g2p_register_definition`.
 
 ## Key claims
 
-- A Register consists of Sections (in the main register table or child tables), each with a `section_weightage` float attribute.
-- Section Score = (Filled Fields / Total Fields) × Section Weightage; the register's completion score is the sum of all section scores.
-- For list sections, Total Fields = (fields per record) × (number of records), and Filled Fields is summed across all records.
+- Completion score = sum of all section scores; section score = `(filled_fields / total_fields) × section_weightage`.
+- For list sections (child sections with multiple records), `total_fields = fields_per_record × number_of_records` and filled fields are summed across all records.
 - PARENT-REGISTER sections are explicitly excluded from completion score calculations.
-- Score computation is triggered only when `g2p_register_definition.completion_score_required = TRUE`, on record creation (via approval or INTAKE_FORM) or update (via approved CHANGE_REQUEST).
-- A queue model (`g2p_completion_score_computation_queue`) holds pending computations with status, timestamp, and retry counter fields.
-- Celery Beat acts as producer; Celery Worker computes scores and writes results to `g2p_register_section_completion_score`.
-- Staff APIs allow configuring section weightage and the `completion_score_required` flag.
-- Metadata APIs (`get_ideal_completion_score_for_register`, `get_ideal_completion_score_for_section`) return ideal (maximum possible) scores.
-- Data APIs (`get_computed_completion_score_for_section`, `get_computed_completion_score_for_record`) return actual computed scores per record.
-- Two UI widgets exist: `WIDGET_COMPLETION_SCORE_SECTION` (section-level, placed within section in UI schema) and `WIDGET_COMPLETION_SCORE_REGISTER` (register-level, placed in header); both display in `Computed / Ideal` format.
+- The feature is enabled per register via `g2p_register_definition.completion_score_required = TRUE`.
+- Score computation is triggered on: new REGISTER-RECORD created (via approval or INTAKE_FORM), or REGISTER-RECORD updated via an approved CHANGE_REQUEST.
+- A dedicated queue model `g2p_completion_score_computation_queue` tracks pending computations with fields for retry count and processing status.
+- Celery Beat acts as producer (retrieves queue items); Celery Workers compute and persist section scores into `g2p_register_section_completion_score`.
+- Three data model changes: new `g2p_register_section_completion_score` table, `section_weightage` column added to `g2p_register_section`, `completion_score_required` boolean added to `g2p_register_definition`.
+- Four API operations: two metadata APIs (ideal score for register/section), two data APIs (computed scores per section and per record).
+- Two UI widget types: `WIDGET_COMPLETION_SCORE_SECTION` (section-level) and `WIDGET_COMPLETION_SCORE_REGISTER` (register header-level), both displaying `computed / ideal` format.
 
 ## Terminology introduced
 
-- **Completion Score** — percentage-like weighted measure of required-field fill rate across a register's sections.
-- **Section Weightage** (`section_weightage`) — float weight assigned to a section that governs its contribution to the overall register score.
-- **Ideal Score** — sum of all section weightages; the maximum achievable completion score for a register.
-- **List Section** — a child section containing multiple records; its field count scales by number of records.
-- **PARENT-REGISTER section** — a section type excluded from completion score calculations.
-- **`completion_score_required`** — boolean flag on `g2p_register_definition` that gates whether completion scores are computed for a register.
-- **`g2p_register_section_completion_score`** — new model storing per-section computed scores keyed by `register_id`, `internal_record_id`, and `section_id`.
-- **`g2p_completion_score_computation_queue`** — new queue model tracking pending score computations with retry and status fields.
-- **`WIDGET_COMPLETION_SCORE_SECTION`** / **`WIDGET_COMPLETION_SCORE_REGISTER`** — UI widgets rendering section-level and register-level completion progress.
+- **Completion score** — weighted percentage indicating how much of a register record's required fields are filled.
+- **Section weightage** (`section_weightage`) — a float value assigned to each section that controls its contribution to the overall register score.
+- **Ideal score** — sum of all section weightages for a register; the theoretical maximum completion score.
+- **Actual score** — sum of all computed section scores for a specific record.
+- **List section** — a child section containing multiple records; scored by aggregating filled fields across all records.
+- **PARENT-REGISTER section** — a section type that is excluded from completion score calculations.
+- **`g2p_completion_score_computation_queue`** — the async work queue that records pending score computation jobs.
+- **`WIDGET_COMPLETION_SCORE_SECTION`** / **`WIDGET_COMPLETION_SCORE_REGISTER`** — UI schema widget types for displaying section- and register-level completion progress.
 
 ## Cross-references
 
-- Registry (OpenG2P Registry product)
-- Register Definition (`g2p_register_definition`)
-- Register Section (`g2p_register_section`)
-- INTAKE_FORM and CHANGE_REQUEST workflows within the Registry
-- Celery Beat and Celery Worker (async task processing infrastructure)
-- Django ORM models (queue and score storage)
-- Staff API and REST API layer of the Registry
+- Registry Gen2 core (owns `g2p_register_definition`, `g2p_register_section`, and the new `g2p_register_section_completion_score` table)
+- Registry Gen2 Celery worker (executes the async score computation pipeline)
+- Registry Gen2 Staff Portal UI (hosts the completion score widgets)
+- Change Request module (approved change requests trigger score recomputation)
+- Intake Form module (new records created via intake form trigger score computation)
 
 ## Notes for synthesis
 
-- The document is a design spec, not implementation documentation; actual model field names and API endpoint paths may differ in the implemented code.
-- API endpoint URLs are not specified — only resource names and input/output contracts are given.
-- No mention of how scores interact with eligibility determination or downstream benefit programmes; that linkage, if any, must be sourced elsewhere.
-- The document does not address what happens to existing scores when section weightages are reconfigured after data has been collected.
+- The design document does not specify whether the queue table is partitioned or how stale/failed entries are cleaned up — the retry counter exists but no maximum retry or dead-letter behaviour is described.
+- The document describes the data model fields by name and type but does not specify DB-level constraints (indexes, uniqueness) — migration files are the authoritative source for those.
+- No mention of how the feature interacts with bulk ingestion (partner ingest flow) — it is unclear whether bulk-created records also enqueue completion score jobs or whether that path is out of scope.
+- The UI data flow implies the frontend makes separate calls to metadata and data APIs on every render; no caching or batching strategy is mentioned.

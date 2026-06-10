@@ -1,20 +1,19 @@
 ---
-title: 'OpenG2P Registry: Core Concepts'
+title: 'Source: OpenG2P Registry — Concepts'
 type: source
 slug: source-gitbook-products-registry-registry-concepts
 sources:
   - gitbook/products/registry/registry/concepts.md
-related:
-  - entity-farmer-registry
+related: []
 tags:
   - registry
   - concepts
-  - change-management
-  - identifiers
   - metadata
+  - change-requests
+  - identifiers
   - hierarchy
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: d4ef97479ce4266fe7c24caafbffcb1c514b59a580c9d3ef62fdf08b736b9902
 source_urls:
@@ -26,51 +25,48 @@ GitBook documentation page at `gitbook/products/registry/registry/concepts.md`, 
 
 ## Summary
 
-This page defines the foundational data model and governance concepts of the OpenG2P Registry platform. A Registry is a deployed platform instance that can host multiple Registers (formally managed datasets with functional IDs), Tables (supporting datasets without functional IDs), and Programme Registers (application-collection datasets for benefit programmes). All data modifications pass through a three-stage change request workflow (Proposed → Verified → Approved) before being applied. The platform is metadata-driven: register definitions, UI schemas, validation rules, and API routes are stored in metadata tables rather than code, enabling new domain registries to be built primarily through configuration. Every record carries a stable internal UUID plus a domain-meaningful functional ID, and registers may be arranged in parent-child hierarchies up to three levels deep.
+This page defines the foundational data model of the OpenG2P Registry platform: a deployed Registry instance hosts Registers (formally governed datasets with functional identifiers), Tables (supporting datasets without identifiers), and Programme Registers (application-collection datasets tied to benefit programmes). Every data modification — regardless of origin channel — passes through a three-step change request workflow (Proposed → Verified → Approved). Registers are organised in a parent-child hierarchy of up to three levels, linked via `link_internal_record_id`. The platform is metadata-driven: register definitions, UI schemas, validation rules, and API routes are stored in metadata tables and read at runtime, meaning new registry domains are built by defining metadata rather than writing code. Version history and column-level encryption are built-in platform capabilities.
 
 ## Key claims
 
-- A **Registry** is a deployed instance of the OpenG2P Registry platform that hosts multiple Registers, Tables, and Programme Registers sharing common infrastructure for change management, version history, encryption, and interoperability.
-- A **Register** is a formally managed dataset that assigns a **functional identifier** (e.g. Farmer ID, Household ID) to every record and enforces a full change-request approval workflow.
-- A **Table** is a supporting dataset within a Registry that stores additional attributes for parent Register records but does NOT assign functional identifiers to its own records.
-- A **Programme Register** collects and manages applications for a specific benefit programme; it has a functional ID (e.g. Application ID) and a full approval workflow but does NOT maintain version history.
-- Every record carries three key identifiers: `internal_record_id` (system UUID, immutable primary key), `functional_record_id` (domain-meaningful, unique within its Register), and `link_internal_record_id` (foreign key pointing to a parent record in another Register).
-- All modifications — regardless of channel (Staff Portal, Beneficiary Portal, Agency App, Partner API) — follow the same three-stage change request workflow: Proposed → Verified → Approved.
-- The number of verifications required before approval is configurable per register and per operation type.
-- On approval, the previous record state is preserved in a history table linked to the change request, enabling point-in-time queries for audit and grievance redressal.
-- Registers are arranged in a parent-child hierarchy via `master_register_id` (NULL for primary registers) and `link_internal_record_id` on child records; hierarchies up to three levels are supported (e.g. Farmer → Land Holdings → Crops).
-- A Registry can technically have multiple primary Registers (e.g. Household + Individual), though a single primary is the more common pattern.
-- The platform is **metadata-driven**: register structure, UI layout (sections, tabs, field schemas), validation rules, approval workflows, and API routes are all defined in metadata tables read at runtime — no code changes are needed to build a registry for a new domain.
-- Sensitive data fields support column-level encryption at rest, configurable per field, so each registry can define its own data protection policy.
+- A Registry is a deployed platform instance that can host multiple Registers, Tables, and Programme Registers sharing common infrastructure for change management, version history, encryption, and interoperability.
+- A Register assigns a domain-meaningful **functional identifier** (e.g. Farmer ID, Household ID) to every record and governs all modifications through a full approval workflow.
+- A Table stores supporting attributes for Register records but does not assign functional identifiers and has no independent version history — it follows its parent Register.
+- A Programme Register collects applications for a specific benefit programme; it supports functional IDs and approval workflows but does not maintain version history.
+- Every record carries three identifier fields: `internal_record_id` (system UUID, primary key, immutable), `functional_record_id` (domain-meaningful, unique within its Register), and `link_internal_record_id` (points to a parent record in another Register).
+- All modifications pass through the same change request workflow regardless of the originating channel (Staff Portal, Beneficiary Portal, Agency App, or Partner API).
+- The change request workflow has three states: Proposed, Verified (requiring a configurable number of verifications per register and operation type), and Approved (at which point the change is applied and the prior state is written to a history table).
+- A primary Register is one whose `master_register_id` is NULL; child Registers reference parent records via `link_internal_record_id`; hierarchy supports up to three levels.
+- A Registry instance can technically have multiple primary Registers, though a single primary Register is the more common pattern.
+- Register definitions, UI schemas (sections, tabs, field layouts), validation rules, approval workflow configuration, and API routes are all driven by metadata tables read at runtime — new domains require metadata authoring, not code changes.
+- Every approved change creates a new version in a history table, preserving the prior state and a reference to the causative change request.
+- Sensitive fields support column-level encryption at rest, configurable per field per registry.
 
 ## Terminology introduced
 
-- **Registry** — a deployed OpenG2P Registry platform instance, the top-level container for all data assets.
-- **Register** — a formally governed dataset inside a Registry; assigns functional IDs and enforces full change-request workflows.
-- **Table** — a supporting dataset inside a Registry; no functional IDs; inherits change management from its parent Register.
-- **Programme Register** — an application-collection dataset for a benefit programme; has functional IDs and approval workflow but no version history.
-- **functional\_record\_id** — the domain-meaningful identifier assigned to records in Registers and Programme Registers (e.g. Farmer ID).
-- **internal\_record\_id** — the system-generated UUID primary key for every record; stable and never changes.
-- **link\_internal\_record\_id** — the foreign-key field on child Register records that points to the parent Register record's `internal_record_id`.
-- **master\_register\_id** — field on a Register that is NULL for primary (top-level) registers and set for child registers.
-- **Change request** — the governed unit of data modification: Proposed → Verified → Approved, with documentation requirements.
-- **Metadata-driven configuration** — the design principle that register definitions, UI schemas, validation rules, and API routes are stored as metadata tables rather than hard-coded.
-- **Programme and Benefit Management System (PBMS)** — the OpenG2P system that uses Programme Register records as its base register and evaluates eligibility rules against them.
+- **Registry** — a deployed OpenG2P Registry platform instance; authoritative data platform for one or more related domains.
+- **Register** — a formally managed dataset within a Registry that assigns a functional identifier to each record and enforces approval workflows for all modifications.
+- **Table** — a supporting dataset within a Registry that stores additional attributes for Register records without assigning functional identifiers.
+- **Programme Register** — a dataset that collects and manages applications for a specific benefit programme; supports functional IDs and approval workflows but not version history.
+- **functional\_record\_id** — the domain-meaningful identifier (e.g. Farmer ID, Application ID) assigned to records in Registers and Programme Registers.
+- **internal\_record\_id** — the system-generated UUID that is the immutable primary key for every registry record.
+- **link\_internal\_record\_id** — the field used to establish a parent-child relationship between records across Registers within the same Registry.
+- **primary register** — a Register with `master_register_id = NULL`; sits at the top of the Register hierarchy.
+- **change request** — the governed unit of data modification; carries proposed changes and supporting documents through Proposed → Verified → Approved states.
+- **metadata-driven configuration** — the design principle that register definitions, UI schemas, workflows, and API routes are stored in database metadata tables rather than encoded in application logic.
 
 ## Cross-references
 
-- Programme and Benefit Management System (PBMS) — referenced as the downstream consumer of Programme Register records for eligibility evaluation.
-- Staff Portal — one of the channels through which change requests are submitted.
-- Beneficiary Portal — one of the channels through which change requests are submitted.
-- Agency App — one of the channels through which change requests are submitted.
-- Partner API — one of the channels through which change requests are submitted.
-- Building a Registry (developer documentation) — referenced for detailed guidance on metadata-driven register configuration.
-- Farmer Registry — used as a primary illustrative example throughout the concepts page.
-- National Social Registry, Household Registry, Vehicle Registry, Disability Registry — cited as additional example registry types the platform can host.
+- Programme and Benefit Management System (PBMS) — Programme Registers are described as commonly serving as base registers for benefit programmes managed by the PBMS; eligibility rules in PBMS are evaluated against Programme Register records.
+- Staff Portal — listed as one of the originating channels for change requests.
+- Beneficiary Portal — listed as one of the originating channels for change requests.
+- Agency App — listed as one of the originating channels for change requests.
+- Partner API — listed as one of the originating channels for change requests.
+- Building a Registry (developer zone) — referenced for detailed guidance on metadata configuration.
 
 ## Notes for synthesis
 
-- The comparison table (Register vs Table vs Programme Register) explicitly states that Programme Registers have no version history, while Registers do. This is a notable asymmetry that entity and concept pages should preserve precisely.
-- The page does not define how the functional ID generation rules are configured (it only says they are "configurable") — a gap worth flagging in any entity page on Registers.
-- The claim that metadata drives "API routes" as well as UI schemas implies a dynamic routing architecture, but no details are given on how this works technically; the entity synthesis pass should look for corroborating technical sources.
-- The three-level hierarchy limit (Farmer → Land → Crops) is stated as an observed ceiling, not a hard-coded constraint — the source says "up to three levels where needed," not that deeper nesting is impossible. Synthesis should not overstate this as a hard limit.
+- The comparison table states Programme Registers have no version history, while Registers do. This asymmetry is stated explicitly and should be preserved in entity pages covering registry data types.
+- The claim that hierarchy supports "up to three levels" is presented as a platform characteristic, not a hard technical limit — synthesis should treat this as a documented design boundary, not an absolute constraint.
+- The `master_register_id` field is mentioned as the mechanism for identifying primary registers (NULL = primary) but is not otherwise described; the schema detail belongs in migration files, not this summary.
+- The number-of-verifications-required being "configurable per register and operation type" is a non-obvious operational detail worth surfacing in any entity page covering the change request workflow.

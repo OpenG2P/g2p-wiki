@@ -8,11 +8,11 @@ related: []
 tags:
   - registry
   - partner-api
-  - integration
+  - design
   - dci
   - ingestion
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: 699b8b13e7c1154473d9a290b17d9fe0554d79b09517255f0476451678f4ad1e
 source_urls:
@@ -21,31 +21,29 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/partner-apis.md`, under the Registry design section of the OpenG2P documentation.
+GitBook page at `gitbook/products/registry/registry/design/partner-apis.md` — the design section for the Registry Partner API surface.
 
 ## Summary
 
-This page is a placeholder describing the planned design of the Partner API surface for external system integration with the OpenG2P Registry. The page outlines four intended sections — ingestion endpoint, DCI search endpoint, authentication and signature verification, and error handling — but contains no substantive content in any of them. The page is explicitly marked as under development.
+This page is a stub marked explicitly as "under development." It declares an intent to document the Partner API design for external system integration with the Registry, including an ingestion endpoint, a DCI search endpoint, authentication and signature verification, and error handling. No content has been filled in yet; only section headings and a placeholder notice are present.
 
 ## Key claims
 
-- The Registry exposes a Partner API surface intended for integration with external systems.
-- The design covers an ingestion endpoint and a DCI (Data and Credential Infrastructure) search endpoint.
-- Authentication and signature verification are planned components of the Partner API design.
-- A separate, more detailed Partner API reference page exists under the developer zone at `partner-api.md`.
+- The Registry exposes a Partner API for external system integration.
+- The design covers four areas: an ingestion endpoint, a DCI search endpoint, authentication and signature verification, and error handling.
+- The page cross-references a separate Partner API page in the developer zone (`../developer-zone/api-documentation/partner-api.md`).
 
 ## Terminology introduced
 
-- **Partner API** — the API surface the Registry exposes for external system integration, distinct from internal or admin APIs.
-- **DCI search endpoint** — a search interface aligned with the DCI (Data and Credential Infrastructure) standard.
-- **Ingestion endpoint** — an endpoint for pushing data into the Registry from external partners.
+- **Partner API** — the external-facing API surface of the Registry, designed for integration by partner systems.
+- **DCI search endpoint** — an endpoint following the DCI (Digital Convergence Initiative) protocol for registry search operations.
+- **Ingestion endpoint** — an endpoint through which partner systems submit data into the Registry.
 
 ## Cross-references
 
-- Partner API documentation page (developer zone, API documentation section)
-- Registry (OpenG2P product)
-- DCI (Data and Credential Infrastructure)
+- Registry Partner API documentation (developer zone)
+- DCI (Digital Convergence Initiative) sync-search protocol
 
 ## Notes for synthesis
 
-The page is entirely a stub with no substantive content beyond section headings. Confidence is set to `low` because no claims about design, behaviour, or contracts can be verified from this source. The entity/concept synthesis pass should read the cross-referenced `partner-api.md` developer-zone page for actual API details before drawing conclusions about the Partner API surface.
+This source is entirely a stub — no substantive content exists yet. Any entity or concept page referencing Partner API design details cannot cite this source; they must rely on the developer-zone API documentation page instead. The existence of planned sections (authentication, signature verification, error handling) is useful structural signal but carries no factual weight until filled in. Confidence is `low` because the source is explicitly incomplete.

@@ -2,121 +2,109 @@
 title: National Social Registry (NSR)
 type: entity
 slug: entity-national-social-registry
-commit_sha: 5de12bb1438dadcf22bd383101cb0c53c40e19e3
+commit_sha: 2df31fb768261bca67158dd94fd83c23155495f4
 sources:
   - raw/repos/national-social-registry/README.md
   - raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml
   - raw/repos/national-social-registry/helm/openg2p-nsr/README.md
   - raw/repos/national-social-registry/helm/openg2p-nsr/questions.yaml
-  - raw/repos/national-social-registry/helm/openg2p-nsr/values.yaml
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/db-seed/job.yaml
+  - raw/repos/national-social-registry/helm/openg2p-nsr/templates/_validate.tpl
 related:
-  - entity-openg2p-registry-gen2-apis
   - entity-farmer-registry
 tags:
   - registry
   - social-protection
-  - nsr
+  - national
   - helm
+  - kubernetes
   - python
-created: 2026-05-05T00:00:00.000Z
-updated: 2026-05-05T00:00:00.000Z
+created: 2026-06-10T00:00:00.000Z
+updated: 2026-06-10T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/README.md
+    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/README.md
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/helm/openg2p-nsr/Chart.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/Chart.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/helm/openg2p-nsr/README.md
+    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/README.md
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/helm/openg2p-nsr/questions.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/questions.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/helm/openg2p-nsr/values.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/templates/db-seed/job.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/templates/_validate.tpl
 ---
 ## Purpose
 
-The National Social Registry (NSR) is a country-level social registry product built as a thin customisation layer on top of the OpenG2P Registry Gen 2 platform. Its purpose is to maintain a national population of poor and vulnerable **individuals** and **households** that can be targeted, enrolled in, and served by social-protection programmes. NSR does not re-implement registry mechanics — it supplies NSR-branded Docker images, domain-specific ID-type configuration (individual, household), metadata seeding, and a Helm wrapper chart. The generic registry engine underneath handles data models, APIs, change-request workflows, and asynchronous processing. NSR is described in the README as a "prototype" of this pattern, signalling that it is the canonical worked example of how to instantiate the Registry Platform for a specific national context.
+The National Social Registry (NSR) is a concrete instantiation of the OpenG2P Registry Platform tuned for a government's national-level registry of poor and vulnerable individuals and households. It serves as the foundational data store for targeting, enrolment, and delivery of social protection programmes. The repository is explicitly labelled a "prototype," positioning it as the reference configuration for how the OpenG2P Registry Platform should be deployed at national scale rather than a final production product. NSR extends the base platform with NSR-specific SQLAlchemy models, Pydantic schemas, domain services, an ID generator configuration, and seeding scripts, while packaging the full stack into a self-sufficient Helm chart.
 
 ## Public surface
 
-NSR's runtime API surface is entirely inherited from the OpenG2P Registry Gen 2 base. The five service images NSR builds are drop-in replacements for the base chart's equivalents:
+NSR exposes four HTTP API processes — staffPortalApi (internal staff operations), partnerApi (external programme partners), benePortalApi (beneficiary self-service), and staffPortalUi (browser frontend) — each behind its own Istio Gateway and VirtualService. No OpenAPI spec is present in this repository's structural files; the endpoint surface is defined by the underlying OpenG2P Registry Platform that `nsr-extension` extends. Per-component enable toggles (exposed via Rancher `questions.yaml`) allow any API process to be omitted in a deployment.
 
-- **Staff Portal API** — back-end for the staff-facing management UI
-- **Partner API** — back-end for external partner integrations (data sharing, ingest)
-- **Staff Portal UI** — front-end served to registry operators
-- **Celery Worker / Celery Beat** — async task processing; a single `openg2p-nsr-celery` image runs either role, with the mode selected by environment variables in the base chart's deployment spec
-- **DB Seed** — one-shot Kubernetes Job that loads register definitions, attribute lookups, and (optionally) sample data on first install
-
-No OpenAPI spec was provided in the ingested structural files. For the full API surface, see the base registry platform entity and the spec files in the base chart's source tree.
+Notable asymmetry: celeryBeatProducer and celeryWorker run as separate Kubernetes Deployments from the **same Docker image** (`openg2p-nsr-celery`), with mode selected at runtime by environment variables. This single-image / dual-mode pattern minimises image build surface at the cost of coupling the beat and worker release cycle.
 
 ## Data model
 
-NSR introduces two register mnemonics: **Individual** and **Household**. These are the primary domain objects — a household is a unit that groups individuals, and both can be enrolled in social-protection programmes.
+NSR owns two primary entity types — **individual** and **household** — each assigned a deterministic registry ID by the ID Generator. The explicit ID lengths (individual: 12 digits, household: 10 digits) are NSR's most visible domain configuration; the asymmetric lengths reflect the national registry's numbering convention for distinguishing the two entity types at a glance.
 
-The ID generator is configured to issue:
-- `individual` IDs — 12-digit foundational identifiers for persons
-- `household` IDs — 10-digit identifiers for household units
+The `nsr-extension` Python package adds NSR-specific sub-tables on top of the base registry schema (models, schemas, and meta-data SQL are housed there, not in this chart layer). The dbSeed Job optionally loads 100 households + 500 individuals of sample data, 500 profile images into MinIO, and Jinja document templates into a MinIO bucket. Document templates are stored in object storage rather than PostgreSQL, making template updates a MinIO operation rather than a database migration.
 
-A third id-type entry (`farmer`) is inherited from the base chart's default `idTypes` map due to a Helm subchart value-merge limitation: Helm 3 treats map values additively and cannot delete a parent key from a subchart's values via `null` assignment. The `farmer` type is harmless at runtime because NSR never invokes the id-generator with `farmer` as the type argument.
-
-The `nsr-extension/` Python package contains the SQLAlchemy models, Pydantic schemas, domain services, and metadata/sample SQL — but these files were not included in the ingested structural snapshot. For the authoritative data model, see the migration files and model definitions in `nsr-extension/src/`.
-
-Sample data bundled for dev/test installs: 5 demo households, 15 demo individuals, plus supporting-table demo rows. This is toggled via `dbSeed.loadSampleData` in the Helm values.
+Full column-level schema: see `nsr-extension/` (not ingested as structural files in this pass) and the base registry platform's migration files.
 
 ## Rationale
 
-NSR is structured as a **separate repository with a thin wrapper Helm chart** rather than any of the alternatives the README explicitly rules out:
+NSR owns its Helm chart templates directly rather than delegating to the `openg2p-registry` base chart — the README documents this explicitly as an intentional change. The trade-off is that upstream base-chart improvements must be manually ported, but NSR gains the ability to evolve its deployment shape without being gated on changes to the shared base chart. This is appropriate for a product expected to diverge from the generic registry over time.
 
-- *Single chart + `values-nsr.yaml`* — rejected because it offers no per-variant chart versioning.
-- *Variant `if` branches inside base chart templates* — rejected as an anti-pattern that couples all variants to the base chart's release cycle at the template level.
-- *Wrapper charts inside the base repo* — rejected because it ties NSR's release cadence to the base repo's branching.
-- *Mono-repo with per-chart tags* — rejected because it breaks the branch-name-equals-version convention the project uses.
+The 18-character hard cap on Helm release names is enforced by `_validate.tpl` rather than discovered at mid-install. The root cause is that postgres-init Jobs embed the release name twice in `metadata.name`, causing the Kubernetes-injected `batch.kubernetes.io/job-name` label to overflow the 63-character ceiling with release names longer than 18 characters. The guard converts a cryptic mid-install API error into an upfront actionable message.
 
-The chosen pattern — a separate repo that depends on the published base chart and overrides only images and id-type config — keeps NSR independently versioned and easily forked for new national contexts. The Rancher `partner` certification in the chart annotations indicates this pattern is intended for production delivery via Rancher's app catalog.
-
-The `farmer` id-type inheritance issue is a known, accepted limitation of Helm's subchart map-merge semantics. The recommended remediation (if it becomes a UI problem) is a sentinel key or `resetIdTypes` flag upstream in the base chart, or a post-render hook — neither is implemented at this commit.
+The db-seed Job uses a two-stage init-container sequence — wait for PostgreSQL readiness, then poll each API's `/ping` endpoint — because the APIs create database tables via ORM on startup. Seeding SQL before the APIs have finished initialising would find an empty schema and fail.
 
 ## State and lifecycle
 
-NSR itself does not define a lifecycle state machine distinct from the base platform. The domain lifecycle — targeting → enrolment → benefit delivery — is managed through the base registry's change-request and programme-management mechanics. NSR's data model (Individual, Household) passes through whatever states the base platform supports for registrant records.
+NSR's per-registrant lifecycle (individual/household enrolment states, programme membership) lives in the base registry platform. NSR-specific lifecycle visible in this repository:
+
+- **dbSeed Job**: `post-install,post-upgrade` Helm hook with `before-hook-creation` delete policy. Re-runs idempotently on every `helm upgrade`. The three load flags (`loadSampleData`, `loadImages`, `loadTemplates`) are independent booleans with a soft dependency chain (images require sample data; templates require a reachable MinIO host) that the chart does not enforce — misconfiguration silently produces an incomplete seed without failing the Job.
+- **ID Generator**: stateless service called during record creation; no lifecycle state of its own, but individual and household IDs are immutable once assigned.
 
 ## Dependencies
 
-**Internal (OpenG2P):**
-- OpenG2P Registry Gen 2 (`openg2p-registry`) — the base Helm chart and runtime engine. NSR tracks the `0.0.0-develop` pre-release; both sides drop the `-develop` suffix together on release.
+**Internal OpenG2P:**
+- OpenG2P Registry Platform (`openg2p-registry-gen2-core`) — base models, REST APIs, Celery tasks, and migrations that `nsr-extension` extends
+- OpenG2P ID Generator — subchart (`idgenerator` alias, v1.0.0) that assigns 12-digit individual and 10-digit household registry IDs
+- OpenG2P Approval Workflow Engine (AWE) (`openg2p-awe` subchart, v0.0.0-develop) — multi-stage record-management/change-request approval workflow, installed as part of the Registry platform
+- OpenG2P Audit Manager — a separate service (not the `openg2p-awe` chart); the Staff Portal API emits audit events to it via `global.auditManagerUrl` (e.g. `http://commons-services-auditmanager:80`), gated by `global.auditEnabled`
 
-**External (infrastructure, provided by the base chart):**
-- PostgreSQL — primary data store
-- Keycloak — OIDC identity provider for all components
-- RabbitMQ — message broker for Celery async tasks (referenced in base chart; not explicitly shown in NSR wrapper files)
-- OpenSearch — log destination, reached via a Fluent Output resource configured by the `commons-base` chart
+**External:**
+- PostgreSQL — primary relational store
+- Redis (v19.6.4 subchart) — Celery task broker
+- Keycloak (keycloak-init v1.1.1 subchart) — OIDC authentication for all API surfaces
+- MinIO — object storage for profile images and Jinja document templates; the Staff Portal API generates pre-signed S3 URLs that browsers follow directly, so the MinIO API endpoint must be externally reachable (not the console endpoint)
 
 ## Cross-layer flows
 
-No flow pages exist yet for NSR-specific flows. NSR participates in:
-- Social protection targeting and enrolment flows (driven by the base registry platform)
-- Partner data ingest flows (via the Partner API image)
-- Async processing flows (Celery worker/beat)
+- Partner data ingest via partnerApi — no flow page exists yet
+- Staff portal record management and change-request approval workflow — no flow page exists yet
+- Beneficiary self-service data access via benePortalApi — no flow page exists yet
 
 ## Deployment shape
 
-NSR runs as five Kubernetes services (staff portal API, partner API, staff portal UI, celery worker, celery beat) plus one Job (db-seed). All templates, services, ingresses, and infrastructure configuration come from the base `openg2p-registry` chart; the NSR wrapper supplies only image references and id-type overrides.
+NSR runs as five long-running Deployments (staffPortalApi, partnerApi, benePortalApi, staffPortalUi, celeryBeatProducer, celeryWorker) plus one post-install/upgrade Job (dbSeed), all in a single Kubernetes namespace behind an Istio service mesh. Each API Deployment has an accompanying Gateway and VirtualService; Celery processes have neither (no external HTTP surface).
 
-Hostname convention (auto-computed from base chart):
-- Staff Portal UI: `{registryHostname}`
-- Staff Portal API: `staff-{registryHostname}`
-- Partner API: `partner-{registryHostname}`
-- ID Generator: `idgenerator-{release-name}.{namespace}.openg2p.org`
+A cross-repo image dependency exists: the staffPortalUi image (`openg2p/openg2p-registry-staff-portal-ui`) is built by the `registry-platform` repository, not this one. NSR's own CI builds the remaining five images (staffPortalApi, partnerApi, celeryBeatProducer/Worker, dbSeed).
 
-The chart ships a `questions.yaml` for Rancher UI installs, exposing: hostname, PostgreSQL host, Keycloak URL, component enable/disable toggles, per-image tag overrides, logging output name, and db-seed toggles. Advanced configuration requires editing `values.yaml` directly or using "Edit YAML" in the Rancher UI.
+The chart is Rancher catalog-certified (≥ Kubernetes 1.23) with a `questions.yaml` for guided UI installs. The Rancher form covers hostnames, per-component toggles, image overrides, db-seed flags, and audit manager settings; full values are in `values.yaml`.
 
-Rancher annotations mark this as a `partner`-certified catalog chart requiring Kubernetes ≥ 1.23.
+Release names are hard-capped at 18 characters; see `_validate.tpl` for the constraint derivation.
 
 ## Where to read deeper
 
-- `raw/repos/national-social-registry/README.md` — repo layout and pointer to full docs
-- `raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml` — dependency declaration and versioning convention
-- `raw/repos/national-social-registry/helm/openg2p-nsr/README.md` — override surface, versioning table, rejected alternatives, known Helm limitation
-- `raw/repos/national-social-registry/helm/openg2p-nsr/values.yaml` — authoritative list of NSR image overrides and id-type config
-- `raw/repos/national-social-registry/helm/openg2p-nsr/questions.yaml` — Rancher UI form schema; reveals which config knobs operators are expected to touch
-- `nsr-extension/src/` (not ingested) — SQLAlchemy models, Pydantic schemas, domain services, metadata SQL — the primary source for data model detail
+- `raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml` — subchart dependency versions, conditionals, and Rancher annotations
+- `raw/repos/national-social-registry/helm/openg2p-nsr/README.md` — installation procedure, image table, and ID type YAML snippet
+- `raw/repos/national-social-registry/helm/openg2p-nsr/questions.yaml` — full operator-facing configuration surface (Rancher UI questions)
+- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/db-seed/job.yaml` — db-seed init-container sequencing logic, MinIO env vars, and sample-data flag wiring
+- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/_validate.tpl` — release-name length constraint with arithmetic derivation in comments
+- `nsr-extension/` (not ingested) — NSR-specific SQLAlchemy models, Pydantic schemas, domain services, and meta-data SQL

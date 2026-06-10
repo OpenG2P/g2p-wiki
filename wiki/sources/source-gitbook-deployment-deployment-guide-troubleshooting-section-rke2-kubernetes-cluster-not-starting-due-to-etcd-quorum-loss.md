@@ -8,14 +8,14 @@ sources:
     gitbook/deployment/deployment-guide/troubleshooting-section/rke2-kubernetes-cluster-not-starting-due-to-etcd-quorum-loss.md
 related: []
 tags:
-  - deployment
   - rke2
   - kubernetes
   - etcd
   - troubleshooting
+  - deployment
   - ha
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 6d21ff410b0f538b5585a94c1aa4cc17e400707c8859cae41de279e133ca8e14
 source_urls:
@@ -24,32 +24,29 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/deployment-guide/troubleshooting-section/rke2-kubernetes-cluster-not-starting-due-to-etcd-quorum-loss.md` in the OpenG2P documentation repository.
+GitBook page at `gitbook/deployment/deployment-guide/troubleshooting-section/rke2-kubernetes-cluster-not-starting-due-to-etcd-quorum-loss.md`, part of the OpenG2P deployment troubleshooting guide.
 
 ## Summary
 
-This guide covers recovery from etcd quorum loss in a multi-node RKE2 high-availability Kubernetes cluster. When one or more RKE2 server nodes fail to start due to lost etcd quorum, RKE2's built-in `--cluster-reset` flag can restore the cluster to a single-member state while preserving the existing etcd data directory at `/var/lib/rancher/rke2/server/db/etcd`. The procedure requires stopping the `rke2-server` systemd service, running the reset command, then restarting the service normally.
+This source is a short operational guide for recovering an RKE2 high-availability Kubernetes cluster that has lost etcd quorum. It describes the built-in `--cluster-reset` flag provided by RKE2, which resets the cluster to a single-member state while preserving the existing etcd data directory at `/var/lib/rancher/rke2/server/db/etcd`. The recovery procedure requires stopping the RKE2 systemd service, running the reset command, and then restarting the service normally.
 
 ## Key claims
 
-- RKE2 supports a `--cluster-reset` flag that resets an HA cluster to a single-member cluster.
-- The cluster reset preserves the existing etcd data directory; data is not destroyed.
-- The etcd data directory is located at `/var/lib/rancher/rke2/server/db/etcd`.
-- The RKE2 service must be stopped via `systemctl stop rke2-server` before performing the reset.
-- The reset command is `rke2 server --cluster-reset`.
-- After the reset completes, RKE2 can be restarted without any special flags and will initialise as a single-member cluster.
+- RKE2 supports a `--cluster-reset` flag on the server process that forces the cluster into a single-member state without destroying existing data.
+- The etcd data directory preserved during reset is `/var/lib/rancher/rke2/server/db/etcd`.
+- Recovery requires stopping the `rke2-server` systemd service before invoking the reset flag.
+- After a successful cluster reset, RKE2 can be restarted without any additional flags and will initialise as a single-member cluster.
 
 ## Terminology introduced
 
-- **Cluster reset** — RKE2 operation triggered by `--cluster-reset` that demotes an HA etcd cluster to a single-member cluster while retaining data.
-- **Etcd quorum loss** — condition in which a majority of etcd members are unavailable, preventing the cluster from making progress.
-- **RKE2 server** — the control-plane component of an RKE2 Kubernetes cluster, which embeds etcd.
+- **ETCD quorum loss** — a state where a majority of etcd members in an RKE2 HA cluster are unavailable, preventing the cluster from starting or operating.
+- **`--cluster-reset`** — RKE2 server flag that resets etcd to a single-member cluster while preserving existing data.
 
 ## Cross-references
 
 - RKE2 (Rancher Kubernetes Engine 2) — the Kubernetes distribution used in OpenG2P deployments.
-- Systemd — used to manage the `rke2-server` service lifecycle.
+- OpenG2P deployment guide troubleshooting section.
 
 ## Notes for synthesis
 
-The guide addresses only the single-node recovery path (reset to one member). It does not cover how to re-join additional server nodes after the reset to restore full HA, which may be a gap worth noting in a broader RKE2 operations entity page.
+None. The source is unambiguous and self-contained; it covers a single, narrow recovery procedure with no contradictions or gaps.

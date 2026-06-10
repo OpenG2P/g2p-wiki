@@ -12,8 +12,8 @@ tags:
   - dashboards
   - deployment
   - reporting
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: efa39b850da9efc1218e9243be657fbf821da35fc0fc9531bbf47ef05369aeb1
 source_urls:
@@ -22,35 +22,31 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/deployment-guide/importing-dashboards-on-the-superset-ui-for-openg2p-applications.md`, part of the OpenG2P deployment guide series.
+GitBook deployment guide at `gitbook/deployment/deployment-guide/importing-dashboards-on-the-superset-ui-for-openg2p-applications.md`.
 
 ## Summary
 
-This source describes the step-by-step procedure for importing dashboards into an Apache Superset instance for use with OpenG2P applications. Dashboard files are sourced from the `openg2p-superset-reports` GitHub repository and packaged as a ZIP file for upload. The import flow requires the user to first configure a database connection in Superset settings, then upload the ZIP via the Import Dashboards UI, supplying a database password. Post-import verification involves checking the Dashboards tab and confirming all components render correctly.
+This source is a step-by-step operational guide for importing dashboards into Apache Superset for OpenG2P applications. It describes a five-step process: cloning the `openg2p-superset-reports` GitHub repository to obtain dashboard ZIP files, logging into the Superset UI, adding the relevant database connection via Settings → Database Connections, importing the ZIP file through the Superset dashboard import feature, and verifying the imported dashboard is functional. The guide is procedural and deployment-operator facing.
 
 ## Key claims
 
-- Dashboard files are maintained in the `OpenG2P/openg2p-superset-reports` repository on GitHub (develop branch).
-- The import procedure requires cloning that repository and converting the relevant dashboard files into a ZIP archive.
-- A database connection must be added in Superset (Settings → Database Connections → Add Database) before importing a dashboard that depends on it.
-- Dashboard import is triggered via the "Import Dashboards" button in the top-right corner of the main Superset dashboard view.
-- A database password is required at import time for authentication against the configured database.
-- Post-import verification is done by navigating to the Dashboards tab and opening the newly imported dashboard.
+- Dashboard files are sourced from the `OpenG2P/openg2p-superset-reports` GitHub repository (`develop` branch), packaged as ZIP files.
+- Importing requires a Superset user account with dashboard import permissions.
+- Before importing a dashboard, the associated database must be registered in Superset under Settings → Database Connections.
+- The import flow in Superset UI: click **Import Dashboards** (top-right), select the ZIP file, supply the database password, then confirm import.
+- Post-import verification involves checking the Dashboards tab and opening the dashboard to confirm all components are functional.
 
 ## Terminology introduced
 
-- **Superset UI** — the web interface of Apache Superset as deployed in an OpenG2P environment for analytics and reporting.
-- **Dashboard ZIP file** — the packaged export format used by Superset for migrating or restoring dashboards between instances.
-- **openg2p-superset-reports** — the OpenG2P GitHub repository containing pre-built Superset dashboard definitions.
+- **Superset** — Apache Superset, the dashboarding/reporting UI used by OpenG2P applications.
+- **openg2p-superset-reports** — the OpenG2P GitHub repository that hosts pre-built Superset dashboard files.
+- **Database Connections** — the Superset settings panel where backend data sources are registered before dashboards can be imported.
 
 ## Cross-references
 
-- Apache Superset (external analytics/reporting tool used by OpenG2P applications)
 - OpenG2P Superset Reports repository (`OpenG2P/openg2p-superset-reports`)
-- Database Connections configuration within Superset
+- Apache Superset (external dashboarding tool)
 
 ## Notes for synthesis
 
-- The source does not specify which OpenG2P modules or services have pre-built dashboards in the `openg2p-superset-reports` repo; synthesis passes covering reporting or analytics entities should cross-reference that repository directly.
-- No version pinning or compatibility requirements between Superset versions and dashboard export formats are mentioned.
-- The guide assumes the user already has a running Superset instance with sufficient permissions; deployment of Superset itself is out of scope here.
+The guide is purely procedural; it does not explain which OpenG2P services or modules have dashboards, nor which databases correspond to which service. A synthesis pass linking specific dashboards to their source modules (e.g., Social Registry, PBMS) would add significant value. The database-password requirement during import implies dashboards are exported with embedded credentials or connection metadata that must be re-authenticated on import — this nuance is not explained in the source.

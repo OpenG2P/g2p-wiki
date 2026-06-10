@@ -6,15 +6,14 @@ sources:
   - gitbook/platform/platform-services/audit-manager/technical-architecture.md
 related: []
 tags:
-  - audit
+  - audit-manager
   - kafka
   - postgres
-  - partitioning
-  - reliability
-  - scalability
   - platform-services
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+  - scalability
+  - reliability
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 1acf89846981a4e7d0ea73eb9bb4e3e3f6dc000c6c421718c344782da7f10930
 source_urls:
@@ -23,59 +22,58 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/audit-manager/technical-architecture.md`, part of the OpenG2P platform-services documentation for the Audit Manager.
+GitBook page at `platform/platform-services/audit-manager/technical-architecture.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-This document explains every major design decision in the Audit Manager's architecture and the alternatives that were rejected. The service uses an HTTP ingest endpoint feeding an in-memory asyncio queue, which a Kafka producer drains into a topic, which a consumer group then writes to a monthly-partitioned Postgres table. Kafka sits in the middle to absorb Postgres slowness, enable horizontal consumer scaling via consumer-group assignment, and provide replayability for bad deploys. Postgres was preferred over ClickHouse, OpenSearch, or S3 because OpenG2P's typical audit volume (millions per day, not billions) fits Postgres comfortably and avoids introducing a new platform dependency; the Kafka topic acts as an abstraction boundary that allows the sink to be swapped later without touching producers. The schema uses flat columns for the CloudEvents envelope and the core audit fields, with a nullable JSONB `details` column for event-type-specific extras, and a background loop manages monthly partition creation and retention-window enforcement.
+This document records the deliberate design choices behind OpenG2P's Audit Manager service, explaining each alternative that was considered and rejected. The service uses an HTTP ingest endpoint that writes to an in-process queue, a Kafka topic as a durable buffer, and Postgres as the sink — with each component chosen for specific failure-mode and operational reasons. The storage model is a single Postgres table range-partitioned by month on `occurred_at`, with flat columns for common audit fields and a nullable JSONB `details` column for event-type-specific extras. Scalability is achieved by running both ingest and consumer roles on every pod, with Kafka consumer-group coordination providing partition assignment without custom code. Reliability is at-least-once delivery with idempotent insert; the only acknowledged data-loss scenario is an in-memory queue loss on a pod crash between HTTP accept and Kafka produce.
 
 ## Key claims
 
-- Audit events and application logs have fundamentally different requirements (retention years vs. days, append-only vs. rotated, strict schema vs. free-form, zero loss tolerance vs. some loss OK), and mixing them degrades both.
-- HTTP is the chosen ingest surface because it is language-agnostic; OpenG2P services include Odoo, potential non-Python components, CLI tools, and external webhooks — a shared Python library would force Python version/dependency coupling on all of them.
-- The HTTP endpoint returns `202` from an in-memory queue in sub-millisecond time, making the extra network hop over direct-to-Kafka negligible from the caller's perspective.
-- Kafka sits between HTTP ingest and Postgres to: (1) decouple producers from Postgres downtime, (2) let Kafka's consumer-group protocol handle horizontal consumer coordination with no custom code, and (3) enable event replay if a deploy corrupts the write path.
-- The system delivers **at-least-once** guarantees from Kafka to Postgres via idempotent `INSERT ... ON CONFLICT DO NOTHING` on `(id, occurred_at)`; Kafka offsets are committed only after the Postgres transaction commits.
-- Events in the HTTP ingest pod's in-memory queue are lost if that pod crashes before producing to Kafka — this is a known, documented gap; mitigations are ≥2 replicas or replacing the asyncio.Queue with a durable local spool.
-- The `audit_events` table is range-partitioned by month on `occurred_at`; a background loop (hourly) creates future partitions (default 3-month headroom) and drops partitions beyond a configurable retention window (default 7 years) via `DROP TABLE`, which is instant.
-- Tables and indexes are created at service startup using `CREATE TABLE IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS`, matching the OpenG2P convention from `openg2p/id-generator`, rather than Alembic migrations.
-- Six indexes are defined on the parent table and propagated to child partitions: primary key `(id, occurred_at)`, `(occurred_at DESC)`, `(actor_id, occurred_at DESC)`, `(resource_type, resource_id, occurred_at DESC)`, `(type, occurred_at DESC)`, and a partial `(trace_id) WHERE trace_id IS NOT NULL`.
-- `outcome` and GIN indexes on `details` JSONB are explicitly deferred as premature optimisation; the doc gives specific conditions under which they would become justified.
-- Partition count (default 12) is the hard ceiling on concurrent Kafka consumer parallelism; `HPA.maxReplicas` should not exceed partition count. Partitions can be increased but never decreased.
-- The default HPA is CPU-based (70% target, 2–12 replicas); the document recommends KEDA or a custom metrics adapter on Kafka consumer lag for more accurate scaling, since the ingest path is deliberately fast.
-- The design choice to run ingest and consumer in a single service (one codebase, one image, one Helm chart) is explicitly justified by operational simplicity at OpenG2P's current scale; a separate query API with a different auth boundary is noted as a future option.
-- If Postgres write throughput becomes the ceiling, the consumer sink can be moved to ClickHouse or TimescaleDB without changing producer code.
-- Events are Kafka-keyed by `subject` (falling back to `actor.id`), guaranteeing per-entity ordering within a partition; cross-partition ordering is not guaranteed and is described as correct for audit semantics.
-- The full CloudEvents envelope is carried in Kafka and is available for forensic replay even though only promoted flat columns (not the full envelope) are stored in Postgres.
+- Audits and application logs have fundamentally different requirements across retention, mutability, access control, schema rigidity, and loss tolerance; mixing them degrades both.
+- HTTP was chosen as the ingest interface over a shared Python library to avoid coupling emitters to Python and its dependency environment; Odoo, non-Python services, CLI tools, and webhooks all need to emit audit events.
+- Kafka sits between HTTP ingest and Postgres to (1) insulate callers from Postgres slowness/downtime, (2) enable horizontal scaling via consumer group partition assignment, and (3) allow event replay after a bad deploy.
+- Postgres was chosen over ClickHouse, OpenSearch, and S3 because every OpenG2P deployment already operates it, and the expected volume (millions-per-day) is well within its capacity; the architecture allows migrating the Kafka consumer's sink to ClickHouse later without touching producers.
+- Tables are created at runtime via `CREATE TABLE IF NOT EXISTS` (matching the `openg2p/id-generator` convention) rather than Alembic migrations, because the schema is essentially one partitioned table with ongoing partition maintenance.
+- A single service image runs both HTTP ingest and Kafka consumer roles; a query API is deferred as a separate deployable if needed.
+- Every pod does both ingest and consumer work; Kafka auto-assigns partitions to consumer group `openg2p-audit-consumer`; the hard ceiling on consumer parallelism equals the partition count (default 12).
+- The HPA defaults to CPU-based autoscaling (70% target, 2–12 replicas); KEDA-based Kafka consumer lag metrics are recommended for more accurate scaling.
+- Rough capacity envelope: ~5–10k HTTP events/sec per pod for ingest; ~2–5k rows/sec per partition consumer for the Postgres write path; overall ceiling is determined by Postgres throughput, not the service.
+- At-least-once delivery is guaranteed; Kafka offsets are committed only after the Postgres transaction commits, so a pod crash between read and DB write causes re-delivery, not loss.
+- In-memory queue loss on an HTTP pod crash between accept and Kafka produce is the one acknowledged data-loss window; mitigation is ≥2 replicas or replacing `asyncio.Queue` with a local durable spool.
+- Events are keyed by `subject` (falling back to `actor.id`) so all events for a given entity land on the same partition, preserving per-entity ordering; cross-partition global ordering is not guaranteed and is considered correct for audits.
+- Malformed events already in Kafka (schema drift) are logged, skipped, and forwarded to the `openg2p.audit.dlq` dead-letter topic.
+- The `audit_events` table is range-partitioned by month; standard CloudEvents envelope fields and actor/action/outcome are promoted to flat columns; event-type-specific extras go into a nullable `details` JSONB column.
+- Five indexes plus the primary key cover all expected query patterns without further tuning: primary key `(id, occurred_at)`, `(occurred_at DESC)`, `(actor_id, occurred_at DESC)`, `(resource_type, resource_id, occurred_at DESC)`, `(type, occurred_at DESC)`, and a partial index on `(trace_id)`.
+- A background loop running hourly creates monthly partitions up to N months ahead (default N=3) and drops partitions older than the retention window (default 7 years, configurable to 0 to disable retention).
+- Monthly partitioning enables instant retention enforcement via `DROP TABLE` rather than mass `DELETE`, and is compatible with TimescaleDB and pg_partman if adopted later.
+- New indexes should be added idempotently to `_PARENT_INDEXES` in `src/audit_manager/models.py`; they propagate to all existing partitions on the next pod restart.
 
 ## Terminology introduced
 
-- **Audit Manager** — the dedicated OpenG2P service for collecting, buffering, and persisting audit events, distinct from application logging infrastructure.
-- **`openg2p-audit-consumer`** — the Kafka consumer group name used by all Audit Manager replicas; Kafka auto-assigns partitions to members of this group.
-- **`openg2p.audit.dlq`** — the dead-letter Kafka topic to which malformed events that pass HTTP validation but fail schema parsing in the consumer are forwarded.
-- **`details` JSONB column** — the nullable column that stores event-type-specific extras (full `resource` object beyond type/id, `changes[]` diff, `context{}` object); standard fields are promoted to flat columns instead.
-- **`_PARENT_INDEXES`** — the symbol in `src/audit_manager/models.py` where index DDL is registered; indexes defined there propagate automatically to all monthly partitions.
-- **Partition maintenance loop** — the background hourly process inside the service that creates upcoming monthly partitions and drops partitions older than the retention window.
+- **Audit Manager** — the dedicated OpenG2P service responsible for receiving, buffering, and durably storing structured audit events, distinct from application logs.
+- **`openg2p-audit-consumer`** — the Kafka consumer group name used by all Audit Manager replicas to coordinate partition assignment.
+- **`openg2p.audit.dlq`** — the Kafka dead-letter queue topic to which malformed events already in Kafka are forwarded after being skipped.
+- **`details` JSONB column** — the nullable column in `audit_events` that carries event-type-specific extras (full resource object, change diffs, contextual metadata) beyond the promoted flat columns.
+- **`_PARENT_INDEXES`** — the list in `src/audit_manager/models.py` where index definitions are maintained; applied idempotently at startup and propagated to all child partitions.
+- **`postgres-init`** — the Helm-run initialisation step (matching `openg2p/id-generator` convention) that creates the DB and user before the service creates its own tables at startup.
 
 ## Cross-references
 
-- Audit Manager service (OpenG2P platform service)
-- Kafka (message broker; OpenG2P already operates it, so no new dependency cost)
-- Postgres (the chosen sink; operated by every OpenG2P deployment)
-- ClickHouse (considered and deferred; noted as the right answer at billions-of-rows scale)
-- TimescaleDB (noted as a future-compatible compression option)
-- OpenSearch / Elasticsearch (considered and rejected for structured forensic query use)
-- S3 / object storage (considered and rejected due to poor point-query ergonomics)
-- `openg2p/id-generator` (the OpenG2P repo whose startup-DDL convention the Audit Manager follows)
-- KEDA (mentioned as the recommended mechanism for consumer-lag-based HPA)
-- CloudEvents (the envelope format used for Kafka messages and for the `id`, `source`, `type`, `time`, `subject`, `trace` fields promoted to flat columns)
-- W3C `traceparent` header (the source of the `trace_id` field, used for cross-system correlation)
-- Operational runbook (`deployment.md#operational-runbook`) — referenced as the source of the query patterns the indexes are designed to cover
+- Kafka (message broker, already operated by OpenG2P deployments)
+- Postgres (relational database, primary audit event sink)
+- ClickHouse (considered and deferred as a future high-volume sink)
+- TimescaleDB / pg_partman (named as compatible future options for compression)
+- KEDA (Kubernetes Event-Driven Autoscaler, recommended for Kafka consumer lag metrics)
+- openg2p/id-generator (the OpenG2P repo whose startup-table-creation convention the Audit Manager follows)
+- OpenG2P Audit Manager deployment / operational runbook (referenced for query patterns covered by the defined indexes)
+- Odoo (named as an existing OpenG2P service that motivates the HTTP-over-library choice)
+- W3C `traceparent` header (the cross-system correlation mechanism surfaced via the `trace_id` index)
 
 ## Notes for synthesis
 
-- The document is unusually explicit about trade-offs and rejected alternatives, making it high-value for an entity page's `## Rationale` section; the entity page for the Audit Manager should summarise these choices rather than re-enumerate them.
-- The in-memory-queue crash gap (events lost between HTTP accept and Kafka produce) is a known, documented limitation — the entity page should flag this under `## State and lifecycle` or a failure-modes callout.
-- The document references `deployment.md#operational-runbook` for the query patterns that drove index selection; that document should be ingested to complete the picture of operational usage.
-- The partition count ceiling on consumer parallelism (`HPA.maxReplicas ≤ partitions`) is an operator constraint that belongs in the entity's `## Deployment shape` section.
-- No contradiction with other sources detected; this is the authoritative architecture rationale document for the service.
+- The source is explicit and internally consistent; no contradictions detected.
+- The document is forward-looking in two places: (1) a query API is described as a future separate deployable; (2) ClickHouse is described as the migration path if volume grows. Neither is currently implemented — entity synthesis should avoid stating these as current facts.
+- The in-memory queue data-loss window is a documented, accepted trade-off, not a bug — entity pages should characterise this accurately rather than presenting at-least-once as an unconditional guarantee.
+- The `openg2p/id-generator` convention reference is worth capturing in an entity or concept page about OpenG2P service initialisation patterns.
+- Schema detail in this document is richer than typical source pages (full DDL for `audit_events`, full index list) — entity synthesis should characterise the schema and point at `src/audit_manager/models.py` rather than reproducing the DDL.

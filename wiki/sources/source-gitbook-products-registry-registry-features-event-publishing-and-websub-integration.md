@@ -12,9 +12,9 @@ tags:
   - websub
   - event-publishing
   - interoperability
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
-confidence: high
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
+confidence: medium
 source_hash: 578d256f5f7d905f9bea9ec7fbdac32c7c58ab0d0fa71808754fa54663da172f
 source_urls:
   - >-
@@ -22,31 +22,35 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/features/event-publishing-and-websub-integration.md`, part of the OpenG2P Registry product documentation.
+GitBook page at `gitbook/products/registry/registry/features/event-publishing-and-websub-integration.md`, part of the OpenG2P Registry product documentation under Features.
 
 ## Summary
 
-The Base Registry includes an event-publishing mechanism that is compatible with the WebSub standard. When a registry record changes state, a notification is generated and dispatched to subscribers who have expressed interest in that registry or event type. Topics can be aligned with interoperability standards so external systems receive updates in recognised payload formats. Outgoing messages are produced by a template-driven mapping engine — specifically Jinja templates stored as metadata configurations — that converts internal registry records into standard payload structures. Multiple topic namespaces allow the same registry event to be published in several formats simultaneously, enabling compatibility with diverse consumers.
+The Base Registry supports event publishing via a WebSub-compatible mechanism that fires notifications to subscribers whenever a registry record changes state. Topics can be aligned with interoperability standards so that external systems receive updates in standardised payload formats. Outgoing messages are produced by a template-driven mapping engine using Jinja templates stored as metadata configurations, which convert internal registry records into standard payload structures. Multiple topic namespaces allow the same event to be published simultaneously in different formats, enabling compatibility with heterogeneous consumers.
 
 ## Key claims
 
-- The Base Registry publishes state-change notifications using a WebSub-compatible mechanism.
-- Subscribers register interest by registry type or event type; matching notifications are delivered to them.
-- Topics can be aligned with interoperability standards to deliver standardised payload formats to external systems.
-- Outgoing message transformation is driven by Jinja templates stored as metadata configurations.
-- A single registry event can be published in multiple formats by using separate topic namespaces.
+- The Base Registry includes a built-in WebSub-compatible event publishing mechanism.
+- Notifications are triggered by registry state changes and delivered to registered subscribers.
+- Topics can be aligned with interoperability standards to enable standardised payloads.
+- Outgoing message transformation is template-driven, using Jinja templates stored as metadata configurations.
+- The same registry event can be published in multiple formats by using separate topic namespaces.
 
 ## Terminology introduced
 
-- **WebSub** — a web standard for publish-subscribe communication over HTTP, used here as the event-notification mechanism for registry state changes.
-- **Topic namespace** — a named publication channel used to segregate events by format or consumer type.
-- **Jinja templates (for event payloads)** — metadata-stored templates that map internal registry records to standardised output structures for outgoing notifications.
+- **WebSub** — a W3C protocol for hub-based publish/subscribe used here for registry change notifications.
+- **Topic namespace** — a logical channel under which events are published; separate namespaces allow divergent payload formats for the same underlying event.
+- **Jinja templates (as metadata configurations)** — template files stored as registry metadata used to map internal records to outgoing standard payload structures.
 
 ## Cross-references
 
-- Base Registry — the module that owns and triggers event publishing.
-- Registry interoperability specifications — the external standards that define the payload structures into which registry records are transformed.
+- Base Registry (the component that owns event publishing)
+- Registry engine (executes the Jinja template transformations)
+- WebSub hub (external or embedded; receives and fans out notifications)
+- Interoperability standards / DCI (implied consumers of standardised topic payloads)
 
 ## Notes for synthesis
 
-The source is brief and does not name which specific interoperability specifications are supported, nor does it describe how subscribers register (e.g., HTTP callback, hub URL). The claim that Jinja templates are "stored as metadata configurations" implies a configuration-driven, runtime-updateable transformation pipeline — worth cross-referencing with the registry design and change-management sources to confirm whether those templates are managed through the same metadata/configuration UI as other registry settings.
+- The source does not name the specific interoperability standards the topics can be aligned with; the DCI sync-search protocol seen elsewhere in the registry documentation is a likely candidate but is not confirmed here.
+- It is not stated whether the WebSub hub is embedded within the registry service or is an external dependency — this gap is worth flagging for the entity synthesis pass.
+- No mention of retry behaviour, delivery guarantees, or subscription management mechanics; the source is high-level feature documentation only.

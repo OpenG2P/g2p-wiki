@@ -1,20 +1,18 @@
 ---
-title: 'Intake Forms Design: Registry (README)'
+title: Intake Forms for Register — Design
 type: source
 slug: source-gitbook-products-registry-registry-design-intake-forms-readme
 sources:
   - gitbook/products/registry/registry/design/intake-forms/README.md
-related:
-  - entity-farmer-registry
+related: []
 tags:
   - registry
   - intake-forms
   - deduplication
   - celery
   - data-model
-  - design
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 480904bb2623be1631b2c100eb629919385dbbc93bd00cb6d061cf729ba749da
 source_urls:
@@ -23,53 +21,52 @@ source_urls:
 ---
 ## Origin
 
-GitBook design document at `gitbook/products/registry/registry/design/intake-forms/README.md`, covering proposed architectural changes to intake form handling in the OpenG2P Registry module.
+GitBook design document at `gitbook/products/registry/registry/design/intake-forms/README.md`, describing proposed architectural changes to the OpenG2P Registry Gen2 intake form subsystem.
 
 ## Summary
 
-This document specifies a major refactor of the Registry's form layer. The central change is decoupling sections from tabs by introducing a junction table (`g2p_register_ui_tab_sections`), making sections reusable across tabs and intake forms. A new intake form subsystem is established with its own lifecycle — draft → final → approved — completely separate from the change-request workflow, with intake forms restricted exclusively to new-record creation (V0 insertions into the register). On approval, three parallel Celery pipelines are triggered: a register-ingest worker that copies form data into the register tables, and two deduplication workers that compare the new submission against other intake form submissions and against existing register records respectively, storing scored match results in dedicated result tables. The ingest pipeline is also updated to route partner-sourced messages through intake forms (using `used_only_for_ingestion_pipeline = TRUE` forms) rather than directly to change requests.
+This document specifies a major architectural redesign of intake form handling in the Registry. The central change is decoupling register sections from tabs via a new junction table (`g2p_register_ui_tab_sections`), making sections independently reusable across tabs and intake forms. A new, dedicated intake form submission lifecycle is introduced — separate from change requests — with `g2p_intake_form_submission` tracking multi-status state across draft, finalization, approval, register ingest, and two parallel deduplication processes (intake-forms-vs-intake-forms and intake-forms-vs-register). Three Celery beat/worker pairs handle asynchronous ingest and deduplication. The document also clarifies a hard split in purpose: intake forms are exclusively for new record creation (inserted as version V0), while all record edits continue through the change request workflow.
 
 ## Key claims
 
-- Sections are decoupled from tabs via a new `g2p_register_ui_tab_sections` junction table; a section now carries a `section_mnemonic` unique identifier and can be associated with multiple tabs across both register and intake form UIs.
-- Intake forms use `g2p_intake_form_definitions` to define forms, with tabs (`g2p_intake_form_ui_tabs`) and tab-section mappings (`g2p_intake_form_ui_tab_sections`) that reference the same shared `g2p_register_section` records.
-- The `g2p_intake_form_submission` table tracks a dual-dimension lifecycle: `draft_status` (DRAFT / FINAL) and `approval_status` (PENDING / APPROVED / REJECTED), plus three independent async-process statuses for register ingest and two deduplication runs.
-- Intake forms are exclusively for new record creation; all edits continue through the change-request workflow.
-- On approval, three Celery beat/worker pairs run in parallel: `register_ingest_beat/worker` (inserts into register as V0), `deduplication_intake_forms_beat/worker` (checks against other submissions), and `deduplication_register_beat/worker` (checks against existing register records, triggered only after ingest completes).
-- Deduplication results are stored in two tables — `g2p_dedup_results_intake_forms_vs_intake_forms` and `g2p_dedup_results_intake_forms_vs_register` — each recording `match_score` (0.0–1.0) and `match_fields` (JSONB).
-- Domain-specific intake form classes follow the pattern `G2PIntakeForm{Domain}` extending both `G2PRegister{Domain}` and `G2PIntakeForm`, enabling section data to be stored in domain-specific tables while sharing the common submission lifecycle.
-- The ingest pipeline replaces `section_id` with `intake_form_id` in `IncomingModelSemanticPattern`, routing partner messages to intake form submissions with `submission_source = PARTNER` and auto-processing without manual approval.
-- Two new controller groups are introduced: `G2PIntakeFormMetadataController` (~14 endpoints under `/intake-form-metadata/`) and `G2PIntakeFormDataController` (~7 endpoints under `/intake-form-data/`).
-- All Celery workers are idempotent with configurable retry limits; failed jobs remain in PENDING status for retry and are moved to FAILED only after exceeding `max_retries`.
+- Sections in `g2p_register_sections` are decoupled from tabs by removing the `tab_id` FK and adding a unique `section_mnemonic` identifier; a new `g2p_register_ui_tab_sections` junction table holds the many-to-many tab↔section mapping.
+- Intake form tabs (`g2p_intake_form_ui_tabs`) reference the same `g2p_register_section` records used by register tabs, enabling section reuse across both contexts.
+- `g2p_intake_form_submission` carries dual lifecycle state: a `draft_status` (DRAFT / FINAL) orthogonal to `approval_status` (PENDING / APPROVED / REJECTED), plus three independent async-process status columns for register ingest and both deduplication passes.
+- Deduplication runs as two parallel Celery pipelines on approval: one compares the new submission against existing intake form submissions; the other compares it against existing register records. Results are stored in separate result tables with match scores and matched field lists.
+- The ingest pipeline is being rerouted from change requests to intake forms: incoming partner messages now resolve to an `intake_form_id` rather than a `section_id`, and the target intake form must have `used_only_for_ingestion_pipeline = TRUE`.
+- Register ingest from an approved intake form inserts records into `G2PRegister{domain}` at version V0 and records a creation event in `G2PRegisterHistory{domain}`.
+- Domain-specific intake forms use multiple inheritance: `G2PIntakeForm{Domain}` extends both `G2PRegister{Domain}` and the base `G2PIntakeForm` class.
+- Two new controller groups are specified: `G2PIntakeFormMetadataController` (~14 endpoints for form/tab/section definition management) and `G2PIntakeFormDataController` (~8 endpoints for submission lifecycle).
+- Intake form deletion must cascade — deleting a submission requires deleting all related section records across all `G2PIntakeForm{domain}` tables before removing the submission record.
+- The deduplication-vs-register beat waits until `register_ingest_process_status = PROCESSED` before triggering, ensuring dedup runs against the freshly ingested record.
 
 ## Terminology introduced
 
-- **section\_mnemonic** — unique string identifier for a section, replacing the tab-coupled identity; enables section reuse.
-- **intake form definition** (`g2p_intake_form_definitions`) — configuration record defining a form, its verification count, and whether it is restricted to the ingestion pipeline.
-- **used\_only\_for\_ingestion\_pipeline** — boolean flag on a form definition; when TRUE, the form is not available for manual submission through any portal.
-- **draft\_status** — first dimension of submission lifecycle: DRAFT (in progress) or FINAL (ready for approval).
-- **approval\_status** — second dimension: PENDING, APPROVED, or REJECTED.
-- **register\_ingest\_process\_status** — async status for the Celery register-ingest job: PENDING, PROCESSED, NOT\_APPLICABLE (for rejected submissions), or FAILED.
-- **deduplication\_status\_vs\_intake\_forms / vs\_register** — independent async statuses for the two dedup pipelines (PENDING, PROCESSED, FAILED).
-- **Register-Ingest-Beat / Worker** — Celery periodic beat that polls for APPROVED + PENDING-ingest submissions and dispatches to a worker that inserts form data into register tables as version V0.
-- **Deduplication-Intake-Forms-Beat/Worker** and **Deduplication-Register-Beat/Worker** — parallel Celery pipelines for the two dedup comparison directions.
-- **match\_score** — decimal confidence value (0.0–1.0) produced by deduplication workers; submissions above a configurable threshold are recorded as duplicates.
-- **G2PIntakeForm{Domain}** — domain-specific SQLAlchemy class extending both the domain register class and the base intake form class, storing per-section submission data.
-- **submission\_source** — enum on `g2p_intake_form_submission`: BENE\_PORTAL, AGENT\_PORTAL, STAFF\_PORTAL, PARTNER.
+- **section_mnemonic** — unique string identifier for a register section, replacing the direct tab FK coupling.
+- **g2p_register_ui_tab_sections** — new junction table providing many-to-many mapping between register tabs and sections.
+- **g2p_intake_form_definitions** — metadata table defining an intake form, its verification requirements, and whether it is restricted to ingestion pipeline use.
+- **g2p_intake_form_submission** — submission record tracking the full lifecycle of a single intake form entry across draft, approval, ingest, and two dedup dimensions.
+- **used_only_for_ingestion_pipeline** — boolean flag on `g2p_intake_form_definitions`; when TRUE, the form is inaccessible for manual portal submission.
+- **Register-Ingest-Beat / Register-Ingest-Worker** — Celery beat scheduler and worker pair responsible for moving approved intake form data into register tables.
+- **Deduplication-Intake-Forms-Beat/Worker** — Celery pair that finds duplicate candidates among existing intake form submissions.
+- **Deduplication-Register-Beat/Worker** — Celery pair that finds duplicate candidates among existing register records, runs after ingest completes.
+- **draft_status** — DRAFT / FINAL enum on submissions; finalization is a separate step before approval.
+- **submission_source** — enum (BENE_PORTAL, AGENT_PORTAL, STAFF_PORTAL, PARTNER) recording the originating portal on a submission.
+- **V0** — initial version assigned to a register record created from an intake form ingest, distinguishing it from records modified by change requests.
 
 ## Cross-references
 
-- Registry module (the entity this design belongs to)
-- Change request workflow (the parallel record-modification pathway that intake forms explicitly do not replace)
-- Celery (task queue used for all three async pipelines)
-- Farmer Registry (used as the example domain extension throughout the document)
-- OpenG2P Staff Portal, Agent Portal, Beneficiary Portal, Partner Portal (identified as submission sources)
-- IncomingModelSemanticPattern (ingest routing metadata updated by this design)
+- Registry Gen2 core module (openg2p-registry-gen2-core)
+- Registry Gen2 Celery workers (openg2p-registry-gen2-celery)
+- Registry Gen2 Staff Portal UI (openg2p-registry-gen2-staff-portal-ui)
+- Change request workflow (existing mechanism for record modifications)
+- Farmer Registry (example domain using the extension pattern)
+- IncomingModelSemanticPattern (ingest routing metadata model)
 
 ## Notes for synthesis
 
-- This is a design/proposal document, not confirmed deployed code; confidence is high for stated intent but the actual migration files or controller implementations are not present in this source — entity synthesis should verify against `raw/repos/` before treating specific table or endpoint names as authoritative.
-- The document does not specify which register module repository (`openg2p-registry`, or an extension repo) owns these tables; the entity page will need to resolve this from repo sources.
-- The deduplication key configuration mechanism ("configurable by domain") is described only in prose — no schema for how keys are stored or administered is provided; this is a gap for entity synthesis.
-- The distinction between register tabs (`g2p_register_ui_tabs`) and intake form tabs (`g2p_intake_form_ui_tabs`) being separate tables but sharing the same `g2p_register_section` records is architecturally significant and potentially confusing — worth flagging in any entity or concept page covering registry UI configuration.
-- Section 7.2 states partner ingest submissions are "created without approval (auto-approved for ingestion)" but the submission model shows `approval_status = APPROVED` being set; the phrase "auto-approved" should not be interpreted as bypassing the approval field, merely as not requiring a human approver step.
+- This is a **design/proposal** document, not confirmed as merged code; confidence in exact table names and field lists is high for design intent but entity pages should note the proposed status until verified against migration files.
+- The document does not specify which repository houses the new models and controllers — synthesis should cross-reference against `openg2p-registry-gen2-core` and `openg2p-registry-gen2-celery` source files.
+- The deduplication threshold and key fields are described as "configurable per domain" but no configuration mechanism or file is specified — a gap worth tracking.
+- Section 6.2 shows `register_ingest_process_status` initialized to `NOT_APPLICABLE` on submission save, then set to `PENDING` on approval — this lifecycle detail is non-obvious and important for understanding the beat query logic.
+- The document does not address what happens to dedup results in the UI (flagging, blocking, or just informational) — a synthesis gap.

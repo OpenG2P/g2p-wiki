@@ -1,5 +1,5 @@
 ---
-title: Forbid Self-Approval & Repeat Approvers — Approval Workflow Engine How-To
+title: Forbid Self-Approval & Repeat Approvers (Segregation of Duties)
 type: source
 slug: >-
   source-gitbook-platform-platform-services-approval-workflow-engine-how-to-segregation-of-duties
@@ -11,9 +11,9 @@ tags:
   - approval-workflow
   - segregation-of-duties
   - policy
-  - platform-services
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+  - how-to
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 610fa13a253a30e36f6639cc12751e1d9bd4e5fb4186ccfe82b93a839d2a1e8d
 source_urls:
@@ -22,33 +22,34 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/how-to/segregation-of-duties.md`, part of the Approval Workflow Engine how-to guides.
+GitBook how-to page at `gitbook/platform/platform-services/approval-workflow-engine/how-to/segregation-of-duties.md`, part of the Approval Workflow Engine documentation under Platform Services.
 
 ## Summary
 
-This source documents two segregation-of-duties controls available in the Approval Workflow Engine's policy editor: forbidding self-approval and forbidding repeat approvers across stages. Both are toggled as flags on the policy version's Metadata card and are enforced at task-creation time by filtering the eligible approver list for each stage. If a stage's approver list is exhausted by filtering, the stage falls back to its configured "If no approvers resolve" behaviour (skip or block). These filters apply only to `approver` rules, not to observers.
+This source describes how to configure segregation-of-duties controls in the Approval Workflow Engine by enabling two policy-level flags: forbidding self-approval (the request's originator is excluded from all approver lists) and forbidding repeat approvers across stages (anyone who approved an earlier stage is excluded from later stages). Both filters operate at task-creation time. A stage that loses all eligible approvers due to filtering falls back to the stage's configured "If no approvers resolve" setting (skip or block). These filters apply only to `approver` rules, not observers.
 
 ## Key claims
 
-- Self-approval can be prohibited by ticking **Forbid self-approval** in the policy version's Metadata card; when enabled, the request's `requester` is removed from every stage's approver pool.
-- Repeat approvers can be prohibited across stages by ticking **Forbid repeat approvers across stages**; anyone who approved an earlier stage of the same request is excluded from later stages.
-- Both controls can be enabled independently or together.
-- Filters are applied at task-creation time, not at approval-submission time.
-- A stage that has no eligible approvers after filtering follows the stage's **If no approvers resolve** setting, which is either skip or block.
-- Filters apply only to `approver` rules; observer roles are never filtered.
+- Segregation-of-duties controls are configured inside the policy version editor, in the **Metadata** card.
+- **Forbid self-approval**: the request's `requester` field is used to identify and exclude the originator from every stage's approver candidate list.
+- **Forbid repeat approvers across stages**: any user who has already approved one stage of a request is excluded from the approver list of all subsequent stages on the same request.
+- Both flags can be enabled independently or simultaneously.
+- Filters are enforced at task-creation time, not at approval time.
+- When a filter removes all eligible approvers from a stage, that stage follows its **If no approvers resolve** setting — either skip or block.
+- Filters apply exclusively to `approver` rules; observer roles are never filtered.
 
 ## Terminology introduced
 
-- **Forbid self-approval** — policy flag that removes the request's originating `requester` from all stage approver lists.
-- **Forbid repeat approvers across stages** — policy flag that prevents any approver who acted on an earlier stage from appearing in a later stage's approver pool.
-- **If no approvers resolve** — per-stage fallback setting governing behaviour when filtering eliminates all eligible approvers (values: skip or block).
+- **Forbid self-approval** — policy flag that removes the request originator from all stage approver lists.
+- **Forbid repeat approvers across stages** — policy flag that removes any already-approved user from subsequent stage approver lists within the same request.
+- **If no approvers resolve** — per-stage fallback setting controlling behaviour when no eligible approvers remain after filtering (skip or block).
+- **Observer** — a participant role in a workflow stage that is exempt from segregation-of-duties filters.
 
 ## Cross-references
 
-- Approval Workflow Engine (platform service)
-- Policy version / policy editor
-- Approver rules and observer rules within workflow stages
+- Approval Workflow Engine (Platform Services module)
+- Policy version editor (the UI surface where these flags are set)
 
 ## Notes for synthesis
 
-The source is a concise how-to with no ambiguity. It does not explain how the `requester` field is populated or how "approved an earlier stage" is tracked internally — those details would need to come from other sources (e.g., the data model or engine implementation docs). The skip/block fallback is mentioned but not defined in detail here.
+The source is a short procedural how-to with no ambiguity. It does not define what constitutes a "stage" or explain the full policy version data model — synthesis of the broader Approval Workflow Engine entity should source that from sibling pages. The `approver` vs `observer` distinction is introduced here but not fully defined; a more complete definition likely exists in a concepts or reference page within the same section.

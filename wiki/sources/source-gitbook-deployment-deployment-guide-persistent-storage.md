@@ -1,5 +1,5 @@
 ---
-title: Persistent Storage in OpenG2P Deployments
+title: 'Source: Persistent Storage — Deployment Guide'
 type: source
 slug: source-gitbook-deployment-deployment-guide-persistent-storage
 sources:
@@ -9,11 +9,10 @@ tags:
   - deployment
   - storage
   - kubernetes
+  - persistentvolume
   - statefulset
-  - pv
-  - pvc
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: d2c8a811232ef652b422dfd864e30c21098f078fe2cdb0477d0a28637b81c9a9
 source_urls:
@@ -22,45 +21,43 @@ source_urls:
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/deployment/deployment-guide/persistent-storage.md`, describing persistent storage configuration for OpenG2P Kubernetes deployments.
+GitBook page at `gitbook/deployment/deployment-guide/persistent-storage.md` — part of the OpenG2P deployment guide series.
 
 ## Summary
 
-This source documents Persistent Volumes (PVs) and Persistent Volume Claims (PVCs) used across OpenG2P deployments, covering two storage attachment patterns (StatefulSet and Deployment) and six named PV types (Postgres, OpenSearch, Minio, SoftHSM, Kafka, Odoo). StatefulSet-attached storage persists by default when pods are deleted, making it appropriate for critical data stores; Deployment-attached storage is deleted according to the reclaim policy. Two reclaim policies are described: Retain (PV survives PVC deletion) and Delete (PV is automatically removed with PVC). The document also provides a Rancher-based procedure for tracing which PV is associated with a specific pod.
+This document catalogs all persistent storage components used in OpenG2P Kubernetes deployments, covering Persistent Volumes (PVs) and Persistent Volume Claims (PVCs). It distinguishes between StatefulSet-attached storage (where PVs survive pod deletion by default) and Deployment-attached storage (where persistence depends on reclaim policy). Six named PV types are documented: Postgres, OpenSearch, Minio, SoftHSM, Kafka, and Odoo. The document also covers PV reclaim policies (Retain vs. Delete) and provides a step-by-step procedure for tracing which PV belongs to which pod using Rancher.
 
 ## Key claims
 
-- StatefulSets guarantee stable pod identities and persistent storage tied to pod lifecycle; deleting a pod leaves its PV intact unless the PV is explicitly deleted.
-- Deployments do not guarantee data persistence across pod deletion or scale-down events.
-- Postgres, OpenSearch, and Kafka use StatefulSet-based storage.
-- Minio, SoftHSM, and Odoo use Deployment-based storage.
-- SoftHSM is described as a software-based Hardware Security Module (HSM) storing cryptographic key data.
-- Kafka PVs store logs and messages to maintain message integrity across pod restarts and failures.
-- The Retain reclaim policy keeps the PV after PVC deletion, enabling future re-attachment or backup use.
-- The Delete reclaim policy removes the PV automatically when the PVC is deleted, suited for ephemeral data.
-- In Rancher, pod-to-PV mapping can be traced via Workloads > Pods > Volumes section, then Storage > PersistentVolumeClaims > linked PV.
+- StatefulSet-attached PVs (Postgres, OpenSearch, Kafka) are retained by default when their pod is deleted; data persistence is the explicit design goal.
+- Deployment-attached PVs (Minio, SoftHSM, Odoo) may be deleted when the deployment is deleted, depending on the reclaim policy; Deployments do not guarantee persistence across scale-down events.
+- SoftHSM is classified as a software-based HSM used for cryptographic key storage and management; it runs as a Deployment (not a StatefulSet).
+- Minio stores object data, files, and backups; despite being an object store, it is deployed as a Deployment rather than a StatefulSet.
+- Kafka is a StatefulSet; its persistent storage preserves message integrity across pod restarts and failures.
+- The `Retain` reclaim policy keeps a PV after PVC deletion, allowing reattachment; `Delete` automatically removes the PV when its PVC is deleted.
+- Rancher is the prescribed tool for tracing PV-to-pod associations via Workloads → Pods → Volumes → PVC → PV navigation path.
 
 ## Terminology introduced
 
-- **PV (Persistent Volume)** — a Kubernetes storage resource representing durable disk capacity in the cluster.
-- **PVC (Persistent Volume Claim)** — a request by a pod for a specific amount of persistent storage, bound to a PV.
-- **StatefulSet** — a Kubernetes workload type providing stable network identities and per-pod persistent storage.
-- **Deployment** — a Kubernetes workload type for stateless applications; attached storage is not guaranteed to persist across pod replacements.
-- **SoftHSM** — a software-based Hardware Security Module used in OpenG2P to store cryptographic keys.
-- **Retain** — PV reclaim policy that preserves the PV after its PVC is deleted.
-- **Delete** — PV reclaim policy that automatically removes the PV when its PVC is deleted.
+- **PV (Persistent Volume)** — a Kubernetes storage resource provisioned in the cluster, independent of any single pod lifecycle.
+- **PVC (Persistent Volume Claim)** — a pod's request for storage that binds to a PV.
+- **StatefulSet-attached storage** — PVs whose lifecycle is tied to a StatefulSet; retained on pod deletion unless explicitly removed.
+- **Deployment-attached storage** — PVs associated with stateless Deployments; persistence depends on reclaim policy rather than guaranteed by the workload type.
+- **SoftHSM** — a software-based Hardware Security Module used in OpenG2P deployments for cryptographic key storage.
+- **Reclaim policy** — Kubernetes PV attribute (`Retain` or `Delete`) controlling what happens to a PV when its PVC is released.
 
 ## Cross-references
 
-- Postgres (database backend for OpenG2P modules)
-- OpenSearch (indexing and log storage)
-- Minio (object storage for files and backups)
-- Kafka (message broker with stateful storage)
-- Odoo (ERP system used within OpenG2P)
-- Rancher (Kubernetes cluster management UI used for operational inspection)
+- Postgres — database backend for application data; StatefulSet with retained PV.
+- OpenSearch — search and log indexing store; StatefulSet with retained PV.
+- Minio — object storage for files and backups; Deployment-based PV.
+- Kafka — message broker requiring durable log storage; StatefulSet with retained PV.
+- Odoo — ERP system storing configurations and files; Deployment-based PV.
+- Rancher — Kubernetes management UI used for storage inspection and PV-to-pod tracing.
 
 ## Notes for synthesis
 
-- Minio is listed as Deployment-based storage in the PV types table, but StatefulSets are more commonly used for object stores in production Kubernetes; this may reflect an OpenG2P-specific deployment choice or a documentation simplification — worth verifying against helm charts.
-- The document does not specify default reclaim policies applied in OpenG2P helm charts; the entity page for each service should cross-reference the actual helm values to confirm which policy is in effect.
-- No storage size recommendations or storage class requirements are provided; the deployment guide may have this information elsewhere.
+- SoftHSM being a Deployment (not StatefulSet) is notable: cryptographic key stores are typically high-criticality, yet this classification means the PV may not survive deployment deletion under a `Delete` reclaim policy. Worth flagging in entity or deployment pages.
+- Minio as a Deployment rather than StatefulSet is also worth noting — most object stores are operated as StatefulSets upstream. The source does not explain the rationale.
+- The document does not specify which reclaim policy is the default or recommended setting for OpenG2P deployments; this is a gap for the entity/deployment synthesis pass.
+- No mention of storage classes, provisioners, or cloud-provider-specific configurations — the guide is procedure-level only.

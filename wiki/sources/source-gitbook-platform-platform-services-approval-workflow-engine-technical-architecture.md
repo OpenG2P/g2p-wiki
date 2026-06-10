@@ -6,16 +6,15 @@ slug: >-
 sources:
   - >-
     gitbook/platform/platform-services/approval-workflow-engine/technical-architecture.md
-related:
-  - concept-approval-workflow
+related: []
 tags:
-  - approval-workflow
+  - approval-workflow-engine
   - architecture
-  - design-decisions
   - webhooks
+  - state-machine
   - scalability
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 7c6916b077500985ffa23c5007850a3eadf9545730179f99f838dcd3fca7a438
 source_urls:
@@ -24,51 +23,52 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `platform/platform-services/approval-workflow-engine/technical-architecture.md`, part of the OpenG2P platform-services documentation.
+GitBook page at `platform/platform-services/approval-workflow-engine/technical-architecture.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-This document records the design rationale behind the Approval Workflow Engine (AWE): why it is a standalone service rather than per-module logic, why it owns policies while callers remain policy-agnostic, why Camunda/Flowable were rejected, and why PostgreSQL-as-queue was chosen over Redis or Kafka. It also specifies the engine's state machine (decision-count-based stage evaluation across four mode variants), the approver-resolution caching contract, delivery guarantees for both the HTTP API and webhooks (at-least-once with `event_id` deduplication), and the scalability model (stateless FastAPI replicas sharing a single Postgres instance, scaled via HPA). One AWE deployment per caller module is a deliberate choice for blast-radius isolation and independent scaling.
+This document explains the non-obvious design choices behind the Approval Workflow Engine (AWE): why approvals are centralised in a dedicated service rather than per-module, why callers are policy-agnostic, why Camunda/Flowable were rejected in favour of a purpose-built Python service, and why a DB-as-queue pattern replaces Redis or Kafka for webhook delivery. The engine is deployed one instance per caller module (not multi-tenant) to achieve clean blast-radius isolation and independent scaling. Webhooks are push-based with at-least-once delivery semantics, deduplicated by callers on `event_id`. Approver resolution is cached per-request lifecycle (not across requests) to avoid Keycloak staleness.
 
 ## Key claims
 
-- AWE is deployed once per caller module (Registry, PBMS, etc.), not as a shared multi-tenant service — this gives clean blast-radius isolation and independent horizontal scaling with no `module` column in the schema.
-- Callers pass only `policy_key` and `context`; AWE resolves stages, approvers, and skip conditions. Callers never branch on "is this subject to approval?" — a zero-stage or all-skipped policy is handled identically to a multi-stage one.
-- Camunda and Flowable were explicitly evaluated and rejected as too heavyweight (JVM runtime, BPMN modeler, second persistence layer) for the narrow "sequential human sign-off" use case. The team reserves the right to revisit if cross-service orchestration or long-running SLAs with compensation enter the roadmap.
-- Push webhooks were chosen over pull polling to avoid read fan-out (rendering 50 change requests would require 50 AWE calls under a pull model). Callers maintain a local `approval_status` mirror updated by the webhook handler.
-- Webhook delivery uses PostgreSQL `SELECT … FOR UPDATE SKIP LOCKED` as a queue — chosen because volume is low (thousands per day, not per second) and Postgres already provides multi-replica dispatch safety and at-least-once retry without a second datastore.
-- Stage evaluation is decision-count-based, not task-status-based. Four modes: `all` (unanimous approve), `any-n` (N approvals), `quorum` (variant of any-n), `percentage` (ceil(P/100 × total)).
-- A stage can be skipped via a `skip_if` expression; if no approvers resolve and `on_empty=skip`, the stage is skipped; `on_empty=block` rejects the request.
-- Approver resolution is cached per-request by `(rule_id, context_hash)` to avoid redundant Keycloak admin-API calls within one request's lifecycle. No cross-request cache in v1 — Keycloak is always the authoritative source.
-- `POST /requests` is idempotent via an `Idempotency-Key` header — retries replay the stored response.
-- Webhook delivery is at-least-once; callers must dedup on `event_id`. Ordering across retries is not guaranteed; callers use `occurred_at` on the webhook body to sequence events for a given `request_id`.
-- Every state transition appends to `approval_event` (append-only). `approval_decision` is also append-only. Webhook outcomes (status, last HTTP code, error, attempt count) are visible in `webhook_delivery`.
+- AWE centralises approval logic shared by Registry, PBMS, and future modules; each caller module only provides a `policy_key` and `context`.
+- A policy with zero stages or all-skipped stages causes AWE to instantly flip a request to `approved` and fire the webhook — the caller's code path is identical whether approvals are needed or not.
+- Camunda and Flowable were explicitly rejected: "pure approval needs — one artifact, N sequential stages of human sign-off — don't justify a JVM engine, a BPMN modeler, or a second persistence runtime alongside our Python stack."
+- Webhook delivery uses a Postgres table (`webhook_delivery`) with `SKIP LOCKED` for multi-replica dispatch; no Redis or Kafka is required at current volumes (thousands per day, not per second).
+- One AWE deployment per caller module is the accepted pattern; shared multi-tenant AWE was rejected due to schema cross-cutting concerns, blast-radius, and contention.
+- The engine state machine is decision-count based, not task-status based; stage evaluation modes are `all`, `any-n`, `quorum`, and `percentage`.
+- `POST /requests` is idempotent via an `Idempotency-Key` header.
+- Webhook ordering is not guaranteed across delivery attempts; callers must use `occurred_at` on the webhook body to sequence events for a given `request_id`.
+- Approver resolution is cached by `(rule_id, context_hash)` within a single request's lifecycle; there is no cross-request cache in v1.
+- Every state transition appends to `approval_event` (append-only); webhook outcomes are in `webhook_delivery`; structured logs pair with OpenG2P's Audit Manager.
+- HPA defaults to 2–8 pods; no leader election is required because DB-as-queue handles concurrent dispatch safely.
 
 ## Terminology introduced
 
-- **AWE** — Approval Workflow Engine; the dedicated approval service in the OpenG2P platform.
-- **policy_key** — the identifier callers pass to AWE to select which approval policy applies.
-- **stage mode** — the decision-counting rule for a stage: `all`, `any-n`, `quorum`, `percentage`.
-- **skip_if** — an expression on a policy stage that, when truthy, causes AWE to skip that stage automatically.
-- **on_empty** — per-stage configuration controlling behaviour when approver resolution yields no approvers: `skip` (skip the stage) or `block` (reject the request).
-- **webhook_delivery** — the PostgreSQL table used as a durable queue for outbound webhook attempts.
-- **approval_event** — append-only table recording every AWE state transition.
-- **approval_decision** — append-only table recording each approver's decision.
-- **Idempotency-Key** — HTTP header on `POST /requests` enabling safe retries.
-- **SKIP LOCKED** — PostgreSQL advisory clause used by AWE's dispatcher to claim webhook rows without contention across replicas.
-- **context_hash** — hash of the resolution context used as the cache key for approver-resolution results within a request lifecycle.
+- **AWE** — Approval Workflow Engine; the dedicated centralised approval service.
+- **policy_key** — the opaque identifier callers pass to AWE to select the applicable approval policy; callers are policy-agnostic.
+- **stage mode** — controls how many approver decisions are required to pass a stage; values: `all`, `any-n`, `quorum`, `percentage`.
+- **`skip_if`** — per-stage expression evaluated at advance time; if truthy, the stage is skipped automatically.
+- **`on_empty`** — per-stage setting controlling behaviour when a stage resolves to zero approvers; values: `skip` (auto-advance) or `block` (reject the request).
+- **`event_id`** — unique identifier on webhook event bodies used by callers for deduplication.
+- **`Idempotency-Key`** — HTTP header on `POST /requests` that makes request creation idempotent.
+- **DB-as-queue** — pattern where `webhook_delivery` rows with `SELECT … FOR UPDATE SKIP LOCKED` replace a dedicated message broker.
+- **approval_event** — append-only audit table recording every state transition.
+- **webhook_delivery** — table tracking every outbound webhook attempt, its status, last HTTP status code, last error, and retry schedule.
 
 ## Cross-references
 
-- Registry (uses AWE for change-request sign-off)
-- PBMS (uses AWE for disbursement sign-off)
-- Keycloak (external IdP queried by AWE's approver-resolution rules)
-- Audit Manager (recommended for long-term forensic retention of AWE admin-policy change logs)
-- Istio (load balancer fronting AWE pods in the scalability diagram)
-- Kubernetes HPA (horizontal pod autoscaler; AWE default range 2–8 replicas)
+- Approval Workflow Engine (the AWE service itself, of which this is the architecture document)
+- Registry (named as a caller that uses AWE for change-request sign-off)
+- PBMS (named as a caller that uses AWE for disbursement sign-off)
+- Keycloak (external IdP; AWE calls its admin API to resolve approver group memberships)
+- Audit Manager (OpenG2P platform service; pairs with AWE's structured logs for forensic retention)
+- Istio (named as the ingress/load-balancer layer in the scalability diagram)
+- Postgres (the sole data store for AWE; used for both relational state and as a delivery queue)
 
 ## Notes for synthesis
 
-- The "one deployment per caller module" decision is the most architecturally load-bearing choice and should be prominently captured in any AWE entity page — it directly shapes how approver UIs, inbox counts, and ops incidents are scoped.
-- The "no cross-request approver-resolution cache in v1" is an intentional known limitation, not an oversight — synthesis should flag it as a scalability watch point rather than a gap.
-- The document is internally consistent and high-detail; confidence is high throughout.
+- The document states v1 has no cross-request approver-resolution cache; entity/concept pages should note this as a known limitation, not an oversight.
+- The per-module deployment model means approvers who work across modules see separate task inboxes — this is flagged as an accepted tradeoff, not a gap.
+- The explicit Camunda/Flowable rejection with the caveat "we reserve the right to revisit if scope genuinely grows" should be captured in the concept page for the approval workflow engine as a live architectural decision, not a closed one.
+- The state machine pseudocode is precise enough to inform an entity page's `## State and lifecycle` section without mirroring the full code block.

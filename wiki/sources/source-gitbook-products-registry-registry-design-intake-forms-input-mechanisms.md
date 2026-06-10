@@ -1,5 +1,5 @@
 ---
-title: Input Mechanisms Convergence — Registry Design
+title: Input Mechanisms — Registry Intake Form Design Document
 type: source
 slug: source-gitbook-products-registry-registry-design-intake-forms-input-mechanisms
 sources:
@@ -9,11 +9,14 @@ tags:
   - registry
   - intake-forms
   - input-mechanisms
-  - design
-  - ingestion
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
-confidence: high
+  - celery
+  - staff-portal
+  - partner-api
+  - verifiable-credentials
+  - file-import
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
+confidence: medium
 source_hash: 8a96e38ff679e76bd31e13aa5c0d69deeb108ef068248dacce8422bd31ff13c0
 source_urls:
   - >-
@@ -21,52 +24,58 @@ source_urls:
 ---
 ## Origin
 
-GitBook design document at `gitbook/products/registry/registry/design/intake-forms/input-mechanisms.md`, describing a proposed consolidation of input mechanism handling across registry modules.
+GitBook design document at `gitbook/products/registry/registry/design/intake-forms/input-mechanisms.md`, describing the consolidation of input mechanism handling across Registry Staff Portal UI, Registry Core, Registry Staff API, Registry Partner API, and Registry Celery.
 
 ## Summary
 
-This document specifies a refactor that unifies how data enters the OpenG2P registry through a single Submissions UI backed by a consolidated API layer. Three input mechanisms are formalised as an enum — INTAKE_FORM, IMPORT_FILE, and VERIFIABLE_CREDENTIALS — and exposed via a new `input-mechanism-metadata` controller, replacing scattered endpoints in the Register Route and Submissions route. A new asynchronous file-import pipeline (Celery beat producer + worker, backed by `import_file_process_queue` and `import_file_process_log` tables) handles bulk uploads from Minio. The ingestion pipeline gains an optimisation: when `register_id` and `intake_form_id` are provided at ingestion time, data is written directly to `incoming_classified_data` and routed to transformation, bypassing the classification stage. Verifiable Credential submissions are re-routed from the Partner API's `ingest-data` endpoint to the Staff Portal API's `ingest-data` endpoint, consolidating credential-based flows within the staff layer.
+This design document specifies the unification of all record submission pathways in the Registry into a single "Input Mechanisms" abstraction. Record creation is being removed from the Register Route and moved exclusively to the Submissions route. The system exposes three input mechanisms — INTAKE_FORM, IMPORT_FILE, and VERIFIABLE_CREDENTIALS — via a tiered menu UI backed by a new pair of API controllers. The document also defines new data models (`G2PRegistryImportFileConfiguration`, `import_file_process_queue`, `import_file_process_log`), Celery workers for asynchronous file-import processing, and a dual-path ingestion classification logic that bypasses the classification pipeline when `register_id` and `intake_form_id` are already known.
 
 ## Key claims
 
-- Record creation is being removed from the Register Route and moved exclusively to the Submissions route; the Register Route becomes edit-only for existing records.
-- Three input mechanisms are formalised as an enum on `G2PInputMechanism.mechanism_type`: `INTAKE_FORM`, `IMPORT_FILE`, `VERIFIABLE_CREDENTIAL`.
-- The API endpoint `get_input_mechanisms(register_id)` is migrated from the Register Route into the new `input-mechanism-metadata` controller.
-- A new model `G2PRegistryImportFileConfiguration` is introduced to store file-import template definitions, each linking a register, an intake form, a data model, and a mnemonic identifier.
-- `G2PRegistryVcConfiguration` is extended with `intake_form_id` and `data_model_id` to surface compatibility information in the VC selection UI.
-- File imports are queued asynchronously: the `enqueue_file_import_into_register` API call requires `document_store_id`, `register_id`, and `intake_form_id`; a Celery beat producer picks up pending jobs and a worker processes them record-by-record with per-record commits to `import_file_process_log`.
-- Duplicate detection for file imports is performed by checking `import_file_process_log` before each record is sent to the ingestion service.
-- After VC/VP verification by Inji Verifier, the signed payload is sent to `registry-staff-portal-api/ingest-data` instead of the previous `partner-api/ingest-data`.
-- The `ingest-data` endpoint is available in both the Staff API (`input-mechanism-data/ingest-data`) and the Partner API, both now accepting two new optional parameters: `register_id` and `intake_form_id`.
-- When `register_id` and `intake_form_id` are present on ingestion, data is written to `incoming_classified_data` with `Classification_status = PROCESSED` and proceeds directly to transformation; without them, data goes to `incoming_raw_data` with `Classification_status = UNPROCESSED` through the normal classification pipeline.
+- The Register Route transitions to edit-only for existing records; all new record creation flows through the Submissions route exclusively.
+- `get_input_mechanisms(register_id)` returns exactly three mechanisms: INTAKE_FORM, IMPORT_FILE, and VERIFIABLE_CREDENTIALS; this endpoint migrates from the Register Route to the consolidated Input Mechanism interface.
+- `G2PInputMechanism.mechanism_type` is being changed from an arbitrary string field to a strict enum restricted to the three mechanism types.
+- `G2PRegistryVcConfiguration` gains two new fields: `intake_form_id` and `data_model_id`, enabling the UI to display compatibility context alongside each credential.
+- A new `G2PRegistryImportFileConfiguration` model tracks file import templates per register, referencing an intake form and data model.
+- File imports are enqueued asynchronously via `enqueue_file_import_into_register` (parameters: `document_store_id`, `register_id`, `intake_form_id`); the file is stored in Minio before enqueuing.
+- VC payload routing changes: previously sent to `partner-api/ingest-data`, now sent to `registry-staff-portal-api/ingest-data`.
+- Two new Celery components handle file imports: `import_file_process_beat_producer` (polls the queue) and `import_file_process_worker` (retrieves from Minio, processes record-by-record, commits each record independently).
+- The ingestion pipeline gains a dual-path optimisation: when `register_id` and `intake_form_id` are provided, data is written directly to `incoming_classified_data` with `Classification_status = PROCESSED`, skipping the classification stage; when absent, data flows through the standard classification pipeline via `incoming_raw_data`.
+- Both the Registry Staff API and Registry Partner API `ingest-data` endpoints are enhanced with two new optional parameters: `register_id` and `intake_form_id`.
+- The `input_mechanism_metadata_service` handles retrieval of mechanism definitions; the `input_mechanism_data_service` handles actual data processing and ingestion.
 
 ## Terminology introduced
 
-- **INTAKE_FORM / IMPORT_FILE / VERIFIABLE_CREDENTIAL** — the three enumerated `mechanism_type` values for `G2PInputMechanism`
-- **`G2PRegistryImportFileConfiguration`** — new model managing file-import template definitions
-- **`import_file_process_queue`** — table tracking async file-import jobs with PENDING / PROCESSED / FAILED status
-- **`import_file_process_log`** — record-level audit table for individual rows processed from an imported file
-- **`import_file_process_beat_producer`** — Celery beat task that polls the queue and emits `import_file_id` to workers
-- **`import_file_process_worker`** — Celery worker that retrieves, processes, and logs individual file-import records
-- **`input_mechanism_metadata_service`** — service layer for mechanism definitions, form lists, and configuration retrieval
-- **`input_mechanism_data_service`** — service layer for actual data processing and ingestion from all mechanism types
-- **`incoming_classified_data`** — ingestion table written to when classification context is already known (bypasses classification pipeline)
-- **`incoming_raw_data`** — ingestion table written to when classification context is absent (goes through full pipeline)
-- **INTAKE\_FORM Mnemonic / Data Model Mnemonic** — display labels shown alongside VC options in the UI to indicate form and data-model compatibility
+- **INTAKE_FORM** — input mechanism type for traditional form-based data entry through an intake form.
+- **IMPORT_FILE** — input mechanism type for bulk file upload and asynchronous import.
+- **VERIFIABLE_CREDENTIALS** — input mechanism type for data submission via digital credential (VC/VP) verification.
+- **G2PInputMechanism** — Registry Core model representing an input mechanism configured for a register; mechanism_type field is enum-constrained.
+- **G2PRegistryImportFileConfiguration** — new Registry Core model for file import templates, linking a register to an intake form and data model with a mnemonic identifier.
+- **import_file_process_queue** — async job table tracking the state of each file import job (PENDING / PROCESSED / FAILED), including record counts and error details.
+- **import_file_process_log** — record-level tracking table for individual rows processed within a file import job.
+- **input-mechanism-metadata controller** — new Registry Staff API controller for retrieving mechanism types, file definitions, and VC configurations.
+- **input-mechanism-data controller** — new Registry Staff API controller for enqueueing file imports and accepting ingested data.
+- **import_file_process_beat_producer** — Celery beat producer that polls `import_file_process_queue` for pending jobs and dispatches them.
+- **import_file_process_worker** — Celery worker that retrieves files from Minio, processes records individually, deduplicates via the process log, and calls `ingest-data` per record.
+- **incoming_classified_data** — ingestion table written to when classification context (`register_id` + `intake_form_id`) is already known; bypasses the classification pipeline.
+- **INTAKE_FORM Mnemonic** — display identifier shown in the VC selection UI to indicate which intake form is compatible with a given credential.
+- **Data Model Mnemonic** — display identifier shown in the VC selection UI to indicate which data model a credential conforms to.
 
 ## Cross-references
 
-- Registry Staff Portal (UI changes to Submissions and Register routes)
-- Registry Core (model changes to `G2PInputMechanism`, `G2PRegistryVcConfiguration`; new models for file import)
-- Registry Staff API (new `input-mechanism-metadata` and `input-mechanism-data` controllers)
-- Registry Partner API (`ingest-data` endpoint extended with optional `register_id` and `intake_form_id`)
-- Registry Celery (new beat producer and worker for async file import)
-- Inji Verifier (external service for VC/VP verification; return payload destination changes)
-- Minio (object storage used as file staging area before Celery processing)
+- Registry Staff Portal UI (Submissions route and Register Route)
+- Registry Core (G2PInputMechanism, G2PRegistryVcConfiguration, G2PRegistryImportFileConfiguration models)
+- Registry Staff API (input-mechanism-metadata controller, input-mechanism-data controller, ingest-data endpoint)
+- Registry Partner API (ingest-data endpoint enhancement)
+- Registry Celery (import_file_process_beat_producer, import_file_process_worker)
+- Inji Verifier (external system for VC/VP verification)
+- Minio (file storage service referenced by document_store_id)
+- partner-api/ingest-data (endpoint being replaced by staff-portal-api for VC submissions)
 
 ## Notes for synthesis
 
-- This is a design/proposal document, not confirmed as fully implemented; entity pages for Registry Core, Registry Staff API, and Registry Celery should treat these details as intended design rather than observed production state until corroborated by code-level sources.
-- The VC payload routing change (partner-api → staff-portal-api) is architecturally significant — it centralises all credential-based submissions in the staff layer and may affect Partner API documentation and integration guides.
-- The dual-path ingestion optimisation (classified vs. unclassified) is a cross-cutting pattern; the concept of `Classification_status` and the `incoming_classified_data` / `incoming_raw_data` split should be surfaced in any concept page covering the ingestion pipeline.
-- The schema table for `import_file_process_queue` is reproduced verbatim from the source; the entity page for Registry Core should characterise this table's role (async job state) and point at migration files rather than duplicating the column list.
+- This document is written prospectively — language throughout is "will be", "is being", "proposed". Entity pages for Registry Core, Registry Staff API, Registry Partner API, and Registry Celery should treat these details as planned/in-progress architecture rather than confirmed current state.
+- The VC routing change (from partner-api to staff-portal-api) is architecturally significant: it means VC-based submissions no longer go through the partner ingestion path. Any entity page describing the partner API's ingest-data endpoint should note this planned deprecation for VC traffic.
+- The dual-path ingestion optimisation (classified vs unclassified) is a meaningful behavioral contract that the Registry Core entity page should capture under its data model or state/lifecycle section — it describes when the classification pipeline is bypassed.
+- The `import_file_process_queue` table schema is described in detail in this document (including all fields and their types); the schema table in this source can be considered authoritative for the data model section of the Registry Celery entity page, but entity pages should characterise rather than reproduce it.
+- The document references `ui-helper-controller` as the existing location of endpoints being migrated to the new metadata controller — this prior controller name may be useful for tracing legacy code.

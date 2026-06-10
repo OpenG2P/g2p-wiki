@@ -1,5 +1,5 @@
 ---
-title: Cloud-Native Deployment and Scaling
+title: Cloud-Native Deployment and Scaling (Registry)
 type: source
 slug: >-
   source-gitbook-products-registry-registry-features-cloud-native-deployment-and-scaling
@@ -9,13 +9,12 @@ sources:
 related: []
 tags:
   - registry
-  - cloud-native
+  - deployment
   - kubernetes
   - microservices
   - scaling
-  - deployment
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: d5631bcf77a6ebf7187eabd12381bcdefe4f3e68eeebd9bd792982b1402d4982
 source_urls:
@@ -24,33 +23,30 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/features/cloud-native-deployment-and-scaling.md`, part of the OpenG2P Registry product documentation.
+GitBook page at `gitbook/products/registry/registry/features/cloud-native-deployment-and-scaling.md` in the OpenG2P documentation.
 
 ## Summary
 
-The Base Registry is built as a set of microservices with clear separation of concerns across registry APIs, ingestion pipeline workers, and metadata management. All components support horizontal scaling to handle high-volume ingestion and bursty change approval workflows. The platform is Kubernetes-compatible and integrates with centralized logging, metrics, and distributed tracing for operational visibility.
+The Base Registry is built as a set of microservices with a clear separation of concerns: registry APIs, ingestion pipeline workers, and metadata management are distinct components. All components support horizontal scaling to accommodate high-volume ingestion and bursty change-approval workloads. The platform targets Kubernetes as the container orchestration environment and exposes centralized logging, metrics, and distributed tracing for operational visibility.
 
 ## Key claims
 
-- The Base Registry is implemented as a set of microservices, not a monolith.
-- There is explicit separation between registry APIs, ingestion pipeline workers, and metadata management components.
-- All components can be scaled horizontally based on workload.
-- The platform handles high-volume ingestion events and bursty change approval processes.
-- Kubernetes is explicitly cited as a supported container orchestration environment.
-- Centralized logging, metrics, and distributed tracing are supported for operational visibility.
+- The Base Registry is implemented as microservices, not a monolith.
+- There is explicit architectural separation between registry APIs, ingestion pipeline workers, and metadata management.
+- All components can be scaled horizontally.
+- The platform is compatible with Kubernetes.
+- Operational visibility is supported via centralized logging, metrics, and distributed tracing.
 
 ## Terminology introduced
 
-- **Base Registry** — the core OpenG2P registry product discussed in this feature context.
-- **Ingestion pipeline workers** — microservice components responsible for processing incoming data into the registry.
-- **Metadata management** — a distinct microservice layer within the registry architecture.
+- **Base Registry** — the core OpenG2P registry product, referred to by this name in the source.
+- **Ingestion pipeline workers** — a distinct microservice tier responsible for ingestion workloads, separate from the registry API tier.
 
 ## Cross-references
 
-- OpenG2P Registry (Base Registry product)
+- OpenG2P Registry (Base Registry)
 - Kubernetes (external container orchestration platform)
-- Registry ingestion pipeline
 
 ## Notes for synthesis
 
-The source is a single short paragraph with no elaboration on specific service names, port configurations, or Helm chart references. It asserts Kubernetes compatibility but does not link to deployment manifests or charts. Entity synthesis for the registry should flag that deeper deployment shape details must come from Helm chart sources or deployment guide pages.
+The source is a short feature blurb with no implementation detail. It asserts microservice decomposition and Kubernetes compatibility but names no specific services, helm charts, or scaling parameters. Entity synthesis should treat this as directional intent rather than verified implementation detail unless corroborated by repo sources.

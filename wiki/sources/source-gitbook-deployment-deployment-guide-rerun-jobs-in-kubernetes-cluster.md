@@ -8,11 +8,10 @@ related: []
 tags:
   - kubernetes
   - deployment
-  - jobs
-  - kubectl
   - operations
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - jobs
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 6f80ebadb75935d7707fd439af645b6efa1859b8031a60ee3a3997c50cdea249
 source_urls:
@@ -21,30 +20,29 @@ source_urls:
 ---
 ## Origin
 
-GitBook deployment guide at `gitbook/deployment/deployment-guide/rerun-jobs-in-kubernetes-cluster.md`.
+GitBook page at `gitbook/deployment/deployment-guide/rerun-jobs-in-kubernetes-cluster.md`, part of the OpenG2P deployment guide.
 
 ## Summary
 
-This guide describes the procedure for rerunning Kubernetes Jobs within an OpenG2P cluster. Kubernetes Jobs are designed for tasks expected to terminate, and occasionally need to be rerun due to failure or operational need. The process requires deleting the existing Job (and its associated pods) and then recreating it from the original YAML definition. The guide covers listing jobs, deletion, recreation, verification, and log monitoring using `kubectl`.
+This guide explains how to rerun Kubernetes Jobs — workloads designed to terminate upon completion. The procedure involves three steps: delete the existing job (which also removes associated pods), recreate it from the original YAML definition, and verify it is running. The guide assumes `kubectl` is installed and configured with sufficient namespace-level permissions to manage jobs.
 
 ## Key claims
 
-- Kubernetes Jobs are used for tasks expected to terminate; rerunning requires deleting the existing job and recreating it.
-- Deleting a job with `kubectl delete job -n <namespace>` also deletes the associated pods.
-- Jobs are recreated by applying the original job definition file: `kubectl apply -f <job-definition-file>.yaml -n <namespace>`.
-- After recreation, job status can be verified with `kubectl get jobs -n <namespace>`.
-- Job pod logs can be monitored with `kubectl logs -f job/<job-name> -n <namespace>`.
-- Prerequisites are `kubectl` installed and configured, and sufficient permissions to manage jobs in the target namespace.
+- Kubernetes Jobs are used for tasks expected to terminate; rerunning is needed when a job fails or must execute again.
+- The rerun procedure requires deleting the existing job first (`kubectl delete job -n <namespace>`), which also deletes associated pods.
+- Recreation uses the original job definition: `kubectl apply -f <job-definition-file>.yaml -n <namespace>`.
+- Job status after recreation can be confirmed with `kubectl get jobs -n <namespace>`.
+- Pod logs can be monitored via `kubectl logs -f job/<job-name> -n <namespace>`.
 
 ## Terminology introduced
 
-- **Job** — a Kubernetes workload type for tasks expected to run to completion and terminate, used in OpenG2P cluster operations.
+- **Job** — a Kubernetes workload type for tasks expected to run to completion and terminate, as distinct from long-running Deployments or DaemonSets.
 
 ## Cross-references
 
-- Kubernetes cluster (the target deployment environment for OpenG2P components)
-- kubectl (command-line tool used to manage cluster resources)
+- Kubernetes (external platform)
+- kubectl (CLI tool for Kubernetes cluster management)
 
 ## Notes for synthesis
 
-None. The source is a concise, unambiguous operational how-to with no contradictions or gaps.
+Source is a short, self-contained operational how-to with no OpenG2P-specific context — it applies generically to any Kubernetes cluster. No module names, services, or OpenG2P-specific jobs are mentioned. Synthesis passes should treat this as background operational knowledge rather than OpenG2P-specific architecture.

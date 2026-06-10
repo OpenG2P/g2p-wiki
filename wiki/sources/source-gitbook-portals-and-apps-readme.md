@@ -7,12 +7,11 @@ sources:
 related: []
 tags:
   - portals
-  - apps
   - staff-portal
   - beneficiary-portal
-  - user-interface
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - ui
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 60ba6e58932efdc78821b71a609b283b2ee7f07ee7aa76c442aa60c4e7710189
 source_urls:
@@ -24,17 +23,19 @@ GitBook page at `gitbook/portals-and-apps/README.md` — the top-level overview 
 
 ## Summary
 
-OpenG2P provides two web-based portals serving distinct user personas. The Staff Portal targets programme staff and administrators for managing registrants, programmes, payments, and system configuration. The Beneficiary Portal targets registrants and beneficiaries for self-service registration, application tracking, and profile management. This page serves as a section index introducing both portals at a high level.
+OpenG2P provides two web-based portals serving distinct user personas. The Staff Portal is intended for programme staff and administrators to manage registrants, programmes, payments, and system configuration. The Beneficiary Portal is intended for registrants and beneficiaries to perform self-service registration, track applications, and manage their profile.
 
 ## Key claims
 
-- OpenG2P provides web-based portals for different user personas to interact with the platform.
-- The Staff Portal is intended for programme staff and administrators, covering registrant management, programme management, payments, and system configuration.
-- The Beneficiary Portal is intended for registrants and beneficiaries, supporting self-service registration, application tracking, and profile management.
+- OpenG2P provides web-based portals for different user personas.
+- The Staff Portal audience is programme staff and administrators.
+- The Staff Portal purpose is to manage registrants, programmes, payments, and system configuration.
+- The Beneficiary Portal audience is registrants and beneficiaries.
+- The Beneficiary Portal purpose is self-service registration, application tracking, and profile management.
 
 ## Terminology introduced
 
-- **Staff Portal** — the administrative web interface for programme staff and system administrators.
+- **Staff Portal** — the administrative web interface for programme staff and administrators.
 - **Beneficiary Portal** — the self-service web interface for registrants and beneficiaries.
 
 ## Cross-references
@@ -44,4 +45,4 @@ OpenG2P provides two web-based portals serving distinct user personas. The Staff
 
 ## Notes for synthesis
 
-This is a brief section-index page with no technical depth. Deeper content about each portal is expected in child pages under `gitbook/portals-and-apps/`. Entity pages for Staff Portal and Beneficiary Portal should draw from those child pages rather than this overview alone.
+Source is a brief table-format overview with no architectural or technical detail. It establishes the two-portal split and audience mapping but says nothing about how the portals are implemented, deployed, or connected to backend services. Deeper pages under `gitbook/portals-and-apps/` should be consulted for substance.

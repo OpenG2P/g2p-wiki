@@ -10,13 +10,12 @@ related: []
 tags:
   - deployment
   - kubernetes
+  - monitoring
   - alerting
   - slack
   - prometheus
-  - alertmanager
-  - monitoring
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 320ab29e7bb87fd775f3a87aaa1451709b045db4347ef0ba4d508acae726de18
 source_urls:
@@ -29,32 +28,32 @@ GitBook deployment guide at `gitbook/deployment/deployment-guide/set-up-slack-al
 
 ## Summary
 
-This guide explains how to configure Slack alerts for a Kubernetes cluster using Prometheus Alertmanager. It requires a Kubernetes cluster with Prometheus and Alertmanager installed (included by default with `cattle-monitoring-system`), a Slack workspace, and permissions to manage Slack webhooks. The procedure involves creating a Slack Incoming Webhook, cloning the `openg2p-deployment` alerting repository, updating `alertmanager.yaml` with the webhook URL and target channel, optionally customising alert routes and receivers, and running `install.sh` to apply the configuration. Default alerting rules from Rancher's monitoring package are available; the `custom-alerts` directory provides sample custom rules for modification.
+This guide describes how to configure Slack alerting for a Kubernetes cluster using Prometheus Alertmanager. It assumes Prometheus and Alertmanager are already installed (bundled by default with `cattle-monitoring-system` via Rancher). The procedure involves creating a Slack Incoming Webhook, cloning the `openg2p-deployment` alerting repository, updating Alertmanager configuration with the webhook URL and target channel, optionally adding custom alert rules, and running an install script to apply the configuration to the cluster.
 
 ## Key claims
 
-- Prometheus and Alertmanager are installed by default when installing `cattle-monitoring-system` on a Kubernetes cluster.
-- Slack alerts are enabled by creating a Slack Incoming Webhook URL via the Slack API and configuring it in `alertmanager.yaml`.
-- The `slack_api_url` and `channel` fields in `alertmanager.yaml` must be updated with the webhook URL and the target Slack channel.
-- Alert routes and receivers in `alertmanager.yaml` can be customised; the guide shows suppressing the `Watchdog` alertname by routing it to a `null` receiver.
-- The `openg2p-deployment` repository on GitHub contains an `alerting` directory with the configuration files and an `install.sh` script to deploy them.
-- A `patch-cluster-name.yaml` file must be updated with the cluster name before applying the configuration.
-- After applying, the Alertmanager service must be restarted on the Kubernetes cluster, and alerts should be verified via the Prometheus UI and by checking Slack for notifications.
+- Prometheus and Alertmanager are installed by default when `cattle-monitoring-system` is deployed (Rancher-managed clusters).
+- Alertmanager configuration lives in a dedicated repository: `github.com/OpenG2P/openg2p-deployment` under the `alerting/` directory.
+- Slack integration requires creating a Slack Incoming Webhook and copying its URL into `alertmanager.yaml` under the `slack_api_url` field alongside the target `channel`.
+- The `routes` and `receivers` sections of `alertmanager.yaml` control which alerts are routed to Slack; the example suppresses the `Watchdog` alert by routing it to a `null` receiver.
+- Rancher's monitoring package ships default alerting rules sufficient for most use cases; custom alerts are provided as samples in the `custom-alerts/` directory of the repository.
+- Cluster name must be set in `patch-cluster-name.yaml` before applying.
+- Configuration is applied by running `install.sh`, followed by restarting the Alertmanager service on the cluster.
 
 ## Terminology introduced
 
-- **cattle-monitoring-system** — the Rancher-provided monitoring package that bundles Prometheus and Alertmanager into a Kubernetes cluster by default.
-- **Incoming Webhook** — a Slack mechanism that provides a URL endpoint to which external services can POST messages to deliver notifications to a specific channel.
-- **Watchdog** — a default Prometheus alert rule; the guide demonstrates routing it to a `null` receiver to suppress it from appearing in Slack.
+- **cattle-monitoring-system** — Rancher's monitoring stack that bundles Prometheus and Alertmanager into Kubernetes clusters.
+- **Incoming Webhook** — Slack mechanism for posting messages to a channel from external services, used here as the Alertmanager notification endpoint.
+- **Watchdog alert** — A synthetic Prometheus alert used to confirm the alerting pipeline is alive; the guide routes it to a `null` receiver to suppress spurious Slack notifications.
 
 ## Cross-references
 
-- OpenG2P deployment repository (`openg2p-deployment`), specifically the `alerting` directory with `alertmanager.yaml`, `patch-cluster-name.yaml`, `custom-alerts/`, and `install.sh`.
-- Prometheus and Alertmanager (external monitoring tools installed via `cattle-monitoring-system`).
-- Rancher monitoring package (`cattle-monitoring-system`).
+- Prometheus Alertmanager
+- Rancher (cattle-monitoring-system)
+- OpenG2P deployment repository (`openg2p-deployment`)
+- Kubernetes
 
 ## Notes for synthesis
 
-- The guide references a specific GitHub repository (`OpenG2P/openg2p-deployment`) branch (`main`) and path (`alerting/`); entity pages for `openg2p-deployment` should link to this directory.
-- No version numbers are specified for Prometheus, Alertmanager, or Rancher; confidence in version-specific behaviour is therefore limited.
-- The procedure assumes the reader has cluster-level access to restart services but does not detail how to restart the Alertmanager service (e.g., `kubectl rollout restart`).
+- The guide is operational/procedural and does not describe what alert rules OpenG2P ships beyond noting that Rancher defaults are "often sufficient." The custom alerts in `custom-alerts/` are not enumerated — a future synthesis pass could read that directory for specifics.
+- No version pins are mentioned for Prometheus, Alertmanager, or the monitoring stack, so compatibility requirements are unstated.

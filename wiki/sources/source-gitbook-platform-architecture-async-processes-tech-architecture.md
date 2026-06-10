@@ -10,8 +10,8 @@ tags:
   - async
   - batch-processing
   - platform
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: 0e514fb297d49c804e3256fe466c7114ba505c63330c2d67b019c1d3ce8abcba
 source_urls:
@@ -24,21 +24,21 @@ GitBook page at `gitbook/platform/architecture/async-processes-tech-architecture
 
 ## Summary
 
-This page covers the technical architecture of asynchronous and batch processes in OpenG2P. The page body consists entirely of a single embedded diagram image (titled "Background Processing - Tech Architecture") with no accompanying textual explanation. No written description of the architecture is present beyond the image caption.
+This source page covers the technical architecture of asynchronous (background batch) processing in the OpenG2P platform. The page body consists entirely of a single embedded diagram image (`Tech Arch - Batch Processing.jpg`) with no accompanying prose, making the actual architectural details inaccessible from the text content alone.
 
 ## Key claims
 
-- OpenG2P platform has a defined technical architecture for background/batch processing.
-- The architecture is visualised in a diagram titled "Tech Arch - Batch Processing.jpg".
+- OpenG2P platform has a defined technical architecture for background/async (batch) processing.
+- The architecture is documented visually in a diagram titled "Background Processing - Tech Architecture".
 
 ## Terminology introduced
 
-- Background Processing — the term used in the diagram caption to describe async/batch processing in the OpenG2P platform context.
+- **Async Processes** — OpenG2P's term for background or batch processing within the platform architecture.
 
 ## Cross-references
 
-- OpenG2P platform architecture
+- OpenG2P platform architecture (parent section)
 
 ## Notes for synthesis
 
-The source is effectively content-free for text-based synthesis: the entire informational payload is locked inside an image file (`../../.gitbook/assets/Tech Arch - Batch Processing.jpg`) that cannot be read as text. Any entity or concept page derived from this source should treat the architecture claims as unverified until the diagram is parsed visually or a textual description is added. Confidence is set to `low` for this reason.
+The page contains only an image reference (`../../.gitbook/assets/Tech Arch - Batch Processing.jpg`) and no prose. The actual architectural content (components, queues, workers, orchestration) is embedded in the image and is not extractable from this source file. Any synthesis of async/batch architecture details must either retrieve the image directly or rely on other textual sources. Confidence is `low` because no substantive claims can be extracted from the text.

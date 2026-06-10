@@ -1,26 +1,24 @@
 ---
-title: Registrant Authentication via OIDC Widget — Detailed Design
+title: Registrant Authentication via OIDC/OAuth2.0 — Detailed Design
 type: source
 slug: >-
   source-gitbook-products-registry-registry-design-registrant-authentication-oidc-widget-detailed-design
 sources:
   - >-
     gitbook/products/registry/registry/design/registrant-authentication-oidc-widget/detailed-design.md
-related:
-  - entity-openg2p-registry-gen2-apis
-  - entity-openg2p-registry-gen2-core
-  - entity-openg2p-registry-gen2-ui-widgets
+related: []
 tags:
   - registry
-  - authentication
+  - gen2
   - oidc
   - oauth2
-  - gen2
-  - design
-  - keycloak
+  - authentication
+  - registrant
+  - iam
   - esignet
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - keycloak
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 6bd781728ed14b8c2464f48271bd774667e932046532e7d1f5d125c4fd4b21c4
 source_urls:
@@ -29,65 +27,59 @@ source_urls:
 ---
 ## Origin
 
-GitBook design document at `gitbook/products/registry/registry/design/registrant-authentication-oidc-widget/detailed-design.md`, dated 2026-04-10, describing the pre-implementation detailed design for Registrant Authentication in OpenG2P Registry Gen2.
+GitBook page at `products/registry/registry/design/registrant-authentication-oidc-widget/detailed-design.md`, dated 2026-04-10, status Design / Pre-implementation for OpenG2P Registry Gen2.
 
 ## Summary
 
-This document specifies the design for a staff-facilitated registrant authentication feature in OpenG2P Registry Gen2, which reuses OIDC/OAuth2.0 infrastructure from the IAM service but operates independently from user login. Staff initiate authentication on behalf of a registrant (farmer, vehicle owner, etc.) from within the registry portal; the system supports multiple pluggable authentication providers (Keycloak, eSignet) selectable per register. Authentication results are stored as long-term database records with an explicit expiry (default 2 years), a full audit trail, and encrypted user claims. A mixin-based ORM design (`G2PRegisterAuthentication`) lets domain registers opt into authentication fields without modifying the core `G2PRegister` model. Celery beat tasks periodically detect approaching expiries and dispatch notifications to registrants via SMS or email.
+This document is the detailed feature design for Registrant Authentication in Registry Gen2 — a staff-facilitated flow that authenticates a registrant (farmer, disabled person, vehicle owner, etc.) against a configured OIDC/OAuth2.0 provider and stores a long-lived authentication proof in the registry database. The feature reuses IAM core libraries (`OidcClient`, `TokenValidatorService`, adapter pattern) as a dependency but operates entirely independently of user login: authentication is tied to a `internal_record_id`, initiated by staff, stored with a full audit trail, and subject to explicit multi-year expiry with automated re-authentication notifications. Multiple providers (e.g., Keycloak with password+OTP, eSignet with biometrics) can be active simultaneously for the same register, and registrants choose their preferred method via a dropdown widget. The design is in pre-implementation state; the document doubles as an implementation checklist with all tasks still unchecked.
 
 ## Key claims
 
-- Registrant authentication is **staff-initiated**, not self-service; a staff member opens a registrant's record and triggers the widget.
-- The feature reuses IAM core libraries (`OidcClient`, `TokenValidatorService`, `AdapterFactory`) as imported dependencies rather than reimplementing OIDC logic.
-- Authentication is tied to a registrant's `internal_record_id`, not to a user session, and is stored in the registry database.
-- Multiple active providers can exist for the same register simultaneously (e.g., Keycloak password+OTP and eSignet biometric); registrants choose via a dropdown widget.
-- The `G2PRegistrantAuthenticationProvider` table stores per-provider OIDC endpoints, client credentials, adapter name, and display order; `client_secret` is stored encrypted.
-- The `G2PRegistrantAuthentication` table is an append-only audit trail capturing every authentication attempt (PENDING / COMPLETED / FAILED / EXPIRED), the staff initiator, timestamps, encrypted user claims, authentication method, claim verifications, and a SHA-256 hash of the token.
-- Actual tokens are never stored; only a SHA-256 hash (`token_hash`) is persisted as proof of authentication.
-- `G2PRegisterAuthentication` is an abstract SQLAlchemy mixin; domain registers (e.g., `G2PRegisterFarmer`) opt in by extending both `G2PRegister` and `G2PRegisterAuthentication`, which adds denormalised authentication-tracking columns to the domain table.
-- `G2PRegisterDefinition` is extended with `requires_registrant_authentication`, `registrant_authentication_validity_days` (default 730), and `registrant_re_auth_warning_days_before` (default 30).
-- Authentication validity defaults to 2 years; a Celery beat producer runs hourly to find registrants whose authentication expires within the configured warning window, then queues `registrant_authentication_expiry_notifier` tasks.
-- PKCE, nonce, state, and at_hash are used for OAuth2 security; the callback endpoint is `/registrant-auth/callback` and requires no auth (standard OAuth2 redirect).
-- The Keycloak adapter extracts `authentication_method` from the `acr` claim; the eSignet adapter extracts it from the `amr` claim and verified attributes from `verified_attributes`.
-- Staff portal API enforces permission annotations: `registrantAuthentication:view` for read endpoints and `registrantAuthentication:initiate` for the initiation endpoint.
-- `AuthenticationSession` (state, nonce, code_verifier, provider_id) has a TTL of 5 minutes and can be backed by Redis or in-memory storage.
-- The design status is **pre-implementation**; no Alembic migrations or tests have been written yet as of the document date (2026-04-10).
+- Registrant authentication is architecturally separate from user login: it is stored in the registry database, tied to a registrant record (`internal_record_id`), not a user session.
+- IAM core libraries (`OidcClient`, `TokenValidatorService`, `AdapterFactory`) are imported as a dependency and reused directly; the service wraps them rather than reimplementing OIDC.
+- Two new database tables are introduced: `g2p_registrant_authentication_providers` (provider configuration, supports multiple active providers per register) and `g2p_registrant_authentications` (append-only audit trail with status `PENDING → COMPLETED/FAILED/EXPIRED`).
+- Domain registers opt-in to authentication by extending both `G2PRegister` and the `G2PRegisterAuthentication` mixin; registers that don't need authentication only extend `G2PRegister`.
+- The mixin adds denormalised fields (`last_authentication_id`, `authentication_expiry_at`, `authentication_expiry_notified`) to domain register tables to enable efficient expiry queries without joining the audit table.
+- `G2PRegisterDefinition` gains three new fields: `requires_registrant_authentication`, `registrant_authentication_validity_days` (default 730, i.e., 2 years), `registrant_re_auth_warning_days_before` (default 30).
+- User claims are encrypted at rest; the original token is never stored — only a SHA-256 hash is kept as proof of authentication.
+- Security reuses PKCE, nonce, state parameter, `at_hash`, and JWKS signature verification from IAM.
+- A Celery Beat producer (`registrant_authentication_expiry_beat_producer`) runs hourly to find expiring authentications and queue `registrant_authentication_expiry_notifier` tasks that deliver SMS/email notifications via the G2P notification service.
+- The staff portal API exposes five endpoints for this feature, all under `@require_permissions("registrantAuthentication:<action>")`, except the OAuth callback which requires no auth.
+- Two React widgets are specified: `RegistrantAuthenticationWidget` (initiate + provider dropdown) and `RegistrantAuthenticationStatusWidget` (status display with colour coding).
+- Provider adapter pattern (`KeycloakAdapter`, `EsignetAdapter`) extracts `authentication_method` (from `acr` / `amr` claims) and `claim_verifications` — information not needed by user login adapters.
+- eSignet integration supports `private_key_jwt_keymanager` token endpoint auth method with optional `keymanager_sign_app_id` for MOSIP KeyManager signing.
 
 ## Terminology introduced
 
-- **Registrant Authentication** — staff-facilitated identity verification of a registrant (beneficiary/farmer/etc.) stored as a long-lived database record, distinct from user login.
-- **G2PRegistrantAuthenticationProvider** — ORM model for a configured OIDC/OAuth2 provider available to a register for registrant authentication.
-- **G2PRegistrantAuthentication** — ORM audit-trail record for a single authentication attempt, including status, claims, method, and expiry.
-- **G2PRegisterAuthentication** — abstract SQLAlchemy mixin that domain registers extend to inherit authentication-tracking fields (`last_authentication_id`, `authentication_expiry_at`, etc.).
-- **AuthenticationSession** — short-lived (5 min TTL) in-memory or Redis object holding PKCE state, nonce, code_verifier, and provider_id during the OAuth2 flow.
-- **authentication_method** — adapter-extracted label for how the registrant authenticated (e.g., `password`, `otp`, `biometric_fingerprint`, `face_recognition`).
-- **claim_verifications** — adapter-extracted JSON map of which claims were verified by the provider (e.g., `{email_verified: true, phone_verified: true}`).
-- **token_hash** — SHA-256 hash of the received ID token, stored as non-repudiation proof without exposing the token itself.
-- **registrant_authentication_expiry_beat_producer** — Celery beat task that runs hourly to find expiring authentications and queue notifier tasks.
-- **registrant_authentication_expiry_notifier** — Celery worker task that sends SMS/email re-authentication warnings to registrants.
-- **RegistrantAuthenticationWidget** — React UI widget in the staff portal supporting provider dropdown, authentication initiation popup/iframe, and status display.
-- **adapter_name** — string key used to look up the OIDC adapter class (e.g., `"keycloak"`, `"esignet"`, `"custom"`).
+- **Registrant Authentication** — staff-facilitated, long-lived (2-year) OIDC authentication of a beneficiary/registrant, distinct from user login.
+- **`G2PRegistrantAuthenticationProvider`** — configuration record for one OIDC provider available to a register (Keycloak, eSignet, etc.).
+- **`G2PRegistrantAuthentication`** — audit trail record for a single authentication attempt; carries status, token hash, method, claim verifications, and expiry.
+- **`G2PRegisterAuthentication` mixin** — abstract base class whose columns are included in domain register tables that opt into authentication.
+- **`authentication_method`** — string identifying how the registrant was authenticated (e.g., `password`, `otp`, `biometric_fingerprint`, `face_recognition`), extracted from `acr` or `amr` claims via adapter.
+- **`claim_verifications`** — JSON map of what was verified during authentication (e.g., `{email_verified: true, phone_verified: true}`).
+- **`token_hash`** — SHA-256 of the received ID token, stored as proof of authentication without retaining the token itself.
+- **`AuthenticationSession`** — short-lived (TTL 5 min) session object holding OAuth state, nonce, code_verifier, and provider_id during the in-flight auth exchange.
+- **`registrant_authentication_expiry_beat_producer`** — hourly Celery Beat task that identifies expiring authentications.
+- **`registrant_authentication_expiry_notifier`** — Celery worker task that sends re-authentication reminders to registrants.
+- **`display_order`** — integer on `G2PRegistrantAuthenticationProvider` controlling provider ordering in the UI dropdown.
 
 ## Cross-references
 
-- OpenG2P Registry Gen2 core (`openg2p-registry-gen2-core`) — home of models, service, and controller service.
-- IAM service — source of `OidcClient`, `TokenValidatorService`, and `AdapterFactory` reused as dependencies.
-- Keycloak — supported OIDC provider via the Keycloak adapter.
-- eSignet (MOSIP e-Signet) — supported OIDC provider via the eSignet adapter; uses `private_key_jwt_keymanager` token endpoint auth and integrates with KeyManager for signing.
-- G2P NotificationService — used by the expiry notifier to dispatch SMS and email messages.
-- Staff portal API (`openg2p-registry-gen2-apis/openg2p-registry-staff-portal-api`) — hosts the authentication controller endpoints.
-- Registry Gen2 UI widgets (`openg2p-registry-gen2-ui-widgets`) — contains `RegistrantAuthenticationWidget` and `RegistrantAuthenticationStatusWidget`.
-- `G2PRegisterFarmer` in `openg2p-registry-farmer-extension` — example domain register used to illustrate mixin inheritance.
-- Celery Beat — used for the periodic expiry-detection producer task.
-- Redis — optional backend for `AuthenticationSession` storage.
-- Alembic — migration tool referenced for new table creation and domain-register column additions.
+- IAM core module (provides `OidcClient`, `TokenValidatorService`, `AdapterFactory`, `LoginProvider`)
+- Registry Gen2 Core (`openg2p-registry-gen2-core`) — models, services, controller services reside here
+- Registry Gen2 APIs / Staff Portal API (`openg2p-registry-staff-portal-api`) — API controller and callback endpoint
+- Registry Gen2 UI Widgets (`openg2p-registry-gen2-ui-widgets`) — React widget implementations
+- Registry Gen2 Celery (`openg2p-registry-gen2-celery`) — beat producer and notifier tasks
+- MOSIP eSignet — external OIDC/biometric provider; uses `amr` claim and KeyManager JWK signing
+- Keycloak — external OIDC provider; uses `acr` claim for authentication method
+- G2P Notification Service — downstream service for SMS/email/push delivery
+- `G2PRegisterDefinition` — core register metadata model extended with authentication requirement fields
+- `G2PRegisterFarmer` — example domain register that extends the authentication mixin
 
 ## Notes for synthesis
 
-- The document is explicitly **pre-implementation** (status: "Design / Pre-implementation", date 2026-04-10); none of the described models, migrations, services, endpoints, or tests exist in code yet. Entity pages should reflect this state and not treat the design as shipped functionality.
-- Section numbering contains a duplicate: the document has two sections labelled "13" (one for the comparison table, one for database migrations). This is a typo in the source; synthesis should not infer structural significance from the duplicate heading.
-- The `GET /register-data/get-available-authentication-providers` endpoint is listed with a `GET` method in the flow description but the implementation checklist uses `POST /register-data/authenticate-registrant/initiate` (slightly different path). There is a minor path inconsistency between the narrative (`POST /register-data/authenticate-registrant`) and the checklist (`POST /register-data/authenticate-registrant/initiate`). Flag if building an entity page for the API surface.
-- The mixin design assumes domain registers are known at migration time; the document does not describe a mechanism for registering new domain extensions dynamically.
-- Encryption key management for `user_claims` is described only abstractly ("environment or KeyVault"); no specific key rotation or envelope encryption scheme is specified.
-- The document states the IAM adapters are "identical to user login adapters" and "reused as-is," yet defines additional methods (`get_authentication_method`, `get_claim_verifications`) not present in user-login adapters — this implies subclassing or augmentation, not pure reuse.
-- No rate-limiting or lockout policy for failed authentication attempts is described.
+- This document is explicitly **pre-implementation** (all checklist items unchecked, dated 2026-04-10); entity pages for the affected modules should reflect that this feature is designed but not yet confirmed as shipped.
+- The document has a duplicate section heading: section 12 is labelled "Audit Trail Features" but section 13 appears twice — once labelled "Comparison: User Login vs. Registrant Authentication" and once "Database Migrations". This is a numbering error in the source; the comparison table appears before the database migrations section.
+- The document presupposes that `G2PPerson` and `G2PGeo` mixin patterns already exist in Gen2 Core (mentioned as precedents for `G2PRegisterAuthentication`); synthesis should verify these mixins are real.
+- The relationship between `G2PRegistrantAuthenticationProvider.register_id` and `G2PRegisterDefinition` is described as a loose string reference, not a formal FK — synthesis should flag this design ambiguity.
+- Encryption key management for user claims is described only as "environment or KeyVault" with no further detail; this is a gap the entity synthesis pass should note as needing deeper sourcing.

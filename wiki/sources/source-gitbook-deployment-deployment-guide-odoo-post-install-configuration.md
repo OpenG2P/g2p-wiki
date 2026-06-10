@@ -6,12 +6,12 @@ sources:
   - gitbook/deployment/deployment-guide/odoo-post-install-configuration.md
 related: []
 tags:
-  - deployment
   - odoo
+  - deployment
   - configuration
   - post-install
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: a959050cbf5676372c24e3038480f09777975cc49efca90d2e27fda285d13a4d
 source_urls:
@@ -20,40 +20,34 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/deployment-guide/odoo-post-install-configuration.md`, part of the OpenG2P deployment guide series.
+GitBook page at `gitbook/deployment/deployment-guide/odoo-post-install-configuration.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-This source provides a brief checklist for configuring Odoo after initial installation. It covers setting critical system parameters (`web.base.url`, `web.base.url.freeze`, `auth_oauth.authorization_header`), updating and installing G2P-specific apps and modules, creating users and assigning roles, and performing initial Registry configuration. The document is explicitly marked as a work-in-progress ("WIP") and is incomplete.
+This source describes the post-installation configuration steps required after an Odoo server is deployed for OpenG2P. It covers enabling debug mode, setting critical system parameters (`web.base.url`, `web.base.url.freeze`, `auth_oauth.authorization_header`), installing G2P apps from the Odoo Apps catalogue, creating users with appropriate roles, and configuring ID Types in the Registry module. The document is explicitly marked as a work-in-progress and is incomplete.
 
 ## Key claims
 
-- Admin must enable debug mode before performing post-install configuration.
-- The system parameter `web.base.url` must be set to the deployment's base URL.
-- `web.base.url.freeze` must be set to `True` to lock the base URL.
-- `auth_oauth.authorization_header` must be set to `True` to enable OAuth authorization header support.
-- G2P Apps & Modules are installed via the Odoo Apps section using the "Update Apps List" action.
-- After app installation, users are created and roles are assigned before operational use begins.
-- The `admin` user should not be used after the user setup step; operators should log in as regular users.
-- ID Types must be configured under Registry → Configuration as part of post-install setup.
+- After Odoo is running, admin must enable debug mode and set `web.base.url` to the deployment's base URL.
+- Two additional system parameters must be created: `web.base.url.freeze` set to `True` and `auth_oauth.authorization_header` set to `True`.
+- G2P Apps and Modules are installed via the Odoo Apps UI using the "Update Apps List" action.
+- After app installation, users should be created and roles assigned; the `admin` user should not be used after this point.
+- ID Types must be configured under `Registry` → `Configuration`.
 
 ## Terminology introduced
 
-- `web.base.url` — Odoo system parameter controlling the deployment's base URL.
-- `web.base.url.freeze` — Odoo system parameter that, when set to `True`, prevents automatic URL overwriting.
-- `auth_oauth.authorization_header` — Odoo system parameter enabling OAuth authorization via HTTP header.
-- ID Types — Registry configuration entities defining the kinds of identifiers used in the G2P registry.
-- Debug mode — Odoo's advanced UI mode required for accessing Technical settings.
+- `web.base.url` — Odoo system parameter that sets the deployment's canonical base URL.
+- `web.base.url.freeze` — system parameter that prevents automatic URL overwriting.
+- `auth_oauth.authorization_header` — system parameter enabling OAuth authorisation header handling.
+- `ID Types` — Registry configuration objects defining the kinds of identifiers used for registrants.
+- `debug mode` — Odoo's developer/technical UI mode, required to access System Parameters.
 
 ## Cross-references
 
-- Odoo (the underlying ERP platform on which OpenG2P modules are deployed)
-- G2P Registry module (referenced via "Registry → Configuration" for ID Types setup)
-- OpenG2P Apps & Modules (installed through Odoo's app management interface)
+- Odoo (the underlying platform OpenG2P modules are deployed on)
+- OpenG2P Registry module
+- G2P Apps and Modules (generic reference to the OpenG2P Odoo module suite)
 
 ## Notes for synthesis
 
-- The document is explicitly marked "WIP" at the end, indicating it is incomplete. Steps beyond ID Types configuration are missing and should not be assumed complete.
-- No version specifics are provided (Odoo version, OpenG2P release), reducing traceability.
-- The instruction to avoid using the `admin` user after setup implies a security hardening requirement, but the rationale is not stated.
-- The list of "required G2P Apps & Modules" is not enumerated — this is a notable gap for implementers.
+The document is explicitly marked "WIP" and ends abruptly — it is incomplete and should not be treated as a comprehensive post-install reference. Steps for user creation, role assignment, and further Registry configuration are mentioned but not elaborated. Confidence is set to `low` due to the incomplete state of the source.

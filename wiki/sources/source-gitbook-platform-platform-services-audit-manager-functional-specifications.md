@@ -10,12 +10,12 @@ related: []
 tags:
   - audit
   - cloudevents
-  - platform-services
   - event-schema
   - pii
   - postgres
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+  - platform-services
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: a5352d8a6029a7756f41003b8108f4af9c3adfa91016ac204311a6e220ce7999
 source_urls:
@@ -24,61 +24,56 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/audit-manager/functional-specifications.md`, covering the Audit Manager event schema, Postgres persistence mapping, emit patterns, naming conventions, and PII handling.
+GitBook documentation page at `gitbook/platform/platform-services/audit-manager/functional-specifications.md`, covering the Audit Manager's event schema, Postgres persistence mapping, emit conventions, naming rules, and PII handling.
 
 ## Summary
 
-The document specifies the Audit Manager service's complete technical contract. All audit events are framed as CloudEvents v1.0 envelopes with a canonical set of required envelope fields; the `data` block always carries three required sub-fields: `actor`, `action`, and `outcome`. The CloudEvents input is validated and then flattened into a 15-column `audit_events` Postgres table; two envelope fields (`specversion`, `datacontenttype`) are validated but dropped because they carry no forensic signal. The service is designed around a "one audit event per REST API call" model, with a defined outcome rule mapping HTTP status codes to `success`, `failure`, or `denied`. Event type names follow a lowercase reverse-DNS convention and are treated as immutable — schema evolution requires a new type, not in-place mutation. PII must stay in `data.resource` or `data.changes` and never in indexed fields; access to the `details` JSONB column should be restricted in production. Login events are explicitly out of scope for this service's middleware emit path; capturing them requires Keycloak's built-in event log or a planned Keycloak Event Listener SPI integration.
+The Audit Manager uses CloudEvents v1.0 as its canonical event envelope across all OpenG2P services. Every event carries a mandatory `data` block with three required fields — `actor`, `action`, and `outcome` — forming a "who did what, and did it work" triple. The service validates incoming events and persists a flat 15-column row in a Postgres `audit_events` table, dropping two envelope fields (`specversion`, `datacontenttype`) that carry no forensic signal and promoting selected nested fields into indexed columns for query performance. The primary integration pattern is one audit event per HTTP handler call, emittable from FastAPI middleware with a single call. Event type strings follow a lowercase reverse-DNS convention (`org.openg2p.<domain>.<past_participle_verb>`) and are treated as immutable schemas — evolution requires a new versioned type. PII must never appear in indexed fields; it belongs inside `data.resource` or `data.changes` within the `details` JSONB column, which carries access restrictions in production.
 
 ## Key claims
 
-- All audit events follow **CloudEvents v1.0** (CNCF graduated standard); the envelope is canonical across all OpenG2P services.
-- The `data` block always requires `actor`, `action`, and `outcome`; `outcome` is the enum `success | failure | denied`.
-- The `audit_events` Postgres table has exactly **15 columns**; `specversion` and `datacontenttype` are validated but not persisted.
-- `ingested_at` is the only column not derived from the CloudEvents input — set by Postgres `DEFAULT now()` at insert time.
-- `time` maps to `occurred_at`; `traceparent` maps to `trace_id` (only the 16-byte trace id is extracted from the W3C header).
-- **Outcome rule:** HTTP `2xx` → `success`; `401/403` → `denied` (+ `reason`); other `4xx/5xx` → `failure` (+ `reason`).
-- `subject` (single string in the CloudEvents envelope) and `data.resource` (structured object) both reference the primary entity but serve different consumers: `subject` is for generic event-bus routing and filtering; `data.resource.type` and `.id` land in flat indexed columns used by forensic SQL queries.
-- Event type naming: lowercase reverse-DNS, `org.openg2p.<domain>.<past_participle_verb>`; one type = one fixed `data` shape; evolution requires a new type (e.g. `.v2`), never in-place mutation.
-- PII must never appear in `type`, `subject`, `actor.id` prefix, or any indexed field; it belongs in `data.resource` / `data.changes` where it can be redacted or encrypted per field.
-- Access to the `details` JSONB column should be restricted in production because it may carry PII from `changes[]`.
-- Inserts use `ON CONFLICT (id, occurred_at) DO NOTHING` — replay-safe deduplication.
-- The service has **no UI query surface** in this release; investigators query Postgres directly. A separate read-only `audit-query` service is a planned future enhancement.
-- The audit log captures **post-login API calls only**; login events are not emitted by service middleware — they require Keycloak's built-in event log or a planned Keycloak Event Listener SPI.
-- Odoo integrates by making an HTTP POST to `/v1/auditmanager/events`, using Odoo's `queue_job` (OCA) for async retry.
+- All events follow **CloudEvents v1.0** (CNCF graduated standard); the envelope is canonical across all OpenG2P services.
+- The required `data` block fields are `actor` (who), `action` (verb), and `outcome` (`success` | `failure` | `denied`).
+- `actor.type` can be `user`, `system`, `service`, or `anonymous`.
+- The `audit_events` table has exactly **15 columns**; `specversion` and `datacontenttype` are validated but not stored.
+- `occurred_at` maps from `time`; `ingested_at` is server-assigned via `DEFAULT now()` and is distinct from `occurred_at` for "recent arrivals" queries.
+- Only `actor.type` and `actor.id` are promoted to flat indexed columns; remaining actor fields (`name`, `roles`, `ip`, `session_id`) are stored under `details.actor.*`.
+- `subject` (CloudEvents string) and `data.resource` (structured object) both reference the primary entity but serve different consumers: `subject` is for event-bus routing; `data.resource.type`/`id` land in indexed DB columns used by forensic SQL.
+- Outcome is derived from HTTP status: `2xx` → `success`, `401/403` → `denied`, other `4xx/5xx` → `failure`; `reason` is required on denied/failure.
+- `data.changes` (field diffs) is explicitly **out of scope** for audit events — data-version tracking lives elsewhere; audit records only that a call happened.
+- Event type strings are immutable once in production; evolution requires a new versioned type (e.g. `org.openg2p.beneficiary.updated.v2`).
+- Duplicate events on replay are silently absorbed via `ON CONFLICT (id, occurred_at) DO NOTHING`.
+- Keycloak login events are **not** captured by this service's middleware path; three approaches are documented for login data, ranging from session-id approximation to a future Keycloak Event Listener SPI.
+- Audit data is intentionally not exposed via a UI in this release; investigators query Postgres directly.
+- Odoo integration uses HTTP POST to `/v1/auditmanager/events`, with `queue_job` (OCA) recommended for async/retry.
 
 ## Terminology introduced
 
-- **CloudEvents v1.0** — CNCF graduated standard used as the audit event envelope across all OpenG2P services.
-- **`actor`** — structured object capturing who triggered an event; type values are `user`, `system`, `service`, `anonymous`.
-- **`action`** — verb describing the operation; canonical set includes `created`, `updated`, `deleted`, `viewed`, `login`, `logout`, `login_failed`, `approved`, `rejected`, `reversed`, `enrolled`.
-- **`outcome`** — enum: `success | failure | denied`; driven by HTTP response status code in the API-call pattern.
-- **`resource`** — structured object representing the primary entity acted upon; `type` and `id` are indexed flat columns; extras flow into `details`.
-- **`details`** — JSONB column storing event-type-specific extras (remaining actor fields, resource extras, `changes`, `context`).
-- **`occurred_at`** — persisted timestamp derived from the CloudEvents `time` field.
-- **`ingested_at`** — server-assigned insert timestamp; useful for "recent arrivals" queries distinct from `occurred_at`.
-- **`traceparent` / `trace_id`** — W3C trace-context header; only the 16-byte trace id is extracted and stored.
-- **`subject`** — CloudEvents envelope field (single string) pointing at the primary entity; used by generic event-bus tooling for routing and filtering.
-- **Reverse-DNS event type** — naming convention `org.openg2p.<domain>.<past_participle_verb>`; treated as immutable in production.
-- **Keycloak Event Listener SPI** — a planned Java extension that would subscribe to Keycloak LOGIN/LOGOUT events and forward them as CloudEvents to Audit Manager.
-- **`queue_job` (OCA)** — Odoo Community Association async job queue; recommended for Odoo → Audit Manager HTTP calls.
+- **CloudEvents v1.0** — the CNCF event envelope standard used as the wire format for all audit events.
+- **`actor`** — the structured object identifying who triggered an event (`type`, `id`, `name`, `roles`, `ip`, `session_id`).
+- **`action`** — the verb field in `data`; canonical values include `created`, `updated`, `deleted`, `viewed`, `login`, `logout`, `login_failed`, `approved`, `rejected`, `reversed`, `enrolled`.
+- **`outcome`** — the enum in `data`; values `success`, `failure`, `denied`.
+- **`subject`** — optional CloudEvents envelope field (string) naming the primary object, used for event-bus routing.
+- **`data.resource`** — structured `{ type, id, ...extras }` object whose `type` and `id` are indexed as flat DB columns.
+- **`details`** — the JSONB column that stores all non-promoted fields from `data` (actor extras, resource extras, changes, context); access-restricted in production due to potential PII.
+- **`ingested_at`** — server-assigned `DEFAULT now()` timestamp distinct from the emitter-supplied `occurred_at`.
+- **`traceparent`** / **`trace_id`** — W3C trace-context header; only the 16-byte trace id is extracted and stored.
+- **ULID / UUIDv7** — recommended formats for the event `id` field (dedup key).
 
 ## Cross-references
 
-- Audit Manager (OpenG2P platform service — the service this spec defines)
-- Keycloak (external IdP; owns login events; planned SPI integration)
-- Odoo (referenced as an audit event emitter client)
-- FastAPI (Python web framework shown in the idiomatic middleware example)
-- Kafka (referenced in context of replay deduplication via `ON CONFLICT`)
-- Postgres (`audit_events` table is the audit store)
-- CloudEvents (CNCF standard, not an OpenG2P component)
-- W3C Trace Context (standard for `traceparent` field)
+- Audit Manager service (platform service that owns the `audit_events` table and the ingest endpoint)
+- Keycloak (IdP whose login events are not natively captured; requires separate SPI for full login audit)
+- FastAPI middleware pattern (idiomatic emit approach for Python services)
+- Kafka / DLQ (replay / dead-letter handling referenced in FAQ)
+- Odoo integration via `queue_job` (OCA)
+- W3C Trace Context / `traceparent` header
+- OpenG2P IAM / RBAC (roles carried in `actor.roles`, permission checks driving `denied` outcome)
 
 ## Notes for synthesis
 
-- The `audit_events` table structure (15 columns) is described in prose here; the entity page for Audit Manager should check whether a migration file exists in the repo and point there rather than re-enumerate columns.
-- The architectural distinction between `subject` (envelope, routing) and `data.resource` (indexed DB columns, forensic queries) is non-obvious and worth surfacing in the entity page.
-- Login event coverage is explicitly a gap: the current middleware-only emit pattern misses authentication events. The Keycloak Event Listener SPI is a planned but unimplemented enhancement — the entity page should flag this as an open capability boundary.
-- No retention, archival, or deletion policy is mentioned anywhere in this document; this is a notable gap for a forensic audit store.
-- The service deliberately does not log audit payloads to its own operational logs to avoid duplicating the audit store into the regular log pipeline — worth noting in the entity's rationale section.
-- The planned `audit-query` service (separate auth boundary for UI access) is mentioned but has no spec or timeline here.
+- The audit_events schema (15 columns, field mappings) is precisely specified here and should be surfaced in any entity page for the Audit Manager rather than duplicated — point at this source.
+- The distinction between `subject` (routing) and `data.resource` (forensic queries) is a non-obvious design decision worth capturing in the entity page rationale.
+- Keycloak login capture is explicitly a **future enhancement** (Keycloak Event Listener SPI); any entity page should flag this gap rather than implying login events are fully audited today.
+- The explicit statement that `data.changes` / field diffs are out of scope for audit (tracked separately) means a synthesis pass should not conflate the Audit Manager with a change-data-capture or event-sourcing system.
+- PII handling rules are load-bearing operational constraints and should propagate to any concept page on PII or data governance.

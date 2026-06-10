@@ -4,15 +4,15 @@ type: source
 slug: source-gitbook-platform-platform-services-approval-workflow-engine-scenarios
 sources:
   - gitbook/platform/platform-services/approval-workflow-engine/scenarios.md
-related:
-  - concept-approval-workflow
+related: []
 tags:
   - approval-workflow
   - awe
-  - platform-services
+  - configuration
   - scenarios
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+  - platform-services
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 0f4047b8f1554c484b822b70e06d3a22ac94721d364c328e779961136db730ec
 source_urls:
@@ -21,62 +21,64 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/scenarios.md`, part of the OpenG2P platform services documentation for the Approval Workflow Engine (AWE).
+GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/scenarios.md` — a numbered scenarios catalog for the Approval Workflow Engine (AWE).
 
 ## Summary
 
-This page is a scan-friendly index of approval patterns that AWE can model, organized into seven categories: stage shapes, decision modes within a stage, approver-resolution patterns, conditional and branching flows, SLA and timeout handling, people management, and lifecycle and integration. Each scenario maps to one or more AWE configuration knobs and links to a how-to guide. The page frames AWE's expressive power in terms of four composable primitives — stages, rules, modes, and skip/escalation policies — and closes with an explicit list of patterns AWE intentionally excludes from its scope.
+This source is a scan-friendly reference cataloguing 33 numbered approval scenarios AWE can model, grouped into seven themes: stage shapes, decision modes within a stage, approver-resolution patterns, conditional/branching flows, SLA and timeout handling, people management, and lifecycle/integration. Each entry maps a real-world approval pattern to the specific AWE configuration primitives that implement it, with pointers to functional-specifications.md and how-to guides. The document closes with an explicit "out-of-scope" table listing patterns AWE intentionally does not support (send-back/revision, centralised inbox, artifact storage, arbitrary BPMN DAGs, weighted votes, time-bound approvals) and explains where those responsibilities belong. The composing-patterns section gives three worked government-relevant examples showing how the primitives combine.
 
 ## Key claims
 
-- AWE's four composable primitives are stages, rules, modes, and skip/escalation policies; most complex patterns are combinations of these.
-- Stage shapes supported: single-stage, sequential N-stage, parallel stages (via shared `parallel_group`), and mixed sequential-and-parallel groupings.
-- Decision modes within a stage: `mode = all` (unanimous), `mode = any-n` with `mode_value` (first N of M), `mode = percentage` with `mode_value` (quorum by percentage); any `reject` decision implicitly vetoes.
-- A mandatory individual signature within a quorum is achieved by combining `mode = any-n` with a rule bearing `required: true`.
-- Approver resolution supports literal users, Keycloak realm roles, Keycloak client-scoped roles, Keycloak group paths, JSONLogic expressions over request context, and HTTP calls to a caller-side resolver; multiple rules within a stage union (a user is eligible if any rule resolves them).
-- Stages can be conditionally skipped via `skip_if` (JSONLogic over context) or automatically skipped when no approvers resolve (`on_empty = "skip"`); the default when no approvers resolve is `on_empty = "block"` (auto-reject).
-- SLA breach can trigger: notify-only (default), escalation to named supervisors, auto-approve, or auto-reject.
-- Delegation (out-of-office) is modelled as a delegation row with a start/end window; admin reassignment is available via the Request detail page.
-- Observers (`kind = observer`) provide non-blocking visibility without approval authority.
-- Segregation-of-duties policies: `forbid_self_approval = true` (submitter cannot approve their own request), `forbid_repeat_approvers = true` (same person cannot approve consecutive stages).
-- Requests are pinned to the policy version they started under; policy changes mid-flight do not affect in-progress requests.
-- A simulate endpoint (`POST /v1/awe/policies/{key}/versions/{v}/simulate`) allows dry-run evaluation of a policy against sample context without creating a real request.
-- AWE explicitly does not support: send-back/return-for-revision as a first-class primitive, a centralized approver inbox spanning multiple callers, storing the artifact itself, arbitrary BPMN/DAG workflows with joins/splits/sub-processes, weighted votes, or time-bound approvals (approval expiry).
+- AWE's four composable primitives are: **stages**, **rules**, **modes**, and **skip/escalation policies**.
+- Decision modes within a stage: `mode=all` (unanimous), `mode=any-n` (first N of M), `mode=percentage` (quorum by percentage).
+- A rule with `required: true` combined with `mode=any-n` produces "quorum plus mandatory signature" semantics.
+- Any single `reject` decision terminates the request — veto is implicit, not a separate mode.
+- Approver resolution supports five `rule_type` values: `user` (literal user ID), `role` (Keycloak realm or client role), `group` (Keycloak group path), `expression` (JSONLogic over `context`), `http` (caller-side resolver).
+- Rules within a stage **union**: a user is eligible if any rule resolves them.
+- Conditional stage skip uses JSONLogic in `skip_if`; `on_empty` governs behavior when no approvers resolve (`skip` or `block`, with `block` as default).
+- SLA breach triggers one of four policies: `notify` (default), `escalate` (to `escalation_rules`), `auto_approve`, or `auto_reject`.
+- Delegation is a time-windowed row routing one approver's tasks to a named delegate during a leave window.
+- `forbid_self_approval` and `forbid_repeat_approvers` are policy-level boolean flags implementing segregation of duties.
+- Observers (`kind=observer`) see the request but are non-blocking — their response is not required for stage completion.
+- Requests are pinned to the policy version active at creation time; mid-flight policy edits do not affect in-progress requests.
+- `POST /v1/awe/policies/{key}/versions/{v}/simulate` dry-runs a policy on sample context without creating a real request.
+- AWE does not support: send-back/return-for-revision as a primitive, a centralised approver inbox spanning multiple callers, artifact storage, arbitrary BPMN/DAG workflows, weighted votes, or time-bound approvals.
 
 ## Terminology introduced
 
-- **Stages** — ordered units of approval within a policy; can be sequential or grouped into parallel sets via `parallel_group`.
-- **Parallel group** — a shared tag on stages that causes them to run concurrently; all stages in the group must complete before the next sequential stage begins.
-- **Mode** — the decision rule for a stage: `all`, `any-n`, or `percentage`.
-- **`mode_value`** — numeric parameter for `any-n` (count) and `percentage` (threshold) modes.
-- **`required: true`** — flag on a rule that makes a specific approver mandatory regardless of the stage mode.
-- **`rule_type`** — category of approver resolution: `user`, `role`, `group`, `expression`, `http`.
-- **`skip_if`** — JSONLogic predicate evaluated against request context; if true, the stage is bypassed.
-- **`on_empty`** — policy for a stage when no approvers resolve: `skip` or `block` (default).
-- **`sla_hours`** — maximum time before a stage is considered breached.
-- **`on_breach`** — action on SLA breach: `notify`, `escalate`, `auto_approve`, `auto_reject`.
-- **Escalation rules** — approvers substituted when an SLA breach triggers escalation.
-- **Delegation row** — a record redirecting one approver's tasks to another within a time window.
-- **Observer** (`kind = observer`) — a rule participant who sees the request but whose response is non-binding.
-- **`forbid_self_approval`** — policy flag preventing the submitter from acting as an approver.
-- **`forbid_repeat_approvers`** — policy flag preventing the same person from approving consecutive stages.
-- **Idempotency-Key** — HTTP header for retry-safe request creation; AWE replays the stored response on duplicate submissions.
-- **Simulate endpoint** — `POST /v1/awe/policies/{key}/versions/{v}/simulate`; dry-runs policy evaluation against sample context.
-- **Caller** — the system integrating with AWE that owns the artifact and submitter identity.
+- **stages** — ordered units of approval; may be sequential or grouped via `parallel_group`.
+- **parallel_group** — shared value on stages that should execute concurrently; stages with the same value form a parallel group.
+- **mode** — decision rule within a stage: `all`, `any-n`, `percentage`.
+- **mode_value** — numeric parameter for `any-n` (count) and `percentage` (percent) modes.
+- **rule_type** — approver resolution mechanism: `user`, `role`, `group`, `expression`, `http`.
+- **required: true** — flag on a rule marking that specific approver as mandatory even when the stage uses a quorum mode.
+- **skip_if** — JSONLogic predicate on a stage; when truthy, the stage is skipped entirely.
+- **on_empty** — controls behavior when no approvers resolve for a stage: `skip` or `block` (default).
+- **sla_hours** — SLA window in hours for a stage before breach logic fires.
+- **on_breach** — SLA breach policy: `notify`, `escalate`, `auto_approve`, or `auto_reject`.
+- **escalation_rules** — approver rules substituted when `on_breach = escalate`.
+- **delegation** — a time-windowed assignment routing one approver's pending tasks to another user.
+- **observer** — a rule `kind` value for non-blocking reviewers who are notified but not required to approve.
+- **forbid_self_approval** — policy-level flag preventing submitters from approving their own requests.
+- **forbid_repeat_approvers** — policy-level flag preventing the same person from approving in consecutive stages.
+- **Idempotency-Key** — request header enabling retry-safe request creation; AWE replays the stored response on duplicate.
+- **simulate** — AWE endpoint for dry-running a policy version against sample context data.
+- **Caller** — the service or application that creates AWE requests and owns the artifact being approved.
+- **context** — the small subset of artifact fields passed to AWE for use in rule expressions and skip logic.
 
 ## Cross-references
 
 - Approval Workflow Engine (AWE) — the platform service this catalog documents.
-- Keycloak — the identity provider referenced for realm roles, client-scoped roles, and group paths used in approver resolution.
-- OpenG2P Registry (staff portal) — cited as an example Keycloak client for client-scoped role resolution.
-- AWE functional specifications — sibling document defining the full policy model, stage modes, rule types, request lifecycle state machine, SLA and escalation, webhooks, idempotency, and policy versioning.
-- AWE API reference — sibling document covering endpoint signatures including the simulate endpoint.
-- AWE how-to guides — a set of linked guides covering parallel stages, required approvers, client-role rules, conditional skip, SLA escalation, delegation, reassignment, observers, and segregation of duties.
+- OpenG2P platform services — the broader category AWE belongs to.
+- Keycloak — referenced as the IAM provider backing `role` and `group` rule types.
+- JSONLogic — expression language used in `skip_if` and `rule_type=expression` rules.
+- BPMN engines — cited as the appropriate alternative when arbitrary DAG workflows are needed (outside AWE's scope).
+- OpenG2P Registry (staff portal) — named as a Caller example in the client-role scenario (`registry-staff-portal`).
 
 ## Notes for synthesis
 
-- This page is a reference index, not a design document; it presupposes familiarity with the functional spec and defers to it for authoritative definitions.
-- The "out-of-scope" table is architecturally significant: it defines AWE's explicit boundary and explains where responsibility for out-of-scope concerns belongs (the Caller, a BPMN engine, etc.). This boundary should be captured in the AWE entity page's Rationale section.
-- The send-back/return-for-revision pattern being out-of-scope is a notable design decision: the functional spec's request lifecycle section is cited as the location of the design discussion.
-- The JSONLogic dependency for `skip_if` and `expression`-type rules is implicit throughout; synthesis should surface this as a runtime dependency of AWE.
-- No version numbers or deployment context are present in this source.
+- This source is a companion to `functional-specifications.md` and `api-reference.md` for AWE; the entity page should reference this catalog as evidence that AWE's configuration model is composable and covers real government use cases.
+- The "What AWE intentionally does NOT do" table is unusually explicit about scope boundaries and should be preserved verbatim in the entity page's Rationale or a dedicated "Scope boundary" note — this level of clarity is rare and high-value for implementers.
+- The `simulate` endpoint (scenario 33) is a non-obvious affordance worth surfacing prominently on the AWE entity page.
+- The three composing-pattern examples (govt CR-style 3-stage with quorum + escalation; disbursement-tier flow; legal-and-finance gate) are worked government-relevant configurations that belong in the AWE entity page or a dedicated comparison page.
+- The "Tiered routing by amount/category" pattern (scenario 19, combining `skip_if` with sequential stages) is a common G2P disbursement pattern — worth calling out as a named pattern in the AWE entity page.

@@ -10,8 +10,9 @@ tags:
   - deployment
   - upgrade
   - helm
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - migrations
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: 2e41fa9ce6f2a28984d0f001dbd72d679ecc8e87c9b26207e8dac9931645f45a
 source_urls:
@@ -20,16 +21,16 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/deployment/upgrade-guide.md` in the OpenG2P documentation.
+GitBook page at `gitbook/products/registry/registry/deployment/upgrade-guide.md`, part of the Registry product deployment documentation.
 
 ## Summary
 
-This page is a placeholder for the Registry upgrade guide. The source declares five section headings — pre-upgrade checklist, upgrading the Helm release, database migrations, post-upgrade verification, and rollback procedure — but contains no substantive content under any of them. The page carries a GitBook hint explicitly stating it is under development and that content will be added shortly.
+This page is a stub marked explicitly as "under development" with no substantive content yet published. It defines the intended structure for Registry upgrade documentation — covering a pre-upgrade checklist, Helm release upgrade steps, database migrations, post-upgrade verification, and a rollback procedure — but all sections are empty. The page cross-references the Registry versions index.
 
 ## Key claims
 
-- A structured upgrade process exists (or is planned) covering pre-upgrade checks, Helm release upgrade, database migrations, post-upgrade verification, and rollback.
-- The upgrade guide cross-references a `versions/` sub-page for version history.
+- The Registry upgrade guide is planned to cover: pre-upgrade checklist, Helm release upgrade, database migrations, post-upgrade verification, and rollback procedure.
+- As of the time of ingest, no content exists in any of these sections.
 
 ## Terminology introduced
 
@@ -37,8 +38,8 @@ This page is a placeholder for the Registry upgrade guide. The source declares f
 
 ## Cross-references
 
-- Registry deployment versions page (referenced via GitBook content-ref to `../versions/`)
+- Registry versions index (linked via `../versions/`)
 
 ## Notes for synthesis
 
-The page is entirely a stub — no procedural content is present. Any synthesis that cites upgrade steps for the Registry cannot draw from this source. A `needs-review` or `low` confidence rating is appropriate for any entity page that attempts to document the Registry upgrade process until this source is populated.
+This source carries no factual content and should not be used as evidence for any claim about the Registry upgrade process. Entity and playbook pages should not cite this source for upgrade steps. Flag for re-ingest once the page is populated.

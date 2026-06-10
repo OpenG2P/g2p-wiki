@@ -1,18 +1,18 @@
 ---
-title: Registry Developer Install (README)
+title: 'Source: Registry Developer Install (README)'
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-developer-install-readme
 sources:
   - >-
-    raw/gitbook/products/registry/registry/developer-zone/developer-install/README.md
+    gitbook/products/registry/registry/developer-zone/developer-install/README.md
 related: []
 tags:
   - registry
   - developer
   - install
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: needs-review
 source_hash: ff786ecdb3a5a548d27cfc8295015230406d864d5a65c1048ade0f5224c05b5c
 source_urls:
@@ -25,20 +25,20 @@ GitBook page at `products/registry/registry/developer-zone/developer-install/REA
 
 ## Summary
 
-This page is a stub containing only the heading "Developer Install" with no body content. No installation instructions, prerequisites, commands, or configuration details are present in the source.
+This page serves as the index entry for the Registry developer install section of the GitBook documentation. The source contains only a heading ("Developer Install") with no body content, making it a navigation stub rather than a substantive document.
 
 ## Key claims
 
-- No substantive claims are present in this source.
+- A "Developer Install" section exists within the Registry developer zone of the OpenG2P documentation.
 
 ## Terminology introduced
 
-- (none)
+- Developer Install — section heading for registry local/developer setup guidance (no definition provided in source).
 
 ## Cross-references
 
-- (none)
+- Registry (OpenG2P product)
 
 ## Notes for synthesis
 
-The source is entirely empty beyond its title. The entity/concept synthesis pass should not derive any facts from this page. If a developer install guide exists elsewhere (e.g., in a child page or an external repo README), that content has not been captured here. Flag for follow-up — a populated developer install guide would be valuable for the Registry entity page.
+Source is a content-free stub — heading only, no instructions, prerequisites, commands, or links. Any developer install guidance is likely in child pages under this directory rather than in this README itself. Synthesis passes should look for sibling or child pages under `gitbook/products/registry/registry/developer-zone/developer-install/` for actual content.

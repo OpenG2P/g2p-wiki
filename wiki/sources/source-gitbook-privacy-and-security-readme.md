@@ -10,11 +10,9 @@ tags:
   - privacy
   - authentication
   - encryption
-  - pii
-  - rbac
   - deployment
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: cb3bcc9e6aed790b98a9bf5d6cd4050736b7555a514ed3a09fc4e353932a295c
 source_urls:
@@ -22,46 +20,51 @@ source_urls:
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/privacy-and-security/README.md`, the top-level README for the Privacy and Security section of the OpenG2P documentation.
+GitBook page at `gitbook/privacy-and-security/README.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-This page describes the security architecture of the OpenG2P platform, which handles sensitive beneficiary PII and therefore treats security as a first-class concern. It covers four layers of protection: authentication and access control (MFA, RBAC, OAuth/OIDC with MOSIP integration), encryption of data in transit and at rest (including a dedicated PII encryption module and document encryption module with key management), secure input handling practices (input validation, Python/Pydantic type safety, ORM-based SQL injection prevention), and production-grade deployment security via Kubernetes with Wireguard and Istio. The platform inherits Odoo's security baseline, which was recognised by OWASP in 2021 as the best secure open-source ERP.
+This page documents the security and privacy features built into the OpenG2P platform, which is constructed on the Odoo framework. It covers four main areas: user authentication and access control (MFA, RBAC, OAuth/OIDC with MOSIP), encryption and data protection (in-transit, at-rest database encryption, PII encryption via a dedicated privacy module, and document encryption with key management), secure input handling (input validation, Python/Pydantic type safety, ORM-based SQL injection prevention), and secure deployment (Kubernetes-based production infrastructure using Wireguard and Istio). The platform emphasises that security is layered across product features, deployment infrastructure, and operational policies.
 
 ## Key claims
 
-- OpenG2P supports Multi-Factor Authentication (MFA) including Two-Factor Authentication (2FA) via time-based codes from an authenticator app, built on Odoo's MFA capabilities.
-- Role-Based Access Control (RBAC) and Odoo user groups/access rules provide granular control over who can access which beneficiary data.
-- OAuth and OpenID Connect integration allows authentication via MOSIP credentials, including biometric and Verifiable Credential (VC) based authentication.
-- Data in transit is protected by Odoo's encryption protocols; sensitive database fields are encrypted using established encryption algorithms.
-- Files and attachments are stored in S3 and restricted to authorised users.
-- A dedicated privacy module (`openg2p-security`) encrypts all PII information stored in the registry database.
-- A Document Encryption module encrypts all documents uploaded to the registry end-to-end, before storage in DB or S3; encryption is conditional on registry settings.
-- Encryption key management is handled by a Key Manager module that handles key storage, rotation, and access.
-- Secure input handling relies on Python's memory safety, Pydantic type safety, input validation, and ORM usage to prevent SQL injection.
-- Production deployments are Kubernetes-based and can use Wireguard and Istio for network-level security.
-- OpenG2P follows GitHub security validation and is regularly scanned for dependency vulnerabilities.
+- OpenG2P supports Multi-Factor Authentication (MFA) including Two-Factor Authentication (2FA) via time-based codes from authenticator apps.
+- Role-Based Access Control (RBAC) is implemented using Odoo's user groups and access rules to provide granular control over beneficiary and PII data.
+- OAuth and OpenID Connect integration enables authentication against external identity platforms, specifically MOSIP, including biometric and Verifiable Credentials (VC) based authentication.
+- A dedicated PII encryption module (`openg2p-security` on GitHub) encrypts all PII stored in the registry database.
+- A Document Encryption module encrypts all documents uploaded to the registry (database or S3) end-to-end, with conditional encryption based on registry settings.
+- Encryption key management is handled by a production-grade Key Manager module that supports key rotation and secure access.
+- Sensitive file attachments are stored in an S3 bucket, accessible only to authorised users.
+- Input security relies on input validation, Python's memory safety, Pydantic type safety, and ORM use to prevent SQL injection.
+- Production deployment is Kubernetes-based, incorporating Wireguard (network-level VPN), Istio (service mesh with traffic/access control), and additional access and traffic controls.
+- OpenG2P's underlying Odoo ERP was cited as the best secure open-source ERP by OWASP in 2021.
+- OpenG2P uses GitHub's dependency security scanning for ongoing vulnerability detection.
 
 ## Terminology introduced
 
-- **PII encryption** — field-level encryption of personally identifiable information in the registry database, implemented in the `openg2p-security` module.
-- **Document Encryption module** — an OpenG2P module that encrypts documents before storage (DB or S3), with key management and access-controlled decryption.
-- **Key Manager module** — a component responsible for securely storing, rotating, and providing access to encryption keys used across OpenG2P.
-- **VC (Verifiable Credentials)** — a credential format supported for authentication via MOSIP integration.
+- **PII (Personally Identifiable Information)** — sensitive beneficiary data that OpenG2P must protect; subject to dedicated encryption.
+- **RBAC (Role-Based Access Control)** — the permission model used to restrict access to functionality and data by role.
+- **MFA / 2FA** — multi-factor / two-factor authentication mechanisms supported by OpenG2P.
+- **Key Manager** — production-grade module responsible for generating, storing, rotating, and securing encryption keys.
+- **Document Encryption module** — OpenG2P component that automatically encrypts uploaded documents before storage.
+- **Privacy module** (`openg2p-security`) — OpenG2P module specifically responsible for PII encryption in the registry.
+- **VC (Verifiable Credentials)** — credential format supported for biometric and identity authentication via MOSIP integration.
+- **Wireguard** — VPN technology used in the secure Kubernetes deployment reference architecture.
+- **Istio** — service mesh providing traffic control and access control in the production deployment.
 
 ## Cross-references
 
-- MOSIP (Modular Open Source Identity Platform) — referenced as an external identity system integrated via OAuth/OIDC for beneficiary and user authentication.
-- Odoo — the underlying ERP framework whose security features (MFA, RBAC, user groups, ORM, encryption protocols) OpenG2P builds upon.
-- `openg2p-security` — the GitHub repository containing the OpenG2P privacy/PII encryption module.
-- Kubernetes — referenced as the production deployment platform.
-- Wireguard — referenced as a network security component in production deployments.
-- Istio — referenced as a service mesh providing traffic and access control in production deployments.
-- OWASP — cited as the body that recognised Odoo as best secure open-source ERP in 2021.
+- MOSIP (Modular Open Source Identity Platform) — external identity system integrated via OAuth/OpenID Connect for beneficiary and user authentication.
+- Odoo ERP — underlying framework providing baseline MFA, RBAC, user groups, access rules, and data encryption capabilities.
+- OpenG2P registry — the component whose PII fields are encrypted by the privacy module.
+- S3 bucket — external object storage used for encrypted attachment storage.
+- Kubernetes — container orchestration platform used for production-grade secure deployment.
+- OpenG2P deployment reference architecture — referenced for Wireguard/Istio-based secure infrastructure details.
 
 ## Notes for synthesis
 
-- The page references a "Key Manager module" used for production-grade encryption key management but does not name a specific repository or API — synthesis of an entity page for this module would need additional sources.
-- The document encryption section states encryption is "conditional based on registry settings" but does not specify which registry config controls this — a gap for entity-level synthesis.
-- The broken link (`/broken/pages/tDNeRfLR3IBWdGnZI5X1`) in the Secure Deployment section indicates the referenced detailed deployment page is not reachable in this snapshot; the deployment security claims here are therefore the only available source for this topic unless other deployment docs are ingested.
-- The FAQ asserts OWASP recognition of Odoo in 2021 — this is a third-party factual claim that cannot be verified from within the OpenG2P source material.
+- The page contains a broken link (`/broken/pages/tDNeRfLR3IBWdGnZI5X1`) for the secure deployment "Learn more" reference; the deployment details are not directly available from this source.
+- The Key Manager "Learn more >>" link has no target in this source; details of the Key Manager module are not elaborated here.
+- The claim that OWASP elected Odoo as "best secure open-source ERP" in 2021 is presented without a citation; confidence in this specific claim is medium.
+- The source treats security as layered across three independent concerns (product, deployment, policy) — this framing is worth preserving in any concept page on OpenG2P security.
+- No version numbers or module dependency constraints are mentioned; the document reads as evergreen platform-level documentation rather than release-specific.

@@ -1,5 +1,5 @@
 ---
-title: Master Data Service (GitBook README)
+title: 'Source: Master Data Service (GitBook README)'
 type: source
 slug: source-gitbook-platform-platform-services-master-data-service-readme
 sources:
@@ -8,10 +8,10 @@ related: []
 tags:
   - master-data
   - platform-services
-  - stub
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
-confidence: needs-review
+  - gitbook
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
+confidence: low
 source_hash: f15ff28a1c82da5727876785d9c2768517b0358128e80a4b38aeff8e82b72a1d
 source_urls:
   - >-
@@ -19,19 +19,19 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/master-data-service/README.md` in the OpenG2P documentation repository.
+GitBook documentation page at `gitbook/platform/platform-services/master-data-service/README.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-The source document contains only a page title — "Master Data Service" — with no body content. No description, architecture notes, API surface, or usage guidance is present. The page appears to be a stub placeholder within the Platform Services section of the OpenG2P GitBook.
+The source document contains only a heading — "Master Data Service" — with no body content. No description, purpose, API surface, configuration, or architectural details are present. The page appears to be a placeholder or stub within the Platform Services section of the OpenG2P platform documentation.
 
 ## Key claims
 
-- A component called "Master Data Service" exists within the OpenG2P platform services layer.
+- A service named "Master Data Service" exists within the OpenG2P Platform Services layer.
 
 ## Terminology introduced
 
-- **Master Data Service** — a named platform service within OpenG2P; scope and purpose undefined by this source.
+- **Master Data Service** — a named service within OpenG2P platform services; no definition provided in this source.
 
 ## Cross-references
 
@@ -39,4 +39,4 @@ The source document contains only a page title — "Master Data Service" — wit
 
 ## Notes for synthesis
 
-This source is a stub with no substantive content. Any entity or concept page derived from it should be marked `confidence: needs-review`. Further detail must come from sibling pages, code repositories, or other documentation under the `master-data-service/` path if they exist.
+Source is a stub with no usable content beyond the service name. Any entity or concept page covering this service must draw from other sources. Do not infer purpose, scope, or behaviour from this page alone.

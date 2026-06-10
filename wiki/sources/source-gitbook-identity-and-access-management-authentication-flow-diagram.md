@@ -7,10 +7,11 @@ sources:
 related: []
 tags:
   - authentication
-  - identity-and-access-management
+  - identity
+  - access-management
   - flow-diagram
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: 7628c26d274c80bed8eb6bdee50f6f8f3eced1894c144e42450f87a702c4a2c0
 source_urls:
@@ -19,25 +20,24 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/identity-and-access-management/authentication-flow-diagram.md`, part of the Identity and Access Management section.
+GitBook page at `gitbook/identity-and-access-management/authentication-flow-diagram.md` within the OpenG2P documentation, under the Identity and Access Management section.
 
 ## Summary
 
-This source page consists solely of an embedded image (`User-Auth-Flow-1.jpg`) depicting an authentication flow diagram. No textual description, annotations, or prose accompany the diagram. The actual content of the flow is entirely visual and not available in the markdown source.
+This source page exists solely to embed a flow diagram image (`User-Auth-Flow-1.jpg`) illustrating the OpenG2P user authentication flow. The page contains no textual description, narrative, or annotation — the entire informational content is the referenced image asset, which is not available in the ingested markdown source.
 
 ## Key claims
 
-- An authentication flow diagram exists for OpenG2P's Identity and Access Management subsystem.
-- The diagram is stored as `User-Auth-Flow-1.jpg` in the GitBook assets folder.
+- An authentication flow diagram exists for OpenG2P's user authentication process, stored as `User-Auth-Flow-1.jpg` in the GitBook assets.
 
 ## Terminology introduced
 
-- (none derivable from text — diagram content is not parseable from this source)
+- (none derivable from text; diagram content is inaccessible)
 
 ## Cross-references
 
-- Identity and Access Management (OpenG2P IAM subsystem)
+- Identity and Access Management (parent section)
 
 ## Notes for synthesis
 
-The source contains no parseable textual content — the entire payload is a single image reference. Confidence is set to `low` because no claims can be extracted or verified from the markdown alone. The synthesis pass should locate the actual image file (`raw/gitbook/.gitbook/assets/User-Auth-Flow-1.jpg`) and describe the flow if the image is available, or flag this as a gap requiring human annotation.
+The image asset (`../.gitbook/assets/User-Auth-Flow-1.jpg`) is not ingested — only the markdown wrapper was captured. No claims about the authentication flow can be drawn from this source alone. If the image is available elsewhere (e.g., exported from GitBook), re-ingest with the rendered diagram to extract meaningful steps. Until then, this source contributes nothing to entity or concept pages. Confidence is `low` because the sole informational payload is an inaccessible image.

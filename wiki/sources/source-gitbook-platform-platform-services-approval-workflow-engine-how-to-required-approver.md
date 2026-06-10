@@ -1,5 +1,5 @@
 ---
-title: How to Mark a Required (Must-Approve) Approver
+title: 'How-to: Mark a Required (Must-Approve) Approver'
 type: source
 slug: >-
   source-gitbook-platform-platform-services-approval-workflow-engine-how-to-required-approver
@@ -11,8 +11,8 @@ tags:
   - approval-workflow
   - policy
   - how-to
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: d5073f8da30fbc6d18b8e5d959c010356686727fc85aacd16a75869301b52084
 source_urls:
@@ -21,31 +21,32 @@ source_urls:
 ---
 ## Origin
 
-GitBook how-to page at `gitbook/platform/platform-services/approval-workflow-engine/how-to/required-approver.md`, documenting how to mark a rule's resolved user(s) as mandatory approvers within a policy stage.
+GitBook how-to page at `gitbook/platform/platform-services/approval-workflow-engine/how-to/required-approver.md`, part of the OpenG2P platform services documentation for the Approval Workflow Engine.
 
 ## Summary
 
-This source describes how to designate one or more approvers as "required" (must-approve) within an approval workflow stage. A required approver is configured by ticking a checkbox on a specific rule in a draft policy version. The stage passes only when both the quorum mode condition is met and every user resolved by every required rule has approved. If a required approver's task is expired, reassigned, or otherwise unavailable, the stage is rejected outright.
+This page describes how to mark a specific approver rule as "required" (must-approve) within a policy stage. Once ticked, a stage passes only when both the stage's quorum mode is satisfied AND every user resolved by every required rule has individually approved. If a required user no longer has an open task on the stage (due to expiry, reassignment, etc.), the stage is rejected rather than bypassed. The canonical usage pattern combines an `any-n` quorum with one mandatory rule, e.g. "any 2 of 3 must approve, but approver X is always mandatory."
 
 ## Key claims
 
-- Required approvers are set per-rule on a stage in the policy version editor by enabling a "required" checkbox.
-- Stage passage requires satisfying **both** the quorum mode (e.g., `any-n`) **and** all required-rule approvals; these are additive constraints.
-- If a required approver no longer has an open task (due to expiry or reassignment), the stage is immediately rejected.
-- A common pattern is `mode = any-n`, `mode_value = 2`, three rules with one marked required — meaning "any 2 of 3 must approve, but one specific approver is mandatory."
+- The **required** checkbox is set per rule within a stage, on a draft policy version.
+- Stage completion requires two conditions to hold simultaneously: quorum mode satisfied AND all required-rule users approved.
+- If a required user's task is expired or reassigned away (leaving no open task), the stage outcome is **rejection**, not passage.
+- A mixed-mode pattern is explicitly supported: `mode = any-n`, `mode_value = 2`, three rules with one marked required — meaning "any 2 of 3, but the mandatory one must always be among them."
 
 ## Terminology introduced
 
-- **Required rule** — a rule on a stage whose resolved user(s) must approve regardless of quorum mode satisfaction.
-- **Quorum mode** — the stage-level setting (e.g., `any-n` with a `mode_value`) defining how many approvals are needed overall.
-- **Stage rejection** — the outcome when a required approver's task is no longer open (expired, reassigned away).
+- **required rule** — a rule within a stage whose resolved user(s) must individually approve regardless of quorum outcome.
+- **quorum mode** — the stage-level setting (`mode` field, e.g. `any-n`) that determines how many approvals are needed to satisfy the group condition.
+- **mode_value** — numeric parameter for quorum modes such as `any-n`, specifying the minimum count.
 
 ## Cross-references
 
 - Approval Workflow Engine (platform service)
-- Policy version editor
-- Stage configuration (rules, quorum mode, mode_value)
+- Policy version (draft/active lifecycle)
+- Stage configuration within a policy
 
 ## Notes for synthesis
 
-The source is a short procedural how-to with a concrete example. It does not explain how `mode_value` interacts with required rules when the required user is counted toward the quorum — synthesis should flag this as a potential ambiguity. No contradiction with other known sources observed.
+- The source is narrowly scoped to the "required approver" feature; it does not describe the full policy or stage data model. The rejection-on-no-open-task behaviour is a non-obvious edge case worth surfacing in any entity page covering the approval workflow engine's stage lifecycle.
+- No contradiction with other known sources; complements the general approval workflow how-to pages.

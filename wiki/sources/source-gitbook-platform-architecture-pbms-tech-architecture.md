@@ -1,5 +1,5 @@
 ---
-title: PBMS Tech Architecture
+title: 'Source: PBMS Tech Architecture (GitBook)'
 type: source
 slug: source-gitbook-platform-architecture-pbms-tech-architecture
 sources:
@@ -8,9 +8,9 @@ related: []
 tags:
   - pbms
   - architecture
-  - technical
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - platform
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: a79aca05eeb44653af3f3468ed1b16ac66b74bfd01ee5dc1d35aced0d6972fec
 source_urls:
@@ -18,20 +18,19 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/architecture/pbms-tech-architecture.md`, part of the OpenG2P platform architecture section.
+GitBook page at `gitbook/platform/architecture/pbms-tech-architecture.md`, part of the OpenG2P platform architecture documentation section.
 
 ## Summary
 
-This page presents the PBMS (Program and Beneficiary Management System) technical architecture as a single diagram image. The page contains no prose description beyond the figure caption "PBMS - Tech Architecture." All architectural detail is encoded in the image asset (`assets/Tech Arch - PBMS.jpg`), which is not machine-readable from the ingested source text.
+This page is a single-image architecture diagram for PBMS (Program and Beneficiary Management System) with no accompanying prose. The entire content is a figure tag referencing `Tech Arch - PBMS.jpg` from the GitBook assets directory. No textual description of components, flows, or design decisions is present in the source file itself.
 
 ## Key claims
 
-- A dedicated technical architecture diagram exists for PBMS within the OpenG2P platform documentation.
-- The diagram is titled "PBMS - Tech Architecture" and is stored as a JPG asset in the GitBook repository.
+- A technical architecture diagram for PBMS exists and is titled "PBMS - Tech Architecture".
 
 ## Terminology introduced
 
-- **PBMS** — Program and Beneficiary Management System; the OpenG2P module whose architecture is depicted.
+- PBMS — Program and Beneficiary Management System (implied by context; not defined in this page).
 
 ## Cross-references
 
@@ -40,4 +39,4 @@ This page presents the PBMS (Program and Beneficiary Management System) technica
 
 ## Notes for synthesis
 
-The source is a near-empty page containing only an image reference; no textual content describing the architecture is available from the ingested markdown. The architecture diagram itself (`Tech Arch - PBMS.jpg`) is a binary asset not captured by the ingest. Confidence is set to `low` because no substantive claims can be extracted. The entity/concept synthesis pass should source PBMS architectural detail from other ingested documents and treat this page solely as a pointer to a visual artefact.
+The source contains no extractable prose — all information is in the image file `../../.gitbook/assets/Tech Arch - PBMS.jpg`, which is not readable as text. Any entity or concept page derived from this source must rely on other textual sources for claims; this page can only be cited as evidence that a PBMS architecture diagram exists. Confidence set to `low` accordingly.

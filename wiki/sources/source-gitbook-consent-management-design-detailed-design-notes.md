@@ -1,5 +1,5 @@
 ---
-title: 'Consent Management: Detailed Design Notes'
+title: Consent Management — Detailed Design Notes
 type: source
 slug: source-gitbook-consent-management-design-detailed-design-notes
 sources:
@@ -7,11 +7,12 @@ sources:
 related: []
 tags:
   - consent-management
-  - api-design
+  - design
+  - api
   - data-model
-  - business-logic
-created: 2026-05-08T00:00:00.000Z
-updated: 2026-05-08T00:00:00.000Z
+  - lifecycle
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: cf8f91d15101563e30b968f7c66103f8fbcbaddcecc412a827d216237831f368
 source_urls:
@@ -20,54 +21,54 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/consent-management/design/detailed-design-notes.md`, part of the OpenG2P consent management module design documentation.
+GitBook page at `consent-management/design/detailed-design-notes.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-This document specifies the full detailed design for the OpenG2P Consent Management module: 17 API endpoints, 6 data models, and 8 named business-logic flows. The consent lifecycle runs from request creation (status: pending) through citizen authentication (AuthContext), approval (ConsentArtefact + ConsentReceipt), and optional revocation — each step backed by a distinct database record. Consent validity is enforced both by explicit status (`active`/`revoked`) and by temporal bounds (`validity_from`/`validity_to`). All state transitions are append-only, with timestamps recorded but never overwritten. A background expiry job and an async notification queue (`consent_processing_queue`) handle time-based expiry and citizen notification respectively.
+This document specifies the full API surface, data models, and procedural logic for the OpenG2P Consent Management module. It defines approximately 17 endpoints across creation, approval, rejection, revocation, validation, and notification flows. The data model comprises five concrete tables — ConsentCreationRequest, ConsentRevocationRequest, AuthContext, ConsentArtefact, and ConsentReceipt — with a sixth (ConsentProcessingQueue) marked TBD. All endpoints are gated via `@require_permissions("consent:<action>")` decorators. Approval is a multi-step atomic operation that creates AuthContext, ConsentArtefact, and ConsentReceipt in sequence; rejection and revocation follow separate paths with distinct pre-conditions. Eight key business rules govern state transitions, and a background expiry job handles artefacts that pass their `validity_to` datetime.
 
 ## Key claims
 
-- Consent requests begin with status `pending`; approval requires a three-step sequence — create AuthContext, create ConsentArtefact, create ConsentReceipt — before the request is marked `approved`.
-- ConsentArtefact is the authoritative record for validation; `POST /consent/validate-consent` reads from ConsentArtefact (not ConsentCreationRequest) and checks both `status = active` and temporal bounds.
-- Rejection of a consent request requires that an AuthContext already exists — the citizen must authenticate before rejection can be recorded. No ConsentArtefact or ConsentReceipt is created on rejection.
-- ConsentReceipt carries a digital signature (RS256 or ES256) over a hash of the ConsentArtefact payload, enabling integrity verification.
-- Revocation follows a two-phase pattern: a ConsentRevocationRequest is created (status `pending`), then approved via the same `approve-consent-request` endpoint, which updates ConsentArtefact.status to `revoked` and re-signs the receipt.
-- A background job queries for ConsentArtefacts where `status = active` and `validity_to < now()`, setting them to expired and notifying citizens.
-- ConsentArtefact denormalises key fields from ConsentCreationRequest (consent_type, register, person_id, purpose) at the point of approval.
-- `originated_from` is an enum on multiple models (`beneficiary`, `agent`, `staff`, `partner`) tracking who initiated each action.
-- Dashboard stat endpoints exist for counts of pending, approved, rejected, and expired consent requests, gated by `consent:stats` permission.
-- JSON-LD schema endpoints are provided for AuthContext, ConsentArtefact, and ConsentReceipt.
-- `GET /consent/get-auth-providers` is flagged as "in review — may be deferred."
-- `ConsentProcessingQueue` data model is TBD — fields not yet specified.
-- Citizen notification channel (email/SMS/push) for `publish-consent-receipt` and expiry is TBD.
+- The API uses RPC-style POST/GET endpoints under the `/consent/` prefix; all are protected by `@require_permissions("consent:<action>")` where action is one of: `create`, `revoke`, `approve`, `validate`, `view`, `publish`, `stats`.
+- `POST /consent/approve-consent-request` is a four-step atomic operation: create AuthContext → create ConsentArtefact → create ConsentReceipt → update ConsentCreationRequest status → push to consent_processing_queue.
+- A ConsentArtefact is created **only** on approval; rejection produces no artefact or receipt.
+- Rejection (`POST /consent/reject-consent-request`) requires that an AuthContext already exists for the request — the citizen must authenticate before a rejection can be recorded.
+- Revocation is a two-phase flow: first create a ConsentRevocationRequest (pending), then approve it via the same approval endpoint; approval re-hashes and re-signs the ConsentReceipt.
+- `POST /consent/validate-consent` checks both `ConsentArtefact.status = active` and `validity_from ≤ now() ≤ validity_to`, returning a typed reason on failure (`consent_revoked`, `consent_not_yet_active`, `consent_expired`).
+- All state transitions are append-only — timestamps (`approved_at`, `rejected_at`, `expired_at`) are set once and never overwritten.
+- ConsentArtefact denormalises key fields from ConsentCreationRequest (consent_type, provider details, purpose, attribute_lists) to make the artefact self-contained at validation time.
+- ConsentReceipt stores a digital signature over the artefact hash; signing algorithm is an enum (`RS256`, `ES256`).
+- A background scheduled job queries artefacts where `status = active AND validity_to < now()` and marks them expired; expiry notification reuses the publish flow (or a separate notification — TBD).
+- Four dashboard stat endpoints (`get-pending/approved/rejected/expired-consent-requests-count`) exist for operator dashboards.
+- Three JSON-LD schema endpoints serve `auth_context`, `consent_artefact`, and `consent_receipt` schemas.
+- `originated_from` is an enum shared across multiple tables: `beneficiary`, `agent`, `staff`, `partner`.
+- `consent_type` is an enum: `baseline` or `specific`.
 
 ## Terminology introduced
 
-- **ConsentCreationRequest** — the initiating record for a consent request; carries status lifecycle `pending → approved / denied / expired`.
-- **ConsentRevocationRequest** — a separate record tracking a citizen's or agent's request to revoke an active consent.
-- **AuthContext** — a record capturing the citizen's authentication event (provider, timestamp, hash, token payload) as a prerequisite to approval or rejection.
-- **ConsentArtefact** — the approved consent record; the authoritative source for validation, with status `active` or `revoked`.
-- **ConsentReceipt** — a digitally signed record derived from ConsentArtefact, providing verifiable proof of consent issuance.
-- **ConsentProcessingQueue** — an async notification queue for citizen notification after consent approval or revocation; schema TBD.
-- **consent_type** — enum with values `baseline` and `specific`, distinguishing broad from targeted consent.
-- **originated_from** — enum (`beneficiary`, `agent`, `staff`, `partner`) indicating who initiated a consent action.
-- **consent_target_object_ids** — structured field `{"register": [<ids>]}` specifying which objects the consent covers.
-- **attribute_lists** — structured field `{"register": [<fields>]}` specifying which data fields the consent covers.
-- **consent_artefact_hash** — a hash of the ConsentArtefact payload stored in ConsentReceipt for integrity verification.
+- **ConsentCreationRequest** — the initial request object representing a citizen's consent grant, with lifecycle status `pending → approved / denied / expired`.
+- **ConsentRevocationRequest** — a separate request object for revoking an existing active ConsentArtefact.
+- **AuthContext** — a record capturing the citizen's authentication event (provider, timestamp, token hash) that is a prerequisite for both approval and rejection recording.
+- **ConsentArtefact** — the durable, denormalised consent object created on approval; carries `status = active | revoked` and is the authoritative object for validation.
+- **ConsentReceipt** — a signed, hashable record bound to a ConsentArtefact that acts as a verifiable proof of consent; published to the citizen after approval.
+- **ConsentProcessingQueue** — an async notification queue used after approval and revocation; schema is TBD.
+- **consent_artefact_hash** — a hash of the serialised ConsentArtefact payload, signed to form the ConsentReceipt.
+- **originated_from** — enum field indicating who initiated the consent action (`beneficiary`, `agent`, `staff`, `partner`).
+- **baseline / specific** — the two consent types; semantics beyond the enum label are not elaborated in this document.
+- **publish-consent-receipt** — the endpoint/flow that notifies the citizen once a ConsentReceipt is ready; notification channel is TBD.
 
 ## Cross-references
 
-- OpenG2P IAM / identity provider layer (`auth_provider_id`, `@require_permissions` decorators)
-- OpenG2P Social Registry or partner registers (referenced via `consent_provider_register`, `consent_target_object_ids`)
-- Partner management (referenced via `partner_id` on consent requests and artefacts)
-- Notification infrastructure (email/SMS/push — channel unspecified, referenced in publish and expiry flows)
+- OpenG2P Consent Management module (the system this design belongs to)
+- IAM / permission system (the `@require_permissions` decorator implies an IAM core integration)
+- Authentication providers (`auth_provider_id` references a configurable provider registry; `GET /consent/get-auth-providers` may be deferred)
+- Notification channels (email / SMS / push — referenced as TBD in the publish and expiry flows)
 
 ## Notes for synthesis
 
-- `ConsentProcessingQueue` is a named data model with no specified fields; entity synthesis should flag this as incomplete and mark relevant sections `needs-review`.
-- The citizen notification channel for `publish-consent-receipt` and the expiry background job is explicitly marked TBD — any entity page covering this module cannot claim a definitive notification mechanism.
-- `GET /consent/get-auth-providers` is flagged "in review — may be deferred"; entity synthesis should note this endpoint as uncertain.
-- The expiry job uses `status = revoked` or `expired` — the source explicitly marks this as TBD. The ConsentCreationRequest status enum includes `expired` but ConsentArtefact status only lists `active`/`revoked`, creating a potential inconsistency worth flagging.
-- Rejection pre-condition (AuthContext must already exist) is a non-obvious business rule — it implies a UI flow where the citizen authenticates before a staff/agent can reject on their behalf.
-- All permissions follow the pattern `consent:<action>` (create, revoke, approve, view, validate, publish, stats) — consistent with the `iam_core` permission decorator pattern seen elsewhere in OpenG2P.
+- **ConsentProcessingQueue schema is TBD** — the entity page for this module should flag this table as incomplete and not attempt to characterise its structure.
+- **Expiry status ambiguity** — the expiry background job comment says `status = revoked (or expired — TBD)`; it is unclear whether expired artefacts get `revoked` or a distinct `expired` status. The ConsentCreationRequest gains `status = expired`, but ConsentArtefact's terminal state for time-based expiry is unresolved.
+- **`GET /consent/get-auth-providers` is flagged "in review — may be deferred"** — any entity or concept page should note this endpoint's uncertain status.
+- **Notification channel is unspecified** — both the publish flow and the expiry job reference citizen notification via email/SMS/push but all are marked TBD; no channel integration detail is present.
+- **Revocation approval reuses the same endpoint as creation approval** (`POST /consent/approve-consent-request`) — this is a non-obvious design choice worth surfacing in the entity page's rationale.
+- **`baseline` vs `specific` consent types** are named but their semantic difference is not explained in this document; the high-level design notes may clarify.

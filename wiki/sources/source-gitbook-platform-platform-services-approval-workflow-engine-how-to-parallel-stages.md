@@ -1,5 +1,5 @@
 ---
-title: 'Approval Workflow Engine How-To: Run Stages in Parallel'
+title: 'How-to: Run Approval Workflow Stages in Parallel'
 type: source
 slug: >-
   source-gitbook-platform-platform-services-approval-workflow-engine-how-to-parallel-stages
@@ -9,11 +9,10 @@ sources:
 related: []
 tags:
   - approval-workflow
-  - parallel-processing
-  - policy-configuration
-  - platform-services
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+  - parallel-stages
+  - how-to
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 88fc94254fc3202a9cbd404c2e1d7b1dbc68c2a421a11969f7942794dbcab682
 source_urls:
@@ -22,30 +21,29 @@ source_urls:
 ---
 ## Origin
 
-GitBook how-to page at `gitbook/platform/platform-services/approval-workflow-engine/how-to/parallel-stages.md`, part of the OpenG2P platform services approval workflow engine documentation.
+GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/how-to/parallel-stages.md`, part of the OpenG2P platform documentation for the Approval Workflow Engine.
 
 ## Summary
 
-This how-to guide explains how to configure approval workflow stages to run in parallel rather than sequentially. Parallel execution is controlled via a "Parallel group" field on each stage: stages assigned the same group number activate simultaneously. The overall sequencing model is group-level: all stages in a group must approve before the next group starts, and a single rejection from any stage in any group terminates the entire request.
+This how-to guide explains how to configure multiple approval stages to run concurrently within an approval policy. Stages are grouped by assigning the same **Parallel group** number; all stages in a group activate simultaneously and the next group begins only after every stage in the current group has been approved. A single stage rejection in any parallel group terminates the entire request.
 
 ## Key claims
 
-- Parallel stages are configured by setting a **Parallel group** number on each stage; stages sharing the same number activate simultaneously.
-- Stages with no Parallel group value remain sequential.
-- The workflow progresses to the next parallel group only after every stage in the current group has been approved.
-- A single stage rejection in any group terminates the request immediately.
-- Policy changes require creating a new draft version, configuring stages, then saving and activating the version.
+- Setting the same **Parallel group** number on multiple stages causes them to activate at once.
+- Stages with a blank **Parallel group** remain sequential.
+- The next parallel group only starts after every stage in the preceding group is approved.
+- A rejection by any single stage in a parallel group terminates the whole request.
+- Configuration is done via the policy's draft/edit flow: create a new draft version, configure parallel groups, then save and activate.
 
 ## Terminology introduced
 
-- **Parallel group** — a numeric label assigned to stages to group them for simultaneous activation within the approval workflow policy.
-- **Draft version** — a staging state for policy edits before they become active; created via "New draft version" or by editing an existing draft.
+- **Parallel group** — a numeric label assigned to approval stages; stages sharing the same number run concurrently rather than sequentially.
 
 ## Cross-references
 
 - Approval Workflow Engine (platform service)
-- Policy (the container for stages and parallel group configuration)
+- Approval policy (the container that holds stages and versions)
 
 ## Notes for synthesis
 
-The source is minimal procedural content — it documents the mechanic but gives no rationale for why parallel groups are number-keyed rather than named, nor what happens to in-flight requests when a policy version is activated. The rejection-terminates-request behaviour is stated without qualification (no mention of whether partial approvals are recorded or discarded).
+Source is a short procedural how-to with no architectural rationale. The parallel-group numbering scheme implies an ordered sequence of groups (group 1 completes before group 2 starts), but the source does not state whether group numbers must be contiguous or whether the same number can be reused across policy versions. Synthesis of the concept page for the approval workflow engine should capture the fail-fast rejection semantics (any rejecting stage terminates the request) as a key behaviour.

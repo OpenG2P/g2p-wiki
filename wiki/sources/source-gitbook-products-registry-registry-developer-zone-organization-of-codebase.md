@@ -1,5 +1,5 @@
 ---
-title: Registry Codebase Organization
+title: Organization of Registry Codebase (GitBook)
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-organization-of-codebase
@@ -11,65 +11,59 @@ tags:
   - registry
   - codebase
   - architecture
-  - deployment
-  - repositories
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - monorepo
+  - manifestation
+  - deprecated
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
-source_hash: 1a87f31bdbd3a8fcd53445dd5d992d1314c23fe771db889ed8de2690fb44b707
+source_hash: dea1c272fde7332345dcb7d279345009ab890a0d57d6af3f816f65ff4e8bb759
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/organization-of-codebase
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/organization-of-codebase.md`, part of the OpenG2P Registry developer documentation.
+GitBook page at `gitbook/products/registry/registry/developer-zone/organization-of-codebase.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-This document describes the repository structure and deployable runtimes of the OpenG2P Registry platform. The platform is composed of five deployable Docker-image runtimes spanning three repositories: `openg2p-registry-apis`, `openg2p-registry-celery`, and `openg2p-registry-staff-portal-ui`. Two additional repository types exist as libraries rather than runtimes: `openg2p-registry-core` (core ORM, schemas, and business logic) and `openg2p-registry-extensions` (domain-specific reference implementations). Supporting repositories handle Docker image creation (`openg2p-registry-docker`), data-standard transformation templates (`openg2p-registry-standards`), and Helm-chart deployment packaging (`openg2p-registry-deployment`). Three external services are required: an IAM service, an ID Generator service, and a Master Data service.
+The Registry codebase has been consolidated from multiple split repositories into a single `registry-platform` monorepo containing the core library, three API runtimes, two Celery runtimes, a Staff Portal UI, and a shared UI widget library. `registry-platform` is a platform, not a deployable product — it has no domain model, Docker images, or Helm chart of its own. To produce a deployable registry, the platform must be extended by a **manifestation** (currently National Social Registry and Farmer Registry), which contributes a domain extension, Docker build scripts, and a self-contained Helm chart. The older `openg2p-registry-gen2-*` split repositories are deprecated and being replaced by `registry-platform` plus per-manifestation repos. The platform depends on three external services: IAM Service, ID Generator Service, and Master Data Service.
 
 ## Key claims
 
-- The Registry platform has five deployable runtimes: Staff Portal API, Partner API, Celery Beat Producer, Celery Workers, and Staff Portal UI.
-- `openg2p-registry-apis` hosts four API runtimes: staff-portal-api, beneficiary-portal-api, agency-portal-api, and partner-api.
-- The Celery Beat Producer **must run as exactly one instance (POD)** to prevent duplicate task pickup; it uses Postgres tables as queues with a status column as selection criteria.
-- Celery Workers are horizontally scalable and should be scaled up to handle higher volumes; each POD runs a configurable number of workers.
-- `openg2p-registry-core` is packaged as a library (not a standalone runtime) and is embedded within each runtime rather than installed separately.
-- `openg2p-registry-extensions` contains domain-specific ORM models, Pydantic schemas, custom business logic, and database scripts for UI JSON schemas; Python code is packaged as libraries and database scripts must be executed directly against the database.
-- `openg2p-registry-standards` holds JSON transformation templates for data-sharing standards (currently DCI) used for outward sharing and incoming data feeds.
-- `openg2p-registry-deployment` bundles all runtimes into a single Helm chart; individual runtime versions are specified in chart values.
-- The Staff Portal UI is also accessible from within `openg2p-staff-portal-ui`, a common staff portal shared by PBMS, Registry, Bridge, and SPAR.
-- The IAM service interfaces with OIDC/OAuth providers (Keycloak) and provides a shared token-validation library used across OpenG2P APIs.
-- Functional ID generation per registrant is configurable via Register Metadata.
+- All Registry platform code — core library, APIs, Celery runtimes, UI — now resides in the single `registry-platform` repository on GitHub (`github.com/openg2p/registry-platform`).
+- `openg2p-registry-core` and `ui-widgets` are libraries packaged into runtimes, not deployed as standalone services.
+- The five named runtimes (staff-portal-api, partner-api, bene-portal-api, celery-beat-producers, celery-workers, staff-portal-ui) each produce their own Docker image.
+- `registry-platform` carries no Helm chart; each manifestation ships its own complete, self-sufficient Helm chart with no dependency on a shared base chart.
+- `celery-beat-producers` must run as exactly one instance (single POD); `celery-workers` can be scaled out.
+- The two current manifestations are National Social Registry (NSR) and Farmer Registry, each in its own repository.
+- The older shared "base registry chart" model has been retired; manifestations no longer depend on a published `openg2p-registry` base chart.
+- The following six repositories are deprecated: `openg2p-registry-gen2-core`, `openg2p-registry-gen2-apis`, `openg2p-registry-gen2-celery`, `openg2p-registry-gen2-staff-portal-ui`, `openg2p-registry-gen2-ui-widgets`, `openg2p-registry-gen2-deployment`.
+- The version of the `registry-platform` repository is the canonical platform version; each manifestation carries its own product version independently.
+- Detailed version mapping between platform, manifestations, and image tags is not yet documented.
 
 ## Terminology introduced
 
-- **Celery Beat Producer** — the periodic task scheduler runtime that reads queue tables and emits tasks to workers; singleton constraint is mandatory.
-- **Celery Workers** — async task processing runtimes that handle ingestion, outgestion, deduplication, and computation.
-- **openg2p-registry-core** — the shared library containing ORM models, Pydantic schemas, and core business logic; embedded in all runtimes.
-- **openg2p-registry-extensions** — domain extension repository holding reference implementations for specific functional domains (not the base registry itself).
-- **openg2p-registry-standards** — repository of JSON transformation templates for external data-sharing standards (DCI).
-- **Deployment Package** — the `openg2p-registry-deployment` Helm chart that bundles all registry runtimes.
+- **registry-platform** — the monorepo holding all OpenG2P Registry platform libraries, APIs, Celery runtimes, and UIs; not deployable on its own.
+- **manifestation** — a deployable registry product built on `registry-platform`; provides a domain extension, Docker build scripts, and a complete Helm chart.
+- **domain extension** — the registers, supporting tables, schemas, and metadata SQL specific to one manifestation (e.g. NSR's `nsr-extension/`).
+- **celery-beat-producers** — the periodic task scheduler component; must run as a single instance.
+- **celery-workers** — async task workers that can be scaled horizontally.
+- **base registry chart** — the formerly shared Helm chart that manifestations depended on; now retired.
 
 ## Cross-references
 
-- OpenG2P Registry Staff Portal
-- OpenG2P Beneficiary Portal (Unified Beneficiary Portal UI)
-- OpenG2P Agency App (Unified Agency App)
-- IAM Service / Identity & Access Management (Keycloak-backed)
-- ID Generator Service
-- Master Data Service
-- PBMS (Programme and Beneficiary Management System)
-- SPAR
-- Bridge
-- MOSIP KeyManager
-- DCI (Digital Convergence Initiative) data standards
-- MinIO (object storage, referenced in Helm deployment)
-- Postgres (used as both primary database and Celery queue backend)
+- National Social Registry (NSR) — one of the two current manifestations built on `registry-platform`.
+- Farmer Registry — the second current manifestation.
+- IAM Service — external dependency for ID and Access Token validation, integrating with Keycloak; referenced as "Identity & Access Management" in OpenG2P docs.
+- ID Generator Service — external dependency that generates unique Functional IDs for registrants; configurable per Register via Register Metadata.
+- Master Data Service — external dependency providing Partner and Geo Lookup data via API.
+- `openg2p-registry-gen2-*` repositories — the set of deprecated predecessor repositories now superseded by `registry-platform`.
 
 ## Notes for synthesis
 
-- The document lists four API runtimes in the `openg2p-registry-apis` repository (staff-portal-api, beneficiary-portal-api, agency-portal-api, partner-api), but the deployable runtimes table at the top mentions only two (Staff Portal API and Partner API). The beneficiary-portal-api and agency-portal-api runtimes are described in the repository detail section but absent from the top-level runtimes table — synthesis should flag this discrepancy when building an entity page.
-- `openg2p-registry-extensions` is described as containing reference implementations; it is unclear whether production deployments are expected to use these directly or fork them.
-- No version numbers or commit SHAs are present in this document; the deployment details cross-reference the Helm Chart 4.x page for specifics.
+- The deprecation of all six `openg2p-registry-gen2-*` repositories directly impacts entity pages that were written against those repos. Any entity pages for `entity-openg2p-registry-gen2-core`, `entity-openg2p-registry-gen2-apis`, etc. should be updated or redirected to reflect that the canonical source is now `registry-platform`.
+- The "no shared base chart" statement contradicts any prior documentation or entity pages describing a shared `openg2p-registry` Helm chart dependency model — this should be flagged as a resolved deprecation, not a contradiction.
+- Version mapping between `registry-platform` and manifestation image tags is explicitly acknowledged as incomplete ("still being clarified"); confidence on any version-related claims elsewhere should be downgraded accordingly.
+- The constraint that `celery-beat-producers` must run as exactly one POD is operationally significant and should surface in any deployment entity page.

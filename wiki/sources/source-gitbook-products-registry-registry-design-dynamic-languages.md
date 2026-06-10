@@ -1,5 +1,5 @@
 ---
-title: Dynamic Languages — Registry Frontend Design
+title: Dynamic Languages — Registry Staff Portal Design
 type: source
 slug: source-gitbook-products-registry-registry-design-dynamic-languages
 sources:
@@ -8,11 +8,12 @@ related: []
 tags:
   - registry
   - i18n
-  - frontend
-  - design
+  - internationalisation
+  - staff-portal
   - configuration
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - design
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 721569ba2d62321d55829898f268db5c9a0d3e8d12b70518aa4ab2f6ce5be946
 source_urls:
@@ -21,48 +22,46 @@ source_urls:
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/products/registry/registry/design/dynamic-languages.md`, describing a proposed frontend design for runtime-configurable language support in the Registry UI.
+GitBook page at `gitbook/products/registry/registry/design/dynamic-languages.md`, part of the Registry product design documentation.
 
 ## Summary
 
-This design document specifies how the Registry frontend should be extended to allow admins to add languages and upload translation files entirely after deployment — without rebuilding the Docker image, changing environment variables, or restarting pods. The approach designates the backend as the primary source of truth for both language metadata (code, label, flag, enabled state) and translation bundles, with bundled `/locales/*.json` files retained solely as a cold-boot and dev-mode fallback. Two new backend resource endpoints (`/configuration/languages` and `/configuration/languages/{code}/messages`) are required, mirroring the existing `registry-config`/`registry-theme` pattern. A Next.js server-side cache with tag-based invalidation (`revalidateTag('languages')`) is the mechanism that makes admin uploads take effect immediately. A three-phase rollout is specified: backend foundations, wiring into rendering, then admin UI.
+This document specifies the design for making the Registry Staff Portal's language configuration fully dynamic — allowing admins to add locales and upload translation files from the admin UI after deployment, with no container rebuild, restart, or environment-variable change required. The approach follows the existing `registry-config` / `registry-theme` pattern: the backend becomes the source of truth for language metadata and translation bundles, the Next.js server caches them with `unstable_cache` and a `languages` tag, and each mutation API route calls `revalidateTag('languages')` to make changes live immediately. Bundled `/locales/*.json` files are demoted to a bootstrap/fallback that only activates during cold boot or when the backend is unreachable. The rollout is split into three phases: backend endpoints and seeding, wiring into the Next.js rendering pipeline, and an admin UI.
 
 ## Key claims
 
-- Admins can add a new locale and upload its translation JSON entirely from the UI after deployment; no container rebuild or restart is required.
-- The backend is the sole primary source for language metadata and translation bundles; `/locales/*.json` files are a fallback only, never edited by admins.
-- Two backend REST resources must be created: `GET/POST/PUT/DELETE /configuration/languages` (metadata) and `GET/PUT /configuration/languages/{code}/messages` (translation blob).
-- A new server-side module `src/i18n/language-registry.ts` wraps `unstable_cache` with a `languages` tag; every mutation API route must call `revalidateTag('languages')` to make changes live immediately.
-- `next-intl` middleware (`src/proxy.ts`) must be rewritten as an async function that fetches the enabled locale list from the cache at request time, falling back to bootstrap locales (`en`, `es`, `fr`) when the backend is unreachable.
-- `LanguageSwitcher.tsx` must be made data-driven by reading languages from `RuntimeConfigContext` instead of the hardcoded `LANGUAGE_CONFIG` map.
-- The admin UI upload flow must validate an uploaded translation file's key tree against the `en` keyset and warn on missing or extra keys before saving.
-- Each language record should carry a `direction: 'ltr' | 'rtl'` field, and `layout.tsx` should apply it to `<html dir>`.
-- No changes are required to `next.config.ts`, `package.json`, the `next-intl` version, or `tailwind.config.ts`.
-- The cold-boot window — during which only bootstrap locales URL-match — is described as milliseconds in practice.
+- Today the locale list (`['en', 'es', 'fr']`) is hardcoded in `src/i18n/routing.ts`, translation files are filesystem-only under `/locales/`, and `LanguageSwitcher.tsx` has a hardcoded `LANGUAGE_CONFIG` map.
+- The backend must expose two new resource groups: `GET/POST/PUT/DELETE /configuration/languages` for language metadata and `GET/PUT /configuration/languages/{code}/messages` for the translation JSON blob.
+- The backend is the primary source of truth; `/locales/*.json` is strictly a fallback for cold-boot or unreachable-backend scenarios — never a source admins interact with.
+- Cache invalidation via `revalidateTag('languages')` is the mechanism that makes an uploaded translation live immediately without a restart.
+- The custom middleware (`src/proxy.ts`) must be rewritten to call `getLanguages()` (cached) to build `next-intl` routing dynamically, falling back to the bootstrap locale list if the backend is unreachable.
+- `LanguageSwitcher.tsx` should read from `RuntimeConfigContext` (already populated server-side from `clientSafeConfig`) rather than a hardcoded map — no new client-side fetch required.
+- The admin translation-upload flow must validate the uploaded JSON key tree against the `en` keyset before saving, warning on missing or extra keys.
+- RTL support (`direction: 'ltr' | 'rtl'`) should be included in the language metadata record and applied via `<html dir>` in `layout.tsx`.
+- The new `configuration/languages` admin routes must be gated behind the same RBAC checks used for other configuration domains.
+- No changes are required to `next.config.ts`, `package.json`, `next-intl` version, or `tailwind.config.ts`.
 
 ## Terminology introduced
 
-- **Dynamic languages** — languages and their translation files configured at runtime via the admin UI, without any rebuild or deployment change.
-- **Bootstrap locales** — the hardcoded set (`en`, `es`, `fr`) derived from bundled `/locales/*.json` filenames, used only when the backend is unreachable at cold boot.
-- **Language metadata** — the structured record for a locale: `code`, `label`, `flag_url`, `is_default`, `enabled`, and optionally `direction`.
-- **Translation bundle** — the JSON blob (same shape as `en.json`) stored per locale at `/configuration/languages/{code}/messages`.
-- **`language-registry.ts`** — the proposed new server-only module that encapsulates the cache and backend fetch logic for languages and messages.
-- **`revalidateTag('languages')`** — the Next.js cache-invalidation call that every mutation API route must make to propagate admin changes to live requests immediately.
-- **`ClientSafeConfig`** — existing server-side config payload (in `src/app/api/_lib/client-safe-config.ts`) to be extended with a `languages` array for consumption by `LanguageSwitcher`.
+- **Dynamic languages** — locale support added/modified entirely from the admin UI post-deployment, without container changes.
+- **Bootstrap locales** — the hardcoded fallback list (`['en', 'es', 'fr']`) derived from bundled `/locales/*.json` filenames, used only when the backend is unreachable on cold boot.
+- **Language metadata** — a backend record carrying `code`, `label`, `flag_url`, `is_default`, `enabled` for one locale.
+- **Translation bundle** — the JSON blob (same shape as today's `en.json`) stored per locale at `/configuration/languages/{code}/messages`.
+- **`revalidateTag('languages')`** — Next.js cache-invalidation call that turns a mutation into an immediate live change.
+- **`unstable_cache`** — Next.js server-side caching primitive used to cache language list and translation bundles with a `languages` tag.
 
 ## Cross-references
 
-- Registry frontend (the product this design targets)
-- `registry-config` and `registry-theme` configuration endpoints (cited as the existing pattern to mirror)
-- `RuntimeConfigContext` (existing context consumed in `app/[locale]/layout.tsx`)
-- `next-intl` library (routing and middleware)
-- Registry backend (must implement the two new `/configuration/languages` endpoints)
-- Admin UI configuration section (existing `registers/` and `data-models/` feature folders cited as structural models)
+- Registry Staff Portal (Next.js UI) — the application being modified.
+- Registry backend — must implement the new `/configuration/languages` endpoints.
+- `registry-config` and `registry-theme` — existing backend configuration resources whose fetch-and-cache pattern this design replicates.
+- `ClientSafeConfig` / `clientSafeConfig` — the existing server-side config payload mechanism being extended to include `languages`.
+- `RuntimeConfigContext` — the client-side context that will deliver the language list to `LanguageSwitcher`.
+- `next-intl` — the i18n library whose middleware is being made dynamic.
 
 ## Notes for synthesis
 
-- This is a **design document**, not a record of shipped code. The feature is unimplemented as of the document; no evidence that the backend endpoints exist yet. Confidence in any entity page derived from this should note "proposed / not yet implemented."
-- The document acknowledges that without the two backend endpoints there is no path to "upload after deployment" — the backend work is a hard prerequisite and may be tracked separately.
-- The rollout plan is three-phased; the admin UI (Phase 3) is explicitly the last deliverable, meaning partial implementations may exist mid-rollout.
-- RTL language support (`direction` field) is described as "cheap to add up front" but is not listed in the required backend schema, creating a potential omission if the backend is implemented without it.
-- The document does not specify RBAC roles for the new `configuration/languages` routes — only that they should mirror existing configuration-domain permissions.
+- This is a design document, not confirmed-shipped code; the backend endpoints (`/configuration/languages`) are described as "must be built" — their existence in production is unverified from this source alone.
+- The document does not name which backend service owns the new endpoints; cross-referencing with the Registry Gen2 backend entity is needed to confirm placement.
+- The three-phase rollout order matters for synthesis: Phase 1 (backend + seed) must precede Phase 2 (Next.js wiring) which must precede Phase 3 (admin UI). An entity page for the Staff Portal should reflect this phased dependency.
+- RTL language support is listed as a "cheap to add up front" gotcha, implying it is not in the core scope but recommended — its actual implementation status is not established by this source.

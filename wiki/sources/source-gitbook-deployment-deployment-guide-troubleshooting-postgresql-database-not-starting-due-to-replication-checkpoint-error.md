@@ -9,11 +9,11 @@ sources:
 related: []
 tags:
   - postgresql
-  - troubleshooting
   - deployment
+  - troubleshooting
   - replication
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 31d1f26684a6ba8a8ad7a98e88f33e459084fee8af96960535073667204f07f0
 source_urls:
@@ -26,26 +26,25 @@ GitBook page at `gitbook/deployment/deployment-guide/troubleshooting/postgresql-
 
 ## Summary
 
-This source describes how to resolve a PostgreSQL startup failure caused by a corrupted `replorigin_checkpoint` file. The error is attributed to hardware failures or improper shutdowns that leave the replication checkpoint file in a corrupted state. The fix involves navigating to the PostgreSQL PVC data directory on the NFS node, renaming or deleting the corrupted file, and restarting the PostgreSQL service so it regenerates the file automatically.
+This source documents a specific PostgreSQL startup failure caused by a corrupted `replorigin_checkpoint` file in the `pg_logical` directory. It identifies two root causes — hardware failures (disk malfunctions) and software issues (improper shutdowns, crashes, or incomplete writes) — and provides a four-step remediation: connecting to the NFS node hosting PostgreSQL data, navigating to the PVC's `pg_logical` directory, renaming the corrupted checkpoint file, and restarting PostgreSQL so it regenerates the file automatically.
 
 ## Key claims
 
-- A corrupted `replorigin_checkpoint` file can prevent PostgreSQL from starting.
-- Common causes are disk/hardware failures and improper shutdowns or incomplete write operations.
-- PostgreSQL data is stored on an NFS node under a PVC path; the affected file lives at `<pvc-path>/pg_logical/replorigin_checkpoint`.
-- The resolution is to rename (or delete) the corrupted file (`sudo mv replorigin_checkpoint replorigin_checkpoint_corrupted`) and restart PostgreSQL, which will regenerate the file.
+- The error is caused by a corrupted `replorigin_checkpoint` file under the `pg_logical` directory of the PostgreSQL data volume.
+- Root causes include hardware issues (disk failure) and software issues (improper shutdown, crash, incomplete writes).
+- The fix is to rename (not delete) the corrupted file and restart PostgreSQL, which then regenerates a fresh `replorigin_checkpoint`.
+- PostgreSQL data is stored on an NFS node accessed via a PVC in the OpenG2P deployment topology.
 
 ## Terminology introduced
 
-- `replorigin_checkpoint` — a file within PostgreSQL's `pg_logical/` directory that tracks replication origin state; corruption of this file prevents the database from starting.
-- PVC (Persistent Volume Claim) — the Kubernetes storage volume where PostgreSQL data is persisted in the OpenG2P deployment.
+- **replorigin_checkpoint** — a file in the `pg_logical/` directory that PostgreSQL uses to track replication origins; corruption of this file prevents PostgreSQL from starting.
+- **NFS node** — the network-attached storage node where PostgreSQL's persistent volume claim (PVC) data resides in the OpenG2P Kubernetes deployment.
 
 ## Cross-references
 
-- PostgreSQL (database engine used by OpenG2P services)
-- NFS node (network file system node hosting the PostgreSQL PVC)
-- Kubernetes PVC (Persistent Volume Claim for PostgreSQL storage)
+- PostgreSQL (database engine used across OpenG2P deployments)
+- Kubernetes PVC / NFS storage layer
 
 ## Notes for synthesis
 
-The guide is minimal — it covers only this single error scenario. It does not mention which OpenG2P component's PostgreSQL instance is affected, so this applies generically across any PostgreSQL-backed service in the deployment. No version-specific information is provided.
+None. The guide is narrow and self-contained; no ambiguities or contradictions with other known sources.

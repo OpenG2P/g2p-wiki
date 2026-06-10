@@ -8,9 +8,9 @@ related: []
 tags:
   - registry
   - architecture
-  - platform
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - tech-architecture
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: 732d53b1949704fd5c71ea9b7293c26636205c7cb6ce3a2f7d130c07609a5a52
 source_urls:
@@ -19,24 +19,25 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/architecture/registry-tech-architecture.md`, part of the OpenG2P platform architecture documentation section.
+GitBook page at `gitbook/platform/architecture/registry-tech-architecture.md` under the Platform > Architecture section.
 
 ## Summary
 
-This page consists solely of a title ("Registry Tech Architecture") and an embedded architecture diagram image (`Tech Arch - Registry.jpg`). No textual description, explanation, or annotation accompanies the diagram. The full architectural content is encoded in the image asset, which is not accessible as structured text.
+This page presents the Registry Tech Architecture as a single embedded diagram image (`Tech Arch - Registry.jpg`). The page contains no prose, captions beyond the figure tag, or descriptive text — the entire content is a JPG architectural diagram. No textual content is available for synthesis from this source.
 
 ## Key claims
 
-- A dedicated technical architecture diagram exists for the OpenG2P Registry component, stored as `assets/Tech Arch - Registry.jpg` in the GitBook asset store.
+- An architectural diagram titled "Tech Arch - Registry" exists and is referenced from the official OpenG2P platform architecture documentation.
 
 ## Terminology introduced
 
-- (none — no textual content present)
+- Registry Tech Architecture — the term used in the GitBook navigation to label the technical architecture view of the OpenG2P Registry component.
 
 ## Cross-references
 
-- Registry (the OpenG2P Registry component is the subject of this architecture diagram)
+- OpenG2P Registry (implied by title and diagram reference)
+- OpenG2P Platform architecture section
 
 ## Notes for synthesis
 
-This page is effectively empty from a text-extraction standpoint. The registry technical architecture is communicated entirely through a diagram image that cannot be parsed from the raw source. Any synthesis pass requiring registry architecture details must consult other sources (e.g., other GitBook pages, repo README files, Helm charts, or API spec files). Do not infer architectural claims from this page alone.
+The source is image-only; no claims can be extracted without reading the diagram at `gitbook/.gitbook/assets/Tech Arch - Registry.jpg`. Confidence is set to `low` because the textual source is empty — all content lives in the image asset, which is not readable as text. Any entity or concept page synthesised from this source should treat the diagram as unverified until the image is inspected directly.

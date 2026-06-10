@@ -1,21 +1,20 @@
 ---
-title: Registrant Authentication - OIDC Widget (Registry Design)
+title: Registrant Authentication via OIDC Widget — Design
 type: source
 slug: >-
   source-gitbook-products-registry-registry-design-registrant-authentication-oidc-widget-readme
 sources:
   - >-
     gitbook/products/registry/registry/design/registrant-authentication-oidc-widget/README.md
-related:
-  - entity-farmer-registry
+related: []
 tags:
   - registry
   - oidc
   - authentication
-  - security
   - pkce
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - identity-verification
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 937c6e7f3c6b7dcc68550646a520e9a53e1157011160e18aaf8434539a6daacd
 source_urls:
@@ -28,42 +27,39 @@ GitBook page at `gitbook/products/registry/registry/design/registrant-authentica
 
 ## Summary
 
-This document specifies the eleven-step OIDC Authorization Code flow used to authenticate registrants in the OpenG2P Registry via an embedded OIDC Widget. The Registry server, not the widget, owns the authentication transaction — it generates and persists an `AuthTransaction` object in Redis keyed by a random `state` value. The flow employs PKCE (Proof Key for Code Exchange) to ensure that only the transaction initiator can redeem the authorization code, and a `nonce` to bind the returned token to the original transaction state. After the IdP returns tokens, the Registry validates the ID token signature (via the IdP's JWKS endpoint), checks standard claims (`iss`, `aud`, `exp`, `nonce`, `sub`), and creates a persistent `Identity-Verification` context record, marking the registrant record as identity-verified.
+This document describes the 11-step OIDC Authorization Code flow used to authenticate a registrant via a front-end widget embedded in the Registry. The Registry server (not the widget) owns the authentication transaction, generating PKCE parameters (`code_verifier`, `code_challenge`) and a `nonce`, storing them in Redis keyed by `state`. After the IdP authenticates the registrant and returns an authorization code, the Registry server-side callback exchanges the code for tokens, validates the ID token's signature and claims (including nonce and `sub` match against `registrant_id`), and writes an `IdentityVerification` record — marking the registrant record's status as identity-verified.
 
 ## Key claims
 
-- The OIDC Widget initiates authentication by calling the Registry API `/registrant-authentication/start-authentication-transaction`; transaction ownership resides on the Registry server side, not in the widget.
-- The Registry generates a random `state` value stored in the `AuthTransaction` Redis object; the IdP returns this value unchanged in the callback, and the Registry validates it to mitigate CSRF attacks.
-- PKCE is implemented with `code_challenge = BASE64(SHA256(code_verifier))` and `code_challenge_method=S256`; the `code_verifier` is stored in the `AuthTransaction` and sent to the IdP during token exchange to prove the requester originated the transaction.
-- A `nonce` is generated and stored in the `AuthTransaction`; the Registry validates it against the returned ID token to prevent token replay attacks.
-- The `AuthTransaction` object stored in Redis includes: `state`, `codeVerifier`, `nonce`, `clientId`, `redirectUri`, `createdAt`, `expiresAt`, and `registrantId`.
-- Token validation requires checking the signature via the IdP's `/.well-known/jwks.json` endpoint, and validating claims: `iss`, `aud` (must contain the registry `client_id`), `exp`, `iat`, `nbf` (if present), `nonce`, and `sub` (must match `auth_transaction.registrantId`).
-- Successful authentication creates an `Identity-Verification` context record with fields: `identity-verificationId`, `registrantId`, `idp`, `subject`, `verifiedAt`, `validUntil`, `assuranceLevel`, `verificationMethod`, and `claimsVerified`.
-- The registrant record is updated with a boolean `status = "Identity-verified"` flag and a reference to the latest `identity-verificationId`.
-- The scope requested is always `openid profile`; the documentation explicitly states the registry should not request additional claims beyond this.
-- The `AuthTransaction` has a short TTL (example shows 5-minute window: `createdAt` to `expiresAt`).
+- The OIDC Widget initiates the flow by calling the Registry API `/registrant-authentication/start-authentication-transaction`; transaction ownership lives on the Registry server, not the widget.
+- The Registry generates `state`, `code_verifier`, `nonce`, and `code_challenge` (BASE64(SHA256(code_verifier))) per transaction and stores an `AuthTransaction` object in Redis with a 5-minute TTL, keyed by `state`.
+- PKCE (`code_challenge_method=S256`) is used to bind the authorization code to the originating component, preventing interception attacks.
+- The `state` parameter is validated on callback to mitigate CSRF attacks.
+- The `nonce` is validated against the stored `auth_transaction.nonce` when the ID token is received, binding the token to the original transaction.
+- The Registry validates the ID token signature using the IdP's JWKS endpoint (`/.well-known/jwks.json`) and checks `iss`, `aud`, `exp`, `iat`, `nbf`, `nonce`, and `sub` claims.
+- The `sub` claim in the ID token must match `auth_transaction.registrant_id`, linking the IdP identity to the Registry record.
+- On successful validation, a structured `IdentityVerification` context object is persisted (with its own primary key `identity-verificationId`) and the registrant record is flagged `identity-verified = TRUE` with a reference to the latest `identity-verificationId`.
+- The requested OIDC scope is limited to `openid profile`; the design explicitly states the registry "ideally should not request for any more claims."
+- The token exchange (Step 8) is a server-to-server POST to the IdP's `/oauth2/token` endpoint, using Basic auth and sending the `code_verifier`.
 
 ## Terminology introduced
 
-- **AuthTransaction** — a Redis-persisted object keyed by `state` that holds all parameters needed to complete and validate an OIDC authorization code exchange.
-- **OIDC Widget** — the frontend component embedded in the Registry UI that initiates the registrant authentication flow by calling the Registry server API.
-- **PKCE (Proof Key for Code Exchange)** — the security mechanism using `code_verifier` and `code_challenge` to bind an authorization code to its originating requester.
-- **Identity-Verification context** — a persisted record created after successful OIDC authentication, capturing the verification result, assurance level, method, and verified claims.
-- **`start-authentication-transaction`** — the Registry API endpoint that initialises the `AuthTransaction` and returns the redirect parameters for the OIDC Authorization Code flow.
-- **`registrant_authentication/callback`** — the Registry-implemented redirect URI that receives the authorization code and state from the IdP and performs token exchange.
+- **AuthTransaction** — Redis-stored object representing an in-flight OIDC authentication transaction; keyed by `state`, contains `codeVerifier`, `nonce`, `clientId`, `redirectUri`, `createdAt`, `expiresAt`, `registrantId`.
+- **IdentityVerification context** — persisted record created after successful token validation; fields include `identity-verificationId`, `registrantId`, `idp`, `subject`, `verifiedAt`, `validUntil`, `assuranceLevel`, `verificationMethod`, `claimsVerified`.
+- **PKCE (Proof Key for Code Exchange)** — per-transaction proof mechanism using `code_verifier` / `code_challenge` pair to ensure only the initiating component can redeem an authorization code.
+- **identity-verified** — boolean status field on the registrant record, set `TRUE` after successful OIDC authentication.
 
 ## Cross-references
 
-- OpenG2P Registry (the server-side component implementing the OIDC flow)
-- Identity Provider (IdP) — an external OIDC-compliant identity provider (e.g., MOSIP or any OpenID-compliant IdP)
-- Redis — used as the backing store for `AuthTransaction` objects
-- Farmer Registry (used as the example registry deployment in the document)
-- JWKS endpoint (`/.well-known/jwks.json`) — IdP public key endpoint used for ID token signature verification
+- OpenG2P Registry (the server implementing the OIDC callback and transaction management)
+- OIDC Widget (front-end component initiating the flow)
+- Identity Provider (IdP) — external system; examples use `idp.example.org`
+- Redis — used as the store for in-flight `AuthTransaction` objects
+- MOSIP or equivalent IdP (implied deployment partner, though not named in this document)
 
 ## Notes for synthesis
 
-- The document uses "Farmer Registry DOA Some Province" as a concrete example `client_id` and `redirect_uri`; these are illustrative, not canonical values.
-- The `state` validation step (Step 8) and the `nonce` validation (Step 10) are both described as security controls but the exact error-handling behaviour on validation failure is not specified.
-- The document does not specify whether the `Identity-Verification` context table is part of the core Registry schema or an extension; synthesis of entity pages should cross-check against migration files.
-- The assurance level field (`"strong"` in the example) is present in the Identity-Verification context but no enumeration of valid values or mapping to any standard (e.g., eIDAS LoA) is provided.
-- The flow description mentions Steps 4, 5, 6, and 7 are handled by the browser engine or IdP and provides no Registry-side implementation detail for those steps.
+- The `registrantId` is stored in the `AuthTransaction` before the flow begins, implying the Widget knows the registrant's Registry ID at call time — the source does not explain how the Widget obtains this ID. Worth flagging as a gap.
+- The `assuranceLevel` field in the `IdentityVerification` object (e.g., `"strong"`) is populated but the source does not specify how this value is determined or what levels are defined.
+- The design assumes Redis availability for session state; no fallback or distributed-lock behaviour is described.
+- The `client_id` value (`FARMER_REGISTRY_DOA_SOME_PROVINCE`) is from a Farmer Registry example — the pattern implies per-deployment configuration, not a fixed value.

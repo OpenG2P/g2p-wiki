@@ -1,20 +1,19 @@
 ---
-title: Audit Manager — README
+title: Audit Manager — README (GitBook)
 type: source
 slug: source-gitbook-platform-platform-services-audit-manager-readme
 sources:
   - gitbook/platform/platform-services/audit-manager/README.md
-related:
-  - concept-openg2p-stack
+related: []
 tags:
   - audit
   - kafka
   - postgresql
   - fastapi
-  - cloudEvents
+  - cloudevents
   - platform-services
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: d66c0f6bc2ed0094e09cdbc16583dfd2b5fac166dce1e779011279afe41e6b90
 source_urls:
@@ -22,46 +21,43 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/audit-manager/README.md` — the top-level overview of the OpenG2P Audit Manager platform service.
+GitBook documentation page at `gitbook/platform/platform-services/audit-manager/README.md`, the top-level README for the OpenG2P Audit Manager service.
 
 ## Summary
 
-The Audit Manager is a centralised, structured audit-event service for the OpenG2P stack. It accepts HTTP POST events from any service, queues them in-process, forwards them through Kafka, and persists them to a monthly-partitioned PostgreSQL table designed for 7-year retention. Callers always receive HTTP 202 immediately, fully decoupling ingest latency from Kafka and Postgres performance. It is built with FastAPI and aiokafka, follows the CNCF CloudEvents 1.0 envelope standard, and is designed for horizontal scaling on Kubernetes. Bad messages are routed to a dead-letter queue (`openg2p.audit.dlq`) rather than silently dropped.
+The Audit Manager is a centralised audit-event service for the OpenG2P stack, built to record who did what, when, and whether it succeeded across logins, permission checks, beneficiary updates, payment approvals, admin actions, and system reversals. It accepts structured CloudEvents 1.0 events via a single HTTP POST endpoint, buffers them through an in-process asyncio queue and an Apache Kafka topic (12 partitions), and persists them to a monthly-partitioned PostgreSQL table designed for 7-year retention. Callers always receive HTTP 202 immediately; Kafka and Postgres latency are fully hidden. The service is designed for horizontal scaling on Kubernetes, with every replica running both ingest and consumer roles, coordinated via Kafka consumer groups. At-least-once delivery with idempotent inserts (`ON CONFLICT DO NOTHING`) ensures replay safety.
 
 ## Key claims
 
-- The Audit Manager is the authoritative record of who did what, when, and whether it succeeded across OpenG2P — covering logins, permission checks, beneficiary updates, payment approvals, admin actions, and system reversals.
-- It is explicitly NOT a replacement for application logs; its audits are "few, structured, long-lived, and authoritative."
-- Ingest endpoint is `POST /v1/auditmanager/events`; returns `202 Accepted` immediately via an in-process `asyncio.Queue` — Kafka and Postgres latency are fully hidden from callers.
-- If the in-process queue overflows, the service returns `503` — it never silently drops events.
-- Events conform to the CNCF CloudEvents 1.0 envelope; any service in any language can emit by POSTing JSON.
-- The Kafka topic is `openg2p.audit.events` with 12 partitions; events are keyed by subject.
-- PostgreSQL `audit_events` table is range-partitioned by month with a 7-year retention target; dropping old partitions is near-instant.
-- Inserts use `ON CONFLICT DO NOTHING` for idempotency — at-least-once delivery with safe replays and no duplicate rows.
-- Every replica runs both ingest and consumer in the same process, coordinated via Kafka consumer groups.
-- All components use permissive open-source licenses (no GPL).
-- Currently at version `0.0.0-develop` (active development); Helm chart and Docker image both target the `develop` branch.
+- Single ingest endpoint: `POST /v1/auditmanager/events`, always returns `202 Accepted`.
+- In-process `asyncio.Queue` is bounded; overflow returns `503` rather than silently dropping events.
+- Kafka topic `openg2p.audit.events` uses 12 partitions; messages are keyed by subject.
+- Bad messages are routed to a dead-letter queue: `openg2p.audit.dlq`.
+- PostgreSQL table `audit_events` is range-partitioned by month; dropping old partitions is "effectively instant."
+- Retention target is 7 years.
+- All dependencies use permissive open-source licenses; no GPL/copyleft components.
+- Technology stack: Python 3.11+, FastAPI, Uvicorn, aiokafka, asyncpg, SQLAlchemy 2.x (async), Pydantic Settings, CloudEvents 1.0.
+- The service is explicitly **not** a replacement for application logs — events are "few, structured, long-lived, and authoritative."
+- Active development is on the `develop` branch; Helm chart version `0.0.0-develop`, Docker image `openg2p/openg2p-audit-manager:develop`.
 
 ## Terminology introduced
 
-- **Audit Manager** — the OpenG2P platform service responsible for collecting, buffering, and persisting structured audit events.
-- **CloudEvents 1.0** — the CNCF event envelope standard used for all audit event payloads.
-- **openg2p.audit.events** — the Kafka topic used to buffer audit events (12 partitions).
-- **openg2p.audit.dlq** — the Kafka dead-letter queue for malformed or unprocessable audit events.
-- **audit_events** — the PostgreSQL table (monthly range-partitioned) where events are persisted.
-- **at-least-once delivery** — the delivery guarantee: events may be replayed but idempotent inserts prevent duplicates.
+- **Audit Manager** — the OpenG2P centralised audit-event service; distinct from application logs.
+- **CloudEvents 1.0** — CNCF envelope standard used for all audit event payloads.
+- **`openg2p.audit.events`** — Kafka topic name for inbound audit events.
+- **`openg2p.audit.dlq`** — Kafka dead-letter queue topic for unprocessable messages.
+- **`audit_events`** — PostgreSQL table, monthly range-partitioned, holding persisted audit records.
 
 ## Cross-references
 
-- OpenG2P Registry Staff Portal API (referenced as the primary integration example in the "Integration with Registry" sub-section)
-- Apache Kafka (message bus)
-- PostgreSQL (persistent store)
-- FastAPI / Uvicorn / aiokafka / asyncpg / SQLAlchemy 2.x / Pydantic Settings (technology stack)
-- Kubernetes + Helm (deployment target)
-- CNCF CloudEvents 1.0 (event envelope standard)
+- OpenG2P Registry Staff Portal API (used as the reference integration in the "Integration with Registry" sub-page).
+- Apache Kafka (message bus dependency).
+- PostgreSQL (persistence layer).
+- Kubernetes and Helm (deployment target).
+- CNCF CloudEvents 1.0 specification.
 
 ## Notes for synthesis
 
-- Sub-pages exist for functional specifications, API reference, technical architecture, deployment, testing, and Registry integration — each covers a distinct layer; entity synthesis should pull from those pages for detail rather than this README.
-- The Helm chart version is `0.0.0-develop`, indicating this service is not yet production-released; confidence in stability claims should be treated as medium until a stable release is tagged.
-- The architecture diagram embedded in the source is a text-art ASCII diagram — the data flow is: caller → FastAPI ingest → asyncio.Queue → Kafka producer → Kafka topic → Kafka consumer → batched PostgreSQL insert. This pipeline is all within a single horizontally-scaled service.
+- The README links to five sub-pages (Functional Specifications, API Reference, Technical Architecture, Deployment, Testing, Integration with Registry) that contain deeper detail — notably the full CloudEvents schema, DB column mapping, PII handling rules, scalability rationale, and Helm configuration reference. Entity synthesis should draw on those pages, not just this README.
+- The service is in active development (`0.0.0-develop`); no stable release is documented. Confidence in the deployment shape is medium until a stable Helm chart version exists.
+- The source explicitly scopes this as a platform service (not module-specific), implying it is intended to be shared across the entire OpenG2P stack.

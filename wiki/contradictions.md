@@ -5,8 +5,8 @@ slug: contradictions
 sources: []
 related: []
 tags: [meta]
-created: 2026-05-12
-updated: 2026-05-12
+created: 2026-06-10
+updated: 2026-06-10
 confidence: high
 ---
 
@@ -23,242 +23,29 @@ Items in `## Resolved` are preserved verbatim across regenerations.
 
 ## Open
 
-### Severity: high
-
-#### celery-broker-redis-vs-rabbitmq
-
-- **Topic:** Whether the Celery message broker in the Gen2 Registry base chart is Redis or RabbitMQ
-- **Page A:** [[entity-openg2p-registry-gen2-deployment]] — Redis is the message broker for Celery, provided as an in-cluster sub-chart (v19.6.4) or external service configured via a condition guard.
-- **Page B:** [[entity-farmer-registry]] — RabbitMQ is the message broker for Celery, inherited from the base registry chart.
-- **Notes:** entity-national-social-registry also names RabbitMQ as the broker "referenced in base chart," directly contradicting the deployment entity; an operator sizing infrastructure or opening firewall rules would configure the wrong broker depending on which page they followed.
-
 ### Severity: medium
 
-#### gen2-core-deployed-service-vs-library
-
-- **Topic:** Whether openg2p-registry-gen2-core is a deployed HTTP service with its own Partner API or a Python library consumed by openg2p-registry-gen2-apis
-- **Page A:** [[entity-openg2p-registry-gen2-core]] — The repository exposes its own Partner API (ingest endpoint IngestData) and implies three runtime processes — Partner API web process, Beat Service, and Worker Service.
-- **Page B:** [[entity-openg2p-registry-gen2-deployment]] — Deployed images come only from gen2-apis (staff-portal-api, partner-api, bene-portal-api) and gen2-celery; no gen2-core runtime image is listed as a deployment dependency.
-- **Notes:** entity-openg2p-registry-gen2-apis further describes openg2p_registry_core as a Python package dependency (library), not a co-deployed service; resolution requires checking whether gen2-core ships a standalone Docker image or is bundled into the gen2-apis images.
-
-### Severity: low
-
-#### farmer-registry-service-count-vs-base-topology
-
-- **Topic:** Whether the Farmer Registry deployment topology matches the base registry topology exactly
-- **Page A:** [[entity-farmer-registry]] — Farmer Registry runs five services "matching the base registry topology exactly," with no Beneficiary Portal API listed.
-- **Page B:** [[entity-openg2p-registry-gen2-deployment]] — The base registry Helm chart produces six Kubernetes Deployments, explicitly including a Beneficiary Portal API alongside the five other components.
-- **Notes:** The "exactly" wording is factually at odds with the omission of bene-portal-api; the most likely resolution is that the farmer wrapper disables bene-portal-api via an enabled flag, but the entity page does not state this and should not claim an exact match.
-
-## Resolved` and add a `Resolved:` line with date + notes.
-Items in `## Resolved` are preserved verbatim across regenerations.
-
-## Open
-
-_No contradictions detected on the last run._
-
-## Resolved` and add a `Resolved:` line with date + notes.
-Items in `## Resolved` are preserved verbatim across regenerations.
-
-## Open
-
-### Severity: high
-
-#### celery-broker-redis-vs-rabbitmq
-
-- **Topic:** Whether Redis or RabbitMQ is the Celery message broker in the base OpenG2P Registry Gen2 chart
-- **Page A:** [[entity-openg2p-registry-gen2-deployment]] — Redis is the Celery message broker — included as an in-cluster sub-chart (v19.6.4) with a conditional external option; RabbitMQ is not listed as a dependency.
-- **Page B:** [[entity-farmer-registry]] — RabbitMQ is the Celery message broker, explicitly stated as "inherited from base chart."
-- **Notes:** entity-national-social-registry makes the same RabbitMQ claim ("referenced in base chart"), so three pages disagree; an operator following the deployment entity would provision Redis while one following the product entities would provision RabbitMQ — resolution requires checking the base chart's actual broker transport configuration.
-
-### Severity: medium
-
-#### partner-api-owning-repo-gen2-core-vs-gen2-apis
-
-- **Topic:** Which repository owns and exposes the Partner API surface for Registry Gen2
-- **Page A:** [[entity-openg2p-registry-gen2-core]] — The `openg2p-registry-gen2-core` repository itself exposes a Partner API with an `IngestData` ingest endpoint that accepts partner payloads.
-- **Page B:** [[entity-openg2p-registry-gen2-apis]] — The `openg2p-registry-gen2-apis` monorepo is the repository that bundles and owns the Partner API surface (alongside Staff Portal, Beneficiary Portal, and Agency App APIs).
-- **Notes:** Both repos describe a `POST /partner/ingest_data`-style endpoint as theirs; resolution requires confirming whether Gen2 Core is a standalone API service or purely a backend processing library consumed by Gen2 APIs, and updating the entity that mischaracterises its own surface.
-
-## Resolved` and add a `Resolved:` line with date + notes.
-Items in `## Resolved` are preserved verbatim across regenerations.
-
-## Open
-
-### Severity: high
-
-#### celery-broker-redis-vs-rabbitmq
-
-- **Topic:** The base Registry chart's Celery message broker is described as Redis in the deployment entity but as RabbitMQ in both the Farmer Registry and NSR wrapper entities.
-- **Page A:** [[entity-openg2p-registry-gen2-deployment]] — Redis is the in-cluster Celery message broker, included as a conditional sub-chart (v19.6.4); RabbitMQ is not mentioned anywhere in the dependency list.
-- **Page B:** [[entity-farmer-registry]] — RabbitMQ is the message broker for Celery, explicitly listed as an external dependency inherited from the base Registry chart.
-- **Notes:** entity-national-social-registry also lists RabbitMQ (not Redis) as the Celery broker "referenced in base chart," making this a three-way disagreement; an implementer provisioning the stack cannot determine from these pages whether Redis or RabbitMQ is required.
-
-### Severity: low
-
-#### farmer-registry-service-count-vs-base-topology
-
-- **Topic:** The Farmer Registry claims its five services match the base registry topology exactly, but the base deployment chart defines up to six Deployments including a Beneficiary Portal API absent from the Farmer Registry.
-- **Page A:** [[entity-farmer-registry]] — Farmer Registry runs five services "matching the base registry topology exactly," with no Beneficiary Portal API listed.
-- **Page B:** [[entity-openg2p-registry-gen2-deployment]] — The base registry Helm chart deploys up to six Kubernetes Deployments—staff-portal-api, staff-portal-ui, partner-api, bene-portal-api, celery-beat-producer, celery-worker—all independently toggleable.
-- **Notes:** Likely explained by bene-portal-api being disabled in the Farmer Registry via the enabled flag, but the phrase "matching the base registry topology exactly" is misleading and should either note the omission or be softened to "matching the base topology pattern."
-
-## Resolved` and add a `Resolved:` line with date + notes.
-Items in `## Resolved` are preserved verbatim across regenerations.
-
-## Open
-
-### Severity: high
-
-#### celery-broker-rabbitmq-vs-redis
-
-- **Topic:** Whether the Celery message broker is RabbitMQ (farmer-registry and NSR entities) or Redis (the deployment entity's bundled sub-chart)
-- **Page A:** [[entity-farmer-registry]] — RabbitMQ is the message broker for Celery, inherited from the base chart
-- **Page B:** [[entity-openg2p-registry-gen2-deployment]] — Redis is the bundled in-cluster message broker sub-chart (v19.6.4, conditional); RabbitMQ is not listed as a dependency anywhere in the chart
-- **Notes:** An implementer following entity-farmer-registry or entity-national-social-registry (which makes the same RabbitMQ claim) would provision RabbitMQ, while one following the deployment entity would provision Redis; entity-openg2p-registry-gen2-celery explicitly cannot confirm which is used, meaning at least one set of pages is wrong — resolve by checking the base chart's broker sub-chart and Celery config.
-
-### Severity: medium
-
-#### partner-api-owner-core-vs-apis
-
-- **Topic:** Which repository actually exposes the Partner API HTTP surface — openg2p-registry-gen2-core or openg2p-registry-gen2-apis
-- **Page A:** [[entity-openg2p-registry-gen2-core]] — The repository exposes a Partner API with at least one ingest endpoint (IngestData) that accepts partner payloads
-- **Page B:** [[entity-openg2p-registry-gen2-apis]] — This monorepo bundles the Partner API (POST /partner/ingest_data, POST /dci/registry/sync/search) as one of four distinct FastAPI API surfaces it owns and deploys
-- **Notes:** entity-openg2p-registry-gen2-apis itself states all business logic is delegated to openg2p_registry_core, suggesting core is a shared library rather than a deployed HTTP service; the gen2-core entity's "exposes a Partner API" phrasing implies a separate running service and will mislead readers about which repo produces the deployed Partner API container.
-
-### Severity: low
-
-#### registry-service-count-5-vs-6-bene-portal
-
-- **Topic:** Whether the Farmer Registry (and NSR) wrapper deployments include a Beneficiary Portal API service or only five services
-- **Page A:** [[entity-farmer-registry]] — Five services matching the base registry topology exactly — staffPortalApi, partnerApi, staffPortalUi, celery (beat + worker), and dbSeed Job; bene-portal-api is not listed
-- **Page B:** [[entity-openg2p-registry-gen2-deployment]] — Up to 6 independently toggleable Kubernetes Deployments including bene-portal-api; the wrapper charts inherit all deployment templates from the base chart
-- **Notes:** entity-national-social-registry also counts five services and omits bene-portal-api; either wrapper deployments disable it by default (undocumented) or the farmer and NSR entity pages are incomplete — matters to any operator expecting the beneficiary self-service surface to be available in those deployments.
-
-## Resolved` and add a `Resolved:` line with date + notes.
-Items in `## Resolved` are preserved verbatim across regenerations.
-
-## Open
-
-### Severity: high
-
-#### celery-broker-rabbitmq-vs-redis
-
-- **Topic:** Whether RabbitMQ or Redis is the Celery message broker in the Registry Gen2 base deployment
-- **Page A:** [[entity-farmer-registry]] — RabbitMQ is the Celery message broker, explicitly listed as a dependency inherited from the base Registry chart.
-- **Page B:** [[entity-openg2p-registry-gen2-deployment]] — Redis (sub-chart v19.6.4, conditional) is the only bundled message broker; RabbitMQ does not appear in the dependency list.
-- **Notes:** An operator following the Farmer Registry or NSR entity pages would provision RabbitMQ, while the base deployment chart only supplies a Redis sub-chart; resolution requires inspecting the base chart's Celery transport configuration directly.
-
-### Severity: medium
-
-#### farmer-domain-extensions-in-repo-vs-separate-repo
-
-- **Topic:** Whether the Farmer Registry domain extensions reside inside the farmer registry repository or in a separate openg2p-registry-gen2-extensions repository
-- **Page A:** [[entity-farmer-registry]] — The farmer domain is a Python package called farmer-extension/ located within the farmer registry repository itself.
-- **Page B:** [[source-gitbook-products-registry-farmer-registry]] — The Farmer Registry is built by combining the Registry Platform with farmer-domain extensions sourced from the separate openg2p-registry-gen2-extensions repository.
-- **Notes:** A developer building a domain-specific registry by following the Farmer Registry pattern needs to know which repository holds the extension code; the two pages point to different locations.
-
-#### partner-api-http-surface-core-vs-apis-monorepo
-
-- **Topic:** Which repository owns and serves the Partner API HTTP surface for Registry Gen2
-- **Page A:** [[entity-openg2p-registry-gen2-core]] — The openg2p-registry-gen2-core repository exposes its own Partner API with an ingest endpoint and runs as a separate web process alongside Beat and Worker processes.
-- **Page B:** [[entity-openg2p-registry-gen2-apis]] — The Partner API is one of four HTTP surfaces bundled and deployed from the openg2p-registry-gen2-apis monorepo, which is a thin controller layer delegating all logic to the core.
-- **Notes:** If both repos independently expose a Partner API HTTP surface, integrators cannot determine which endpoint to target without further investigation; likely one page is wrong about whether the core exposes HTTP or only provides a library consumed by the APIs repo.
-
-### Severity: low
-
-#### staff-portal-api-all-post-vs-ping-get-exception
-
-- **Topic:** Whether every Staff Portal API endpoint uses HTTP POST or whether the health-check endpoint is an exception
-- **Page A:** [[entity-openg2p-registry-gen2-apis]] — All Staff Portal API operations use POST regardless of whether they read or mutate state, described as a deliberate RPC-over-POST convention with no exceptions stated.
-- **Page B:** [[source-gitbook-products-registry-registry-developer-zone-api-documentation-staff-portal-api]] — All endpoints use HTTP POST except /ping, which uses GET.
-- **Notes:** The entity page overgeneralises by omitting the /ping health-check exception; no operational impact for typical integrators, but the entity should qualify its claim.
-
-## Resolved` and add a `Resolved:` line with date + notes.
-Items in `## Resolved` are preserved verbatim across regenerations.
-
-## Open
-
-### Severity: high
-
-#### celery-broker-rabbitmq-vs-redis
-
-- **Topic:** Whether RabbitMQ or Redis serves as the Celery message broker in the Registry Gen2 base chart
-- **Page A:** [[entity-farmer-registry]] — RabbitMQ is the Celery message broker, inherited from the base openg2p-registry Helm chart.
-- **Page B:** [[entity-openg2p-registry-gen2-deployment]] — Redis (in-cluster sub-chart v19.6.4) is the Celery broker; no RabbitMQ dependency exists in the chart.
-- **Notes:** entity-national-social-registry also asserts RabbitMQ, and source-gitbook-products-registry-registry-design-readme corroborates Redis; an operator configuring the broker would receive directly contradictory guidance depending on which page they read.
-
-### Severity: medium
-
-#### partner-api-ownership-core-vs-apis-repo
-
-- **Topic:** Which repository owns and exposes the Partner API HTTP surface
-- **Page A:** [[entity-openg2p-registry-gen2-core]] — The core repository itself exposes a Partner API with an IngestData endpoint that accepts partner payloads.
-- **Page B:** [[entity-openg2p-registry-gen2-apis]] — The apis monorepo is the dedicated home of the Partner API as one of four bundled FastAPI surfaces, including POST /partner/ingest_data.
-- **Notes:** source-gitbook-products-registry-registry-developer-zone-api-documentation-partner-api explicitly locates the OpenAPI spec in the apis repository, not the core repo; the core entity likely conflates the ingestion-pipeline controller service with the HTTP API layer that sits in front of it.
-
-## Resolved` and add a `Resolved:` line with date + notes.
-Items in `## Resolved` are preserved verbatim across regenerations.
-
-## Open
-
-### Severity: high
-
-#### farmer-registry-celery-broker-rabbitmq-vs-redis
-
-- **Topic:** Whether the Celery message broker supplied by the base Registry Gen2 Helm chart is RabbitMQ or Redis
-- **Page A:** [[entity-farmer-registry]] — RabbitMQ is the message broker for Celery, inherited from the base chart.
-- **Page B:** [[entity-openg2p-registry-gen2-deployment]] — Redis is the in-cluster message broker (via bundled sub-chart v19.6.4); RabbitMQ appears nowhere in the dependency list or deployment templates.
-- **Notes:** An operator provisioning infrastructure for the Farmer Registry would prepare RabbitMQ based on the entity page, but the actual base Helm chart ships Redis — using the wrong broker would cause all Celery workers to fail at startup.
-
-#### nsr-celery-broker-rabbitmq-vs-redis
-
-- **Topic:** Whether the Celery message broker supplied by the base Registry Gen2 Helm chart is RabbitMQ or Redis (NSR instance of the same disagreement)
-- **Page A:** [[entity-national-social-registry]] — RabbitMQ is the message broker for Celery async tasks, referenced in the base chart.
-- **Page B:** [[entity-openg2p-registry-gen2-deployment]] — Redis is the in-cluster message broker (via bundled sub-chart v19.6.4); RabbitMQ is absent from the base chart's dependency list.
-- **Notes:** Same root conflict as farmer-registry-celery-broker-rabbitmq-vs-redis; both wrapper-chart entity pages independently assert RabbitMQ, suggesting the error was introduced during synthesis — the base deployment entity is the authoritative source and should take precedence.
-
-### Severity: medium
-
-#### farmer-extension-local-package-vs-separate-repo
-
-- **Topic:** Whether the farmer-domain extension code lives inside the Farmer Registry repository or in a separate openg2p-registry-gen2-extensions repository
-- **Page A:** [[entity-farmer-registry]] — The domain extension is a local Python package at farmer-extension/ within the Farmer Registry repository.
-- **Page B:** [[source-gitbook-products-registry-farmer-registry]] — The farmer-domain extensions come from the separate openg2p-registry-gen2-extensions repository.
-- **Notes:** A developer locating the agricultural ORM models, Pydantic schemas, or domain services would look in two different places depending on which page they read; the correct repository path determines where to file issues, submit PRs, or pin a version.
-
-## Resolved` and add a `Resolved:` line with date + notes.
-Items in `## Resolved` are preserved verbatim across regenerations.
-
-## Open
-
-### Severity: high
-
-#### celery-broker-redis-vs-rabbitmq
-
-- **Topic:** Whether Redis or RabbitMQ is the Celery message broker for the Registry Gen2 platform
-- **Page A:** [[entity-openg2p-registry-gen2-deployment]] — Redis is the Celery message broker, deployed as a sub-chart (redis v19.6.4, conditional on redis.enabled).
-- **Page B:** [[entity-national-social-registry]] — RabbitMQ is the message broker consumed by the Celery beat/worker pair, wired by the base chart.
-- **Notes:** entity-farmer-registry also says RabbitMQ; an implementer sizing infrastructure or configuring the broker connection string would make incompatible choices depending on which page they follow — one must be wrong or the base chart changed brokers between descriptions.
-
-### Severity: medium
-
-#### farmer-extension-repo-location
-
-- **Topic:** Which repository contains the farmer-domain extension code
-- **Page A:** [[entity-farmer-registry]] — The farmer-registry repository itself contributes the farmer-extension/ Python package with all domain models, schemas, and seed SQL.
-- **Page B:** [[source-gitbook-products-registry-farmer-registry]] — The farmer-domain extensions come from the openg2p-registry-gen2-extensions repository.
-- **Notes:** A developer who wants to extend or patch farmer-domain models would look in the wrong repository depending on which page they read; resolution requires confirming the canonical source location of farmer-extension/.
-
-### Severity: low
-
-#### registry-v4-release-date
-
-- **Topic:** The release date of Registry v4.0.0
-- **Page A:** [[source-gitbook-products-registry-registry-versions-registry-release-notes-v4-0-0]] — Registry v4.0.0 was released on 17 April 2026.
-- **Page B:** [[source-gitbook-products-registry-registry-deployment-helm-chart-4-x]] — Helm chart 4.0.0 was released on 21 April 2026.
-- **Notes:** The four-day gap may reflect a lag between the application release tag and the Helm chart publish date, but both pages describe the v4.0.0 release without distinguishing the two artefacts — a reviewer should confirm which date is authoritative and annotate accordingly.
+#### registry-base-platform-api-surface-count
+
+- **Topic:** Whether the Registry Gen2 base platform includes a Beneficiary Portal API as a third API surface
+- **Page A:** [[entity-farmer-registry]] — The base Registry Gen2 platform exposes a five-service surface comprising Staff Portal API, Partner API, Staff Portal UI, Celery Worker, and Celery Beat Producer—no Beneficiary Portal API is listed.
+- **Page B:** [[entity-registry-platform]] — The platform has three distinct FastAPI API surfaces serving staff, partners, and beneficiaries (self-service read access), making the Beneficiary Portal API a first-class component of the base platform.
+- **Notes:** The source for the Registry 4.x Helm chart (source-gitbook-products-registry-registry-deployment-helm-chart-4-x) also lists Beneficiary Portal API as one of six bundled components, corroborating entity-registry-platform; the Farmer Registry entity may simply have omitted an optional component, but framing it as the canonical "five-service base platform surface" is misleading.
 
 ## Resolved
 
-_(none yet — move entries here from `## Open` after reviewing.)_
+#### celery-broker-rabbitmq-vs-redis
+
+- **Topic:** Whether the Registry Gen2 base platform uses RabbitMQ or Redis as the Celery message broker
+- **Page A:** [[entity-farmer-registry]] — RabbitMQ is the message broker for Celery workers, provided by the base chart templates.
+- **Page B:** [[entity-national-social-registry]] — Redis (v19.6.4 subchart) is the Celery task broker for the NSR deployment.
+- **Notes:** Both are described as extensions of the same base Registry Gen2 platform, so the broker should be the same; an implementer following one page would provision a different broker than the other, and the Farmer Registry explicitly attributes the RabbitMQ choice to the shared base chart templates.
+- **Resolved:** 2026-06-10 — Page B ([[entity-national-social-registry]]) is correct. Per OpenG2P maintainer: RabbitMQ is NOT used; Redis is the Celery broker. The "rabbitmq" mention is stale text in the base chart README (`raw/repos/farmer-registry/helm/openg2p-farmer-registry/README.md:13`). Hand-fixed line 84 of `entity-farmer-registry.md` to Redis. NOTE: this is a SOURCE-level error — the stale word lives in the farmer-registry repo README, so `synthesise:entities` will reintroduce it on the next run unless the repo README is fixed upstream (PR to farmer-registry).
+
+#### openg2p-awe-chart-audit-manager-vs-approval-engine
+
+- **Topic:** Whether the Helm subchart named `openg2p-awe` is the Audit Manager or the Approval Workflow Engine
+- **Page A:** [[entity-national-social-registry]] — The subchart aliased `openg2p-awe` (v0.0.0-develop) is the Audit Manager that receives audit events from the Staff Portal API.
+- **Page B:** [[entity-awe]] — The Approval Workflow Engine (AWE) is a multi-stage approval workflow service—not an audit service—and is the entity described by the `openg2p-awe` chart name.
+- **Notes:** The Audit Manager entity (entity-audit-manager) is a separate service that uses its own `openg2p-audit-manager` chart; if the NSR page is correct that `openg2p-awe` = Audit Manager, the AWE entity is mislabelled, and vice versa—an implementer wiring NSR's audit pipeline would point at the wrong chart.
+- **Resolved:** 2026-06-10 — Page B ([[entity-awe]]) is correct. Ground truth in `raw/repos/national-social-registry/helm/openg2p-nsr/values.yaml` (lines 90, 1048) labels `openg2p-awe` as the Approval Workflow Engine. The Audit Manager is a separate service reached via `global.auditManagerUrl` (`commons-services-auditmanager`), not the `openg2p-awe` chart. Synthesis error in the NSR entity page; hand-fixed line 78 of `entity-national-social-registry.md`. NOTE: `synthesise:entities` is a full rebuild and may reintroduce this — re-verify after the next entities run.

@@ -13,8 +13,8 @@ tags:
   - storage
   - logrotate
   - nfs
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 26b4a66e08b08d06ddb288873ade1d7ab099e00cccf50941761abc6b5c32731c
 source_urls:
@@ -23,33 +23,31 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/deployment-guide/troubleshooting/no-space-left-on-the-device-warning.md`, part of the OpenG2P deployment troubleshooting guides.
+GitBook page at `gitbook/deployment/deployment-guide/troubleshooting/no-space-left-on-the-device-warning.md`, part of the OpenG2P deployment guide troubleshooting section.
 
 ## Summary
 
-This guide addresses storage exhaustion warnings caused by the NFS server on a cluster node. The prescribed fix is to configure `logrotate` to rotate logs hourly rather than daily, limiting retained log files to 6 and capping maximum log size at 0 (rotate immediately on any size). The guide also covers reloading the systemd `logrotate.timer` to trigger hourly rotation and optionally purging pre-existing compressed and rotated log files to immediately recover disk space.
+This guide addresses storage exhaustion warnings caused by excessive log accumulation on NFS server nodes. The fix is to reconfigure `logrotate` to rotate logs hourly (instead of weekly), cap the log set to 6 rotations, set `maxsize 0` to trigger rotation on schedule regardless of size, and update the systemd `logrotate.timer` to fire hourly. An optional cleanup command removes already-compressed and aged log files to immediately recover disk space.
 
 ## Key claims
 
-- The "No Space Left on the Device" warning is caused by the NFS server on a node accumulating excessive log files.
-- Setting `rotate 6`, changing the rotation frequency from `weekly` to `hourly`, and adding `maxsize 0` in `/etc/logrotate.d/rsyslog` resolves the issue.
-- The logrotate timer at `/lib/systemd/system/logrotate.timer` must be changed from `OnCalendar=daily` to `OnCalendar=hourly` and the timer restarted via `systemctl`.
-- The command `sudo logrotate -d /etc/logrotate.conf` can be used to dry-run and validate the configuration before applying.
-- Residual compressed and rotated log files (`*.gz`, `*.1`, `*.old` under `/var/log/`) can be removed manually to immediately free storage.
+- The "no space left on device" warning is attributed to NFS server nodes accumulating log files.
+- Default `rsyslog` logrotate configuration uses weekly rotation; the fix changes this to hourly with `rotate 6`.
+- Setting `maxsize 0` in the logrotate config ensures rotation triggers on the time schedule rather than waiting for a size threshold.
+- The systemd timer at `/lib/systemd/system/logrotate.timer` must be changed from `OnCalendar=daily` to `OnCalendar=hourly` and the daemon reloaded for the change to take effect.
+- Compressed (`.gz`), numbered (`.1`), and `.old` log files under `/var/log/` can be manually deleted to immediately reclaim space.
 
 ## Terminology introduced
 
-- **logrotate** — Linux utility used to manage log file rotation, compression, and deletion on a schedule.
-- **logrotate.timer** — systemd timer unit that triggers the logrotate service; configured here for hourly execution.
-- **maxsize 0** — logrotate directive that causes rotation to trigger regardless of file size (effectively on every rotation cycle).
+- **logrotate** — Linux utility for managing log file rotation, compression, and deletion; configured per-service under `/etc/logrotate.d/`.
+- **logrotate.timer** — systemd timer unit that triggers the logrotate service on a schedule.
 
 ## Cross-references
 
-- NFS server (node-level storage component referenced as the source of the disk pressure)
-- OpenG2P Kubernetes cluster nodes (the environment where this fix is applied)
+- OpenG2P deployment guide (NFS server setup and node configuration)
 
 ## Notes for synthesis
 
-- The guide is narrow and procedural; it does not explain why NFS-related log accumulation occurs or which specific logs grow unboundedly.
-- `maxsize 0` is an unusual setting — it means rotate on every run regardless of size, which may be overly aggressive in some environments; synthesis passes covering storage or operations runbooks should flag this as a tradeoff.
-- No mention of monitoring or alerting to prevent recurrence; a gap for any operations/observability concept page.
+- The guide does not identify which specific service or workload is the primary log producer causing the space issue; the fix is general log hygiene rather than targeted.
+- No mention of alerting or monitoring thresholds to detect recurrence — a gap if this is being promoted to an operational runbook.
+- The instruction to set `maxsize 0` is unconventional (zero typically means "no size limit"), so its exact semantics in this context may warrant verification against the installed logrotate version.

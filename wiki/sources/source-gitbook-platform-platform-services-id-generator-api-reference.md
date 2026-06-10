@@ -11,8 +11,8 @@ tags:
   - rest
   - openapi
   - platform-services
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: eabeaaa294dfd1fe3987331b426d276e12d3ec5dc886365afb0dae90fb1623a3
 source_urls:
@@ -21,43 +21,42 @@ source_urls:
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/platform/platform-services/id-generator/api-reference.md`, describing the REST API surface of the OpenG2P ID Generator service.
+GitBook page at `gitbook/platform/platform-services/id-generator/api-reference.md` — the API reference for the OpenG2P ID Generator service.
 
 ## Summary
 
-The ID Generator exposes an OpenAPI 3.1 compliant REST API with five endpoints covering ID issuance, structural validation, health checking, version reporting, and active configuration discovery. All responses use a consistent JSON envelope with `id`, `version`, `responsetime`, `response`, and `errors` fields. The core state-changing operation is `POST /v1/idgenerator/{id_type}/id`, which transitions a pooled ID from AVAILABLE to TAKEN; the service deliberately uses POST (not GET) to signal this state mutation. Validation (`GET …/validate/{id}`) checks Verhoeff checksum and filter rules without a database lookup, making it suitable for typo-detection in downstream systems. Error codes IDG-001 through IDG-006 cover the full failure surface, distinguishing temporary pool exhaustion (IDG-001, 503) from permanent ID-space exhaustion (IDG-002, 410).
+The ID Generator exposes an OpenAPI 3.1 compliant REST API with five endpoints: issue an ID (POST), validate an ID structurally (GET), check service health (GET), retrieve service version (GET), and retrieve active configuration (GET). All responses share a consistent JSON envelope with `id`, `version`, `responsetime`, `response`, and `errors` fields. The issue endpoint is deliberately POST (not GET) because issuing an ID is a state-changing operation (AVAILABLE → TAKEN). The validate endpoint checks Verhoeff checksum and filter rules without a database lookup, returning HTTP 200 for both valid and invalid IDs with the result in a `valid` field. Interactive documentation is served at `/docs` (Swagger UI), `/redoc`, and `/openapi.json`.
 
 ## Key claims
 
-- Interactive API docs are served at `/docs` (Swagger UI), `/redoc` (ReDoc), and `/openapi.json` (raw spec) on any running instance.
-- All endpoints return a uniform envelope: `{ id, version, responsetime, response, errors }` — on error, `response` is `null` and `errors` is populated.
+- All endpoints are under the `/v1/idgenerator/` path prefix.
+- `POST /v1/idgenerator/{id_type}/id` issues a single ID, transitioning it from AVAILABLE to TAKEN; no request body required.
+- `GET /v1/idgenerator/{id_type}/id/validate/{id}` validates structural correctness (Verhoeff checksum + 10 filter rules) without a DB lookup; always returns HTTP 200 with a `valid` boolean.
+- Pool-empty returns HTTP 503 (IDG-001, temporary); ID-space-exhausted returns HTTP 410 (IDG-002, permanent) — these are semantically distinct error conditions.
+- Unknown ID type returns HTTP 404 (IDG-003) on both the issue and validate endpoints.
 - `{id_type}` path parameter must match `^[a-z][a-z0-9_]{1,63}$`; `{id}` must match `^\d{1,32}$`; violations return HTTP 422.
-- `POST /v1/idgenerator/{id_type}/id` issues one AVAILABLE ID and marks it TAKEN; requires no request body.
-- Pool-empty (IDG-001) returns 503 and is temporary (replenishment in progress); ID-space-exhausted (IDG-002) returns 410 and is permanent.
-- `GET /v1/idgenerator/{id_type}/id/validate/{id}` always returns HTTP 200; the validity result is in the `valid` boolean field, not the HTTP status.
-- The validate endpoint checks Verhoeff checksum and all 10 filter rules without touching the database.
-- `GET /v1/idgenerator/health` performs a DB connectivity ping and is intended as a Kubernetes readiness/liveness probe.
-- `GET /v1/idgenerator/config` returns the active set of configured ID types (with lengths) and all filter rule thresholds — useful for test framework discovery without hardcoding type names.
-- `GET /v1/idgenerator/version` returns `service_version` (from `pyproject.toml`), `build_time`, and `git_commit` short hash.
-- Error code IDG-004 is returned inside the validate response body (not as an HTTP error code).
+- `GET /v1/idgenerator/config` exposes configured ID types with their lengths and all filter rule parameters — intended for test frameworks and diagnostics.
+- `GET /v1/idgenerator/health` is designed as a Kubernetes readiness/liveness probe; returns IDG-005 if startup incomplete, IDG-006 if DB ping fails.
+- Error code IDG-004 (invalid ID) is returned in the validate response body, not as an HTTP error code.
 
 ## Terminology introduced
 
-- **ID type pool** — a named set of pre-generated IDs (e.g., `farmer`, `household`) from which the service issues one at a time.
-- **AVAILABLE / TAKEN** — the two lifecycle states an ID in the pool can hold.
-- **Verhoeff checksum** — the integrity algorithm used to structurally validate issued IDs.
-- **Filter rules** — 10 configurable constraints (sequence limits, repeating digit limits, digit-group limits, restricted prefixes, restricted numbers) applied during ID generation.
-- **IDG-001 through IDG-006** — the service's named error codes.
+- **ID type** — a named pool of IDs (e.g., `farmer`, `household`), each with its own configured length and filter rules.
+- **AVAILABLE / TAKEN** — the two states an ID transitions through when issued.
+- **Verhoeff checksum** — the checksum algorithm used to validate ID structural integrity.
+- **Filter rules** — configurable numeric constraints (sequence limit, repeating limit, repeating block limit, conjugative even digits limit, digits group limit, reverse digits group limit, not-start-with list, restricted numbers) applied during ID generation and validation.
+- **Response envelope** — the standard JSON wrapper (`id`, `version`, `responsetime`, `response`, `errors`) used by all endpoints.
+- **IDG-001 through IDG-006** — the service's defined error code set.
 
 ## Cross-references
 
 - OpenG2P ID Generator service (platform service)
-- Kubernetes readiness/liveness probe integration (health endpoint)
-- `pyproject.toml` (source of `service_version` in the version endpoint)
+- Kubernetes (health endpoint used as readiness/liveness probe)
+- Verhoeff checksum algorithm (external standard)
 
 ## Notes for synthesis
 
-- The source explicitly explains the HTTP method choice for the issue endpoint (POST not GET) as a REST semantics decision — this rationale is worth carrying into the entity page's Rationale section.
-- The validate endpoint's "200 regardless of validity" design is non-obvious and should be flagged in any entity page covering the public surface.
-- The distinction between IDG-001 (temporary/503) and IDG-002 (permanent/410) is a meaningful operational distinction that entity synthesis should preserve.
-- No authentication or authorisation scheme is mentioned in this document — unclear whether the API is open or gated; synthesis should flag this gap.
+- The source explicitly documents the rationale for using POST on the issue endpoint (state-changing operation), which is worth capturing in any entity page's Rationale section.
+- The semantic distinction between IDG-001 (503, temporary pool exhaustion) and IDG-002 (410, permanent space exhaustion) is non-obvious and worth surfacing in an entity page's State and lifecycle section.
+- IDG-004 is anomalous — it is an error code that never maps to an HTTP error status, only to a response body field. This is worth flagging in the entity page.
+- The config endpoint exposing filter rule parameters implies these rules are runtime-configurable, not hardcoded — worth clarifying in entity synthesis.

@@ -8,13 +8,13 @@ related: []
 tags:
   - iam
   - security
-  - token-handling
-  - cors
+  - tokens
   - csrf
+  - cors
   - keycloak
   - oidc
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 1671c8236e8d1926f9ba9717366864bb7a89881a9ed587661ee2b74c89c1d20c
 source_urls:
@@ -27,37 +27,43 @@ GitBook page at `gitbook/identity-and-access-management/security-controls.md`, p
 
 ## Summary
 
-This source documents the security controls applied across OpenG2P's IAM layer, covering token strategy, HTTP security headers, CORS configuration, and CSRF protection. Access Tokens (issued by Keycloak as OIDC-compliant tokens) are stored in HttpOnly, Secure, SameSite=Lax cookies scoped to `/api` with a 15-minute lifetime; ID Tokens are used only for identity context and must not be used for API authorization. CSRF protection follows the Double Submit Cookie Pattern: a readable `csrf_token` cookie is issued alongside the HttpOnly `access_token`, and backends validate that the `X-CSRF-Token` request header matches the cookie value. Security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-XSS-Protection`) are enforced by IAM APIs, while Content Security Policy is delegated to the Next.js UI layer with an open question about whether `unsafe-inline` is required for styles.
+This document specifies the security controls applied across the OpenG2P IAM layer, covering token strategy, cookie configuration, HTTP security headers, CORS policy, and CSRF protection. OpenG2P uses OIDC-compliant tokens from Keycloak, with a strict separation between the ID Token (identity context only) and the Access Token (API authorization). The Access Token is stored in an HttpOnly, Secure, SameSite=Lax cookie scoped to `/api`, with a 15-minute lifetime. CSRF protection follows the Double Submit Cookie Pattern: a separate `csrf_token` cookie (not HttpOnly) is read by the frontend and submitted as a header, validated server-side in all APIs. CORS is restricted to a whitelist of known staff portal origins with `allow_credentials=True`. Content Security Policy implementation is delegated to the Next.js UI layer, with one open question noted about `style-src 'unsafe-inline'`.
 
 ## Key claims
 
-- OpenG2P uses OIDC-compliant tokens issued by Keycloak; ID Token is for identity context only, Access Token is the authoritative token for API authentication and RBAC.
-- Access Token is stored in an HttpOnly cookie (`HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=900`); this prevents JavaScript access and mitigates XSS token theft.
-- The cookie `Domain` attribute is set to `.dev.openg2p.org` (pattern: `.<env>.<domain>`), enabling sharing across subdomains within the same environment.
-- CSRF protection uses the Double Submit Cookie Pattern: `csrf_token` is a non-HttpOnly cookie readable by the frontend; backends reject requests where `X-CSRF-Token` header does not match the `csrf_token` cookie.
-- CORS `allow_credentials = True` is set, requiring strict origin whitelisting; allowed origins include `staff-portal.openg2p.org`, `registry-staff-portal.openg2p.org`, and `pbms-staff-portal.openg2p.org`.
-- Security headers enforced by IAM APIs: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-XSS-Protection: 1; mode=block`.
-- Content Security Policy is implemented by the Next.js UI layer, not by IAM APIs; the policy includes `connect-src 'self' https://*.openg2p.org` and blocks frames with `frame-ancestors 'none'`.
-- The source explicitly flags `style-src 'unsafe-inline'` as an open question — it is present in the documented CSP but marked uncertain.
+- OpenG2P uses Keycloak as the Identity Provider issuing OIDC-compliant ID and Access Tokens.
+- The ID Token is used only during the authentication phase for user context; it must NOT be used for API authorization.
+- The Access Token is the sole authoritative token for API authentication, role extraction, and RBAC enforcement.
+- Access Token is stored in an HttpOnly cookie (`access_token`) with attributes: `Secure`, `SameSite=Lax`, `Path=/api`, `Max-Age=900` (15 minutes), `Domain=.dev.openg2p.org`.
+- The `Domain=.dev.openg2p.org` pattern enables subdomain sharing within a single environment; format is `<env>.<domain>`.
+- IAM APIs enforce three security headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-XSS-Protection: 1; mode=block`.
+- CORS `allow_origins` is restricted to specific staff portal domains: `staff-portal.openg2p.org`, `registry-staff-portal.openg2p.org`, `pbms-staff-portal.openg2p.org`.
+- CORS `allow_credentials=True` requires strict origin whitelisting and enables automatic cookie transmission.
+- CSRF protection uses the Double Submit Cookie Pattern: a `csrf_token` UUID cookie (not HttpOnly, so JS-readable) paired with an `X-CSRF-Token` request header.
+- Backend CSRF validation checks that the `X-CSRF-Token` header matches the `csrf_token` cookie on every state-changing request.
+- The full authentication flow: IdP issues tokens → IAM API sets HttpOnly `access_token` cookie and `csrf_token` cookie → frontend reads csrf_token and adds it as a header on each request → backend validates both.
+- Content Security Policy is the responsibility of the Next.js UI layer; the policy draft includes `connect-src 'self' https://*.openg2p.org`.
+- Cookie-based token storage was chosen specifically to protect against XSS (tokens inaccessible to JavaScript).
 
 ## Terminology introduced
 
-- **Double Submit Cookie Pattern** — CSRF mitigation where a readable cookie value must be echoed as a request header; the server validates both match.
-- **HttpOnly cookie** — browser cookie attribute preventing JavaScript read access, used here to protect the Access Token.
-- **SameSite=Lax** — cookie attribute limiting cross-site sending, providing baseline CSRF protection.
-- **ID Token** — OIDC token representing authenticated user identity; OpenG2P restricts its use to session/user context, not API authorization.
-- **Access Token** — OIDC token used for API authentication and RBAC; the primary security token in OpenG2P's IAM design.
+- **Double Submit Cookie Pattern** — CSRF mitigation where the same token value is sent both as a cookie and as a request header; the server validates they match.
+- **HttpOnly cookie** — browser cookie flag that prevents JavaScript access, used to protect the access token against XSS theft.
+- **SameSite=Lax** — cookie attribute that blocks cross-site POST requests while allowing same-site and top-level navigation, providing CSRF resistance.
+- **ID Token** — OIDC token representing authenticated user identity; used for session/user context only, not for API authorization decisions.
+- **Access Token** — OIDC token granting API access; the primary security token used for RBAC enforcement in OpenG2P backends.
 
 ## Cross-references
 
 - Keycloak (Identity Provider issuing OIDC tokens)
-- OpenG2P IAM API (enforces headers, issues cookies, validates CSRF)
-- Staff Portal, Registry Staff Portal, PBMS Staff Portal (listed as CORS allowed origins)
-- Next.js UI layer (responsible for implementing Content Security Policy)
+- OpenG2P IAM API (sets and validates cookies, enforces CSRF and security headers)
+- Staff Portal, Registry Staff Portal, PBMS Staff Portal (whitelisted CORS origins)
+- Next.js UI layer (responsible for Content Security Policy implementation)
+- OpenG2P RBAC / IAM system (consumes Access Token for role extraction)
 
 ## Notes for synthesis
 
-- The `style-src 'unsafe-inline'` directive in the CSP is explicitly flagged as uncertain in the source (highlighted with a question "Do we need this?? Can our UI work without this?") — entity or concept pages on IAM security should note this as unresolved.
-- The source documents section 6 twice (both "End-to-End Flow" and "Security Guarantees" are labelled `## 6`), indicating a minor authoring error in the source; content is not duplicated.
-- The token lifetime (Max-Age=900, 15 minutes) applies to both `access_token` and `csrf_token` cookies per the documented configuration.
-- No mention of refresh token handling or token rotation in this source — a potential gap for the IAM entity page.
+- The document has an open, unresolved question inline: `style-src 'unsafe-inline'` in the CSP draft is marked with a question about whether the UI requires it. This is a gap that should be flagged when synthesising the IAM security concept or any entity page covering the UI layer.
+- The `Max-Age=900` (15 minutes) applies to both the `access_token` and `csrf_token` cookies; the document does not describe token refresh or session extension behaviour.
+- The CORS whitelist is environment-agnostic in the example (uses production domains); the cookie `Domain` attribute uses `dev` subdomain in examples — the relationship between environments and CORS config is not explained.
+- Section numbering in the source skips from 1.5 to 1.7 (no 1.6); no content appears to be missing, but the gap is worth noting.

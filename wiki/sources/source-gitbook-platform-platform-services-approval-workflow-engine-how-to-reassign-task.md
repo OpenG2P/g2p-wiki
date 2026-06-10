@@ -6,15 +6,15 @@ slug: >-
 sources:
   - >-
     gitbook/platform/platform-services/approval-workflow-engine/how-to/reassign-task.md
-related:
-  - concept-approval-workflow
+related: []
 tags:
   - awe
-  - approval-workflow
-  - administration
+  - approval-workflow-engine
+  - how-to
+  - admin
   - task-management
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 3281b572e05fbf6fb6c8550f367ad41a997676e5856eb89116760f6c8b14c9ba
 source_urls:
@@ -23,35 +23,37 @@ source_urls:
 ---
 ## Origin
 
-GitBook how-to guide at `gitbook/platform/platform-services/approval-workflow-engine/how-to/reassign-task.md`, part of the Approval Workflow Engine (AWE) platform services documentation.
+GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/how-to/reassign-task.md` — a how-to guide within the Approval Workflow Engine (AWE) platform services section.
 
 ## Summary
 
-This how-to guide describes the admin procedure for reassigning a stuck or mis-routed task in the AWE admin portal. Reassignment is a privileged operation restricted to users with the `AWE_ADMIN` role. When a task is reassigned, the original task is closed with a `reassigned` status and a new task is created for the new assignee, preserving the original due date. The guide also distinguishes reassignment (one-off fix) from delegation (preferred for planned leave coverage).
+This page describes the admin procedure for reassigning an open AWE task that is stuck or blocked. An `AWE_ADMIN` user navigates to the request in the AWE admin portal, selects the open task, and assigns it to a new user via their user id. The original task is closed with status `reassigned` and a new task is created for the new assignee, preserving the original `due_at` deadline. For recurring or leave-based coverage, the source recommends delegation instead of manual reassignment.
 
 ## Key claims
 
-- Reassignment is performed via the AWE admin portal: navigate to **Requests**, open a request by ID, find the open task in the **Stages** card, and click **Reassign**.
-- The new assignee is identified by user ID (e.g. `u-bob`).
-- A reason field is available at reassignment time; it is optional but recommended for audit purposes.
-- The original task is closed with status `reassigned` upon reassignment.
-- A new task is created for the new assignee with the original `due_at` value preserved.
-- The new task's row displays "(reassigned from <original_user>)" for traceability.
-- Reassign is restricted to `AWE_ADMIN` role holders.
-- For planned absence coverage, delegation is preferred over reassignment because delegation auto-applies to future tasks.
+- Reassign is accessible from the **Requests** view in the AWE admin portal, on a per-task row within the **Stages** card.
+- The original task is closed with status `reassigned`; a brand-new task is created for the new assignee.
+- The new task preserves the original `due_at` value from the reassigned task.
+- The new task row displays a provenance note: "(reassigned from <original_user>)".
+- A reason field is prompted at reassignment time; it is optional but recommended for audit purposes.
+- Reassign is restricted to the `AWE_ADMIN` role.
+- For ongoing or leave-based coverage, delegation (a separate feature) is preferred over manual reassignment because it auto-applies to future tasks.
 
 ## Terminology introduced
 
-- **Reassign** — admin action that closes an existing task (`reassigned` status) and creates a fresh task for a different user, preserving the original due date.
-- **AWE_ADMIN** — the role required to perform task reassignment in the Approval Workflow Engine.
-- `due_at` — the due date/time field on an AWE task, preserved across reassignment.
-- **Delegation** — an alternative AWE mechanism for leave coverage that automatically routes future tasks; contrasted with one-off reassignment.
+- **Reassign** — an admin action that closes an open task and creates a fresh task for a different user, preserving the deadline.
+- `reassigned` — the terminal task status applied to the original task after a reassign operation.
+- `AWE_ADMIN` — the role required to perform reassignment in the AWE admin portal.
+- **Delegation** — a related AWE feature (distinct from reassign) that auto-applies future task routing to a substitute user; suited for leave coverage scenarios.
+- `due_at` — the deadline field on a task, preserved across reassignment.
 
 ## Cross-references
 
 - Approval Workflow Engine (AWE) admin portal
-- AWE delegation feature (referenced via `delegation.md` sibling page)
+- AWE delegation feature (referenced as an alternative for leave coverage)
 
 ## Notes for synthesis
 
-The source is a short procedural how-to with no ambiguities. It implicitly confirms that AWE tasks have at minimum: a status field (with at least the `reassigned` value), a `due_at` field, an assignee field, and an audit reason field. The distinction between reassignment and delegation is noted but delegation mechanics are not described here — the synthesis pass should look for a sibling delegation page to complete that picture.
+- The delegation feature is referenced but not described in this source; a sibling page (`delegation.md`) presumably covers it. The entity or concept page for AWE should distinguish reassign (one-off admin action) from delegation (policy-based automatic routing).
+- No information is given about whether reassignment triggers notifications to the new assignee or to the original assignee.
+- No information on whether reassign can be undone or whether the audit log captures the admin who performed it beyond the reason field.

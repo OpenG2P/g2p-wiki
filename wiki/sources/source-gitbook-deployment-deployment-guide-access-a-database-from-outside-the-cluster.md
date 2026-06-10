@@ -12,10 +12,9 @@ tags:
   - database
   - kubectl
   - port-forwarding
-  - postgresql
-  - kubernetes
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - operations
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: d11e5f773272104521cb56bc261c82179b8f66419c76e3e65bc02dbee13f1713
 source_urls:
@@ -24,35 +23,32 @@ source_urls:
 ---
 ## Origin
 
-GitBook post-deployment guide at `gitbook/deployment/deployment-guide/access-a-database-from-outside-the-cluster.md`.
+GitBook deployment guide page at `gitbook/deployment/deployment-guide/access-a-database-from-outside-the-cluster.md`, categorised as a post-deployment operations guide.
 
 ## Summary
 
-This guide explains how to connect to a Kubernetes-hosted database from an external machine using `kubectl` port-forwarding. It covers the prerequisite steps of installing and configuring `kubectl` with a kubeconfig file downloaded from Rancher UI, then walks through the procedure of identifying the target PostgreSQL pod, forwarding a local port to the pod's database port, and connecting via `psql`. The guide is scoped to the PostgreSQL databases deployed within an OpenG2P environment namespace and applies as a post-deployment operational task.
+This guide describes how to connect to a PostgreSQL database running inside a Kubernetes cluster from a local machine using `kubectl port-forward`. It covers the prerequisites of installing and configuring `kubectl` with a kubeconfig file downloaded from Rancher UI, then provides the three-step procedure: identify the target database pod, establish a port-forward tunnel, and connect via `psql`. The port-forward process must remain running in the foreground for the duration of the session.
 
 ## Key claims
 
-- `kubectl` must be installed and configured with a kubeconfig file obtained from the Rancher UI before attempting database access.
-- The kubeconfig file should be placed at `$HOME/.kube/config` with permissions set to `400` and the `KUBECONFIG` environment variable exported.
-- Database pods are identified by running `kubectl get pods -n <namespace> | grep postgresql-0`.
-- Port-forwarding is performed with `kubectl port-forward -n <namespace> pod/<pod-name> <local-port>:<pod-port>` (example uses `social-registry-postgresql-0` on port `5432`).
-- The database connection is made via `psql -h localhost -p 5432 -U <dbuser> -d <database>` once port-forwarding is active.
-- The `kubectl port-forward` process must remain running in the foreground for the duration of the database session.
-- The local port used for forwarding must not already be in use by another local service.
+- `kubectl` must be installed and configured with a kubeconfig file obtained from Rancher UI before accessing cluster databases.
+- The kubeconfig file should be placed at `$HOME/.kube/config` with permissions set to `400`.
+- The target database pod is identified by grepping for `postgresql-0` in the relevant namespace: `kubectl get pods -n <namespace> | grep postgresql-0`.
+- Port-forwarding is performed with `kubectl port-forward -n <namespace> pod/<pod-name> <local-port>:<pod-port>`; the example uses `social-registry-postgresql-0` on port `5432`.
+- Once the tunnel is open, connection is made via standard `psql`: `psql -h localhost -p <local-port> -U <dbuser> -d <database>`.
+- The `kubectl port-forward` command must remain running in the foreground; the local port must not be in use by another process.
 
 ## Terminology introduced
 
-- **port-forwarding** — the `kubectl` mechanism used to tunnel a local port to a pod port inside the Kubernetes cluster, enabling external database access without exposing the service publicly.
-- **kubeconfig** — the configuration file (downloaded from Rancher UI) that grants `kubectl` access to a specific Kubernetes cluster.
+- **kubeconfig** — Kubernetes cluster access configuration file, downloaded from Rancher UI and placed at `$HOME/.kube/config`.
+- **port-forwarding** — the `kubectl port-forward` mechanism for tunnelling a local port to a pod port inside the cluster without exposing a NodePort or LoadBalancer service.
 
 ## Cross-references
 
-- Rancher UI — used as the source for downloading the kubeconfig file.
-- Social Registry — referenced as an example deployment whose PostgreSQL pod (`social-registry-postgresql-0`) is used to illustrate the port-forward command.
-- PostgreSQL — the database engine used in OpenG2P Kubernetes deployments.
+- Social Registry (example pod: `social-registry-postgresql-0`)
+- Rancher UI (used to download the kubeconfig file)
+- Kubernetes cluster namespaces (e.g., `dev`)
 
 ## Notes for synthesis
 
-- The guide is generic to any PostgreSQL pod in any OpenG2P namespace; the Social Registry example is illustrative, not exhaustive.
-- No mention of credential management (how to obtain `<dbuser>` or `<database>` values) — this is a gap for operators following the guide.
-- Assumes Rancher is the cluster management layer; environments not using Rancher would need an alternative kubeconfig source.
+None. The guide is self-contained and unambiguous. The example namespace (`dev`) and pod name (`social-registry-postgresql-0`) are illustrative, not prescriptive — actual values depend on the deployment.

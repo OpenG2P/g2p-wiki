@@ -6,12 +6,13 @@ sources:
   - gitbook/platform/architecture/platform-tech-architecture.md
 related: []
 tags:
-  - platform
   - architecture
+  - platform
   - tech-architecture
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
-confidence: low
+  - diagram
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
+confidence: needs-review
 source_hash: 97e8c9c5d92680122aad765b8664cc2d40320f4a877448d9b7dacc0e32ecc338
 source_urls:
   - >-
@@ -23,21 +24,20 @@ GitBook page at `gitbook/platform/architecture/platform-tech-architecture.md`, u
 
 ## Summary
 
-This page presents the OpenG2P Platform Tech Architecture exclusively as a single diagram image (`OpenG2P Tech Architecture.jpg`). There is no accompanying textual description, narrative, or component enumeration. The page's entire informational content is conveyed through the visual diagram, making it impossible to extract structured claims without inspecting the image asset itself.
+This source consists entirely of a single embedded image (`OpenG2P Tech Architecture.jpg`) with the caption "OpenG2P platform Tech Architecture." No prose, labels, or textual description accompanies the diagram. Because the source contains no machine-readable text beyond the title and image caption, no architectural claims can be extracted or cited from this document alone; the content is exclusively visual.
 
 ## Key claims
 
-- OpenG2P has a documented platform-level technical architecture represented as a diagram.
-- The architecture diagram is stored as `OpenG2P Tech Architecture.jpg` in the GitBook assets folder.
+- The OpenG2P platform has a documented tech architecture represented as a diagram stored at `.gitbook/assets/OpenG2P Tech Architecture.jpg`.
 
 ## Terminology introduced
 
-- (none — no textual definitions present in this source)
+- (none — source contains no textual definitions)
 
 ## Cross-references
 
-- OpenG2P Platform (the subject of the architecture diagram)
+- (none — source contains no textual cross-references)
 
 ## Notes for synthesis
 
-This source is content-poor: the entire page is a single embedded image with no alt-text body, no component list, and no narrative. The architecture diagram itself cannot be read by the synthesis pass without image-understanding support. Any entity or concept pages that want to describe the platform architecture should seek a companion text source (e.g., a prose architecture overview page) or treat this page as a pointer to the visual asset only. Confidence is set to `low` because no substantive textual claims can be extracted.
+This source is effectively content-free for text-based synthesis. The architectural diagram image would need to be read visually (e.g., via a multimodal pass over the `.gitbook/assets/OpenG2P Tech Architecture.jpg` asset) to extract any architectural claims. Until that pass runs, no entity or concept pages should cite this source as evidence. Flagged `needs-review` accordingly.

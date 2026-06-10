@@ -1,5 +1,5 @@
 ---
-title: Previous Releases README
+title: Previous Releases — OpenG2P Platform
 type: source
 slug: source-gitbook-releases-previous-releases-readme
 sources:
@@ -8,9 +8,9 @@ related: []
 tags:
   - releases
   - versioning
-  - modules
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - platform
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: fcf1c26bfc7b65992cfccbd81f72742abe8aff542c67e7815c3ce83610911295
 source_urls:
@@ -18,27 +18,27 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/releases/previous-releases/README.md` in the OpenG2P documentation repository.
+GitBook page at `gitbook/releases/previous-releases/README.md`, under the Releases section of the OpenG2P documentation.
 
 ## Summary
 
-This page serves as a brief notice about the release strategy change in the OpenG2P platform. Version 1.1.0 was the last monolithic platform-wide release. From that point forward, OpenG2P shifted to a module-wise release model, directing readers to find release information under each individual module's documentation.
+This page is a brief transitional notice in the OpenG2P documentation. It marks version 1.1.0 as the last overall platform-level release and announces a shift in release strategy: going forward, all releases are made module-wise rather than as a single platform bundle. Readers are directed to consult the release notes under each individual module.
 
 ## Key claims
 
-- Version 1.1.0 was an overall OpenG2P platform release (a unified release covering the entire platform).
-- After version 1.1.0, the release strategy changed: all releases are made module-wise, not platform-wide.
-- Release information for versions after 1.1.0 is found under each individual module's section.
+- Version 1.1.0 was an overall OpenG2P platform release.
+- After 1.1.0, OpenG2P shifted to module-wise releases rather than platform-wide releases.
+- Release information for versions after 1.1.0 is found under each module's own release section.
 
 ## Terminology introduced
 
-- **Module-wise releases** — a release model where each OpenG2P module is versioned and released independently, rather than as a unified platform bundle.
+- **Module-wise releases** — the post-1.1.0 release strategy where each OpenG2P module is released independently rather than as part of a unified platform bundle.
 
 ## Cross-references
 
-- OpenG2P platform (version 1.1.0 as the last unified release)
-- Individual OpenG2P modules (each carrying their own release information going forward)
+- OpenG2P platform (version 1.1.0)
+- Individual OpenG2P modules (each with their own release cadence after 1.1.0)
 
 ## Notes for synthesis
 
-The source is extremely sparse — just a single warning-hint block. It confirms a strategic shift in release cadence but provides no detail on which modules exist, their versions, or timelines. Entity and comparison pages covering specific modules should note that release history prior to module-wise releases is captured under the unified 1.1.0 tag.
+The page is very sparse — it is purely a redirect notice. It implies that 1.1.0 was a milestone version marking an architectural or governance shift in how the platform is released, but provides no further detail on the motivation. Any synthesis of the release history or versioning strategy should note the 1.1.0 boundary explicitly.

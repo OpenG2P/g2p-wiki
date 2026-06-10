@@ -11,9 +11,8 @@ tags:
   - postgresql
   - barman
   - disaster-recovery
-  - wal-archiving
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: de0d780cacd35fe83aa8a0febc483d40ba52b6ef6f3cd4efca81029668832138
 source_urls:
@@ -26,43 +25,36 @@ GitBook page at `gitbook/deployment/deployment-guide/implement-backup-with-barma
 
 ## Summary
 
-This source describes how to set up Barman for PostgreSQL backup and point-in-time recovery in an OpenG2P deployment context. The architecture places Barman on a dedicated backup server (server-b) with PostgreSQL running on an EC2 instance (server-a), connected via SSL and mutual SSH trust. The guide covers WAL archiving configuration, base backup creation, and a full recovery test cycle. A notable post-recovery issue is documented: restoring a PostgreSQL backup reverted credentials, causing the Odoo application (used by the registry) to fail authentication until passwords were manually re-synchronised between PostgreSQL and Kubernetes secrets.
+This guide documents how to set up Barman for PostgreSQL backup and recovery in an OpenG2P deployment context. The architecture places Barman on a dedicated server (server-b) with PostgreSQL running on a separate host (server-a, an EC2 instance), connected via SSL and bidirectional SSH trust. The guide covers WAL archiving configuration, base backup creation, and a full recovery test cycle. A notable operational lesson emerges from the recovery test: restoring a database reverts PostgreSQL credentials to the backup snapshot state, causing a credential mismatch with application Kubernetes secrets that must be manually resolved after recovery.
 
 ## Key claims
 
-- Barman is preferred over cron-based backups because it ensures data consistency, manages WAL archiving continuously, and supports point-in-time recovery.
-- The reference architecture has Barman installed on a local/dedicated server-b and PostgreSQL on an Amazon EC2 instance (server-a), with SSL securing the connection.
-- Mutual SSH trust is required between `postgres@server-a` and `barman@server-b` for WAL shipping and remote base backups.
-- Barman is installed via `sudo apt-get install barman barman-cli`; the install creates the `barman` system user automatically.
-- The `/etc/barman.conf` global section sets `backup_method = rsync`, `compression = gzip`, `reuse_backup = link`, and `archiver = on`.
-- Per-server configuration defines `retention_policy = RECOVERY WINDOW OF 7 days` and `wal_retention_policy = main`.
-- WAL archiving on server-a is enabled by setting `archive_mode = on` and `archive_command` (rsync to `streaming_wals_directory` on server-b) in `postgresql.conf`.
-- A base backup is triggered from server-b with `barman backup server-a`; output includes backup ID, timestamp, and size.
-- Recovery is performed from server-b using `barman recover server-a <BACKUP_ID> /var/lib/postgresql/18/main --remote-ssh-command "ssh postgres@server-a"`, after which PostgreSQL must be manually restarted.
-- After recovery, a credential mismatch between restored PostgreSQL user passwords and Kubernetes secrets caused Odoo pod redirect loops and startup failures.
-- Resolution required identifying the Odoo pod's `POSTGRES_*` env vars, running `ALTER USER ... WITH PASSWORD` on server-a to match, and rolling out the Odoo deployment restart.
-- The registry Helm chart was installed in Kubernetes and connected to the Barman-managed PostgreSQL instance to validate the full backup-and-restore cycle.
+- Barman provides WAL archiving, point-in-time recovery, and data consistency guarantees that simple cron-based backup solutions do not.
+- The reference architecture uses `backup_method = rsync` with `archiver = on` and gzip compression, with a 7-day recovery window retention policy.
+- Bidirectional SSH trust must be established between `postgres@server-a` and `barman@server-b` for WAL shipping and base backup triggering.
+- WAL archiving uses `rsync` via PostgreSQL's `archive_command` parameter; a single missing or corrupted WAL file will cause recovery to fail.
+- A registry Helm chart was deployed to Kubernetes connected to the Barman-managed PostgreSQL instance as the test application.
+- After database recovery, PostgreSQL credentials revert to the backup-time state, causing credential mismatch with application Kubernetes secrets (Odoo in this case); the fix is to update the PostgreSQL user password to match the value in Kubernetes secrets and restart application pods.
+- Recovery is initiated from server-b using `barman recover server-a <BACKUP_ID> /var/lib/postgresql/18/main --remote-ssh-command "ssh postgres@server-a"`; PostgreSQL must be manually restarted after recovery completes.
 
 ## Terminology introduced
 
-- **Barman** — PostgreSQL backup and recovery manager; manages WAL archiving and point-in-time recovery.
-- **WAL (Write-Ahead Log)** — PostgreSQL's continuous change log; individual WAL files must all be intact for recovery to succeed.
-- **Base backup** — full binary copy of the PostgreSQL data directory; serves as the foundation to which WAL files are applied during recovery.
-- **Point-in-time recovery (PITR)** — restoring a database to an exact moment before failure or data loss using a base backup plus WAL replay.
-- **streaming_wals_directory** — the directory on the Barman server where WAL files are archived, discoverable via `barman show-server`.
-- **server-a / server-b** — naming convention used in the guide: server-a is the PostgreSQL host; server-b is the Barman backup host.
+- **Barman** — PostgreSQL backup and recovery manager; runs on a dedicated backup server.
+- **WAL archiving** — continuous shipping of Write-Ahead Log files from PostgreSQL to the Barman server; foundation for point-in-time recovery.
+- **Base backup** — full binary copy of the PostgreSQL data directory; WAL files are applied on top during restore.
+- **Recovery window** — Barman retention policy unit; `RECOVERY WINDOW OF 7 days` retains enough backups to restore to any point in the last 7 days.
+- **server-a / server-b** — guide's naming convention for PostgreSQL host and Barman host respectively.
 
 ## Cross-references
 
-- Registry Helm chart (installed in Kubernetes and used to generate test data and validate recovery)
-- Odoo application (registry application layer whose database credentials must be re-synchronised after restore)
-- Amazon EC2 (hosting platform for the PostgreSQL server in the reference architecture)
-- Kubernetes secrets (store Odoo database credentials; must match restored PostgreSQL user passwords)
-- PostgreSQL (`pg_hba.conf`, `postgresql.conf`, WAL archiving configuration on server-a)
+- OpenG2P registry Helm chart (used as the test application deployed against the backed-up PostgreSQL instance)
+- Odoo application (the application layer whose Kubernetes secrets must be synchronised with PostgreSQL credentials after recovery)
+- Kubernetes (cluster where the registry Helm chart is deployed; `kubectl` commands used for credential synchronisation and pod management)
+- Amazon EC2 (hosting the PostgreSQL server in the reference architecture)
 
 ## Notes for synthesis
 
-- The post-recovery credential mismatch is a practically important operational gotcha: any backup restore will revert PostgreSQL passwords to the backup snapshot, requiring manual re-alignment with whatever credentials are stored in Kubernetes secrets. This is worth surfacing prominently in any deployment or disaster-recovery entity/playbook page.
-- The guide uses PostgreSQL 18 (`/var/lib/postgresql/18/main`) in the recovery command, which is unusually new; synthesis passes should note this may be a version-specific detail or a typo for an older version.
-- The source mixes setup instructions with a narrative of an actual test run (Helm chart install, user creation, intentional uninstall/reinstall); synthesis should treat the procedural steps as normative and the narrative as illustrative.
-- No mention of automated monitoring or alerting for failed WAL shipping; a gap worth tracking for completeness of the disaster-recovery picture.
+- The credential mismatch problem after recovery is a concrete operational pitfall specific to Kubernetes-deployed applications backed by external PostgreSQL — worth surfacing in any deployment or operations playbook.
+- The guide uses PostgreSQL 18 in the recovery path (`/var/lib/postgresql/18/main`) which is noteworthy given PostgreSQL 18 is not yet GA as of the knowledge cutoff; this may be a typo for an earlier version.
+- No mention of monitoring, alerting, or scheduled backup verification — gap for an operations-focused synthesis pass.
+- The guide conflates Barman setup instructions (generic) with OpenG2P-specific deployment observations; synthesis should separate the two when building an operations playbook.

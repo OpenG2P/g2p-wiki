@@ -12,9 +12,8 @@ tags:
   - kubernetes
   - resource-optimization
   - scaling
-  - operations
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 326f66141cd8ae6dac6dc0905397c646fde9d3c01668ff305fc7c88e87979abc
 source_urls:
@@ -23,31 +22,33 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/deployment-guide/scaling-down-an-environment-to-optimize-resource-usage.md`, part of the OpenG2P deployment guide.
+GitBook page at `gitbook/deployment/deployment-guide/scaling-down-an-environment-to-optimize-resource-usage.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-This source documents a bash-scripted approach to scaling Kubernetes workloads down to zero replicas during idle periods and back up to one replica when needed. The technique targets Deployments and StatefulSets within a specified namespace, iterating over each resource and applying `kubectl scale` commands. The primary motivation is cost and resource optimization in cloud environments — freeing CPU, memory, and storage when environments (typically testing, staging, or development) are inactive. Two scripts are provided: one for scaling down to 0 replicas and one for scaling up to 1 replica.
+This source describes a Kubernetes resource optimization technique for OpenG2P environments where idle or unused namespaces (e.g., dev, staging) can have all their Deployments and StatefulSets scaled to 0 replicas to free CPU, memory, and storage. Two shell scripts are provided: one that scales all workloads in a given namespace down to 0 replicas, and a complementary script that scales them back up to 1 replica. The process uses `kubectl scale` iterated over all Deployments and StatefulSets in a namespace. The approach is intended for non-production environments during inactive periods, not for production workloads.
 
 ## Key claims
 
-- Scaling Kubernetes Deployments and StatefulSets to 0 replicas stops all workloads and frees CPU, memory, and storage without impacting availability during inactive periods.
-- The scale-down script iterates all Deployments and StatefulSets in a given namespace and sets replicas to `0` using `kubectl scale`.
-- The scale-up script restores the same resources to `1` replica, returning the environment to an operational state.
-- The namespace defaults to `default` if not specified as a script argument.
-- Scripts require `kubectl` to be installed and properly configured with cluster access permissions.
-- The approach is described as particularly useful for testing, staging, or development environments.
+- Scaling Deployments and StatefulSets to 0 replicas stops all workloads in a namespace and frees CPU, memory, and storage without permanently removing any resources.
+- A bash script iterating `kubectl -n $NAMESPACE get deployments -o name` and `kubectl -n $NAMESPACE get statefulsets -o name` can automate namespace-wide scale-down.
+- Scale-up restores replicas to 1 (not the original replica count); the scripts do not preserve pre-scale-down replica counts.
+- The scripts accept a namespace argument and default to `default` if none is supplied.
+- `kubectl` must be installed and configured with sufficient cluster permissions before running the scripts.
+- The intended use cases are testing, staging, and development environments — not production.
 
 ## Terminology introduced
 
-- **Scaling down** — setting Kubernetes Deployment and StatefulSet replicas to 0 to stop workloads and reclaim resources.
-- **Scaling up** — restoring replicas to 1 to resume workload operation.
+- **Scaling down** — setting replica count to 0 for all Deployments and StatefulSets in a namespace to halt workloads and reclaim resources.
+- **Scaling up** — restoring replica count to 1 for all Deployments and StatefulSets in a namespace to resume operation.
 
 ## Cross-references
 
-- Kubernetes (Deployments, StatefulSets, kubectl)
-- OpenG2P deployment guide
+- Kubernetes Deployments and StatefulSets (Kubernetes concepts, not OpenG2P-specific)
+- OpenG2P deployment guide (parent section in GitBook)
 
 ## Notes for synthesis
 
-The scripts scale up only to 1 replica, not to any previously configured replica count — this is a simplification that may be insufficient for production workloads. The source does not mention automation scheduling (e.g., cron jobs) to trigger these scripts; the cache-cleanup cron job guide in the same deployment section may be a related pattern worth cross-referencing.
+- The scale-up script restores to exactly 1 replica regardless of the original count. This is a lossy operation for any workload originally running more than 1 replica; synthesis passes covering the deployment entity should flag this limitation.
+- No mention of Horizontal Pod Autoscalers (HPAs) — if HPAs are present, scaling to 0 may conflict with HPA minimum replica settings. This is a gap worth noting in any deployment entity page.
+- Source is narrowly procedural; it contributes no information about OpenG2P module architecture, data models, or business logic.

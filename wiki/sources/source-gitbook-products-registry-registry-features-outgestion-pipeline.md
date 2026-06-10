@@ -1,5 +1,5 @@
 ---
-title: Outgestion Pipeline (Features)
+title: Outgestion Pipeline
 type: source
 slug: source-gitbook-products-registry-registry-features-outgestion-pipeline
 sources:
@@ -8,41 +8,61 @@ related: []
 tags:
   - registry
   - outgestion
+  - websub
+  - celery
   - pipeline
-  - features
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
-confidence: low
-source_hash: 8c811d6363e3090735e86b050a1fe834f864f887c0427590192b39ab66ad62c0
+  - data-delivery
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
+confidence: high
+source_hash: 4fb1b81d9a09056d16b992d6a946a912f528dfde44f6567284dee0cf265a522c
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/features/outgestion-pipeline
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/features/outgestion-pipeline.md`, under the Registry product's Features section.
+GitBook page at `gitbook/products/registry/registry/features/outgestion-pipeline.md`, part of the Base Registry product documentation under Features.
 
 ## Summary
 
-This page is a stub marked explicitly as under development. It announces that the Registry supports an outgestion pipeline — a mechanism to push data to external systems via templates and events — but contains no substantive content. Section headings (Overview, How it works, Template-based transformation, Topic configuration) indicate the intended structure. The page cross-references a design document at `gitbook/products/registry/registry/design/outgestion-pipeline.md` for deeper detail.
+The Base Registry outgestion pipeline is a fully asynchronous, event-driven mechanism that pushes registry data changes to external partner systems. It is triggered when a change request is approved, and operates in three independent Celery-worker phases: topic registration with a WebSub hub, Jinja2-template-based data transformation (with optional JSON-LD expansion), and publication to the WebSub hub for fan-out to subscribers. Templates are stored in MinIO and managed via the staff portal API without requiring code changes. Every outgoing record carries per-stage status tracking (PENDING → PROCESSING → PROCESSED → FAILED) with attempt counts and last-error fields for observability.
 
 ## Key claims
 
-- The Registry product has an outgestion pipeline feature.
-- The pipeline pushes data to external systems using templates and events.
-- Template-based transformation is part of the outgestion mechanism.
-- Topic configuration is a component of the pipeline (implying an event/messaging model).
+- The outgestion pipeline is triggered by change-request approval in the registry — it does not require external systems to poll.
+- Delivery uses the W3C WebSub protocol; the registry publishes to a hub which distributes to subscribers.
+- Data transformation uses Jinja2 templates stored in MinIO; templates are decoupled from code and can be updated at runtime.
+- JSON-LD expansion can be applied to input data before Jinja2 rendering, enabling DCI and linked-data interoperability.
+- The three pipeline stages (topic registration, transformation, publishing) run independently via Celery workers, enabling independent scaling, fault isolation, and per-stage automatic retries.
+- Each outgestion topic pairs a register (e.g., Farmer Register) with a data model (e.g., DCI v1) and a WebSub topic URL.
+- Topics can be activated, deactivated, re-registered, or deleted through the staff portal with role-based permissions.
+- Per-record traceability includes: originating user and change request, transformation stage state, publishing stage state, and partner attribution (`changed_by_partner_id`).
+- Outgestion is the mirror of ingestion: ingestion maps external schema → registry format; outgestion maps registry format → external schema.
 
 ## Terminology introduced
 
-- **Outgestion pipeline** — a Registry mechanism for pushing data out to external systems, as distinct from ingestion (pulling data in).
-- **Template-based transformation** — a pattern for shaping outgoing data using templates before dispatch.
-- **Topic configuration** — configuration of messaging topics used to route outgoing events.
+- **Outgestion pipeline** — the registry's push mechanism for delivering change data to external partner systems.
+- **Outgestion topic** — a configuration object pairing a register, a data model, and a WebSub topic URL; acts as a delivery channel.
+- **WebSub** — W3C publish/subscribe protocol used for event delivery from the registry hub to partner subscribers.
+- **Jinja2 outgestion template** — a template file stored in MinIO that maps registry internal format to a partner's expected schema.
+- **JSON-LD expansion** — optional pre-processing of registry data to linked-data format before template rendering, used for DCI interoperability.
+- **changed_by_partner_id** — field on outgestion records that attributes an outgoing change to the originating partner, when applicable.
 
 ## Cross-references
 
-- Registry design document for the outgestion pipeline (sibling page at `registry/design/outgestion-pipeline.md`)
+- Base Registry (the system owning this pipeline)
+- WebSub hub (external protocol infrastructure)
+- Celery workers (async task processing layer)
+- MinIO (object storage for Jinja2 templates)
+- Staff Portal API (management surface for topics and templates)
+- DCI (Digital Convergence Initiative) — referenced as a linked-data standard for JSON-LD interoperability
+- Farmer Register — cited as an example register in topic configuration
+- Ingestion pipeline — the symmetric inbound counterpart to outgestion
 
 ## Notes for synthesis
 
-The page is entirely a placeholder — all body sections are empty. No claims beyond the section headings and the description field can be verified from this source. The design page referenced (`registry/design/outgestion-pipeline.md`) is the authoritative source and should be read in conjunction with this features page. Confidence is set to `low` because the source provides only headings with no substantive content.
+- The source references a sibling design page at `../design/outgestion-pipeline.md` — that page likely contains lower-level architectural detail worth ingesting separately.
+- The source does not name the specific Celery task names or queue configuration; those details should be sourced from code.
+- No explicit mention of authentication/authorization between the registry and the WebSub hub — worth flagging as a gap if security posture of the hub connection is needed.
+- The outgestion record status enum (PENDING, PROCESSING, PROCESSED, FAILED) is stated but the retry limit is described only as "configurable" — the default or range is not given in this source.

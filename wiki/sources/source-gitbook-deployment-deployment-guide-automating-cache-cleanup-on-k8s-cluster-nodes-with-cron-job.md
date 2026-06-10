@@ -11,11 +11,11 @@ tags:
   - deployment
   - kubernetes
   - rke2
-  - memory
-  - cron
   - operations
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - memory-management
+  - cron
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: d67940af95baf88b519edd8241b76f92666a1107e16e243a8660da696ce2799c
 source_urls:
@@ -28,26 +28,26 @@ GitBook page at `gitbook/deployment/deployment-guide/automating-cache-cleanup-on
 
 ## Summary
 
-This document describes how to schedule a cron job on RKE2 Kubernetes cluster nodes (Ubuntu) to periodically clear the Linux RAM cache. Linux caches data in memory to improve performance, but over time excessive caching can lead to high memory usage. The solution uses the kernel command `sync; echo 3 > /proc/sys/vm/drop_caches` to flush page cache, dentries, and inodes. The cron job is configured as a root-user crontab entry running every Saturday at midnight.
+This document describes how to configure a weekly cron job on RKE2 cluster nodes (Ubuntu) to periodically clear the Linux RAM cache. Linux caches page data, dentries, and inodes in memory to improve performance, but excessive accumulation can cause high memory usage on cluster nodes. The prescribed remedy is to run `sync; echo 3 > /proc/sys/vm/drop_caches` as root on a weekly schedule (every Saturday at midnight) via crontab. The procedure covers opening crontab as root, adding the cron expression, saving, and verifying the entry.
 
 ## Key claims
 
-- Linux memory caching can over time cause high RAM usage on cluster nodes, making periodic cache clearing beneficial.
-- The command `sync; echo 3 > /proc/sys/vm/drop_caches` clears page cache, dentries, and inodes; `sync` ensures data is written to disk first.
-- The cron expression `0 0 * * 6` schedules the cache clear weekly every Saturday at 12:00 AM.
-- The cron job must be added under the root user's crontab (`crontab -e` as root).
-- The procedure is specifically targeted at RKE2 cluster nodes running Ubuntu.
+- Linux memory caching can lead to high RAM usage on RKE2 cluster nodes over time.
+- The command `sync; echo 3 > /proc/sys/vm/drop_caches` clears page cache, dentries, and inodes.
+- `sync` must run first to ensure all pending writes are flushed to disk before cache is dropped.
+- The recommended cron schedule is `0 0 * * 6` — every Saturday at 12:00 AM.
+- The cron job must be added as the root user via `crontab -e`.
 
 ## Terminology introduced
 
-- **drop_caches** — Linux kernel virtual file at `/proc/sys/vm/drop_caches`; writing `3` to it clears page cache, dentries, and inodes.
-- **RKE2** — the Kubernetes distribution used for OpenG2P cluster nodes in this context.
+- **drop_caches** — Linux kernel interface (`/proc/sys/vm/drop_caches`) for triggering manual cache eviction; value `3` clears page cache, dentries, and inodes simultaneously.
+- **RKE2** — the Kubernetes distribution used for OpenG2P cluster deployments (referenced as the target environment for this procedure).
 
 ## Cross-references
 
-- RKE2 cluster nodes (OpenG2P deployment infrastructure)
-- Deployment guide (broader OpenG2P deployment operations)
+- RKE2 cluster nodes (the target infrastructure for this cron job)
+- OpenG2P deployment guide (parent section)
 
 ## Notes for synthesis
 
-The document is a short operational runbook with no ambiguity. It does not discuss whether this cron job is applied cluster-wide via a DaemonSet or manually on each node — that detail is absent and may be worth clarifying in a synthesis pass covering deployment operations.
+The document is a narrow operational runbook with no ambiguity. It targets Ubuntu nodes specifically and assumes root access. No mention of whether this procedure is applied uniformly across all node roles (control-plane vs. worker) or only specific node types — a gap worth noting for any entity page covering OpenG2P deployment infrastructure.

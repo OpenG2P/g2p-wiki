@@ -1,19 +1,18 @@
 ---
-title: 'Registry Design: Encryption at Rest'
+title: Encryption at Rest — Registry Design
 type: source
 slug: source-gitbook-products-registry-registry-design-encryption-at-rest
 sources:
   - gitbook/products/registry/registry/design/encryption-at-rest.md
 related: []
 tags:
-  - registry
   - encryption
   - security
+  - registry
   - postgresql
   - kms
-  - pki
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 1e80cf1c665b12751ec69b27ace8b66aea701cc27f049be862403c21aec87b33
 source_urls:
@@ -22,41 +21,41 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/encryption-at-rest.md`, part of the OpenG2P Registry product documentation.
+GitBook page at `gitbook/products/registry/registry/design/encryption-at-rest.md`, part of the OpenG2P Registry design documentation.
 
 ## Summary
 
-OpenG2P Registry protects sensitive PostgreSQL data using envelope encryption at the column level rather than full-disk encryption, giving fine-grained confidentiality while preserving indexability of non-sensitive columns. A Data Encryption Key (DEK) is generated at setup, wrapped by an asymmetric key held in a PKI/KMS, and stored as a ciphertext-DEK in Kubernetes Secrets. At application startup the registry calls the KMS once to unwrap and load the cleartext DEK into process memory; all subsequent encrypt/decrypt operations are local AES calls with no KMS round-trips. ORM models expose encrypted columns transparently via SQLAlchemy `hybrid_property` decorators on a base class (`G2PRegister`), so service and controller layers read and write plaintext without any awareness of the encryption boundary.
+The OpenG2P Registry uses envelope encryption to protect personally identifiable information at the column level in PostgreSQL. A Data Encryption Key (DEK) is generated at setup, wrapped by an asymmetric KMS key, and stored as a Kubernetes Secret. At startup the registry unwraps the DEK into memory; all subsequent column-level operations use AES symmetric encryption against the in-memory DEK, so the KMS is never contacted on the read/write path. ORM transparency is achieved via SQLAlchemy `hybrid_property` decorators on domain models, so service and controller layers handle only plaintext.
 
 ## Key claims
 
-- Column-level encryption (not full-disk) is used so non-sensitive columns remain available for indexing and querying.
-- Envelope encryption separates the data key (DEK) from its protecting key; the DEK is wrapped by an asymmetric KMS key and stored as a ciphertext-DEK in Kubernetes Secrets.
-- The KMS is contacted only at startup to unwrap the DEK; the cleartext DEK is then held in memory for the process lifetime, eliminating per-request KMS latency.
-- Data-path encryption uses AES symmetric encryption with the in-memory cleartext DEK.
-- Encrypted columns are stored as `LargeBinary` in PostgreSQL with an AES initialisation vector (IV) prepended to the ciphertext, ensuring each value has a unique IV.
-- The abstract `G2PRegister` base class provides `encrypt_value(plaintext)` and `decrypt_value(blob)` utility methods shared by all register models.
-- Domain register models (e.g. `FarmerRegister`) declare encrypted columns as `LargeBinary` and expose them through SQLAlchemy `@hybrid_property` getters and setters, making encryption transparent to callers.
+- Column-level encryption is applied to fields containing PII; non-sensitive columns remain in plaintext for indexing and querying.
+- The envelope encryption model separates data encryption (AES symmetric, using DEK) from key protection (asymmetric KMS wraps the DEK).
+- The ciphertext-DEK is stored in Kubernetes Secrets; the cleartext DEK lives only in process memory for the lifetime of the application.
+- The KMS is contacted exactly once per process startup (to unwrap the DEK); there is no per-request KMS round-trip.
+- Encrypted columns are stored as `LargeBinary` in PostgreSQL, with the AES initialisation vector (IV) prepended to the ciphertext so each value has a unique IV.
+- The abstract `G2PRegister` base class provides `encrypt_value` and `decrypt_value` utilities; domain register models (e.g. `FarmerRegister`) expose encrypted columns through `@hybrid_property` getters and setters.
+- Encryption and decryption are fully transparent to service and controller layers — they read and write plaintext values only.
 
 ## Terminology introduced
 
-- **DEK (Data Encryption Key)** — the symmetric AES key used for column-level encryption; generated at setup and held in memory at runtime.
-- **Ciphertext-DEK** — the DEK after being wrapped (signed) by the asymmetric KMS key; stored in Kubernetes Secrets.
-- **Envelope encryption** — the pattern of encrypting a data key with a separate key-protecting key, so only the key-protecting operation requires KMS involvement.
-- **`G2PRegister`** — the abstract SQLAlchemy base class that provides shared `encrypt_value` and `decrypt_value` methods to all registry domain models.
-- **`hybrid_property`** — SQLAlchemy decorator used to expose encrypted `LargeBinary` columns as plaintext attributes on ORM model instances.
+- **DEK (Data Encryption Key)** — the symmetric AES key used to encrypt and decrypt column values; held in memory at runtime.
+- **Ciphertext-DEK** — the DEK after it has been wrapped (signed) by the asymmetric KMS key; this is what is persisted.
+- **Envelope encryption** — the two-layer model where data is encrypted with a symmetric DEK, and the DEK itself is encrypted with an asymmetric KMS key.
+- **`G2PRegister`** — abstract SQLAlchemy base class that provides `encrypt_value` / `decrypt_value` utility methods to all domain register models.
+- **`hybrid_property`** — SQLAlchemy decorator used to expose encrypted `LargeBinary` columns as transparent plaintext properties on ORM models.
 
 ## Cross-references
 
-- OpenG2P Registry product (the system this design belongs to)
-- PostgreSQL (the database where encrypted columns are stored)
-- PKI / Key Management Service (KMS) (external service used to wrap and unwrap the DEK)
-- Kubernetes Secrets (where the ciphertext-DEK is persisted)
-- `FarmerRegister` domain model (cited as a concrete example of an encrypted register model)
-- Data Integrity, Security and Encryption feature page (cross-linked within the source: `features/data-integrity-security-and-encryption.md`)
+- OpenG2P Registry (the module this design belongs to)
+- PostgreSQL (the underlying data store)
+- PKI / Key Management Service (KMS) (the asymmetric key authority)
+- Kubernetes Secrets (storage for the ciphertext-DEK)
+- FarmerRegister (named example domain model implementing the pattern)
+- Data Integrity, Security and Encryption feature page (cross-referenced in the source)
 
 ## Notes for synthesis
 
-- The source does not name the specific KMS product or provider (e.g. HashiCorp Vault, AWS KMS, MOSIP Keymanager); entity synthesis should flag this gap if no other source resolves it.
-- The source states the DEK is "signed (wrapped)" using an asymmetric key — "signed" is non-standard terminology for key wrapping; likely means encrypted/wrapped with the public key and unwrapped with the private key. Worth flagging if comparing against a formal KMS integration spec.
-- No mention of DEK rotation policy or procedure; synthesis should note this as an open question if key lifecycle management is in scope.
+- The source does not specify which KMS product or provider is used (MOSIP, HashiCorp Vault, cloud KMS, etc.) — this is an important gap for deployment documentation.
+- The source does not enumerate which specific columns across which domain models are encrypted; synthesis of entity pages should check migration files or model definitions for the full list of encrypted fields.
+- "Signed (wrapped)" is used somewhat loosely in the source — standard envelope encryption wraps (encrypts) the DEK with the KMS public key and unwraps (decrypts) with the private key; the source may mean wrapping rather than signing in the strict sense.

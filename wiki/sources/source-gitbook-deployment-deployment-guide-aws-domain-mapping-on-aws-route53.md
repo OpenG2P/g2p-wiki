@@ -11,8 +11,8 @@ tags:
   - dns
   - route53
   - networking
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: 9ac9929b5510d391cd1c9042ef8aeb53204c813e4ad31e281071348db46e8016
 source_urls:
@@ -21,28 +21,28 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/deployment-guide/aws/domain-mapping-on-aws-route53.md`, part of the OpenG2P deployment guide AWS subsection.
+GitBook page at `gitbook/deployment/deployment-guide/aws/domain-mapping-on-aws-route53.md`, part of the OpenG2P deployment guide series for AWS.
 
 ## Summary
 
-This page provides a brief guide for mapping domain names to OpenG2P deployments using AWS Route 53, Amazon's scalable DNS web service. It explains that Route 53 translates human-readable domain names into IP addresses and integrates with other AWS services. The documented procedure is incomplete (marked "WORK IN PROGRESS") and covers only the first two high-level steps: navigating to the Route 53 hosted zone console and creating a DNS record. No further configuration details, record types, or environment-specific values are provided.
+This document is an incomplete, work-in-progress guide on mapping domain names using AWS Route53 for OpenG2P deployments. It briefly introduces Route53 as a scalable DNS web service that translates domain names to IP addresses and integrates with other AWS services. The procedural content covers only the first two steps: navigating to the Route53 console and selecting a hosted zone (creating one if it does not exist), and clicking "Create Record" to map according to the environment domain. No further detail is provided.
 
 ## Key claims
 
-- AWS Route 53 is the DNS service used for domain mapping in OpenG2P AWS deployments.
-- Domain mapping requires a hosted zone in Route 53; if one does not exist, it must be created before records can be added.
-- DNS records are created via the "Create Record" button in the Route 53 hosted zone console.
-- Record mapping should be done according to the specific environment's domain.
+- AWS Route53 is the DNS service used for domain mapping in OpenG2P AWS deployments.
+- Domain mapping requires navigating to the Route53 console and selecting a hosted zone.
+- If a hosted zone does not exist, it must be created before mapping can proceed.
+- Records are created via the "Create Record" button, mapped according to the environment domain.
 
 ## Terminology introduced
 
-- **Hosted zone** — a Route 53 container for DNS records belonging to a specific domain, referenced as the starting point for domain mapping.
+- **hosted zone** — a Route53 container for DNS records associated with a domain, required before any record mapping can be done.
 
 ## Cross-references
 
-- AWS Route 53 (external AWS service)
-- OpenG2P deployment guide (AWS section)
+- AWS Route53
+- OpenG2P AWS deployment guide
 
 ## Notes for synthesis
 
-The source is explicitly marked "WORK IN PROGRESS" and is substantively incomplete — only two procedural steps are mentioned with no record-type guidance, TTL values, load balancer or ingress IP details, or screenshots. Confidence is set to `low` because the content is sparse and cannot be relied upon as a complete procedure. The synthesis pass should flag this page as needing completion and cross-reference it with any other AWS networking or DNS sources once they are ingested.
+Source is explicitly marked "WORK IN PROGRESS" and is severely incomplete — only two procedural steps are present with no detail on record types (A, CNAME, alias), target values, TTL settings, or how to map to specific OpenG2P services (load balancer, ingress, etc.). Any entity or playbook page covering AWS deployment should not rely on this source for DNS procedure detail; a more complete guide is needed.

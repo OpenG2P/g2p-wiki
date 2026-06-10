@@ -23,7 +23,7 @@ entries move to the bottom with the page or commit that resolved them.
 ### tables-version-history
 - **Question:** Do Tables get full version history the way Registers do? The concepts source explicitly flags that Programme Registers lack version history but is silent on Tables.
 - **Surfaced:** 2026-05-01, during a REPL query about the Registry data model.
-- **Where to look:** [[source-gitbook-products-registry-registry-concepts]] (the source that flagged the asymmetry); the Base Registry data model docs; [[entity-openg2p-registry-gen2-core]] migrations under `raw/repos/openg2p-registry-gen2-core/db/`.
+- **Where to look:** [[source-gitbook-products-registry-registry-concepts]] (the source that flagged the asymmetry); the Base Registry data model docs; [[entity-registry-platform]] (the consolidated base platform; migrations live in the `registry-platform` repo).
 - **Status:** open
 
 ## Resolved

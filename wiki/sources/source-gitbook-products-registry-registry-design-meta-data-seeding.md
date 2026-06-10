@@ -4,16 +4,16 @@ type: source
 slug: source-gitbook-products-registry-registry-design-meta-data-seeding
 sources:
   - gitbook/products/registry/registry/design/meta-data-seeding.md
-related:
-  - entity-farmer-registry
+related: []
 tags:
   - registry
-  - seeding
   - deployment
+  - seeding
   - helm
   - docker
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - configuration
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 260223e7224324db6cab582a2ce4342cc5a579dc145f756512e690f7ec455b30
 source_urls:
@@ -22,43 +22,48 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/meta-data-seeding.md`, part of the OpenG2P Registry product documentation.
+GitBook page at `gitbook/products/registry/registry/design/meta-data-seeding.md`, part of the Registry design documentation under the OpenG2P Registry product.
 
 ## Summary
 
-Every OpenG2P Registry deployment requires meta data to be loaded into the database before it is operational. This meta data — register definitions, UI layouts, lookup attributes, data-model definitions, verifiable-credential configs, and message templates — lives in the `openg2p-registry-gen2-extensions` repository, organised per registry variant (farmer, family, etc.). A lightweight Docker image is built from these scripts and executed as a Helm post-install/post-upgrade Job that runs after application pods are healthy. Configuration data in the `configurations/` folder is mandatory; sample data in `sample_data/` is optional and disabled by default via the `LOAD_SAMPLE_DATA` environment variable. Updating meta data requires only publishing a new seed image, with no Helm chart rebuild needed.
+Every OpenG2P Registry deployment requires a meta data seeding step that runs after application pods start and database tables are created. The seed data is split into mandatory configuration scripts (register definitions, UI layouts, lookup attributes, data-model definitions, VC configurations, message templates) and optional sample data for testing. SQL scripts live in the `openg2p-registry-gen2-extensions` repository, organised per registry variant (farmer, family, etc.) in separate extension folders. A lightweight Docker image built from the extensions repo is executed as a Helm post-install/post-upgrade hook Job, with a flag (`LOAD_SAMPLE_DATA`) to control whether sample data is included. Without the configuration seed, a deployed registry has an empty schema and is non-functional.
 
 ## Key claims
 
-- Meta data seeding must run after application pods have started and created database tables; without it the registry has no register definitions, no intake forms, and no lookup values.
-- Two categories of seed data exist: mandatory `configurations/` (register definitions, UI layouts, lookup data, VC configs, message templates) and optional `sample_data/` (demo registrants, households, land records).
-- SQL scripts reside in `openg2p-registry-gen2-extensions`, with each variant owning a dedicated extension folder (`openg2p-registry-farmer-extension`, `openg2p-registry-family-extension`).
-- The seed Docker image is based on `postgres:16-alpine` and contains only SQL scripts plus an entrypoint shell script.
-- Image naming follows the pattern `openg2p/openg2p-<variant>-registry-db-seed:<branch>`; the `main`/`master` branch maps to the `develop` tag.
-- The entrypoint executes all `.sql` files under `/seed/configurations/` in alphabetical order; it additionally processes `/seed/sample_data/` when `LOAD_SAMPLE_DATA=true`.
-- `ON_ERROR_STOP=0` is used so individual statement failures (e.g. duplicate key on re-run) do not abort the entire seed process.
-- The Registry Helm Chart 4.x integrates the seed image as a post-install/post-upgrade hook Job, controlled by `dbSeed.enabled`, `dbSeed.loadSampleData`, and `dbSeed.image.*` values.
-- The CI workflow (`.github/workflows/docker-build-db-seed.yml`) builds all variant images in parallel via a matrix strategy on any push that changes SQL scripts, the Dockerfile, or the entrypoint.
-- The first published version of the farmer seed image is `1.0.2`, dated 19 Apr 2026.
+- Meta data seeding is a mandatory post-deployment step; the registry will not function without the `configurations/` seed scripts.
+- Seed scripts are stored in `openg2p-registry-gen2-extensions`, one extension sub-folder per variant (e.g. `openg2p-registry-farmer-extension`, `openg2p-registry-family-extension`).
+- The `configurations/` folder contains: data-models, lookup-data, register-metadata, registry-configurations, registry-inbound-message-rules, and registry-outbound-messages-templates.
+- Sample data (`sample_data/`) is optional and disabled by default; it should typically be skipped in production.
+- The seed Docker image is based on `postgres:16-alpine` and contains only SQL scripts and an entrypoint shell script.
+- Image naming convention: `openg2p/openg2p-<variant>-registry-db-seed:<branch>`, where the branch tag maps `main`/`master` → `develop`.
+- The CI workflow (`.github/workflows/docker-build-db-seed.yml`) builds all variant images in parallel using a matrix strategy, triggered on changes to SQL scripts, Dockerfile, or the entrypoint.
+- The entrypoint executes `.sql` files under `/seed/configurations/` in alphabetical order; sample data scripts run only when `LOAD_SAMPLE_DATA=true`.
+- `ON_ERROR_STOP=0` is used so individual statement failures (e.g. duplicate key on re-run) do not abort the entire seed.
+- The Registry Helm Chart 4.x runs the seed image as a post-install/post-upgrade hook Job, controlled by `dbSeed.enabled`, `dbSeed.loadSampleData`, and `dbSeed.image.*` values.
+- Updating meta data only requires publishing a new seed image; no Helm chart rebuild is needed.
+- Initial version of the farmer registry seed image (`1.0.2`) was released 19 Apr 2026.
 
 ## Terminology introduced
 
-- **Meta data seeding** — the process of loading mandatory configuration data (and optionally sample data) into the registry database after deployment.
-- **configurations/** — the folder within each variant extension containing mandatory seed SQL scripts.
-- **sample_data/** — the folder within each variant extension containing optional demo/training SQL scripts.
-- **LOAD_SAMPLE_DATA** — environment variable that, when set to `true`, causes the entrypoint to also execute sample-data scripts.
-- **db-seed image** — the lightweight `postgres:16-alpine`-based Docker image that packages the SQL scripts for a given registry variant.
-- **post-install / post-upgrade hook Job** — a Helm hook that executes the seed container after the main application pods are healthy.
+- **Meta data seeding** — the post-deployment process of loading configuration and optional demo data into the registry database via SQL scripts.
+- **configurations/** — the mandatory seed folder containing register definitions, UI layouts, lookup data, VC configs, and message templates.
+- **sample_data/** — the optional seed folder containing demo registrants and records for testing/training.
+- **Registry variant** — a domain-specific instantiation of the registry (e.g. farmer registry, family registry), each with its own extension folder and seed image.
+- **db-seed image** — the lightweight Docker image (based on `postgres:16-alpine`) that packages and executes the seed SQL scripts.
+- **post-install / post-upgrade hook Job** — a Helm lifecycle hook that runs the seed image after application pods are healthy.
+- **LOAD_SAMPLE_DATA** — environment variable that controls whether sample data scripts are executed during seeding.
 
 ## Cross-references
 
-- `openg2p-registry-gen2-extensions` repository — source of all seed SQL scripts.
-- Registry Helm Chart 4.x — integrates the seed image as a hook Job via `dbSeed.*` values.
-- Farmer Registry variant — has its own extension folder and `openg2p/openg2p-farmer-registry-db-seed` image.
-- Family Registry variant — has its own extension folder and `openg2p/openg2p-family-registry-db-seed` image.
+- openg2p-registry-gen2-extensions repository (GitHub: OpenG2P/openg2p-registry-gen2-extensions)
+- Registry Helm Chart 4.x (referenced as the deployment mechanism for the hook Job)
+- Farmer Registry variant (`openg2p-registry-farmer-extension`)
+- Family Registry variant (`openg2p-registry-family-extension`)
+- Registry Gen2 core API services (create the database tables that seeding populates)
 
 ## Notes for synthesis
 
-- The document references a specific registry variant structure (`farmer`, `family`) but implies new variants can be added by creating a new extension folder; the exact convention for naming new variants is not stated beyond "follow the same structure."
-- `ON_ERROR_STOP=0` means idempotent re-runs are intentionally tolerated but also means silent failures are possible; synthesis passes for deployment guidance should flag this trade-off.
-- The document references `../deployment/helm-chart-4.x.md` for Helm chart details but does not reproduce them here; the entity page for the Helm chart should be the authoritative source for full `dbSeed.*` value documentation.
+- The seeding design tightly couples the registry variant to a dedicated Docker image; synthesis of the entity pages for each variant should note this image as a deployment dependency.
+- The `ON_ERROR_STOP=0` choice is intentional for idempotency on re-runs but means silent failures are possible — worth flagging in any deployment/operations entity page.
+- The source does not describe how lookup-data or data-model definitions are structured inside the SQL files; the extensions repo itself is the authoritative source for that detail.
+- No mention of rollback or migration versioning — seeding appears to be append/idempotent only, not reversible; this gap may be worth tracking.

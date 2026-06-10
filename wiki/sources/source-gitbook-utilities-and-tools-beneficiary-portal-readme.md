@@ -1,5 +1,5 @@
 ---
-title: Beneficiary Portal — README
+title: 'Source: Beneficiary Portal README (GitBook)'
 type: source
 slug: source-gitbook-utilities-and-tools-beneficiary-portal-readme
 sources:
@@ -7,14 +7,14 @@ sources:
 related: []
 tags:
   - beneficiary-portal
-  - utilities
+  - ux
   - registry
   - pbms
   - spar
   - g2p-bridge
   - esignet
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: medium
 source_hash: ef353110ff6ecb31737a335979afc073ae495370900785e170376d6325bb237c
 source_urls:
@@ -22,40 +22,41 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/utilities-and-tools/beneficiary-portal/README.md` in the OpenG2P documentation repository.
+GitBook page at `gitbook/utilities-and-tools/beneficiary-portal/README.md` in the OpenG2P documentation repo.
 
 ## Summary
 
-The Beneficiary Portal is a desktop web application that demonstrates OpenG2P's capabilities from the beneficiary's perspective through a branded, intuitive interface. It integrates all major OpenG2P modules — Registry, PBMS, SPAR, and G2P Bridge — and is intended to be deployed as a single instance per environment rather than one per module. Authentication is handled via eSignet. The portal provides a dashboard showing enrolled programs, linked bank accounts, benefit transaction history, potential schemes, grievance redressal, and registry self-service. Its design is intended to serve as a reference that can also be adapted into a mobile application.
+The Beneficiary Portal is a desktop web application designed to demonstrate OpenG2P's full capability stack from the beneficiary's perspective. It integrates Registry, PBMS, SPAR, and G2P Bridge into a single branded interface, and is intended as one deployment per environment rather than per module. Authentication is handled via eSignet. The portal covers the full beneficiary journey: program discovery and application, dashboard of enrolled programs and statuses, bank account management via SPAR, transaction history, registry self-service updates, and grievance filing. The underlying design is also intended to serve as a reference for a future mobile application.
 
 ## Key claims
 
-- The portal is a single installation per environment or sandbox, not per module.
-- User login is via eSignet.
-- The post-login dashboard shows: all programs the beneficiary is enrolled in (including pending applications), registries they belong to, current linked bank account from SPAR, total benefits received per scheme, potential applicable schemes not yet applied for, system notifications/broadcasts, and any transfer issues from G2P Bridge.
-- The portal supports applying for programs via a form following the existing self-service flow.
+- The portal integrates all four major OpenG2P modules: Registry, PBMS, SPAR, and G2P Bridge.
+- It is deployed once per environment/sandbox, not once per module.
+- Beneficiary authentication uses eSignet.
+- The post-login dashboard surfaces: enrolled programs and their statuses (including pending applications), registry memberships, current linked bank account from SPAR, total benefits received per scheme, potential applicable schemes not yet applied for, system notifications/broadcasts, and transfer issues from G2P Bridge.
+- Beneficiaries can apply to programs via a form following the existing self-service flow.
 - Bank account updates are handled through SPAR integration.
-- A grievance redressal section allows beneficiaries to file complaints and view past complaints.
-- Registry records can be viewed and fields updated through the portal.
-- The portal's underlying concepts and design can be leveraged for a mobile beneficiary application.
-- Wireframes exist in Figma; architecture is documented in a Miro board; backend APIs section exists but contains no content in this source.
+- A grievance redressal section allows filing new complaints and viewing past ones.
+- Registry self-service updates are supported with a "simple flow" (complexity acknowledged as a design constraint).
+- The portal design can be leveraged as a basis for a beneficiary mobile application.
+- Wireframes exist in Figma; architecture diagram exists in Miro; backend API details are referenced but not included in this document.
 
 ## Terminology introduced
 
-- **Beneficiary Portal** — the OpenG2P reference web application for beneficiaries, integrating Registry, PBMS, SPAR, and G2P Bridge.
-- **eSignet** — the authentication provider used for beneficiary login.
+- **Beneficiary Portal** — a single-install, multi-module web interface for beneficiaries to interact with all OpenG2P services.
+- **Self-service flow** — the existing OpenG2P mechanism for beneficiary-initiated program applications, reused by the portal.
 
 ## Cross-references
 
-- Registry (OpenG2P module)
-- PBMS (Beneficiary Management System module)
-- SPAR (Social Payments Account Registry module)
-- G2P Bridge (payment bridge module)
-- eSignet (identity/authentication provider)
+- Registry (module)
+- PBMS (Program and Beneficiary Management System)
+- SPAR (Social Payments Account Registry)
+- G2P Bridge
+- eSignet (authentication provider)
 
 ## Notes for synthesis
 
-- The "Backend APIs" section heading is present but empty — no API surface is documented in this source. Any entity page for the Beneficiary Portal should flag this gap.
-- Detailed landing page contents are explicitly marked as TBD.
-- The registry self-update flow is noted as intentionally simple ("can get very complex"), suggesting scope was deliberately constrained at time of writing.
-- Architecture and wireframe content is referenced via external links (Figma, Miro) rather than inline — those artefacts are not captured in the raw source and cannot be synthesised from this document.
+- Architecture and backend API content is referenced but not present in this document (embedded Miro and Figma links are inaccessible to synthesis). Any entity page for the Beneficiary Portal will be incomplete without those artefacts.
+- The landing page contents are explicitly marked TBD.
+- The registry self-service update flow is noted as intentionally simplified — the source acknowledges complexity but defers resolution.
+- This document describes intent and design, not an implemented system; confidence is medium because claims are design-level rather than verified implementation-level.

@@ -1,5 +1,5 @@
 ---
-title: Performance Issues in Environments (Troubleshooting)
+title: Performance Issues in Environments
 type: source
 slug: >-
   source-gitbook-deployment-deployment-guide-troubleshooting-section-performance-issues-in-environments
@@ -13,8 +13,8 @@ tags:
   - performance
   - kubernetes
   - nginx
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: c2627755b5d310054640542f61021c107569c8a87c2996cd5de7029961d6b5be
 source_urls:
@@ -23,31 +23,30 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/deployment-guide/troubleshooting-section/performance-issues-in-environments.md`, part of the OpenG2P deployment troubleshooting guide series.
+GitBook page at `gitbook/deployment/deployment-guide/troubleshooting-section/performance-issues-in-environments.md`, part of the OpenG2P deployment troubleshooting guide.
 
 ## Summary
 
-This document describes symptoms, causes, and solutions for performance degradation in OpenG2P environments. Slow UI page loads and delayed `curl`/`ping` responses are the primary symptoms. The root cause is typically a Kubernetes cluster node that has become unreachable by other nodes or an outdated Nginx upstream configuration following cluster topology changes. The prescribed remediation is to ping all Kubernetes nodes from the Nginx node, restart any unreachable ones, and keep the Nginx upstream configuration file in sync whenever nodes are added or removed.
+This document diagnoses slow UI performance in OpenG2P environments. It identifies two root causes: a Kubernetes node with network issues that is unreachable by other cluster nodes, and an out-of-date Nginx upstream configuration after cluster topology changes. The prescribed fixes are to ping all nodes from the Nginx node to isolate unreachable ones and restart them, and to keep the Nginx upstream config file synchronised whenever nodes are added or removed.
 
 ## Key claims
 
-- Slow UI response and delayed HTTP/ping responses are the observable symptoms of this class of performance issue.
-- An unreachable node within the Kubernetes cluster's internal network is a primary cause of environment-wide slowness.
-- Failing to update the Nginx upstream configuration after adding or removing a Kubernetes node can cause performance degradation.
-- The diagnostic step is to ping all Kubernetes nodes from the Nginx node to identify unreachable ones.
-- Restarting unreachable nodes is the recommended first remediation action.
-- Keeping the Nginx upstream configuration current is a required operational hygiene step when cluster membership changes.
+- Slow page loads when navigating the OpenG2P UI, or delayed responses to `curl`/`ping` on the environment URL, indicate a possible node or Nginx configuration problem.
+- A single unreachable Kubernetes node can degrade UI performance across the entire environment.
+- Nginx upstream configuration must be manually updated after any node addition or removal in the Kubernetes cluster; the system does not update it automatically.
+- Pinging all Kubernetes nodes from the Nginx node is the recommended diagnostic step.
+- Restarting unreachable nodes is the prescribed remediation for network-isolation failures.
 
 ## Terminology introduced
 
-- **Nginx upstream configuration** — the Nginx config file that lists the Kubernetes nodes used as upstream backends; must be manually updated when nodes are added or removed.
+- **Nginx upstream configuration** — the Nginx config file that lists backend Kubernetes nodes; must be kept in sync with cluster membership.
 
 ## Cross-references
 
-- Kubernetes cluster (node management)
-- Nginx (load balancer / reverse proxy node in the OpenG2P deployment topology)
-- OpenG2P environment UI
+- Kubernetes cluster nodes
+- Nginx load balancer / reverse proxy
+- OpenG2P deployment environment
 
 ## Notes for synthesis
 
-The document is brief and prescriptive. It does not specify which Nginx configuration file path to update, nor does it describe automation or monitoring to detect node unreachability proactively. There is no reference to cluster autoscaler or cloud-provider node health checks. Synthesis passes covering the deployment topology or operations runbook should note this gap.
+This is a narrow, operational troubleshooting note. It does not describe the overall deployment topology or explain how Nginx is configured for OpenG2P — those details are absent. The document implies a pattern where Nginx sits in front of Kubernetes worker nodes directly (not via a service mesh or cloud load balancer), but this is inferred; the source is silent on the broader architecture.

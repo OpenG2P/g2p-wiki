@@ -1,60 +1,78 @@
 ---
-title: Registry Thin-Wrapper Extension Pattern
+title: Registry Thin-Wrapper Pattern
 type: concept
 slug: concept-registry-thin-wrapper-pattern
 sources:
   - raw/repos/farmer-registry/README.md
   - raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml
+  - raw/repos/farmer-registry/helm/openg2p-farmer-registry/values.yaml
+  - raw/repos/farmer-registry/helm/openg2p-farmer-registry/questions.yaml
   - raw/repos/national-social-registry/README.md
   - raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/db-seed/job.yaml
+  - raw/repos/national-social-registry/helm/openg2p-nsr/templates/_validate.tpl
 related:
   - entity-farmer-registry
   - entity-national-social-registry
-  - entity-openg2p-registry-gen2-deployment
   - concept-openg2p-modules
   - concept-openg2p-deployment
+  - comparison-registry-gen2-architecture
 tags:
   - registry
   - extension-pattern
   - helm
-  - architecture
-created: 2026-05-12T00:00:00.000Z
-updated: 2026-05-12T00:00:00.000Z
+  - domain-model
+  - vertical
+  - gen2
+created: 2026-06-10T00:00:00.000Z
+updated: 2026-06-10T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/README.md
+    https://github.com/OpenG2P/farmer-registry/blob/8763b08371df96af3ba39429b3998da96bc4ed25/README.md
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/c5e4dfa9caa5338ea31f80ff250b96965bbd66cd/helm/openg2p-farmer-registry/Chart.yaml
+    https://github.com/OpenG2P/farmer-registry/blob/8763b08371df96af3ba39429b3998da96bc4ed25/helm/openg2p-farmer-registry/Chart.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/README.md
+    https://github.com/OpenG2P/farmer-registry/blob/8763b08371df96af3ba39429b3998da96bc4ed25/helm/openg2p-farmer-registry/values.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/5de12bb1438dadcf22bd383101cb0c53c40e19e3/helm/openg2p-nsr/Chart.yaml
+    https://github.com/OpenG2P/farmer-registry/blob/8763b08371df96af3ba39429b3998da96bc4ed25/helm/openg2p-farmer-registry/questions.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/README.md
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/templates/db-seed/job.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/templates/_validate.tpl
 ---
 ## Definition
 
-The Registry thin-wrapper extension pattern is the mechanism by which the OpenG2P Registry Gen2 platform is customised for a specific domain (agriculture, national social protection, etc.) without forking the base platform. A domain extension consists of two artefacts: a **Python extension package** that adds SQLAlchemy models, Pydantic schemas, domain services, and seed configuration data; and a **Helm wrapper chart** that declares a dependency on the published base `openg2p-registry` chart and overrides only image references and ID-type configuration. Everything else — deployment templates, service accounts, ingress rules, resource limits, Keycloak wiring, RabbitMQ, Redis, ID Generator — is inherited unchanged from the base chart. Upgrading the base platform requires bumping one version string in `Chart.yaml`.
-
-The NSR README explicitly records the four alternative patterns that were rejected: (1) single chart + `values-nsr.yaml` — no per-variant chart versioning; (2) variant `if` branches inside base chart templates — couples all variants to the base chart release cycle at the template level; (3) wrapper charts inside the base repository — ties the domain wrapper's release cadence to the base repo's branching; (4) mono-repo with per-chart tags — breaks the branch-name-equals-version convention. NSR is described as the "prototype" of this pattern; Farmer Registry is a second instantiation.
+The Registry thin-wrapper pattern is the extension mechanism by which the OpenG2P Registry Gen 2 base platform is specialised for a specific domain (agriculture, national social protection, health, etc.). A thin wrapper contributes only a Python extension package (`<domain>-extension`) that adds domain-specific SQLAlchemy models, Pydantic schemas, domain services, an ID generator type configuration with specific lengths, and seeded SQL configuration rows. Everything else — the five-service runtime topology (Staff Portal API, Partner API, Beneficiary Portal API, Celery Worker, Celery Beat Producer), the Staff Portal UI, the base API surface, access control, and operational defaults — is inherited unmodified from the base `openg2p-registry` Helm chart and base platform Docker images. The extension package is the delta applied on top of the base; the base is the substrate that does not need to be forked.
 
 ## Where it appears
 
-- [[entity-farmer-registry]] — Agricultural domain: farmers, households, land, crops, livestock, farm inputs, membership. Foundational IDs: farmer (12-digit), household (10-digit).
-- [[entity-national-social-registry]] — Social protection domain: individuals, households. Foundational IDs: individual (12-digit), household (10-digit). Explicitly the prototype of this pattern.
-- [[entity-openg2p-registry-gen2-deployment]] — The base chart all thin wrappers depend on.
+- [[entity-farmer-registry]] — pure thin wrapper: `farmer-extension` Python package, zero Helm template overrides, all Kubernetes manifests from `openg2p-registry` dependency
+- [[entity-national-social-registry]] — partial thin wrapper: `nsr-extension` Python package + owns its own Helm templates (deliberate deviation to enable independent evolution)
+- [[source-gitbook-blogs-dynamic-registry-a-foundation-for-effective-g2p-delivery]] — describes the design philosophy behind the dynamic registry that motivates the extension model: domain-agnostic core with pluggable domain layers
 
 ## Variants and decisions
 
-- **ID-type configuration as the primary customisation point**: each domain defines its own ID types in Helm values (`idgenerator.idTypes`). The ID length difference (12-digit for individual persons, 10-digit for household/group units) distinguishes identity planes in the platform.
-- **Helm map-merge limitation**: Helm 3 cannot delete a parent key from a subchart's values. NSR inherits a `farmer` id-type from base chart defaults and cannot remove it. This is a known, accepted limitation; the `farmer` type is harmless at runtime because NSR never invokes the ID generator with that type argument.
-- **Python extension loading**: the extension package (`farmer-extension`, `nsr-extension`) loads into the same running processes as the base platform via Python packaging. The HTTP surface and all infrastructure remain the base platform's.
-- **Release coupling**: wrapper charts track the base chart version; a base platform release requires a coordinated wrapper chart bump. Both drop the `-develop` suffix from `0.0.0-develop` in lockstep.
-- **Rancher catalog delivery**: the NSR chart carries Rancher partner certification annotations, indicating this pattern is intended for production delivery via Rancher's app catalog.
+**Pure thin wrapper (Farmer Registry).** The Farmer Registry delegates all Kubernetes manifests to the `openg2p-registry` base chart dependency (pinned at `0.0.0-develop`). Upgrading the base platform is a single chart dependency version bump. No templates to maintain. The trade-off: the wrapper cannot deviate from the base chart's deployment topology or introduce deployment-level customisations without forking.
+
+**Partial thin wrapper with owned templates (NSR).** NSR uses the `nsr-extension` Python package for domain models but owns its own Helm templates. This allows NSR to evolve independently — adding a dedicated Beneficiary Portal API deployment, configuring MinIO integration for document templates, enforcing a release-name length constraint via `_validate.tpl` — without being gated on the base chart. The trade-off: upstream security patches and base-chart features must be manually ported to the owned templates.
+
+**Domain model extension points.** Both wrappers contribute the same three layers:
+1. SQLAlchemy models + Pydantic schemas for domain entities
+2. Foundational ID type configuration with domain-specific digit lengths (Farmer Registry: 12-digit farmer, 10-digit household; NSR: 12-digit individual, 10-digit household)
+3. Seeded SQL configuration: register schemas, attribute lookups, and optional sample data loaded by a post-install Kubernetes Job
+
+**DB seed as an idempotent Kubernetes Job.** Domain configuration seeding runs as a post-install/upgrade Job (`dbSeed`). NSR's seed has three independent flags (`loadSampleData`, `loadImages`, `loadTemplates`) with a soft dependency chain that the chart does not enforce — misconfiguration produces a silently incomplete seed. Both wrappers re-run the seed on every `helm upgrade` by using `before-hook-creation` delete policy.
+
+**Release name constraint.** NSR enforces an 18-character hard cap on Helm release names via `_validate.tpl`. Root cause: `postgres-init` Jobs embed the release name twice in `metadata.name`, causing the `batch.kubernetes.io/job-name` label to overflow Kubernetes' 63-character ceiling for release names longer than 18 characters. The guard converts a cryptic mid-install Kubernetes API error into an upfront actionable failure message.
 
 ## Related concepts
 
 - [[concept-openg2p-modules]]
 - [[concept-openg2p-deployment]]
-- [[entity-farmer-registry]]
-- [[entity-national-social-registry]]
-- [[entity-openg2p-registry-gen2-deployment]]
+- [[comparison-registry-gen2-architecture]]

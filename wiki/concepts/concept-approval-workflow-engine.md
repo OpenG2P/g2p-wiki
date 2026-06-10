@@ -3,65 +3,82 @@ title: Approval Workflow Engine (AWE)
 type: concept
 slug: concept-approval-workflow-engine
 sources:
-  - source-gitbook-platform-platform-services-approval-workflow-engine-readme
-  - >-
-    source-gitbook-platform-platform-services-approval-workflow-engine-functional-specifications
-  - >-
-    source-gitbook-platform-platform-services-approval-workflow-engine-technical-architecture
-  - >-
-    source-gitbook-platform-platform-services-approval-workflow-engine-integration-with-registry
-  - >-
-    source-gitbook-platform-platform-services-approval-workflow-engine-deployment
+  - raw/repos/awe/README.md
+  - raw/repos/awe/docs/openapi.json
+  - raw/repos/awe/helm/openg2p-awe/Chart.yaml
+  - raw/repos/awe/helm/openg2p-awe/values.yaml
+  - raw/repos/awe/src/awe/controllers/__init__.py
+  - raw/repos/awe/src/awe/controllers/admin.py
+  - raw/repos/awe/src/awe/controllers/delegation.py
+  - raw/repos/awe/src/awe/controllers/policy.py
 related:
-  - concept-openg2p-modules
+  - entity-awe
   - concept-openg2p-platform
   - concept-iam-rbac
-  - entity-openg2p-registry-gen2-apis
+  - concept-openg2p-modules
+  - entity-national-social-registry
+  - entity-farmer-registry
 tags:
-  - approval-workflow
+  - approval
+  - workflow
+  - awe
   - platform-services
-  - AWE
-  - orchestration
-created: 2026-05-12T00:00:00.000Z
-updated: 2026-05-12T00:00:00.000Z
+  - policy
+  - versioning
+  - keycloak
+  - webhook
+created: 2026-06-10T00:00:00.000Z
+updated: 2026-06-10T00:00:00.000Z
 confidence: high
 source_urls:
-  - null
-  - null
-  - null
-  - null
-  - null
+  - >-
+    https://github.com/OpenG2P/awe/blob/de52470b9a0fc32e21076f610d2cad72ea01b7f4/README.md
+  - >-
+    https://github.com/OpenG2P/awe/blob/de52470b9a0fc32e21076f610d2cad72ea01b7f4/docs/openapi.json
+  - >-
+    https://github.com/OpenG2P/awe/blob/de52470b9a0fc32e21076f610d2cad72ea01b7f4/helm/openg2p-awe/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/awe/blob/de52470b9a0fc32e21076f610d2cad72ea01b7f4/helm/openg2p-awe/values.yaml
+  - >-
+    https://github.com/OpenG2P/awe/blob/de52470b9a0fc32e21076f610d2cad72ea01b7f4/src/awe/controllers/__init__.py
+  - >-
+    https://github.com/OpenG2P/awe/blob/de52470b9a0fc32e21076f610d2cad72ea01b7f4/src/awe/controllers/admin.py
+  - >-
+    https://github.com/OpenG2P/awe/blob/de52470b9a0fc32e21076f610d2cad72ea01b7f4/src/awe/controllers/delegation.py
+  - >-
+    https://github.com/OpenG2P/awe/blob/de52470b9a0fc32e21076f610d2cad72ea01b7f4/src/awe/controllers/policy.py
 ---
 ## Definition
 
-The Approval Workflow Engine (AWE) is a standalone OpenG2P platform service that provides configurable multi-stage approval orchestration for caller modules. A **policy** is a versioned, multi-stage blueprint bound to an artifact type (e.g. `registry.change_request`). Each stage carries one or more approver rules and a quorum mode; stages execute sequentially or in parallel groups assigned the same group number. AWE is deliberately narrow in scope: it orchestrates approvals and nothing else. Caller modules register artifact types and submit approval requests; AWE handles stage sequencing, quorum evaluation, SLA tracking, delegation, observer notification, task reassignment, and webhook callbacks. Callers remain policy-agnostic — they contain no approval logic. AWE exposes its API under `/v1/awe/` (FastAPI; CI-regenerated OpenAPI spec) and deploys via Helm chart with Keycloak integration for role-based approver resolution.
-
-The Registry is AWE's first concrete caller, integrated at the Change Request machinery — every staged registry mutation passes through AWE for approval. PBMS disbursements are the planned next caller. Camunda and Flowable were evaluated and rejected; the AWE technical architecture document records the decision rationale (see [[source-gitbook-platform-platform-services-approval-workflow-engine-technical-architecture]]).
+The Approval Workflow Engine (AWE) is a platform-level, caller-agnostic multi-stage approval service for OpenG2P modules. Any module that requires human approval of an artifact — a change request, a payment batch, a beneficiary record — submits the artifact ID and a context JSON snapshot to AWE; AWE resolves which approvers are required at each stage by querying Keycloak for role and group membership, creates tasks, tracks decisions (approve / reject / abstain), and fires signed webhook callbacks to the caller on every state transition. Administrators define versioned approval blueprints (policies) with sequential or parallel stages, quorum modes (any / all / threshold), SLA hours with configurable breach actions, conditional skip expressions (JSONLogic), escalation rules, required-approver flags, and segregation-of-duties controls. Callers are policy-agnostic: they submit artifacts and receive webhooks without knowing who the approvers are or how the policy is structured.
 
 ## Where it appears
 
-- [[source-gitbook-platform-platform-services-approval-workflow-engine-readme]] — AWE overview, scope, and caller model
-- [[source-gitbook-platform-platform-services-approval-workflow-engine-functional-specifications]] — Policy model, stage modes, lifecycle, webhooks
-- [[source-gitbook-platform-platform-services-approval-workflow-engine-technical-architecture]] — Design rationale; why standalone; why not Camunda/Flowable
-- [[source-gitbook-platform-platform-services-approval-workflow-engine-integration-with-registry]] — Registry as first caller; Change Request integration design
-- [[source-gitbook-platform-platform-services-approval-workflow-engine-api-reference]] — `/v1/awe/` OpenAPI spec
-- [[source-gitbook-platform-platform-services-approval-workflow-engine-deployment]] — Helm deployment, Keycloak integration, configuration reference
-- [[source-gitbook-platform-platform-services-approval-workflow-engine-scenarios]] — Catalog of approval patterns AWE can model
-- [[entity-openg2p-registry-gen2-apis]] — Change request lifecycle (`PENDING → APPROVED / REJECTED`) that AWE governs
+- [[entity-awe]] — full entity description: data model, public surface, rationale, deployment shape
+- [[source-gitbook-platform-platform-services-approval-workflow-engine-readme]] — AWE platform-services overview
+- [[source-gitbook-platform-platform-services-approval-workflow-engine-functional-specifications]] — full functional contract: policy model, stage types, quorum modes, SLA/escalation, delegation, segregation of duties
+- [[source-gitbook-platform-platform-services-approval-workflow-engine-technical-architecture]] — design rationale: why a dedicated service (not per-module), why not Camunda/Flowable, why Keycloak for resolver
+- [[source-gitbook-platform-platform-services-approval-workflow-engine-api-reference]] — REST surface reference (`/v1/awe/`); auto-generated from FastAPI on each CI push
+- [[source-gitbook-platform-platform-services-approval-workflow-engine-scenarios]] — 33-scenario reference catalog grouped by seven themes (stage shapes, decision modes, approver resolution, conditional flows, SLA, segregation of duties, observer patterns)
+- [[source-gitbook-platform-platform-services-approval-workflow-engine-integration-with-registry]] — design (not yet implemented as of June 2025) for integrating AWE as the approval engine for Registry change requests
+- How-to guides: [[source-gitbook-platform-platform-services-approval-workflow-engine-how-to-delegation]], [[source-gitbook-platform-platform-services-approval-workflow-engine-how-to-sla-escalation]], [[source-gitbook-platform-platform-services-approval-workflow-engine-how-to-conditional-skip]], [[source-gitbook-platform-platform-services-approval-workflow-engine-how-to-segregation-of-duties]], [[source-gitbook-platform-platform-services-approval-workflow-engine-how-to-parallel-stages]], [[source-gitbook-platform-platform-services-approval-workflow-engine-how-to-required-approver]]
 
 ## Variants and decisions
 
-- **Sequential vs parallel stages**: stages in the same `parallel_group` number activate simultaneously; stages in different groups execute sequentially. Enables independent approval tracks that must all complete before proceeding.
-- **Approver resolution**: approvers can be designated by Keycloak role (including client roles), specific user, or other rule types. Observers are configured identically to approver rules but with the rule kind set to `observer`, which makes them non-blocking.
-- **Required approvers**: specific rules within a stage can be marked "must-approve"; the stage passes only if those rules are satisfied regardless of quorum.
-- **Conditional skip**: stages can be conditionally skipped via a JSONLogic expression evaluated against request context, enabling branching workflow paths without separate policies.
-- **SLA escalation**: each stage can carry an SLA duration in hours; on breach, a configurable `on_breach` action fires.
-- **Delegation**: out-of-office delegation links an absent user to a substitute for a defined time window; newly assigned tasks during the window are automatically redirected.
-- **Segregation of duties**: self-approval and repeat-approver-across-stages can be independently forbidden at the policy version level.
+**One deployment per module (architectural constraint).** Each OpenG2P module that uses AWE runs its own AWE instance. This keeps policy namespaces, approval histories, webhook configuration, and SLA settings fully isolated. The AWE README states this constraint explicitly. It is not an operator choice.
+
+**Policy versioning with snapshot binding.** Approval requests bind to the `(policy_key, version)` snapshot at submission time. Activating a new policy version does not invalidate in-progress requests running under a prior version. The `simulate` endpoint lets admins preview approver resolution against a sample context before activating a policy — validating a draft before it goes live.
+
+**Keycloak as the approver directory (not a local user store).** AWE resolves `role:` and `group:` approver rules by calling Keycloak's admin REST API at task-creation time via a service account (`awe-admin-resolver`). This avoids AWE maintaining a separate user/group directory and keeps approver lists current with whatever the organisation's IAM holds. The service account requires `view-users`, `view-clients`, and `query-groups` realm-management roles in Keycloak.
+
+**Camunda/Flowable rejected.** Standard BPMN engines were considered and explicitly rejected. The technical architecture source explains the reasons: AWE's sequential/parallel-stage model is simpler than full BPMN graph execution, BPMN engines introduce heavy Java infrastructure dependencies, and the policy-as-data model (versioned JSON blueprints) is a better fit for OpenG2P's operator audience (who configure policies via a UI, not XML).
+
+**Webhook delivery with backoff and retry.** AWE tracks each webhook delivery attempt in a `WebhookDelivery` table: `pending → delivered / failed / exhausted`. Failed deliveries retry with backoff (managed by `next_attempt_at`). Exhausted deliveries can be manually retried via the admin endpoint. This makes the async callback model auditable and recoverable.
+
+**Integration with Registry is design-phase only (as of June 2025).** The Registry currently manages its own `PENDING → APPROVED → REJECTED` change-request flow internally. The integration design in [[source-gitbook-platform-platform-services-approval-workflow-engine-integration-with-registry]] replaces this with AWE-orchestrated approvals, but the implementation was not yet deployed in the June 2025 sources.
 
 ## Related concepts
 
-- [[concept-openg2p-modules]]
-- [[concept-openg2p-platform]]
 - [[concept-iam-rbac]]
-- [[entity-openg2p-registry-gen2-apis]]
+- [[concept-openg2p-platform]]
+- [[concept-openg2p-modules]]

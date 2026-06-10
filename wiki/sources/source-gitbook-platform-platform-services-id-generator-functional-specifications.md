@@ -1,5 +1,5 @@
 ---
-title: 'Functional Specifications: ID Generator Service'
+title: ID Generator Service — Functional Specifications
 type: source
 slug: >-
   source-gitbook-platform-platform-services-id-generator-functional-specifications
@@ -9,10 +9,10 @@ related: []
 tags:
   - id-generator
   - platform-services
-  - functional-spec
+  - id-management
   - pool-management
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 3472e0069b99c56cc269eeb0bbb8b4b718a8e15c5539fa26ad905b9ba1473e48
 source_urls:
@@ -21,51 +21,49 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/id-generator/functional-specifications.md`, part of the OpenG2P platform services documentation.
+GitBook page at `gitbook/platform/platform-services/id-generator/functional-specifications.md` — the functional specification for the OpenG2P ID Generator service.
 
 ## Summary
 
-The ID Generator service issues unique numeric IDs from pre-generated pools stored in PostgreSQL, one pool table per ID type. ID types (e.g., `farmer`, `household`) are pre-configured via YAML or Helm values — not created via API — and each has a configurable length (2–32 digits). Every generated ID must pass 10 filters (length, non-start digits, sequence patterns, repeating digits, repeating blocks, consecutive even digits, first/last group equality, first/reverse-last equality, restricted numbers, and hardcoded cyclic number patterns), with the last digit always being a Verhoeff checksum. Background replenishment runs on every pod, coordinated via PostgreSQL advisory locks. When the pool is empty and the ID space is fully exhausted, the service returns HTTP 410 (`IDG-002`); a temporarily empty pool under replenishment returns HTTP 503 (`IDG-001`).
+The ID Generator service issues cryptographically random, checksum-validated numeric IDs from pre-generated pools stored in PostgreSQL, one pool table per ID type. ID types (e.g., `farmer`, `household`) are configured statically via YAML or Helm values — not via API — each with a configurable length between 2 and 32 digits. Every generated ID must pass 10 filters (length, prefix restrictions, sequence limits, repeating-digit and repeating-block limits, even-digit run limits, first/last symmetry checks, a blacklist, and a hardcoded cyclic-number ban) before entering the pool. Background replenishment runs on every pod, coordinated via PostgreSQL advisory locks. When the pool is both empty and the ID space is permanently exhausted, the service returns HTTP 410 (`IDG-002`); a temporarily empty pool returns HTTP 503 (`IDG-001`).
 
 ## Key claims
 
-- ID types are pre-configured (YAML/Helm), not created via API; adding or removing a type requires a pod restart.
+- ID types are pre-configured (YAML config or Helm values); they are not created via API, and adding one requires a pod restart.
 - Each ID type has exactly one configurable parameter: `id_length` (2–32 digits).
-- All 10 filter rules are global — shared across all ID types; pools per type are fully independent.
-- The last digit of every ID is a Verhoeff checksum; randomness uses Python's `secrets` module (cryptographically secure).
-- Nine specific cyclic number patterns are hardcoded as banned substrings.
-- The effective ID space after filters is typically 15–60% of the raw numeric range; a `scripts/space_estimator.py` script quantifies this per length.
-- Removing an ID type from config does not auto-drop its database table — intentional safety measure against typos; a DBA must drop it manually.
-- Pool replenishment is coordinated across pods via PostgreSQL advisory locks; no separate archive table is used.
-- The service distinguishes `IDG-001` (pool temporarily empty, 503) from `IDG-002` (space permanently exhausted, 410).
-- Configuration can be overridden via environment variables using `__` as the nested delimiter.
-- The database schema uses one table per ID type with a `status` column (`AVAILABLE`/`TAKEN`) and a partial index on `status = 'AVAILABLE'`.
-- Five API endpoints: issue ID, validate ID, health, version, config.
+- The last digit of every ID is a Verhoeff checksum; the generator produces `(length - 1)` random digits via Python `secrets` and appends the checksum.
+- All 10 filter rules are global — the same across every ID type.
+- The same numeric ID value may legally exist in multiple ID type pools; pools are fully independent.
+- Removing an ID type from config causes the service to return `IDG-003` for requests to that type, but the underlying database table is intentionally not auto-dropped (protection against config typos).
+- Background pool replenishment is coordinated across pods using PostgreSQL advisory locks; no separate archive table is used.
+- Effective valid ID space after filters is roughly 15–60% of raw numeric range; e.g., a 10-digit ID type yields ~164 million valid IDs.
+- HTTP 410 (`IDG-002`) signals permanent exhaustion; HTTP 503 (`IDG-001`) signals transient pool depletion.
+- The 9 cyclic number patterns (e.g., `142857`, `0588235294117647`) are hardcoded as banned substrings.
+- Configuration can be overridden via environment variables using `__` as the nesting delimiter (e.g., `ID_GENERATOR__POOL_MIN_THRESHOLD=5000`).
+- The public API surface is 5 endpoints: issue ID, validate ID, health, version, config.
 
 ## Terminology introduced
 
-- **ID type** — a named category of IDs (e.g., `farmer`, `household`) assigned to a consuming application; each has its own pool table.
-- **Verhoeff checksum** — the algorithm used to generate the last digit of every ID.
-- **Pool** — the pre-generated set of AVAILABLE IDs for a given ID type, stored in PostgreSQL.
-- **IDG-001** — error code for pool temporarily empty (HTTP 503).
-- **IDG-002** — error code for ID space permanently exhausted (HTTP 410).
-- **IDG-003** — error code for unknown/removed ID type.
-- **Cyclic numbers** — nine hardcoded mathematical patterns banned from appearing in any generated ID.
-- **`pool_min_threshold`** — the AVAILABLE count below which background replenishment is triggered.
-- **`exhaustion_max_attempts`** — number of random generation attempts before the service declares the space exhausted.
+- **ID type** — a named category of IDs (e.g., `farmer`, `household`), each with its own pool table and length setting.
+- **Verhoeff checksum** — the error-detecting algorithm used for the final digit of every generated ID.
+- **Pool** — the pre-generated set of AVAILABLE IDs per ID type stored in PostgreSQL, replenished by a background process.
+- **`pool_min_threshold`** — the AVAILABLE-count floor that triggers pool replenishment.
+- **`pool_generation_batch_size`** — the number of IDs generated per replenishment cycle.
+- **`exhaustion_max_attempts`** — the number of random generation attempts made before declaring the ID space exhausted.
+- **IDG-001** — error code for a temporarily empty pool (HTTP 503).
+- **IDG-002** — error code for a permanently exhausted ID space (HTTP 410).
+- **IDG-003** — error code for an unknown or removed ID type.
+- **Cyclic numbers** — 9 hardcoded mathematical cyclic-number patterns that are banned from appearing in any generated ID.
 
 ## Cross-references
 
-- MOSIP UIN Generator (filter rules are inspired by MOSIP's UIN generation filters)
-- OpenG2P ID Generator repository (`OpenG2P/id-generator` on GitHub), specifically `scripts/space_estimator.py`
-- API Reference page (`api-reference.md` sibling page in the same GitBook section)
-- PostgreSQL (sole data store for ID pools)
-- Helm (deployment configuration mechanism for ID types and filter parameters)
+- MOSIP UIN Generator — the source of inspiration for the 10 ID generation filters.
+- OpenG2P ID Generator repository (`github.com/OpenG2P/id-generator`) — referenced for `scripts/space_estimator.py`.
+- ID Generator API Reference — companion page listed as `api-reference.md` in the same GitBook section.
 
 ## Notes for synthesis
 
-- The filter table in the source is detailed and precise; the entity page for the ID Generator should characterise the filter system (10 filters, global scope, Verhoeff checksum) without reproducing the full table — point at this source page instead.
-- The estimated ID space table (6–16 digits) is useful operational context but belongs in this source page, not in an entity page.
-- The database schema section shows a concrete DDL example; the entity page should note the one-table-per-ID-type pattern and the status-column design, and point here for the DDL.
-- No authentication or authorisation mechanism is described for the API endpoints — this is a notable gap worth flagging if an entity page claims the surface is secured.
-- The distinction between IDG-001 and IDG-002 error codes is non-obvious and operationally important; it should be surfaced in the entity page's state/lifecycle section.
+- The functional spec is self-contained and unambiguous; no contradictions observed.
+- The database schema section shows a per-ID-type table with a partial index on `status = 'AVAILABLE'` — useful context for entity pages covering the ID Generator's data model.
+- The space estimator table (6–16 digit lengths, estimated valid IDs) is worth surfacing in an entity page when characterising practical sizing limits for deployments.
+- Filter rules are described as "inspired by MOSIP UIN generation filters" — the relationship is inspirational, not a strict dependency; the implementation may diverge from MOSIP's.

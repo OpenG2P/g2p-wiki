@@ -6,13 +6,14 @@ sources:
   - gitbook/identity-and-access-management/high-level-design.md
 related: []
 tags:
+  - iam
   - identity
   - access-management
   - authentication
   - high-level-design
-created: 2026-05-07T00:00:00.000Z
-updated: 2026-05-07T00:00:00.000Z
-confidence: needs-review
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
+confidence: low
 source_hash: d98a6602d9efef90332e8463ec212da5ba63a55fac0e11b2ce35d4bda2330bc4
 source_urls:
   - >-
@@ -20,24 +21,24 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/identity-and-access-management/high-level-design.md`, part of the Identity and Access Management section of the OpenG2P documentation.
+GitBook page at `gitbook/identity-and-access-management/high-level-design.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-The source page consists entirely of a single architecture diagram (`User-Auth-HLD.jpg`) with no accompanying prose. The diagram is titled "High Level Design" and is presumed to illustrate the user authentication and authorisation architecture for OpenG2P's IAM layer, but no textual description, legend, or annotation is present in the source to confirm the components or flows depicted.
+The page presents the high-level design for OpenG2P's Identity and Access Management (IAM) subsystem. Its entire substantive content is a single architecture diagram (`User-Auth-HLD.jpg`) embedded from the GitBook assets folder. No accompanying prose, annotations, or textual description is provided alongside the diagram.
 
 ## Key claims
 
-- No textual claims are present in this source; all information is encoded in the embedded image `User-Auth-HLD.jpg`, which cannot be parsed from the markdown source alone.
+- OpenG2P has a dedicated IAM high-level design captured as an architecture diagram titled "User-Auth-HLD".
 
 ## Terminology introduced
 
-- (none extractable from text)
+- (none — no textual definitions provided)
 
 ## Cross-references
 
-- Identity and Access Management (parent section)
+- Identity and Access Management (IAM) subsystem of OpenG2P
 
 ## Notes for synthesis
 
-The page is non-synthesisable as-is — the entire content is a single embedded diagram with no alt text, caption, or prose. The image file `User-Auth-HLD.jpg` would need to be read directly to extract architectural claims. Any entity or concept page touching IAM should not rely on this source until a human or image-capable pass annotates the diagram. Flag for manual review.
+The source is effectively content-free beyond the diagram reference; the diagram itself (`User-Auth-HLD.jpg`) is a binary asset not readable as text. Any IAM architectural claims in wiki entity or concept pages cannot be sourced from this page alone. A richer source (the diagram's alt text, a companion prose page, or the actual image) would be needed to populate IAM entity pages with confidence. Set `confidence: low` accordingly.

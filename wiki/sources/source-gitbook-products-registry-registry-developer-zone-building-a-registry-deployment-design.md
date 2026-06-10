@@ -9,12 +9,13 @@ sources:
 related: []
 tags:
   - registry
-  - developer-zone
+  - gen2
   - orm
-  - deployment-design
   - extension-pack
-created: 2026-05-02T00:00:00.000Z
-updated: 2026-05-02T00:00:00.000Z
+  - developer-zone
+  - deployment
+created: 2026-06-09T00:00:00.000Z
+updated: 2026-06-09T00:00:00.000Z
 confidence: medium
 source_hash: b46b78a653db7605fa57bcfe885017036ca40fbf654fdd968c51b4ed1ec1f3d4
 source_urls:
@@ -23,47 +24,48 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/deployment-design.md`, part of the OpenG2P Registry developer zone under "Building a Registry."
+GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/deployment-design.md`, part of the OpenG2P Registry Gen2 developer documentation under "Building a Registry".
 
 ## Summary
 
-This page walks through the concrete steps for designing a Registry deployment for a target domain, using a Household Registry as the worked example. It distinguishes between Registers (entities that receive a functional ID) and Tables (peripheral data stores without functional ID management), then shows how to fork the `openg2p-registry-gen2-extensions` repo and create an extension pack. The bulk of the page defines the ORM model hierarchy: `G2PRegister` is the base for all register entities, `G2PTable` is the base for peripheral tables, and each can be composed with `G2PGeo` or `G2PPerson` mixins. Version-history counterparts (`G2PRegisterHistory`, `G2PTableHistory`) must be defined for every register or table. The page lists additional steps — Pydantic models, service classes, naming conventions, and database seed scripts — but these sections contain no body content, indicating the document is incomplete.
+This page is a developer walkthrough for standing up a domain-specific registry deployment using the OpenG2P Registry Gen2 extension model. Using a Household Registry as the running example, it explains the distinction between a **Register** (a first-class entity that receives a functional ID) and a **Table** (a peripheral attribute store that does not), and shows how each maps to a different base ORM class. It covers forking the reference extension pack repo, defining SQLAlchemy ORM models by inheriting from `G2PRegister`, `G2PTable`, and optional mix-ins (`G2PGeo`, `G2PPerson`), defining parallel version-history ORM models, and outlines the remaining steps (Pydantic models, service classes, naming conventions, database seed scripts) without fully detailing them.
 
 ## Key claims
 
-- A Registry deployment requires forking `https://github.com/OpenG2P/openg2p-registry-gen2-extensions` and creating a domain-specific extension folder (e.g., `household_extension`).
-- All REGISTER classes must extend `G2PRegister`, which provides `internal_record_id` (UUID primary key), `functional_record_id` (unique, nullable), `link_internal_record_id`, `link_foundational_id`, `record_name`, audit fields (`created_by`, `created_at`, `last_approved_at`, `last_approved_by`), and `search_text`.
-- Address-bearing registers additionally extend `G2PGeo`, which provides latitude, longitude, altitude, plus_code, address lines, postal_code, country_code, and `geo_code_hierarchy_json` (JSONB).
-- Person registers additionally extend `G2PPerson`, which provides foundational_id, name fields, gender, birth_date, phone_numbers (JSONB), emails (JSONB), marital_status, occupation, income_level, language_code, education_level, and registration_date.
-- Peripheral data stores that do not require functional ID management must extend `G2PTable` instead of `G2PRegister`; `G2PTable` omits `functional_record_id`, `record_name`, `record_image_storage_id`, and `search_text`.
-- Every register and table must have a corresponding history class (`G2PRegisterHistory` / `G2PTableHistory`) stored in a separate `_history_` table.
-- Database scripts are categorised into: registry-configurations, register_metadata, lookup-data, registry-inbound-message-rules, registry-outbound-message-templates, data-models, register-data, and master-data-service scripts.
+- A domain-specific registry is built by forking `github.com/OpenG2P/openg2p-registry-gen2-extensions` and creating a folder for the new extension (e.g. `household_extension`).
+- The fundamental modelling decision is: entities that require a **functional ID** become **Registers** (extend `G2PRegister`); peripheral attribute stores that do not need functional IDs become **Tables** (extend `G2PTable`).
+- `G2PRegister` provides `internal_record_id` (UUID PK), `functional_record_id`, `link_internal_record_id`, `link_foundational_id`, `record_name`, `created_by`/`at`, `last_approved_by`/`at`, and `search_text`.
+- `G2PTable` provides a similar audit/linkage skeleton (`internal_record_id`, `link_internal_record_id`, `link_foundational_id`, `created_by`/`at`, `last_approved_by`/`at`) but omits `functional_record_id` and `search_text`.
+- Geographic attributes (`latitude`, `longitude`, `plus_code`, `address_line_1/2`, `postal_code`, `country_code`, `geo_lowest_level_value_id`, `geo_code_hierarchy_json`) are mixed in via `G2PGeo`.
+- Demographic/person attributes (name parts, gender, birth date, phone/email, marital status, occupation, income level, language, education, registration date) are mixed in via `G2PPerson`.
+- Every Register must also have a corresponding version-history ORM model extending `G2PRegisterHistory` (with the same optional mix-ins); every Table has a history model extending `G2PTableHistory`.
+- Database seed scripts are categorised into: registry-configurations, register_metadata, lookup-data, registry-inbound-message-rules, registry-outbound-messages-templates, data-models, register-data, and master-data-service.
+- The target folder for ORM models inside the extension is `src/openg2p_registry_<domain>_extension/register_domain/`.
 
 ## Terminology introduced
 
-- **Register** — a registry entity class that extends `G2PRegister` and is assigned a functional ID for every record.
-- **Table** — a peripheral data store extending `G2PTable`, used when no functional ID is required (e.g., vehicles owned by an individual).
-- **G2PRegister** — abstract ORM base class for all register entities.
-- **G2PTable** — abstract ORM base class for peripheral attribute tables.
-- **G2PGeo** — ORM mixin providing geographic/address fields.
-- **G2PPerson** — ORM mixin providing person demographic fields.
-- **G2PRegisterHistory / G2PTableHistory** — abstract base classes for version-history tables corresponding to each register or table.
-- **Extension Pack** — a fork of `openg2p-registry-gen2-extensions` containing domain-specific ORM models, Pydantic models, services, and database scripts for a given deployment.
-- **functional_record_id** — the domain-meaningful identifier assigned to a register record, distinct from the internal UUID primary key.
-- **internal_record_id** — the UUID primary key used internally across all register and table entities.
+- **Register** — a registry entity that is formally managed, including allocation of a functional ID; built by extending `G2PRegister`.
+- **Table** — a peripheral attribute store attached to a Register; no functional ID, no formal registry lifecycle; built by extending `G2PTable`.
+- **Extension Pack** — a forked repository (from `openg2p-registry-gen2-extensions`) that encapsulates all domain-specific ORM models, Pydantic schemas, services, and seed data for one deployment target.
+- **G2PRegister** — abstract SQLAlchemy base class for Register entities; provides functional ID, audit, linkage, and search fields.
+- **G2PTable** — abstract SQLAlchemy base class for Table entities; provides audit and linkage fields without functional ID.
+- **G2PGeo** — abstract SQLAlchemy mix-in for geographic/address attributes.
+- **G2PPerson** — abstract SQLAlchemy mix-in for demographic/person attributes.
+- **G2PRegisterHistory / G2PTableHistory** — abstract base classes for version-history counterparts of Register and Table models.
+- **functional_record_id** — the domain-allocated functional identifier assigned to a Register record (distinct from the internal UUID PK).
+- **internal_record_id** — the internal UUID primary key used for system-level record linkage.
+- **link_internal_record_id** — FK-like field linking a record to its parent's `internal_record_id`.
 
 ## Cross-references
 
-- `openg2p-registry-gen2-extensions` GitHub repository (reference implementation for extension packs, includes `farmer_extension` as example)
-- OpenG2P Registry Gen 2 platform (the system being extended)
-- Household Registry (the worked deployment example)
-- Individuals Register and Household Register (the two registers in the example)
-- Vehicles Table (the peripheral table example)
-- master-data-service (referenced as a target for a category of database scripts)
+- OpenG2P Registry Gen2 Extensions repository (`openg2p-registry-gen2-extensions`)
+- Farmer Registry extension (`farmer_extension`) — referenced as a working example inside the extensions repo
+- Registry Gen2 core platform (provides `G2PRegister`, `G2PTable`, `G2PGeo`, `G2PPerson`, `G2PRegisterHistory`, `G2PTableHistory` base classes)
+- Master Data Service — mentioned as a separate target for certain seed database scripts
 
 ## Notes for synthesis
 
-- Steps 4 through 9 (Pydantic models, service classes, naming conventions, database scripts) are listed as headings with no body content — the document is incomplete. Any entity or concept page derived from this source should flag these areas as gaps requiring supplemental sources.
-- The `farmer_extension` in `openg2p-registry-gen2-extensions` is mentioned as a reference implementation but not described; entity pages should cross-reference it if richer documentation exists elsewhere.
-- The distinction between `G2PRegister` and `G2PTable` is a key architectural decision point that should be surfaced in a concept page on functional ID management or registry extension patterns.
-- The `link_internal_record_id` field on both `G2PRegister` and `G2PTable` implies a parent-child linking pattern, but the page does not explain how this linking works at query time — a gap for synthesis.
+- Steps 4–9 (Pydantic models, service classes, naming conventions, database scripts) are listed as section headings but contain no body text; the source is incomplete for those steps. Confidence is set to `medium` accordingly.
+- The source shows ORM column definitions in code blocks, which are informative for the base-class contract but should not be reproduced verbatim in entity pages — characterise the mix-in boundaries instead.
+- It is not stated which Python package or repo provides the abstract base classes (`G2PRegister` etc.); that detail belongs in the entity page for the Registry Gen2 core package once confirmed.
+- The `link_foundational_id` field appears in both `G2PRegister` and `G2PTable`; its relationship to MOSIP or other foundational ID systems is implied but not spelled out here.
