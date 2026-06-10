@@ -1,5 +1,5 @@
 {
-  "generated": "2026-06-09T01:23:03.266Z",
+  "generated": "2026-06-10T02:27:52.827Z",
   "entries": [
     {
       "id": "application-config.portals-deployment",
@@ -7,7 +7,7 @@
       "areaTitle": "Application configuration (Helm / commons / values)",
       "title": "How are the Registry portals (Staff Portal + Beneficiary/Self-Service Portal) deployed, themed, and wired to auth?",
       "status": "partial",
-      "priority": 24,
+      "priority": 12,
       "weight": 4,
       "tacit_likely": true,
       "why": "Multiple Next.js frontends with their own images, theming, INJI SDK, and Keycloak/session config — a common source of first-deploy friction.",
@@ -15,17 +15,6 @@
         "environment"
       ],
       "candidate_pages": [
-        {
-          "slug": "entity-openg2p-registry-gen2-staff-portal-ui",
-          "confidence": "medium",
-          "strength": 153,
-          "via": [
-            "slug",
-            "tags:registry+gen2",
-            "title-kw:2",
-            "body-kw:1"
-          ]
-        },
         {
           "slug": "source-gitbook-products-registry-registry-developer-zone-api-documentation-1-1-0-staff-portal-api",
           "confidence": "high",
@@ -46,44 +35,44 @@
           ]
         },
         {
-          "slug": "source-gitbook-platform-platform-services-audit-manager-integration-with-registry-audit-middleware",
+          "slug": "source-gitbook-products-registry-registry-design-dynamic-languages",
           "confidence": "high",
-          "strength": 40,
+          "strength": 43,
           "via": [
             "tags:registry",
-            "title-kw:2"
+            "title-kw:2",
+            "body-kw:1"
           ]
         },
         {
-          "slug": "source-gitbook-platform-platform-services-audit-manager-integration-with-registry-local-install",
+          "slug": "source-gitbook-products-registry-registry-developer-zone-developer-install-beneficiary-portal-api",
           "confidence": "high",
-          "strength": 40,
+          "strength": 43,
           "via": [
             "tags:registry",
-            "title-kw:2"
+            "title-kw:2",
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-products-registry-registry-design-registry-themes",
+          "confidence": "high",
+          "strength": 41,
+          "via": [
+            "tags:registry+gen2",
+            "title-kw:1",
+            "body-kw:2"
           ]
         }
       ],
       "evidence": [
         {
           "source": "contradictions",
-          "snippet": "gen2-core-deployed-service-vs-library"
+          "snippet": "registry-base-platform-api-surface-count"
         },
         {
           "source": "contradictions",
-          "snippet": "farmer-registry-service-count-vs-base-topology"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "partner-api-owning-repo-gen2-core-vs-gen2-apis"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "registry-service-count-5-vs-6-bene-portal"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "staff-portal-api-all-post-vs-ping-get-exception"
+          "snippet": "openg2p-awe-chart-audit-manager-vs-approval-engine"
         }
       ],
       "elicit": [
@@ -99,7 +88,7 @@
       "areaTitle": "Integrations (partner ingest, DCI, notifications, ODK)",
       "title": "How are partner data feeds onboarded (signature patterns, data models, ingest pipeline)?",
       "status": "partial",
-      "priority": 21,
+      "priority": 12,
       "weight": 3,
       "tacit_likely": true,
       "why": "Primary inbound data path for many registries.",
@@ -108,23 +97,13 @@
       ],
       "candidate_pages": [
         {
-          "slug": "flow-partner-ingest",
-          "confidence": "medium",
-          "strength": 150,
+          "slug": "source-gitbook-products-registry-registry-features-ingestion-pipeline",
+          "confidence": "high",
+          "strength": 41,
           "via": [
-            "slug",
             "tags:partner-api+ingestion",
-            "title-kw:2"
-          ]
-        },
-        {
-          "slug": "entity-openg2p-registry-gen2-core",
-          "confidence": "low",
-          "strength": 129,
-          "via": [
-            "slug",
-            "tags:partner-api+ingestion",
-            "body-kw:3"
+            "title-kw:1",
+            "body-kw:2"
           ]
         },
         {
@@ -148,11 +127,21 @@
           ]
         },
         {
-          "slug": "source-gitbook-products-registry-registry-features-ingestion-pipeline",
+          "slug": "source-gitbook-platform-platform-services-audit-manager-integration-with-registry-partner-api",
           "confidence": "high",
           "strength": 28,
           "via": [
-            "tags:ingestion",
+            "tags:partner-api",
+            "title-kw:1",
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-products-registry-registry-developer-zone-api-documentation-1-1-0-partner-api",
+          "confidence": "medium",
+          "strength": 28,
+          "via": [
+            "tags:partner-api",
             "title-kw:1",
             "body-kw:1"
           ]
@@ -169,19 +158,7 @@
         },
         {
           "source": "contradictions",
-          "snippet": "gen2-core-deployed-service-vs-library"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "partner-api-owning-repo-gen2-core-vs-gen2-apis"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "farmer-registry-service-count-vs-base-topology"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "partner-api-owner-core-vs-apis"
+          "snippet": "registry-base-platform-api-surface-count"
         }
       ],
       "elicit": [
@@ -189,263 +166,6 @@
       ],
       "artifacts": [
         "a real set of ingest signature/semantic/template rows"
-      ]
-    },
-    {
-      "id": "application-config.db-seed-sequencing",
-      "area": "application-config",
-      "areaTitle": "Application configuration (Helm / commons / values)",
-      "title": "How does db-seed sequencing (wait-for-ping init chain) work and fail?",
-      "status": "partial",
-      "priority": 20,
-      "weight": 4,
-      "tacit_likely": true,
-      "why": "Seed ordering failures block first boot.",
-      "axes": [
-        "environment"
-      ],
-      "candidate_pages": [
-        {
-          "slug": "source-gitbook-deployment-deployment-guide-nfs-migration-migrating-pvcs-to-a-new-nfs-server",
-          "confidence": "high",
-          "strength": 28,
-          "via": [
-            "tags:deployment",
-            "title-kw:1",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-products-registry-registry-design-meta-data-seeding",
-          "confidence": "high",
-          "strength": 28,
-          "via": [
-            "tags:deployment",
-            "title-kw:1",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "entity-openg2p-registry-gen2-deployment",
-          "confidence": "high",
-          "strength": 25,
-          "via": [
-            "tags:deployment",
-            "body-kw:5"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-deployment-guide-aws-domain-mapping-on-aws-route53",
-          "confidence": "low",
-          "strength": 25,
-          "via": [
-            "tags:deployment",
-            "title-kw:1"
-          ]
-        },
-        {
-          "slug": "concept-openg2p-deployment",
-          "confidence": "high",
-          "strength": 22,
-          "via": [
-            "tags:deployment",
-            "body-kw:4"
-          ]
-        }
-      ],
-      "evidence": [
-        {
-          "source": "research-queue",
-          "snippet": "tables-version-history"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "registry-service-count-5-vs-6-bene-portal"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "staff-portal-api-all-post-vs-ping-get-exception"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "farmer-extension-repo-location"
-        }
-      ],
-      "elicit": [
-        "What db-seed / ORM-migrate ordering issues have you debugged?"
-      ],
-      "artifacts": [
-        "db-seed logs/config from a real failure"
-      ]
-    },
-    {
-      "id": "upgrades-lifecycle.versioning-upgrade",
-      "area": "upgrades-lifecycle",
-      "areaTitle": "Upgrades & lifecycle",
-      "title": "How does release versioning work and how is a live deployment upgraded safely?",
-      "status": "partial",
-      "priority": 16,
-      "weight": 4,
-      "tacit_likely": true,
-      "why": "Long-lived gov systems need repeatable, safe upgrades.",
-      "axes": [
-        "scale"
-      ],
-      "candidate_pages": [
-        {
-          "slug": "concept-openg2p-releases",
-          "confidence": "low",
-          "strength": 146,
-          "via": [
-            "slug",
-            "tags:releases",
-            "title-kw:2",
-            "body-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-products-registry-registry-deployment-upgrade-guide",
-          "confidence": "low",
-          "strength": 31,
-          "via": [
-            "tags:deployment",
-            "title-kw:1",
-            "body-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-platform-platform-services-master-data-service-versions",
-          "confidence": "high",
-          "strength": 28,
-          "via": [
-            "tags:deployment",
-            "title-kw:1",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-releases-previous-releases-1-1-0-readme",
-          "confidence": "high",
-          "strength": 28,
-          "via": [
-            "tags:releases",
-            "title-kw:1",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-releases-previous-releases-readme",
-          "confidence": "high",
-          "strength": 28,
-          "via": [
-            "tags:releases",
-            "title-kw:1",
-            "body-kw:1"
-          ]
-        }
-      ],
-      "evidence": [
-        {
-          "source": "research-queue",
-          "snippet": "tables-version-history"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "farmer-extension-local-package-vs-separate-repo"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "registry-v4-release-date"
-        }
-      ],
-      "elicit": [
-        "Walk through a real production upgrade — pre-checks, rollback plan, what broke."
-      ],
-      "artifacts": [
-        "an upgrade runbook from a real version bump"
-      ]
-    },
-    {
-      "id": "data-layer.postgres-placement",
-      "area": "data-layer",
-      "areaTitle": "Data layer (PostgreSQL, OpenSearch, Kafka, Redis)",
-      "title": "In-cluster vs external/standalone PostgreSQL — when, and how is it set up?",
-      "status": "partial",
-      "priority": 15,
-      "weight": 5,
-      "tacit_likely": true,
-      "why": "The single most important stateful component.",
-      "axes": [
-        "scale",
-        "ha",
-        "environment"
-      ],
-      "candidate_pages": [
-        {
-          "slug": "source-gitbook-deployment-deployment-guide-transitioning-postgresql-from-docker-on-k8s-to-standalone-postgresql",
-          "confidence": "high",
-          "strength": 58,
-          "via": [
-            "tags:deployment",
-            "title-kw:3",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-deployment-guide-troubleshooting-postgresql-database-not-starting-due-to-replication-checkpoint-error",
-          "confidence": "high",
-          "strength": 40,
-          "via": [
-            "tags:deployment",
-            "title-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-deployment-guide-configure-external-database-to-connect-openg2p-environment",
-          "confidence": "high",
-          "strength": 34,
-          "via": [
-            "tags:deployment",
-            "title-kw:1",
-            "body-kw:3"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-deployment-guide-postgres-init-helm-chart",
-          "confidence": "high",
-          "strength": 28,
-          "via": [
-            "tags:deployment",
-            "title-kw:1",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-operations-deployment-automation-backups-restoration-postgres-pitr",
-          "confidence": "high",
-          "strength": 28,
-          "via": [
-            "tags:deployment",
-            "title-kw:1",
-            "body-kw:1"
-          ]
-        }
-      ],
-      "evidence": [
-        {
-          "source": "contradictions",
-          "snippet": "gen2-core-deployed-service-vs-library"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "partner-api-owning-repo-gen2-core-vs-gen2-apis"
-        }
-      ],
-      "elicit": [
-        "At what point do you move Postgres out of the cluster, and how do you migrate it live?"
-      ],
-      "artifacts": [
-        "Postgres config (postgresql.conf/HBA) from a real prod site"
       ]
     },
     {
@@ -467,8 +187,9 @@
         {
           "slug": "source-gitbook-products-registry-registry-design-registrant-authentication-oidc-widget-detailed-design",
           "confidence": "high",
-          "strength": 39,
+          "strength": 49,
           "via": [
+            "tags:iam",
             "title-kw:2",
             "body-kw:3"
           ]
@@ -485,14 +206,15 @@
         {
           "slug": "source-gitbook-staff-portal-authentication-staff-portal",
           "confidence": "high",
-          "strength": 25,
+          "strength": 28,
           "via": [
             "tags:iam",
-            "title-kw:1"
+            "title-kw:1",
+            "body-kw:1"
           ]
         },
         {
-          "slug": "source-gitbook-identity-and-access-management-readme",
+          "slug": "concept-iam-rbac",
           "confidence": "high",
           "strength": 22,
           "via": [
@@ -501,19 +223,19 @@
           ]
         },
         {
-          "slug": "source-gitbook-identity-and-access-management-security-controls",
-          "confidence": "high",
-          "strength": 19,
+          "slug": "entity-openg2p-iam-service",
+          "confidence": "medium",
+          "strength": 22,
           "via": [
             "tags:iam",
-            "body-kw:3"
+            "body-kw:4"
           ]
         }
       ],
       "evidence": [
         {
-          "source": "contradictions",
-          "snippet": "celery-broker-rabbitmq-vs-redis"
+          "source": "research-queue",
+          "snippet": "tables-version-history"
         }
       ],
       "elicit": [
@@ -524,43 +246,118 @@
       ]
     },
     {
-      "id": "infra-topology.hardware-sizing",
-      "area": "infra-topology",
-      "areaTitle": "Infrastructure topology & sizing",
-      "title": "What concrete CPU/RAM/disk does each node/service need at a given scale?",
+      "id": "application-config.approval-workflow-config",
+      "area": "application-config",
+      "areaTitle": "Application configuration (Helm / commons / values)",
+      "title": "How is the change-request approval workflow (AWE) configured at deploy time — approval levels, roles, and correction/grievance handling?",
       "status": "partial",
-      "priority": 10,
-      "weight": 5,
+      "priority": 8,
+      "weight": 4,
       "tacit_likely": true,
-      "why": "Under-provisioning fails; over-provisioning wastes scarce gov budget.",
+      "why": "Every registry mutation flows through approvals; mis-config blocks operations. Spans AWE + Keycloak roles + per-register approval levels.",
       "axes": [
-        "scale",
-        "service"
+        "program-type"
       ],
       "candidate_pages": [
         {
-          "slug": "source-gitbook-deployment-resource-requirements",
+          "slug": "concept-approval-workflow-engine",
           "confidence": "high",
-          "strength": 134,
+          "strength": 151,
           "via": [
             "slug",
-            "tags:deployment",
-            "title-kw:1",
+            "title-kw:3",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-platform-platform-services-approval-workflow-engine-readme",
+          "confidence": "high",
+          "strength": 68,
+          "via": [
+            "tags:approval-workflow+registry",
+            "title-kw:3",
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-products-registry-registry-features-multi-level-approval-workflow",
+          "confidence": "high",
+          "strength": 59,
+          "via": [
+            "tags:approval-workflow+registry",
+            "title-kw:2",
             "body-kw:3"
           ]
         },
         {
-          "slug": "source-gitbook-deployment-scaling-hardware-requirements",
+          "slug": "source-gitbook-products-registry-registry-features-change-management-and-approval-workflow",
           "confidence": "high",
-          "strength": 37,
+          "strength": 53,
           "via": [
-            "tags:deployment",
-            "title-kw:1",
-            "body-kw:4"
+            "tags:approval-workflow+registry",
+            "title-kw:2",
+            "body-kw:1"
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-resizing-persistent-volume-claim-in-kubernetes-cluster",
+          "slug": "source-gitbook-platform-platform-services-approval-workflow-engine-functional-specifications",
+          "confidence": "high",
+          "strength": 49,
+          "via": [
+            "tags:approval-workflow",
+            "title-kw:2",
+            "body-kw:3"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "contradictions",
+          "snippet": "openg2p-awe-chart-audit-manager-vs-approval-engine"
+        }
+      ],
+      "elicit": [
+        "How do you configure approval levels / approver roles for a real registry, and how are corrections and grievance-driven changes handled operationally?"
+      ],
+      "artifacts": [
+        "an AWE policy + approval-level config from a real deployment"
+      ]
+    },
+    {
+      "id": "application-config.db-seed-sequencing",
+      "area": "application-config",
+      "areaTitle": "Application configuration (Helm / commons / values)",
+      "title": "How does db-seed sequencing (wait-for-ping init chain) work and fail?",
+      "status": "partial",
+      "priority": 8,
+      "weight": 4,
+      "tacit_likely": true,
+      "why": "Seed ordering failures block first boot.",
+      "axes": [
+        "environment"
+      ],
+      "candidate_pages": [
+        {
+          "slug": "source-gitbook-products-registry-registry-design-meta-data-seeding",
+          "confidence": "high",
+          "strength": 31,
+          "via": [
+            "tags:deployment",
+            "title-kw:1",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-deployment-deployment-guide-aws-domain-mapping-on-aws-route53",
+          "confidence": "low",
+          "strength": 25,
+          "via": [
+            "tags:deployment",
+            "title-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-deployment-deployment-guide-nfs-migration-migrating-pvcs-to-a-new-nfs-server",
           "confidence": "high",
           "strength": 25,
           "via": [
@@ -569,35 +366,113 @@
           ]
         },
         {
-          "slug": "source-gitbook-operations-deployment-automation-backups-operations",
+          "slug": "source-gitbook-products-registry-registry-developer-zone-building-a-registry-guide-to-building-a-registry-construct-helm-charts",
           "confidence": "high",
-          "strength": 22,
+          "strength": 25,
           "via": [
             "tags:deployment",
-            "body-kw:4"
+            "body-kw:5"
           ]
         },
         {
-          "slug": "source-gitbook-operations-deployment-automation-backups-prerequisites",
+          "slug": "source-gitbook-products-registry-registry-developer-zone-building-a-registry-guide-to-building-a-registry-post-install-workflow",
           "confidence": "high",
-          "strength": 22,
+          "strength": 25,
           "via": [
             "tags:deployment",
-            "body-kw:4"
+            "body-kw:5"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "research-queue",
+          "snippet": "tables-version-history"
+        }
+      ],
+      "elicit": [
+        "What db-seed / ORM-migrate ordering issues have you debugged?"
+      ],
+      "artifacts": [
+        "db-seed logs/config from a real failure"
+      ]
+    },
+    {
+      "id": "registry-subsystems.audit-logging",
+      "area": "registry-subsystems",
+      "areaTitle": "Registry subsystems — deduplication, master data, VC, audit",
+      "title": "How is audit logging deployed and retained for the Registry (who-did-what trail)?",
+      "status": "partial",
+      "priority": 8,
+      "weight": 4,
+      "tacit_likely": true,
+      "why": "Government compliance requires a tamper-evident audit trail; OpenG2P ships an audit-manager service absent from the wiki.",
+      "axes": [
+        "security",
+        "scale"
+      ],
+      "candidate_pages": [
+        {
+          "slug": "source-gitbook-products-registry-registry-design-audit-trail-for-write-operations",
+          "confidence": "high",
+          "strength": 50,
+          "via": [
+            "tags:security+registry",
+            "title-kw:2"
+          ]
+        },
+        {
+          "slug": "concept-audit-trail",
+          "confidence": "high",
+          "strength": 49,
+          "via": [
+            "tags:security",
+            "title-kw:2",
+            "body-kw:3"
+          ]
+        },
+        {
+          "slug": "source-gitbook-platform-platform-services-audit-manager-integration-with-registry-readme",
+          "confidence": "high",
+          "strength": 31,
+          "via": [
+            "tags:registry",
+            "title-kw:1",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-platform-platform-services-audit-manager-integration-with-registry-audit-middleware",
+          "confidence": "high",
+          "strength": 28,
+          "via": [
+            "tags:registry",
+            "title-kw:1",
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-platform-platform-services-audit-manager-integration-with-registry-local-install",
+          "confidence": "high",
+          "strength": 28,
+          "via": [
+            "tags:registry",
+            "title-kw:1",
+            "body-kw:1"
           ]
         }
       ],
       "evidence": [
         {
           "source": "contradictions",
-          "snippet": "celery-broker-redis-vs-rabbitmq"
+          "snippet": "openg2p-awe-chart-audit-manager-vs-approval-engine"
         }
       ],
       "elicit": [
-        "Give real per-service resource numbers that worked (and ones that didn't) at a named scale."
+        "How do you deploy and configure audit logging, what events are captured, and what retention/compliance requirements have clients imposed?"
       ],
       "artifacts": [
-        "actual resources.requests/limits from a production values.yaml"
+        "an audit-logging config + retention policy from a real engagement"
       ]
     },
     {
@@ -625,6 +500,15 @@
           ]
         },
         {
+          "slug": "source-gitbook-deployment-deployment-guide-transitioning-postgresql-from-docker-on-k8s-to-standalone-postgresql",
+          "confidence": "high",
+          "strength": 26,
+          "via": [
+            "tags:migration+deployment",
+            "body-kw:2"
+          ]
+        },
+        {
           "slug": "source-gitbook-deployment-deployment-guide-importing-dashboards-on-the-superset-ui-for-openg2p-applications",
           "confidence": "high",
           "strength": 25,
@@ -634,16 +518,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-transitioning-postgresql-from-docker-on-k8s-to-standalone-postgresql",
-          "confidence": "high",
-          "strength": 23,
-          "via": [
-            "tags:migration+deployment",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-automation-single-node-automation",
+          "slug": "source-gitbook-operations-deployment-backups-restoration-readme",
           "confidence": "high",
           "strength": 16,
           "via": [
@@ -652,7 +527,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-resource-requirements",
+          "slug": "source-gitbook-operations-deployment-infrastructure-setup-single-node-automation",
           "confidence": "high",
           "strength": 16,
           "via": [
@@ -675,78 +550,81 @@
       ]
     },
     {
-      "id": "integrations.data-sharing-interop",
-      "area": "integrations",
-      "areaTitle": "Integrations (partner ingest, DCI, notifications, ODK)",
-      "title": "How is standards-based data sharing & interoperability deployed (DCI / G2P Connect / IUDX)?",
+      "id": "upgrades-lifecycle.versioning-upgrade",
+      "area": "upgrades-lifecycle",
+      "areaTitle": "Upgrades & lifecycle",
+      "title": "How does release versioning work and how is a live deployment upgraded safely?",
       "status": "partial",
-      "priority": 6,
-      "weight": 3,
+      "priority": 8,
+      "weight": 4,
       "tacit_likely": true,
-      "why": "The Registry exposes and consumes data via interop standards; configuring conformant endpoints and onboarding partners is intricate and under-documented.",
+      "why": "Long-lived gov systems need repeatable, safe upgrades.",
       "axes": [
-        "integration",
-        "standard"
+        "scale"
       ],
       "candidate_pages": [
         {
-          "slug": "entity-openg2p-registry-gen2-standards",
-          "confidence": "low",
-          "strength": 119,
+          "slug": "concept-openg2p-releases",
+          "confidence": "medium",
+          "strength": 140,
           "via": [
             "slug",
-            "tags:standards",
-            "body-kw:3"
+            "tags:releases",
+            "title-kw:2"
           ]
         },
         {
-          "slug": "source-gitbook-data-share-openg2p-iudx",
-          "confidence": "medium",
-          "strength": 28,
+          "slug": "source-gitbook-releases-helm-charts",
+          "confidence": "high",
+          "strength": 38,
           "via": [
-            "tags:integration",
+            "tags:releases+deployment",
             "title-kw:1",
             "body-kw:1"
           ]
         },
         {
-          "slug": "source-gitbook-interoperability",
-          "confidence": "high",
-          "strength": 21,
+          "slug": "source-gitbook-products-registry-registry-deployment-upgrade-guide",
+          "confidence": "low",
+          "strength": 31,
           "via": [
+            "tags:deployment",
             "title-kw:1",
             "body-kw:2"
           ]
         },
         {
-          "slug": "source-gitbook-products-registry-registry-features-standards-compliance",
+          "slug": "source-gitbook-platform-platform-services-identity-and-access-management-versions",
           "confidence": "high",
-          "strength": 16,
+          "strength": 28,
           "via": [
-            "tags:standards",
-            "body-kw:2"
+            "tags:releases",
+            "title-kw:1",
+            "body-kw:1"
           ]
         },
         {
-          "slug": "source-gitbook-data-share-readme",
-          "confidence": "needs-review",
-          "strength": 15,
+          "slug": "source-gitbook-platform-platform-services-master-data-service-versions",
+          "confidence": "high",
+          "strength": 28,
           "via": [
-            "title-kw:1"
+            "tags:deployment",
+            "title-kw:1",
+            "body-kw:1"
           ]
         }
       ],
       "evidence": [
         {
-          "source": "contradictions",
-          "snippet": "partner-api-owner-core-vs-apis"
+          "source": "research-queue",
+          "snippet": "tables-version-history"
         }
       ],
       "elicit": [
-        "How do you stand up DCI/G2P-Connect endpoints and onboard a data-sharing partner, and what conformance issues recur?"
+        "Walk through a real production upgrade — pre-checks, rollback plan, what broke."
       ],
       "artifacts": [
-        "a DCI/G2P-Connect endpoint + partner config from a real integration"
+        "an upgrade runbook from a real version bump"
       ]
     },
     {
@@ -764,7 +642,7 @@
       ],
       "candidate_pages": [
         {
-          "slug": "source-gitbook-operations-deployment-automation-backups-restoration-postgres-pitr",
+          "slug": "source-gitbook-operations-deployment-backups-restoration-full-rebuild",
           "confidence": "high",
           "strength": 41,
           "via": [
@@ -774,13 +652,21 @@
           ]
         },
         {
-          "slug": "source-gitbook-operations-deployment-automation-backups-restoration",
+          "slug": "source-gitbook-deployment-deployment-guide-etcd-backup-and-restore",
           "confidence": "high",
-          "strength": 38,
+          "strength": 35,
           "via": [
             "tags:deployment+operations",
-            "title-kw:1",
-            "body-kw:1"
+            "title-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-operations-deployment-backups-restoration-etcd-in-place",
+          "confidence": "high",
+          "strength": 35,
+          "via": [
+            "tags:deployment+operations",
+            "title-kw:1"
           ]
         },
         {
@@ -794,23 +680,13 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-troubleshooting-section-rke2-kubernetes-cluster-not-starting-due-to-etcd-quorum-loss",
+          "slug": "source-gitbook-operations-deployment-backups-restoration-postgres-pitr",
           "confidence": "high",
           "strength": 31,
           "via": [
-            "tags:deployment",
+            "tags:operations",
             "title-kw:1",
             "body-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-operations-deployment-automation-backups-restoration-full-rebuild",
-          "confidence": "high",
-          "strength": 28,
-          "via": [
-            "tags:deployment",
-            "title-kw:1",
-            "body-kw:1"
           ]
         }
       ],
@@ -847,16 +723,6 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-transitioning-postgresql-from-docker-on-k8s-to-standalone-postgresql",
-          "confidence": "high",
-          "strength": 28,
-          "via": [
-            "tags:deployment",
-            "title-kw:1",
-            "body-kw:1"
-          ]
-        },
-        {
           "slug": "source-gitbook-deployment-deployment-guide-postgres-init-helm-chart",
           "confidence": "high",
           "strength": 25,
@@ -866,7 +732,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-operations-deployment-automation-backups-restoration-postgres-pitr",
+          "slug": "source-gitbook-deployment-deployment-guide-transitioning-postgresql-from-docker-on-k8s-to-standalone-postgresql",
           "confidence": "high",
           "strength": 25,
           "via": [
@@ -875,12 +741,21 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-concepts-openg2p-deployment-model",
+          "slug": "source-gitbook-deployment-deployment-guide-configure-external-database-to-connect-openg2p-environment",
           "confidence": "high",
-          "strength": 16,
+          "strength": 19,
           "via": [
             "tags:deployment",
-            "body-kw:2"
+            "body-kw:3"
+          ]
+        },
+        {
+          "slug": "source-gitbook-operations-deployment-backups-restoration-postgres-pitr",
+          "confidence": "high",
+          "strength": 18,
+          "via": [
+            "title-kw:1",
+            "body-kw:1"
           ]
         }
       ],
@@ -893,73 +768,75 @@
       ]
     },
     {
-      "id": "data-layer.reporting-pipeline",
+      "id": "data-layer.postgres-placement",
       "area": "data-layer",
       "areaTitle": "Data layer (PostgreSQL, OpenSearch, Kafka, Redis)",
-      "title": "How are OpenSearch + Kafka/Debezium CDC + Superset set up for logs and reporting?",
+      "title": "In-cluster vs external/standalone PostgreSQL — when, and how is it set up?",
       "status": "partial",
       "priority": 5,
       "weight": 5,
-      "tacit_likely": false,
-      "why": "The reporting/observability data plane.",
+      "tacit_likely": true,
+      "why": "The single most important stateful component.",
       "axes": [
-        "scale"
+        "scale",
+        "ha",
+        "environment"
       ],
       "candidate_pages": [
         {
-          "slug": "source-gitbook-monitoring-and-reporting-apache-superset-readme",
-          "confidence": "low",
-          "strength": 40,
-          "via": [
-            "tags:monitoring",
-            "title-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-monitoring-and-reporting-apache-superset-user-guides-readme",
-          "confidence": "needs-review",
-          "strength": 40,
-          "via": [
-            "tags:monitoring",
-            "title-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-deployment-guide-view-system-logs-on-the-opensearch-dashboard",
+          "slug": "source-gitbook-deployment-deployment-guide-transitioning-postgresql-from-docker-on-k8s-to-standalone-postgresql",
           "confidence": "high",
-          "strength": 38,
+          "strength": 58,
           "via": [
-            "tags:monitoring+deployment",
-            "title-kw:1",
+            "tags:deployment",
+            "title-kw:3",
             "body-kw:1"
           ]
         },
         {
-          "slug": "source-gitbook-monitoring-and-reporting-reporting-framework-kafka-connect-transform-reference",
+          "slug": "source-gitbook-deployment-deployment-guide-troubleshooting-postgresql-database-not-starting-due-to-replication-checkpoint-error",
           "confidence": "high",
-          "strength": 36,
+          "strength": 40,
           "via": [
-            "title-kw:2",
+            "tags:deployment",
+            "title-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-deployment-deployment-guide-configure-external-database-to-connect-openg2p-environment",
+          "confidence": "high",
+          "strength": 31,
+          "via": [
+            "tags:deployment",
+            "title-kw:1",
             "body-kw:2"
           ]
         },
         {
-          "slug": "source-gitbook-monitoring-and-reporting-reporting-framework-readme",
+          "slug": "source-gitbook-deployment-deployment-guide-postgres-init-helm-chart",
           "confidence": "high",
-          "strength": 34,
+          "strength": 31,
           "via": [
-            "tags:monitoring",
+            "tags:deployment",
             "title-kw:1",
-            "body-kw:3"
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "entity-postgres-init",
+          "confidence": "high",
+          "strength": 30,
+          "via": [
+            "title-kw:2"
           ]
         }
       ],
       "evidence": [],
       "elicit": [
-        "What CDC/OpenSearch pitfalls have you hit at scale?"
+        "At what point do you move Postgres out of the cluster, and how do you migrate it live?"
       ],
       "artifacts": [
-        "a real reporting-pipeline config"
+        "Postgres config (postgresql.conf/HBA) from a real prod site"
       ]
     },
     {
@@ -977,18 +854,7 @@
       ],
       "candidate_pages": [
         {
-          "slug": "source-gitbook-deployment-automation-single-node-automation",
-          "confidence": "high",
-          "strength": 156,
-          "via": [
-            "slug",
-            "tags:deployment+automation",
-            "title-kw:2",
-            "body-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-operations-deployment-automation-three-node-automation",
+          "slug": "source-gitbook-operations-deployment-infrastructure-setup-three-node-automation-readme",
           "confidence": "high",
           "strength": 56,
           "via": [
@@ -998,13 +864,13 @@
           ]
         },
         {
-          "slug": "source-gitbook-operations-deployment-automation-backups-configuration",
+          "slug": "source-gitbook-operations-deployment-infrastructure-setup-single-node-automation",
           "confidence": "high",
-          "strength": 41,
+          "strength": 43,
           "via": [
-            "tags:deployment+automation",
-            "title-kw:1",
-            "body-kw:2"
+            "tags:deployment",
+            "title-kw:2",
+            "body-kw:1"
           ]
         },
         {
@@ -1018,11 +884,21 @@
           ]
         },
         {
-          "slug": "source-gitbook-operations-deployment-automation-backups-prerequisites",
+          "slug": "source-gitbook-deployment-deployment-guide-minio-standalone-installation-guide-on-ubuntu-vm",
           "confidence": "high",
-          "strength": 38,
+          "strength": 28,
           "via": [
-            "tags:deployment+automation",
+            "tags:deployment",
+            "title-kw:1",
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-operations-deployment-backups-prerequisites",
+          "confidence": "high",
+          "strength": 28,
+          "via": [
+            "tags:deployment",
             "title-kw:1",
             "body-kw:1"
           ]
@@ -1090,12 +966,12 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-concepts-openg2p-deployment-model",
-          "confidence": "high",
-          "strength": 16,
+          "slug": "concept-openg2p-releases",
+          "confidence": "medium",
+          "strength": 19,
           "via": [
-            "tags:deployment",
-            "body-kw:2"
+            "tags:testing",
+            "body-kw:3"
           ]
         }
       ],
@@ -1123,6 +999,15 @@
       ],
       "candidate_pages": [
         {
+          "slug": "source-gitbook-platform-platform-services-audit-manager-integration-with-registry-verification",
+          "confidence": "high",
+          "strength": 25,
+          "via": [
+            "tags:integration",
+            "title-kw:1"
+          ]
+        },
+        {
           "slug": "source-gitbook-platform-services-readme",
           "confidence": "high",
           "strength": 16,
@@ -1140,19 +1025,12 @@
           ]
         },
         {
-          "slug": "source-gitbook-platform-platform-services-audit-manager-integration-with-registry-verification",
+          "slug": "source-gitbook-deployment-deployment-guide-keycloak-keycloak-init-automation",
           "confidence": "high",
-          "strength": 15,
+          "strength": 13,
           "via": [
-            "title-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-products-registry-registry-use-case-implementation",
-          "confidence": "high",
-          "strength": 15,
-          "via": [
-            "body-kw:5"
+            "tags:iam",
+            "body-kw:1"
           ]
         },
         {
@@ -1192,6 +1070,16 @@
         {
           "slug": "source-gitbook-products-registry-registry-design-registrant-authentication-oidc-widget-detailed-design",
           "confidence": "high",
+          "strength": 31,
+          "via": [
+            "tags:iam",
+            "title-kw:1",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-sites-post-openg2p-at-mosip-connect-2026",
+          "confidence": "high",
           "strength": 21,
           "via": [
             "title-kw:1",
@@ -1208,7 +1096,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-identity-and-access-management-readme",
+          "slug": "concept-iam-rbac",
           "confidence": "high",
           "strength": 16,
           "via": [
@@ -1217,19 +1105,12 @@
           ]
         },
         {
-          "slug": "playbook-registry-use-case-implementation",
-          "confidence": "high",
-          "strength": 15,
+          "slug": "entity-openg2p-iam-service",
+          "confidence": "medium",
+          "strength": 16,
           "via": [
-            "body-kw:7"
-          ]
-        },
-        {
-          "slug": "source-gitbook-products-registry-registry-use-case-implementation",
-          "confidence": "high",
-          "strength": 15,
-          "via": [
-            "body-kw:7"
+            "tags:iam",
+            "body-kw:2"
           ]
         }
       ],
@@ -1266,39 +1147,40 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-load-balancer-aws",
+          "slug": "source-gitbook-operations-deployment-infrastructure-setup-three-node-automation-aws-provisioning",
           "confidence": "high",
-          "strength": 35,
+          "strength": 41,
           "via": [
             "tags:deployment+infrastructure",
-            "title-kw:1"
+            "title-kw:1",
+            "body-kw:2"
           ]
         },
         {
-          "slug": "concept-openg2p-deployment",
+          "slug": "source-gitbook-deployment-openg2p-commons-helm-chart",
           "confidence": "high",
-          "strength": 29,
+          "strength": 26,
           "via": [
             "tags:deployment+infrastructure",
-            "body-kw:3"
+            "body-kw:2"
           ]
         },
         {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-load-balancer-readme",
-          "confidence": "low",
-          "strength": 29,
+          "slug": "source-gitbook-deployment-openg2p-deployment-model",
+          "confidence": "high",
+          "strength": 26,
           "via": [
             "tags:deployment+infrastructure",
-            "body-kw:3"
+            "body-kw:2"
           ]
         },
         {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-nfs-server",
+          "slug": "source-gitbook-operations-deployment-deployment-guide-dns-and-certificates",
           "confidence": "high",
-          "strength": 29,
+          "strength": 26,
           "via": [
             "tags:deployment+infrastructure",
-            "body-kw:3"
+            "body-kw:2"
           ]
         }
       ],
@@ -1308,6 +1190,75 @@
       ],
       "artifacts": [
         "an air-gapped install runbook from a real engagement"
+      ]
+    },
+    {
+      "id": "infra-topology.hardware-sizing",
+      "area": "infra-topology",
+      "areaTitle": "Infrastructure topology & sizing",
+      "title": "What concrete CPU/RAM/disk does each node/service need at a given scale?",
+      "status": "partial",
+      "priority": 5,
+      "weight": 5,
+      "tacit_likely": true,
+      "why": "Under-provisioning fails; over-provisioning wastes scarce gov budget.",
+      "axes": [
+        "scale",
+        "service"
+      ],
+      "candidate_pages": [
+        {
+          "slug": "source-gitbook-deployment-deployment-guide-resizing-persistent-volume-claim-in-kubernetes-cluster",
+          "confidence": "high",
+          "strength": 25,
+          "via": [
+            "tags:deployment",
+            "title-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-operations-deployment-backups-prerequisites",
+          "confidence": "high",
+          "strength": 19,
+          "via": [
+            "tags:deployment",
+            "body-kw:3"
+          ]
+        },
+        {
+          "slug": "entity-openg2p-iam-service-deployment",
+          "confidence": "medium",
+          "strength": 16,
+          "via": [
+            "tags:deployment",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-deployment-deployment-guide-automating-cache-cleanup-on-k8s-cluster-nodes-with-cron-job",
+          "confidence": "high",
+          "strength": 16,
+          "via": [
+            "tags:deployment",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-deployment-deployment-guide-minio-standalone-installation-guide-on-ubuntu-vm",
+          "confidence": "high",
+          "strength": 16,
+          "via": [
+            "tags:deployment",
+            "body-kw:2"
+          ]
+        }
+      ],
+      "evidence": [],
+      "elicit": [
+        "Give real per-service resource numbers that worked (and ones that didn't) at a named scale."
+      ],
+      "artifacts": [
+        "actual resources.requests/limits from a production values.yaml"
       ]
     },
     {
@@ -1326,17 +1277,7 @@
       ],
       "candidate_pages": [
         {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-openg2p-cluster-cluster-setup-istio",
-          "confidence": "high",
-          "strength": 47,
-          "via": [
-            "tags:deployment+kubernetes",
-            "title-kw:1",
-            "body-kw:4"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-concepts-openg2p-deployment-model",
+          "slug": "source-gitbook-deployment-openg2p-deployment-model",
           "confidence": "high",
           "strength": 35,
           "via": [
@@ -1345,7 +1286,7 @@
           ]
         },
         {
-          "slug": "entity-openg2p-registry-gen2-deployment",
+          "slug": "concept-openg2p-deployment",
           "confidence": "high",
           "strength": 32,
           "via": [
@@ -1354,7 +1295,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-automation-environment-setup-multi-node",
+          "slug": "entity-openg2p-commons-deployment",
           "confidence": "high",
           "strength": 32,
           "via": [
@@ -1363,7 +1304,16 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-automation-single-node-automation",
+          "slug": "entity-openg2p-iam-service-deployment",
+          "confidence": "medium",
+          "strength": 32,
+          "via": [
+            "tags:deployment+kubernetes",
+            "body-kw:4"
+          ]
+        },
+        {
+          "slug": "source-gitbook-platform-platform-services-audit-manager-deployment",
           "confidence": "high",
           "strength": 32,
           "via": [
@@ -1398,49 +1348,48 @@
         {
           "slug": "source-gitbook-deployment-deployment-guide-nfs-migration-migrating-pvcs-to-a-new-nfs-server",
           "confidence": "high",
-          "strength": 46,
+          "strength": 43,
           "via": [
             "tags:deployment",
             "title-kw:2",
-            "body-kw:2"
+            "body-kw:1"
           ]
         },
         {
           "slug": "source-gitbook-deployment-deployment-guide-restore-a-pvc-from-an-nfs-folder-and-attach-it-to-a-pod",
           "confidence": "high",
-          "strength": 46,
+          "strength": 40,
           "via": [
             "tags:deployment",
+            "title-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-operations-deployment-backups-restoration-single-pvc",
+          "confidence": "high",
+          "strength": 36,
+          "via": [
             "title-kw:2",
             "body-kw:2"
           ]
         },
         {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-nfs-server",
+          "slug": "source-gitbook-deployment-deployment-guide-resizing-persistent-volume-claim-in-kubernetes-cluster",
           "confidence": "high",
-          "strength": 38,
+          "strength": 34,
           "via": [
-            "tags:deployment+infrastructure",
+            "tags:deployment",
             "title-kw:1",
-            "body-kw:1"
+            "body-kw:3"
           ]
         },
         {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-openg2p-cluster-cluster-setup-readme",
+          "slug": "source-gitbook-deployment-openg2p-deployment-model",
           "confidence": "high",
-          "strength": 35,
+          "strength": 29,
           "via": [
             "tags:deployment+infrastructure",
-            "body-kw:5"
-          ]
-        },
-        {
-          "slug": "source-gitbook-operations-deployment-automation-backups-restoration-single-pvc",
-          "confidence": "high",
-          "strength": 33,
-          "via": [
-            "title-kw:2",
-            "body-kw:1"
+            "body-kw:3"
           ]
         }
       ],
@@ -1467,15 +1416,6 @@
         "regulatory"
       ],
       "candidate_pages": [
-        {
-          "slug": "source-gitbook-consent-management-readme",
-          "confidence": "needs-review",
-          "strength": 40,
-          "via": [
-            "tags:consent",
-            "title-kw:2"
-          ]
-        },
         {
           "slug": "source-gitbook-platform-platform-services-consent-management-design-consent-management",
           "confidence": "high",
@@ -1505,6 +1445,14 @@
         },
         {
           "slug": "source-gitbook-consent-management-design-high-level-design",
+          "confidence": "needs-review",
+          "strength": 30,
+          "via": [
+            "title-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-consent-management-design-readme",
           "confidence": "low",
           "strength": 30,
           "via": [
@@ -1538,19 +1486,20 @@
         {
           "slug": "source-gitbook-privacy-and-security-readme",
           "confidence": "high",
-          "strength": 29,
+          "strength": 32,
           "via": [
             "tags:security+privacy",
-            "body-kw:3"
+            "body-kw:4"
           ]
         },
         {
           "slug": "source-gitbook-products-registry-registry-design-encryption-at-rest",
           "confidence": "high",
-          "strength": 25,
+          "strength": 28,
           "via": [
             "tags:security",
-            "title-kw:1"
+            "title-kw:1",
+            "body-kw:1"
           ]
         },
         {
@@ -1571,7 +1520,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-wireguard-bastion-readme",
+          "slug": "source-gitbook-operations-deployment-backups-prerequisites",
           "confidence": "high",
           "strength": 13,
           "via": [
@@ -1606,10 +1555,20 @@
         {
           "slug": "concept-openg2p-modules",
           "confidence": "medium",
-          "strength": 129,
+          "strength": 132,
           "via": [
             "slug",
             "tags:g2p-bridge+modules",
+            "body-kw:4"
+          ]
+        },
+        {
+          "slug": "source-sites-disbursement",
+          "confidence": "high",
+          "strength": 49,
+          "via": [
+            "tags:g2p-bridge",
+            "title-kw:2",
             "body-kw:3"
           ]
         },
@@ -1632,16 +1591,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-readme",
-          "confidence": "high",
-          "strength": 19,
-          "via": [
-            "tags:modules",
-            "body-kw:3"
-          ]
-        },
-        {
-          "slug": "source-gitbook-utilities-and-tools-beneficiary-portal-readme",
+          "slug": "entity-openg2p-deployment",
           "confidence": "medium",
           "strength": 19,
           "via": [
@@ -1677,9 +1627,28 @@
         {
           "slug": "concept-openg2p-modules",
           "confidence": "medium",
-          "strength": 10,
+          "strength": 16,
           "via": [
-            "tags:g2p-bridge"
+            "tags:g2p-bridge",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "entity-openg2p-deployment",
+          "confidence": "medium",
+          "strength": 13,
+          "via": [
+            "tags:g2p-bridge",
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-summary",
+          "confidence": "high",
+          "strength": 13,
+          "via": [
+            "tags:g2p-bridge",
+            "body-kw:1"
           ]
         },
         {
@@ -1693,22 +1662,6 @@
         {
           "slug": "source-gitbook-data-share-openg2p-iudx",
           "confidence": "medium",
-          "strength": 10,
-          "via": [
-            "tags:integration"
-          ]
-        },
-        {
-          "slug": "source-gitbook-platform-platform-services-approval-workflow-engine-integration-with-registry",
-          "confidence": "high",
-          "strength": 10,
-          "via": [
-            "tags:integration"
-          ]
-        },
-        {
-          "slug": "source-gitbook-platform-platform-services-audit-manager-integration-with-registry-readme",
-          "confidence": "high",
           "strength": 10,
           "via": [
             "tags:integration"
@@ -1813,15 +1766,25 @@
         {
           "slug": "concept-openg2p-modules",
           "confidence": "medium",
-          "strength": 132,
+          "strength": 126,
           "via": [
             "slug",
             "tags:spar+modules",
-            "body-kw:4"
+            "body-kw:2"
           ]
         },
         {
           "slug": "source-gdrive-pdf-1pxdivhyihevk07s6teyswvwlqhsmon7u",
+          "confidence": "high",
+          "strength": 28,
+          "via": [
+            "tags:spar",
+            "title-kw:1",
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-sites-disbursement",
           "confidence": "high",
           "strength": 28,
           "via": [
@@ -1847,15 +1810,6 @@
             "tags:modules",
             "body-kw:2"
           ]
-        },
-        {
-          "slug": "source-gitbook-summary",
-          "confidence": "high",
-          "strength": 16,
-          "via": [
-            "tags:spar",
-            "body-kw:2"
-          ]
         }
       ],
       "evidence": [],
@@ -1864,80 +1818,6 @@
       ],
       "artifacts": [
         "a SPAR deployment + account-mapping config from a real site"
-      ]
-    },
-    {
-      "id": "application-config.approval-workflow-config",
-      "area": "application-config",
-      "areaTitle": "Application configuration (Helm / commons / values)",
-      "title": "How is the change-request approval workflow (AWE) configured at deploy time — approval levels, roles, and correction/grievance handling?",
-      "status": "partial",
-      "priority": 4,
-      "weight": 4,
-      "tacit_likely": true,
-      "why": "Every registry mutation flows through approvals; mis-config blocks operations. Spans AWE + Keycloak roles + per-register approval levels.",
-      "axes": [
-        "program-type"
-      ],
-      "candidate_pages": [
-        {
-          "slug": "concept-approval-workflow-engine",
-          "confidence": "high",
-          "strength": 161,
-          "via": [
-            "slug",
-            "tags:approval-workflow",
-            "title-kw:3",
-            "body-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-platform-platform-services-approval-workflow-engine-readme",
-          "confidence": "high",
-          "strength": 61,
-          "via": [
-            "tags:approval-workflow",
-            "title-kw:3",
-            "body-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-products-registry-registry-features-change-management-and-approval-workflow",
-          "confidence": "high",
-          "strength": 53,
-          "via": [
-            "tags:approval-workflow+registry",
-            "title-kw:2",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-platform-platform-services-approval-workflow-engine-technical-architecture",
-          "confidence": "high",
-          "strength": 49,
-          "via": [
-            "tags:approval-workflow",
-            "title-kw:2",
-            "body-kw:3"
-          ]
-        },
-        {
-          "slug": "source-gitbook-platform-platform-services-approval-workflow-engine-integration-with-registry",
-          "confidence": "high",
-          "strength": 44,
-          "via": [
-            "tags:approval-workflow+registry",
-            "title-kw:1",
-            "body-kw:3"
-          ]
-        }
-      ],
-      "evidence": [],
-      "elicit": [
-        "How do you configure approval levels / approver roles for a real registry, and how are corrections and grievance-driven changes handled operationally?"
-      ],
-      "artifacts": [
-        "an AWE policy + approval-level config from a real deployment"
       ]
     },
     {
@@ -1964,16 +1844,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-wireguard-bastion-wireguard-access-to-users",
-          "confidence": "high",
-          "strength": 13,
-          "via": [
-            "tags:deployment",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-scaling-hardware-requirements",
+          "slug": "source-gitbook-operations-deployment-deployment-guide-private-access-channel",
           "confidence": "high",
           "strength": 13,
           "via": [
@@ -1990,7 +1861,15 @@
           ]
         },
         {
-          "slug": "entity-openg2p-registry-gen2-deployment",
+          "slug": "entity-keycloak-init",
+          "confidence": "medium",
+          "strength": 10,
+          "via": [
+            "tags:deployment"
+          ]
+        },
+        {
+          "slug": "entity-openg2p-commons-deployment",
           "confidence": "high",
           "strength": 10,
           "via": [
@@ -2004,79 +1883,6 @@
       ],
       "artifacts": [
         "an IPsec/strongSwan config from a real engagement"
-      ]
-    },
-    {
-      "id": "registry-subsystems.audit-logging",
-      "area": "registry-subsystems",
-      "areaTitle": "Registry subsystems — deduplication, master data, VC, audit",
-      "title": "How is audit logging deployed and retained for the Registry (who-did-what trail)?",
-      "status": "partial",
-      "priority": 4,
-      "weight": 4,
-      "tacit_likely": true,
-      "why": "Government compliance requires a tamper-evident audit trail; OpenG2P ships an audit-manager service absent from the wiki.",
-      "axes": [
-        "security",
-        "scale"
-      ],
-      "candidate_pages": [
-        {
-          "slug": "source-gitbook-products-registry-registry-design-audit-trail-for-write-operations",
-          "confidence": "high",
-          "strength": 40,
-          "via": [
-            "tags:registry",
-            "title-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-platform-platform-services-audit-manager-deployment",
-          "confidence": "high",
-          "strength": 31,
-          "via": [
-            "tags:security",
-            "title-kw:1",
-            "body-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-platform-platform-services-audit-manager-integration-with-registry-audit-middleware",
-          "confidence": "high",
-          "strength": 28,
-          "via": [
-            "tags:registry",
-            "title-kw:1",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-platform-platform-services-audit-manager-integration-with-registry-local-install",
-          "confidence": "high",
-          "strength": 28,
-          "via": [
-            "tags:registry",
-            "title-kw:1",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-platform-platform-services-audit-manager-integration-with-registry-readme",
-          "confidence": "high",
-          "strength": 28,
-          "via": [
-            "tags:registry",
-            "title-kw:1",
-            "body-kw:1"
-          ]
-        }
-      ],
-      "evidence": [],
-      "elicit": [
-        "How do you deploy and configure audit logging, what events are captured, and what retention/compliance requirements have clients imposed?"
-      ],
-      "artifacts": [
-        "an audit-logging config + retention policy from a real engagement"
       ]
     },
     {
@@ -2096,7 +1902,7 @@
       "candidate_pages": [
         {
           "slug": "source-gitbook-products-registry-registry-design-deduplication",
-          "confidence": "low",
+          "confidence": "high",
           "strength": 50,
           "via": [
             "tags:registry+deduplication",
@@ -2105,7 +1911,7 @@
         },
         {
           "slug": "source-gitbook-products-registry-registry-features-deduplication",
-          "confidence": "low",
+          "confidence": "high",
           "strength": 50,
           "via": [
             "tags:registry+deduplication",
@@ -2164,15 +1970,6 @@
       ],
       "candidate_pages": [
         {
-          "slug": "source-gitbook-products-registry-registry-deployment-helm-chart-4-x",
-          "confidence": "high",
-          "strength": 29,
-          "via": [
-            "tags:registry+deployment",
-            "body-kw:3"
-          ]
-        },
-        {
           "slug": "source-gitbook-platform-platform-services-master-data-service-versions",
           "confidence": "high",
           "strength": 28,
@@ -2180,6 +1977,24 @@
             "tags:deployment",
             "title-kw:1",
             "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-products-registry-registry-deployment-helm-chart-4-x",
+          "confidence": "high",
+          "strength": 26,
+          "via": [
+            "tags:registry+deployment",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-products-registry-registry-developer-zone-building-a-registry-deployment-design",
+          "confidence": "medium",
+          "strength": 26,
+          "via": [
+            "tags:registry+deployment",
+            "body-kw:2"
           ]
         },
         {
@@ -2192,20 +2007,12 @@
           ]
         },
         {
-          "slug": "source-gitbook-products-registry-registry-developer-zone-organization-of-codebase",
+          "slug": "source-gitbook-products-registry-registry-versions-readme",
           "confidence": "high",
           "strength": 23,
           "via": [
             "tags:registry+deployment",
             "body-kw:1"
-          ]
-        },
-        {
-          "slug": "entity-openg2p-registry-gen2-deployment",
-          "confidence": "high",
-          "strength": 20,
-          "via": [
-            "tags:registry+deployment"
           ]
         }
       ],
@@ -2233,7 +2040,35 @@
       ],
       "candidate_pages": [
         {
-          "slug": "source-gitbook-summary",
+          "slug": "source-gitbook-platform-platform-services-vc-issuance-phase-1-paper-credential",
+          "confidence": "high",
+          "strength": 34,
+          "via": [
+            "tags:registry",
+            "title-kw:1",
+            "body-kw:3"
+          ]
+        },
+        {
+          "slug": "source-gitbook-products-registry-registry-design-vc-issuance",
+          "confidence": "needs-review",
+          "strength": 26,
+          "via": [
+            "tags:registry+vc",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-platform-platform-services-vc-issuance-readme",
+          "confidence": "high",
+          "strength": 25,
+          "via": [
+            "tags:registry",
+            "body-kw:5"
+          ]
+        },
+        {
+          "slug": "source-gitbook-platform-platform-services-vc-issuance-registry-data-connector",
           "confidence": "high",
           "strength": 22,
           "via": [
@@ -2242,34 +2077,7 @@
           ]
         },
         {
-          "slug": "comparison-registry-gen2-architecture",
-          "confidence": "medium",
-          "strength": 19,
-          "via": [
-            "tags:registry",
-            "body-kw:3"
-          ]
-        },
-        {
-          "slug": "entity-openg2p-registry-gen2-staff-portal-ui",
-          "confidence": "medium",
-          "strength": 19,
-          "via": [
-            "tags:registry",
-            "body-kw:3"
-          ]
-        },
-        {
           "slug": "playbook-registry-use-case-implementation",
-          "confidence": "high",
-          "strength": 19,
-          "via": [
-            "tags:registry",
-            "body-kw:3"
-          ]
-        },
-        {
-          "slug": "source-gitbook-products-registry-registry-design-intake-forms-input-mechanisms",
           "confidence": "high",
           "strength": 19,
           "via": [
@@ -2311,7 +2119,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-keycloak-enabling-keycloak-user-self-registration",
+          "slug": "source-gitbook-deployment-deployment-guide-configure-ipsec-vpn-strongswan",
           "confidence": "high",
           "strength": 20,
           "via": [
@@ -2319,8 +2127,8 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security",
-          "confidence": "medium",
+          "slug": "source-gitbook-deployment-deployment-guide-keycloak-enabling-keycloak-user-self-registration",
+          "confidence": "high",
           "strength": 20,
           "via": [
             "tags:deployment+security"
@@ -2335,7 +2143,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-instructions-production",
+          "slug": "source-gitbook-deployment-openg2p-deployment-model",
           "confidence": "high",
           "strength": 20,
           "via": [
@@ -2367,16 +2175,25 @@
       ],
       "candidate_pages": [
         {
-          "slug": "source-gitbook-deployment-resource-requirements",
+          "slug": "source-gitbook-deployment-deployment-guide-set-up-clamav-virus-scanning-for-incoming-traffic",
           "confidence": "high",
-          "strength": 110,
+          "strength": 13,
           "via": [
-            "slug",
-            "tags:deployment"
+            "tags:deployment",
+            "body-kw:1"
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-persistent-storage",
+          "slug": "source-gitbook-deployment-deployment-guide-transitioning-postgresql-from-docker-on-k8s-to-standalone-postgresql",
+          "confidence": "high",
+          "strength": 13,
+          "via": [
+            "tags:deployment",
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-operations-deployment-prerequisites-procurement",
           "confidence": "high",
           "strength": 13,
           "via": [
@@ -2393,16 +2210,8 @@
           ]
         },
         {
-          "slug": "entity-openg2p-registry-gen2-deployment",
-          "confidence": "high",
-          "strength": 10,
-          "via": [
-            "tags:deployment"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-automation-environment-setup-multi-node",
-          "confidence": "high",
+          "slug": "entity-keycloak-init",
+          "confidence": "medium",
           "strength": 10,
           "via": [
             "tags:deployment"
@@ -2450,16 +2259,16 @@
           ]
         },
         {
-          "slug": "source-gitbook-operations-deployment-automation-three-node-automation",
-          "confidence": "high",
-          "strength": 16,
+          "slug": "entity-keycloak-init",
+          "confidence": "medium",
+          "strength": 13,
           "via": [
             "tags:deployment",
-            "body-kw:2"
+            "body-kw:1"
           ]
         },
         {
-          "slug": "source-gitbook-deployment-automation-single-node-automation",
+          "slug": "source-gitbook-deployment-deployment-guide-restore-a-pvc-from-an-nfs-folder-and-attach-it-to-a-pod",
           "confidence": "high",
           "strength": 13,
           "via": [
@@ -2468,7 +2277,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-how-to-update-an-environment-from-one-domain-to-another",
+          "slug": "source-gitbook-deployment-readme",
           "confidence": "high",
           "strength": 13,
           "via": [
@@ -2483,6 +2292,74 @@
       ],
       "artifacts": [
         "a migration runbook from a real engagement"
+      ]
+    },
+    {
+      "id": "integrations.data-sharing-interop",
+      "area": "integrations",
+      "areaTitle": "Integrations (partner ingest, DCI, notifications, ODK)",
+      "title": "How is standards-based data sharing & interoperability deployed (DCI / G2P Connect / IUDX)?",
+      "status": "partial",
+      "priority": 3,
+      "weight": 3,
+      "tacit_likely": true,
+      "why": "The Registry exposes and consumes data via interop standards; configuring conformant endpoints and onboarding partners is intricate and under-documented.",
+      "axes": [
+        "integration",
+        "standard"
+      ],
+      "candidate_pages": [
+        {
+          "slug": "source-gitbook-data-share-openg2p-iudx",
+          "confidence": "medium",
+          "strength": 40,
+          "via": [
+            "tags:integration",
+            "title-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-interoperability",
+          "confidence": "high",
+          "strength": 31,
+          "via": [
+            "tags:standards",
+            "title-kw:1",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-products-registry-registry-features-standards-compliance",
+          "confidence": "medium",
+          "strength": 19,
+          "via": [
+            "tags:standards",
+            "body-kw:3"
+          ]
+        },
+        {
+          "slug": "source-gitbook-data-share-readme",
+          "confidence": "needs-review",
+          "strength": 15,
+          "via": [
+            "title-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-platform-platform-services-approval-workflow-engine-integration-with-registry",
+          "confidence": "high",
+          "strength": 10,
+          "via": [
+            "tags:integration"
+          ]
+        }
+      ],
+      "evidence": [],
+      "elicit": [
+        "How do you stand up DCI/G2P-Connect endpoints and onboard a data-sharing partner, and what conformance issues recur?"
+      ],
+      "artifacts": [
+        "a DCI/G2P-Connect endpoint + partner config from a real integration"
       ]
     },
     {
@@ -2510,6 +2387,15 @@
           ]
         },
         {
+          "slug": "source-gitbook-products-registry-registry-design-awe-integration",
+          "confidence": "high",
+          "strength": 23,
+          "via": [
+            "tags:integration+registry",
+            "body-kw:1"
+          ]
+        },
+        {
           "slug": "source-gitbook-platform-platform-services-approval-workflow-engine-integration-with-registry",
           "confidence": "high",
           "strength": 20,
@@ -2518,23 +2404,16 @@
           ]
         },
         {
-          "slug": "source-gitbook-platform-platform-services-audit-manager-integration-with-registry-readme",
-          "confidence": "high",
-          "strength": 20,
-          "via": [
-            "tags:integration+registry"
-          ]
-        },
-        {
-          "slug": "source-gitbook-products-registry-registry-design-partner-apis",
-          "confidence": "low",
-          "strength": 20,
-          "via": [
-            "tags:integration+registry"
-          ]
-        },
-        {
           "slug": "source-gitbook-products-registry-registry-use-case-implementation",
+          "confidence": "high",
+          "strength": 19,
+          "via": [
+            "tags:registry",
+            "body-kw:3"
+          ]
+        },
+        {
+          "slug": "source-gitbook-summary",
           "confidence": "high",
           "strength": 19,
           "via": [
@@ -2576,15 +2455,6 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-automation-environment-setup-multi-node",
-          "confidence": "high",
-          "strength": 16,
-          "via": [
-            "tags:deployment",
-            "body-kw:2"
-          ]
-        },
-        {
           "slug": "source-gitbook-deployment-deployment-guide-keycloak-enabling-keycloak-user-self-registration",
           "confidence": "high",
           "strength": 16,
@@ -2594,15 +2464,24 @@
           ]
         },
         {
-          "slug": "source-gitbook-products-registry-registry-design-intake-forms-input-mechanisms",
+          "slug": "source-gitbook-operations-deployment-environment-setup-multi-node",
           "confidence": "high",
+          "strength": 16,
+          "via": [
+            "tags:deployment",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-products-registry-registry-design-intake-forms-input-mechanisms",
+          "confidence": "medium",
           "strength": 15,
           "via": [
             "title-kw:1"
           ]
         },
         {
-          "slug": "source-gitbook-deployment-automation-single-node-automation",
+          "slug": "entity-openg2p-commons-deployment",
           "confidence": "high",
           "strength": 13,
           "via": [
@@ -2651,7 +2530,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-scaling-down-an-environment-to-optimize-resource-usage",
+          "slug": "source-gitbook-operations-deployment-backups-restoration-full-rebuild",
           "confidence": "high",
           "strength": 35,
           "via": [
@@ -2669,7 +2548,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-operations-deployment-automation-backups-restoration-full-rebuild",
+          "slug": "source-gitbook-deployment-deployment-guide-scaling-down-an-environment-to-optimize-resource-usage",
           "confidence": "high",
           "strength": 25,
           "via": [
@@ -2684,77 +2563,6 @@
       ],
       "artifacts": [
         "an operator runbook from a real handover"
-      ]
-    },
-    {
-      "id": "observability-ops.reporting-analytics",
-      "area": "observability-ops",
-      "areaTitle": "Observability & day-2 operations",
-      "title": "How is program reporting & analytics deployed for the Registry (Superset dashboards, CDC → OpenSearch, M&E feeds)?",
-      "status": "partial",
-      "priority": 3,
-      "weight": 3,
-      "tacit_likely": false,
-      "why": "Beyond ops metrics — the program-level reporting / M&E the registry must feed, via a distinct Kafka/Debezium → OpenSearch → Superset pipeline.",
-      "axes": [
-        "scale"
-      ],
-      "candidate_pages": [
-        {
-          "slug": "source-gitbook-monitoring-and-reporting-apache-superset-readme",
-          "confidence": "low",
-          "strength": 53,
-          "via": [
-            "tags:monitoring+reporting",
-            "title-kw:2",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-monitoring-and-reporting-apache-superset-user-guides-readme",
-          "confidence": "needs-review",
-          "strength": 50,
-          "via": [
-            "tags:monitoring+reporting",
-            "title-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-monitoring-and-reporting-reporting-framework-user-guides-dashboards-creation-guide",
-          "confidence": "high",
-          "strength": 50,
-          "via": [
-            "tags:monitoring+reporting",
-            "title-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-deployment-guide-importing-dashboards-on-the-superset-ui-for-openg2p-applications",
-          "confidence": "high",
-          "strength": 46,
-          "via": [
-            "tags:reporting",
-            "title-kw:2",
-            "body-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-monitoring-and-reporting-readme",
-          "confidence": "high",
-          "strength": 41,
-          "via": [
-            "tags:monitoring+reporting",
-            "title-kw:1",
-            "body-kw:2"
-          ]
-        }
-      ],
-      "evidence": [],
-      "elicit": [
-        "What reporting/M&E dashboards do real programs need, and what CDC/OpenSearch/Superset setup and pitfalls have you hit?"
-      ],
-      "artifacts": [
-        "a Superset dashboard set + the reporting pipeline config from a real site"
       ]
     },
     {
@@ -2774,18 +2582,9 @@
         {
           "slug": "source-gitbook-deployment-deployment-guide-troubleshooting-fsnotify-watcher-warning",
           "confidence": "high",
-          "strength": 40,
+          "strength": 50,
           "via": [
-            "tags:deployment",
-            "title-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-deployment-guide-troubleshooting-section-performance-issues-in-environments",
-          "confidence": "high",
-          "strength": 40,
-          "via": [
-            "tags:deployment",
+            "tags:deployment+operations",
             "title-kw:2"
           ]
         },
@@ -2801,6 +2600,16 @@
         },
         {
           "slug": "source-gitbook-deployment-deployment-guide-troubleshooting-postgresql-database-not-starting-due-to-replication-checkpoint-error",
+          "confidence": "high",
+          "strength": 28,
+          "via": [
+            "tags:deployment",
+            "title-kw:1",
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-deployment-deployment-guide-troubleshooting-section-performance-issues-in-environments",
           "confidence": "high",
           "strength": 28,
           "via": [
@@ -2845,11 +2654,11 @@
         {
           "slug": "source-gitbook-deployment-deployment-guide-troubleshooting-section-performance-issues-in-environments",
           "confidence": "high",
-          "strength": 31,
+          "strength": 28,
           "via": [
             "tags:deployment",
             "title-kw:1",
-            "body-kw:2"
+            "body-kw:1"
           ]
         },
         {
@@ -2862,7 +2671,16 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-redistribute-pods-across-nodes-by-restarting-deployment-statefulsets",
+          "slug": "source-gitbook-operations-deployment-backups-configuration",
+          "confidence": "high",
+          "strength": 23,
+          "via": [
+            "tags:operations+deployment",
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-deployment-deployment-guide-access-a-database-from-outside-the-cluster",
           "confidence": "high",
           "strength": 20,
           "via": [
@@ -2870,15 +2688,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-rerun-jobs-in-kubernetes-cluster",
-          "confidence": "high",
-          "strength": 20,
-          "via": [
-            "tags:operations+deployment"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-deployment-guide-resizing-persistent-volume-claim-in-kubernetes-cluster",
+          "slug": "source-gitbook-deployment-deployment-guide-etcd-backup-and-restore",
           "confidence": "high",
           "strength": 20,
           "via": [
@@ -2910,17 +2720,7 @@
       ],
       "candidate_pages": [
         {
-          "slug": "source-gitbook-operations-deployment-automation-backups-restoration-postgres-pitr",
-          "confidence": "high",
-          "strength": 53,
-          "via": [
-            "tags:deployment+operations",
-            "title-kw:2",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-operations-deployment-automation-backups-architecture",
+          "slug": "source-gitbook-operations-deployment-backups-architecture",
           "confidence": "high",
           "strength": 50,
           "via": [
@@ -2930,17 +2730,27 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-implement-backup-with-barman",
+          "slug": "source-gitbook-operations-deployment-backups-operations",
           "confidence": "high",
-          "strength": 43,
+          "strength": 44,
           "via": [
-            "tags:deployment",
-            "title-kw:2",
-            "body-kw:1"
+            "tags:deployment+operations",
+            "title-kw:1",
+            "body-kw:3"
           ]
         },
         {
-          "slug": "source-gitbook-operations-deployment-automation-backups-operations",
+          "slug": "source-gitbook-operations-deployment-backups-what-gets-backed-up",
+          "confidence": "high",
+          "strength": 44,
+          "via": [
+            "tags:deployment+operations",
+            "title-kw:1",
+            "body-kw:3"
+          ]
+        },
+        {
+          "slug": "source-gitbook-operations-deployment-backups-configuration",
           "confidence": "high",
           "strength": 41,
           "via": [
@@ -2950,13 +2760,13 @@
           ]
         },
         {
-          "slug": "source-gitbook-operations-deployment-automation-backups",
+          "slug": "source-gitbook-operations-deployment-backups-prerequisites",
           "confidence": "high",
-          "strength": 37,
+          "strength": 41,
           "via": [
-            "tags:deployment",
+            "tags:deployment+operations",
             "title-kw:1",
-            "body-kw:4"
+            "body-kw:2"
           ]
         }
       ],
@@ -2993,8 +2803,18 @@
           ]
         },
         {
-          "slug": "entity-openg2p-registry-gen2-celery",
-          "confidence": "needs-review",
+          "slug": "source-gitbook-products-registry-registry-developer-zone-developer-install-celery-beat-producers",
+          "confidence": "high",
+          "strength": 31,
+          "via": [
+            "tags:celery",
+            "title-kw:1",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-products-registry-registry-developer-zone-developer-install-celery-workers",
+          "confidence": "high",
           "strength": 31,
           "via": [
             "tags:celery",
@@ -3012,48 +2832,23 @@
           ]
         },
         {
-          "slug": "source-gitbook-products-registry-registry-design-readme",
+          "slug": "source-gitbook-products-registry-registry-developer-zone-building-a-registry-guide-to-building-a-registry-build-docker-images",
           "confidence": "high",
-          "strength": 19,
+          "strength": 23,
           "via": [
-            "tags:celery",
-            "body-kw:3"
-          ]
-        },
-        {
-          "slug": "entity-openg2p-registry-gen2-deployment",
-          "confidence": "high",
-          "strength": 16,
-          "via": [
-            "tags:deployment",
-            "body-kw:2"
+            "tags:deployment+celery",
+            "body-kw:1"
           ]
         }
       ],
       "evidence": [
         {
           "source": "contradictions",
-          "snippet": "celery-broker-redis-vs-rabbitmq"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "gen2-core-deployed-service-vs-library"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "farmer-registry-service-count-vs-base-topology"
+          "snippet": "registry-base-platform-api-surface-count"
         },
         {
           "source": "contradictions",
           "snippet": "celery-broker-rabbitmq-vs-redis"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "registry-service-count-5-vs-6-bene-portal"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "farmer-registry-celery-broker-rabbitmq-vs-redis"
         }
       ],
       "elicit": [
@@ -3061,6 +2856,75 @@
       ],
       "artifacts": [
         "Redis subchart values from a real site"
+      ]
+    },
+    {
+      "id": "data-layer.reporting-pipeline",
+      "area": "data-layer",
+      "areaTitle": "Data layer (PostgreSQL, OpenSearch, Kafka, Redis)",
+      "title": "How are OpenSearch + Kafka/Debezium CDC + Superset set up for logs and reporting?",
+      "status": "covered",
+      "priority": 0,
+      "weight": 5,
+      "tacit_likely": false,
+      "why": "The reporting/observability data plane.",
+      "axes": [
+        "scale"
+      ],
+      "candidate_pages": [
+        {
+          "slug": "source-gitbook-deployment-deployment-guide-importing-dashboards-on-the-superset-ui-for-openg2p-applications",
+          "confidence": "high",
+          "strength": 28,
+          "via": [
+            "tags:deployment",
+            "title-kw:1",
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-deployment-deployment-guide-view-system-logs-on-the-opensearch-dashboard",
+          "confidence": "high",
+          "strength": 28,
+          "via": [
+            "tags:deployment",
+            "title-kw:1",
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-deployment-openg2p-commons-helm-chart",
+          "confidence": "high",
+          "strength": 22,
+          "via": [
+            "tags:deployment",
+            "body-kw:4"
+          ]
+        },
+        {
+          "slug": "source-gitbook-operations-deployment-infrastructure-setup-single-node-automation",
+          "confidence": "high",
+          "strength": 22,
+          "via": [
+            "tags:deployment",
+            "body-kw:4"
+          ]
+        },
+        {
+          "slug": "source-gitbook-deployment-deployment-guide-set-up-slack-alerts-for-a-kubernetes-cluster",
+          "confidence": "high",
+          "strength": 20,
+          "via": [
+            "tags:monitoring+deployment"
+          ]
+        }
+      ],
+      "evidence": [],
+      "elicit": [
+        "What CDC/OpenSearch pitfalls have you hit at scale?"
+      ],
+      "artifacts": [
+        "a real reporting-pipeline config"
       ]
     },
     {
@@ -3078,7 +2942,27 @@
       ],
       "candidate_pages": [
         {
+          "slug": "source-gitbook-products-registry-registry-developer-zone-building-a-registry-guide-to-building-a-registry-build-docker-images",
+          "confidence": "high",
+          "strength": 73,
+          "via": [
+            "tags:deployment",
+            "title-kw:4",
+            "body-kw:1"
+          ]
+        },
+        {
           "slug": "source-gitbook-deployment-deployment-guide-automatic-build-and-upload-of-private-dockers",
+          "confidence": "high",
+          "strength": 46,
+          "via": [
+            "tags:deployment",
+            "title-kw:2",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-deployment-deployment-guide-packaging-openg2p-docker",
           "confidence": "high",
           "strength": 46,
           "via": [
@@ -3098,33 +2982,12 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-packaging-openg2p-docker",
-          "confidence": "high",
-          "strength": 34,
+          "slug": "source-gitbook-products-registry-registry-developer-zone-building-a-registry-deployment-design",
+          "confidence": "medium",
+          "strength": 40,
           "via": [
             "tags:deployment",
-            "title-kw:1",
-            "body-kw:3"
-          ]
-        },
-        {
-          "slug": "source-gitbook-products-registry-registry-design-meta-data-seeding",
-          "confidence": "high",
-          "strength": 34,
-          "via": [
-            "tags:deployment",
-            "title-kw:1",
-            "body-kw:3"
-          ]
-        },
-        {
-          "slug": "source-gitbook-products-registry-registry-developer-zone-organization-of-codebase",
-          "confidence": "high",
-          "strength": 34,
-          "via": [
-            "tags:deployment",
-            "title-kw:1",
-            "body-kw:3"
+            "title-kw:2"
           ]
         }
       ],
@@ -3135,23 +2998,15 @@
         },
         {
           "source": "contradictions",
-          "snippet": "celery-broker-redis-vs-rabbitmq"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "gen2-core-deployed-service-vs-library"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "farmer-registry-service-count-vs-base-topology"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "partner-api-owning-repo-gen2-core-vs-gen2-apis"
+          "snippet": "registry-base-platform-api-surface-count"
         },
         {
           "source": "contradictions",
           "snippet": "celery-broker-rabbitmq-vs-redis"
+        },
+        {
+          "source": "contradictions",
+          "snippet": "openg2p-awe-chart-audit-manager-vs-approval-engine"
         }
       ],
       "elicit": [
@@ -3185,7 +3040,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-rancher",
+          "slug": "source-gitbook-platform-platform-services-approval-workflow-engine-deployment",
           "confidence": "high",
           "strength": 28,
           "via": [
@@ -3195,13 +3050,12 @@
           ]
         },
         {
-          "slug": "source-gitbook-platform-platform-services-approval-workflow-engine-deployment",
+          "slug": "entity-openg2p-commons-deployment",
           "confidence": "high",
-          "strength": 28,
+          "strength": 25,
           "via": [
             "tags:deployment",
-            "title-kw:1",
-            "body-kw:1"
+            "body-kw:5"
           ]
         },
         {
@@ -3230,23 +3084,7 @@
         },
         {
           "source": "contradictions",
-          "snippet": "farmer-registry-service-count-vs-base-topology"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "partner-api-owning-repo-gen2-core-vs-gen2-apis"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "celery-broker-redis-vs-rabbitmq"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "registry-service-count-5-vs-6-bene-portal"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "celery-broker-rabbitmq-vs-redis"
+          "snippet": "openg2p-awe-chart-audit-manager-vs-approval-engine"
         }
       ],
       "elicit": [
@@ -3282,6 +3120,15 @@
           ]
         },
         {
+          "slug": "entity-keycloak-init",
+          "confidence": "medium",
+          "strength": 35,
+          "via": [
+            "tags:keycloak+iam",
+            "title-kw:1"
+          ]
+        },
+        {
           "slug": "source-gitbook-deployment-deployment-guide-keycloak-enabling-keycloak-user-self-registration",
           "confidence": "high",
           "strength": 35,
@@ -3291,30 +3138,21 @@
           ]
         },
         {
-          "slug": "source-gitbook-identity-and-access-management-security-controls",
+          "slug": "source-gitbook-deployment-deployment-guide-keycloak-keycloak-init-automation",
           "confidence": "high",
-          "strength": 33,
-          "via": [
-            "tags:security+keycloak+iam",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "concept-iam-rbac",
-          "confidence": "high",
-          "strength": 26,
+          "strength": 35,
           "via": [
             "tags:keycloak+iam",
-            "body-kw:2"
+            "title-kw:1"
           ]
         },
         {
-          "slug": "concept-openg2p-security",
-          "confidence": "high",
-          "strength": 26,
+          "slug": "source-gitbook-deployment-deployment-guide-keycloak-readme",
+          "confidence": "low",
+          "strength": 35,
           "via": [
-            "tags:security+iam",
-            "body-kw:2"
+            "tags:keycloak+iam",
+            "title-kw:1"
           ]
         }
       ],
@@ -3341,53 +3179,54 @@
       ],
       "candidate_pages": [
         {
-          "slug": "concept-iam-rbac",
+          "slug": "source-gitbook-deployment-deployment-guide-keycloak-keycloak-init-automation",
           "confidence": "high",
-          "strength": 145,
+          "strength": 144,
           "via": [
             "slug",
-            "tags:iam+keycloak+authentication",
-            "body-kw:5"
+            "tags:iam+keycloak",
+            "title-kw:1",
+            "body-kw:3"
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-keycloak-keycloak-init-automation",
+          "slug": "concept-iam-rbac",
           "confidence": "high",
-          "strength": 137,
+          "strength": 135,
           "via": [
             "slug",
-            "tags:keycloak",
-            "title-kw:1",
-            "body-kw:4"
+            "tags:iam+keycloak",
+            "body-kw:5"
           ]
         },
         {
           "slug": "source-gitbook-deployment-deployment-guide-keycloak-keycloak-client-creation",
           "confidence": "high",
-          "strength": 56,
+          "strength": 59,
           "via": [
             "tags:keycloak+authentication",
             "title-kw:2",
+            "body-kw:3"
+          ]
+        },
+        {
+          "slug": "source-gitbook-products-registry-registry-design-registrant-authentication-oidc-widget-detailed-design",
+          "confidence": "high",
+          "strength": 51,
+          "via": [
+            "tags:iam+keycloak+authentication",
+            "title-kw:1",
             "body-kw:2"
           ]
         },
         {
-          "slug": "source-gitbook-platform-platform-services-approval-workflow-engine-how-to-client-role-rule",
-          "confidence": "high",
-          "strength": 43,
+          "slug": "entity-keycloak-init",
+          "confidence": "medium",
+          "strength": 44,
           "via": [
-            "tags:keycloak",
-            "title-kw:2",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-identity-and-access-management-readme",
-          "confidence": "high",
-          "strength": 42,
-          "via": [
-            "tags:iam+keycloak+authentication",
-            "body-kw:4"
+            "tags:iam+keycloak",
+            "title-kw:1",
+            "body-kw:3"
           ]
         }
       ],
@@ -3416,52 +3255,51 @@
       ],
       "candidate_pages": [
         {
-          "slug": "source-gitbook-deployment-concepts-openg2p-deployment-model",
-          "confidence": "high",
-          "strength": 144,
-          "via": [
-            "slug",
-            "tags:deployment+kubernetes",
-            "title-kw:1",
-            "body-kw:3"
-          ]
-        },
-        {
           "slug": "concept-openg2p-deployment",
           "confidence": "high",
-          "strength": 129,
+          "strength": 126,
           "via": [
             "slug",
             "tags:deployment+kubernetes",
-            "body-kw:3"
+            "body-kw:2"
           ]
         },
         {
-          "slug": "source-gitbook-operations-deployment-automation-three-node-automation",
+          "slug": "source-gitbook-deployment-openg2p-deployment-model",
           "confidence": "high",
-          "strength": 44,
+          "strength": 41,
           "via": [
             "tags:deployment+kubernetes",
             "title-kw:1",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-operations-deployment-infrastructure-setup-three-node-automation-readme",
+          "confidence": "high",
+          "strength": 41,
+          "via": [
+            "tags:deployment+kubernetes",
+            "title-kw:1",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-operations-deployment-infrastructure-setup-single-node-automation",
+          "confidence": "high",
+          "strength": 35,
+          "via": [
+            "tags:deployment+kubernetes",
+            "title-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-operations-deployment-infrastructure-setup-readme",
+          "confidence": "high",
+          "strength": 29,
+          "via": [
+            "tags:deployment+kubernetes",
             "body-kw:3"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-automation-single-node-automation",
-          "confidence": "high",
-          "strength": 35,
-          "via": [
-            "tags:deployment+kubernetes",
-            "title-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-scaling-v4-deployment-architecture",
-          "confidence": "high",
-          "strength": 35,
-          "via": [
-            "tags:deployment+kubernetes",
-            "title-kw:1"
           ]
         }
       ],
@@ -3508,7 +3346,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-operations-deployment-automation-backups-restoration-etcd-in-place",
+          "slug": "source-gitbook-operations-deployment-backups-restoration-etcd-in-place",
           "confidence": "high",
           "strength": 28,
           "via": [
@@ -3527,7 +3365,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-instructions-production",
+          "slug": "source-gitbook-operations-deployment-infrastructure-setup-readme",
           "confidence": "high",
           "strength": 16,
           "via": [
@@ -3562,21 +3400,11 @@
         {
           "slug": "concept-openg2p-deployment",
           "confidence": "high",
-          "strength": 139,
+          "strength": 129,
           "via": [
             "slug",
-            "tags:kubernetes+deployment+infrastructure",
+            "tags:kubernetes+deployment",
             "body-kw:3"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-openg2p-cluster-cluster-setup-readme",
-          "confidence": "high",
-          "strength": 66,
-          "via": [
-            "tags:kubernetes+deployment+infrastructure",
-            "title-kw:2",
-            "body-kw:2"
           ]
         },
         {
@@ -3590,36 +3418,35 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-instructions-infrastructure-setup",
+          "slug": "source-gitbook-deployment-deployment-guide-kubernetes-master-nodes",
           "confidence": "high",
-          "strength": 51,
+          "strength": 45,
           "via": [
             "tags:kubernetes+deployment+infrastructure",
+            "title-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-operations-deployment-backups-restoration-etcd-in-place",
+          "confidence": "high",
+          "strength": 41,
+          "via": [
+            "tags:kubernetes+deployment",
             "title-kw:1",
             "body-kw:2"
           ]
         },
         {
-          "slug": "source-gitbook-deployment-scaling-hardware-requirements",
+          "slug": "source-gitbook-deployment-openg2p-deployment-model",
           "confidence": "high",
-          "strength": 51,
+          "strength": 39,
           "via": [
             "tags:kubernetes+deployment+infrastructure",
-            "title-kw:1",
-            "body-kw:2"
+            "body-kw:3"
           ]
         }
       ],
-      "evidence": [
-        {
-          "source": "contradictions",
-          "snippet": "farmer-registry-service-count-vs-base-topology"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "registry-service-count-5-vs-6-bene-portal"
-        }
-      ],
+      "evidence": [],
       "elicit": [
         "What RKE2/Rancher setup steps do you always have to fix by hand that the automation doesn't cover?"
       ],
@@ -3643,13 +3470,13 @@
       "candidate_pages": [
         {
           "slug": "concept-openg2p-security",
-          "confidence": "high",
+          "confidence": "medium",
           "strength": 140,
           "via": [
             "slug",
             "tags:security",
             "title-kw:1",
-            "body-kw:6"
+            "body-kw:5"
           ]
         },
         {
@@ -3660,6 +3487,16 @@
             "tags:security",
             "title-kw:3",
             "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gdrive-pdf-1klzcdq2wdrie4kkqd-rysysp7hzdn98",
+          "confidence": "high",
+          "strength": 34,
+          "via": [
+            "tags:security",
+            "title-kw:1",
+            "body-kw:3"
           ]
         },
         {
@@ -3674,16 +3511,6 @@
         },
         {
           "slug": "source-gitbook-privacy-and-security-readme",
-          "confidence": "high",
-          "strength": 28,
-          "via": [
-            "tags:security",
-            "title-kw:1",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "source-gitbook-privacy-and-security-security-audits-security-audit-2025-march",
           "confidence": "high",
           "strength": 28,
           "via": [
@@ -3716,38 +3543,27 @@
       ],
       "candidate_pages": [
         {
-          "slug": "source-gitbook-deployment-concepts-openg2p-commons-helm-chart",
-          "confidence": "high",
-          "strength": 156,
-          "via": [
-            "slug",
-            "tags:deployment+helm",
-            "title-kw:2",
-            "body-kw:2"
-          ]
-        },
-        {
           "slug": "concept-openg2p-deployment",
           "confidence": "high",
-          "strength": 132,
+          "strength": 129,
           "via": [
             "slug",
             "tags:deployment+helm",
-            "body-kw:4"
+            "body-kw:3"
           ]
         },
         {
-          "slug": "entity-openg2p-registry-gen2-deployment",
+          "slug": "source-gitbook-deployment-openg2p-commons-helm-chart",
           "confidence": "high",
-          "strength": 132,
+          "strength": 53,
           "via": [
-            "slug",
             "tags:deployment+helm",
-            "body-kw:4"
+            "title-kw:2",
+            "body-kw:1"
           ]
         },
         {
-          "slug": "source-gitbook-products-registry-registry-deployment-helm-chart-4-x",
+          "slug": "entity-openg2p-commons-deployment",
           "confidence": "high",
           "strength": 44,
           "via": [
@@ -3757,7 +3573,17 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-postgres-init-helm-chart",
+          "slug": "source-gitbook-products-registry-registry-deployment-helm-chart-4-x",
+          "confidence": "high",
+          "strength": 41,
+          "via": [
+            "tags:deployment+helm",
+            "title-kw:1",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-products-registry-registry-developer-zone-building-a-registry-guide-to-building-a-registry-construct-helm-charts",
           "confidence": "high",
           "strength": 41,
           "via": [
@@ -3770,7 +3596,7 @@
       "evidence": [
         {
           "source": "contradictions",
-          "snippet": "farmer-registry-service-count-vs-base-topology"
+          "snippet": "registry-base-platform-api-surface-count"
         },
         {
           "source": "contradictions",
@@ -3778,15 +3604,7 @@
         },
         {
           "source": "contradictions",
-          "snippet": "farmer-registry-celery-broker-rabbitmq-vs-redis"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "nsr-celery-broker-rabbitmq-vs-redis"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "registry-v4-release-date"
+          "snippet": "openg2p-awe-chart-audit-manager-vs-approval-engine"
         }
       ],
       "elicit": [
@@ -3813,32 +3631,31 @@
         {
           "slug": "concept-registry-thin-wrapper-pattern",
           "confidence": "high",
-          "strength": 141,
+          "strength": 126,
           "via": [
             "slug",
             "tags:registry+helm",
-            "title-kw:1",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "entity-farmer-registry",
+          "confidence": "medium",
+          "strength": 126,
+          "via": [
+            "slug",
+            "tags:registry+helm",
             "body-kw:2"
           ]
         },
         {
           "slug": "entity-national-social-registry",
           "confidence": "medium",
-          "strength": 129,
+          "strength": 123,
           "via": [
             "slug",
             "tags:registry+helm",
-            "body-kw:3"
-          ]
-        },
-        {
-          "slug": "entity-farmer-registry",
-          "confidence": "medium",
-          "strength": 116,
-          "via": [
-            "slug",
-            "tags:registry",
-            "body-kw:2"
+            "body-kw:1"
           ]
         },
         {
@@ -3851,31 +3668,19 @@
           ]
         },
         {
-          "slug": "source-gitbook-products-registry-national-social-registry",
+          "slug": "source-gitbook-products-registry-registry-developer-zone-building-a-registry-guide-to-building-a-registry-construct-helm-charts",
           "confidence": "high",
-          "strength": 26,
+          "strength": 29,
           "via": [
             "tags:registry+helm",
-            "body-kw:2"
+            "body-kw:3"
           ]
         }
       ],
       "evidence": [
         {
           "source": "contradictions",
-          "snippet": "registry-service-count-5-vs-6-bene-portal"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "farmer-domain-extensions-in-repo-vs-separate-repo"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "farmer-extension-local-package-vs-separate-repo"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "farmer-extension-repo-location"
+          "snippet": "celery-broker-rabbitmq-vs-redis"
         }
       ],
       "elicit": [
@@ -3900,14 +3705,13 @@
       ],
       "candidate_pages": [
         {
-          "slug": "source-gitbook-deployment-concepts-dns-and-certificates",
+          "slug": "source-gitbook-operations-deployment-deployment-guide-dns-and-certificates",
           "confidence": "high",
-          "strength": 161,
+          "strength": 58,
           "via": [
-            "slug",
             "tags:deployment",
             "title-kw:3",
-            "body-kw:2"
+            "body-kw:1"
           ]
         },
         {
@@ -3941,7 +3745,7 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-automation-environment-setup-multi-node",
+          "slug": "source-gitbook-deployment-deployment-guide-aws-make-environment-publicly-accessible-using-aws-lb-configuration",
           "confidence": "high",
           "strength": 25,
           "via": [
@@ -3974,38 +3778,36 @@
       ],
       "candidate_pages": [
         {
-          "slug": "source-gitbook-deployment-deployment-guide-private-access-channel",
+          "slug": "source-gitbook-deployment-deployment-guide-configure-ipsec-vpn-strongswan",
           "confidence": "high",
-          "strength": 137,
+          "strength": 38,
           "via": [
-            "slug",
+            "tags:deployment+security",
+            "title-kw:1",
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-operations-deployment-deployment-guide-private-access-channel",
+          "confidence": "high",
+          "strength": 37,
+          "via": [
             "tags:deployment",
             "title-kw:1",
             "body-kw:4"
           ]
         },
         {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-wireguard-bastion-readme",
+          "slug": "source-gitbook-deployment-openg2p-deployment-model",
           "confidence": "high",
-          "strength": 56,
+          "strength": 35,
           "via": [
             "tags:deployment+security",
-            "title-kw:2",
-            "body-kw:2"
+            "body-kw:5"
           ]
         },
         {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-wireguard-bastion-wireguard-access-to-users",
-          "confidence": "high",
-          "strength": 41,
-          "via": [
-            "tags:deployment+security",
-            "title-kw:1",
-            "body-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-wireguard-bastion-install-wireguard-app-and-activate-tunnel",
+          "slug": "source-gitbook-deployment-deployment-guide-aws-make-environment-publicly-accessible-using-aws-lb-configuration",
           "confidence": "high",
           "strength": 31,
           "via": [
@@ -4015,12 +3817,11 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-wireguard-bastion-install-wireguard-client-on-machine",
+          "slug": "source-gitbook-operations-deployment-backups-prerequisites",
           "confidence": "high",
-          "strength": 31,
+          "strength": 26,
           "via": [
-            "tags:deployment",
-            "title-kw:1",
+            "tags:deployment+security",
             "body-kw:2"
           ]
         }
@@ -4062,32 +3863,32 @@
         {
           "slug": "source-gitbook-products-registry-registry-use-case-implementation",
           "confidence": "high",
-          "strength": 29,
+          "strength": 23,
           "via": [
             "tags:playbook+registry",
-            "body-kw:3"
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-summary",
+          "confidence": "high",
+          "strength": 16,
+          "via": [
+            "tags:registry",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "comparison-registry-gen2-architecture",
+          "confidence": "medium",
+          "strength": 13,
+          "via": [
+            "tags:registry",
+            "body-kw:1"
           ]
         },
         {
           "slug": "concept-openg2p-modules",
-          "confidence": "medium",
-          "strength": 13,
-          "via": [
-            "tags:registry",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "entity-farmer-registry",
-          "confidence": "medium",
-          "strength": 13,
-          "via": [
-            "tags:registry",
-            "body-kw:1"
-          ]
-        },
-        {
-          "slug": "entity-national-social-registry",
           "confidence": "medium",
           "strength": 13,
           "via": [
@@ -4126,21 +3927,21 @@
         {
           "slug": "concept-openg2p-modules",
           "confidence": "medium",
-          "strength": 147,
+          "strength": 137,
           "via": [
             "slug",
-            "tags:modules+architecture",
+            "tags:modules",
             "title-kw:1",
             "body-kw:4"
           ]
         },
         {
-          "slug": "source-gitbook-readme",
+          "slug": "source-sites-disbursement",
           "confidence": "high",
-          "strength": 29,
+          "strength": 36,
           "via": [
-            "tags:modules+architecture",
-            "body-kw:3"
+            "title-kw:2",
+            "body-kw:2"
           ]
         },
         {
@@ -4153,15 +3954,6 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-concepts-openg2p-deployment-model",
-          "confidence": "high",
-          "strength": 25,
-          "via": [
-            "tags:architecture",
-            "body-kw:5"
-          ]
-        },
-        {
           "slug": "source-gitbook-platform-architecture-pbms-tech-architecture",
           "confidence": "low",
           "strength": 25,
@@ -4169,20 +3961,21 @@
             "tags:architecture",
             "title-kw:1"
           ]
+        },
+        {
+          "slug": "source-gitbook-blogs-why-odoo",
+          "confidence": "high",
+          "strength": 22,
+          "via": [
+            "tags:architecture",
+            "body-kw:4"
+          ]
         }
       ],
       "evidence": [
         {
           "source": "contradictions",
-          "snippet": "farmer-registry-service-count-vs-base-topology"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "partner-api-owning-repo-gen2-core-vs-gen2-apis"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "registry-service-count-5-vs-6-bene-portal"
+          "snippet": "registry-base-platform-api-surface-count"
         }
       ],
       "elicit": [
@@ -4209,49 +4002,51 @@
         {
           "slug": "comparison-registry-gen2-architecture",
           "confidence": "medium",
-          "strength": 141,
+          "strength": 126,
           "via": [
             "slug",
             "tags:registry+architecture",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-products-registry-registry-developer-zone-non-functional-requirements",
+          "confidence": "high",
+          "strength": 34,
+          "via": [
+            "tags:registry",
+            "title-kw:1",
+            "body-kw:3"
+          ]
+        },
+        {
+          "slug": "source-gitbook-products-registry-registry-developer-zone-developer-install-celery-workers",
+          "confidence": "high",
+          "strength": 31,
+          "via": [
+            "tags:registry",
             "title-kw:1",
             "body-kw:2"
           ]
         },
         {
-          "slug": "entity-openg2p-registry-gen2-core",
-          "confidence": "low",
+          "slug": "source-gitbook-blogs-why-odoo",
+          "confidence": "high",
           "strength": 28,
           "via": [
-            "tags:registry",
+            "tags:architecture",
             "title-kw:1",
             "body-kw:1"
           ]
         },
         {
-          "slug": "concept-openg2p-modules",
-          "confidence": "medium",
-          "strength": 26,
-          "via": [
-            "tags:registry+architecture",
-            "body-kw:2"
-          ]
-        },
-        {
-          "slug": "concept-registry-thin-wrapper-pattern",
+          "slug": "source-gitbook-products-registry-registry-design-score-computation-framework",
           "confidence": "high",
-          "strength": 26,
-          "via": [
-            "tags:registry+architecture",
-            "body-kw:2"
-          ]
-        },
-        {
-          "slug": "entity-openg2p-registry-gen2-celery",
-          "confidence": "needs-review",
-          "strength": 25,
+          "strength": 28,
           "via": [
             "tags:registry",
-            "title-kw:1"
+            "title-kw:1",
+            "body-kw:1"
           ]
         }
       ],
@@ -4262,23 +4057,15 @@
         },
         {
           "source": "contradictions",
-          "snippet": "celery-broker-redis-vs-rabbitmq"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "gen2-core-deployed-service-vs-library"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "farmer-registry-service-count-vs-base-topology"
-        },
-        {
-          "source": "contradictions",
-          "snippet": "partner-api-owning-repo-gen2-core-vs-gen2-apis"
+          "snippet": "registry-base-platform-api-surface-count"
         },
         {
           "source": "contradictions",
           "snippet": "celery-broker-rabbitmq-vs-redis"
+        },
+        {
+          "source": "contradictions",
+          "snippet": "openg2p-awe-chart-audit-manager-vs-approval-engine"
         }
       ],
       "elicit": [
@@ -4312,24 +4099,6 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-openg2p-cluster-prometheus-and-grafana",
-          "confidence": "high",
-          "strength": 50,
-          "via": [
-            "tags:monitoring+deployment",
-            "title-kw:2"
-          ]
-        },
-        {
-          "slug": "source-gitbook-deployment-scaling-base-infrastructure-openg2p-cluster-fluentd-and-opensearch-readme",
-          "confidence": "high",
-          "strength": 40,
-          "via": [
-            "tags:deployment",
-            "title-kw:2"
-          ]
-        },
-        {
           "slug": "source-gitbook-deployment-deployment-guide-set-up-slack-alerts-for-a-kubernetes-cluster",
           "confidence": "high",
           "strength": 38,
@@ -4340,11 +4109,30 @@
           ]
         },
         {
-          "slug": "source-gitbook-deployment-deployment-guide-view-system-logs-on-the-opensearch-dashboard",
+          "slug": "source-gitbook-operations-deployment-backups-alerting",
           "confidence": "high",
-          "strength": 35,
+          "strength": 31,
+          "via": [
+            "tags:deployment",
+            "title-kw:1",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-platform-platform-services-system-monitoring-setup-and-configuration",
+          "confidence": "high",
+          "strength": 26,
           "via": [
             "tags:monitoring+deployment",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-deployment-deployment-guide-view-system-logs-on-the-opensearch-dashboard",
+          "confidence": "high",
+          "strength": 25,
+          "via": [
+            "tags:deployment",
             "title-kw:1"
           ]
         }
@@ -4355,6 +4143,78 @@
       ],
       "artifacts": [
         "an Alertmanager/alert rule set from production"
+      ]
+    },
+    {
+      "id": "observability-ops.reporting-analytics",
+      "area": "observability-ops",
+      "areaTitle": "Observability & day-2 operations",
+      "title": "How is program reporting & analytics deployed for the Registry (Superset dashboards, CDC → OpenSearch, M&E feeds)?",
+      "status": "covered",
+      "priority": 0,
+      "weight": 3,
+      "tacit_likely": false,
+      "why": "Beyond ops metrics — the program-level reporting / M&E the registry must feed, via a distinct Kafka/Debezium → OpenSearch → Superset pipeline.",
+      "axes": [
+        "scale"
+      ],
+      "candidate_pages": [
+        {
+          "slug": "source-gitbook-deployment-deployment-guide-importing-dashboards-on-the-superset-ui-for-openg2p-applications",
+          "confidence": "high",
+          "strength": 43,
+          "via": [
+            "tags:reporting",
+            "title-kw:2",
+            "body-kw:1"
+          ]
+        },
+        {
+          "slug": "source-gitbook-platform-platform-services-reporting-and-analytics-readme",
+          "confidence": "needs-review",
+          "strength": 40,
+          "via": [
+            "tags:reporting",
+            "title-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-platform-platform-services-reporting-and-analytics-apache-superset-readme",
+          "confidence": "low",
+          "strength": 34,
+          "via": [
+            "tags:reporting",
+            "title-kw:1",
+            "body-kw:3"
+          ]
+        },
+        {
+          "slug": "source-gitbook-platform-platform-services-reporting-and-analytics-apache-superset-user-guides-passing-custom-user-context-in-row-level-security",
+          "confidence": "high",
+          "strength": 31,
+          "via": [
+            "tags:reporting",
+            "title-kw:1",
+            "body-kw:2"
+          ]
+        },
+        {
+          "slug": "source-gitbook-platform-platform-services-reporting-and-analytics-apache-superset-user-guides-readme",
+          "confidence": "low",
+          "strength": 31,
+          "via": [
+            "tags:reporting",
+            "title-kw:1",
+            "body-kw:2"
+          ]
+        }
+      ],
+      "evidence": [],
+      "elicit": [
+        "What reporting/M&E dashboards do real programs need, and what CDC/OpenSearch/Superset setup and pitfalls have you hit?"
+      ],
+      "artifacts": [
+        "a Superset dashboard set + the reporting pipeline config from a real site"
       ]
     }
   ]
