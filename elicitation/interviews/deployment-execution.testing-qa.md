@@ -21,7 +21,27 @@ _Varies by:_ scale
 
 ## Open questions (please answer)
 
-**Q1. ["When you run load tests against the Registry before go-live, what specific throughput and latency numbers are you targeting — records ingested per minute, concurrent search users, deduplication throughput, search p95 latency — and at what result do you decide to resize infrastructure rather than proceed?", "What end-to-end scenarios are on your mandatory pre-go-live checklist for the Registry (e.g., full partner-ingest → deduplication → approval → beneficiary-record-visible-in-portal flow)? Which of those have actually blocked or delayed a go-live when they failed?", "What test dataset size and composition do you use for Registry load and functional tests — synthetic generated data, anonymized production samples, or minimal fixture sets — and has your dataset choice ever hidden a problem that only surfaced in production?", "At what beneficiary-count threshold do you change your pre-go-live testing approach: different tooling, longer soak duration, additional partitions, or stricter pass/fail criteria? Walk me through the difference between a 50 000-record pilot test plan and a 5 000 000-record national one.", "Which parts of the Registry stack have most often been the bottleneck under load — deduplication jobs, Postgres connection pool, Kafka consumer lag, search API, something else — what was the observable symptom, and how did you fix it?", "How do you make the go/no-go call for a Registry go-live: who reviews the QA results, what artifacts (test reports, Grafana screenshots, SLA sheets) are required, and what's the minimum bar a result must clear before you will sign off?"]**
+**Q1. At what RPS and latency-percentile threshold do you consider the Registry load test a pass versus a fail — and has that bar ever changed between a pilot deployment and a national-scale one?**
+
+_Answer:_ 
+
+**Q2. Walk me through the exact ordered sequence of test categories you run before a Registry go-live: what fires first, what gate must clear before the next stage begins, and who signs off at the end?**
+
+_Answer:_ 
+
+**Q3. What specific Registry failures has pre-go-live load or functional testing actually caught that would have surfaced only in production — what was the symptom, the root cause, and the fix?**
+
+_Answer:_ 
+
+**Q4. How do you generate test data at scale for Registry load runs: at what enrollment volume do you switch from synthetic to production-mirror data, and what does the seeding procedure look like for each?**
+
+_Answer:_ 
+
+**Q5. How do you stress-test the deduplication and MOSIP ID-resolution path under load before go-live — what request shape do you use, what does a failure look like there, and have you ever had to tune anything as a result?**
+
+_Answer:_ 
+
+**Q6. Is a rollback drill or cut-over reversal included in your pre-go-live test plan, and if so, what does it cover and at what point in the campaign does it run?**
 
 _Answer:_ 
 

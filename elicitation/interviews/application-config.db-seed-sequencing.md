@@ -21,7 +21,31 @@ _Varies by:_ environment
 
 ## Open questions (please answer)
 
-**Q1. ["At what point in the Kubernetes pod startup sequence does the wait-for-ping init container consider the database ready — what specific check does it perform (TCP port, pg_isready, a sentinel table), and what is the default timeout before it aborts?", "Walk me through a real case where the seed chain failed mid-sequence: what was the first visible symptom (pod CrashLoopBackOff, HTTP 500, a specific log line), which seed script had run and which hadn't, and exactly what you did to recover without re-running the full seed?", "Does the ORM migration (Alembic/Flyway/equivalent) run as a separate init container or inside the application container, and what breaks if seeds fire before the migration job has committed its final transaction?", "When you deploy to an environment where the database already has partial seed data — a redeployment or an upgrade — which seed scripts are safe to re-run idempotently and which will fail with a duplicate-key or constraint violation, and how do you tell the difference before running?", "How does the init chain differ between a local docker-compose bring-up and a production Helm/Kubernetes deployment — specifically, are the same wait conditions used, and where have those differences caused a bug that only appeared in one environment?", "If two registry variants (say farmer and family) are seeded into the same database, is there a required ordering between their extension scripts, and have you ever seen a cross-variant FK or lookup conflict that only surfaced at seed time?"]**
+**Q1. Walk me through the exact init-container chain that gates the seed job: which containers run in which order, what each one waits for (TCP ping, HTTP health endpoint, table existence check, or something else), and what the timeout or retry parameters are — and where in the Helm chart or manifest those values live.**
+
+_Answer:_ 
+
+**Q2. When the seed job fails silently — exits 0 but leaves the DB half-populated — what symptom do you see first in the running application, and what SQL query or log grep confirms it?**
+
+_Answer:_ 
+
+**Q3. At what point in the sequence do ORM migrations (Alembic/Flyway) run relative to the seed scripts, and what breaks if the seed job fires before migrations have finished creating the target tables?**
+
+_Answer:_ 
+
+**Q4. Describe a real first-boot failure you've debugged where the wait-for-ping chain passed but the seed still failed — what was the root cause and what was the recovery procedure?**
+
+_Answer:_ 
+
+**Q5. How does the sequencing differ across environments — for example, does a cloud-managed RDS instance require a longer or different readiness check than an in-cluster Postgres pod, and have you ever had to tune the init-container backoff specifically for a slow environment?**
+
+_Answer:_ 
+
+**Q6. If you need to re-run only part of the seed (e.g., a single registry variant's SQL scripts) on a live cluster without dropping and recreating tables, what is the safe procedure and what idempotency guarantees do the scripts actually provide?**
+
+_Answer:_ 
+
+**Q7. What is the ordering dependency between the mandatory seed scripts themselves — is there a sequence within them (e.g., register definitions before data-model definitions), and what happens if that order is violated?**
 
 _Answer:_ 
 

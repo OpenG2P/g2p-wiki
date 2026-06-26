@@ -21,7 +21,31 @@ _Varies by:_ integration
 
 ## Open questions (please answer)
 
-**Q1. ["What exact database or config records must you insert — tables, mandatory fields, and their order — to register a new partner feed before the first payload can be processed?", "Walk through signature verification setup for a new partner: where are public keys stored, in what format, how is a key registered, and what is the observable failure when a key is missing or expired?", "How do you configure the field mapping from a partner's payload schema to the registry's intake form fields — what is the table or file, who owns it, and what happens operationally when a partner adds or renames a field mid-integration?", "What condition or threshold leads you to tell a partner to include register_id and intake_form_id upfront rather than letting the classification worker run — and have you seen cases where the wrong choice caused problems?", "When a correlation_id goes silent and no status transition fires, what are the two or three most common root causes you have seen, and what is the exact sequence of queries or log checks you use to identify which Celery worker is stuck?", "At what queue depth or processing lag do you tune Celery Beat polling intervals or add workers, and what is the earliest signal in your monitoring that the pipeline is falling behind a partner's send rate?", "What configuration fields actually differ between onboarding a DCI-compliant partner feed and a national or custom-standard feed — and is there a shared base config template you start from, or do you build each from scratch?"]**
+**Q1. When you onboard a new partner feed end-to-end, what database records must you insert, in what order, and which missing record causes the most opaque failure if you forget it?**
+
+_Answer:_ 
+
+**Q2. How does partner signature verification work in practice — what credential format is provisioned, where is it stored, and what is the exact runtime symptom when a signature check fails (HTTP status, log line, Celery error)?**
+
+_Answer:_ 
+
+**Q3. Where does the field mapping from a partner's payload schema to the registry intake form schema live — which table or config file — and what do you do when a required intake form field has no counterpart in the partner's payload?**
+
+_Answer:_ 
+
+**Q4. When the classification worker cannot determine ADD versus UPDATE for a record, what state does that record enter, how does an operator find it, and what is the manual resolution procedure?**
+
+_Answer:_ 
+
+**Q5. What Celery Beat settings — polling interval, worker concurrency, batch size — have you had to change for a high-volume partner feed, and what observable metric (queue depth, lag, error rate) told you the defaults were wrong?**
+
+_Answer:_ 
+
+**Q6. When a partner changes their payload schema mid-deployment, what is the minimum set of config changes to handle both old and new payloads without restarting the pipeline or losing in-flight records?**
+
+_Answer:_ 
+
+**Q7. How does the onboarding config differ between a DCI-envelope partner, a national-standard partner, and a custom-format partner — which config blocks are identical and which are format-specific?**
 
 _Answer:_ 
 

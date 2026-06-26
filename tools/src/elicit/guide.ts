@@ -115,15 +115,21 @@ Rules:
 - Output ONLY a JSON array of strings (the questions). No prose, no markdown, no code fences.`;
 
 function parseQuestions(raw: string): string[] {
-  let t = raw.trim().replace(/^```(?:json|markdown|md)?\s*/i, "").replace(/```\s*$/, "").trim();
-  try {
-    const a = JSON.parse(t);
-    if (Array.isArray(a)) {
-      const qs = a.filter((x) => typeof x === "string" && x.trim()).map((x) => (x as string).trim());
-      if (qs.length) return qs;
+  const t = raw.trim().replace(/^```(?:json|markdown|md)?\s*/i, "").replace(/```\s*$/, "").trim();
+  // Try JSON-array parsing on the whole text first, then on the first [...] block
+  // found anywhere (the model sometimes wraps the array in prose or a fence, which
+  // would otherwise drop the entire array into one "question" via the line fallback).
+  const arrMatch = t.match(/\[[\s\S]*\]/);
+  for (const candidate of arrMatch ? [t, arrMatch[0]] : [t]) {
+    try {
+      const a = JSON.parse(candidate);
+      if (Array.isArray(a)) {
+        const qs = a.filter((x) => typeof x === "string" && x.trim()).map((x) => (x as string).trim());
+        if (qs.length) return qs;
+      }
+    } catch {
+      // try next candidate, then fall through to line-based parse
     }
-  } catch {
-    // fall through to line-based parse
   }
   return t
     .split("\n")

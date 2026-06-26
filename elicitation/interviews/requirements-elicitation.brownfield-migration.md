@@ -21,7 +21,27 @@ _Varies by:_ existing-system, data-form
 
 ## Open questions (please answer)
 
-**Q1. ["When you first encounter a site with existing beneficiary data, what specific measurements do you take during assessment — completeness rates, duplicate rates, mandatory-field coverage, encoding — and at what thresholds does the assessment tip your recommendation from greenfield to brownfield migration?", "Walk through the actual ETL pipeline you use for a brownfield beneficiary import: what tools or scripts, what intermediate staging schema, and how do you handle structural mismatches between the legacy schema and OpenG2P's data model?", "When legacy beneficiary IDs don't map cleanly to national IDs or MOSIP tokens, what is your resolution procedure — probabilistic matching, a manual review queue, or something else — and what false-match rate is acceptable before you halt the load?", "How do you manage the cutover window when the legacy system is still transactionally live: do you freeze it, run parallel registries for a period, or accept a delta gap, and what is the typical reconciliation burden in person-hours for each approach?", "What are the most common ways a brownfield beneficiary data load fails silently in OpenG2P — which symptom in the UI or database first tells you that a batch of records did not load correctly, and what is the fix?", "What post-load validation checks do you run to confirm migration completeness — record counts, spot audits, referential integrity, downstream system smoke tests — and at what discrepancy threshold do you declare the migration failed and roll back?", "How does the brownfield track change your overall project timeline estimate, and which factor — data quality, legacy-system access, stakeholder sign-off on a cutover window, or something else — most often causes that estimate to slip?"]**
+**Q1. When you first see a brownfield beneficiary dataset, what specific signals — field counts, null rates, duplicate ID ratios, encoding issues — tell you whether you can load it with a bulk SQL import versus needing a custom transformation pipeline, and where is the threshold where you have recommended starting greenfield instead?**
+
+_Answer:_ 
+
+**Q2. What is your step-by-step process for mapping a legacy identifier (national ID, voter card, ration card) to MOSIP UIN during a brownfield load — which identity fields are the minimum viable match key, what do you do with records that fail deduplication, and how do you handle the backlog of unmatched records post-cutover?**
+
+_Answer:_ 
+
+**Q3. Describe a brownfield migration where data in the source system turned out to be structurally incompatible with the OpenG2P registry schema (e.g., multi-value fields, denormalised hierarchies, missing mandatory fields) — what did the incompatibility look like, what transform logic bridged it, and what did you have to leave behind or flag as needing manual correction?**
+
+_Answer:_ 
+
+**Q4. How do you decide on the cutover window length and downtime strategy when the source system is still receiving live registrations during migration — have you done parallel-write or CDC-based approaches, and what broke or proved impractical?**
+
+_Answer:_ 
+
+**Q5. What data-quality acceptance thresholds do you apply before declaring a brownfield load production-ready — specifically, what percentage of records with missing biometrics, invalid document references, or unresolvable program-enrolment links is tolerable, and who signs off on records that fall below the bar?**
+
+_Answer:_ 
+
+**Q6. Walk through how program-enrolment history — past benefit cycles, payment records, grievance cases — is handled during a registry migration: is it loaded into OpenG2P, kept in a read-only archive, or discarded, and what drives that decision at each site?**
 
 _Answer:_ 
 
