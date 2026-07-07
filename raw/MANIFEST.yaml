@@ -44,15 +44,19 @@ sources:
       - openg2p-commons-deployment
       - openg2p-helm
       - awe
+      - pbms
+      - g2p-bridge
+      - spar
+      - openg2p-odoo-commons
+      - openg2p-fastapi-commons
       - audit-manager
       - postgres-init
       - audit-manager
       - openg2p-staff-portal-ui
       - keycloak-init
-      - openg2p-iam-service
+      - iam-service
       - id-generator
-      - openg2p-iam-service-deployment
-      -  
+      - partner-management 
 
     # Files to extract per repo (glob patterns, anchored at repo root).
     extract_globs:
