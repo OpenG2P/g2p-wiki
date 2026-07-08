@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/scaling-down-an-environment-to-optimize-resource-usage.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - kubernetes

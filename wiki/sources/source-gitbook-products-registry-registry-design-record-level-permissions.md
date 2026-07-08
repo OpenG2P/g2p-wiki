@@ -4,7 +4,12 @@ type: source
 slug: source-gitbook-products-registry-registry-design-record-level-permissions
 sources:
   - gitbook/products/registry/registry/design/record-level-permissions.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-g2p-bridge
+  - entity-national-social-registry
+  - entity-pbms
+  - entity-registry-platform
 tags:
   - registry
   - iam

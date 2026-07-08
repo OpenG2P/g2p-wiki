@@ -4,7 +4,10 @@ type: source
 slug: source-gitbook-platform-platform-services-vc-issuance-deployment
 sources:
   - gitbook/platform/platform-services/vc-issuance/deployment.md
-related: []
+related:
+  - entity-openg2p-deployment
+  - entity-pbms
+  - entity-spar
 tags:
   - vc-issuance
   - inji-certify

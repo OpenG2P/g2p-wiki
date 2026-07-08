@@ -2,134 +2,120 @@
 title: OpenG2P Deployment
 type: entity
 slug: entity-openg2p-deployment
-commit_sha: 540d8c2c329c3d887fdd198a8f85a48f111b0d4f
+commit_sha: dbb76052166f0acf6e81551712c12b2628571194
 sources:
   - raw/repos/openg2p-deployment/README.md
   - raw/repos/openg2p-deployment/charts/artifactory/Chart.yaml
   - raw/repos/openg2p-deployment/charts/artifactory/values.yaml
+  - >-
+    raw/repos/openg2p-deployment/charts/artifactory/templates/configmap-share.yaml
   - raw/repos/openg2p-deployment/charts/esignet/Chart.yaml
   - raw/repos/openg2p-deployment/charts/esignet/values.yaml
   - raw/repos/openg2p-deployment/charts/esignet/questions.yaml
   - raw/repos/openg2p-deployment/charts/esignet/templates/deployment.yaml
-  - raw/repos/openg2p-deployment/charts/esignet/templates/gateway.yaml
-  - raw/repos/openg2p-deployment/charts/esignet/templates/virtualservice.yaml
-  - >-
-    raw/repos/openg2p-deployment/charts/esignet/templates/oidc-ui/deployment.yaml
-  - raw/repos/openg2p-deployment/charts/esignet/templates/postgresInit/job.yaml
-  - raw/repos/openg2p-deployment/charts/esignet/templates/servicemonitor.yaml
   - raw/repos/openg2p-deployment/charts/g2p-bridge/Chart.yaml
   - raw/repos/openg2p-deployment/charts/g2p-bridge/Chart.lock
-related: []
+related:
+  - entity-openg2p-commons-deployment
+  - entity-keycloak-init
 tags:
   - deployment
   - helm
   - kubernetes
   - infrastructure
-  - esignet
-  - g2p-bridge
   - mosip
-created: 2026-06-10T00:00:00.000Z
-updated: 2026-06-10T00:00:00.000Z
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/README.md
+    https://github.com/OpenG2P/openg2p-deployment/blob/dbb76052166f0acf6e81551712c12b2628571194/README.md
   - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/charts/artifactory/Chart.yaml
+    https://github.com/OpenG2P/openg2p-deployment/blob/dbb76052166f0acf6e81551712c12b2628571194/charts/artifactory/Chart.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/charts/artifactory/values.yaml
+    https://github.com/OpenG2P/openg2p-deployment/blob/dbb76052166f0acf6e81551712c12b2628571194/charts/artifactory/values.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/charts/esignet/Chart.yaml
+    https://github.com/OpenG2P/openg2p-deployment/blob/dbb76052166f0acf6e81551712c12b2628571194/charts/artifactory/templates/configmap-share.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/charts/esignet/values.yaml
+    https://github.com/OpenG2P/openg2p-deployment/blob/dbb76052166f0acf6e81551712c12b2628571194/charts/esignet/Chart.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/charts/esignet/questions.yaml
+    https://github.com/OpenG2P/openg2p-deployment/blob/dbb76052166f0acf6e81551712c12b2628571194/charts/esignet/values.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/charts/esignet/templates/deployment.yaml
+    https://github.com/OpenG2P/openg2p-deployment/blob/dbb76052166f0acf6e81551712c12b2628571194/charts/esignet/questions.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/charts/esignet/templates/gateway.yaml
+    https://github.com/OpenG2P/openg2p-deployment/blob/dbb76052166f0acf6e81551712c12b2628571194/charts/esignet/templates/deployment.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/charts/esignet/templates/virtualservice.yaml
+    https://github.com/OpenG2P/openg2p-deployment/blob/dbb76052166f0acf6e81551712c12b2628571194/charts/g2p-bridge/Chart.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/charts/esignet/templates/oidc-ui/deployment.yaml
-  - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/charts/esignet/templates/postgresInit/job.yaml
-  - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/charts/esignet/templates/servicemonitor.yaml
-  - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/charts/g2p-bridge/Chart.yaml
-  - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/charts/g2p-bridge/Chart.lock
+    https://github.com/OpenG2P/openg2p-deployment/blob/dbb76052166f0acf6e81551712c12b2628571194/charts/g2p-bridge/Chart.lock
 ---
 ## Purpose
 
-`openg2p-deployment` is the Helm chart repository for running the OpenG2P stack on Kubernetes. It is not an application in its own right; it is the packaging and configuration surface that operators use to deploy OpenG2P services into a cluster. The repository bundles charts for infrastructure components shared across OpenG2P deployments — notably the MOSIP Artifactory artifact server, the eSignet OIDC provider (with its paired OIDC UI frontend), and the G2P Bridge payment-disbursement service. It serves as the single operator-facing artefact for standing up a working OpenG2P environment.
+`openg2p-deployment` is the central Helm chart monorepo for deploying the OpenG2P platform and its upstream MOSIP dependencies on Kubernetes. It does not contain application code; its artefact is a collection of Helm charts, each wrapping one service, that operators install into a cluster. The repo covers both OpenG2P-native services (G2P Bridge) and MOSIP-origin services that OpenG2P deployments depend on (Artifactory, eSignet), packaged under the OpenG2P Helm registry so they can be versioned and deployed consistently together.
 
 ## Public surface
 
-This repository exposes no HTTP or API surface of its own. Its interface to operators is a set of Helm charts, each with a `values.yaml` that defines the tunable configuration surface. The eSignet chart additionally ships a `questions.yaml` that drives a Rancher-style UI installer wizard, making hostname, Spring config mode, captcha, and Keycloak URL the primary operator-facing knobs.
+This repository has no HTTP API surface. Its interface is the Helm values schema of each chart — operators interact with it by overriding `values.yaml` defaults at install time. Notable configuration surfaces across charts:
 
-All charts build on the `common` library from `https://openg2p.github.io/openg2p-helm` (version 2.30.0), which standardises image resolution, label generation, affinity helpers, and pull secret handling. This means operators interact with a consistent values structure across charts rather than per-chart bespoke schemas.
+- **Artifactory**: exposes a single `artifactory_url_env` shared via a ConfigMap consumed by other MOSIP pods; operators configure artifact paths for IAM adapter, HSM client zip, virus scanner, cache provider, and preregistration bundles. Full path list in `charts/artifactory/templates/configmap-share.yaml`.
+- **eSignet**: exposes a `questions.yaml` Rancher/Helm UI questionnaire covering hostname, Keycloak base URL, Spring Config source (Git repo vs raw configmap), and optional captcha configuration. Operators choose between Git-sourced Spring Config and an inline `application.properties` blob.
+- **G2P Bridge**: bundles PostgreSQL and Redis as chart dependencies; operators enable or disable them via `postgresql.enabled` / `redis.enabled` to swap in external instances.
 
-Charts currently present:
-- **artifactory** — MOSIP Artifactory file-server; serves runtime JARs, IAM adapters, antivirus wrappers, and HSM client zips that other Spring services fetch at boot.
-- **esignet** — MOSIP eSignet OIDC provider; two-component chart (Spring Boot backend + nginx-served OIDC UI frontend).
-- **g2p-bridge** — G2P Bridge disbursement service; bundles PostgreSQL and Redis as optional subcharts.
+Istio Gateway and VirtualService templates are included in eSignet and other charts but are off by default; enabling them is the mechanism for external HTTPS ingress rather than traditional Ingress objects.
 
 ## Data model
 
-This repository owns no data model of its own. Each chart that bundles data stores (g2p-bridge bundles PostgreSQL 15.x and Redis 18.x as conditional subcharts) delegates schema ownership to the application image. The eSignet chart runs a one-shot Kubernetes Job (`postgresInit`) at install time to initialise its database schema before the main Spring Boot pod starts — the job is a separate container, not a migration framework.
-
-The Artifactory chart serves static file content and carries no relational store.
+Not applicable — this repository manages Kubernetes manifests, not a database schema. Each chart renders Kubernetes objects (Deployment, Service, ConfigMap, Job, ServiceMonitor, ServiceAccount, and optionally Gateway/VirtualService) but owns no persistent data model of its own. State lives in the cluster and in the applications these charts deploy.
 
 ## Rationale
 
-The choice of Helm over plain manifests reflects OpenG2P's multi-environment deployment reality: the same chart must run on a developer sandbox, a national pilot, and a production cluster, with different resource sizing, hostnames, and config sources. The `common` library dependency avoids copy-paste drift of boilerplate across charts.
+The monorepo chart structure reflects OpenG2P's approach of owning the full deployment surface for partner integrations: rather than pointing operators at upstream MOSIP Helm repos directly, OpenG2P forks and re-publishes charts under `https://openg2p.github.io/openg2p-helm`. This allows version pinning and patching (e.g., the Artifactory chart comment notes the image version is "a slightly modified version of 1.1.5 to make it compatible with biosdk 'develop' version") without waiting on upstream MOSIP releases.
 
-The decision to support two Spring config modes (git-backed vs inline ConfigMap) is visible in the eSignet chart's `questions.yaml` and values: git-backed config (`springConfig.gitRepo.enabled: true`) is the flexible multi-environment path; raw ConfigMap config is the quick-start path for evaluators who don't want to stand up a Spring Cloud Config Server. Both are first-class.
+All charts depend on a shared `common` library chart (version 2.30.0) from the OpenG2P Helm registry, which provides standardised helpers for image resolution, label generation, affinity presets, and pull secret management. This is the Bitnami common-chart pattern adapted for OpenG2P's registry.
 
-Istio service-mesh integration (Gateway + VirtualService) appears in esignet for both the backend and OIDC UI, enabling path-based routing, TLS termination, and header injection without touching application code. The OIDC UI's startup command explicitly waits for the Artifactory service to be reachable before starting nginx — a boot-ordering dependency encoded in the container command rather than Kubernetes init containers, likely for compatibility with the common chart structure.
+The choice of Istio Gateway/VirtualService over standard Kubernetes Ingress is notable: all external routing is modelled in Istio objects, reflecting that target cluster environments are expected to run Istio as the service mesh.
 
-The artifactory chart carries labels from the `mosip` group (`app.kubernetes.io/group: mosip`), indicating these components are upstream MOSIP infrastructure packaged here for OpenG2P's convenience rather than built by OpenG2P.
+The postgres-init Job pattern (visible in the eSignet chart) separates database schema initialisation from application startup — the Job runs once at install time rather than embedding migration logic in the application container's entrypoint, which avoids race conditions on rolling upgrades.
 
 ## State and lifecycle
 
-Not applicable — this repository contains deployment configuration, not runtime state machines. Boot-ordering is the only lifecycle concern: the eSignet OIDC UI blocks startup until Artifactory is reachable, and the `postgresInit` Job must complete before the eSignet backend passes readiness.
+Not applicable — Helm charts themselves carry no application lifecycle state. Deployed resources transition through Kubernetes object states (Pending → Running), and the postgres-init Job runs to Completion once and is not retried by default.
 
 ## Dependencies
 
-**Internal (other OpenG2P components):**
-- openg2p-helm `common` library (chart library, version 2.30.0) — used by all charts for shared templating helpers.
+**Internal (OpenG2P ecosystem):**
+- G2P Bridge application image (deployed via `charts/g2p-bridge`)
+- Keycloak (referenced in eSignet values as `global.keycloakBaseUrl`) — no flow page exists yet
 
-**External (infrastructure):**
-- Kubernetes — target runtime for all charts.
-- Istio — service mesh; used by esignet for Gateway and VirtualService resources. Without Istio, `istio.enabled: false` falls back to cluster-internal ClusterIP services.
-- Keycloak — required by esignet for API auth validation; configured via `global.keycloakBaseUrl`.
-- Spring Cloud Config Server (optional, external) — if git-backed config is enabled, eSignet fetches `application.properties` from a remote git repo at startup.
-- PostgreSQL 15.x — bundled as a Bitnami subchart in g2p-bridge; can be replaced with an external instance.
-- Redis 18.x — bundled as a Bitnami subchart in g2p-bridge; can be replaced with an external instance.
-- MOSIP container images (`mosipid/artifactory-server`, `mosipid/esignet`) — pulled from Docker Hub.
+**External:**
+- Kubernetes (target platform, assumed ≥ v1.19 based on `apiVersion` capability helpers)
+- Istio (service mesh; Gateway/VirtualService API `networking.istio.io/v1beta1` and `v1alpha3`)
+- Bitnami PostgreSQL chart (15.x) and Redis chart (18.x) — consumed as subchart dependencies in g2p-bridge
+- MOSIP container images: `mosipid/artifactory-server:1.2.0.2`, `mosipid/esignet:1.4.1`
+- Prometheus Operator (`monitoring.coreos.com/v1` ServiceMonitor in eSignet)
+- OpenG2P Helm common library (`https://openg2p.github.io/openg2p-helm`, version 2.30.0)
 
 ## Cross-layer flows
 
-No flow pages exist yet. Flows involving this repository would include:
-
-- eSignet OIDC authentication flow (browser → OIDC UI → eSignet backend → MOSIP IDA) — no flow page exists yet.
-- G2P Bridge disbursement flow (benefit programme → bridge → payment rail) — no flow page exists yet.
-- Artifactory boot-dependency flow (eSignet OIDC UI waits for Artifactory before serving traffic) — no flow page exists yet.
+- Cluster bootstrap / service wiring flow — operators install charts from this repo in sequence to stand up the OpenG2P platform; Artifactory must be healthy before eSignet OIDC UI starts (the OIDC UI init command curl-retries the artifactory URL before launching nginx) — no flow page exists yet.
 
 ## Deployment shape
 
-Each chart deploys as one or more Kubernetes Deployments behind a ClusterIP Service, exposed externally via Istio VirtualService/Gateway when Istio is enabled. The Artifactory chart runs as a single replica (stateless file server). The eSignet chart runs two Deployments — the Spring Boot backend and the OIDC UI nginx container — sharing a ServiceAccount and optionally Prometheus metrics via a ServiceMonitor. The G2P Bridge chart runs one Deployment with conditionally embedded PostgreSQL and Redis StatefulSets.
+Each chart deploys independently into a Kubernetes namespace. Observed chart inventory:
 
-Resource requests and limits are left unset by default in most charts (a conscious choice noted in the values comments), requiring operators to tune based on environment. Java heap size is a separate `javaOpts` knob.
+- `charts/artifactory` — single Deployment, ClusterIP Service, no persistent storage by default; serves binary artifacts to other MOSIP pods over HTTP.
+- `charts/esignet` — two Deployments (Spring Boot backend + nginx OIDC UI), one postgres-init Job, optional ServiceMonitor; Spring Config sourced from Git or inline ConfigMap.
+- `charts/g2p-bridge` — Deployment with bundled PostgreSQL (StatefulSet) and Redis (StatefulSet) subcharts; all three can be externalized.
 
-See individual chart templates and values files under `raw/repos/openg2p-deployment/charts/`.
+Persistence is disabled by default in all charts (`persistence.enabled: false`), with placeholders for `storageClass` and `accessModes` when operators need persistent volumes.
+
+All charts use rolling update strategy by default. Resource requests/limits are provided as defaults in Artifactory (`200m` CPU, `1500Mi` memory limit) but left to operator discretion in eSignet.
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-deployment/charts/esignet/values.yaml` — full eSignet configuration surface including Istio, Spring config, OIDC UI, and metrics options.
-- `raw/repos/openg2p-deployment/charts/esignet/questions.yaml` — operator-facing installer questions; the shortest path to understanding the minimum required configuration.
-- `raw/repos/openg2p-deployment/charts/esignet/templates/deployment.yaml` and `oidc-ui/deployment.yaml` — shows the two-component structure and how Spring config is mounted.
-- `raw/repos/openg2p-deployment/charts/g2p-bridge/Chart.yaml` and `Chart.lock` — g2p-bridge subchart dependency pinning (PostgreSQL 15.4.1, Redis 18.19.4).
-- `raw/repos/openg2p-deployment/charts/artifactory/templates/configmap-share.yaml` — shows the URL injection pattern that other services use to locate Artifactory at runtime.
+- `raw/repos/openg2p-deployment/charts/artifactory/values.yaml` — full Artifactory configuration surface including artifact path defaults
+- `raw/repos/openg2p-deployment/charts/artifactory/templates/configmap-share.yaml` — the ConfigMap shared across MOSIP pods, mapping service URLs
+- `raw/repos/openg2p-deployment/charts/esignet/values.yaml` — full eSignet values including OIDC UI, Istio, Prometheus, postgres-init sub-sections
+- `raw/repos/openg2p-deployment/charts/esignet/questions.yaml` — operator-facing install questionnaire (Rancher UI)
+- `raw/repos/openg2p-deployment/charts/g2p-bridge/Chart.yaml` and `Chart.lock` — dependency pinning for postgresql and redis subcharts
+- Deployment guide: `https://docs.openg2p.org/v/1.1` (referenced in README; not mirrored in raw/)

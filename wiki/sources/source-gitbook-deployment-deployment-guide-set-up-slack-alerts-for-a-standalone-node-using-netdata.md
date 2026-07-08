@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/set-up-slack-alerts-for-a-standalone-node-using-netdata.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - monitoring

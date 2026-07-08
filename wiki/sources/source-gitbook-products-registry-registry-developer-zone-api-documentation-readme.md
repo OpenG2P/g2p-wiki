@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/api-documentation/README.md
-related: []
+related:
+  - entity-openg2p-staff-portal-ui
 tags:
   - registry
   - api

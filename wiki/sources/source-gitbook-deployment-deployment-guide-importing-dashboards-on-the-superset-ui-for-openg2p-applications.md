@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/importing-dashboards-on-the-superset-ui-for-openg2p-applications.md
-related: []
+related:
+  - entity-openg2p-deployment
+  - entity-pbms
 tags:
   - superset
   - dashboards

@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-data-share-openg2p-iudx
 sources:
   - gitbook/data-share/openg2p-iudx.md
-related: []
+related:
+  - entity-openg2p-deployment
+  - entity-pbms
 tags:
   - data-sharing
   - iudx

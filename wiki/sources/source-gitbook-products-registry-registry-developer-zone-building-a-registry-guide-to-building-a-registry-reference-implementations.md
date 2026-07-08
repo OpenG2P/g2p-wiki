@@ -6,7 +6,12 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/guide-to-building-a-registry/reference-implementations.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-id-generator
+  - entity-national-social-registry
+  - entity-openg2p-deployment
+  - entity-openg2p-helm
 tags:
   - registry
   - gen2

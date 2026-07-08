@@ -72,7 +72,7 @@ OpenG2P is structured as four product modules and a set of shared platform servi
 **PBMS:**
 - [[source-gdrive-pdf-1gdijqbeusw9p7h9wlr0qwxiyfk5kepwy]] — PBMS penetration re-test report (June 2025)
 - [[source-gdrive-sheet-1ifbrcoybotczyd-yqz-kcglzrxll4qnczmidh9xqs1a]] — OpenG2P 1.1.0 release test tracker: covers PBMS under "Program Management" module
-- [[source-gitbook-platform-architecture-pbms-tech-architecture]] — PBMS tech architecture diagram (image only; no text description available in source)
+- [[source-gitbook-pbms-design-pbms-tech-architecture]] — PBMS tech architecture diagram (image only; no text description available in source)
 
 **SPAR:**
 - [[source-gdrive-pdf-1pxdivhyihevk07s6teyswvwlqhsmon7u]] — SPAR API penetration re-test report (June 2025)

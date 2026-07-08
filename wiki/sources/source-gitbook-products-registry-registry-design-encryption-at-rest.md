@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-design-encryption-at-rest
 sources:
   - gitbook/products/registry/registry/design/encryption-at-rest.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - encryption
   - security

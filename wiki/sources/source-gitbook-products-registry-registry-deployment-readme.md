@@ -4,7 +4,11 @@ type: source
 slug: source-gitbook-products-registry-registry-deployment-readme
 sources:
   - gitbook/products/registry/registry/deployment/README.md
-related: []
+related:
+  - concept-openg2p-deployment
+  - entity-id-generator
+  - entity-openg2p-deployment
+  - entity-openg2p-helm
 tags:
   - registry
   - deployment

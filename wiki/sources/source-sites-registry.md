@@ -4,7 +4,10 @@ type: source
 slug: source-sites-registry
 sources:
   - sites/registry.md
-related: []
+related:
+  - concept-consent-management
+  - entity-farmer-registry
+  - entity-openg2p-deployment
 tags:
   - registry
   - product

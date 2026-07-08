@@ -1,83 +1,81 @@
 ---
-title: National Social Registry — Product README
+title: National Social Registry — README
 type: source
 slug: source-gitbook-products-registry-national-social-registry-readme
 sources:
   - gitbook/products/registry/national-social-registry/README.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-id-generator
+  - entity-keycloak-init
+  - entity-national-social-registry
+  - entity-openg2p-deployment
+  - entity-openg2p-staff-portal-ui
+  - entity-registry-platform
 tags:
   - registry
   - nsr
   - social-protection
-  - domain-model
   - helm
-  - docker
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - domain-model
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: high
-source_hash: f9e40f6367e21007d938ad28f7bcbde4e4752882b5ecc6604219d3275e9c78af
+source_hash: 1e7a95e33eb6133cd525235b480daa556b06ea16c5c6f7cda7b77ea888ad843c
 source_urls:
   - 'https://docs.openg2p.org/latest/products/registry/national-social-registry'
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/national-social-registry/README.md` — the top-level README for the National Social Registry product under the OpenG2P documentation.
+GitBook page at `products/registry/national-social-registry/README.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-The National Social Registry (NSR) is OpenG2P's production manifestation of the Registry Platform targeted at national-level social-protection programmes. It extends the platform with a domain model covering two primary registers (Individual and Household) and eight supporting tables for multi-valued or time-series data. All source code — the Python extension package, Docker build definitions, and a complete self-sufficient Helm chart — lives in the single repository `github.com/OpenG2P/national-social-registry`. The NSR backend images are assembled by layering the `nsr-extension` package over runtimes pulled from `registry-platform`; the platform itself is not deployable standalone. The chart has no dependency on a shared base registry chart (that pattern was retired); it carries sub-dependencies on `common`, `redis`, `postgres-init`, `openg2p-id-generator`, `keycloak-init`, and `openg2p-awe`. Version convention is branch-name-equals-version (`develop` branch → `-develop` pre-release tags); the effective platform version is determined by which `registry-platform` SHA the NSR build consumes.
+The National Social Registry (NSR) is OpenG2P's manifestation of the Registry Platform tuned for national-level social protection: it adds a domain model for Individual and Household registers, plus supporting tables covering vulnerability, livelihood, assets, shocks, disability, and programme enrolment. NSR source code lives in a single repository (`github.com/OpenG2P/national-social-registry`) that ships a Python extension (`nsr-extension`), Docker build definitions for four backend images, a self-sufficient Helm chart (`helm/openg2p-nsr`), and a db-seed image that applies ordered SQL meta-data and optional sample data. The Helm chart versioning scheme derives published SemVer from the branch name, appending a `<run>` suffix for development builds and publishing exact three-part versions only for frozen release branches. AWE (Anti-Windup Engine) is no longer bundled with the NSR chart; it is installed once per environment via `commons-services` and consumed through `global.aweBaseUrl`.
 
 ## Key claims
 
-- NSR is a **manifestation** of the OpenG2P Registry Platform — it extends, not replaces, the platform's core capabilities.
-- The platform itself **cannot be deployed standalone**; only product manifestations (NSR, Farmer Registry, etc.) produce deployable artefacts.
-- NSR defines exactly **two registers**: Individual (`g2p_register_individuals`) and Household (`g2p_register_households`).
-- NSR defines **eight supporting tables**: Individual Disability, Program Participation, Poverty Score, Asset, Shock, Consent, Grievance, Verification History — each linked to a parent register via `link_internal_record_id`.
-- Every concrete table has a corresponding `g2p_register_history_*` snapshot table used by the change-management workflow.
-- The **shared base registry chart pattern has been retired**; the `helm/openg2p-nsr` chart is self-sufficient with its own templates and values.
-- The **Staff Portal UI image is built by `registry-platform`**, not by the NSR repo; it is `openg2p/openg2p-registry-staff-portal-ui`.
-- The NSR repo builds exactly **four** Docker images: `nsr-staff-portal-api`, `nsr-partner-api`, `nsr-celery`, `nsr-db-seed`.
-- The db-seed image applies meta-data SQL (register definitions, UI tabs/sections, attribute lookups) and optionally sample data (5 demo households, 15 individuals) as a Kubernetes Job at install time.
-- Individual and Household `internal_record_id` values are auto-generated with prefixes `IND-` and `HH-` respectively; supporting-table IDs are externally supplied.
-- `foundational_id` on Individual is UNIQUE + INDEXED; `grievance_case_id` on Grievance is UNIQUE.
-- Individual's `disability_status` is a high-level YES/NO/UNKNOWN flag; per-domain severity detail is in the `IndividualDisability` table (one row per Washington Group Short Set functional domain).
-- Program Participation can link to either an Individual or a Household record.
-- Poverty scores use a PMT (Proxy Means Test) model, stored with score, variables, calculation date, and model version.
-- The `nsr-celery` image serves as both Celery worker and Celery beat; the runtime mode is selected via environment variables.
-- The chart is registered in the Rancher sub-index (`openg2p.org/add-to-rancher` annotation) and ships a `questions.yaml` for the Rancher Apps form.
-- Version mapping between platform version, NSR version, and image tags was explicitly flagged as still being clarified in the source.
+- NSR is the OpenG2P Registry Platform plus NSR-specific extensions; the platform is not deployable on its own.
+- Two top-level registers are defined: **Individual** (`g2p_register_individuals`) and **Household** (`g2p_register_households`); individuals link to households via `link_internal_record_id`.
+- Every register and supporting table has a corresponding `*_history` twin table for change-management snapshots.
+- Supporting tables cover: IndividualProgram, IndividualLand, IndividualLivelihood, IndividualLivestock, IndividualVulnerability, IndividualShock, IndividualDisability, HouseholdProgram, HouseholdHousingAndServices, HouseholdAsset, and Score.
+- Disability severity is modelled per-domain using the Washington Group Short Set (VISION, HEARING, MOBILITY, COGNITION, SELF_CARE, COMMUNICATION), with one row per affected domain.
+- Auto-generated functional IDs: `IN-` prefix (length 12) for individuals, `HH-` prefix (length 10) for households.
+- `foundational_id` is UNIQUE + INDEXED on the Individual register.
+- The NSR Helm chart is self-sufficient — no dependency on a shared base registry chart (retired).
+- AWE is no longer bundled; it is a shared environment-level service consumed via `global.aweBaseUrl`.
+- Multiple NSR registries can co-exist in one namespace; Keycloak staff client, MinIO buckets, keymanager app-id, and AWE callback-secret ID remain release-scoped.
+- Four Docker images are built from this repo; the Staff Portal UI image is built by `registry-platform` and referenced (not built) by the NSR chart.
+- Helm chart versioning: `develop` branch → `0.0.0-develop.<run>`; `N.N` branch → `N.N.0-develop.<run>`; `N.N.N` branch → `N.N.N` (frozen, no suffix).
+- The db-seed image runs all `.sql` files under `meta_data/` in sorted path order; sample data is loaded via `register-data/load_order.txt` when `LOAD_SAMPLE_DATA=true`.
+- `global.registryVariant: nsr` is the informational flag that identifies a deployment as NSR.
 
 ## Terminology introduced
 
-- **National Social Registry (NSR)** — a dynamic, centrally-maintained repository of socio-economic data on poor and vulnerable individuals and households, serving as the single source of truth for targeting, enrolment, and delivery across social-protection programmes.
-- **Manifestation** — a deployable product built by extending the Registry Platform; NSR and Farmer Registry are both manifestations.
-- **Register** — a top-level entity type that drives registration, change-requests, and search in the staff portal (platform concept, instantiated by NSR as Individual and Household).
-- **Supporting table** — a multi-valued or time-series table linked to a register record via `link_internal_record_id`; not independently searchable but queryable in context of the parent.
-- **db-seed** — the Docker image and Kubernetes Job that applies ordered meta-data SQL (and optionally sample data) to the Postgres instance at install time.
-- **nsr-extension** — the Python package (`nsr-extension/`) that contains SQLAlchemy models, Pydantic schemas, domain services, the ID generator config, and meta-data SQL for the NSR-specific domain.
-- **Washington Group Short Set** — the functional-domain taxonomy used by the `IndividualDisability` table: VISION, HEARING, MOBILITY, COGNITION, SELF_CARE, COMMUNICATION.
-- **PMT (Proxy Means Test) score** — a poverty-targeting score stored per household in `g2p_register_poverty_scores`, calculated from a set of observable variables.
-- **Branch-name-equals-version** — the NSR versioning convention whereby the `develop` branch produces `-develop` pre-release tags on all artefacts.
+- **National Social Registry (NSR)** — a dynamic, centrally-maintained repository of socio-economic information on poor and vulnerable individuals and households; the single government source of truth for social-protection targeting and enrolment.
+- **Register** — a top-level entity in the registry platform that drives registration, change-requests, and search in the staff portal (Individual and Household are the two NSR registers).
+- **Supporting table** — a multi-valued or time-series table linked to a parent register via `link_internal_record_id`; not assigned its own functional ID.
+- **History table** — a `*_history` snapshot table paired with every register and supporting table, used by the change-management workflow.
+- **db-seed image** — a Postgres-client Docker image that applies ordered SQL meta-data (and optional sample data) to a target database at install time.
+- **`global.registryVariant`** — a Helm values flag (`nsr`) that identifies the deployment as a specific registry platform manifestation.
+- **commons-services** — an environment-level shared services installation; AWE is now installed here rather than bundled per-registry.
+- **`0.0.0-develop`** — the rolling development Helm chart version; every CI publish appends a unique `.<run>` suffix.
 
 ## Cross-references
 
-- OpenG2P Registry Platform — the base platform NSR extends, including all core features (change-management, approval workflows, ingestion/outgestion pipelines, consent-aware data sharing, RBAC, deduplication, dynamic UI, meta-data-driven extensibility, cloud-native deployment).
-- `registry-platform` repository (`github.com/openg2p/registry-platform`) — source of platform runtimes consumed by NSR Docker builds; also builds the Staff Portal UI image.
-- `national-social-registry` repository (`github.com/OpenG2P/national-social-registry`) — single source for all NSR artefacts.
-- Farmer Registry — sibling manifestation of the same platform, tuned for agricultural-extension use-cases.
-- Registry concepts page — defines register, table, section, tab, change request.
-- Registry features page — enumerates capabilities NSR inherits.
-- Meta Data Seeding design page — platform-level framework for the db-seed mechanism.
-- Helm chart v4.x deployment guide — detailed install and teardown steps including database-secret persistence and `resource-policy: keep` annotations.
-- Platform data model page — documents the inherited base-class fields (`G2PRegister`, `G2PPerson`, `G2PGeo`, etc.).
-- OpenG2P ID Generator — sub-dependency used for auto-generating `IND-` and `HH-` prefixed identifiers.
-- Keycloak — authentication/authorisation sub-dependency in the Helm chart (`keycloak-init`).
-- `openg2p-awe` — listed as a Helm sub-dependency; purpose not described in this source.
+- OpenG2P Registry Platform — the base platform NSR extends
+- Farmer Registry — sibling manifestation of the same platform for agricultural-extension use-cases
+- Registry concepts page — defines register, table, section, tab, change request
+- Registry features — full capability list inherited by NSR
+- Anti-Windup Engine (AWE) — shared environment service consumed by NSR via `global.aweBaseUrl`
+- Keycloak — identity/auth; NSR chart runs keycloak-init for a release-scoped staff client
+- MinIO — object storage; buckets remain release-scoped
+- OpenG2P ID Generator — sub-dependency in the NSR Helm chart; configured with `individual` and `household` ID types
+- Meta Data Seeding design page — platform-level framework for the db-seed pattern
 
 ## Notes for synthesis
 
-- The source explicitly notes that the **platform ↔ NSR ↔ image-tag version mapping is still being clarified**; any entity page or comparison that references versioning should flag this gap.
-- The source enumerates NSR-specific domain columns in considerable detail. Entity synthesis should characterise the domain model at the level of register purpose and key thematic groupings (identity, vulnerability, livelihood, dwelling, services) rather than reproducing the full column list — point at the model files in `nsr-extension/` for column-level detail.
-- The retirement of the shared base registry chart is a significant architectural decision worth capturing in the entity and comparison pages: prior documentation or older implementations may reference a "base registry chart" that no longer exists.
-- `openg2p-awe` appears as a Helm sub-dependency but is not explained in this source; synthesis should flag it as an open question if no other source clarifies its role.
-- The Celery image's dual worker/beat mode (controlled by env vars at runtime) is a non-obvious deployment detail worth surfacing in the entity deployment-shape section.
+- The domain model section enumerates NSR-specific columns for both registers in substantial detail; the entity synthesis pass should characterise the model thematically (identity, vulnerability, livelihood, dwelling, services) rather than reproduce the column list, and point at the `nsr-extension` source for the full schema.
+- The Helm chart versioning rules are non-obvious (especially the `N.N` → `N.N.0-develop.<run>` expansion to satisfy Helm's three-part SemVer requirement) and should be captured explicitly in an entity page rather than left to the reader to derive.
+- The retirement of the shared base registry chart and the shift of AWE to commons-services are architectural changes worth flagging explicitly — they affect how new deployments are structured relative to older documentation that may still reference the wrapper chart model.
+- The source is silent on whether the Score table (`g2p_register_scores`) is computed by the NSR extension itself or by a platform-level scoring service; this is an open gap for synthesis.

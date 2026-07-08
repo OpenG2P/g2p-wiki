@@ -6,7 +6,11 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/non-functional-requirements.md
-related: []
+related:
+  - concept-openg2p-deployment
+  - entity-g2p-bridge
+  - entity-openg2p-deployment
+  - entity-spar
 tags:
   - registry
   - performance

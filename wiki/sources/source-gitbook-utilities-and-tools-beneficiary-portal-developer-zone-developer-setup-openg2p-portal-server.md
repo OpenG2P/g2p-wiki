@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/utilities-and-tools/beneficiary-portal/developer-zone/developer-setup/openg2p-portal-server.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - beneficiary-portal
   - portal-server

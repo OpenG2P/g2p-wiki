@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-operations-deployment-backups-architecture
 sources:
   - gitbook/operations/deployment/backups/architecture.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - backup
   - postgresql

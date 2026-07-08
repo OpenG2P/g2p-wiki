@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-releases-previous-releases-1-1-0-release-notes
 sources:
   - gitbook/releases/previous-releases/1.1.0/release-notes.md
-related: []
+related:
+  - entity-openg2p-deployment
+  - entity-openg2p-helm
 tags:
   - release
   - odoo

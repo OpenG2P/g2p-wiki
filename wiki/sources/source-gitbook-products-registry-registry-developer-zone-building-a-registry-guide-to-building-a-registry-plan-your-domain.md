@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/guide-to-building-a-registry/plan-your-domain.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - registry
   - developer-guide

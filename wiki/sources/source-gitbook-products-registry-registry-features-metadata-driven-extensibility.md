@@ -5,7 +5,9 @@ slug: >-
   source-gitbook-products-registry-registry-features-metadata-driven-extensibility
 sources:
   - gitbook/products/registry/registry/features/metadata-driven-extensibility.md
-related: []
+related:
+  - entity-openg2p-deployment
+  - entity-registry-platform
 tags:
   - registry
   - extensibility

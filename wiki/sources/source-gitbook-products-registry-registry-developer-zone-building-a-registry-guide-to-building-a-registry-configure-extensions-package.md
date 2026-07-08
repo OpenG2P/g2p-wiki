@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/guide-to-building-a-registry/configure-extensions-package.md
-related: []
+related:
+  - entity-id-generator
 tags:
   - registry
   - extensions

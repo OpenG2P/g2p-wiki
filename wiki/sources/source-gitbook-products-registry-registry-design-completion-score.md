@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-design-completion-score
 sources:
   - gitbook/products/registry/registry/design/completion-score.md
-related: []
+related:
+  - entity-openg2p-staff-portal-ui
 tags:
   - registry
   - completion-score

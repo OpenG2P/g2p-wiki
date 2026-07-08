@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/set-up-clamav-virus-scanning-for-incoming-traffic.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - security

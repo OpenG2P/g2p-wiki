@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-features-standards-compliance
 sources:
   - gitbook/products/registry/registry/features/standards-compliance.md
-related: []
+related:
+  - concept-consent-management
 tags:
   - registry
   - standards

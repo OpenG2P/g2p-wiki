@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-operations-deployment-backups-restoration-single-pvc
 sources:
   - gitbook/operations/deployment/backups/restoration/single-pvc.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - operations
   - backup

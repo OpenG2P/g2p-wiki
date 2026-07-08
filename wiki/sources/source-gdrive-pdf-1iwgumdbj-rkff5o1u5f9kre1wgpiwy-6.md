@@ -4,7 +4,11 @@ type: source
 slug: source-gdrive-pdf-1iwgumdbj-rkff5o1u5f9kre1wgpiwy-6
 sources:
   - gdrive/pdf-1iWgumDbJ-RKfF5o1u5F9kre1wgpiWY-6.md
-related: []
+related:
+  - concept-openg2p-security
+  - entity-g2p-bridge
+  - entity-pbms
+  - entity-spar
 tags:
   - security
   - penetration-testing

@@ -1,7 +1,7 @@
 # Interview guide — `application-config.db-seed-sequencing`
 
 > **Area:** Application configuration (Helm / commons / values)  ·  **Status:** partial  ·  **Priority:** 8  ·  **Tacit:** yes
-> _Generated 2026-06-10 by `wiki elicit guide` (questions LLM-sharpened). Fill the answers inline, attach the artifacts, hand back for synthesis._
+> _Generated 2026-07-08 by `wiki elicit guide`. Fill the answers inline, attach the artifacts, hand back for synthesis._
 
 ## What we're trying to learn
 
@@ -21,31 +21,7 @@ _Varies by:_ environment
 
 ## Open questions (please answer)
 
-**Q1. Walk me through the exact init-container chain that gates the seed job: which containers run in which order, what each one waits for (TCP ping, HTTP health endpoint, table existence check, or something else), and what the timeout or retry parameters are — and where in the Helm chart or manifest those values live.**
-
-_Answer:_ 
-
-**Q2. When the seed job fails silently — exits 0 but leaves the DB half-populated — what symptom do you see first in the running application, and what SQL query or log grep confirms it?**
-
-_Answer:_ 
-
-**Q3. At what point in the sequence do ORM migrations (Alembic/Flyway) run relative to the seed scripts, and what breaks if the seed job fires before migrations have finished creating the target tables?**
-
-_Answer:_ 
-
-**Q4. Describe a real first-boot failure you've debugged where the wait-for-ping chain passed but the seed still failed — what was the root cause and what was the recovery procedure?**
-
-_Answer:_ 
-
-**Q5. How does the sequencing differ across environments — for example, does a cloud-managed RDS instance require a longer or different readiness check than an in-cluster Postgres pod, and have you ever had to tune the init-container backoff specifically for a slow environment?**
-
-_Answer:_ 
-
-**Q6. If you need to re-run only part of the seed (e.g., a single registry variant's SQL scripts) on a live cluster without dropping and recreating tables, what is the safe procedure and what idempotency guarantees do the scripts actually provide?**
-
-_Answer:_ 
-
-**Q7. What is the ordering dependency between the mandatory seed scripts themselves — is there a sequence within them (e.g., register definitions before data-model definitions), and what happens if that order is violated?**
+**Q1. What db-seed / ORM-migrate ordering issues have you debugged?**
 
 _Answer:_ 
 

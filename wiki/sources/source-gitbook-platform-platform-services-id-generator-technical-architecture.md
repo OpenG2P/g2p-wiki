@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-platform-platform-services-id-generator-technical-architecture
 sources:
   - gitbook/platform/platform-services/id-generator/technical-architecture.md
-related: []
+related:
+  - entity-id-generator
+  - entity-openg2p-deployment
 tags:
   - id-generator
   - platform-services

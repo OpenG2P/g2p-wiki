@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/air-gapped-deployment-setup-using-gitlab.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - air-gapped

@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/design/ui-engineering-design/registry-ui-widget-library.md
-related: []
+related:
+  - entity-openg2p-staff-portal-ui
+  - entity-registry-platform
 tags:
   - registry
   - ui

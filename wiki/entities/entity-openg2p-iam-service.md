@@ -27,11 +27,11 @@ tags:
   - oauth2
   - oidc
   - sso
+  - staff-portal
   - keycloak
   - mosip
-  - rbac
-created: 2026-06-10T00:00:00.000Z
-updated: 2026-06-10T00:00:00.000Z
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
@@ -55,72 +55,76 @@ source_urls:
 ---
 ## Purpose
 
-`openg2p-iam-service` is the authentication and authorisation backbone for all OpenG2P portals (staff, agent, beneficiary). It implements OAuth2 Authorization Code + OIDC login via Authlib, issues browser cookies carrying access and identity tokens, and provides a role-to-permission resolution layer consumed by downstream services. It additionally brokers cryptographic signature creation and validation through MOSIP KeyManager for outgoing and incoming Partner interface calls. The repo is a monorepo: a shared `iam-core` library holds all auth orchestration, and thin portal-specific packages (`iam-staff-portal-api`, `iam-agent-portal-api`, `iam-bene-portal-api`) wrap it with portal-aware configuration and, in the staff case, an extended RBAC surface.
+The OpenG2P IAM Service is a Python monorepo that handles authentication and identity management across OpenG2P portals. It serves three distinct roles: (1) brokering OAuth2 Authorization Code + OIDC login flows for staff, agent, and beneficiary portals against a configured identity provider (typically Keycloak); (2) issuing and validating the HTTP-only cookie sessions that keep portal users authenticated; and (3) creating and verifying cryptographic signatures via MOSIP KeyManager for outgoing and incoming partner API interfaces. It is the single point where browser sessions are established and where machine-to-machine API trust is enforced in the OpenG2P stack.
 
 ## Public surface
 
-Each portal package exposes a uniform set of ~6 routes under the `/auth` prefix: list available login providers, start an auth transaction (returns provider redirect URL), server-side redirect shortcut, handle the OIDC callback (exchanges code for tokens and sets cookies), retrieve the authenticated user profile, and logout (deletes cookies). No machine-readable OpenAPI spec was present in the ingested files.
+The repository publishes three independent FastAPI services, each with an `/auth/*` prefix. All three implement the same core OAuth2 handshake (discover providers → start transaction → callback → set cookies → profile/logout). The surfaces diverge in two meaningful ways:
 
-The staff portal adds two controller groups beyond the shared auth set:
+- **Staff portal** (`iam-staff-portal-api`) is the richest surface: it adds `/identity-providers/get_provider_by_issuer` for dynamic IdP lookup, `/auth/get_logged_in_user` (a richer session object beyond the raw JWT principal), and a full `/user-access/*` group (described below). It also splits the OAuth callback into its own controller class, signalling heavier future extension.
+- **Agent and beneficiary portals** (`iam-agent-portal-api`, `iam-bene-portal-api`) expose only the six-route auth surface: get providers, start transaction, direct redirect variant, callback, profile, logout. They carry no access-control layer.
 
-- `/identity-providers/get_provider_by_issuer` — looks up a configured identity provider by its issuer URL, used by downstream services that need to resolve provider metadata at runtime.
-- `/user-access/*` — three endpoints that resolve which portal applications are visible to the current user, which permissions they hold across those applications, and a bulk role-to-permissions resolver. These are the RBAC query surface consumed by every OpenG2P portal at page load.
+One non-obvious difference: the agent portal sets `samesite="lax"` on its session cookies; the beneficiary portal omits `samesite` entirely; the staff portal's callback controller also omits it (defaulting to browser behaviour). This divergence is not documented and may affect cross-site flows differently per portal.
 
-Token validation accepts either an `Authorization: Bearer` header or the `X-Access-Token` cookie, so the surface is usable from both browser (cookie) and server-to-server (header) callers without configuration changes.
+No OpenAPI spec file was present in the structural files. The controller `__init__.py` exports for the staff portal are the best entry point for the full route list.
 
 ## Data model
 
-The staff portal owns a local RBAC graph: **applications** (portal mnemonics that map to Keycloak client IDs), **roles** (mnemonics that map to Keycloak client roles in the JWT), **permissions** (fine-grained action strings), and two join tables that wire roles to applications and roles to permissions. Role-to-permission lookups are cached with a configurable TTL to avoid repeated DB round-trips per request.
+The staff portal is the only portal that owns persistent tables — agent and bene portals are stateless beyond the cookie. The staff access-control model has four tables:
 
-`iam-core` owns transient auth-transaction state: per-transaction `state`, `nonce`, and `code_verifier` created at `start_authentication_transaction` and consumed at callback. These are short-lived and do not persist beyond the OIDC handshake.
+- **StaffPortalApplication** — represents a registered OpenG2P application (e.g., Registry, PBMS). Identified by `application_mnemonic`, which corresponds to a Keycloak client ID. Carries display metadata (`icon_base64`, `order`, `application_url`) and an `active` soft-delete flag.
+- **StaffRole** — a named role scoped to one application (`role_mnemonic` matches a Keycloak role name). Enables the IAM service to translate IdP-issued role claims into local permission resolution.
+- **StaffApplicationPermission** — a permission atom identified by `permission_mnemonic`. Permissions are application-scoped and named as fine-grained capabilities.
+- **StaffRolePermission** — the many-to-many join between `StaffRole` and `StaffApplicationPermission`. All four tables use `active` flags throughout; no hard-delete pattern is present.
 
-No migration files were present in the ingested files. Model structure is inferred from controller query patterns in `raw/repos/openg2p-iam-service/iam-staff-portal-api/src/iam_staff_portal_api/controllers/user_access_controller.py`.
+The key non-FK relationship: `StaffPortalApplication.application_mnemonic` is the semantic bridge between the Keycloak client ID carried in the JWT `client_roles` claim and the local application record. The IAM service is not the authority for what roles exist in Keycloak — it mirrors role names as mnemonics and maps them to local permissions.
+
+No migration files were present in the structural files. The SQLAlchemy model definitions are the authoritative schema source.
 
 ## Rationale
 
-Extracting a shared `iam-core` library rather than duplicating auth logic in each portal avoids divergence in token validation rules and Authlib wiring across three portal codebases. The portal packages become thin configuration shells; all security-sensitive code lives in one auditable place.
+The monorepo split into `iam-core` (shared library) + three thin portal packages reflects the reality that all three portals run the same OAuth2 handshake against the same IdP, but produce sessions consumed by different browser contexts. Keeping the handshake in `iam-core` (with `AuthService`, `ProviderRepository`, Authlib OIDC integration, and token validator) means a single fix or IdP configuration change propagates everywhere. Portal packages are deployment boundaries, not logic boundaries.
 
-Cookie-based auth (`X-Access-Token` + `X-ID-Token`) was chosen over a pure bearer-token-in-frontend pattern to enable browser-driven SSO without requiring the frontend to store or manage tokens. The trade-off is a deployment constraint: because cookies are currently written without an explicit `domain` attribute, cross-subdomain SSO requires a config change to set `auth_cookie_domain` to a shared parent domain (e.g., `.openg2p.org`). The docs call this out explicitly and provide the alternative of frontend-held bearer tokens for deployments where subdomains cannot be unified.
+The decision to use cookies (`X-Access-Token`, `X-ID-Token`) rather than returning tokens to the frontend directly reflects a security preference: `httponly` cookies are not readable by JavaScript, reducing XSS exposure. The documented trade-off is that cross-subdomain SSO requires either a shared parent-domain cookie (`auth_cookie_domain` config) or a frontend-held bearer token passed via `Authorization` header — both patterns are explicitly supported by the token validator dependency.
 
-The agent and staff portals set `samesite="lax"` on auth cookies; the beneficiary portal omits `samesite`, which is a minor inconsistency worth reviewing for cross-site flow safety.
+MOSIP KeyManager integration for signature operations is called out in the README but no source files for it were included in the structural files — this portion of the service is not further characterised here.
 
 ## State and lifecycle
 
-The OIDC authorization code flow introduces a short-lived transaction lifecycle:
+The auth transaction is the primary lifecycle artefact:
 
-1. **Initiated** — `start_authentication_transaction` creates `state`, `nonce`, `code_verifier` and returns the provider authorize URL.
-2. **Redirected** — browser navigates to IdP; transaction lives in transient store keyed by `state`.
-3. **Callback received** — IdP redirects back with `code` + `state`; `complete_authentication_transaction` validates state and nonce.
-4. **Tokens exchanged** — Authlib calls the provider token endpoint; receives `access_token`, `id_token`, and `expires_in`.
-5. **Cookies set** — `X-Access-Token` and `X-ID-Token` written as `httponly` cookies; browser redirected to the original `redirect_uri`.
-6. **Session active** — subsequent requests carry cookies; token validator checks issuer, audience, and JWKS signature (or introspects, depending on provider config).
-7. **Logout** — cookies deleted; no server-side session to revoke (stateless JWT model).
+**INITIATED** (state/nonce/code_verifier created, redirect URL returned) → **COMPLETED** (authorization code exchanged for access_token + id_token via IdP token endpoint) → **SESSION ACTIVE** (cookies set, browser redirected to portal) → **SESSION ENDED** (logout deletes cookies)
+
+Transactions are ephemeral — they live only long enough to complete the PKCE handshake. No long-lived server-side session is stored; the session is entirely represented by the browser cookies and validated against the IdP's JWKS on each protected request.
+
+Role-to-permission resolution results are cached (via `fastapi-cache` with configurable TTL in `cache_expire_seconds`) to avoid repeated database lookups on every protected request to `get_application_permissions_for_user`.
 
 ## Dependencies
 
-**Internal (OpenG2P)**:
-- `iam-core` — shared auth orchestration library within this monorepo; not a separate deployed service.
-- MOSIP KeyManager — external call for Partner interface signature creation and validation (implementation not visible in ingested files).
-- `openg2p-fastapi-common` — base controller and DB engine abstractions shared across OpenG2P Python services.
+**Internal (OpenG2P):**
+- `iam-core` — shared auth library within this monorepo; not a separate running service
+- `openg2p-fastapi-common` — base controller, DB engine, and common patterns used across the stack
 
-**External**:
-- OIDC-compatible identity provider (Keycloak is the documented example; any OIDC-compliant IdP is supported via provider configuration).
-- PostgreSQL — backing store for the RBAC tables owned by the staff portal.
-- `fastapi-cache` — used for caching role-to-permission lookups with a configurable TTL.
+**External:**
+- OIDC Identity Provider — Keycloak in standard deployments; any OIDC-compliant provider is supported via the provider registry
+- MOSIP KeyManager — for partner API signature creation and validation (structural files for this integration not available)
+- PostgreSQL — backing store for the staff portal access-control tables (`StaffPortalApplication`, `StaffRole`, etc.)
+- Cache backend — `fastapi-cache` for role resolution caching; specific backend (Redis or in-memory) not visible in provided files
 
 ## Cross-layer flows
 
-- Staff portal SSO login: browser → staff portal `/auth/start_authentication_transaction` → IdP → `/auth/callback` → cookies set → protected downstream APIs — no flow page exists yet.
-- RBAC permission resolution: portal page load → `/user-access/get_application_permissions_for_user` → role-to-permission DB traversal → downstream service permission check — no flow page exists yet.
-- Partner interface signature flow: outgoing partner call → MOSIP KeyManager signature creation; incoming partner call → MOSIP KeyManager signature validation — no flow page exists yet.
+- Staff portal SSO login (OAuth2 Authorization Code + PKCE, browser-initiated, sets HttpOnly cookies) — no flow page exists yet
+- Cross-portal SSO via shared cookie domain or bearer token forwarding — no flow page exists yet
+- Partner API signature creation/validation via MOSIP KeyManager — no flow page exists yet
 
 ## Deployment shape
 
-Three FastAPI services, one per portal audience, each in its own package under the monorepo. All share the `iam-core` library at install time. The staff portal service carries a PostgreSQL dependency for its RBAC tables; agent and beneficiary portals appear stateless beyond the transient auth-transaction store in `iam-core`. No Dockerfile, helm chart, or docker-compose was present in the ingested files.
+Three independently deployable services emerge from this monorepo: `iam-staff-portal-api`, `iam-agent-portal-api`, and `iam-bene-portal-api`. Only the staff portal service requires a database (for access control). Agent and bene portals are stateless FastAPI processes. Helm charts and Dockerfiles were not present in the structural files provided.
+
+Operators configure each portal service with: cookie settings (`auth_cookie_domain`, `auth_cookie_path`, `auth_cookie_httponly`, `auth_cookie_secure`, `auth_cookie_max_age`, `auth_cookie_set_expires`), IdP provider registry (persisted in `iam-core`), and for the staff portal, the cache TTL for role resolution.
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-iam-service/docs/staff-portal-sso-login-flow.md` — sequence diagram, full API contract for staff auth endpoints, SSO cookie domain options with code examples.
-- `raw/repos/openg2p-iam-service/iam-staff-portal-api/src/iam_staff_portal_api/controllers/user_access_controller.py` — RBAC resolution logic: how `client_roles` from the JWT maps to applications, roles, permissions.
-- `raw/repos/openg2p-iam-service/iam-staff-portal-api/src/iam_staff_portal_api/controllers/auth_controller.py` — staff auth surface including the `get_logged_in_user` endpoint not present in other portals.
-- `raw/repos/openg2p-iam-service/iam-agent-portal-api/src/iam_agent_portal_api/controllers/auth_controller.py` and `iam-bene-portal-api/…/auth_controller.py` — agent and beneficiary variants; note `samesite` cookie attribute differences versus the staff portal.
+- `raw/repos/openg2p-iam-service/docs/staff-portal-sso-login-flow.md` — the most complete source: Mermaid sequence diagram of the full login flow, all API contracts with request/response shapes, and both cross-portal SSO strategies with code examples
+- `raw/repos/openg2p-iam-service/iam-staff-portal-api/src/iam_staff_portal_api/controllers/user_access_controller.py` — full role-to-permission resolution logic; shows how JWT `client_roles` claims are mapped to local application permissions
+- `raw/repos/openg2p-iam-service/iam-staff-portal-api/src/iam_staff_portal_api/controllers/__init__.py` — canonical list of all staff portal controllers and their exports

@@ -1,96 +1,87 @@
 ---
-title: GitBook Documentation — Table of Contents (SUMMARY.md)
+title: OpenG2P GitBook Documentation Table of Contents
 type: source
 slug: source-gitbook-summary
 sources:
   - gitbook/SUMMARY.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-g2p-bridge
+  - entity-openg2p-deployment
+  - entity-pbms
+  - entity-registry-platform
+  - entity-spar
 tags:
   - gitbook
   - documentation
-  - structure
   - table-of-contents
   - registry
   - pbms
   - spar
-  - g2p-bridge
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: high
-source_hash: 4142792ca25c21eac835236b64bdb978e03cd22d1a4da1fd5cd2b60a2ed4962a
+source_hash: cbde4104a587eca8d4c139365970f4f783b77fef8004a76c478f4a39bbaca23d
 source_urls:
   - 'https://docs.openg2p.org/latest/SUMMARY'
 ---
 ## Origin
 
-GitBook documentation root at `gitbook/SUMMARY.md` — the master table of contents for the entire OpenG2P documentation site, enumerating every page and its hierarchical path.
+Root navigation file for the OpenG2P GitBook documentation site, located at `gitbook/SUMMARY.md`.
 
 ## Summary
 
-The SUMMARY.md is the structural index of the OpenG2P GitBook documentation. It reveals four top-level product areas: Registry (Gen2 platform), PBMS (Program and Benefit Management System), SPAR (Social Payments Account Registry), and G2P Bridge. Each product is documented with features, design specifications, developer zone, deployment guides, and versioned release notes. The Registry section carries a substantial `_Archive` subtree covering the previous Odoo-based Social Registry (Gen1) and its associated Odoo module library. The PBMS section similarly contains a `Previous Generation` subtree documenting the earlier Odoo-based implementation with its full Odoo module inventory. The structure makes explicit which product documentation is current (Gen2) versus archived (Gen1/previous generation).
+This file is the master table of contents for the OpenG2P GitBook documentation, defining the full hierarchical navigation across all OpenG2P products. Three primary product areas are covered: the OpenG2P Registry Platform, PBMS (Program and Benefits Management System), and SPAR (Social Payments Account Registry). Each product is organized into features, design, developer zone, deployment, and versioning sub-sections. The Registry section explicitly distinguishes the current-generation platform (v1.0+) from an archived Social Registry (Gen1) under an `_Archive` path. The source was truncated and the full SPAR development section and any products listed after SPAR are not visible.
 
 ## Key claims
 
-- The documentation is organised around four distinct products: OpenG2P Registry (Platform), PBMS, SPAR, and G2P Bridge.
-- The Registry (Gen2) documentation covers 17 named feature areas including Unified Registry Model, Change Management & Approval Workflow, Ingestion Pipeline, Outgestion Pipeline, Consent-Aware Data Sharing, Deduplication, RBAC, Metadata-Driven Extensibility, Standards Compliance, and Cloud-Native Deployment.
-- Registry Gen2 design docs exist for: Tech Architecture, Data Model, Meta Data Seeding, Change Management, Ingestion Pipeline, Outgestion Pipeline, Encryption at Rest, Partner APIs, Deduplication, VC Issuance, Registrant Auth OIDC, UI Engineering (widget library + reference), Score Computation framework, Functional ID generation, Audit trail for Write Operations, Registry themes, Completion Score, Dynamic languages, Intake Forms, Record level permissions, and AWE Integration.
-- Registry Gen2 has a Developer Zone with: Organisation of Codebase, Building a Registry (concepts + step-by-step guide + deployment design), Developer Install (Staff Portal UI/API, Beneficiary Portal API, Partner API, Celery Beat Producers, Celery Workers), API Documentation (versions 1.0.0 and 1.1.0 covering Staff Portal API and Partner API), and Non-Functional Requirements.
-- Registry Gen2 release notes cover v4.0.0 and v4.1.0; deployment docs cover Helm Chart 4.x, Post-Installation, and Upgrade Guide.
-- A dedicated Use Case Implementation page exists for Registry under `products/registry/registry/use-case-implementation.md`.
-- The Registry `_Archive` contains the full Social Registry (Gen1) documentation including features, deployment (Helm 2.x and 3.x), and developer zone with Odoo modules.
-- Farmer Registry and National Social Registry (with PMT Score) are documented as sibling products alongside the platform Registry.
-- PBMS (current Gen2) features include: Decoupled yet Registry-Aware, Support for Multiple Registries, Rule-Driven Processing, Multi-Goods & Multi-Services Support, Dual Cycle Management, Warehouses & Agencies, Verification Workflows, Controlled List Management, Sponsor Bank and Warehouse/Agency integration, Reconciliation, and Reporting & Dashboards.
-- PBMS Previous Generation has an extensive Odoo module inventory (~40+ individual module docs) covering registry, programs, entitlement, payments, notifications, VCI, and ODK integration.
-- SPAR is documented with features (SPAR Mapper, Beneficiary Portal), deployment, user guides, development (testing including unit/functional/performance, developer install, repositories, API reference), and versioned releases (1.0.0, 1.1.0).
-- G2P Bridge features include: Disbursement Management, Funds Management, Geography/Warehouse/Agency Allocation, Financial address resolution, Reconciliation with Sponsor Bank, Notifications, and Extensibility for sponsor bank connectors.
-- G2P Bridge has an Extensions section documenting pluggable components: Geo resolver, Sponsor Bank connector, Warehouse allocator, Agency allocator, Financial address resolver (with SPAR integration), and Notification connector.
-- Consent Management design docs exist as a separate section (high-level and detailed design notes).
-- A Blogs section exists under the documentation.
+- The documentation site covers three primary product areas at the top level: Registry, PBMS, and SPAR; Farmer Registry and National Social Registry are listed as sub-entries under Registry.
+- The current-generation Registry Platform documents 17 named features: Unified Registry Model, Change Management & Approval Workflow, Audit-ability & Trace-ability, Data Integrity/Security & Encryption, Ingestion Pipeline, Outgestion Pipeline, Dynamic UI Rendering, Registry Intake, Event Publishing & WebSub Integration, Consent-Aware Data Sharing, Deduplication, RBAC Roles & Permissions, Metadata-Driven Extensibility, Standards Compliance, Cloud-Native Deployment & Scaling, Observability & Operational Control, and Multi-Level Approval Workflow.
+- The Registry Design section covers: Tech Architecture, Data Model, Metadata Seeding, Change Management, Ingestion/Outgestion Pipelines, Encryption at Rest, Partner APIs, Deduplication, VC Issuance, Registrant Auth (OIDC), UI Engineering (widget library and widget reference), Score Computation, Functional ID Generation, Audit Trail for Write Operations, Registry Themes, Completion Score, Dynamic Languages, Intake Forms, Record Level Permissions, and AWE Integration.
+- The Registry Developer Zone includes a step-by-step guide for building a registry covering: domain planning, repository scaffolding, extensions package configuration, building models/schemas/services, metadata and sample data generation, Docker image builds, Helm chart construction, post-install workflow, and reference implementations.
+- Registry API documentation is versioned at 1.0.0 and 1.1.0, with separate Staff Portal API and Partner API docs per version.
+- An archived Social Registry (Gen1) is documented under `products/registry/registry/_archive/` with its own features (including ODK Importer, eSignet integration, Fayda ID integration, WebSub data sharing, Verifiable Credentials issuance, PMT score computation, and SPAR integration for account info), deployment, and developer zone sections.
+- PBMS features include: Decoupled yet Registry-Aware, Support for Multiple Registries, Rule-Driven Processing, Multi-Goods & Multi-Services Support, Dual Cycle Management, Warehouses & Agencies, Verification Workflows, Controlled List Management, Integration with Sponsor Banks, Integration with Warehouses & Agencies, Reconciliation with Sponsor Bank, Reconciliation with Warehouses & Agencies, and Reporting & Dashboards.
+- PBMS design documents: concept, architecture, tech architecture, static definitions, rule definitions, enrolment & disbursement cycles, enrolment cycle, disbursement cycle, workflow design, roles & privileges, and post-disbursement workflow (G2P Bridge).
+- PBMS Developer Zone includes tech guides for: country implementation, registry database contract, registry addons, registry connectors, summary views (eligibility and entitlement), and theme extension.
+- The archived PBMS (previous generation) section documents a large number of individual Odoo modules, indicating the previous generation was Odoo-based.
+- SPAR features documented: SPAR Mapper, SPAR Beneficiary Portal (self-service), Privacy & Security, Interoperability, Performance & Scale, and Monitoring & Reporting.
+- The Registry Platform has release notes for v1.0.0, v4.0.0, and v4.1.0, indicating the current-generation platform launched at v1.0.0 after a generational break from the archived Social Registry versioning.
 
 ## Terminology introduced
 
-- **Registry (Platform)** — the current Gen2 OpenG2P Registry product, distinct from archived Gen1 "Social Registry"
-- **Social Registry (Gen1)** — the previous Odoo-based registry implementation, now archived under `_Archive`
-- **PBMS** — Program and Benefit Management System; current Gen2 refers to a non-Odoo implementation; "Previous Generation" refers to the Odoo-based one
-- **SPAR** — Social Payments Account Registry; ID-to-financial-address mapper
-- **G2P Bridge** — disbursement orchestration layer between PBMS and sponsor banks/warehouses/agencies
-- **Farmer Registry** — a named registry variant / use-case implementation
-- **National Social Registry** — a named registry variant with PMT Score feature
-- **AWE Integration** — referenced in Registry design docs; not expanded in SUMMARY
-- **PMT Score** — Proxy Means Test score; documented under National Social Registry and PBMS Previous Generation
-- **Intake Forms** — Registry Gen2 feature for data capture; separate design sub-section
-- **Completion Score** — Registry Gen2 design concept (distinct from PMT/score computation)
-- **Functional ID generation** — Registry Gen2 design concept
-- **DCI** — implied by Standards Compliance feature; not spelled out in SUMMARY
-- **WebSub** — event publishing integration; documented in Registry Gen2 features and Social Registry (Gen1) features
-- **MTS Connector** — "Mobile Token Service" connector; documented in PBMS Previous Generation
-- **4sure** — repository listed under PBMS Previous Generation developer zone; purpose not stated in SUMMARY
+- **Registry** — the current-generation OpenG2P Registry Platform (v1.0+), distinct from the archived Social Registry (Gen1).
+- **PBMS** — Program and Benefits Management System.
+- **SPAR** — Social Payments Account Registry; covers a mapper component and a beneficiary portal.
+- **G2P Bridge** — post-disbursement workflow component within PBMS.
+- **AWE Integration** — referenced in Registry design; meaning not defined in this source.
+- **MTS Connector** — referenced in archived PBMS features; full expansion not given in this source.
+- **PMT Score** — Proxy Means Test Score; referenced under National Social Registry and archived Social Registry.
+- **_Archive** — GitBook path convention used to mark deprecated or previous-generation documentation sections.
+- **Intake Forms** — a Registry design concept for configuring data entry forms; distinct from the general feature "Registry Intake."
+- **Completion Score** — a Registry design feature for scoring record completeness.
 
 ## Cross-references
 
-- OpenG2P Registry (Gen2 Platform) — the primary registry product
-- Social Registry (Gen1) — archived predecessor
-- Farmer Registry — registry use-case variant
-- National Social Registry — registry use-case variant with PMT scoring
-- PBMS (Program and Benefit Management System) — benefit programme management product
-- SPAR (Social Payments Account Registry) — financial-address mapper
-- G2P Bridge — disbursement layer connecting PBMS to payment rails
-- eSignet — referenced in Social Registry (Gen1) ID integration features
-- MOSIP / Fayda ID — referenced in Social Registry (Gen1) ID integration (Fayda ID Integration page)
-- Inji — referenced in VC issuance user guides for both Social Registry and PBMS
-- Keycloak — referenced in SPAR and G2P Bridge deployment (Keycloak Client pages)
-- ODK — referenced in Social Registry (Gen1) offline capabilities and PBMS ODK Importer
-- G2P Connect — referenced via Payment Manager module in PBMS Previous Generation Odoo modules
-- Payment Hub EE — referenced as a payment manager module in PBMS Previous Generation
-- WebSub — event publishing integration referenced in both Registry Gen2 and Social Registry Gen1
-- Consent Management — documented as a separate design section in the GitBook
+- OpenG2P Registry Platform (current generation)
+- Social Registry (Gen1) — archived predecessor to the current Registry Platform
+- PBMS (Program and Benefits Management System)
+- SPAR (Social Payments Account Registry)
+- Farmer Registry
+- National Social Registry
+- G2P Bridge
+- eSignet — referenced in archived Social Registry for ID authentication and integration
+- Fayda ID — referenced in archived Social Registry as an ID integration
+- Inji — referenced for Verifiable Credentials issuance in both Registry and PBMS archives
+- ODK — referenced for offline capabilities and data import across Registry and PBMS
+- Keycloak — referenced in PBMS deployment and SPAR deployment
+- WebSub — referenced in Registry features and archived Social Registry data sharing
+- MOSIP — implied through eSignet and Fayda ID references (not named directly in this source)
 
 ## Notes for synthesis
 
-- The SUMMARY.md is truncated at the `g2p-bridge/development/developer-install` entry; any sections beyond that point (e.g. additional G2P Bridge pages, Consent Management, Blogs, etc.) are not captured here.
-- The four-product structure (Registry, PBMS, SPAR, G2P Bridge) is the authoritative top-level decomposition for entity page planning.
-- The presence of both "current" and "Previous Generation"/"_Archive" subtrees is significant: synthesis passes should tag claims from archived sections carefully and not conflate Gen1 (Odoo-based) capabilities with Gen2 capabilities.
-- The `products/pbms/design/workflow-design.md` path (under PBMS Design) uses a `products/` prefix inconsistent with the rest of the PBMS section (which uses `pbms/`); this may be a documentation path inconsistency worth noting when ingesting that page.
-- Several G2P Bridge feature pages use a `products/g2p-bridge/` path prefix while others use `g2p-bridge/` directly — possible path inconsistency in the source tree.
-- AWE Integration appears in Registry Gen2 design docs but is not explained in the SUMMARY; the synthesis pass should surface what AWE stands for when ingesting `products/registry/registry/design/awe-integration.md`.
-- The "4sure" repository listed under PBMS Previous Generation developer zone has no description in the SUMMARY; it warrants a note in research-queue if not explained by the actual page.
+- The source was truncated; the full SPAR development section (testing sub-pages were cut mid-entry) and any products listed after SPAR are not visible in this snapshot.
+- The version numbering gap (Social Registry Gen1 archived, current Registry Platform starts at v1.0.0 then jumps to v4.0.0 and v4.1.0) suggests there may be an intermediate versioning story worth investigating.
+- The presence of Farmer Registry and National Social Registry as separate entries under the Registry product section — rather than as standalone products — suggests the Registry Platform is deployed as a domain-specific instance rather than a single shared deployment.
+- The Registry Platform's Developer Zone "Building a Registry" guide implies a platform-as-framework model where implementers construct domain-specific registries from a base platform.
+- The PBMS `_Archive` section contains ~50 individual Odoo module documentation pages, providing a detailed picture of the previous-generation module composition that synthesis passes for the current PBMS should treat as historical context, not current architecture.

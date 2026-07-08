@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-products-registry-registry-concepts
 sources:
   - gitbook/products/registry/registry/concepts.md
-related: []
+related:
+  - entity-pbms
+  - entity-registry-platform
 tags:
   - registry
   - concepts

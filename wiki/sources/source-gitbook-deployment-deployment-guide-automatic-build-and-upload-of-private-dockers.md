@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/automatic-build-and-upload-of-private-dockers.md
-related: []
+related:
+  - entity-openg2p-deployment
+  - entity-pbms
 tags:
   - deployment
   - docker

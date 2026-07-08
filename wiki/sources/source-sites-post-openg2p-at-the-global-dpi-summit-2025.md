@@ -4,7 +4,9 @@ type: source
 slug: source-sites-post-openg2p-at-the-global-dpi-summit-2025
 sources:
   - sites/post/openg2p-at-the-global-dpi-summit-2025.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-openg2p-deployment
 tags:
   - event
   - dpi

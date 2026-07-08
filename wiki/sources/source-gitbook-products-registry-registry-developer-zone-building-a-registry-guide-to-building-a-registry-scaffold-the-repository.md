@@ -6,7 +6,10 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/guide-to-building-a-registry/scaffold-the-repository.md
-related: []
+related:
+  - entity-id-generator
+  - entity-openg2p-helm
+  - entity-registry-platform
 tags:
   - registry
   - developer-zone

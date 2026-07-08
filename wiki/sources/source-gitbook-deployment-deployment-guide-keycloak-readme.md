@@ -1,42 +1,57 @@
 ---
-title: Keycloak Deployment Guide (README)
+title: Keycloak Deployment Guide Overview
 type: source
 slug: source-gitbook-deployment-deployment-guide-keycloak-readme
 sources:
   - gitbook/deployment/deployment-guide/keycloak/README.md
-related: []
+related:
+  - entity-openg2p-deployment
+  - entity-pbms
+  - entity-spar
 tags:
   - keycloak
+  - identity-provider
+  - oidc
   - deployment
-  - identity
-  - iam
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
-confidence: low
-source_hash: 45cb8cbc7476bcc891b7fb1e675dd1a2d3815ff59e28fd2d7a1b7b25980f5ee2
+  - authentication
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
+confidence: high
+source_hash: aa82c931e2eb3afc440bc3152b231c20315df9e5d5497a63bea1f8f5388644a8
 source_urls:
   - 'https://docs.openg2p.org/latest/deployment/deployment-guide/keycloak'
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/deployment-guide/keycloak/README.md`, under the Deployment Guide section of OpenG2P documentation.
+GitBook page at `gitbook/deployment/deployment-guide/keycloak/README.md` — the index page for the Keycloak section of the OpenG2P deployment guide.
 
 ## Summary
 
-This page is a stub — it contains only the heading "Keycloak" with no body content. It serves as a section landing page within the deployment guide's Keycloak sub-section, with substantive content expected in child pages beneath it.
+This source introduces the Keycloak deployment guides for OpenG2P environments. Keycloak serves as the identity provider (IdP) for OpenG2P application modules — not for cluster management. It is installed as part of the commons/environment stage and issues OIDC clients, realms, and user accounts for modules including Registry, PBMS, SPAR, eSignet, and the Staff Portal. One Keycloak instance is deployed per environment, accessible at `keycloak.<environment-domain>`. Rancher, the cluster-management UI, uses local authentication entirely separate from this Keycloak.
 
 ## Key claims
 
-- A dedicated Keycloak deployment guide section exists within the OpenG2P deployment documentation.
+- Keycloak is the IdP for OpenG2P application modules (Registry, PBMS, SPAR, eSignet, Staff Portal, etc.), not for Rancher.
+- Keycloak is installed by the environment stage as part of commons.
+- One Keycloak instance exists per environment, reachable at `keycloak.<environment-domain>`.
+- Keycloak issues OIDC clients, realms, and user accounts for OpenG2P modules.
+- Rancher uses local authentication; its admin users are created directly in Rancher with no SSO through this Keycloak.
 
 ## Terminology introduced
 
-- Keycloak — identity and access management service referenced in the OpenG2P deployment guide.
+- **commons** — the environment-stage deployment bundle that includes Keycloak among other shared infrastructure components.
+- **environment domain** — the per-environment base domain under which Keycloak and other OpenG2P services are reachable.
 
 ## Cross-references
 
-- Keycloak (external identity provider used in OpenG2P deployments)
+- Registry
+- PBMS (Payments and Beneficiary Management System)
+- SPAR
+- eSignet
+- Staff Portal
+- Rancher (cluster-management UI)
+- Keycloak (identity provider)
 
 ## Notes for synthesis
 
-Source is a content-free stub (heading only). No factual claims can be derived from it. Any entity or concept page referencing Keycloak deployment should look to sibling pages under `gitbook/deployment/deployment-guide/keycloak/` for substantive content. Confidence is `low` solely because the source provides no information.
+This is a brief index/intro page with no detailed configuration content. The substantive guides are in sub-pages not included here. The explicit distinction between the apps' Keycloak and Rancher's local auth is a useful architectural clarifier worth surfacing in any entity page for Keycloak or the deployment layer.

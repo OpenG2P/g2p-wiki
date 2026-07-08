@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-operations-deployment-deployment-guide-dns-and-certificates
 sources:
   - gitbook/operations/deployment/deployment-guide/dns-and-certificates.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - dns
   - tls

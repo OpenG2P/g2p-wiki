@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-platform-platform-services-vc-issuance-registry-data-connector
 sources:
   - gitbook/platform/platform-services/vc-issuance/registry-data-connector.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - vc-issuance
   - inji-certify

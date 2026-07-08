@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-blogs-openg2p-and-sdg-goals
 sources:
   - gitbook/blogs/openg2p-and-sdg-goals.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - sdg
   - social-protection

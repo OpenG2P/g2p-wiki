@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/README.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-openg2p-deployment
 tags:
   - registry
   - developer-zone

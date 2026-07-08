@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/how-to-update-an-environment-from-one-domain-to-another.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - domain

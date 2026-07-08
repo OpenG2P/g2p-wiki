@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-extensions/platform-and-extensions-model.md
-related: []
+related:
+  - entity-openg2p-deployment
+  - entity-openg2p-staff-portal-ui
 tags:
   - registry
   - platform

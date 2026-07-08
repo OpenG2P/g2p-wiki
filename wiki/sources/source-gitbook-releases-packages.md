@@ -4,7 +4,11 @@ type: source
 slug: source-gitbook-releases-packages
 sources:
   - gitbook/releases/packages.md
-related: []
+related:
+  - entity-g2p-bridge
+  - entity-openg2p-deployment
+  - entity-pbms
+  - entity-spar
 tags:
   - packaging
   - helm

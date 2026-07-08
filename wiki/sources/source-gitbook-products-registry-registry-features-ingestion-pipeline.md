@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-features-ingestion-pipeline
 sources:
   - gitbook/products/registry/registry/features/ingestion-pipeline.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - registry
   - ingestion

@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/automating-cache-cleanup-on-k8s-cluster-nodes-with-cron-job.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - kubernetes

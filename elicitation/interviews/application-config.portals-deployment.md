@@ -1,7 +1,7 @@
 # Interview guide — `application-config.portals-deployment`
 
-> **Area:** Application configuration (Helm / commons / values)  ·  **Status:** partial  ·  **Priority:** 12  ·  **Tacit:** yes
-> _Generated 2026-06-10 by `wiki elicit guide` (questions LLM-sharpened). Fill the answers inline, attach the artifacts, hand back for synthesis._
+> **Area:** Application configuration (Helm / commons / values)  ·  **Status:** partial  ·  **Priority:** 16  ·  **Tacit:** yes
+> _Generated 2026-07-08 by `wiki elicit guide`. Fill the answers inline, attach the artifacts, hand back for synthesis._
 
 ## What we're trying to learn
 
@@ -21,31 +21,7 @@ _Varies by:_ environment
 
 ## Open questions (please answer)
 
-**Q1. "Walk me through the exact sequence of steps to get the Staff Portal talking to Keycloak on a first deploy — which env vars do you set, in what order, and what symptom tells you each step succeeded or failed?**
-
-_Answer:_ 
-
-**Q2. "At what point does the Keycloak realm/client config have to be correct before the portal will even load, and what is the error or blank-screen symptom when it isn't — and how do you distinguish a misconfigured client_id from a wrong redirect URI?**
-
-_Answer:_ 
-
-**Q3. "How do you wire the Beneficiary/Self-Service Portal to INJI Wallet for credential scanning — which env vars or config keys control the SDK endpoint, and what breaks first when the INJI service is unreachable?**
-
-_Answer:_ 
-
-**Q4. "When you need to apply a site-specific theme (logo, colours, custom CSS) to either portal without rebuilding the container image, what is the exact procedure — which API calls or file mounts are involved, and what caching behaviour forces a hard refresh?**
-
-_Answer:_ 
-
-**Q5. "What session or cookie configuration do you have to get right when both portals share the same Keycloak realm — specifically around same-site, secure flags, or session lifetime — and what is the failure mode if you get it wrong?**
-
-_Answer:_ 
-
-**Q6. "Which Next.js environment variables must be set at image build time versus at container start time, and what happens at runtime if a build-time variable is missing or wrong — does the portal fail hard, silently degrade, or show a specific error?**
-
-_Answer:_ 
-
-**Q7. "In a multi-environment setup (dev / staging / prod), what is the most error-prone part of promoting a portal deployment from one environment to the next, and what checklist item do you always wish was automated?**
+**Q1. What portal deployment / theming / auth-wiring steps do you always have to fix by hand?**
 
 _Answer:_ 
 
@@ -59,6 +35,7 @@ For each answer above, note how it changes across: **environment**.
 
 ## Why this surfaced (evidence)
 
+- _(contradictions)_ pbms-staff-portal-api-endpoint-count
 - _(contradictions)_ registry-base-platform-api-surface-count
 - _(contradictions)_ openg2p-awe-chart-audit-manager-vs-approval-engine
 
@@ -66,4 +43,4 @@ For each answer above, note how it changes across: **environment**.
 
 Fill the answers and check off any artifacts you can share (attach or link them). Then hand this file back — it will be synthesised into a `lessons/proposed/` page (PII-scrubbed, confidence-scored), reviewed, and promoted into the wiki the Advisor reads.
 
-<!-- meta: cell=application-config.portals-deployment area=application-config priority=12 tacit=true -->
+<!-- meta: cell=application-config.portals-deployment area=application-config priority=16 tacit=true -->

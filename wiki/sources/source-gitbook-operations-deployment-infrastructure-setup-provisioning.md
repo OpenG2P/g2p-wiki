@@ -1,64 +1,69 @@
 ---
-title: Provisioning — Stage 2 of Production Deployment
+title: 'Provisioning: Stage 2 — Four VMs for Production Deployment'
 type: source
 slug: source-gitbook-operations-deployment-infrastructure-setup-provisioning
 sources:
   - gitbook/operations/deployment/infrastructure-setup/provisioning.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
-  - infrastructure
   - provisioning
-  - operations
+  - infrastructure
   - aws
   - on-prem
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - workstation
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: high
-source_hash: bae776b33954eab150ae5dfffd443dcffcc68d79ca39cc38c84e5459aed20f8c
+source_hash: a3d9ced947b59611bc3cae4952b208ff800c7b581b9a438f21828e95e8f8d254
 source_urls:
   - >-
     https://docs.openg2p.org/latest/operations/deployment/infrastructure-setup/provisioning
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/infrastructure-setup/provisioning.md`, part of the OpenG2P production deployment operations guide.
+GitBook page at `gitbook/operations/deployment/infrastructure-setup/provisioning.md` — Stage 2 of the OpenG2P production deployment guide covering VM provisioning and operator workstation setup.
 
 ## Summary
 
-This page covers Stage 2 of the five-stage OpenG2P production deployment flow: provisioning three Ubuntu 24.04 LTS VMs (Reverse Proxy, Compute, Storage) that Stage 3's infrastructure automation installs onto. It specifies the deployer's workstation requirements — supported OSes (Ubuntu/Debian, Fedora/RHEL, macOS 12+, Windows via WSL2), required tools per stage, and install commands for each platform. Two provisioning paths are described: on-prem (no bundled automation; operator uses their own hypervisor tooling) and AWS (a bundled shell script creates EC2 instances, security groups, key pair, and Elastic IP). The page is complete when the deployer can SSH into each VM with passwordless sudo.
+Stage 2 of the production deployment flow focuses on standing up four Ubuntu 24.04 VMs (Reverse Proxy, Compute, Storage, Backup) that Stage 3's infrastructure automation will install onto. The page covers two provisioning paths — on-prem (bring-your-own hypervisor, no bundled automation) and AWS (bundled `openg2p-aws-provision.sh` script). Before provisioning begins, the operator must configure a workstation running Ubuntu/Debian, Fedora/RHEL, macOS 12+, or Windows via WSL2, with a specific set of tools installed in phases (core tools for Stages 2–3, AWS CLI optionally for Stage 2, kubectl/helm for Stage 4+). The deployment flow is five stages: Procurement → Provisioning → Infrastructure → Environment → Modules. Once the four VMs are reachable over SSH with passwordless sudo, Stage 2 is complete.
 
 ## Key claims
 
-- The deployment is a five-stage sequence: Procurement → Provisioning → Infrastructure → Environment → Modules.
-- Three VMs are required: Reverse Proxy, Compute, Storage — all on the same private subnet; the RP needs a public/NAT-reachable address.
-- The install orchestrator requires bash ≥ 4.0; macOS ships bash 3.2 and will produce a fatal error at launch — `brew install bash` is the required fix.
-- Windows is supported only via WSL2 + Ubuntu; native PowerShell/cmd is explicitly unsupported.
-- `kubectl` and `helm` are only needed from Stage 4 onward; Stage 2 and 3 require only `bash`, `ssh`/`scp`, `rsync`, `openssl`, and `git`.
-- AWS CLI v2 is required only for the AWS provisioning path (not on-prem).
-- There is no bundled on-prem provisioning automation; operators use their own hypervisor tooling (vSphere, KVM, Proxmox, Hyper-V, Terraform, etc.).
-- OpenG2P bundles `openg2p-aws-provision.sh` to create the three EC2 instances, security groups, key pair, and Elastic IP on AWS.
-- All three VMs need internet egress during install (for apt, RKE2, and Helm chart downloads).
-- SSH access must be passwordless sudo from the deployer's workstation, restricted to the admin CIDR defined in Stage 1.
+- The production deployment has five ordered stages: Prerequisites & Procurement, Provisioning, Infrastructure Automation, Environment Setup, and Module Install.
+- Four VMs are required: Reverse Proxy, Compute, Storage, and Backup — all running Ubuntu Server 24.04 LTS.
+- All four VMs must be on the same private subnet; only the Reverse Proxy requires an internet-reachable address (public IP, NAT/DNAT, or AWS Elastic IP).
+- macOS ships with bash 3.2, which is too old; the orchestrator requires bash 4+ (`mapfile`, associative arrays) and hard-fails with a `[FATAL]` message if the wrong version is detected.
+- The operator's workstation must have `bash ≥ 4.0`, `ssh`/`scp`, `rsync`, `openssl`, `git`, and a WireGuard client at minimum; AWS CLI v2 is additionally required for the AWS provisioning path; `kubectl` and `helm ≥ 3.x` are required from Stage 4 onward.
+- On-prem provisioning is bring-your-own — no bundled automation; the implementer uses their own hypervisor tooling (vSphere, KVM, Proxmox, Hyper-V, Terraform, etc.).
+- AWS provisioning is handled by a bundled script (`openg2p-aws-provision.sh`) that creates EC2 instances, security groups, a key pair, and an Elastic IP.
+- Internet egress from all four VMs is required during install for apt, RKE2, and Helm chart downloads.
+- SSH access from the deployer workstation must be passwordless sudo, restricted to the admin CIDR established in Stage 1.
+- WireGuard VPN is used post-install to access Rancher and all app UIs (Keycloak, MinIO, Superset, etc.).
 
 ## Terminology introduced
 
-- **Reverse Proxy VM (RP)** — one of the three production nodes; handles ingress and requires a public/NAT-reachable IP.
-- **Compute VM** — one of the three production nodes; runs application workloads.
-- **Storage VM** — one of the three production nodes; provides persistent storage.
-- **Admin CIDR** — the IP range authorised for SSH access to the VMs, agreed in Stage 1 procurement.
-- **openg2p-aws-provision.sh** — bundled shell script for automated AWS EC2 provisioning.
+- **Reverse Proxy (RP)** — the internet-facing VM in the four-VM topology; hosts Nginx and the WireGuard endpoint.
+- **Compute node** — the VM that runs the RKE2 Kubernetes workloads.
+- **Storage node** — the VM dedicated to NFS and persistent storage.
+- **Backup node** — optional fourth VM; enabled via `backup_node.enabled: true` in the AWS provisioning script.
+- **Stage 2** — the provisioning stage in the five-stage production deployment flow.
+- **openg2p-aws-provision.sh** — the bundled AWS provisioning script that creates all required EC2 resources.
+- **Admin CIDR** — the IP range from which the deployer workstation is allowed SSH access; established in Stage 1.
 
 ## Cross-references
 
-- Stage 1: Prerequisites & Procurement page (linked as `prerequisites-procurement.md`)
-- Stage 3: Infrastructure Automation (`three-node-automation/`)
-- Stage 3 AWS sub-page: AWS Provisioning (`three-node-automation/aws-provisioning.md`)
-- Stage 4: Environment Setup Multi-Node (`environment-setup-multi-node.md`)
-- openg2p-deployment repository (source of the orchestrator scripts)
+- Stage 1 — Prerequisites & Procurement (referenced as the prior stage; covers compute specs and admin CIDR)
+- Stage 3 — Infrastructure Automation / production-automation/ (installs RKE2, Istio, Rancher, WireGuard, Nginx, NFS, host PostgreSQL)
+- AWS Provisioning sub-page (full procedure for the AWS path)
+- Stage 4 — Environment Setup (multi-node)
+- Stage 5 — Module Install
+- `openg2p-deployment` repository (cloned on the operator workstation)
 
 ## Notes for synthesis
 
-- The page is narrowly procedural; it carries no rationale for the three-VM split beyond implicit separation of concerns (proxy / compute / storage). The entity or concept synthesis pass should look for architectural rationale elsewhere.
-- The macOS bash-version gotcha is a concrete operational constraint worth surfacing in any deployment entity or playbook page targeting mixed-OS teams.
-- The AWS provisioning script (`openg2p-aws-provision.sh`) is mentioned here but documented on a separate page; that page should also be ingested to complete the AWS provisioning picture.
+- The page references `production-automation/` and `production-automation/aws-provisioning.md` as child pages — these should be ingested and cross-linked if available.
+- The five-stage deployment flow appears to be the canonical production topology for OpenG2P; an entity or concept page covering the overall deployment architecture would benefit from this sequencing.
+- The macOS bash version gotcha is a notable operational hazard worth surfacing in any deployment runbook or playbook.
+- No version pins are given for Ubuntu 24.04 alternative OS choices (the OS table lists Ubuntu 22.04+/Debian 12+/Fedora/RHEL/Rocky 9+/macOS 12+/Windows 10/11) — confidence on exact supported OS matrix is high as this is a direct claim from the source.

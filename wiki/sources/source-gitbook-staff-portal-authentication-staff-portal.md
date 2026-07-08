@@ -4,7 +4,11 @@ type: source
 slug: source-gitbook-staff-portal-authentication-staff-portal
 sources:
   - gitbook/staff-portal/authentication-staff-portal.md
-related: []
+related:
+  - entity-iam-service
+  - entity-openg2p-iam-service
+  - entity-pbms
+  - entity-spar
 tags:
   - authentication
   - staff-portal

@@ -4,7 +4,8 @@ type: source
 slug: source-gdrive-pdf-1pxdivhyihevk07s6teyswvwlqhsmon7u
 sources:
   - gdrive/pdf-1PxdivHyihEvk07S6TeYswVWLQhsMon7U.md
-related: []
+related:
+  - entity-spar
 tags:
   - security
   - penetration-testing

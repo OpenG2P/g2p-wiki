@@ -4,7 +4,10 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-install-websub
 sources:
   - gitbook/deployment/deployment-guide/install-websub.md
-related: []
+related:
+  - entity-openg2p-deployment
+  - entity-openg2p-helm
+  - entity-pbms
 tags:
   - websub
   - deployment

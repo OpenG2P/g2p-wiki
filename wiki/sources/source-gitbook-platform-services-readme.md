@@ -4,7 +4,11 @@ type: source
 slug: source-gitbook-platform-services-readme
 sources:
   - gitbook/platform-services/README.md
-related: []
+related:
+  - concept-consent-management
+  - entity-openg2p-deployment
+  - entity-pbms
+  - entity-spar
 tags:
   - platform-services
   - iam

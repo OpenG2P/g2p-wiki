@@ -2,7 +2,7 @@
 title: OpenG2P Staff Portal UI
 type: entity
 slug: entity-openg2p-staff-portal-ui
-commit_sha: d4f12be7bbf8599db7e2c2d1238138df612b568b
+commit_sha: 9228ee807b7fe4f4fb5b905024dd09481766253b
 sources:
   - raw/repos/openg2p-staff-portal-ui/README.md
   - raw/repos/openg2p-staff-portal-ui/package.json
@@ -15,86 +15,103 @@ sources:
     raw/repos/openg2p-staff-portal-ui/charts/openg2p-staff-portal-ui/templates/staff-portal-ui/deployment.yaml
   - >-
     raw/repos/openg2p-staff-portal-ui/charts/openg2p-staff-portal-ui/templates/staff-portal-ui/virtualservice.yaml
-related: []
+related:
+  - entity-openg2p-iam-service
+  - entity-openg2p-commons-deployment
+  - entity-openg2p-helm
 tags:
-  - staff-portal
-  - ui
   - frontend
   - nextjs
   - typescript
-  - keycloak
-  - iam
-created: 2026-06-10T00:00:00.000Z
-updated: 2026-06-10T00:00:00.000Z
+  - ui
+  - staff-portal
+  - helm
+  - istio
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/d4f12be7bbf8599db7e2c2d1238138df612b568b/README.md
+    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/9228ee807b7fe4f4fb5b905024dd09481766253b/README.md
   - >-
-    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/d4f12be7bbf8599db7e2c2d1238138df612b568b/package.json
+    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/9228ee807b7fe4f4fb5b905024dd09481766253b/package.json
   - >-
-    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/d4f12be7bbf8599db7e2c2d1238138df612b568b/Dockerfile
+    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/9228ee807b7fe4f4fb5b905024dd09481766253b/Dockerfile
   - >-
-    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/d4f12be7bbf8599db7e2c2d1238138df612b568b/charts/openg2p-staff-portal-ui/Chart.yaml
+    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/9228ee807b7fe4f4fb5b905024dd09481766253b/charts/openg2p-staff-portal-ui/Chart.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/d4f12be7bbf8599db7e2c2d1238138df612b568b/charts/openg2p-staff-portal-ui/values.yaml
+    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/9228ee807b7fe4f4fb5b905024dd09481766253b/charts/openg2p-staff-portal-ui/values.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/d4f12be7bbf8599db7e2c2d1238138df612b568b/charts/openg2p-staff-portal-ui/questions.yaml
+    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/9228ee807b7fe4f4fb5b905024dd09481766253b/charts/openg2p-staff-portal-ui/questions.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/d4f12be7bbf8599db7e2c2d1238138df612b568b/charts/openg2p-staff-portal-ui/templates/staff-portal-ui/deployment.yaml
+    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/9228ee807b7fe4f4fb5b905024dd09481766253b/charts/openg2p-staff-portal-ui/templates/staff-portal-ui/deployment.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/d4f12be7bbf8599db7e2c2d1238138df612b568b/charts/openg2p-staff-portal-ui/templates/staff-portal-ui/virtualservice.yaml
+    https://github.com/OpenG2P/openg2p-staff-portal-ui/blob/9228ee807b7fe4f4fb5b905024dd09481766253b/charts/openg2p-staff-portal-ui/templates/staff-portal-ui/virtualservice.yaml
 ---
 ## Purpose
 
-The Staff Portal UI is the browser-facing frontend for OpenG2P staff (caseworkers, supervisors, administrators). It is a Next.js 16 / React 19 single-tenant web application that renders the operator-facing views of registry management, benefit administration, and related workflows. It does not expose an API of its own; all data access is delegated to backend services via the IAM/Staff Portal API service, which the UI addresses at `IAM_URL`. Authentication is handled through Keycloak (realm: `staff`), with the UI coordinating the login redirect and browser-side session via cookies shared across the staff portal domain namespace.
+The Staff Portal UI is the browser-facing frontend for OpenG2P's operator-facing (staff) portal. It is a Next.js server-side-rendered TypeScript application that presents the interface through which programme staff interact with OpenG2P capabilities. It is a thin presentation layer: it holds no data of its own and delegates all business logic and authentication to the IAM service backend (`openg2p-iam-service`), which it reaches via the `IAM_URL` environment variable. The application is deployed within the Istio service mesh behind an internal gateway, meaning it is not directly internet-exposed without a suitable ingress configuration.
 
 ## Public surface
 
-The Staff Portal UI is a server-rendered Next.js application. It presents a web UI to browser clients rather than a machine-readable API. There are no OpenAPI endpoints to characterise. The application serves at `/` and is reached by end-users through an Istio VirtualService routed to the configured `staffPortalHostname`.
+The Staff Portal UI exposes browser routes served by Next.js — it has no REST API of its own. There are no OpenAPI, GraphQL, or proto specs; the surface is the set of Next.js pages and layouts compiled into the application, which are not enumerated in the structural files.
 
-Internationalization is baked in via `next-intl` and `react-i18next`, indicating the UI is intended for multi-language deployments. No route list is available in the structural files; the application's page structure must be read from the Next.js `src/app/` or `src/pages/` directory tree (not ingested).
+The only externally-configured surface that operators or platform engineers need to know about:
+
+- `IAM_URL` — the internal URL of the IAM service this UI calls. Defaults to `http://commons-services-iam-staff-portal-api`. Must be set at deploy time via Helm values (`global.iamServiceUrl`).
+- `LOGIN_PROVIDER_ID` — integer identifying which IAM login provider to use. Default is `1`, indicating the Helm chart anticipates a multi-provider IAM configuration where the first provider is the staff-portal default.
+- The application is served at `http://<pod>:3000`; the Kubernetes Service exposes port 80 (ClusterIP), and the Istio VirtualService routes the configured hostname into it.
 
 ## Data model
 
-The Staff Portal UI owns no persistent data store. All state is held in the backend APIs it communicates with. Browser-side session state is maintained via cookies scoped to the deployment namespace's domain (see Rationale). The only client-side state of note is the Keycloak session token managed through the cookie, which is shared with sibling API services on the same domain.
+Not applicable. The Staff Portal UI is stateless — it holds no persistent data store and owns no database tables. All state lives in the IAM service backend.
 
 ## Rationale
 
-Three design decisions visible in the infra files are worth calling out:
+The choice of Next.js reflects a need for server-side rendering (SSR) so that initial page loads are pre-rendered — important for access-control-sensitive portals where client-only SPAs can flash unprotected content before JS loads. The Dockerfile uses Next.js standalone output mode (`.next/standalone`), which produces a minimal self-contained Node.js server without bundling `node_modules`, keeping the container image lean.
 
-1. **Cookie domain scoped to namespace, not base domain.** The `cookieDomain` defaults to `.{{ .Release.Namespace }}.{{ domain }}` rather than `.{{ domain }}`. The values.yaml comment explains the intent: prevent cookies from one environment (e.g., staging) leaking to sibling environments sharing the same base domain. This means a staff token from `staging.openg2p.org` does not authenticate against `uat.openg2p.org`.
+The dev and build scripts explicitly pass `--webpack` rather than relying on Next.js's default bundler (Turbopack as of Next 16). This is a deliberate opt-in to webpack compatibility, likely required by `babel-plugin-react-compiler`: the React Compiler operates as a Babel transform, and Turbopack does not use Babel. The project therefore trades build speed for React Compiler auto-memoisation.
 
-2. **`KEYCLOAK_LOGOUT_URL` constructed from base URL + realm directly, not from `keycloakIssuerUrl`.** The comment in values.yaml explains: parent charts may set `keycloakIssuerUrl` to an internal cluster URL for backend service use, but the logout redirect must be browser-facing. Hardcoding the logout URL avoids a misconfiguration where a browser is redirected to an internal Kubernetes DNS name it cannot resolve.
-
-3. **Docker image builds from source at image-build time using `REPO_URL`/`GIT_BRANCH` args.** The Dockerfile has no `COPY . .` — it clones the repository inside the builder layer. This means the built image encodes a specific branch/commit and there is no local workspace dependency; CI must pass the correct `REPO_URL` and `GIT_BRANCH` build args.
+The coexistence of `react-i18next` and `next-intl` in dependencies is worth noting — they serve overlapping i18n roles. This may reflect a migration in progress from `react-i18next` to `next-intl` (which integrates more natively with Next.js App Router), or distinct usage domains (e.g. server components via `next-intl`, legacy client components via `react-i18next`). The structural files do not resolve this.
 
 ## State and lifecycle
 
-Not applicable — the UI is stateless. No lifecycle state machine is owned here.
+Not applicable. The application is stateless at the infrastructure level. Authentication session state is managed by the IAM service; the UI holds no persistent lifecycle state of its own.
 
 ## Dependencies
 
 **Internal (OpenG2P):**
-- Staff Portal API / IAM service (`commons-services-iam-staff-portal-api` by default) — all backend calls route through this service. Address injected as `IAM_URL`.
+- `openg2p-iam-service` (Staff Portal API) — the sole backend. All data fetching and authentication flow through the IAM service URL configured at deploy time.
 
-**External:**
-- **Keycloak** — authentication and session management. The UI uses the `staff` realm. Browser-facing logout URL is derived from `keycloakBaseUrl` and `keycloakRealm`.
-- **Istio** — ingress routing. The chart deploys an Istio VirtualService that routes traffic for the configured hostname to the UI's ClusterIP service. An optional Gateway resource is also templated but disabled by default (assumes an external gateway named `"internal"` is pre-deployed).
-- **Node.js 20 / Alpine** — runtime base. The container runs as a non-root `nextjs` user; `sharp` is installed post-build for image optimisation.
+**External / runtime:**
+- Node.js 20 (Alpine) — container base
+- `sharp` — installed at container runtime for Next.js image optimisation
+- Istio service mesh — VirtualService routing; the chart assumes Istio is available in the cluster
+
+**Key frontend libraries (from `package.json`):**
+- Next.js 16, React 19
+- Tailwind CSS 4
+- `next-intl` + `react-i18next` / `i18next` — internationalisation
+- `react-icons` — icon library
+- `babel-plugin-react-compiler` — React Compiler Babel transform (opt-in memoisation)
 
 ## Cross-layer flows
 
-- Staff login and session establishment via Keycloak redirect — no flow page exists yet.
-- Staff action (form submit, search, approval) dispatched to Staff Portal API and reflected back in UI — no flow page exists yet.
+- Staff login and session establishment — staff browser hits the UI, which delegates authentication to the IAM service; no flow page exists yet.
+- Staff portal data interactions (forms, registry queries, etc.) — UI calls IAM service APIs; no flow page exists yet.
 
 ## Deployment shape
 
-Single Kubernetes Deployment behind a ClusterIP Service (port 80) and an Istio VirtualService. The container listens on port 3000. Autoscaling is disabled by default (HPA template is present but `autoscaling.enabled: false`). The image is Next.js standalone output — the runner stage copies `.next/standalone` and `.next/static`, keeping the image lean. No database or message broker is deployed alongside the UI. Config surface: ~7 environment variables injected at pod start (`HOSTNAME`, `NODE_ENV`, `COOKIE_DOMAIN`, `IAM_URL`, `KEYCLOAK_LOGOUT_URL`, `LOGIN_PROVIDER_ID`, `REDIRECT_URL`).
+Single Deployment, single container, port 3000. ClusterIP Service on port 80. Istio VirtualService routes `staff-portal.<namespace>.<domain>` to the service; the gateway defaults to `"internal"` (assumes an internal Istio gateway already exists in the cluster). HPA is defined but disabled by default (min 1, max 10 replicas by CPU/memory). The container runs as a non-root user (`nextjs:nodejs`, uid 1001). Probes (startup, liveness, readiness) all target HTTP GET `/`.
+
+The Dockerfile builds by cloning the repo at image build time via `REPO_URL` and `GIT_BRANCH` build args — the image is not built from a local checkout; CI must pass the repo URL and branch into the Docker build.
+
+Helm configuration is minimal: operators set `global.domain`, `global.staffPortalHostname`, `global.iamServiceUrl`, and optionally the image repository/tag. Full values surface in `charts/openg2p-staff-portal-ui/values.yaml`; questions surface in `charts/openg2p-staff-portal-ui/questions.yaml`.
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-staff-portal-ui/charts/openg2p-staff-portal-ui/values.yaml` — full env-var surface, Istio config, domain/cookie defaults
-- `raw/repos/openg2p-staff-portal-ui/charts/openg2p-staff-portal-ui/questions.yaml` — operator-facing configuration knobs (Rancher UI form)
-- `raw/repos/openg2p-staff-portal-ui/Dockerfile` — multi-stage build, non-root runner pattern, repo-clone-at-build approach
-- `raw/repos/openg2p-staff-portal-ui/package.json` — full dependency list; Next.js version, i18n libraries
+- `raw/repos/openg2p-staff-portal-ui/package.json` — full dependency list, build scripts
+- `raw/repos/openg2p-staff-portal-ui/Dockerfile` — multi-stage build, standalone output, non-root user setup
+- `raw/repos/openg2p-staff-portal-ui/charts/openg2p-staff-portal-ui/values.yaml` — all Helm defaults including env vars, Istio config, probe settings
+- `raw/repos/openg2p-staff-portal-ui/charts/openg2p-staff-portal-ui/questions.yaml` — operator-facing config questions (Rancher UI)
+- `raw/repos/openg2p-staff-portal-ui/charts/openg2p-staff-portal-ui/templates/staff-portal-ui/deployment.yaml` — full Kubernetes Deployment template

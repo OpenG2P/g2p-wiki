@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/design/audit-trail-for-write-operations.md
-related: []
+related:
+  - entity-iam-service
+  - entity-openg2p-iam-service
 tags:
   - registry
   - audit-trail

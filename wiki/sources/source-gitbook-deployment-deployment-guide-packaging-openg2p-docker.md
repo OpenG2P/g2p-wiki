@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-packaging-openg2p-docker
 sources:
   - gitbook/deployment/deployment-guide/packaging-openg2p-docker.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - docker

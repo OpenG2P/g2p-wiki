@@ -60,7 +60,7 @@ OpenG2P follows a convention where in-development builds carry version `0.0.0-de
 
 **Service-level version tables:**
 - [[source-gitbook-platform-platform-services-identity-and-access-management-versions]] — IAM Service: Helm 1.0.0, released 17 April 2026; links to GitHub tag and Docker Hub image
-- [[source-gitbook-platform-platform-services-master-data-service-versions]] — Master Data Service: two versions documented (1.0.0 initial April 2026; second version with known issues flagged)
+- [[source-gitbook-platform-platform-services-master-data-service-readme]] — Master Data Service: two versions documented (1.0.0 initial April 2026; second version with known issues flagged)
 
 **Automated test suites per service:**
 - [[source-gitbook-platform-platform-services-approval-workflow-engine-testing]] — AWE: hermetic pytest smoke-test suite; in-memory SQLite + in-process ASGI transport; no Docker or Postgres required for CI

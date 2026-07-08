@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-staff-portal-readme
 sources:
   - gitbook/staff-portal/README.md
-related: []
+related:
+  - entity-openg2p-staff-portal-ui
 tags:
   - staff-portal
   - ui

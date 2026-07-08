@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-features-readme
 sources:
   - gitbook/products/registry/registry/features/README.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - registry
   - features

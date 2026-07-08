@@ -6,7 +6,12 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/developer-install/openg2p-registry-staff-portal-ui.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-iam-service
+  - entity-openg2p-deployment
+  - entity-openg2p-iam-service
+  - entity-openg2p-staff-portal-ui
 tags:
   - registry
   - staff-portal

@@ -4,7 +4,10 @@ type: source
 slug: source-sites-program-management
 sources:
   - sites/program-management.md
-related: []
+related:
+  - entity-g2p-bridge
+  - entity-pbms
+  - entity-spar
 tags:
   - pbms
   - program-management

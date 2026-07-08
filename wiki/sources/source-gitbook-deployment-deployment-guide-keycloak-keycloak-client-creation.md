@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-keycloak-keycloak-client-creation
 sources:
   - gitbook/deployment/deployment-guide/keycloak/keycloak-client-creation.md
-related: []
+related:
+  - entity-keycloak-init
+  - entity-openg2p-deployment
 tags:
   - keycloak
   - oidc

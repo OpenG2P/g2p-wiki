@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-products-registry-registry-design-intake-forms-readme
 sources:
   - gitbook/products/registry/registry/design/intake-forms/README.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-openg2p-staff-portal-ui
 tags:
   - registry
   - intake-forms

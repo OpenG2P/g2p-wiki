@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/developer-install/celery-beat-producers.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - registry
   - celery

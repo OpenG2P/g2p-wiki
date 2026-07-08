@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-aws-domain-mapping-on-aws-route53
 sources:
   - gitbook/deployment/deployment-guide/aws/domain-mapping-on-aws-route53.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - aws

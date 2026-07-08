@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-readme
 sources:
   - gitbook/deployment/deployment-guide/README.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - gitbook

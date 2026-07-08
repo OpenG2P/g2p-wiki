@@ -6,54 +6,59 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/set-up-slack-alerts-for-a-kubernetes-cluster.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - kubernetes
-  - monitoring
   - alerting
   - slack
   - prometheus
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - alertmanager
+  - monitoring
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: high
-source_hash: 320ab29e7bb87fd775f3a87aaa1451709b045db4347ef0ba4d508acae726de18
+source_hash: 2353167d4510eee86f81240339427e39869eb581b49a885a9af9c5de35871671
 source_urls:
   - >-
     https://docs.openg2p.org/latest/deployment/deployment-guide/set-up-slack-alerts-for-a-kubernetes-cluster
 ---
 ## Origin
 
-GitBook deployment guide at `gitbook/deployment/deployment-guide/set-up-slack-alerts-for-a-kubernetes-cluster.md`.
+GitBook page at `gitbook/deployment/deployment-guide/set-up-slack-alerts-for-a-kubernetes-cluster.md`, part of the OpenG2P deployment guide series.
 
 ## Summary
 
-This guide describes how to configure Slack alerting for a Kubernetes cluster using Prometheus Alertmanager. It assumes Prometheus and Alertmanager are already installed (bundled by default with `cattle-monitoring-system` via Rancher). The procedure involves creating a Slack Incoming Webhook, cloning the `openg2p-deployment` alerting repository, updating Alertmanager configuration with the webhook URL and target channel, optionally adding custom alert rules, and running an install script to apply the configuration to the cluster.
+This guide describes how to configure Slack alerting for a Kubernetes cluster using Prometheus Alertmanager. It distinguishes between the production automation path — where Prometheus, Alertmanager, and Grafana Loki are pre-installed and notification channels are activated by setting keys in `prod-config.yaml` — and a legacy manual path for self-managed deployments. The automated path supports Slack, email (SMTP), and Telegram; any channel left unconfigured stays inactive. The manual path involves creating a Slack incoming webhook, cloning the `openg2p-deployment` alerting repository, editing `alertmanager.yaml` with the webhook URL and channel, optionally adding custom alert rules, and running `install.sh` to apply the configuration.
 
 ## Key claims
 
-- Prometheus and Alertmanager are installed by default when `cattle-monitoring-system` is deployed (Rancher-managed clusters).
-- Alertmanager configuration lives in a dedicated repository: `github.com/OpenG2P/openg2p-deployment` under the `alerting/` directory.
-- Slack integration requires creating a Slack Incoming Webhook and copying its URL into `alertmanager.yaml` under the `slack_api_url` field alongside the target `channel`.
-- The `routes` and `receivers` sections of `alertmanager.yaml` control which alerts are routed to Slack; the example suppresses the `Watchdog` alert by routing it to a `null` receiver.
-- Rancher's monitoring package ships default alerting rules sufficient for most use cases; custom alerts are provided as samples in the `custom-alerts/` directory of the repository.
-- Cluster name must be set in `patch-cluster-name.yaml` before applying.
-- Configuration is applied by running `install.sh`, followed by restarting the Alertmanager service on the cluster.
+- In production deployments using OpenG2P infrastructure automation, Prometheus + Alertmanager (metrics) and Grafana Loki (logs) are installed with alert rules preconfigured; operators only need to set keys in `prod-config.yaml`.
+- Three notification channels are supported via `prod-config.yaml` keys: Slack (`alert_slack_webhook_url`, `alert_slack_channel`), Email/SMTP (`alert_smtp_smarthost`, `alert_smtp_from`, `alert_smtp_username`, `alert_smtp_password`, `alert_smtp_to`), and Telegram (`alert_telegram_bot_token`, `alert_telegram_chat_id`).
+- Log-based alerts using Loki LogQL rules route through the same Alertmanager instance.
+- The manual/legacy path requires cloning `https://github.com/OpenG2P/openg2p-deployment/tree/main/alerting`, editing `alertmanager.yaml`, and running `install.sh`.
+- Prometheus and Alertmanager are included by default when `cattle-monitoring-system` is installed on the cluster.
+- Custom alert rules can be found under the `custom-alerts` directory in the alerting repository.
+- The `Watchdog` alert is routed to a null receiver (suppressed) in the default configuration.
 
 ## Terminology introduced
 
-- **cattle-monitoring-system** — Rancher's monitoring stack that bundles Prometheus and Alertmanager into Kubernetes clusters.
-- **Incoming Webhook** — Slack mechanism for posting messages to a channel from external services, used here as the Alertmanager notification endpoint.
-- **Watchdog alert** — A synthetic Prometheus alert used to confirm the alerting pipeline is alive; the guide routes it to a `null` receiver to suppress spurious Slack notifications.
+- `prod-config.yaml` — the operator-facing configuration file used to activate notification channels in the automation path; editing it and re-running the compute stage applies changes without touching `alertmanager.yaml` directly.
+- `cattle-monitoring-system` — the Rancher-provided monitoring package that bundles Prometheus and Alertmanager with default alerting rules.
+- `patch-cluster-name.yaml` — a configuration file in the alerting repository where the cluster name is set.
+- `install.sh` — the shell script in the alerting repository that applies the Alertmanager configuration to the cluster.
 
 ## Cross-references
 
-- Prometheus Alertmanager
-- Rancher (cattle-monitoring-system)
-- OpenG2P deployment repository (`openg2p-deployment`)
-- Kubernetes
+- Prometheus (metrics collection and alert rule evaluation)
+- Alertmanager (alert routing and notification dispatch)
+- Grafana Loki (log aggregation with LogQL-based alert rules)
+- Rancher (`cattle-monitoring-system` monitoring package)
+- OpenG2P deployment repository (`openg2p-deployment`, alerting subdirectory)
 
 ## Notes for synthesis
 
-- The guide is operational/procedural and does not describe what alert rules OpenG2P ships beyond noting that Rancher defaults are "often sufficient." The custom alerts in `custom-alerts/` are not enumerated — a future synthesis pass could read that directory for specifics.
-- No version pins are mentioned for Prometheus, Alertmanager, or the monitoring stack, so compatibility requirements are unstated.
+- The guide explicitly marks the manual procedure as the "legacy / self-managed" path, signalling that the automation path is the production norm. Entity or deployment pages should reflect this distinction.
+- The three supported notification channels (Slack, Email, Telegram) and their exact `prod-config.yaml` key names are authoritative config-surface details worth surfacing in any deployment entity page.
+- No version pins are given for Prometheus, Alertmanager, or Loki — synthesis passes cannot assume specific versions.

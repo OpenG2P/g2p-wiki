@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-configure-ipsec-vpn-strongswan
 sources:
   - gitbook/deployment/deployment-guide/configure-ipsec-vpn-strongswan.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - networking

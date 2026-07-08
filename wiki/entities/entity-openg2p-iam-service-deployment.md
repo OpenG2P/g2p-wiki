@@ -19,22 +19,18 @@ sources:
     raw/repos/openg2p-iam-service-deployment/charts/openg2p-iam-service/templates/iam-staff-portal-api/virtualservice.yaml
   - >-
     raw/repos/openg2p-iam-service-deployment/charts/openg2p-iam-service/templates/iam-staff-portal-api/gateway.yaml
-  - >-
-    raw/repos/openg2p-iam-service-deployment/charts/openg2p-iam-service/templates/iam-staff-portal-api/hpa.yaml
-  - >-
-    raw/repos/openg2p-iam-service-deployment/charts/openg2p-iam-service/templates/iam-staff-portal-api/service.yaml
-related: []
+related:
+  - entity-openg2p-iam-service
+  - entity-keycloak-init
+  - entity-openg2p-helm
 tags:
-  - helm
-  - deployment
   - iam
-  - keycloak
-  - kubernetes
-  - istio
-  - staff-portal
+  - deployment
+  - helm
   - authentication
-created: 2026-06-10T00:00:00.000Z
-updated: 2026-06-10T00:00:00.000Z
+  - staff-portal
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
@@ -53,72 +49,70 @@ source_urls:
     https://github.com/OpenG2P/openg2p-iam-service-deployment/blob/f2b425098dc833a72d1d5a561fd591275b5da4b8/charts/openg2p-iam-service/templates/iam-staff-portal-api/virtualservice.yaml
   - >-
     https://github.com/OpenG2P/openg2p-iam-service-deployment/blob/f2b425098dc833a72d1d5a561fd591275b5da4b8/charts/openg2p-iam-service/templates/iam-staff-portal-api/gateway.yaml
-  - >-
-    https://github.com/OpenG2P/openg2p-iam-service-deployment/blob/f2b425098dc833a72d1d5a561fd591275b5da4b8/charts/openg2p-iam-service/templates/iam-staff-portal-api/hpa.yaml
-  - >-
-    https://github.com/OpenG2P/openg2p-iam-service-deployment/blob/f2b425098dc833a72d1d5a561fd591275b5da4b8/charts/openg2p-iam-service/templates/iam-staff-portal-api/service.yaml
 ---
 ## Purpose
 
-This repository is the Helm packaging for the OpenG2P IAM Staff Portal API — the authentication and session-management backend for the OpenG2P staff portal. It does not contain application code; the runtime image (`openg2p/iam-staff-portal-api`) lives in a separate source repository. The chart's job is to wire the service into a Kubernetes cluster: injecting Keycloak credentials, configuring OAuth login providers, connecting to PostgreSQL and Redis, and routing traffic through Istio. It is the operator-facing artefact for deploying staff portal authentication in an OpenG2P environment.
+This repository holds the Helm chart (`openg2p-iam-service`) that deploys the OpenG2P IAM Staff Portal API into a Kubernetes cluster. It is the operational packaging layer for the IAM service — it does not contain application code, only the chart templates, default values, and Rancher-compatible questions that configure how the `iam-staff-portal-api` container runs, connects to its dependencies, and is exposed to staff-portal clients. The chart manages one primary Kubernetes workload, initialises its PostgreSQL schema, and seeds login-provider configuration at deploy time.
 
 ## Public surface
 
-This is a deployment-only repository; it exposes no API of its own. The service it deploys (the IAM Staff Portal API container) listens on port 8000 and exposes a `/ping` health endpoint used by all three Kubernetes probes (startup, liveness, readiness). Traffic reaches the pod via an Istio VirtualService routed through the `internal` gateway by default; an optional standalone Istio Gateway is also templated for environments that need one.
-
-The Rancher/Helm UI surface is defined in `questions.yaml`: nine configurable parameters across General (hostname, PostgreSQL host, Keycloak base URL, postgres-init toggle, component enable/disable), Image (repository, tag), and Scaling (replica count, HPA enable) groups.
+This is a deployment-only repository; it exposes no HTTP API itself. The chart installs the `iam-staff-portal-api` workload, which health-checks on `GET /ping`. Ingress is routed via an Istio VirtualService (with optional Gateway when edge termination is needed). The Rancher UI configuration surface is documented in `questions.yaml` and covers four groups: General (hostnames, DB host, Keycloak base URL, postgres-init toggle, service enable flag), Image (repository, tag), and Scaling (replica count, HPA toggle).
 
 ## Data model
 
-The IAM service owns one PostgreSQL database (name derived from the Helm release name). The schema itself is managed by the application at startup, not by the chart — no migration files are present in this repository. The chart creates the database and user via the `postgres-init` sub-chart job before the main pod starts.
+The chart owns two persistent concerns:
 
-One notable data artefact: the `login_providers` table (referenced by env var `IAM_STAFF_LOGIN_PROVIDERS_TABLE_NAME`). Rows in this table describe OAuth/OIDC login providers — Keycloak realm, client credentials, scopes, PKCE settings. The chart pre-populates this table indirectly: login provider definitions in `values.yaml` are rendered at deploy time into a Kubernetes Secret (`login-providers-secret.yaml`), which is then volume-mounted into the container at `/opt/iam-staff-portal-data/login_providers.json`. The env var `IAM_STAFF_LOGIN_PROVIDERS_TABLE_ENABLED: true` indicates the application reads from this file on startup to seed or reconcile the DB table.
+- **PostgreSQL database** — initialised by the `postgres-init` dependency job. The database name and user are derived from the Helm release name at install time. No migration files are included in this repo; schema is managed by the application container itself.
+- **`login_providers` table** — the chart renders the initial row(s) for this table as a Kubernetes Secret (`-login-providers`) and mounts it into the container at `dataMountPath/login_providers.json`. Keycloak OIDC endpoints (auth, token, userinfo, JWKS, metadata) are auto-derived from `keycloakBaseUrl + realm` at template render time. This means login provider configuration is a deploy-time concern, not a runtime database concern — changing a provider requires a Helm upgrade, not a DB update.
 
-Redis is used as the session/transaction-store backend (`IAM_STAFF_AUTH_TRANSACTION_STORE_BACKEND: redis`), not for persistent data.
+The `login_providers` secret schema is visible in `login-providers-secret.yaml`.
 
 ## Rationale
 
-Two design choices stand out:
+Two design decisions visible in the templates warrant attention:
 
-**Login providers as a Helm-rendered secret, not a separate config step.** Keycloak OIDC endpoint URLs (authorization, token, userinfo, JWKS, well-known) are auto-constructed inside `login-providers-secret.yaml` by concatenating `keycloakBaseUrl + /realms/<realm>`. Operators supply only the base URL and realm name; the template handles the endpoint derivation. This reduces the chance of misconfiguration and means provider configuration is declarative in the Helm values — auditable, version-controlled, and repeatable across environments.
+**Login providers as a mounted Secret, not live DB rows.** The chart constructs the `login_providers.json` file from Helm values and mounts it read-only into the container. The application then reads this file to populate (or bootstrap) the `login_providers` table. This approach makes provider configuration declarative and version-controlled alongside the rest of the deployment, at the cost of requiring a Helm upgrade to change a provider.
 
-**Istio-native ingress with no Ingress resource.** The chart provisions a VirtualService (and optionally a Gateway) rather than a Kubernetes Ingress object. This matches the broader OpenG2P platform pattern, where Istio is the standard ingress mechanism. The VirtualService injects `x-forwarded-host` and `x-forwarded-proto` headers and defaults to routing via the shared `internal` gateway, meaning most deployments do not need the per-service Gateway template.
+**Redis as auth session store, not PostgreSQL.** Authentication transaction state is stored in Redis (`IAM_STAFF_AUTH_TRANSACTION_STORE_BACKEND: redis`), keeping the DB free of short-lived session data. Cookie expiry (`IAM_STAFF_AUTH_COOKIE_MAX_AGE: 1800` seconds) and the Redis TTL are expected to align; the chart does not enforce this explicitly.
 
-Why these choices exist at the deployment level (rather than being baked into the image) is not documented in the sources; the rationale above is inferred from the template structure.
+**Istio-first ingress.** The chart defaults to Istio VirtualService ingress with `gateway: internal`, rather than a Kubernetes Ingress object. A separate Istio Gateway template exists for edge cases where the chart must own its own gateway, but it defaults to disabled.
 
 ## State and lifecycle
 
-The chart orchestrates a startup ordering constraint: the `postgres-checker` init container loops until the database is reachable before the main container starts. The `postgres-init` sub-chart (when enabled) runs a Kubernetes Job to create the database and user — this must complete before the pod can succeed. There is no documented shutdown or migration lifecycle in the chart itself.
+The chart drives a simple pod lifecycle:
+
+1. `postgres-checker` init container polls PostgreSQL until the target database accepts connections.
+2. The `postgres-init` job (conditional dependency) creates the database and user if not already present.
+3. The `iam-staff-portal-api` container starts; startup probe hits `/ping` every 10 s, up to 30 failures before giving up.
+4. Once passing, liveness (`/ping`, 30 s interval) and readiness (`/ping`, 10 s interval) probes take over.
+
+Rolling update strategy is the default. HPA (CPU and memory targets) is available but disabled by default.
 
 ## Dependencies
 
-**Internal (other OpenG2P components):**
-- OpenG2P common Helm library (`openg2p/common` v2.30.0) — shared label, name, affinity, and image helpers
-- OpenG2P `postgres-init` chart (develop) — database provisioning job
-- The `openg2p/iam-staff-portal-api` container image (application source repository not identified in these files)
+**Internal (OpenG2P):**
+- `entity-openg2p-iam-service` — the application image (`openg2p/iam-staff-portal-api`) this chart deploys.
+- `entity-keycloak-init` / Keycloak — the OIDC identity provider; base URL, realm, and client secret are required values. The chart derives all OIDC endpoint URLs from these two values.
+- `entity-openg2p-helm` — provides the `common` chart library (v2.30.0) for label helpers, image rendering, affinity presets, and capability detection; also provides the `postgres-init` sub-chart.
 
-**External infrastructure:**
-- PostgreSQL — primary persistent store; expected at `commons-postgresql` by default
-- Redis — session and auth transaction store; expected at `commons-redis-master:6379`
-- Keycloak — OIDC/OAuth2 provider; URL pattern `keycloak.<namespace>.openg2p.org`, realm `staff` by default
-- Istio service mesh — required for ingress routing; `internal` gateway assumed present in the cluster
+**External:**
+- PostgreSQL — connection coordinates injected via `global.postgresqlHost`; password pulled from a named Kubernetes Secret.
+- Redis — session/transaction store; expected at `commons-redis-master:6379`. No separate Redis chart is declared as a dependency; the release is assumed to be pre-existing in the namespace.
 
 ## Cross-layer flows
 
-- Staff portal login (Keycloak OAuth callback → IAM service session creation → cookie issue to browser) — no flow page exists yet
-- Operator install flow (Helm install → postgres-init job → postgres-checker init container → main pod start) — no flow page exists yet
+- Staff portal login flow (browser → IAM Staff Portal API → Keycloak OIDC → Redis session store → cookie set) — no flow page exists yet.
+- Postgres-init database provisioning flow (Helm install → postgres-init job → PostgreSQL) — no flow page exists yet.
 
 ## Deployment shape
 
-Single deployable component (`iamStaffPortalApi`, enabled by default), one pod by default with HPA support (1–10 replicas on CPU/memory thresholds). The component runs as a ClusterIP service; external access is via Istio VirtualService on the hostname `staff-<iamHostname>`. Auth cookies are set with domain `.release-namespace.openg2p.org` for subdomain sharing across staff portal and related services. CORS allows origins for the registry application URL and the staff portal redirect URI, configured via `IAM_STAFF_CORS_ALLOW_ORIGINS`.
+One Kubernetes Deployment (`iam-staff-portal-api`), one Service (ClusterIP, port 80 → container port 8000), one VirtualService, and one Secret for login providers. The `postgres-init` job runs as a Helm hook dependency. HPA is available for the main deployment. The chart is registered in the OpenG2P Rancher catalog via the `catalog.cattle.io/display-name` annotation.
 
-Config surface is moderate: ~10 global values (hostnames, DB coordinates, Keycloak URL, Redis install name, cookie domain) plus per-component env vars for the service itself. Secrets (DB password, Keycloak client secret) are pulled from existing Kubernetes Secrets by reference — not generated by this chart.
-
-See `charts/openg2p-iam-service/values.yaml` for the full default values and `charts/openg2p-iam-service/questions.yaml` for the operator-facing config surface.
+See `charts/openg2p-iam-service/values.yaml` for the full configuration surface, and `charts/openg2p-iam-service/templates/` for all rendered Kubernetes manifests.
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-iam-service-deployment/charts/openg2p-iam-service/values.yaml` — canonical default config and all env var mappings
-- `raw/repos/openg2p-iam-service-deployment/charts/openg2p-iam-service/templates/iam-staff-portal-api/login-providers-secret.yaml` — login provider rendering logic; shows how Keycloak endpoints are derived from base URL and realm
-- `raw/repos/openg2p-iam-service-deployment/charts/openg2p-iam-service/templates/iam-staff-portal-api/deployment.yaml` — init container ordering, volume mounts, probe configuration
-- `raw/repos/openg2p-iam-service-deployment/charts/openg2p-iam-service/Chart.yaml` — chart version and sub-chart dependencies
+- `raw/repos/openg2p-iam-service-deployment/charts/openg2p-iam-service/values.yaml` — canonical defaults for all configuration knobs including env vars, CORS origins, cookie settings, and login provider seed data.
+- `raw/repos/openg2p-iam-service-deployment/charts/openg2p-iam-service/templates/iam-staff-portal-api/login-providers-secret.yaml` — shows exactly how Helm values are projected into the `login_providers` table row structure.
+- `raw/repos/openg2p-iam-service-deployment/charts/openg2p-iam-service/templates/iam-staff-portal-api/deployment.yaml` — init container chain, volume mounts, probe definitions.
+- `raw/repos/openg2p-iam-service-deployment/charts/openg2p-iam-service/questions.yaml` — Rancher UI configuration surface.

@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-operations-deployment-backups-restoration-readme
 sources:
   - gitbook/operations/deployment/backups/restoration/README.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - operations
   - deployment

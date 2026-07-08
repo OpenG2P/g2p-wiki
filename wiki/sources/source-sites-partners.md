@@ -4,7 +4,8 @@ type: source
 slug: source-sites-partners
 sources:
   - sites/partners.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - partners
   - ecosystem

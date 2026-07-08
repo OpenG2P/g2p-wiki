@@ -77,7 +77,7 @@ OpenG2P deploys exclusively on Kubernetes (RKE2 distribution) using Helm charts,
 - [[source-gitbook-deployment-readme]] — Sandbox vs. Production comparison table (machines, TLS, DNS, admin access, procurement lead time)
 - [[source-gitbook-operations-deployment-infrastructure-setup-readme]] — production three-VM topology: Reverse Proxy, Compute, Storage; Wireguard VPN admin access
 - [[source-gitbook-operations-deployment-infrastructure-setup-single-node-automation]] — two-script single-node automation (`openg2p-infra.sh` + `openg2p-environment.sh`)
-- [[source-gitbook-operations-deployment-infrastructure-setup-three-node-automation-readme]] — `openg2p-prod.sh` orchestrator for full three-node provisioning from an admin laptop
+- [[source-gitbook-operations-deployment-infrastructure-setup-production-automation-readme]] — `openg2p-prod.sh` orchestrator for full three-node provisioning from an admin laptop
 - [[source-gitbook-operations-deployment-deployment-guide-private-access-channel]] — Private Access Channel (PAC): WireGuard + Nginx + Istio triplet gating user-population access to domain groups
 - [[source-gitbook-deployment-deployment-guide-postgres-init-helm-chart]] — `postgres-init` sub-chart that provisions databases on a shared PostgreSQL instance before product pods start
 

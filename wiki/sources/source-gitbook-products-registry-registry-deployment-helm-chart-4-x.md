@@ -4,7 +4,15 @@ type: source
 slug: source-gitbook-products-registry-registry-deployment-helm-chart-4-x
 sources:
   - gitbook/products/registry/registry/deployment/helm-chart-4.x.md
-related: []
+related:
+  - entity-iam-service
+  - entity-id-generator
+  - entity-keycloak-init
+  - entity-openg2p-deployment
+  - entity-openg2p-helm
+  - entity-openg2p-iam-service
+  - entity-openg2p-staff-portal-ui
+  - entity-postgres-init
 tags:
   - registry
   - helm

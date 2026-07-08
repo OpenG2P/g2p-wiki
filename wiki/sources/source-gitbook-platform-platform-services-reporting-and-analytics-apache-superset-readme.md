@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/platform/platform-services/reporting-and-analytics/apache-superset/README.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - reporting
   - analytics

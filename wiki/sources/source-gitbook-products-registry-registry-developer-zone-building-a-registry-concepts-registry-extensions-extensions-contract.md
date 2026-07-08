@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-extensions/extensions-contract.md
-related: []
+related:
+  - entity-id-generator
+  - entity-openg2p-deployment
 tags:
   - registry
   - extensions

@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-implement-backup-with-barman
 sources:
   - gitbook/deployment/deployment-guide/implement-backup-with-barman.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - backup

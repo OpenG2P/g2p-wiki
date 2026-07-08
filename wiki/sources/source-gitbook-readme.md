@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-readme
 sources:
   - gitbook/README.md
-related: []
+related:
+  - entity-pbms
+  - entity-spar
 tags:
   - openg2p
   - platform

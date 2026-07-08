@@ -5,7 +5,8 @@ slug: >-
   source-gitbook-platform-platform-services-id-generator-functional-specifications
 sources:
   - gitbook/platform/platform-services/id-generator/functional-specifications.md
-related: []
+related:
+  - entity-id-generator
 tags:
   - id-generator
   - platform-services

@@ -4,7 +4,10 @@ type: source
 slug: source-gitbook-staff-portal-developer-install
 sources:
   - gitbook/staff-portal/developer-install.md
-related: []
+related:
+  - entity-iam-service
+  - entity-openg2p-iam-service
+  - entity-openg2p-staff-portal-ui
 tags:
   - staff-portal
   - developer-setup

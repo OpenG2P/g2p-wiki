@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/redistribute-pods-across-nodes-by-restarting-deployment-statefulsets.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - kubernetes

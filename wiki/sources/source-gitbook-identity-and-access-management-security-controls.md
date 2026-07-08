@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-identity-and-access-management-security-controls
 sources:
   - gitbook/identity-and-access-management/security-controls.md
-related: []
+related:
+  - entity-pbms
 tags:
   - iam
   - security

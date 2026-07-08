@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-design-intake-forms-input-mechanisms
 sources:
   - gitbook/products/registry/registry/design/intake-forms/input-mechanisms.md
-related: []
+related:
+  - entity-openg2p-staff-portal-ui
 tags:
   - registry
   - intake-forms

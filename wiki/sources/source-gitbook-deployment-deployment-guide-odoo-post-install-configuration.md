@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-odoo-post-install-configuration
 sources:
   - gitbook/deployment/deployment-guide/odoo-post-install-configuration.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - odoo
   - deployment

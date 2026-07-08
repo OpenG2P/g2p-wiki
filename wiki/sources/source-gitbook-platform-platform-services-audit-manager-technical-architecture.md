@@ -4,7 +4,10 @@ type: source
 slug: source-gitbook-platform-platform-services-audit-manager-technical-architecture
 sources:
   - gitbook/platform/platform-services/audit-manager/technical-architecture.md
-related: []
+related:
+  - entity-id-generator
+  - entity-openg2p-deployment
+  - entity-postgres-init
 tags:
   - audit-manager
   - kafka

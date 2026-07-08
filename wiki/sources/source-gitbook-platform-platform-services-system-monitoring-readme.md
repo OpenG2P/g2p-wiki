@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-platform-platform-services-system-monitoring-readme
 sources:
   - gitbook/platform/platform-services/system-monitoring/README.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - observability
   - logging

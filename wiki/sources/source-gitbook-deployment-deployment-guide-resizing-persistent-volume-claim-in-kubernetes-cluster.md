@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/resizing-persistent-volume-claim-in-kubernetes-cluster.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - kubernetes
   - deployment

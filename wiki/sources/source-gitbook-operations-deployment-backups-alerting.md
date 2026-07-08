@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-operations-deployment-backups-alerting
 sources:
   - gitbook/operations/deployment/backups/alerting.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - backup
   - alerting

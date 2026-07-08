@@ -4,7 +4,10 @@ type: source
 slug: source-sites-disbursement
 sources:
   - sites/disbursement.md
-related: []
+related:
+  - entity-g2p-bridge
+  - entity-openg2p-deployment
+  - entity-spar
 tags:
   - disbursement
   - spar

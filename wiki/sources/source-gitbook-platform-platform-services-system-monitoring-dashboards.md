@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-platform-platform-services-system-monitoring-dashboards
 sources:
   - gitbook/platform/platform-services/system-monitoring/dashboards.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - monitoring
   - grafana

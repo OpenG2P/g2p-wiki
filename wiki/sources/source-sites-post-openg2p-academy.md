@@ -4,7 +4,8 @@ type: source
 slug: source-sites-post-openg2p-academy
 sources:
   - sites/post/openg2p-academy.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - academy
   - training

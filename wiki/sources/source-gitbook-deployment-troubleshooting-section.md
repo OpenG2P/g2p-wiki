@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-troubleshooting-section
 sources:
   - gitbook/deployment/troubleshooting-section.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - troubleshooting

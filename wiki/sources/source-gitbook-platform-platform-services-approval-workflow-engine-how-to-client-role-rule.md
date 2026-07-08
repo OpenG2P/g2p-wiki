@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/platform/platform-services/approval-workflow-engine/how-to/client-role-rule.md
-related: []
+related:
+  - entity-awe
+  - entity-openg2p-deployment
 tags:
   - approval-workflow-engine
   - keycloak

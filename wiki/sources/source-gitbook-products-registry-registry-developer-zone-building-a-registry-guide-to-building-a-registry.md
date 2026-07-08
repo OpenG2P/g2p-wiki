@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/guide-to-building-a-registry.md
-related: []
+related:
+  - entity-id-generator
+  - entity-openg2p-deployment
 tags:
   - registry
   - developer-guide

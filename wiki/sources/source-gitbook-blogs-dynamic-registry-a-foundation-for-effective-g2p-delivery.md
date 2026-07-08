@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-blogs-dynamic-registry-a-foundation-for-effective-g2p-delivery
 sources:
   - gitbook/blogs/dynamic-registry-a-foundation-for-effective-g2p-delivery.md
-related: []
+related:
+  - concept-consent-management
 tags:
   - registry
   - dpi

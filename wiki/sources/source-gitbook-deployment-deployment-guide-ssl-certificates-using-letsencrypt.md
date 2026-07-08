@@ -4,58 +4,60 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-ssl-certificates-using-letsencrypt
 sources:
   - gitbook/deployment/deployment-guide/ssl-certificates-using-letsencrypt.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - ssl
+  - tls
   - letsencrypt
   - certbot
-  - aws
-  - route53
-  - nginx
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - sandbox
+  - aws-route53
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: high
-source_hash: 26f23e983c6aaf8b1ef80d40951ecb3b1799cbc3e2a5f7baf5a3a57afc707758
+source_hash: dc257b8e02062a143af175a683c556c6e5e50f8276a0760719cd05b52ca2eaa8
 source_urls:
   - >-
     https://docs.openg2p.org/latest/deployment/deployment-guide/ssl-certificates-using-letsencrypt
 ---
 ## Origin
 
-GitBook deployment guide at `gitbook/deployment/deployment-guide/ssl-certificates-using-letsencrypt.md`.
+GitBook page at `gitbook/deployment/deployment-guide/ssl-certificates-using-letsencrypt.md`, part of the OpenG2P deployment guide.
 
 ## Summary
 
-This document describes how to generate and renew SSL certificates for OpenG2P deployments using Let's Encrypt and Certbot. It covers both manual certificate generation using DNS challenge validation and an automated approach using the AWS Route 53 plugin, which automates DNS record creation and deletion. The manual flow requires interactive DNS TXT record creation and Nginx restart on renewal; the automated Route 53 flow configures AWS CLI credentials as root and delegates DNS validation to the plugin, with systemd timer-based auto-renewal set up automatically. A rationale section explains why sandbox-specific subdomain certificates are used in some cases instead of a single wildcard.
+This guide covers obtaining and renewing TLS certificates via Let's Encrypt and Certbot for sandbox or single-node deployments. It documents two issuance paths: a manual DNS-challenge flow using `certbot certonly --manual`, and an automated flow using the AWS Route 53 plugin which handles DNS record creation/deletion automatically. The guide explicitly scopes itself to sandbox environments, noting that production deployments use customer-supplied certificates installed at the Reverse-Proxy Nginx layer instead. A key operational note explains why sandbox-specific domain certificates are sometimes issued rather than wildcard certificates: standard wildcards only cover one subdomain level and cannot secure deeper subdomains like `app.rancher.openg2p.org`.
 
 ## Key claims
 
-- Manual certificate generation uses `certbot certonly --manual --preferred-challenges=dns` with a DNS TXT record challenge for `_acme-challenge`.
-- Generated certificates are stored in `/etc/letsencrypt`.
-- Manual renewal requires re-running the same certbot command and restarting Nginx (`sudo systemctl restart nginx`).
-- The AWS Route 53 plugin (`python3-certbot-dns-route53`) automates DNS validation by creating and deleting Route 53 records.
-- The IAM user for Route 53 automation needs `route53:ListHostedZones`, `route53:GetChange`, and `route53:ChangeResourceRecordSets` permissions.
-- AWS CLI must be configured as root user on the Nginx node; credentials are set via `aws configure`.
-- The Route 53 automated flow (`certbot certonly --dns-route53`) creates systemd timer (`certbot.timer`) and service (`certbot.service`) in `/lib/systemd/system` for automatic renewals.
-- A post-hook for Nginx restart after renewal can be placed at `/etc/letsencrypt/renewal-hook/post/nginx-restart.sh`.
-- Standard wildcard certificates (e.g., `*.openg2p.org`) only cover one subdomain level and cannot secure deeper subdomains (e.g., `app.rancher.openg2p.org`); sandbox-specific certificates are issued in those cases.
+- This Let's Encrypt / Certbot flow is intended for the **single-node sandbox** or self-managed cert scenarios, not production.
+- In **production**, TLS uses **customer-supplied certificates installed at the Reverse-Proxy Nginx**; many regulated or government deployments must use their own CA rather than a public ACME issuer.
+- Manual issuance uses `certbot certonly --agree-tos --manual --preferred-challenges=dns` with a DNS TXT record challenge; generated certs land in `/etc/letsencrypt`.
+- Renewal is achieved by re-running the same `certbot certonly` command followed by a Nginx restart (`sudo systemctl restart nginx`).
+- The Route 53 automated path requires an AWS IAM user with `route53:ListHostedZones`, `route53:GetChange`, and `route53:ChangeResourceRecordSets` permissions.
+- AWS CLI must be configured as **root user** on the Nginx node for the Route 53 plugin to work.
+- When using the Route 53 plugin, Certbot automatically creates a `certbot.timer` and `certbot.service` systemd unit for automatic renewal.
+- A post-hook script at `/etc/letsencrypt/renewal-hook/post/nginx-restart.sh` can be used to restart Nginx automatically after renewal.
+- Standard wildcard certificates (e.g., `*.openg2p.org`) cover only one subdomain level and cannot secure deeper paths like `app.rancher.openg2p.org`; sandbox-specific domain certs are used in those cases.
 
 ## Terminology introduced
 
-- `_acme-challenge` — DNS TXT record required for Let's Encrypt DNS challenge validation.
-- `certbot.timer` / `certbot.service` — systemd units created automatically by Certbot for scheduled certificate renewal.
-- `renewal-hook/post` — Certbot directory for post-renewal hook scripts.
+- **DNS challenge** — ACME validation method where ownership is proved by creating a `_acme-challenge` TXT DNS record.
+- **Route 53 plugin** (`python3-certbot-dns-route53`) — Certbot plugin that automates DNS challenge record management via AWS Route 53.
+- **Reverse-Proxy Nginx (RP)** — the Nginx layer where customer-supplied TLS certificates are installed in production deployments.
+- **sandbox-specific domain certificate** — a certificate issued for a particular subdomain rather than a wildcard, used when deeper subdomain levels must be secured.
 
 ## Cross-references
 
-- Nginx (web server restarted after certificate renewal)
-- AWS Route 53 (DNS provider for automated DNS validation)
-- AWS IAM (user with Route53FullAccess or specific record-management permissions)
-- OpenG2P sandbox domain (`openg2p.sandbox.org`, `openg2p.sandbox.net`)
+- DNS & TLS Certificates guide (referenced as the production path: `operations/deployment/deployment-guide/dns-and-certificates.md`)
+- Nginx (Reverse-Proxy layer where production certs are installed)
+- AWS Route 53
+- Certbot / Let's Encrypt (EFF)
 
 ## Notes for synthesis
 
-- The document uses two different example sandbox domains (`openg2p.sandbox.net` in the manual section, `openg2p.sandbox.org` in the Route 53 section) — likely both are illustrative; synthesis should not treat these as two distinct environments without corroboration.
-- The `Route53FullAccess` role is mentioned in prose but the JSON policy snippet uses only three specific actions; the minimal policy is the more accurate guide for least-privilege setups.
-- No mention of certificate storage paths for the Route 53 flow (presumably still `/etc/letsencrypt`); same as manual flow.
+- The guide draws a clear boundary: Let's Encrypt is sandbox-only; production is customer-cert at the RP. Entity or deployment pages should reflect this two-path TLS model.
+- The Route 53 IAM policy block in the source is missing a closing `}` for the `Statement` array wrapper — minor formatting issue in the source, not a functional concern.
+- The guidance to run AWS CLI as **root user** is operationally significant and worth flagging in any deployment runbook derived from this source.

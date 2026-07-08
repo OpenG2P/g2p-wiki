@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/troubleshooting-fsnotify-watcher-warning.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - kubernetes

@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/platform/platform-services/approval-workflow-engine/how-to/delegation.md
-related: []
+related:
+  - entity-awe
 tags:
   - awe
   - approval-workflow-engine

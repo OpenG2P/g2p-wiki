@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/deployment-design.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-openg2p-deployment
 tags:
   - registry
   - gen2

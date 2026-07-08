@@ -6,7 +6,11 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/guide-to-building-a-registry/construct-helm-charts.md
-related: []
+related:
+  - entity-id-generator
+  - entity-openg2p-deployment
+  - entity-openg2p-helm
+  - entity-openg2p-staff-portal-ui
 tags:
   - registry
   - helm

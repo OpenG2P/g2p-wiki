@@ -1,7 +1,7 @@
 # Interview guide — `additional-modules.g2p-bridge-deployment`
 
-> **Area:** Additional modules — PBMS, SPAR, G2P Bridge  ·  **Status:** partial  ·  **Priority:** 4  ·  **Tacit:** yes
-> _Generated 2026-06-07 by `wiki elicit guide` (questions LLM-sharpened). Fill the answers inline, attach the artifacts, hand back for synthesis._
+> **Area:** Additional modules — PBMS, SPAR, G2P Bridge  ·  **Status:** partial  ·  **Priority:** 12  ·  **Tacit:** yes
+> _Generated 2026-07-08 by `wiki elicit guide`. Fill the answers inline, attach the artifacts, hand back for synthesis._
 
 ## What we're trying to learn
 
@@ -13,35 +13,19 @@ _Varies by:_ country, payment-system
 
 ## What the wiki already knows (don't re-explain this)
 
-- **[[concept-openg2p-modules]]** (confidence: medium) — OpenG2P is composed of four delivery-chain modules and two platform-level services that cut across them. The delivery-chain modules correspond to distinct stages of the G2P benefit lifecycle: **Registry** (who is eligible — enumeration, registration, and change management for beneficiary records), **PBMS** (programme enrolment and eligibility processing — benefit calculation and disbursement scheduling), **SPAR** (Social Protection Account Registry — self-reported financial account data for paym
-- **[[source-gdrive-pdf-1szuivgsq2bpnqk69al8r5h7vdwqri3nf]]** (confidence: high) — GHSC performed an initial penetration test of the OpenG2P G2P Bridge API between February 24 and March 10, 2025, identifying 7 vulnerabilities (1 High-risk, 6 Medium-risk). OpenG2P remediated all findings, and GHSC conducted a re-test between May 19 and June 5, 2025 to verify those remediations. All 7 vulnerabilities were confirmed resolved. The re-test assigned the application an overall security rating of A+, the highest possible rating, indicating no major security flaws and strong adherence 
-- **[[source-gitbook-summary]]** (confidence: high) — This file is the master table of contents for the OpenG2P GitBook documentation. It enumerates every documented page across four major products — Registry, PBMS, SPAR, and G2P Bridge — plus a Platform section covering shared architecture and services. The Registry section covers both the current generation platform (v4.x) and an archived Gen1 Social Registry. PBMS similarly carries both a current generation and a "Previous Generation" subtree with extensive Odoo module documentation. The documen
+- **[[concept-openg2p-modules]]** (confidence: medium) — OpenG2P is structured around four primary programme modules plus a shared services layer. The four modules are: **Registry** (who people are, what they own, what they need), **PBMS — Programme Beneficiary Management System** (benefit programme design, eligibility, enrolment and disbursement cycles), **SPAR — Social Payments Account Registry** (mapping beneficiary functional IDs to payment accounts), and **G2P Bridge** (executing payments through financial institutions). The delivery chain flows:
+- **[[source-gitbook-products-g2p-bridge-tech-guides-address-resolver-account-mapper-resolution]]** (confidence: high) — This document describes the specific implementation of G2P Bridge's address resolver that connects to OpenG2P SPAR (an ID-Account Mapper) to retrieve beneficiary financial addresses. Under the DPI paradigm, financial address information is decoupled from Program Management (MIS) systems into a purpose-built account mapper, so beneficiaries register their financial address in one place rather than in every social protection program. G2P Bridge receives only Beneficiary IDs from upstream MIS disbu
+- **[[source-sites-disbursement]]** (confidence: high) — The page describes OpenG2P's disbursement layer as two distinct modules. SPAR (Social Payments Account Registry) manages the mapping between a beneficiary's unique ID and their Financial Address (FA) — bank account, mobile wallet, etc. — and extends a traditional ID–Account Mapper by adding a self-service portal and agent-assisted update capability. G2P Bridge is a standalone Digital Public Infrastructure component that sits between government social protection systems and downstream Disbursemen
 
 > The above is the **codified** layer. We need the **experiential** layer it can't carry: rationale, thresholds, failure modes, and what varies site-to-site.
 
 ## Open questions (please answer)
 
-**Q1. Walk me through, step by step, what happens inside a G2P Bridge deployment when a disbursement instruction is sent to a PSP but no confirmation arrives — how do you detect the ambiguous state, at what timeout or retry count do you treat it as failed versus re-submittable, and how do you prevent a double-payment if the PSP later settles it?**
+**Q1. For each payment system / bank you've integrated via G2P Bridge, what was different and what broke?**
 
 _Answer:_ 
 
-**Q2. For each bank or PSP you have connected, what was the one thing about their integration that forced a non-standard change to the G2P Bridge deployment or configuration — a proprietary message envelope, a batch-size cap, a synchronous-only protocol, a required IP range — and was that handled by a config knob or required code changes?**
-
-_Answer:_ 
-
-**Q3. When a batch partially succeeds — some payments settle, some are rejected by the PSP — what is the exact reconciliation procedure: how do you identify the failed subset, how do you confirm the settled subset is final, and what mechanism prevents re-queueing an already-settled record?**
-
-_Answer:_ 
-
-**Q4. How are PSP credentials and any signing or encryption keys provisioned and stored in a G2P Bridge deployment, and what does credential rotation look like in practice — can you rotate without a disbursement window, and what has broken during a rotation that you didn't expect?**
-
-_Answer:_ 
-
-**Q5. At what transaction volume or concurrent-batch count have you first hit a G2P Bridge performance bottleneck, what was the observable symptom (queue depth, latency, error type), and what change — infra scaling, config tuning, or code change — resolved it?**
-
-_Answer:_ 
-
-**Q6. What network-layer requirements — VPN, dedicated circuit, IP allowlisting, mTLS certificates — has each PSP imposed on you, and how have those requirements constrained or dictated where G2P Bridge could be hosted (cloud, on-prem, hybrid, which region)?**
+**Q2. What reconciliation / failure-handling does a real disbursement flow need?**
 
 _Answer:_ 
 
@@ -53,8 +37,13 @@ For each answer above, note how it changes across: **country, payment-system**.
 
 - [ ] a G2P Bridge connector config + a reconciliation runbook (sanitised)
 
+## Why this surfaced (evidence)
+
+- _(contradictions)_ g2p-bridge-partner-api-endpoint-and-group-count
+- _(contradictions)_ pbms-staff-portal-api-endpoint-count
+
 ## How to return this
 
 Fill the answers and check off any artifacts you can share (attach or link them). Then hand this file back — it will be synthesised into a `lessons/proposed/` page (PII-scrubbed, confidence-scored), reviewed, and promoted into the wiki the Advisor reads.
 
-<!-- meta: cell=additional-modules.g2p-bridge-deployment area=additional-modules priority=4 tacit=true -->
+<!-- meta: cell=additional-modules.g2p-bridge-deployment area=additional-modules priority=12 tacit=true -->

@@ -1,107 +1,153 @@
 ---
-title: Registry Gen 2 Architecture — Cluster Comparison
+title: Registry Gen2 Architecture — NSR and Farmer Registry
 type: comparison
 slug: comparison-registry-gen2-architecture
 sources:
-  - raw/repos/farmer-registry/README.md
-  - raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml
-  - raw/repos/farmer-registry/helm/openg2p-farmer-registry/values.yaml
-  - raw/repos/farmer-registry/helm/openg2p-farmer-registry/questions.yaml
   - raw/repos/national-social-registry/README.md
   - raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml
-  - raw/repos/national-social-registry/helm/openg2p-nsr/README.md
-  - raw/repos/national-social-registry/helm/openg2p-nsr/questions.yaml
+  - raw/repos/national-social-registry/helm/openg2p-nsr/templates/_validate.tpl
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/awe-callback-hmac-secret.yaml
   - >-
     raw/repos/national-social-registry/helm/openg2p-nsr/templates/db-seed/job.yaml
-  - raw/repos/national-social-registry/helm/openg2p-nsr/templates/_validate.tpl
-  - raw/repos/id-generator/docs/functional-specs.md
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/iam-register/job.yaml
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/iam-register/configmap.yaml
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/bene-portal-api/deployment.yaml
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/celery-beat-producer/deployment.yaml
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/celery-worker/deployment.yaml
+  - raw/repos/farmer-registry/README.md
+  - raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/_validate.tpl
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/awe-callback-hmac-secret.yaml
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/db-seed/job.yaml
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/iam-register/job.yaml
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/iam-register/configmap.yaml
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/bene-portal-api/deployment.yaml
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/celery-beat-producer/deployment.yaml
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/celery-worker/deployment.yaml
 related:
-  - entity-farmer-registry
   - entity-national-social-registry
+  - entity-farmer-registry
+  - entity-awe
   - entity-id-generator
-  - entity-keycloak-init
-  - entity-audit-manager
+  - entity-iam-service
+  - entity-openg2p-commons-deployment
   - concept-registry-thin-wrapper-pattern
-  - concept-openg2p-modules
   - concept-openg2p-deployment
+  - concept-approval-workflow-engine
 tags:
   - registry
-  - farmer
   - nsr
-  - gen2
+  - farmer-registry
   - comparison
   - architecture
-  - vertical
-created: 2026-06-10T00:00:00.000Z
-updated: 2026-06-10T00:00:00.000Z
-confidence: medium
+  - gen2
+created: 2026-07-08T00:00:00.000Z
+updated: 2026-07-08T00:00:00.000Z
+confidence: high
 source_urls:
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/8763b08371df96af3ba39429b3998da96bc4ed25/README.md
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/README.md
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/8763b08371df96af3ba39429b3998da96bc4ed25/helm/openg2p-farmer-registry/Chart.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/Chart.yaml
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/8763b08371df96af3ba39429b3998da96bc4ed25/helm/openg2p-farmer-registry/values.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/_validate.tpl
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/8763b08371df96af3ba39429b3998da96bc4ed25/helm/openg2p-farmer-registry/questions.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/awe-callback-hmac-secret.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/README.md
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/db-seed/job.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/Chart.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/iam-register/job.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/README.md
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/iam-register/configmap.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/questions.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/bene-portal-api/deployment.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/templates/db-seed/job.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/celery-beat-producer/deployment.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/templates/_validate.tpl
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/celery-worker/deployment.yaml
   - >-
-    https://github.com/OpenG2P/id-generator/blob/76b708ede20f43f3d2e5de8980536dfd2ebfc467/docs/functional-specs.md
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/README.md
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/_validate.tpl
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/awe-callback-hmac-secret.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/db-seed/job.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/iam-register/job.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/iam-register/configmap.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/bene-portal-api/deployment.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/celery-beat-producer/deployment.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/celery-worker/deployment.yaml
 ---
 ## Purpose
 
-This comparison answers: what entities make up the Registry Gen 2 product line, how do the deployed verticals fit together, and where do they differ in deployment shape, domain model, and chart ownership? It covers the two currently ingested vertical instantiations — Farmer Registry and National Social Registry — and their shared relationship to the base platform (whose entity pages are not yet present in this wiki pass).
+This comparison documents the Gen2 OpenG2P registry architecture as embodied by the National Social Registry (NSR) and Farmer Registry. Both are production-ready vertical registries built on the same registry platform. Comparing them reveals the invariants of the vertical pattern, the domain-specific customisations each makes, and the shared boundary with commons-services. Together they are the canonical reference for any new registry vertical built on the platform.
 
 ## Cluster
 
-- [[entity-farmer-registry]] — Registry Gen 2 instantiation for agricultural programmes; contributes `farmer-extension` Python package with farmer, household, land, crop, livestock, farm-inputs, and membership domain models; pure thin wrapper (delegates all Kubernetes templates to the base chart)
-- [[entity-national-social-registry]] — Registry Gen 2 instantiation for national social protection targeting; contributes `nsr-extension` Python package with individual and household domain models; owns its own Helm templates; labelled "prototype" in its README
-- **Registry Gen 2 base platform** (no entity page in current wiki pass) — provides Staff Portal API, Partner API, Beneficiary Portal API, Celery Worker, Celery Beat Producer, and Staff Portal UI Docker images that both verticals consume; defines the base data model, API surface, access control, and operational defaults that extensions build on
+- [[entity-national-social-registry]] — country-scale social registry; the reference deployment for national social protection; domain entities are households and individuals; sample data is 100 households + 500 individuals
+- [[entity-farmer-registry]] — agriculture-domain vertical; domain entities are farmers, households, land parcels, crops, livestock, farm inputs, and memberships; pre-seeded demo data including MinIO-hosted profile images and Jinja2 document templates; 12-digit farmer IDs, 10-digit household IDs
 
 ## How they fit together
 
-Both verticals share the same five-service runtime topology: Staff Portal API (internal staff operations and change-request management), Partner API (external programme partners submitting beneficiary data), Beneficiary Portal API (beneficiary self-service), Celery Worker (async background jobs), and Celery Beat Producer (scheduled job triggers). The base platform Docker images are pinned in each vertical's Helm values; the `<domain>-extension` Python package is installed on top of those base images, injecting domain-specific models and seeded configuration.
+Both registries are instances of the same underlying platform ([[entity-registry-platform]]) deployed as self-contained Helm charts. They share the following commons-services layer, which must be installed first:
 
-At deploy time, both verticals use [[entity-id-generator]] as a Helm sub-chart to issue foundational IDs for their primary entity types. Both use [[entity-keycloak-init]] as a sub-chart for OIDC realm and client provisioning. NSR additionally wires [[entity-audit-manager]] (gated by `global.auditEnabled` and `global.auditManagerUrl`); the Farmer Registry inherits whatever audit wiring the base platform provides.
+**Shared infrastructure (commons-base):**
+- PostgreSQL — both verticals provision their own registry database in the shared PostgreSQL instance; they also hold read credentials to the master-data geographic reference database owned by commons-services
+- MinIO — shared object store for document templates and profile images; NSR generates pre-signed S3 URLs that browsers follow directly, so MinIO must be browser-reachable
 
-The canonical partner-data flow for both verticals is: external partner submits beneficiary/farmer data via Partner API → base platform classifies and enriches → change request raised → staff review via Staff Portal → approved changes persist to the registry → foundational IDs issued by the ID Generator for new records.
+**Shared application services (commons-services):**
+- AWE ([[entity-awe]]) — shared approval workflow engine; both verticals reference it via `global.aweBaseUrl` and provision their callback HMAC secret as a Kubernetes Secret with `resource-policy: keep` and a dedicated Helm hook
+- IAM Service ([[entity-iam-service]]) — each vertical auto-registers at deploy time via the iam-register Job; each instance gets its own Keycloak client ID and application mnemonic, enabling co-deployment in one realm
+
+**Bootstrap sequence (identical in both):**
+1. `postgres-init` ([[entity-postgres-init]]) provisions the registry database
+2. `db-seed` Job polls `pg_isready` then polls each enabled API's `/ping` endpoint, then runs seed SQL and uploads assets to MinIO
+3. `iam-register` Job acquires a Keycloak `client_credentials` token and posts the application tile and permissions catalog to IAM
+4. Celery Beat and Celery Worker Deployments begin after APIs are healthy
+
+Both charts enforce the same 18-character release name cap via `_validate.tpl` for the same underlying reason: Kubernetes' 63-character pod label limit combined with a Job name pattern that embeds the release name twice.
+
+Both charts manage the AWE callback HMAC secret via a dedicated `pre-install,pre-upgrade` Helm hook Secret (not via postgres-init), documenting the same historical bug — postgres-init overwriting the registry DB user's password with the HMAC value — as the motivation.
 
 ## Distinctions
 
-| Dimension | Farmer Registry | National Social Registry |
+| Dimension | NSR | Farmer Registry |
 |---|---|---|
-| Domain entities | Farmer, Household, Land, Crop, Livestock, Farm Inputs, Membership | Individual, Household |
-| Foundational ID types | `farmer` (12 digits), `household` (10 digits) | `individual` (12 digits), `household` (10 digits) |
-| Helm template ownership | Delegates all templates to `openg2p-registry` base chart | Owns its own Helm templates |
-| Base chart dependency | `openg2p-registry` pinned at `0.0.0-develop` | No single base chart dependency; extension package + own templates |
-| Beneficiary portal | Inherited from base platform | Explicitly enabled as a named Deployment (`benePortalApi`) |
-| MinIO usage | Not visible in structural files | Object storage for profile images (S3 pre-signed URLs) and Jinja document templates |
-| DB seed complexity | Single Job: register definitions + optional sample data | Three-flag Job: sample data + profile images (MinIO) + document templates (MinIO) |
-| Release name constraint | None enforced by chart | 18-character hard cap enforced by `_validate.tpl` (postgres-init label overflow protection) |
-| Prototype status | Not stated | Explicitly labelled "prototype" in README |
-| Audit Manager integration | Inherited from base (not visible in structural files) | Explicit flags: `global.auditEnabled`, `global.auditManagerUrl` |
-| Redis subchart version | Not visible (inherited from base) | Redis v19.6.4 subchart pinned in Chart.lock |
-| Keycloak init version | Inherited from base | keycloak-init v1.1.1 explicitly pinned |
+| Domain | Social protection (households, individuals) | Agriculture (farmers, households, land, crops, livestock, farm inputs, memberships) |
+| ID scheme | Unspecified in available structural files | 12-digit farmer IDs; 10-digit household IDs |
+| Partner API crypto backends | Standard platform defaults (not specified in structural files) | Three explicit backends: `partner-mgmt` (recommended), `keymanager` (legacy MOSIP path), `local` (testing only) |
+| Sample data content | 100 households, 500 individuals | Farmers + households + land; up to 500 profile images; Jinja2 templates uploaded to MinIO |
+| WebSub integration | Opt-in sub-charts (mosip helm repo); requires external Kafka + config-server not provisioned by this chart | Not mentioned in available structural files |
+| Geo data loading | `LOAD_GEO_DATA` flag in db-seed; NSR seed explicitly loads geographic administrative data | Same pattern documented; master-data DB belongs to commons-services in both cases |
+| AWE migration history | Previously bundled as sub-chart; removed when AWE moved to commons-services | Previously bundled; same removal, explicitly noted in Chart.yaml: "AWE is no longer bundled here" |
+| Base chart migration | Absorbed base chart templates; decoupled from `openg2p-registry` base chart release cycle | Same migration; explicitly documented in Chart.yaml comment as the primary rationale |
 
 ## Open questions
 
-1. **Base platform entity page is missing.** Entity pages for the Registry Gen 2 base platform (`openg2p-registry-gen2-core`, `-apis`, `-celery`, `-deployment`, `-staff-portal-ui`, `-standards`, `-ui-widgets`) are absent from the current wiki pass — the git status shows them as deleted. Until they are regenerated, the base platform's API surface, data model, and rationale are undocumented in the wiki. All characterisation of the shared five-service topology is currently inferred from the vertical entity pages.
-
-2. **Consent Management integration.** Both verticals presumably integrate with the Consent Management microservice (see [[source-gitbook-platform-platform-services-consent-management-design-consent-management]]), but this integration is not visible in the structural files ingested for either vertical.
-
-3. **AWE integration status.** The AWE–Registry integration design (see [[source-gitbook-platform-platform-services-approval-workflow-engine-integration-with-registry]]) describes a planned replacement of the Registry's built-in change-request approval with AWE-orchestrated approvals. Whether either vertical has deployed this integration in production is unclear from the structural files.
-
-4. **Standards compliance layer.** A `openg2p-registry-gen2-standards` entity was present in a prior synthesis pass (visible in git deleted files). This entity presumably documented DCI/G2P Connect compliance for the Registry API surface. Its content is unavailable in this pass; the gap leaves the wiki without a documented standards-compliance page for the Registry.
-
-5. **Farmer Registry MinIO.** The Farmer Registry's use of MinIO (for sample-data images or document templates analogous to NSR) is not visible in the ingested structural files. It may be absent, or it may be configured at the base platform level without surfacing in the wrapper chart values.
+- **NSR ID scheme** — NSR uses the [[entity-id-generator]] sub-chart but the specific ID lengths and configurations are not captured in the available structural files, unlike Farmer Registry which documents 12-digit and 10-digit IDs.
+- **Farmer Registry OpenAPI spec** — no machine-readable OpenAPI spec exists in the ingested structural files for either vertical. Endpoint characterisation relies on the entity descriptions derived from Helm template structure. The exact Staff Portal API surface shapes (whether they are identical or diverge) cannot be verified from available sources.
+- **SPAR integration** — whether either vertical registry queries SPAR for beneficiary financial account resolution is not visible in the structural files; this integration may live in PBMS/Bridge rather than in the registry verticals themselves.
+- **Registry platform entity** — [[entity-registry-platform]] was not provided as a full entity in this synthesis pass. The registry platform's own data model, endpoints, public surface, and rationale should be documented there; the vertical entities above document only the customisation layer on top.
+- **Farmer Registry partner signature validation** — three crypto backends are configured (`partner-mgmt`, `keymanager`, `local`) but no source documents which is selected by default in the Helm chart or how the choice is made at install time.

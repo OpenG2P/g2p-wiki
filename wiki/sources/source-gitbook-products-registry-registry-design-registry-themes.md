@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-design-registry-themes
 sources:
   - gitbook/products/registry/registry/design/registry-themes.md
-related: []
+related:
+  - entity-openg2p-staff-portal-ui
 tags:
   - registry
   - gen2

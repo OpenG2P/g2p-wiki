@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/troubleshooting-section/rke2-kubernetes-cluster-not-starting-due-to-etcd-quorum-loss.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - rke2
   - kubernetes

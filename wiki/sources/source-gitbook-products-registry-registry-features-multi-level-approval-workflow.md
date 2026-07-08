@@ -5,7 +5,9 @@ slug: >-
   source-gitbook-products-registry-registry-features-multi-level-approval-workflow
 sources:
   - gitbook/products/registry/registry/features/multi-level-approval-workflow.md
-related: []
+related:
+  - entity-awe
+  - entity-openg2p-deployment
 tags:
   - registry
   - approval-workflow

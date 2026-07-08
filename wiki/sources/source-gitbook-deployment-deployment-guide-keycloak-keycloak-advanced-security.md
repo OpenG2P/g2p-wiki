@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security
 sources:
   - gitbook/deployment/deployment-guide/keycloak/keycloak-advanced-security.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - keycloak
   - security

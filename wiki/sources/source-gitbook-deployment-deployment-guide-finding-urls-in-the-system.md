@@ -4,17 +4,18 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-finding-urls-in-the-system
 sources:
   - gitbook/deployment/deployment-guide/finding-urls-in-the-system.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
-  - urls
-  - rancher
-  - virtualservices
   - networking
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - rancher
+  - virtualservice
+  - urls
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: high
-source_hash: a64e8d273c603cc4bc02d44ac750244cb02c32fde7850aa1b38277d0e35f0a69
+source_hash: 70a8664adcc3c0d87db68594de469922198435c5989a56a377c25f8e08e6ceed
 source_urls:
   - >-
     https://docs.openg2p.org/latest/deployment/deployment-guide/finding-urls-in-the-system
@@ -25,26 +26,26 @@ GitBook page at `gitbook/deployment/deployment-guide/finding-urls-in-the-system.
 
 ## Summary
 
-This page explains how to discover all configured URLs in an OpenG2P installation. Operators navigate to Rancher, switch to the relevant namespace, and list VirtualServices from the left-hand menu. Each VirtualService YAML contains a `hosts` field that exposes the URL(s) for that application. The technique applies to all applications in the installation including admin consoles, OpenSearch dashboards, and portals.
+This source describes how to discover all configured URLs in an OpenG2P installation. The procedure relies on Rancher as the cluster management interface: an operator logs into Rancher, switches to the relevant namespace, and browses the VirtualService resources listed in the left-hand menu. Each VirtualService YAML exposes its URL(s) under the `hosts` field, from which the operator can read the exact hostname (e.g., `beneficiary.explore.openg2p.org`).
 
 ## Key claims
 
-- All application URLs in an OpenG2P installation are discoverable via Rancher's VirtualService objects.
-- VirtualService YAML files contain a `hosts` parameter that holds the configured URL(s).
-- URLs are namespace-scoped; operators must switch to the correct namespace before listing VirtualServices.
-- Example URL format observed: `beneficiary.explore.openg2p.org`.
+- OpenG2P installations expose multiple URLs for components such as the Rancher admin console, Grafana (logs/metrics), and various portals.
+- The authoritative source for configured URLs is the list of Istio VirtualService resources in the cluster.
+- VirtualServices are browsable through Rancher's left-hand navigation menu after selecting the target namespace.
+- The hostname for a given service is found under the `hosts` key in the VirtualService YAML.
 
 ## Terminology introduced
 
-- **VirtualService** — a Kubernetes/Istio resource used in OpenG2P deployments to define URL routing; the canonical place to look up configured hostnames per application.
+- **VirtualService** — an Istio resource that maps hostnames to cluster services; used in OpenG2P to expose application URLs externally.
+- **hosts** — the YAML field within a VirtualService that lists the DNS hostnames the service responds on.
 
 ## Cross-references
 
-- Rancher (the cluster management UI used to browse VirtualServices)
-- OpenSearch dashboards (cited as an example application with a configured URL)
-- Admin console (cited as an example application with a configured URL)
-- Portals (cited as an example application category with configured URLs)
+- Rancher (cluster management console used to navigate VirtualServices)
+- Grafana (mentioned as one of the URL-bearing applications)
+- Istio / service mesh (implied by VirtualService resource type)
 
 ## Notes for synthesis
 
-The page is deliberately minimal — a short operational how-to with no architecture depth. The key synthesis signal is that **VirtualServices are the authoritative registry of URLs** in an OpenG2P deployment, which is worth surfacing in any entity or deployment-shape sections that reference external access URLs.
+The source is a short procedural snippet with no architectural depth. It confirms that OpenG2P deployments use Istio VirtualServices for URL routing and that Rancher is the operator's primary cluster UI. No version constraints or environment-specific caveats are stated. The example hostname (`beneficiary.explore.openg2p.org`) is illustrative, not normative.

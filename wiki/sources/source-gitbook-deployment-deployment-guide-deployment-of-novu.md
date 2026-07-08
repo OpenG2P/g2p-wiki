@@ -1,56 +1,58 @@
 ---
-title: Deployment of Novu
+title: 'Source: Deployment of Novu'
 type: source
 slug: source-gitbook-deployment-deployment-guide-deployment-of-novu
 sources:
   - gitbook/deployment/deployment-guide/deployment-of-novu.md
-related: []
+related:
+  - entity-openg2p-deployment
+  - entity-openg2p-helm
 tags:
   - deployment
   - novu
   - kubernetes
   - helm
-  - rancher
   - notifications
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
-confidence: low
-source_hash: e7a6cba012fdfcdbca8334abee54dfb0d4e29add6bb808e9c7fe356b398727c2
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
+confidence: medium
+source_hash: ac98fa29f3bfdbf6bdbe33066ed940072b0589549ff5c893f1cc5cef282677a9
 source_urls:
   - >-
     https://docs.openg2p.org/latest/deployment/deployment-guide/deployment-of-novu
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/deployment-guide/deployment-of-novu.md`, part of the OpenG2P deployment guide section.
+GitBook page at `gitbook/deployment/deployment-guide/deployment-of-novu.md` — part of the OpenG2P deployment guide series.
 
 ## Summary
 
-This page describes how to deploy Novu and its associated components on a Kubernetes cluster using the OpenG2P-maintained Novu Helm chart via the Rancher UI. Prerequisites include a completed infrastructure setup, a configured environment with common resources, a wildcard SSL certificate, and Project Owner access on the OpenG2P namespace. The installation procedure walks through adding the OpenG2P Helm repository in Rancher, selecting and installing the Novu chart with custom hostnames, and waiting for pods to reach Running state. The post-installation section is largely a placeholder — the Novu configuration steps are marked TODO.
+This page provides step-by-step instructions for deploying Novu (a notification infrastructure component) on a Kubernetes cluster using the OpenG2P-maintained Novu Helm chart from the `openg2p-deployment` repository. Deployment is performed via the Rancher UI by adding the OpenG2P Helm repository and installing the Novu chart into a chosen namespace. Prerequisites include a completed infrastructure setup, a configured multi-node environment with common resources, an available domain name (`novu.<env>.<domain>`), SSL certificate coverage, and Project Owner access on the OpenG2P namespace. Post-installation configuration of Novu is explicitly marked as TODO, indicating the guide is incomplete.
 
 ## Key claims
 
-- Novu is deployed via a Helm chart maintained at `https://github.com/OpenG2P/openg2p-deployment/tree/main/charts/novu`.
-- The Helm repository index URL is `https://openg2p.github.io/openg2p-helm`.
+- Novu is deployed using the Helm chart at `https://github.com/OpenG2P/openg2p-deployment/tree/main/charts/novu`.
 - All Novu components are installed in the same Kubernetes namespace.
-- Hostnames follow the pattern `<appname>.<base-hostname>` (e.g. `novu-api.qa.openg2p.org`), where the base hostname is set during Istio namespace setup.
-- The `wait` Helm flag should be disabled during installation.
-- The `novu.<env>.<domain>` domain (e.g. `novu.qa.openg2p.org`) must exist with a valid SSL certificate before deployment.
-- Post-installation Novu configuration steps are explicitly marked as TODO — not documented.
+- The OpenG2P Helm repository URL for Rancher is `https://openg2p.github.io/openg2p-helm/rancher`.
+- Hostname convention for Novu sub-components follows `<appname>.<base-hostname>`, where `<base-hostname>` is the wildcard base domain configured during environment setup (e.g., `novu-api.qa.openg2p.org`).
+- The Rancher install step requires disabling the `wait` flag in Helm options.
+- Post-installation Novu configuration steps are not yet documented (marked TODO).
 
 ## Terminology introduced
 
-- **Novu** — a notification infrastructure component deployed as part of the OpenG2P stack; role and integration with other OpenG2P services is not described in this source.
-- **base-hostname** — the wildcard hostname chosen during Istio namespace setup, used as the suffix for all app hostnames within an environment.
+- **Novu** — a notification infrastructure component deployed as part of the OpenG2P stack; purpose in the broader G2P context is not elaborated in this source.
+- **base-hostname** — the wildcard base domain established during environment setup, used as the suffix for all service hostnames.
 
 ## Cross-references
 
-- OpenG2P Helm chart repository (`openg2p-deployment`)
-- Rancher UI (cluster management layer)
-- Istio (namespace and ingress setup)
-- Infrastructure setup guide
-- Environment installation guide
+- OpenG2P deployment infrastructure setup (production-automation)
+- OpenG2P multi-node environment setup
+- Rancher (Kubernetes management UI used for chart installation)
+- Istio Gateway (provides wildcard domain routing at `*.<base_domain>`)
+- `openg2p-deployment` repository (hosts the Novu Helm chart)
 
 ## Notes for synthesis
 
-The document is sparse on purpose and rationale — it does not explain what role Novu plays in the OpenG2P stack (e.g., which modules use it for notifications, what notification channels it supports). The post-installation configuration section is explicitly incomplete (marked TODO), so any synthesis of Novu's operational behaviour cannot draw on this source. Confidence is low because the source covers only the mechanical installation steps, not the architectural context.
+- The post-installation Novu configuration section is explicitly a TODO — any entity or concept page covering Novu's role in OpenG2P notifications should flag that operational configuration guidance is absent from this source.
+- The source does not explain *why* Novu is used or what notification use cases it serves within OpenG2P; synthesis passes covering the notification subsystem will need to draw from other sources.
+- No version numbers are pinned in this guide; the instruction to select "latest version" means the source cannot be used to derive a canonical Novu version for any given OpenG2P release.

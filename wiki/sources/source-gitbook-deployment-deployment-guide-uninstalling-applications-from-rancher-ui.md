@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/uninstalling-applications-from-rancher-ui.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - rancher

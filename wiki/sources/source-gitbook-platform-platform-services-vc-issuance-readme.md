@@ -4,7 +4,10 @@ type: source
 slug: source-gitbook-platform-platform-services-vc-issuance-readme
 sources:
   - gitbook/platform/platform-services/vc-issuance/README.md
-related: []
+related:
+  - entity-openg2p-deployment
+  - entity-pbms
+  - entity-spar
 tags:
   - vc-issuance
   - verifiable-credentials

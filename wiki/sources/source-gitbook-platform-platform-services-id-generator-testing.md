@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-platform-platform-services-id-generator-testing
 sources:
   - gitbook/platform/platform-services/id-generator/testing.md
-related: []
+related:
+  - entity-id-generator
 tags:
   - id-generator
   - testing

@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-aws-create-security-group-on-aws
 sources:
   - gitbook/deployment/deployment-guide/aws/create-security-group-on-aws.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - aws
   - deployment

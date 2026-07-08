@@ -4,7 +4,10 @@ type: source
 slug: source-gitbook-blogs-why-odoo
 sources:
   - gitbook/blogs/why-odoo.md
-related: []
+related:
+  - entity-g2p-bridge
+  - entity-pbms
+  - entity-spar
 tags:
   - odoo
   - architecture

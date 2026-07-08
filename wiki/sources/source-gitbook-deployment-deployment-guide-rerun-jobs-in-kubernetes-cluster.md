@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-rerun-jobs-in-kubernetes-cluster
 sources:
   - gitbook/deployment/deployment-guide/rerun-jobs-in-kubernetes-cluster.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - kubernetes
   - deployment

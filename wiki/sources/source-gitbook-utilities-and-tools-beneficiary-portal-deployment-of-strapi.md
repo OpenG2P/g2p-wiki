@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-utilities-and-tools-beneficiary-portal-deployment-of-strapi
 sources:
   - gitbook/utilities-and-tools/beneficiary-portal/deployment-of-strapi.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - strapi
   - cms

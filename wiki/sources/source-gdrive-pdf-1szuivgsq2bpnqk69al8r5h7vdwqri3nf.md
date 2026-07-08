@@ -4,7 +4,9 @@ type: source
 slug: source-gdrive-pdf-1szuivgsq2bpnqk69al8r5h7vdwqri3nf
 sources:
   - gdrive/pdf-1sZuIvgsq2bPnQK69Al8R5H7vDWQRI3nF.md
-related: []
+related:
+  - concept-openg2p-security
+  - entity-g2p-bridge
 tags:
   - security
   - penetration-testing

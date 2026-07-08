@@ -1,61 +1,58 @@
 ---
-title: 'Deployment Overview: Sandbox vs Production'
+title: Deployment Overview (GitBook README)
 type: source
 slug: source-gitbook-deployment-readme
 sources:
   - gitbook/deployment/README.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - sandbox
   - production
   - infrastructure
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: high
-source_hash: d9297947a9a8a45958d5e0380a2b7c747553bce7b6f3e42320cf739a7c60732f
+source_hash: aa2040290341441b76ff14d2e045bec576f850877a37ccb7788e5120986bd424
 source_urls:
   - 'https://docs.openg2p.org/latest/deployment'
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/README.md` — the top-level entry point for the OpenG2P Deployment section.
+GitBook page at `gitbook/deployment/README.md` — the top-level deployment landing page for the OpenG2P documentation.
 
 ## Summary
 
-The source introduces the two deployment shapes OpenG2P supports: Sandbox (single-node) and Production (multi-node). It presents a comparison table of the two shapes across machines, TLS, DNS, admin access, and procurement lead time, then directs readers to the appropriate automation guides. A callout note warns that single-node pilots require a PostgreSQL migration when moving to production, and that High-Availability production (more than 3 nodes) is a supported architecture but not yet automated.
+OpenG2P offers two deployment shapes: Single-Node (sandbox) and Production. Single-Node targets evaluation, dev/QA, demos, and budget-constrained pilots on one VM with a built-in self-signed CA and local dnsmasq DNS. Production targets pilots and production rollouts on a minimum of four VMs (Reverse Proxy, Compute, Storage, Backup) using customer-provided TLS certificates and DNS, with an optional High-Availability configuration adding more nodes for redundancy. The HA configuration is a supported architecture but is not yet automated. A key operational warning is that data on Kubernetes-hosted PostgreSQL in a single-node deployment must be migrated to standalone PostgreSQL before moving to production.
 
 ## Key claims
 
-- OpenG2P has exactly two deployment shapes: Sandbox (single-node) and Production (multi-node).
-- Sandbox targets evaluation, dev/QA, demos, and budget pilots; Production targets pilots and production rollouts.
-- Production minimum requires 3 VMs: Reverse Proxy (RP), Compute, and Storage.
-- Production High-Availability adds more nodes of the same shape (HA control plane, redundant RPs, PG primary/replica) but is not yet automated.
-- Sandbox uses Let's Encrypt or self-signed TLS; Production requires a customer CA certificate (commercial or sovereign).
-- Production requires customer DNS for both admin and citizen records; DNS is optional for Sandbox.
-- Admin access in Production is via Wireguard VPN plus a private channel; Sandbox allows direct access with optional Wireguard.
-- Production procurement lead time is 2–4 weeks (compute + certificate); Sandbox has none.
-- Data on Kubernetes-hosted PostgreSQL in a single-node deployment must be migrated to standalone PostgreSQL when moving to production.
-- The Sandbox path links to a single-node automation guide; the Production path starts with a Prerequisites & Procurement page, then an infrastructure automation guide.
-- A separate architecture page (`openg2p-deployment-model.md`) covers deployment models, architecture, and channel separation conceptually.
+- Single-Node deployment requires one VM; Production Minimum requires four VMs in fixed roles: Reverse Proxy, Compute, Storage, Backup.
+- Single-Node uses a built-in self-signed local CA for TLS; Production requires a customer-provided CA certificate (commercial or sovereign).
+- Single-Node uses dnsmasq with a wildcard `*.<local_domain>` pattern; Production requires customer DNS with both admin and citizen records.
+- Admin access in Single-Node is Wireguard/VPC private by default with an optional public opt-in; Production uses Wireguard VPN plus a private channel.
+- Procurement lead time for Production is 2–4 weeks (compute + certificate); Single-Node has none.
+- High-Availability is a supported architecture (more nodes of the same shape — HA control plane, redundant RPs, PG primary/replica) but is not yet automated.
+- When graduating from single-node pilot to production, PostgreSQL data hosted inside Kubernetes must be migrated to standalone PostgreSQL.
 
 ## Terminology introduced
 
-- **Single-Node** — the sandbox deployment shape running on one VM.
-- **Production path** — the multi-node deployment shape; has two configurations: Minimum (3-node, automated) and High-Availability (more nodes, not yet automated).
-- **Minimum configuration** — the 3-VM production setup (RP, Compute, Storage) that the automation provisions today.
-- **High-Availability configuration** — the production configuration with additional nodes for redundancy; supported architecture but not yet automated.
-- **RP** — Reverse Proxy node in the 3-VM production topology.
-- **Wireguard VPN** — the admin access channel required for Production deployments.
+- **Single-Node** — sandbox deployment shape on one VM with built-in TLS CA and DNS.
+- **Production Minimum** — four-node production configuration: Reverse Proxy (RP), Compute, Storage, Backup.
+- **High-Availability (HA)** — production configuration with additional nodes for redundancy; supported but not yet automated.
+- **Reverse Proxy (RP)** — dedicated VM role in the Production topology handling inbound traffic.
+- **Local domain** — the wildcard DNS domain (`*.<local_domain>`) used in Single-Node deployments via dnsmasq.
 
 ## Cross-references
 
-- Single-Node automation guide (referenced as `operations/deployment/infrastructure-setup/single-node-automation`)
-- Prerequisites & Procurement page (referenced as `operations/deployment/prerequisites-procurement`)
-- Three-node infrastructure automation guide (referenced as `operations/deployment/infrastructure-setup/three-node-automation/`)
-- PostgreSQL migration guide for transitioning from Docker-on-Kubernetes to standalone PostgreSQL
-- OpenG2P Deployment Architecture page (`openg2p-deployment-model.md`)
+- Single-Node automation guide (operations/deployment/infrastructure-setup/single-node-automation)
+- Production prerequisites and procurement guide (operations/deployment/prerequisites-procurement)
+- Production infrastructure automation (operations/deployment/infrastructure-setup/production-automation)
+- OpenG2P Deployment Architecture concept page (openg2p-deployment-model)
+- PostgreSQL migration guide: transitioning from Docker-on-K8s to standalone PostgreSQL
 
 ## Notes for synthesis
 
-The source is a routing/overview page with minimal technical depth — it establishes topology vocabulary (Minimum vs HA, RP/Compute/Storage node roles) but defers details to linked pages. The HA configuration being "supported but not yet automated" is a notable gap worth flagging in any deployment entity page. The PostgreSQL migration warning implies a known operational risk for single-node pilots that get promoted to production.
+- The HA configuration is explicitly flagged as "supported architecture, not yet automated" — entity or deployment pages should reflect this partial readiness status rather than treating HA as fully available.
+- The single-node → production migration requirement for PostgreSQL is a sharp operational gotcha; it warrants a cross-reference in any entity page covering data storage or database configuration.

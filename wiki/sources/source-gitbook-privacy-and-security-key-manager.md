@@ -1,63 +1,63 @@
 ---
-title: Key Manager — GitBook Source Summary
+title: Key Manager
 type: source
 slug: source-gitbook-privacy-and-security-key-manager
 sources:
   - gitbook/privacy-and-security/key-manager.md
-related: []
+related:
+  - entity-openg2p-deployment
+  - entity-pbms
 tags:
   - security
   - encryption
-  - key-management
   - cryptography
+  - key-management
   - keycloak
   - mosip
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: medium
-source_hash: e07621fafdfd431b18f9fb28e63c11a9b5f9ec0e2587cccf0af8fcd2505e0bd8
+source_hash: d80f8eb455ad400da8558db58407c81f879aba340d47a5db06ed081c17efcc8b
 source_urls:
   - 'https://docs.openg2p.org/latest/privacy-and-security/key-manager'
 ---
 ## Origin
 
-GitBook page at `gitbook/privacy-and-security/key-manager.md` in the OpenG2P documentation mirror.
+GitBook documentation page at `gitbook/privacy-and-security/key-manager.md`, part of the OpenG2P privacy and security section.
 
 ## Summary
 
-The Key Manager is a centralized cryptographic service deployed in OpenG2P's Kubernetes cluster, responsible for generating, storing, and distributing cryptographic keys used to protect registrant databases and voucher generation records. Integration is mediated by the `g2p_encryption` Odoo module, which obtains a Keycloak access token and uses it to authenticate API calls to the KeyManager service. Registry data is stored encrypted, and admins must invoke a "decrypt fields" option in settings to access plaintext. The source references MOSIP's Kernel KeyManager as the upstream service and recommends Hardware Security Module (HSM) integration and regular key rotation as hardening measures.
+OpenG2P integrates a Key Manager service as a centralized component for cryptographic key generation, storage, and distribution, deployed within the OpenG2P Kubernetes cluster. It secures sensitive databases (registrant data and voucher records) through encryption, manages private/public key pairs, and is accessed via Keycloak-issued access tokens. The `g2p_encryption` Odoo module acts as the bridge between the OpenG2P application layer and the KeyManager service. The Key Manager API is based on MOSIP's Kernel Key Manager service. All registry data is stored encrypted, with decryption accessible only to admins via a "decrypt fields" settings option.
 
 ## Key claims
 
-- The Key Manager is deployed as a Kubernetes service within the OpenG2P cluster and is not a custom-built component — it is the MOSIP Kernel KeyManager service.
-- All registry data is stored in encrypted form; decryption requires an admin-initiated "decrypt fields" action in settings.
-- Keycloak provides the access token used as an authorization header for every API request to KeyManager.
-- The `g2p_encryption` Odoo module is the integration layer between OpenG2P (Odoo) and the KeyManager service; it centralises all cryptographic operations.
-- Key Manager capabilities include JWT signing and certificate retrieval (specific API endpoints are documented externally in MOSIP docs).
-- HSM integration is recommended but described as optional ("consider integrating").
-- Key rotation is cited as a security best practice to mitigate compromise risk.
-- Source code lives in the `openg2p-security` repository.
+- The Key Manager is deployed as a service within the OpenG2P Kubernetes cluster and exposes API endpoints for cryptographic operations.
+- Keycloak provides access tokens that serve as authorization headers for all KeyManager API requests.
+- The `g2p_encryption` module is the central Odoo module that mediates all cryptographic operations between OpenG2P and the KeyManager service.
+- All registry data is stored in encrypted form as strings; admins must use a "decrypt fields" option in settings to access plaintext.
+- The Key Manager supports JWT signing and certificate retrieval as named endpoint operations.
+- Hardware Security Modules (HSMs) are mentioned as an optional integration for enhanced physical/logical key protection.
+- Key rotation is recommended as a security best practice to mitigate compromise risk.
+- The underlying API specification is MOSIP's Kernel Key Manager service (documented at MOSIP 1.1.5 / 1.2.0 Kernel APIs).
 
 ## Terminology introduced
 
-- **Key Manager** — the centralized MOSIP Kernel KeyManager service managing cryptographic key lifecycle within OpenG2P.
-- **g2p_encryption module** — the Odoo module that acts as the bridge between OpenG2P business logic and the KeyManager API.
-- **Decrypt fields** — the admin UI action in Odoo settings that triggers decryption of registry data using the key manager.
-- **HSM (Hardware Security Module)** — optional hardware-backed key storage recommended for enhanced physical and logical protection.
+- **Key Manager** — the centralized OpenG2P service responsible for cryptographic key generation, storage, and distribution.
+- **g2p_encryption module** — the Odoo module that interfaces between OpenG2P application logic and the Key Manager service.
+- **decrypt fields** — an admin-facing settings option to decrypt encrypted registry fields on demand.
+- **HSM (Hardware Security Module)** — optional hardware component for physical/logical key protection, mentioned as a future integration candidate.
 
 ## Cross-references
 
-- MOSIP Kernel KeyManager service (external dependency; MOSIP documentation referenced)
-- Keycloak (used for access token issuance)
-- Odoo (OpenG2P application layer; `g2p_encryption` module lives here)
-- `openg2p-security` repository (source code for the integration)
-- Voucher generation subsystem (keys protect this operation)
-- Registrant data databases (primary protected asset)
+- Keycloak — used as the identity/authentication provider supplying access tokens for KeyManager API calls.
+- MOSIP Kernel Key Manager — the upstream API specification the OpenG2P Key Manager service is based on.
+- openg2p-security — the source repository referenced for Key Manager implementation code.
+- Odoo — the application platform within which the `g2p_encryption` module runs.
+- Kubernetes — the deployment platform for the KeyManager service.
 
 ## Notes for synthesis
 
-- The source conflates the Key Manager *service* (MOSIP Kernel) with the *integration* (`g2p_encryption` module) — entity synthesis should distinguish these two layers clearly.
-- No specific API endpoint paths are listed in this source; the external MOSIP documentation is the authoritative reference for the API surface.
-- "Decrypt fields" admin action is mentioned without detail on access control — unclear whether it is role-gated or available to all admins.
-- The source does not clarify whether HSM integration has been implemented in any known deployment or remains aspirational.
-- The relationship between Key Manager and voucher generation is asserted but not elaborated; synthesis should flag this as a gap if no other source provides detail.
+- The document references the KeyManager API as based on MOSIP's Kernel Key Manager, but does not clarify whether OpenG2P deploys MOSIP's service directly or a custom implementation; this distinction matters for dependency mapping.
+- The "decrypt fields" admin option is mentioned only in the "Code module" section without detail on which registry modules implement it — synthesis of entity pages for the Social Registry or PBMS should probe for this.
+- The source links to an `_archive/previous-generation` path for the `openg2p-security` repository, suggesting this documentation may partially describe a legacy architecture; confidence is set to medium accordingly.
+- No versioning or deprecation markers are present despite the archive reference; a cross-check against current repo structure is warranted.

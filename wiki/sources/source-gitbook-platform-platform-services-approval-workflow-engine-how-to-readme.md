@@ -5,7 +5,8 @@ slug: >-
   source-gitbook-platform-platform-services-approval-workflow-engine-how-to-readme
 sources:
   - gitbook/platform/platform-services/approval-workflow-engine/how-to/README.md
-related: []
+related:
+  - entity-awe
 tags:
   - approval-workflow-engine
   - how-to

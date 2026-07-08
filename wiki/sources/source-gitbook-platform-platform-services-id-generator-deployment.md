@@ -4,7 +4,11 @@ type: source
 slug: source-gitbook-platform-platform-services-id-generator-deployment
 sources:
   - gitbook/platform/platform-services/id-generator/deployment.md
-related: []
+related:
+  - entity-id-generator
+  - entity-openg2p-deployment
+  - entity-openg2p-helm
+  - entity-postgres-init
 tags:
   - id-generator
   - deployment

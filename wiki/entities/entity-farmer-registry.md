@@ -2,114 +2,155 @@
 title: Farmer Registry
 type: entity
 slug: entity-farmer-registry
-commit_sha: 8763b08371df96af3ba39429b3998da96bc4ed25
+commit_sha: 70c88596ad1a9b87c4605fd1a62428e1840d3e6d
 sources:
   - raw/repos/farmer-registry/README.md
   - raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml
-  - raw/repos/farmer-registry/helm/openg2p-farmer-registry/README.md
-  - raw/repos/farmer-registry/helm/openg2p-farmer-registry/values.yaml
   - raw/repos/farmer-registry/helm/openg2p-farmer-registry/questions.yaml
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/_helpers.tpl
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/_validate.tpl
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/awe-callback-hmac-secret.yaml
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/db-seed/job.yaml
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/iam-register/job.yaml
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/iam-register/configmap.yaml
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/bene-portal-api/deployment.yaml
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/celery-beat-producer/deployment.yaml
+  - >-
+    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/celery-worker/deployment.yaml
 related: []
 tags:
   - registry
   - agriculture
   - farmer
-  - social-protection
+  - dci
+  - awe
   - helm
-  - python
-created: 2026-06-10T00:00:00.000Z
-updated: 2026-06-10T00:00:00.000Z
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/8763b08371df96af3ba39429b3998da96bc4ed25/README.md
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/README.md
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/8763b08371df96af3ba39429b3998da96bc4ed25/helm/openg2p-farmer-registry/Chart.yaml
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/Chart.yaml
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/8763b08371df96af3ba39429b3998da96bc4ed25/helm/openg2p-farmer-registry/README.md
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/questions.yaml
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/8763b08371df96af3ba39429b3998da96bc4ed25/helm/openg2p-farmer-registry/values.yaml
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/_helpers.tpl
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/8763b08371df96af3ba39429b3998da96bc4ed25/helm/openg2p-farmer-registry/questions.yaml
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/_validate.tpl
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/awe-callback-hmac-secret.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/db-seed/job.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/iam-register/job.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/iam-register/configmap.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/bene-portal-api/deployment.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/celery-beat-producer/deployment.yaml
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/70c88596ad1a9b87c4605fd1a62428e1840d3e6d/helm/openg2p-farmer-registry/templates/celery-worker/deployment.yaml
 ---
 ## Purpose
 
-Farmer Registry is an instantiation of the OpenG2P Registry Gen 2 platform scoped to the agricultural domain. It extends the platform with a Python package (`farmer-extension`) that adds domain-specific SQLAlchemy models, Pydantic schemas, domain services, an ID generator configuration, and seeded configuration SQL for the entities that matter in agricultural and social-protection targeting: farmers, households, lands, crops, livestock, farm inputs, and membership details. Everything else — the API surface, background workers, UI, infrastructure templates, access control — comes unmodified from the base platform. Farmer Registry is therefore a vertical slice of the Gen 2 platform, not a standalone service.
+Farmer Registry is a domain-specific beneficiary registry built on the OpenG2P Registry platform, scoped to agricultural populations. It stores and manages records for farmers, their households, land holdings, crops, livestock, farm inputs, and membership affiliations. It is one of the OpenG2P "vertical" registries — the same underlying platform as the Social Registry, but pre-configured with an agriculture-domain data model, ID-generation scheme (12-digit farmer IDs, 10-digit household IDs), and a seeded sample dataset for demonstrations. It exposes a staff portal for registry operators, a DCI-compliant partner API for data consumers, and a beneficiary portal API for self-service access.
 
 ## Public surface
 
-The Farmer Registry exposes the same five-service surface as the base Registry Gen 2 platform: Staff Portal API, Partner API, Staff Portal UI, Celery Worker, and Celery Beat Producer. The `farmer-extension` package may add domain-specific endpoints or data-model routes on top, but no OpenAPI spec is present in the ingested structural files for this repo. The public API contract is inherited from the base platform; characterisation of that surface lives with the base platform entity. The only Farmer-Registry-specific contribution to the API surface is the domain data model that those inherited endpoints operate over.
+The registry exposes four distinct HTTP APIs, each running as its own Kubernetes Deployment:
 
-The Rancher questions form (`questions.yaml`) exposes the commonly-changed operator knobs: hostname, Keycloak URL, per-image tag overrides, DB seed toggle, and sample-data toggle. Advanced configuration requires editing `values.yaml` directly.
+- **Staff Portal API** — the primary operator surface; manages registry configuration, ingestion, data models, change requests, and completion scoring. Inherits the RPC-shaped, permission-gated surface pattern of the OpenG2P Registry platform (see the Social Registry entity for characterisation). Auth is OIDC via Keycloak.
+- **Partner API** — DCI-envelope interface for external data consumers. DCI signature verification is toggled via `global.partnerSignatureValidationEnabled`; consent enforcement via `global.consentEnforcementEnabled` (both default off; operators enable for production). Three crypto backends are supported: `partner-mgmt` (recommended, fetches keys from Partner Management), `keymanager` (legacy MOSIP path), and `local` (seeded keys, testing only).
+- **Beneficiary Portal API** — self-service API for farmers to access their own records.
+- **Staff Portal UI** — web front-end served from its own Deployment; talks to the Staff Portal API.
+
+No machine-readable OpenAPI spec is present in the ingested structural files. For endpoint detail, read the source repository's API code directly.
+
+Notable non-CRUD surfaces:
+- `GET /ping` — health probe used by the db-seed init-container to gate seeding until all APIs are ready.
+- The IAM registration job self-registers roles and permissions into the IAM service at install/upgrade time by POSTing a bundled `payload.json` payload — each registry instance self-declares its own application tile and permission catalog, enabling multiple instances to coexist under different Keycloak client IDs.
 
 ## Data model
 
-The `farmer-extension` package is the sole owner of the Farmer Registry's domain model. It defines SQLAlchemy models and Pydantic schemas for:
+No migration files were present in the ingested structural files; the data model must be read from the Python source directly.
 
-- **Farmer** — the individual enrolled in the registry, the leaf record of the domain.
-- **Household** — the grouping unit above the farmer; receives a separate 10-digit foundational ID.
-- **Land** — a parcel of agricultural land associated with a household or farmer.
-- **Crop** — crop types grown on a land parcel.
-- **Livestock** — livestock holdings attached to a farmer or household.
-- **Farm inputs** — inputs (seeds, fertiliser, etc.) received or applied.
-- **Membership** — associative records linking farmers to groups, schemes, or organisations.
+From the Helm seed configuration, the domain entities are: **farmer** (the primary registrant), **household** (grouping unit; a farmer belongs to one household), **land** (land parcels associated with a farmer or household), **crop** (crop records per season), **livestock**, **farm inputs** (seeds, fertiliser, equipment), and **membership** (cooperative or scheme membership). A separate **master-data database** (provisioned by commons-services, not this chart) holds geographic reference data (administrative boundaries) that the registry reads but does not own.
 
-The two foundational ID types — `farmer` (12 digits) and `household` (10 digits) — are issued by the platform's ID Generator service and represent the durable identifiers that programmes use to target and enrol beneficiaries.
-
-Migration files are not present in the ingested structural files. Point at `farmer-extension/src/` for model definitions and at sample SQL files under `farmer-extension/src/.../sample_data/` for the seeded configuration rows.
+ID generation is domain-specific: farmer records receive 12-digit IDs and household records receive 10-digit IDs, both produced by the bundled `openg2p-id-generator` sub-chart.
 
 ## Rationale
 
-The thin-wrapper pattern was chosen deliberately: the Farmer Registry contributes only the domain model and seeded configurations, pulling all infrastructure, templates, and operational defaults from the base `openg2p-registry` chart. This means:
+The chart description explicitly records a key architectural migration: it was previously a thin wrapper over the `openg2p-registry` base chart, delegating all templates and defaults upstream. That dependency was eliminated — the base chart's templates and defaults now live directly in the farmer-registry chart. The stated reason (inferred from the Chart.yaml comment) is self-sufficiency: a single chart that can be installed without a separate base chart dependency, simplifying versioning and per-vertical customisation.
 
-1. Platform improvements (security patches, new features, API upgrades) propagate to the Farmer Registry by bumping the base chart dependency — no parallel maintenance burden.
-2. The Farmer Registry can be stood up in a new context by supplying only domain-specific overrides, keeping the deployment surface narrow.
-3. Other vertical registries (e.g., National Social Registry) can follow the same pattern, making the extension model reusable across domains.
+AWE (approval workflow engine) was deliberately removed from this chart's sub-dependencies and is now consumed as a shared instance from commons-services per environment. The comment in Chart.yaml names this explicitly: "AWE is no longer bundled here — it is installed once per environment by commons-services." This avoids running N AWE instances for N registry deployments.
 
-The branch-equals-version convention (`0.0.0-develop` on the `develop` branch, dropping the `-develop` suffix on release) ties chart version to source branch, simplifying CI and dependency tracking between the wrapper and base chart.
+The HMAC secret for AWE callbacks is provisioned via a standalone Kubernetes Secret template rather than through `postgres-init`. The chart comments document the specific bug this avoids: reusing `postgres-init.databases` for a non-DB secret caused (a) duplicate Job names that failed under Helm 4 server-side apply, and (b) `postgres-init`'s idempotent `ALTER USER ... WITH PASSWORD` overwriting the registry user's password with the HMAC value on reinstall.
+
+The release-name length is hard-capped at 18 characters. The cap is derived from the worst-case Job name pattern (`<release>-idgen-pg-init-<release>-idgenerator`), which doubles the release name and must fit in Kubernetes' 63-character label-value limit. The validation template (`_validate.tpl`) enforces this upfront with a clear error rather than allowing a cryptic mid-install failure.
 
 ## State and lifecycle
 
-The Farmer Registry inherits the base platform's lifecycle model. No Farmer-Registry-specific state machine is visible in the structural files. The DB seed job (`dbSeed`) runs once after pod startup to load register definitions, schemas, attribute lookups, and (optionally) sample data; it is a one-shot Kubernetes Job, not a long-running service.
+The db-seed Job models a two-phase readiness gate:
+1. Waits for PostgreSQL to accept connections (`pg_isready`).
+2. Polls each enabled API's `/ping` endpoint until all return 200 — because the APIs run Alembic migrations on startup and create the schema before the seed can run.
+
+Only after both gates pass does the seed container execute SQL scripts and optionally upload sample data, profile images, and Jinja templates to MinIO.
+
+The iam-register Job runs post-install/post-upgrade (after keycloak-init, weight 20) and self-registers the registry instance into the IAM service. It retries token acquisition and registration separately, tolerating the Keycloak client still being provisioned when the Job starts.
+
+The AWE callback HMAC secret is provisioned with `helm.sh/resource-policy: keep` — it persists across reinstalls and is lookup-guarded to avoid overwriting the value that the AWE `callback_secret` table and the staff-portal-api signer must agree on.
 
 ## Dependencies
 
-**Internal (OpenG2P):**
-- OpenG2P Registry Gen 2 core — the base platform this repo extends; all API, worker, UI, and infrastructure components come from there.
-- OpenG2P Registry Gen 2 Helm chart (`openg2p-registry`) — base chart pinned at `0.0.0-develop` on the develop branch.
+**Internal OpenG2P:**
+- OpenG2P Registry platform (the codebase this chart's images are built from)
+- AWE (Approval Workflow Engine) — shared per-environment instance from commons-services; not bundled
+- Partner Management service — source of partner public keys for DCI signature verification
+- Consent Manager — optional PDP endpoint for consent enforcement
+- IAM service (OpenG2P IAM) — application registration and permission catalogue
 
 **External:**
-- PostgreSQL — primary data store (connection via `global.postgresqlHost`).
-- Keycloak — OIDC identity provider for all components (connection via `global.keycloakBaseUrl`).
-- Redis — message broker for Celery workers (provided by the base chart). (The base chart README's mention of "rabbitmq" is stale; OpenG2P uses Redis as the Celery broker.)
-- ID Generator service — issues foundational `farmer` and `household` IDs.
+- PostgreSQL — registry database and master-data database (geo reference)
+- Redis — Celery broker (via `redis` sub-chart, conditionally enabled)
+- Keycloak — OIDC IdP; initialised via `keycloak-init` sub-chart
+- MinIO — S3-compatible object storage for profile images and Jinja templates (external, accessed via `global.minioHost`)
+- `openg2p-id-generator` — ID generation service (bundled as sub-chart alias `idgenerator`)
+- Bitnami `common` chart (v2.30.0) — shared Helm helpers
+- `postgres-init` (v1.2.0) — database and user bootstrap
 
 ## Cross-layer flows
 
-- Agricultural programme enrolment flow (farmer lookup → eligibility check → programme enrolment) — no flow page exists yet.
-- Partner data ingest flow (external partner submits farmer data via Partner API → base platform classifies and enriches → change request raised) — no flow page exists yet.
-- DB seed bootstrap flow (Helm install → dbSeed Job → register definitions + sample data loaded into PostgreSQL) — no flow page exists yet.
+- DCI partner data request (Partner API receives a DCI-envelope search request, verifies signature against Partner Management keys, optionally enforces consent via Consent Manager, returns farmer records) — no flow page exists yet.
+- Farmer record change-request and approval via AWE (staff portal submits a change request, AWE approval workflow runs, HMAC-signed webhook triggers staff-portal-api callback to apply the approved change) — no flow page exists yet.
+- DB seed and schema initialisation (APIs start → run Alembic migrations → db-seed job polls /ping → seeds SQL, images, templates) — no flow page exists yet.
+- IAM self-registration (post-install Job obtains Keycloak client-credentials token → posts roles/permissions payload to IAM staff-portal API) — no flow page exists yet.
 
 ## Deployment shape
 
-Five services plus one job, all Kubernetes workloads provisioned by the base chart templates:
+Seven workload types per installation: `staffPortalApi`, `staffPortalUi`, `partnerApi`, `benePortalApi`, `celeryBeatProducer`, `celeryWorker` (all Deployments with HPA support), plus `idgenerator` (sub-chart Deployment). Two post-install/post-upgrade Jobs: `db-seed` and `iam-register`. Traffic is routed via Istio Gateway and VirtualService per API service.
 
-| Service | Image |
-|---|---|
-| Staff Portal API | `openg2p/openg2p-farmer-registry-staff-portal-api` |
-| Partner API | `openg2p/openg2p-farmer-registry-partner-api` |
-| Staff Portal UI | `openg2p/openg2p-farmer-registry-staff-portal-ui` |
-| Celery Worker + Beat | `openg2p/openg2p-farmer-registry-celery` (single image, mode via env vars) |
-| DB Seed (Job) | `openg2p/openg2p-farmer-registry-db-seed` |
+The Rancher catalog annotation (`catalog.cattle.io/certified: partner`) indicates this chart is published to the OpenG2P Helm registry and surfaced in Rancher's UI catalog.
 
-The wrapper chart carries no templates of its own — all Kubernetes manifests originate from the base `openg2p-registry` dependency. The Rancher catalog annotation (`catalog.cattle.io/certified: partner`) marks it as installable via the Rancher UI. Sample data loading is controlled by `openg2p-registry.dbSeed.loadSampleData`; the helm README recommends enabling it only for dev/test installs.
+Configuration surface is large (~40 Rancher questions): hostname, PostgreSQL, Keycloak, MinIO, per-component image tags, consent and partner-signature toggles, AWE globals, ID generator config, and db-seed data-loading flags.
 
-Point at `helm/openg2p-farmer-registry/` for the full chart. The base chart helm chart (`openg2p-registry`) carries all deployment templates; see the base platform entity for infrastructure detail.
+See `helm/openg2p-farmer-registry/Chart.yaml` for sub-chart versions, and `helm/openg2p-farmer-registry/templates/` for the full Kubernetes manifest templates.
 
 ## Where to read deeper
 
-- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml` — dependency declaration and versioning convention.
-- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/values.yaml` — image overrides and ID type configuration; the complete list of what this wrapper contributes over the base chart.
-- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/README.md` — operator install instructions and upgrade path.
-- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/questions.yaml` — Rancher UI form structure; reveals what operator-facing knobs exist.
-- `farmer-extension/src/` (not ingested) — SQLAlchemy models, Pydantic schemas, domain services, ID generator config, and sample SQL for the full domain model.
+- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml` — sub-chart dependencies, architectural migration notes, versioning scheme
+- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/questions.yaml` — full operator configuration surface (Rancher UI questions)
+- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/_validate.tpl` — release-name length constraint and derivation
+- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/awe-callback-hmac-secret.yaml` — HMAC secret provisioning rationale (well-commented)
+- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/db-seed/job.yaml` — two-phase readiness gate and seed data options
+- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/iam-register/job.yaml` — self-registration flow and retry logic

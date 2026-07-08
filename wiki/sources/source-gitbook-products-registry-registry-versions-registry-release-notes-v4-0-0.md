@@ -5,7 +5,13 @@ slug: >-
   source-gitbook-products-registry-registry-versions-registry-release-notes-v4-0-0
 sources:
   - gitbook/products/registry/registry/versions/registry-release-notes-v4.0.0.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-iam-service
+  - entity-id-generator
+  - entity-openg2p-deployment
+  - entity-openg2p-iam-service
+  - entity-registry-platform
 tags:
   - registry
   - release-notes

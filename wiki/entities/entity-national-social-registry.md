@@ -2,109 +2,156 @@
 title: National Social Registry (NSR)
 type: entity
 slug: entity-national-social-registry
-commit_sha: 2df31fb768261bca67158dd94fd83c23155495f4
+commit_sha: 87fb3a76050d5d7ef45f3e900b0928074201a6b1
 sources:
   - raw/repos/national-social-registry/README.md
   - raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml
-  - raw/repos/national-social-registry/helm/openg2p-nsr/README.md
   - raw/repos/national-social-registry/helm/openg2p-nsr/questions.yaml
+  - raw/repos/national-social-registry/helm/openg2p-nsr/templates/_helpers.tpl
+  - raw/repos/national-social-registry/helm/openg2p-nsr/templates/_validate.tpl
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/awe-callback-hmac-secret.yaml
   - >-
     raw/repos/national-social-registry/helm/openg2p-nsr/templates/db-seed/job.yaml
-  - raw/repos/national-social-registry/helm/openg2p-nsr/templates/_validate.tpl
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/iam-register/job.yaml
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/iam-register/configmap.yaml
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/bene-portal-api/deployment.yaml
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/celery-beat-producer/deployment.yaml
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/celery-worker/deployment.yaml
 related:
-  - entity-farmer-registry
+  - entity-audit-manager
+  - entity-id-generator
+  - entity-keycloak-init
+  - entity-awe
 tags:
   - registry
-  - social-protection
-  - national
+  - social-registry
+  - nsr
   - helm
-  - kubernetes
   - python
-created: 2026-06-10T00:00:00.000Z
-updated: 2026-06-10T00:00:00.000Z
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/README.md
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/README.md
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/Chart.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/Chart.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/README.md
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/questions.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/questions.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/_helpers.tpl
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/templates/db-seed/job.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/_validate.tpl
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/helm/openg2p-nsr/templates/_validate.tpl
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/awe-callback-hmac-secret.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/db-seed/job.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/iam-register/job.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/iam-register/configmap.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/bene-portal-api/deployment.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/celery-beat-producer/deployment.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/87fb3a76050d5d7ef45f3e900b0928074201a6b1/helm/openg2p-nsr/templates/celery-worker/deployment.yaml
 ---
 ## Purpose
 
-The National Social Registry (NSR) is a concrete instantiation of the OpenG2P Registry Platform tuned for a government's national-level registry of poor and vulnerable individuals and households. It serves as the foundational data store for targeting, enrolment, and delivery of social protection programmes. The repository is explicitly labelled a "prototype," positioning it as the reference configuration for how the OpenG2P Registry Platform should be deployed at national scale rather than a final production product. NSR extends the base platform with NSR-specific SQLAlchemy models, Pydantic schemas, domain services, an ID generator configuration, and seeding scripts, while packaging the full stack into a self-sufficient Helm chart.
+The National Social Registry (NSR) is a government-grade prototype registry built directly on top of the OpenG2P Registry Platform. Its role in the OpenG2P stack is to serve as the canonical implementation of a country-level social registry: it aggregates household and individual registrant data from multiple ingestion channels (staff-driven onboarding, partner API submissions, beneficiary self-registration), assigns stable registry IDs, and exposes that data for downstream use by social protection programmes. NSR is the reference deployment that validates the OpenG2P registry stack's fitness for national-scale operation, including IAM integration, audit trails, asynchronous processing, and automated workflow approval.
 
 ## Public surface
 
-NSR exposes four HTTP API processes — staffPortalApi (internal staff operations), partnerApi (external programme partners), benePortalApi (beneficiary self-service), and staffPortalUi (browser frontend) — each behind its own Istio Gateway and VirtualService. No OpenAPI spec is present in this repository's structural files; the endpoint surface is defined by the underlying OpenG2P Registry Platform that `nsr-extension` extends. Per-component enable toggles (exposed via Rancher `questions.yaml`) allow any API process to be omitted in a deployment.
+NSR exposes four distinct API surfaces, each running as its own Kubernetes Deployment:
 
-Notable asymmetry: celeryBeatProducer and celeryWorker run as separate Kubernetes Deployments from the **same Docker image** (`openg2p-nsr-celery`), with mode selected at runtime by environment variables. This single-image / dual-mode pattern minimises image build surface at the cost of coupling the beat and worker release cycle.
+- **Staff Portal API** — the primary back-office interface for registry staff. Handles data entry, change-request management, search, document management, and ID assignment.
+- **Staff Portal UI** — a web frontend served alongside the Staff Portal API.
+- **Partner API** — an ingestion endpoint for trusted external partners submitting bulk or individual registrant data; the entry point for the partner ingest flow.
+- **Beneficiary Portal API** — a self-service surface for registered individuals and households to view or update their own records.
+
+All API components expose a `/ping` health endpoint that the `db-seed` Job polls before seeding. No OpenAPI spec was present in the ingested structural files; for endpoint details, consult the Docker image source repositories for each component.
+
+The IAM integration is notable: at every install and upgrade, a post-hook Job auto-registers this NSR instance with the IAM staff-portal API, pushing the application tile, roles, and `<resource>:<action>` permissions catalog. This allows multiple NSR instances to coexist in one Keycloak realm, each identified by its own `client_id` / `application_mnemonic`.
 
 ## Data model
 
-NSR owns two primary entity types — **individual** and **household** — each assigned a deterministic registry ID by the ID Generator. The explicit ID lengths (individual: 12 digits, household: 10 digits) are NSR's most visible domain configuration; the asymmetric lengths reflect the national registry's numbering convention for distinguishing the two entity types at a glance.
+NSR owns two primary data stores and depends on two external ones:
 
-The `nsr-extension` Python package adds NSR-specific sub-tables on top of the base registry schema (models, schemas, and meta-data SQL are housed there, not in this chart layer). The dbSeed Job optionally loads 100 households + 500 individuals of sample data, 500 profile images into MinIO, and Jinja document templates into a MinIO bucket. Document templates are stored in object storage rather than PostgreSQL, making template updates a MinIO operation rather than a database migration.
+- **Registry DB (PostgreSQL)** — the core store: households, individuals, and NSR-specific extension tables. Tables are created by the API services on startup (not by migrations run at deploy time); the db-seed Job deliberately waits for all APIs to be healthy before seeding, to ensure the schema exists.
+- **Master Data DB (PostgreSQL)** — geo reference data (administrative divisions). This database belongs to the `commons-services` release; NSR holds credentials to it but does not own or migrate it. The db-seed Job optionally loads geo data here (`LOAD_GEO_DATA` flag).
+- **MinIO (S3)** — object store for individual profile images (up to 500 in sample data) and Jinja2 document templates. NSR generates pre-signed S3 URLs that browsers follow directly, so the MinIO API endpoint must be reachable from end-user browsers, not just from within the cluster.
+- **AWE DB (PostgreSQL)** — the Automated Workflow Engine's own database. NSR's db-seed Job seeds AWE configuration rows (including the `callback_secret` row for HMAC validation), but the AWE service itself is deployed and owned by commons-services.
 
-Full column-level schema: see `nsr-extension/` (not ingested as structural files in this pass) and the base registry platform's migration files.
+The sample data set (loadable via `dbSeed.loadSampleData`) comprises 100 households and 500 individuals, used for demos and testing.
 
 ## Rationale
 
-NSR owns its Helm chart templates directly rather than delegating to the `openg2p-registry` base chart — the README documents this explicitly as an intentional change. The trade-off is that upstream base-chart improvements must be manually ported, but NSR gains the ability to evolve its deployment shape without being gated on changes to the shared base chart. This is appropriate for a product expected to diverge from the generic registry over time.
+**Self-sufficient Helm chart**: The NSR chart was formerly a thin wrapper around the `openg2p-registry` base chart, inheriting its templates and defaults. It was restructured to absorb those templates directly, decoupling NSR's release cycle from the base chart's. This lets NSR carry NSR-specific ID generator configuration and Docker image references without requiring a coordinated base-chart release.
 
-The 18-character hard cap on Helm release names is enforced by `_validate.tpl` rather than discovered at mid-install. The root cause is that postgres-init Jobs embed the release name twice in `metadata.name`, causing the Kubernetes-injected `batch.kubernetes.io/job-name` label to overflow the 63-character ceiling with release names longer than 18 characters. The guard converts a cryptic mid-install API error into an upfront actionable message.
+**AWE as a shared service**: AWE is intentionally not bundled in the NSR chart. The Helm chart comment makes this explicit: AWE is installed once per environment by `commons-services`, and all registries in that environment share one instance. This avoids per-registry AWE DB proliferation and simplifies AWE upgrades.
 
-The db-seed Job uses a two-stage init-container sequence — wait for PostgreSQL readiness, then poll each API's `/ping` endpoint — because the APIs create database tables via ORM on startup. Seeding SQL before the APIs have finished initialising would find an empty schema and fail.
+**HMAC secret as a first-class hook resource**: The AWE callback HMAC secret was previously abused via a second `postgres-init.databases` entry, which caused two problems: duplicate Job names under Helm 4 server-side apply, and the postgres-init script overwriting the registry DB user's password with the HMAC value. The secret is now minted as a dedicated pre-install/pre-upgrade hook with `resource-policy: keep`, ensuring stability across reinstalls.
+
+**WebSub disabled by default**: The `websub` and `websub-consolidator` sub-charts (sourced from MOSIP's Helm repo, not OpenG2P's) require an external Kafka broker and a WebSub config-server that this chart does not provision. They are opt-in for deployments that bring their own event infrastructure.
+
+**18-character release name cap**: A hard Helm validation guard enforces release names of ≤ 18 characters. The constraint comes from Kubernetes' 63-character limit on the auto-injected `batch.kubernetes.io/job-name` pod label; with the chart's DB-name template, longer release names cause `helm install` to fail mid-way. The guard converts this into an upfront, actionable error.
 
 ## State and lifecycle
 
-NSR's per-registrant lifecycle (individual/household enrolment states, programme membership) lives in the base registry platform. NSR-specific lifecycle visible in this repository:
+The db-seed Job implements a sequenced startup protocol that reflects the dependency order of the NSR stack:
 
-- **dbSeed Job**: `post-install,post-upgrade` Helm hook with `before-hook-creation` delete policy. Re-runs idempotently on every `helm upgrade`. The three load flags (`loadSampleData`, `loadImages`, `loadTemplates`) are independent booleans with a soft dependency chain (images require sample data; templates require a reachable MinIO host) that the chart does not enforce — misconfiguration silently produces an incomplete seed without failing the Job.
-- **ID Generator**: stateless service called during record creation; no lifecycle state of its own, but individual and household IDs are immutable once assigned.
+1. **Wait for PostgreSQL** — polls `pg_isready` until the registry DB accepts connections.
+2. **Wait for API pods** — polls each enabled API's `/ping` endpoint; Celery Beat and Celery Worker have no HTTP endpoint and are assumed ready once APIs are up.
+3. **Wait for AWE** (if AWE enabled) — polls AWE's `/v1/awe/health` endpoint.
+4. **Seed** — runs SQL scripts, optionally loads sample data, uploads images to MinIO, uploads Jinja templates to MinIO.
+
+The IAM registration Job (running after db-seed) is retry-based: it first polls the IAM staff-portal API (`/ping`), then acquires a Keycloak `client_credentials` token with retries, then posts the registration payload with retries. This tolerates the Keycloak client still provisioning when the Job starts.
 
 ## Dependencies
 
-**Internal OpenG2P:**
-- OpenG2P Registry Platform (`openg2p-registry-gen2-core`) — base models, REST APIs, Celery tasks, and migrations that `nsr-extension` extends
-- OpenG2P ID Generator — subchart (`idgenerator` alias, v1.0.0) that assigns 12-digit individual and 10-digit household registry IDs
-- OpenG2P Approval Workflow Engine (AWE) (`openg2p-awe` subchart, v0.0.0-develop) — multi-stage record-management/change-request approval workflow, installed as part of the Registry platform
-- OpenG2P Audit Manager — a separate service (not the `openg2p-awe` chart); the Staff Portal API emits audit events to it via `global.auditManagerUrl` (e.g. `http://commons-services-auditmanager:80`), gated by `global.auditEnabled`
+**Internal (OpenG2P)**:
+- [[entity-id-generator]] — bundled as a sub-chart; issues stable individual and household IDs with NSR-specific configuration (12-digit individual, 10-digit household by default).
+- [[entity-keycloak-init]] — bundled as a sub-chart; provisions the Keycloak realm, OIDC client, and client secret at install time.
+- [[entity-awe]] — consumed as a shared service from commons-services; NSR seeds AWE configuration and registers an HMAC callback secret but does not deploy AWE itself.
+- [[entity-audit-manager]] — optional; staff-portal-api emits audit events to a shared Audit Manager instance when `global.auditEnabled` is true and `global.auditManagerUrl` is configured. Available from staff-portal-api 1.1.x onwards.
+- IAM (OpenG2P Identity and Access Management) — receives the NSR application tile and permissions catalog via the `iam-register` post-install Job.
 
-**External:**
-- PostgreSQL — primary relational store
-- Redis (v19.6.4 subchart) — Celery task broker
-- Keycloak (keycloak-init v1.1.1 subchart) — OIDC authentication for all API surfaces
-- MinIO — object storage for profile images and Jinja document templates; the Staff Portal API generates pre-signed S3 URLs that browsers follow directly, so the MinIO API endpoint must be externally reachable (not the console endpoint)
+**External**:
+- PostgreSQL — registry DB, master data DB, AWE DB (all external; `postgres-init` sub-chart handles DB/user creation, optionally enabled).
+- Redis — Celery broker between `celery-beat-producer` and `celery-worker`; bundled as a sub-chart dependency, conditionally enabled.
+- MinIO (S3-compatible) — profile images and Jinja templates; must be reachable from end-user browsers for pre-signed URL flows.
+- Keycloak — OIDC identity provider; `keycloak-init` sub-chart provisions the per-release client.
+- Kafka + WebSub config-server — required only when `websub`/`websub-consolidator` are enabled; not provisioned by this chart.
 
 ## Cross-layer flows
 
-- Partner data ingest via partnerApi — no flow page exists yet
-- Staff portal record management and change-request approval workflow — no flow page exists yet
-- Beneficiary self-service data access via benePortalApi — no flow page exists yet
+- Partner data ingestion via Partner API into the registry DB — no flow page exists yet.
+- Beneficiary self-registration or record update via Beneficiary Portal API — no flow page exists yet.
+- Audit event emission from staff-portal-api operations to the Audit Manager — no flow page exists yet.
+- AWE workflow approval callback (webhook from AWE to staff-portal-api, HMAC-validated) — no flow page exists yet.
 
 ## Deployment shape
 
-NSR runs as five long-running Deployments (staffPortalApi, partnerApi, benePortalApi, staffPortalUi, celeryBeatProducer, celeryWorker) plus one post-install/upgrade Job (dbSeed), all in a single Kubernetes namespace behind an Istio service mesh. Each API Deployment has an accompanying Gateway and VirtualService; Celery processes have neither (no external HTTP surface).
+Six application Deployments in a single Helm release: `staff-portal-api`, `staff-portal-ui`, `partner-api`, `bene-portal-api`, `celery-beat-producer`, `celery-worker`. Two post-install/post-upgrade Jobs: `db-seed` (hook-weight 10) and `iam-register` (hook-weight 20). Optional sub-chart Deployments: `postgres-init` (Job), `redis`, `openg2p-id-generator`, `keycloak-init`.
 
-A cross-repo image dependency exists: the staffPortalUi image (`openg2p/openg2p-registry-staff-portal-ui`) is built by the `registry-platform` repository, not this one. NSR's own CI builds the remaining five images (staffPortalApi, partnerApi, celeryBeatProducer/Worker, dbSeed).
+Traffic ingress is via Istio Gateway + VirtualService per component; each API component has its own Gateway/VirtualService templates. The Rancher catalog integration is built into the chart annotations for UI-driven deployments.
 
-The chart is Rancher catalog-certified (≥ Kubernetes 1.23) with a `questions.yaml` for guided UI installs. The Rancher form covers hostnames, per-component toggles, image overrides, db-seed flags, and audit manager settings; full values are in `values.yaml`.
+Helm release names are hard-capped at 18 characters. Versioning is branch-driven: the CI `helm-publish` workflow derives the SemVer from the branch name and overrides the chart `version` field at package time; the `version: 1.0.0` in `Chart.yaml` is a local-only placeholder.
 
-Release names are hard-capped at 18 characters; see `_validate.tpl` for the constraint derivation.
+Configuration surface is exposed via `helm/openg2p-nsr/questions.yaml` for Rancher-based deployments; key globals are `registryHostname`, `postgresqlHost`, `keycloakBaseUrl`, and `minioHost`.
 
 ## Where to read deeper
 
-- `raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml` — subchart dependency versions, conditionals, and Rancher annotations
-- `raw/repos/national-social-registry/helm/openg2p-nsr/README.md` — installation procedure, image table, and ID type YAML snippet
-- `raw/repos/national-social-registry/helm/openg2p-nsr/questions.yaml` — full operator-facing configuration surface (Rancher UI questions)
-- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/db-seed/job.yaml` — db-seed init-container sequencing logic, MinIO env vars, and sample-data flag wiring
-- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/_validate.tpl` — release-name length constraint with arithmetic derivation in comments
-- `nsr-extension/` (not ingested) — NSR-specific SQLAlchemy models, Pydantic schemas, domain services, and meta-data SQL
+- `raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml` — dependency graph, sub-chart versions, design rationale comments.
+- `raw/repos/national-social-registry/helm/openg2p-nsr/questions.yaml` — full configuration surface; authoritative list of operator-facing knobs.
+- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/db-seed/job.yaml` — startup sequencing, seed flags, and multi-DB credential wiring.
+- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/iam-register/job.yaml` — IAM auto-registration flow, retry logic, payload substitution.
+- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/awe-callback-hmac-secret.yaml` — HMAC secret lifecycle and the rationale comment explaining the prior postgres-init abuse.
+- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/_validate.tpl` — release-name length guard with derivation of the 18-char limit.

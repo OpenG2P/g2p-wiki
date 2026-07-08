@@ -4,7 +4,8 @@ type: source
 slug: source-sites-news-media
 sources:
   - sites/news-media.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - openg2p
   - news

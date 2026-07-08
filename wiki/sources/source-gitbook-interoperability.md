@@ -1,60 +1,72 @@
 ---
-title: Interoperability — OpenG2P Open Standards Interfaces
+title: Interoperability — OpenG2P Open Standards
 type: source
 slug: source-gitbook-interoperability
 sources:
   - gitbook/interoperability.md
-related: []
+related:
+  - entity-g2p-bridge
+  - entity-pbms
+  - entity-spar
 tags:
   - interoperability
   - standards
   - g2p-connect
   - dci
   - govstack
-  - open-standards
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - spar
+  - g2p-bridge
+  - pbms
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: high
-source_hash: 678c6476fab260ce134ac7e1422a6d87476b3a3ef879fa379e5c52b177efbf40
+source_hash: 3b41f68d409708d7a3aa1d809042c7aa01c2e6f8d1e1f2f3724ddbf0dccea2ad
 source_urls:
   - 'https://docs.openg2p.org/latest/interoperability'
 ---
 ## Origin
 
-GitBook page `gitbook/interoperability.md` — the top-level Interoperability overview in the OpenG2P documentation.
+GitBook page at `gitbook/interoperability.md`, part of the OpenG2P documentation site, describing the platform's interoperability design principle and the open standards it has implemented.
 
 ## Summary
 
-Interoperability is stated as a fundamental design principle for OpenG2P, with the team actively participating in initiatives such as G2P Connect, DCI, and GovStack from the outset. The source enumerates seven open standards that have been implemented across specific OpenG2P products, covering identity mapping, disbursement, registry access, verifiable credentials, object storage, QR-code identity, and authentication. Each standard is mapped to one or more OpenG2P components, making this the canonical reference for which products implement which interoperability interface.
+Interoperability is a foundational design principle for OpenG2P, explicitly chosen from the outset to avoid proprietary integration methods when connecting with Digital Public Goods and external systems. OpenG2P has participated in initiatives including G2P Connect, DCI, and GovStack. The platform implements seven open standards covering identity mapping, disbursement, registry queries, verifiable credentials, object storage, QR code encoding, and authentication.
 
 ## Key claims
 
-- Interoperability is a founding design principle; OpenG2P deliberately avoids proprietary or custom integration methods.
-- OpenG2P participates in G2P Connect, DCI, and GovStack interoperability efforts.
-- G2P Connect ID Mapper APIs are implemented by SPAR.
-- G2P Connect Disbursement APIs are implemented by G2P Bridge and PBMS.
-- G2P Connect Registry APIs are implemented by PBMS and Social Registry.
-- W3C Verifiable Credentials are implemented in e-Voucher and e-Card.
+- Interoperability is described as a "fundamental design principle" in OpenG2P, not an afterthought.
+- OpenG2P has actively participated in G2P Connect, DCI, and GovStack interoperability initiatives.
+- The G2P Connect ID Mapper API is implemented by SPAR (Social Payments Account Registry).
+- The G2P Connect Disbursement APIs are implemented by G2P Bridge and PBMS.
+- The G2P Connect Registry APIs are implemented by PBMS and Social Registry.
+- W3C Verifiable Credentials are used for e-Voucher and e-Card functionality.
 - S3 APIs are used for the document store.
-- CWT (RFC 8392) is used for QR Code Scan of ID.
+- CWT (RFC 8392) is used for QR code scanning of IDs.
 - OpenID Connect is used for authentication.
 
 ## Terminology introduced
 
-- **G2P Connect** — an interoperability initiative defining open API specs for G2P payments, identity mapping, and registry access; OpenG2P implements its ID Mapper, Disbursement, and Registry API specs.
+- **G2P Connect** — an interoperability initiative whose specs cover ID mapping, disbursement, and registry APIs; OpenG2P implements these specs.
 - **DCI** — Digital Convergence Initiative; an interoperability effort OpenG2P participates in.
-- **GovStack** — an interoperability and digital public goods initiative OpenG2P engages with.
-- **CWT** — CBOR Web Token (RFC 8392); used by OpenG2P for QR Code Scan of ID.
+- **GovStack** — another interoperability initiative OpenG2P is engaged with.
+- **SPAR** — Social Payments Account Registry; implements G2P Connect ID Mapper APIs.
+- **G2P Bridge** — implements G2P Connect Disbursement APIs.
+- **PBMS** — implements both G2P Connect Disbursement and Registry APIs.
+- **CWT** — CBOR Web Token (RFC 8392); used for QR code scan of IDs.
+- **e-Voucher / e-Card** — disbursement modalities using Verifiable Credentials.
 
 ## Cross-references
 
-- SPAR (Social Payments Account Registry) — implements G2P Connect ID Mapper APIs
-- G2P Bridge — implements G2P Connect Disbursement APIs
-- PBMS — implements G2P Connect Disbursement APIs and G2P Connect Registry APIs
-- Social Registry — implements G2P Connect Registry APIs
-- e-Voucher — implements W3C Verifiable Credentials
-- Document store — uses S3 APIs
+- SPAR (Social Payments Account Registry)
+- G2P Bridge
+- PBMS (Payments and Benefits Management System)
+- Social Registry
+- G2P Connect (external specification initiative)
+- DCI (Digital Convergence Initiative)
+- GovStack
 
 ## Notes for synthesis
 
-The source is a high-level table; it names the standard and the implementing component but provides no architectural detail on how each integration works. Synthesis of entity pages for SPAR, G2P Bridge, PBMS, and Social Registry should cross-reference this page as the authoritative mapping of standards to components. The entry for "Social Registry" links to an `_Archive` path, suggesting that component may be deprecated or superseded — worth flagging when synthesising the Social Registry entity.
+- The source lists e-Voucher as an archived (`_archive`) path, suggesting it may be a legacy or deprecated feature; synthesis passes touching PBMS or disbursement modalities should flag this.
+- Social Registry's G2P Connect Registry API implementation is also referenced via an archive path, warranting a check on whether that capability is current or legacy.
+- No versioning information is given for most standards (e.g., which OpenID Connect version, which VC data model version), except G2P Connect specs which include version numbers (v1.0.0).

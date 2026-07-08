@@ -4,53 +4,64 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-postgres-init-helm-chart
 sources:
   - gitbook/deployment/deployment-guide/postgres-init-helm-chart.md
-related: []
+related:
+  - concept-openg2p-deployment
+  - entity-openg2p-deployment
+  - entity-pbms
+  - entity-postgres-init
 tags:
   - deployment
   - postgresql
   - helm
+  - kubernetes
   - infrastructure
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: high
-source_hash: e04a5c13bb3a73ce71d64bc864bad077128e3c45cede1a71a16a71a752a48803
+source_hash: 78ea5bdb4a677b7a6df76716122709cc21335cb6f7b295c3c22d683859c0d6bb
 source_urls:
   - >-
     https://docs.openg2p.org/latest/deployment/deployment-guide/postgres-init-helm-chart
+external_refs:
+  - kind: jira
+    key: G2P-5186
+    url: 'https://openg2p.atlassian.net/browse/G2P-5186'
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/deployment-guide/postgres-init-helm-chart.md`, documenting the `postgres-init` Helm chart from the OpenG2P GitHub repository.
+GitBook documentation page at `gitbook/deployment/deployment-guide/postgres-init-helm-chart.md`, describing the `postgres-init` Helm chart from the `github.com/openg2p/postgres-init` repository.
 
 ## Summary
 
-The `postgres-init` Helm chart was created to provision databases on an existing PostgreSQL server as a prerequisite step before installing OpenG2P modules. It was motivated by a shift in the OpenG2P deployment model where a single shared PostgreSQL instance serves an entire namespace/sandbox, replacing the older pattern of each module (Registry, PBMS via Odoo) spinning up its own PostgreSQL pod. The chart handles database creation, user creation, Kubernetes secret creation, and optional extension installation, and is designed to be idempotent. It is embedded within individual module deployment Helm charts so operators typically do not invoke it standalone. The most recent stable version is 1.1.0 (Jan 2026), with a development version as of May 2026 adding GitHub Actions CI.
+The `postgres-init` Helm chart was created to provision databases on an existing PostgreSQL server as part of the new OpenG2P deployment model, where a single shared PostgreSQL instance serves an entire sandbox or namespace. It replaces the previous pattern where modules like Registry and PBMS each ran their own PostgreSQL pod. The chart creates one or more databases, a DB user, a Kubernetes secret containing the user password, and optionally installs PostgreSQL extensions. The init script is idempotent — re-running it against already-provisioned databases is safe and exits cleanly. The Kubernetes secret is set to `keep` mode so it survives Helm uninstalls, matching the persistence of the database itself. In production, the PostgreSQL host is an external storage-node instance, not an in-cluster service.
 
 ## Key claims
 
-- The chart assumes a PostgreSQL server is already running; it does not install PostgreSQL.
-- A single PostgreSQL server instance is now the standard for a given OpenG2P sandbox/namespace/deployment.
-- The chart can create one or more databases, one DB user, a Kubernetes secret for the user password, and install extensions (e.g., `pg_trgm`).
-- The DB user secret is set to `keep` mode on Helm uninstall, so it persists even after the chart is removed — because the database itself persists.
-- The init script is idempotent: re-running it when the database and user already exist is a no-op.
-- Tearing down completely requires manual deletion of the database, DB user, and Kubernetes secret after `helm uninstall`.
-- The chart is embedded in the module-level deployment Helm charts; direct CLI invocation is not normally needed.
-- Version 1.0.0 (Jan 2026) introduced the base feature set; 1.1.0 (Jan 2026) added extension support and fixed an upgrade bug in `secrets.yaml`; `0.0.0-develop` (May 2026) added GitHub Actions CI and fixed an overly long Job name.
+- OpenG2P's current deployment model uses **one shared PostgreSQL server per sandbox/namespace**, replacing per-module PostgreSQL pods.
+- The chart creates databases, a single DB user, and a Kubernetes secret; it also installs optional extensions such as `pg_trgm`.
+- The init script is **idempotent**: existing databases and users are left untouched on re-runs.
+- The generated Kubernetes secret uses `keep` mode so it is not deleted when the Helm chart is uninstalled.
+- In production, `postgresql.host` must point to the external storage-node address, not the in-cluster `commons-postgresql` service.
+- Superuser credentials are read from the `commons-postgresql` Kubernetes secret (created by the environment-provisioning stage).
+- The chart is typically **embedded inside module deployment charts** and does not need to be run from the command line directly.
+- Tear-down requires manual deletion of the database, DB user, and Kubernetes secret; Helm uninstall alone is insufficient.
+- Version 1.2.0 (stable, Jun 2026) adds job-name truncation to meet the 63-character Kubernetes label limit, re-syncs the DB user password on every run for idempotency, and converts the Job from a Helm hook to a regular resource to avoid deadlocks when PostgreSQL is in the same release.
 
 ## Terminology introduced
 
-- **postgres-init** — the OpenG2P Helm chart responsible for pre-provisioning databases on a shared PostgreSQL server before module installation.
-- **`keep` mode** (Helm secret) — a Helm resource policy that prevents a resource from being deleted on `helm uninstall`.
-- **idempotent init** — the property that re-running the chart when resources already exist produces no change and exits cleanly.
+- **postgres-init** — the OpenG2P Helm chart responsible for pre-creating databases and users on a shared PostgreSQL server before module installation.
+- **commons-postgresql** — the Kubernetes secret (and in-cluster service name) holding PostgreSQL superuser credentials, created by the environment-provisioning stage.
+- **keep mode** — a Helm secret policy that prevents the secret from being deleted on `helm uninstall`.
 
 ## Cross-references
 
-- OpenG2P Registry (uses this chart as a sub-chart for database provisioning)
-- PBMS (Odoo-based module, previously had its own PostgreSQL pod; now uses shared PostgreSQL via this chart)
-- OpenG2P deployment model (namespace-scoped shared PostgreSQL)
+- OpenG2P Registry (previously used its own PostgreSQL pod, now relies on the shared server provisioned by this chart)
+- PBMS (same history as Registry)
+- Kubernetes / Helm deployment infrastructure
+- Rancher (mentioned as one interface for manually deleting secrets during tear-down)
 
 ## Notes for synthesis
 
-- The shift from per-module PostgreSQL pods to a shared instance is a significant deployment architecture decision worth capturing in an entity or concept page on OpenG2P deployment topology.
-- The source does not specify which modules embed this chart or the exact version of the shared PostgreSQL used; entity pages for Registry and PBMS should confirm this.
-- The `0.0.0-develop` version date of 31-May-2026 appears to be in the future relative to today (2026-06-09), which is plausible given active development — flag if the date is suspect.
+- The version table lists 1.2.0 with a "Last modified" date of 23-Jun-2026, which is after the current date of 2026-07-07 only by a few weeks — plausible for a recently released version; no contradiction flagged.
+- The chart's idempotency claim is reinforced by the 1.2.0 changelog ("re-syncs the DB user password on every run → idempotent"), suggesting earlier versions may not have been fully idempotent for the password sync case — worth noting if entity pages discuss upgrade behaviour.
+- The hint block distinguishing in-cluster vs production host configuration is an important operational nuance that synthesis passes covering deployment topology should surface.

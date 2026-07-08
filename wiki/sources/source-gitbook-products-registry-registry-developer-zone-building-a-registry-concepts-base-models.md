@@ -8,7 +8,9 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/base-models.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-id-generator
 tags:
   - registry
   - gen2

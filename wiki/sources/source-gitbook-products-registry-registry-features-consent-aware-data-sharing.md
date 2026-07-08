@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-features-consent-aware-data-sharing
 sources:
   - gitbook/products/registry/registry/features/consent-aware-data-sharing.md
-related: []
+related:
+  - concept-consent-management
 tags:
   - registry
   - consent

@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-privacy-and-security-readme
 sources:
   - gitbook/privacy-and-security/README.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - security
   - privacy

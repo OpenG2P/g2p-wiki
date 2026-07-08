@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-deployment-upgrade-guide
 sources:
   - gitbook/products/registry/registry/deployment/upgrade-guide.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - registry
   - deployment

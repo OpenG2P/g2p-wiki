@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/troubleshooting/postgresql-database-not-starting-due-to-replication-checkpoint-error..md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - postgresql
   - deployment

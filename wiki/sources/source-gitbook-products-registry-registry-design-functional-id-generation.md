@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-products-registry-registry-design-functional-id-generation
 sources:
   - gitbook/products/registry/registry/design/functional-id-generation.md
-related: []
+related:
+  - entity-id-generator
+  - entity-openg2p-deployment
 tags:
   - registry
   - gen2

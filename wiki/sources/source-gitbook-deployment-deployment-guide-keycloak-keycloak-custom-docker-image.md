@@ -5,7 +5,9 @@ slug: >-
   source-gitbook-deployment-deployment-guide-keycloak-keycloak-custom-docker-image
 sources:
   - gitbook/deployment/deployment-guide/keycloak/keycloak-custom-docker-image.md
-related: []
+related:
+  - entity-openg2p-deployment
+  - entity-openg2p-helm
 tags:
   - keycloak
   - docker

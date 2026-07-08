@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/nfs-migration-migrating-pvcs-to-a-new-nfs-server.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - nfs

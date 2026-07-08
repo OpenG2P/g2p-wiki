@@ -4,7 +4,10 @@ type: source
 slug: source-gdrive-pdf-1gdijqbeusw9p7h9wlr0qwxiyfk5kepwy
 sources:
   - gdrive/pdf-1GDIjQBeusw9p7h9WLR0qWXiyFk5KEpwY.md
-related: []
+related:
+  - concept-openg2p-security
+  - entity-openg2p-deployment
+  - entity-pbms
 tags:
   - security
   - penetration-testing

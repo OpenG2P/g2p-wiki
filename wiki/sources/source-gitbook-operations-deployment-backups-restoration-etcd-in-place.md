@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-operations-deployment-backups-restoration-etcd-in-place
 sources:
   - gitbook/operations/deployment/backups/restoration/etcd-in-place.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - operations
   - deployment

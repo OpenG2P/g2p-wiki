@@ -6,7 +6,10 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-extensions/README.md
-related: []
+related:
+  - entity-id-generator
+  - entity-openg2p-staff-portal-ui
+  - entity-registry-platform
 tags:
   - registry
   - extensions

@@ -4,7 +4,8 @@ type: source
 slug: source-sites-index
 sources:
   - sites/index.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - openg2p
   - overview

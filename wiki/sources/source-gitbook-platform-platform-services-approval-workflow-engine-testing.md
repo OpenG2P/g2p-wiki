@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-platform-platform-services-approval-workflow-engine-testing
 sources:
   - gitbook/platform/platform-services/approval-workflow-engine/testing.md
-related: []
+related:
+  - entity-awe
 tags:
   - approval-workflow-engine
   - testing

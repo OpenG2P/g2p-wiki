@@ -1,69 +1,75 @@
 ---
-title: Farmer Registry — GitBook product page
+title: Farmer Registry (GitBook)
 type: source
 slug: source-gitbook-products-registry-farmer-registry
 sources:
   - gitbook/products/registry/farmer-registry.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-openg2p-deployment
+  - entity-registry-platform
 tags:
-  - farmer-registry
   - registry
+  - farmer
   - domain-model
-  - gitbook
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - helm
+  - deployment
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: high
-source_hash: 9e4d83eaba053009a264170bc82890d64e75c1b7cbdf6d04c49b4c6b5a4d93a4
+source_hash: d9bf3e0806bc30733b144865fa5b07891b4792092d67d1d6b1a67c1aa9638fa9
 source_urls:
   - 'https://docs.openg2p.org/latest/products/registry/farmer-registry'
 ---
 ## Origin
 
-GitBook product page at `gitbook/products/registry/farmer-registry.md`, part of the OpenG2P documentation for the Farmer Registry product.
+GitBook page at `gitbook/products/registry/farmer-registry.md` — product documentation for the Farmer Registry, a specialisation of the OpenG2P Registry Platform.
 
 ## Summary
 
-Farmer Registry is a deployment of the OpenG2P Registry Platform extended with farmer-specific domain models. It ships two registers — Farmer and Household — plus seven supporting tables (Household Member, Land, Crop, Livestock, Farm Inputs, Membership Details, Poverty Score), all defined in the `openg2p-registry-gen2-extensions` repository. The current release is version `1.1.0` (Helm wrapper chart, Docker images), sitting atop base registry chart `4.1.0`, released 08-May-2026. All domain models inherit from a set of core base classes (`G2PRegister`, `G2PPerson`, `G2PGeo`, `G2PGeoShape`) and every register model has a corresponding History table used for version snapshots. The Farmer Registry inherits the full feature set of the registry platform without modification.
+The Farmer Registry is the OpenG2P Registry Platform combined with a farmer-specific extension module, containing two registers: Farmer Register and Household Register. Its domain model comprises nine tables extending core platform base classes (`G2PRegister`, `G2PPerson`, `G2PGeo`, `G2PGeoShape`) with farmer-domain columns covering farmers, households, household members, land parcels, crops, livestock, farm inputs, cooperative memberships, and poverty scores. The Helm chart is self-sufficient — it no longer wraps a base registry chart — and AWE has been moved out of the registry to a shared `commons-services` installation consumed via `global.aweBaseUrl`. Chart versions are derived from the publishing branch name, with a `<run>` suffix making each CI publish monotonically unique.
 
 ## Key claims
 
-- Farmer Registry = OpenG2P Registry Platform + Farmer Extensions; it is not a fork, it inherits the platform wholesale.
-- The two registers are Farmer (`g2p_register_farmers`) and Household (`g2p_register_households`).
-- Domain models live in `openg2p-registry-gen2-extensions` repo under `openg2p-registry-farmer-extension/`.
-- Current Helm wrapper chart version: `1.1.0`; base registry chart dependency: `4.1.0`; Docker images tagged `1.1.0`; release date 08-May-2026.
-- Branch-name-equals-version convention: `develop` branch produces `-develop` pre-release tags; release branches produce versioned artefacts (e.g. `1.1.0`).
-- All domain models extend `G2PRegister` and optionally `G2PPerson` (person fields), `G2PGeo` (point location), or `G2PGeoShape` (polygon geometry).
-- Every register model has a corresponding History table (e.g. `g2p_register_history_farmers`) for version snapshots.
-- Records are linked across tables via `link_internal_record_id` — e.g., Household Member → Household, Land → Farmer, Livestock → Land, Farm Inputs → Farmer, Membership Details → Farmer, Poverty Score → Household.
-- Livestock is linked to a **Land** record (not directly to Farmer); Poverty Score is linked to a **Household** (not a Farmer).
-- Land model extends `G2PGeoShape` in addition to `G2PGeo`, enabling polygon/boundary geometry storage for land parcels.
-- Farmer model tracks disability (type and severity), source of income, education level, and national ID (masked).
-- Membership Details model captures cooperative membership (primary cooperative, cooperative union) and farmer cluster role.
-- Poverty Score model stores the score value and methodology type (e.g. PMT, PPI) linked to a household.
+- Farmer Registry = OpenG2P Registry Platform + Farmer Extensions; the two registers are Farmer Register and Household Register.
+- The Helm chart is self-sufficient as of `0.0.0-develop17`; the previous "registry base wrapper chart" era (up to chart `1.1.0` / platform `4.1.0`) has ended.
+- AWE is no longer bundled per-registry; it is installed once per environment via `commons-services` and the registry registers its callback secret into the shared AWE database using `global.aweBaseUrl`.
+- Multiple registries can co-exist in one namespace; Keycloak staff client, MinIO buckets (including `registrant-photos`), keymanager app-id, and AWE callback-secret id remain release-scoped.
+- Helm chart version is derived from branch name: `develop` → `0.0.0-develop.<run>`, `N.N` → `N.N.0-develop.<run>`, `N.N.N` → `N.N.N` (frozen, no suffix). Tag pushes do not trigger a publish.
+- Manual workflow dispatch with explicit `version` input overrides the branch-derived version for ad-hoc or non-standard builds.
+- Every register model has a corresponding history table (e.g., `g2p_register_history_farmers`) for version snapshots.
+- Land model extends `G2PGeoShape` (polygon geometry) in addition to `G2PGeo` (point location), enabling boundary capture for land parcels.
+- Livestock records link to Land (not directly to Farmer) via `link_internal_record_id`.
+- Legacy Fluentd/OpenSearch logging has been removed; cluster logging is now handled by OpenTelemetry + Grafana Loki.
+- Domain model source code lives in `openg2p-registry-gen2-extensions` repository under `openg2p-registry-farmer-extension`.
 
 ## Terminology introduced
 
-- **Register** — a top-level domain data entity (database table) within a registry deployment; Farmer and Household are the two registers in Farmer Registry. Defined with a link to `registry/concepts.md#register`.
-- **G2PRegister** — abstract base class for all register models; provides `internal_record_id`, `functional_record_id`, `record_name`, `status`, `link_internal_record_id`, and change management fields.
-- **G2PPerson** — mixin supplying person-level fields: name components, date of birth, gender, marital status, foundational ID, email, phone.
-- **G2PGeo** — mixin supplying point-location fields: latitude, longitude, address components.
-- **G2PGeoShape** — mixin supplying polygon/boundary geometry data.
-- **G2PRegisterHistory** — abstract base for history/version snapshot tables; every register model has a corresponding history table.
-- **link_internal_record_id** — FK-like field on `G2PRegister` used to link a supporting table record to its parent register record (e.g. a Land record to its Farmer, a Household Member to its Household).
-- **branch-name-equals-version** — release convention where the branch name matches the version string; `develop` carries pre-release tags, release branches produce versioned artefacts.
+- **Farmer Registry** — the OpenG2P Registry Platform instantiated with farmer-domain extensions; not a standalone product.
+- **Register** — a top-level table/model within a registry (e.g., Farmer Register, Household Register), extending `G2PRegister`.
+- **Self-sufficient chart** — a Helm chart that owns all templates and values directly, without wrapping a base chart.
+- **commons-services** — a shared environment-level Helm installation that hosts AWE (and potentially other shared services) for all registries in an environment.
+- **`global.aweBaseUrl`** — Helm value through which a registry chart discovers the shared AWE instance.
+- **`link_internal_record_id`** — the cross-register foreign key used to associate supporting records (Land, Crop, Livestock, etc.) with their parent register record.
+- **`G2PRegister`** — abstract base class for all register models, providing `internal_record_id`, `functional_record_id`, `record_name`, `status`, and change management fields.
+- **`G2PPerson`** — mixin providing person-level fields (name, DOB, gender, foundational ID, contact).
+- **`G2PGeo`** — mixin for point-location fields (lat/lon, address components).
+- **`G2PGeoShape`** — mixin for polygon/boundary geometry data.
+- **`G2PRegisterHistory`** — abstract base for history/snapshot tables, one per register model.
 
 ## Cross-references
 
-- OpenG2P Registry Platform — the base platform Farmer Registry is built on; all platform features are inherited.
-- openg2p-registry-gen2-extensions repository — contains the farmer domain model definitions.
-- openg2p-registry-gen2-core repository — contains the base classes (`G2PRegister`, `G2PPerson`, `G2PGeo`, `G2PGeoShape`, `G2PRegisterHistory`).
-- Registry Release Notes v4.1.0 — documents the base registry chart version that Farmer Registry `1.1.0` depends on.
-- farmer-registry GitHub repository (`github.com/OpenG2P/farmer-registry`) — hosts the Helm wrapper chart and Docker image definitions.
+- OpenG2P Registry Platform (the base platform the Farmer Registry extends)
+- AWE (Automated Workflow Engine) — shared via commons-services
+- Keycloak — staff client created per registry release
+- MinIO — object storage for registrant photos, bucket scoped per registry release
+- Keymanager — app-id scoped per registry release
+- OpenTelemetry + Grafana Loki — cluster-wide logging that replaced Fluentd/OpenSearch
 
 ## Notes for synthesis
 
-- The source provides full column-level schema for all nine domain tables. The entity page for Farmer Registry should characterise these models at the domain-meaning level (what each table represents and how records link), not reproduce column definitions — migration/model source files are the canonical spelling reference.
-- The Livestock → Land (not Farmer) linkage and the Poverty Score → Household (not Farmer) linkage are non-obvious domain design choices worth surfacing explicitly in the entity page.
-- The document does not explain *why* Livestock is linked to Land rather than directly to Farmer; the entity page should flag this as a design note requiring deeper source investigation.
-- History tables are mentioned generically but not individually documented; the synthesis pass should note their existence without enumerating them.
-- The page references `registry/concepts.md#register` for the canonical definition of "register" — the concept page or glossary entry for this term should link back.
+- The domain model section is detailed enough to inform an entity page for Farmer Registry without reproducing all column tables — the lens should characterise the nine sub-models and their linkage pattern, pointing at the extensions repo for column details.
+- The shift from wrapper-chart to self-sufficient chart is architecturally significant and worth capturing in entity rationale: it implies the registry platform no longer ships its own Helm chart; only extension registries do.
+- The AWE decoupling (per-registry → shared commons-services) is a notable operational change that affects deployment procedures.
+- Livestock links to Land (not Farmer) — this indirect relationship is non-obvious and worth noting in the data model section of any entity page.
+- The versioning scheme table is precise and durable; the entity page should characterise it briefly rather than reproduce the table.

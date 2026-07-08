@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-products-registry-national-social-registry-pmt-score
 sources:
   - gitbook/products/registry/national-social-registry/pmt-score.md
-related: []
+related:
+  - entity-national-social-registry
+  - entity-openg2p-deployment
 tags:
   - registry
   - pmt

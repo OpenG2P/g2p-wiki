@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-platform-platform-services-vc-issuance-local-setup
 sources:
   - gitbook/platform/platform-services/vc-issuance/local-setup.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - vc-issuance
   - inji-certify

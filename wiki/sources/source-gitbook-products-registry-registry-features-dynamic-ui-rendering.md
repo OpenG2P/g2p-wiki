@@ -4,7 +4,10 @@ type: source
 slug: source-gitbook-products-registry-registry-features-dynamic-ui-rendering
 sources:
   - gitbook/products/registry/registry/features/dynamic-ui-rendering.md
-related: []
+related:
+  - concept-openg2p-stack
+  - entity-farmer-registry
+  - entity-openg2p-deployment
 tags:
   - registry
   - ui

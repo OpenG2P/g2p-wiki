@@ -4,7 +4,11 @@ type: source
 slug: source-gitbook-utilities-and-tools-beneficiary-portal-readme
 sources:
   - gitbook/utilities-and-tools/beneficiary-portal/README.md
-related: []
+related:
+  - entity-g2p-bridge
+  - entity-openg2p-deployment
+  - entity-pbms
+  - entity-spar
 tags:
   - beneficiary-portal
   - ux

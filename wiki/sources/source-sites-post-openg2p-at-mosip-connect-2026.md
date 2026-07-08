@@ -4,7 +4,8 @@ type: source
 slug: source-sites-post-openg2p-at-mosip-connect-2026
 sources:
   - sites/post/openg2p-at-mosip-connect-2026.md
-related: []
+related:
+  - entity-farmer-registry
 tags:
   - event
   - mosip

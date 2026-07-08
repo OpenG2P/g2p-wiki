@@ -4,7 +4,9 @@ type: source
 slug: source-gitbook-platform-platform-services-audit-manager-deployment
 sources:
   - gitbook/platform/platform-services/audit-manager/deployment.md
-related: []
+related:
+  - entity-openg2p-deployment
+  - entity-postgres-init
 tags:
   - audit-manager
   - deployment

@@ -4,7 +4,10 @@ type: source
 slug: source-gitbook-products-registry-registry-readme
 sources:
   - gitbook/products/registry/registry/README.md
-related: []
+related:
+  - entity-farmer-registry
+  - entity-openg2p-deployment
+  - entity-registry-platform
 tags:
   - registry
   - gen2

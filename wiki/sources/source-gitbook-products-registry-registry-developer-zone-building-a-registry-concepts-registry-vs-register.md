@@ -6,7 +6,9 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-vs-register.md
-related: []
+related:
+  - entity-pbms
+  - entity-registry-platform
 tags:
   - registry
   - register

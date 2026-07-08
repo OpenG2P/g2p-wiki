@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-features-outgestion-pipeline
 sources:
   - gitbook/products/registry/registry/features/outgestion-pipeline.md
-related: []
+related:
+  - concept-openg2p-security
 tags:
   - registry
   - outgestion

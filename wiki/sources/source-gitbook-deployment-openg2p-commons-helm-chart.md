@@ -1,10 +1,18 @@
 ---
-title: OpenG2P Commons Helm Chart
+title: Commons Helm Chart
 type: source
 slug: source-gitbook-deployment-openg2p-commons-helm-chart
 sources:
   - gitbook/deployment/openg2p-commons-helm-chart.md
-related: []
+related:
+  - entity-awe
+  - entity-iam-service
+  - entity-keycloak-init
+  - entity-openg2p-commons-deployment
+  - entity-openg2p-deployment
+  - entity-openg2p-iam-service
+  - entity-partner-management
+  - entity-postgres-init
 tags:
   - deployment
   - helm
@@ -12,72 +20,73 @@ tags:
   - kubernetes
   - keycloak
   - postgresql
-  - kafka
   - minio
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - kafka
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: high
-source_hash: 563c0bd7f687a7bf20fc995789193f3b2436ebd5a22e0a84fd933ebfec63b62c
+source_hash: 6ac20599a77b42b7a74b9b5b006c7b8b22edcf902c507a9d1ada20b70317fcd1
 source_urls:
   - 'https://docs.openg2p.org/latest/deployment/openg2p-commons-helm-chart'
 ---
 ## Origin
 
-GitBook page at `gitbook/deployment/openg2p-commons-helm-chart.md`, documenting the `openg2p-commons-deployment` repository's Helm charts for shared OpenG2P infrastructure.
+GitBook page at `gitbook/deployment/openg2p-commons-helm-chart.md`, sourced from the OpenG2P documentation repository; source code at `github.com/OpenG2P/openg2p-commons-deployment`.
 
 ## Summary
 
-The OpenG2P Commons deployment is split into two Helm charts: `openg2p-commons-base` (infrastructure layer — Keycloak, PostgreSQL, Redis, Kafka, MinIO, SoftHSM, Mail, Client Secrets Sync) and `openg2p-commons-services` (application services — Superset, eSignet, Mock Identity System, Keymanager, ODK Central, Master Data, Reporting, Artifactory, IAM Service, Audit Manager). Release names are fixed (`commons` and `commons-services`) because cross-chart references hardcode them. The current production default is version `0.0.0`, which removed OpenSearch and moved to cluster-wide OTel + Grafana Loki for logging; the 2.0.0 line (stable April 2026) introduced per-environment Keycloak and broke compatibility with 1.x. External PostgreSQL is supported via three global overrides, but the superuser secret must be pre-created before `helm install` due to Helm's render-time secret resolution.
+The OpenG2P Commons Helm charts provide the shared infrastructure and application services that every OpenG2P environment depends on, split into two Helm charts: `openg2p-commons-base` (infrastructure layer: Keycloak, PostgreSQL, Redis, Kafka, MinIO, SoftHSM, Mail, Client Secrets Sync) and `openg2p-commons-services` (application services: Superset, eSignet, Mock Identity System, Keymanager, ODK Central, Master Data, Artifactory, IAM Service, Audit Manager, Partner Management). Release names are fixed (`commons` and `commons-services`) because cross-chart references hardcode them. The current develop version is `0.0.0-develop.128` (as of 03-Jul-2026), which added Partner Management to commons-services; earlier notable changes include AWE added at `.127` and OpenSearch removal at `0.0.0-develop` (02-Jun-2026). The charts support both embedded and external PostgreSQL, with the external path requiring a pre-created Kubernetes secret before `helm install`. Pod logging is handled cluster-wide by OpenTelemetry + Grafana Loki — there is no app-level logging config in these charts.
 
 ## Key claims
 
-- The commons deployment uses two charts: `openg2p-commons-base` (infrastructure) and `openg2p-commons-services` (application services); they must be installed in that order.
-- Release names are deliberately fixed: base must be installed as `commons`, services as `commons-services`; cross-chart references hardcode these names and the CLI scripts reject any other name.
-- Version 0.0.0 (current production default as of June 2026) removed OpenSearch from commons; pod logging is now handled cluster-wide by OTel + Grafana Loki with no per-service Fluentd Flow/Output in the charts.
-- Version 2.0.0 (April 2026) introduced per-environment Keycloak and is explicitly not compatible with 1.x versions.
-- Each environment gets its own Keycloak instance; the `keycloak-init` job creates `master` and `staff` realms, and each chart owns its own OIDC clients (base creates `openg2p-kafka`, `openg2p-minio`; services creates `openg2p-superset`, `openg2p-odk`, `staff-portal`).
-- MinIO exposes two Istio VirtualServices: `minio.<baseDomain>` → port 9001 (Console) and `minio-api.<baseDomain>` → port 9000 (S3 API).
-- Charts maintain separate `global.keycloakInternalUrl` (pod-to-pod, HTTP) and `global.keycloakBaseUrl` / `global.keycloakExternalIssuerUrl` (browser-facing, HTTPS).
-- Default resource limits are sandbox-sized (e.g. Keycloak 1Gi RAM / 512m JVM heap); production deployments must override them.
-- For external PostgreSQL, the superuser K8s secret must be pre-created before `helm install` because multiple subcharts reference it at template render time.
-- The `postgres-init` job requires the external PostgreSQL user to have `CREATE DATABASE` and `CREATE ROLE` privileges.
-- 1.x versions (single-chart) are frozen; last was `1.2.0-develop` (March 2026).
+- The commons deployment is split into exactly two Helm charts: `openg2p-commons-base` (infrastructure) and `openg2p-commons-services` (application services); earlier 1.x was a single chart.
+- Release names are deliberately fixed: base must be installed as `commons`, services as `commons-services`; cross-chart references (PostgreSQL host, Keycloak admin secret, IAM service URL) hardcode these names.
+- Each OpenG2P environment gets its own Keycloak instance (per-environment, not shared); Keycloak external URL is `https://keycloak.<baseDomain>`, internal URL is `http://<release>-keycloak:80`.
+- Keycloak-init creates a `master` realm and a `staff` realm; each chart owns its own Keycloak clients (`openg2p-commons-base` creates `openg2p-kafka`, `openg2p-minio`; `openg2p-commons-services` creates `openg2p-superset`, `openg2p-odk`, `staff-portal`).
+- All services share a single PostgreSQL instance; `postgres-init` creates one database and one user per service with randomly generated passwords, stored as individual K8s secrets.
+- External PostgreSQL is supported by setting three globals: `global.postgresqlHost`, `global.postgresqlSecret`, `global.postgresqlSecretKey`; the external user must have `CREATE DATABASE` and `CREATE ROLE` privileges; the secret must be pre-created before `helm install`.
+- MinIO exposes two Istio VirtualServices: `minio.<baseDomain>` → port 9001 (Console UI) and `minio-api.<baseDomain>` → port 9000 (S3 API); pod-to-pod calls use `http://commons-minio:9000` directly.
+- OpenSearch was removed from commons as of `0.0.0-develop` (02-Jun-2026); logging is now handled cluster-wide by OTel + Grafana Loki — no Fluentd Flow/Output resources remain in the charts.
+- Partner Management (central registry of partner public keys, deployed as `commons-services-pm-*`) was added to commons-services at version `0.0.0-develop.128` (03-Jul-2026), pinned to PM chart `0.0.0-develop.4`.
+- Approval Workflow Engine (AWE) was added as a shared per-environment service in commons-services at version `0.0.0-develop.127` (02-Jul-2026); registries consume it instead of bundling their own.
+- Default resource limits are sandbox-friendly (e.g. Keycloak: 1Gi RAM / 512m JVM heap); the page documents production-scale overrides for each component.
+- Two Keycloak URL globals exist: `global.keycloakInternalUrl` (backend pod OIDC/JWK calls, HTTP in-cluster) and `global.keycloakBaseUrl`/`global.keycloakExternalIssuerUrl` (browser OAuth redirects, HTTPS external).
+- Version 2.0.0 (21-Apr-2026) is explicitly marked NOT COMPATIBLE WITH 1.x.
 
 ## Terminology introduced
 
-- **`openg2p-commons-base`** — the infrastructure Helm chart (Keycloak, PostgreSQL, Redis, Kafka, MinIO, SoftHSM, etc.), installed first, released as `commons`.
-- **`openg2p-commons-services`** — the application services Helm chart (Superset, eSignet, IAM Service, Audit Manager, etc.), depends on base, released as `commons-services`.
-- **`keycloak-init`** — Kubernetes Job that creates Keycloak realms, clients, and themes post-install.
-- **`postgres-init`** — Kubernetes Job that creates databases and users in PostgreSQL for all services.
-- **`client-secrets-sync`** — component that fetches OIDC client secrets from Keycloak and stores them as Kubernetes secrets.
-- **`staff` realm** — Keycloak realm for staff portal logins, containing OIDC clients for internal OpenG2P services.
-- **`global.keycloakInternalUrl`** — Helm global for pod-to-pod Keycloak access (HTTP, in-cluster).
-- **`global.keycloakBaseUrl`** / **`global.keycloakExternalIssuerUrl`** — Helm globals for browser-facing Keycloak OAuth redirects (HTTPS, external).
+- **openg2p-commons-base** — the infrastructure-layer Helm chart (Keycloak, PostgreSQL, Redis, Kafka, MinIO, SoftHSM, etc.).
+- **openg2p-commons-services** — the application-services-layer Helm chart (Superset, eSignet, IAM, Audit Manager, Partner Management, etc.).
+- **commons** / **commons-services** — the fixed Helm release names that cross-chart references are hardcoded to use.
+- **keycloak-init** — the Kubernetes Job that creates Keycloak realms, clients, and themes on install.
+- **postgres-init** — the Kubernetes Job that creates per-service databases and users in PostgreSQL.
+- **client-secrets-sync** — component that fetches OIDC client secrets from Keycloak and writes them to K8s secrets.
+- **SoftHSM** — software HSM (hardware security module) component for key management.
+- **Partner Management (commons-services-pm-*)** — central registry of partner public keys; handles onboarding, approval, key rotation, and unauthenticated key-fetch API for other modules.
+- **AWE (Approval Workflow Engine)** — shared per-environment workflow engine added to commons-services in `.127`; registries consume the shared instance rather than bundling their own.
+- **global.keycloakInternalUrl** — chart global for the in-cluster Keycloak URL used by backend pods.
+- **global.keycloakBaseUrl / global.keycloakExternalIssuerUrl** — chart globals for the browser-facing Keycloak URL.
 
 ## Cross-references
 
-- OpenG2P Commons Deployment repository (`github.com/OpenG2P/openg2p-commons-deployment`)
-- Keycloak (identity provider, OIDC/OAuth2)
-- PostgreSQL (shared database, also supports external managed services like AWS RDS, Cloud SQL)
-- Kafka (message broker) and Kafka UI
-- MinIO (object storage, dual VirtualService routing)
-- Redis (cache, two variants: with and without auth)
-- SoftHSM (software HSM for key management)
+- OpenG2P Partner Management module (deployed as part of commons-services)
+- Approval Workflow Engine (AWE) integration with registries
 - eSignet (digital signature service)
-- Keymanager (cryptographic key management)
+- OpenG2P IAM Service
+- OpenG2P Audit Manager
 - ODK Central (data collection)
-- Superset (dashboards)
-- OpenG2P IAM Service (identity and access management API)
-- OpenG2P Audit Manager (centralized audit event collector, Kafka-backed)
 - OpenG2P Master Data service
-- Grafana Loki + OpenTelemetry (cluster-wide logging pipeline, replaces former OpenSearch stack)
-- Rancher (UI-based deployment via `catalog.cattle.io/release-name` annotation and `questions.yaml`)
-- Three-node infrastructure automation (cluster-wide logging pipeline documentation)
+- Keycloak (identity provider)
+- Istio (VirtualService routing for MinIO and Keycloak)
+- OpenTelemetry + Grafana Loki (cluster-wide logging pipeline)
+- Prometheus + Grafana (Rancher Monitoring for resource dashboards)
+- AWS RDS / Cloud SQL (external PostgreSQL examples)
+- Production infrastructure automation (referenced for the OTel → Loki logging pipeline)
 
 ## Notes for synthesis
 
-- The versioning table lists `0.0.0` as the current production default but it lacks a tagged release link — it appears to be the HEAD of the default branch. Entity pages covering deployment should note that the "current" version is untagged/HEAD.
-- The Audit Manager is new in the 2.0.0-develop line and listed in `openg2p-commons-services`; synthesis of entity pages for IAM and Audit Manager should reference these as commons-managed services.
-- The removal of OpenSearch is a significant architectural change (from per-service Fluentd to cluster-wide OTel/Loki); any entity or concept pages referencing OpenSearch for logging should be flagged as potentially stale for environments on 0.0.0 or later.
-- Simplified DB names noted for 2.0.0-develop (e.g. `iam`, `audit_manager`, `master_data` — no release-name prefix) may differ from what earlier entity pages document.
-- TLS for external PostgreSQL is explicitly out of scope for the standard chart — worth noting as a gap if any deployment playbook assumes SSL connectivity.
+- The version table is the primary record of what changed and when; it is the most up-to-date description of the chart's evolution. Entity pages for commons infrastructure should source their "current state" from the latest develop version row, not the stable 2.0.x row.
+- The "release names are fixed" constraint is architecturally significant: it means commons cannot be multi-tenanted within a single namespace, and any tooling that deploys it must use exactly these names — worth surfacing in any entity or deployment concept page.
+- The external PostgreSQL setup notes that TLS is not configured by default and that non-standard ports require manual override of `postgres-init.postgresql.port` — these are gaps that could catch implementers.
+- OpenSearch removal (tracked as a breaking change in the version table) may contradict older entity or concept pages that still reference Fluentd Flow/Output or OpenSearch as part of the commons stack; those should be flagged for update.
+- The sandbox-vs-production resource limit guidance is practically useful for operators but is subject to churn as versions evolve; entity pages should point here rather than repeating specific numbers.

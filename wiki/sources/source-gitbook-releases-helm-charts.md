@@ -4,7 +4,12 @@ type: source
 slug: source-gitbook-releases-helm-charts
 sources:
   - gitbook/releases/helm-charts.md
-related: []
+related:
+  - entity-g2p-bridge
+  - entity-openg2p-deployment
+  - entity-openg2p-helm
+  - entity-pbms
+  - entity-spar
 tags:
   - helm
   - kubernetes

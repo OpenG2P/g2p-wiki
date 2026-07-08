@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-deployment-post-installation
 sources:
   - gitbook/products/registry/registry/deployment/post-installation.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - registry
   - deployment

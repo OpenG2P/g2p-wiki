@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/deployment/deployment-guide/minio-standalone-installation-guide-on-ubuntu-vm.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - minio
   - object-storage

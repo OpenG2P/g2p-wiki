@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-design-dynamic-languages
 sources:
   - gitbook/products/registry/registry/design/dynamic-languages.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - registry
   - i18n

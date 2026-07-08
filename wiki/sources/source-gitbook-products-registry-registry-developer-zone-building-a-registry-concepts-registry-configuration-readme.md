@@ -6,7 +6,8 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-configuration/README.md
-related: []
+related:
+  - entity-registry-platform
 tags:
   - registry
   - configuration

@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-platform-platform-services-vc-issuance-phase-1-paper-credential
 sources:
   - gitbook/platform/platform-services/vc-issuance/phase-1-paper-credential.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - vc-issuance
   - paper-credential

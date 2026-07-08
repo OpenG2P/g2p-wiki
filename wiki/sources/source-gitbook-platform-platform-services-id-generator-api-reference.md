@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-platform-platform-services-id-generator-api-reference
 sources:
   - gitbook/platform/platform-services/id-generator/api-reference.md
-related: []
+related:
+  - entity-id-generator
 tags:
   - id-generator
   - api

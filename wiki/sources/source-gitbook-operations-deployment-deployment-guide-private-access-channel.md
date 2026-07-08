@@ -1,10 +1,11 @@
 ---
-title: Private Access Channel — Deployment Guide
+title: Private Access Channel
 type: source
 slug: source-gitbook-operations-deployment-deployment-guide-private-access-channel
 sources:
   - gitbook/operations/deployment/deployment-guide/private-access-channel.md
-related: []
+related:
+  - entity-openg2p-deployment
 tags:
   - deployment
   - networking
@@ -12,11 +13,10 @@ tags:
   - nginx
   - istio
   - access-control
-  - infrastructure
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+created: 2026-07-07T00:00:00.000Z
+updated: 2026-07-07T00:00:00.000Z
 confidence: high
-source_hash: 4b4624d0fb7fc8a5e3ff4de14f47246a2913d5c0f8b6fe17d194567ec6922b40
+source_hash: 0d16670d359b02a41295a16b480b50f48e95fd66827551cd1ff299d1b6765e54
 source_urls:
   - >-
     https://docs.openg2p.org/latest/operations/deployment/deployment-guide/private-access-channel
@@ -27,39 +27,43 @@ GitBook page at `gitbook/operations/deployment/deployment-guide/private-access-c
 
 ## Summary
 
-A Private Access Channel (PAC) is an access-control construct implemented as a tuple of Wireguard (VPN gateway), Nginx (network-interface-bound reverse proxy), and Istio ingress gateway. It gates which users can reach which domain groups by routing VPN traffic to a specific Nginx network interface IP, which in turn proxies only the domain names bound to that interface, forwarding to a shared Istio ingressgateway on the Kubernetes cluster. Isolation is enforced at the Wireguard and Nginx layers — Istio itself routes any hostname to any backend and does not enforce channel boundaries. The same Nginx-to-Istio plumbing is reused for public (citizen-facing) channels, but without the Wireguard layer. Multiple WG servers and Nginx vhosts can coexist on a single VM, with each WG server granting access to all channels its connected interface serves.
+A Private Access Channel (PAC) is an access-control pattern implemented as a Wireguard + Nginx + Istio ingress gateway tuple that controls which user groups can reach which OpenG2P infrastructure domains. Channel granularity is per-Wireguard-server: all peers on a given WG server share access to every channel that server is connected to, so splitting user groups requires running separate WG server instances. Channel isolation is enforced entirely at the Nginx + Wireguard layer — Istio routes any hostname to any backend regardless of channel; security depends on the K8s NodePort being firewalled to accept traffic only from the Nginx host. Standard production is a single-NIC Nginx reverse proxy with one wildcard channel; the multi-NIC model is an advanced pattern for multi-tenant or regulated deployments needing distinct isolation between user groups. Public citizen-facing services follow the same Nginx → Istio plumbing but without Wireguard — the only difference is traffic arriving on a public-IP NIC rather than a WG-gated interface.
 
 ## Key claims
 
-- A PAC is the tuple: Wireguard server + Nginx network interface + Istio `Gateway` CRD. The channel is defined by which Nginx NIC IP a Wireguard server routes to.
-- Channel granularity is per-Wireguard-server, not per-user peer. All users on a given WG server reach all channels that WG server connects to. Splitting user groups requires separate WG servers.
-- "Gateway 1 / Gateway 2" shown in diagrams are Istio `Gateway` CRDs (configuration objects), not separate Envoy Deployments. All `Gateway` CRDs select the same single Envoy `ingressgateway` pod; routing within Envoy is by Host header / SNI.
-- Channel isolation depends entirely on the K8s NodePort being unreachable from the network except via the Nginx host's private IP. If the NodePort is publicly reachable, channel isolation collapses.
-- A second Istio ingress Deployment is only needed when Envoy-layer policy separation is required (distinct rate limits, mTLS policies, blast-radius isolation); pure hostname-based routing across channels does not require it.
-- TLS certificates are per-server-block on Nginx. Two patterns are described: one wildcard cert per channel vs. one cert per FQDN (common in regulated/government environments).
-- Multi-NIC setup on AWS uses secondary ENIs attached to the Nginx instance; some instance types require a reboot.
-- Public (citizen-facing) access follows the same Nginx → Istio plumbing without the Wireguard layer; it uses customer-supplied commercial/ACME certs rather than the internal CA.
-- A given hostname can belong to at most one channel; channels partition the hostname namespace. The `Gateway` CRD is cluster-wide, so conflicting hostname declarations across channels create ownership conflicts.
+- A PAC is a tuple of Wireguard, Load Balancer (Nginx), and Istio ingress gateway; together they define one access channel binding a user group to a set of domain-named resources.
+- Channel access granularity is per-Wireguard-server, not per-peer; isolating two user groups requires two separate WG server instances, each connected to a different Nginx network interface.
+- Istio `Gateway` objects shown in architecture diagrams are CRDs selecting a single shared Envoy `ingressgateway` Deployment, not separate Envoy instances; a second Istio ingress Deployment is only needed for Envoy-layer policy isolation (separate rate limits, distinct mTLS).
+- Security relies on the K8s NodePort being unreachable from any host other than the Nginx instance; if the NodePort is exposed more broadly, channel isolation collapses entirely.
+- Standard production uses single-NIC Nginx; multi-NIC with per-interface Nginx `server` blocks is the advanced pattern for multi-tenant or regulated deployments.
+- A given hostname can belong to at most one channel; the `Gateway` CRD is a cluster-wide resource and hostname uniqueness across channels must be agreed upon by teams managing each channel.
+- Public (citizen-facing) services use the same Nginx → Istio plumbing as private channels, with a public-IP Nginx NIC instead of a WG-gated interface; the Istio `Gateway` and `VirtualService` config is identical.
+- TLS terminates at Nginx, with certs either wildcard (smaller inventory) or per-FQDN (common in regulated/government environments); cert strategy depends on what the customer's CA permits.
+- Multiple WG servers and Nginx vhosts can coexist on a single VM/Nginx instance; each Nginx network interface carries a unique IP.
 
 ## Terminology introduced
 
-- **Private Access Channel (PAC)** — the Wireguard + Nginx NIC + Istio Gateway tuple that restricts domain access to a designated user group.
-- **Resource group (RG)** — a group of Kubernetes resources (not user groups) associated with a set of domain names served through one channel.
-- **Wireguard bastion** — the VPN server that authenticates and routes user traffic to a specific Nginx NIC, thereby granting channel access.
-- **Nginx vhost / network interface binding** — an Nginx `server` block bound to a specific NIC IP, accepting only the domain names for one channel.
-- **openg2pClusterUpstream** — the Nginx upstream name pointing to the K8s cluster nodes (NodePort `30080`).
+- **PAC (Private Access Channel)** — an access path tuple of Wireguard + Nginx (with a dedicated network interface) + Istio ingress gateway, giving a defined user group access to a set of domains.
+- **Resource group (RG)** — a group of Kubernetes resources associated with a set of domain names; explicitly not a user group.
+- **Channel** — a logical access path binding a WG-server-defined user group to a hostname-partitioned set of resources via a specific Nginx NIC.
+- **Istio Gateway CRD** — Kubernetes configuration object declaring which hostnames the shared Envoy ingress accepts; one Envoy Deployment can serve many Gateway CRDs.
+- **VirtualService CRD** — Istio configuration object mapping a hostname accepted by a Gateway to a backend Kubernetes Service.
+- **openg2pClusterUpstream** — Nginx upstream name pointing to the K8s NodePort on cluster nodes; used in `proxy_pass` directives.
 
 ## Cross-references
 
-- Istio ingressgateway (Envoy-based)
-- Wireguard VPN
-- Nginx reverse proxy
-- Kubernetes NodePort
-- DNS & TLS Certificates guide (referenced as `dns-and-certificates.md`)
-- OpenG2P cluster deployment (dev, QA, prod environment namespaces)
+- Wireguard (VPN layer gating user-group access to Nginx interfaces)
+- Nginx (reverse proxy hosting multiple vhosts/server-blocks across one or more NICs)
+- Istio ingress gateway and Envoy (cluster-side routing layer)
+- Kubernetes NodePort (exposed by cluster for Nginx → Istio traffic; must be firewalled)
+- Let's Encrypt / ACME DNS-01 challenge (referenced for cert issuance)
+- DNS and TLS Certificates page (`dns-and-certificates.md`) — cross-referenced for wildcard vs per-FQDN cert trade-offs and customer CA realities
+- AWS ENI (Elastic Network Interface) — referenced as the AWS mechanism for adding secondary NICs to the Nginx host
 
 ## Notes for synthesis
 
-- The security model has a critical operational dependency: cloud security groups and host-level firewall (`ufw`) must restrict NodePort `30080` to the Nginx host's private IP only. This is a prerequisite for PAC isolation to hold and should be surfaced prominently in any entity or playbook covering deployment hardening.
-- The guide is consistent about Istio gateway multiplicity: one Envoy is the default; a second is only justified for policy-isolation reasons. This is worth cross-checking against any entity page for the Istio/gateway deployment component.
-- The public-channel pattern (same plumbing, no WG) is described inline here but may warrant its own deployment guide section or entity note if synthesis encounters it referenced from other sources.
+- The document explicitly marks multi-NIC as an **advanced/non-standard** pattern; entity and deployment shape pages for the Nginx/reverse-proxy layer should default to single-NIC and treat multi-NIC as an optional variant.
+- The NodePort firewall requirement is a critical security invariant (channel isolation collapses without it) — worth surfacing in any entity page covering the OpenG2P deployment shape or networking topology.
+- The referenced `dns-and-certificates.md` page should be ingested separately; it carries the canonical treatment of wildcard vs per-FQDN cert strategy and customer CA constraints.
+- The document implicitly treats TLS cert provisioning as customer-supplied in production, with self-signed/internal-CA appearing only in sandbox — this is worth cross-checking against other deployment guide pages for consistency.
+- No mention of how Wireguard peer provisioning (key generation, config distribution) is operationalised; that gap may be covered in a separate ops runbook not yet ingested.

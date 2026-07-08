@@ -4,7 +4,8 @@ type: source
 slug: source-gitbook-products-registry-registry-design-score-computation-framework
 sources:
   - gitbook/products/registry/registry/design/score-computation-framework.md
-related: []
+related:
+  - entity-registry-platform
 tags:
   - registry
   - score-computation
