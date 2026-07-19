@@ -24,7 +24,7 @@ related:
   - entity-audit-manager
   - entity-awe
   - entity-id-generator
-  - entity-openg2p-iam-service
+  - entity-iam-service
   - entity-openg2p-commons-deployment
   - entity-openg2p-deployment
 tags:
@@ -86,7 +86,7 @@ OpenG2P is structured as four product modules and a set of shared platform servi
 - [[entity-audit-manager]] — centralised audit event ingestion (CloudEvents); write-only, fire-and-forget from callers
 - [[entity-awe]] — multi-stage approval workflow; one deployment per consuming module
 - [[entity-id-generator]] — unique numeric ID dispensing from pre-generated PostgreSQL pools; used by Registry verticals for foundational IDs
-- [[entity-openg2p-iam-service]] — authentication backbone (OAuth2/OIDC via Authlib) and fine-grained RBAC for all portals
+- [[entity-iam-service]] — authentication backbone (OAuth2/OIDC via Authlib) and fine-grained RBAC for all portals
 - [[source-gitbook-platform-platform-services-master-data-service-readme]] — Master Data Service (stub; no content available in source)
 
 ## Variants and decisions
@@ -99,7 +99,7 @@ OpenG2P is structured as four product modules and a set of shared platform servi
 
 **Beneficiary Portal as a product-module component.** Each product module with citizen-facing access (Registry, SPAR) ships its own beneficiary portal API and UI. There is no single cross-module beneficiary portal. NSR explicitly provisions a `benePortalApi` Deployment; the 1.1.0 test tracker covers "Self Service Portal" as a distinct test module.
 
-**Gap:** No entity pages exist for the base Registry Gen 2 platform, PBMS core, SPAR, or G2P Bridge in the current ingested set. The descriptions above for PBMS, SPAR, and G2P Bridge are drawn from pentest reports and architecture diagram sources (which are image-only). The wiki is correspondingly thin on internals for those three modules until their entity pages are synthesised.
+**Module internals — where to read deeper.** Each product module now has a dedicated entity page carrying its code-level lens: [[entity-registry-platform]], [[entity-pbms]], [[entity-spar]], and [[entity-g2p-bridge]]. Consult those for public surface (APIs), data model, and cross-layer flows. The pentest reports and architecture-diagram sources cited above remain useful for the security and topology view, but the authoritative implementation detail lives in the entity pages.
 
 ## Related concepts
 

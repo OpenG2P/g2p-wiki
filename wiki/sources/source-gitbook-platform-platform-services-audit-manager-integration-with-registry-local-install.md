@@ -9,7 +9,7 @@ sources:
 related:
   - entity-iam-service
   - entity-openg2p-deployment
-  - entity-openg2p-iam-service
+  - entity-iam-service
 tags:
   - local-dev
   - staff-portal-api

@@ -10,7 +10,7 @@ related:
   - entity-farmer-registry
   - entity-iam-service
   - entity-openg2p-deployment
-  - entity-openg2p-iam-service
+  - entity-iam-service
   - entity-openg2p-staff-portal-ui
 tags:
   - registry

@@ -9,8 +9,8 @@ sources:
 related:
   - entity-iam-service
   - entity-openg2p-deployment
-  - entity-openg2p-iam-service-deployment
-  - entity-openg2p-iam-service
+  - entity-iam-service
+  - entity-iam-service
 tags:
   - iam
   - versions

@@ -11,7 +11,7 @@ related:
   - entity-iam-service
   - entity-id-generator
   - entity-national-social-registry
-  - entity-openg2p-iam-service
+  - entity-iam-service
   - entity-registry-platform
 tags:
   - registry

@@ -20,7 +20,7 @@ related:
   - entity-audit-manager
   - entity-awe
   - entity-id-generator
-  - entity-openg2p-iam-service
+  - entity-iam-service
   - entity-openg2p-commons-deployment
   - entity-openg2p-deployment
 tags:
@@ -68,7 +68,7 @@ OpenG2P's backend services are uniformly Python/FastAPI microservices using Pyda
 - [[entity-audit-manager]] — Python 3.13, FastAPI, Uvicorn, aiokafka, SQLAlchemy asyncio, asyncpg, Pydantic v2
 - [[entity-awe]] — Python, FastAPI; Keycloak JWKS-based JWT validation; Pydantic v2
 - [[entity-id-generator]] — Python, FastAPI, PostgreSQL; `secrets` module for cryptographic RNG; Verhoeff checksum in pure Python
-- [[entity-openg2p-iam-service]] — Python, FastAPI, Authlib (OAuth2/OIDC); `openg2p-fastapi-common` base; monorepo with `iam-core` shared library
+- [[entity-iam-service]] — Python, FastAPI, Authlib (OAuth2/OIDC); `openg2p-fastapi-common` base; monorepo with `iam-core` shared library
 
 **Background processing:**
 - [[entity-farmer-registry]] — Celery worker + Celery Beat Producer as two separate Kubernetes Deployments from the same Docker image; mode selected via environment variable at runtime

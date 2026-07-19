@@ -13,7 +13,7 @@ related:
   - concept-openg2p-platform
   - concept-iam-rbac
   - concept-audit-trail
-  - entity-openg2p-iam-service
+  - entity-iam-service
   - entity-audit-manager
   - entity-awe
   - entity-keycloak-init
@@ -54,7 +54,7 @@ OpenG2P's security posture rests on five pillars: (1) OIDC/OAuth2 authentication
 - [[source-gdrive-pdf-1szuivgsq2bpnqk69al8r5h7vdwqri3nf]] — G2P Bridge API re-test report: 7 initial vulnerabilities (1 high, 6 medium); re-test May–Jun 2025
 
 **IAM and token security:**
-- [[entity-openg2p-iam-service]] — OAuth2 Authorization Code + OIDC login via Authlib; httponly cookies (`X-Access-Token`, `X-ID-Token`); `samesite="lax"` on staff and agent portals; role-to-permission RBAC graph with cached lookups
+- [[entity-iam-service]] — OAuth2 Authorization Code + OIDC login via Authlib; httponly cookies (`X-Access-Token`, `X-ID-Token`); `samesite="lax"` on staff and agent portals; role-to-permission RBAC graph with cached lookups
 - [[source-gitbook-identity-and-access-management-security-controls]] — token strategy, cookie configuration, HTTP security headers, CORS policy, CSRF protection
 - [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security]] — Keycloak password-strength policies, brute-force detection (account lockout), MFA via OTP
 
@@ -70,7 +70,7 @@ OpenG2P's security posture rests on five pillars: (1) OIDC/OAuth2 authentication
 
 **Cookie vs. bearer token for portal sessions.** Browser sessions use `httponly` cookies, preventing XSS-based token theft. A deployment constraint follows: for cookie-based SSO across portal subdomains, `auth_cookie_domain` must be set to a shared parent domain (e.g., `.openg2p.org`). An alternative bearer-token-in-frontend pattern is supported for deployments that cannot unify subdomains.
 
-**`samesite` inconsistency.** Staff and agent portals set `samesite="lax"` on auth cookies; the beneficiary portal omits `samesite`. This is a known gap noted in [[entity-openg2p-iam-service]] — it warrants review for cross-site flow safety in beneficiary-facing deployments.
+**`samesite` inconsistency.** Staff and agent portals set `samesite="lax"` on auth cookies; the beneficiary portal omits `samesite`. This is a known gap noted in [[entity-iam-service]] — it warrants review for cross-site flow safety in beneficiary-facing deployments.
 
 **Audit delivery is fire-and-forget.** The `AuditMiddleware` uses `asyncio.create_task` — audit I/O never blocks an API call. A failed or slow Audit Manager does not surface to the end user. Operators who require guaranteed audit completeness for regulatory compliance must account for this design choice and may need compensating controls (e.g., Kafka consumer monitoring, dead-letter alerting).
 

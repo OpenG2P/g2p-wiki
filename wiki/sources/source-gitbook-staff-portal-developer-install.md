@@ -6,7 +6,7 @@ sources:
   - gitbook/staff-portal/developer-install.md
 related:
   - entity-iam-service
-  - entity-openg2p-iam-service
+  - entity-iam-service
   - entity-openg2p-staff-portal-ui
 tags:
   - staff-portal

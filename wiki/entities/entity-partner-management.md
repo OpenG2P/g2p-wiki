@@ -15,7 +15,7 @@ sources:
     raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/key_fetch_controller.py
 related:
   - entity-national-social-registry
-  - entity-openg2p-iam-service
+  - entity-iam-service
   - entity-openg2p-staff-portal-ui
 tags:
   - partner-management

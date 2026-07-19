@@ -36,8 +36,8 @@ Items in `## Resolved` are preserved verbatim across regenerations.
 
 - **Topic:** Whether the IAM service stores long-lived server-side sessions backed by a database table
 - **Page A:** [[entity-iam-service]] — A RefreshToken/Session table is a durable record keyed by session_id that stores the refresh token alongside the session cookie; server-side sessions exist specifically to support backchannel logout.
-- **Page B:** [[entity-openg2p-iam-service]] — No long-lived server-side session is stored; the session is entirely represented by the browser cookies and validated against the IdP's JWKS on each protected request.
-- **Notes:** Both pages describe the same IAM service; an implementer relying on entity-openg2p-iam-service would not provision a RefreshToken table or expect server-side session invalidation, yet entity-iam-service explicitly states this table is required for backchannel logout to work.
+- **Page B:** [[entity-iam-service]] — No long-lived server-side session is stored; the session is entirely represented by the browser cookies and validated against the IdP's JWKS on each protected request.
+- **Notes:** Both pages describe the same IAM service; an implementer relying on entity-iam-service would not provision a RefreshToken table or expect server-side session invalidation, yet entity-iam-service explicitly states this table is required for backchannel logout to work.
 
 ### Severity: medium
 
@@ -45,7 +45,7 @@ Items in `## Resolved` are preserved verbatim across regenerations.
 
 - **Topic:** Whether IAM authentication transaction state is stored in PostgreSQL or Redis
 - **Page A:** [[entity-iam-service]] — AuthTransaction is listed as a persistent data model entity (short-lived in-flight state for an OAuth2 code exchange), implying it is stored in the PostgreSQL database via SQLAlchemy ORM.
-- **Page B:** [[entity-openg2p-iam-service-deployment]] — Authentication transaction state is stored in Redis (IAM_STAFF_AUTH_TRANSACTION_STORE_BACKEND=redis), keeping the DB free of short-lived session data.
+- **Page B:** [[entity-iam-service]] — Authentication transaction state is stored in Redis (IAM_STAFF_AUTH_TRANSACTION_STORE_BACKEND=redis), keeping the DB free of short-lived session data.
 - **Notes:** If the deployment chart has moved AuthTransaction to Redis, the application entity page reflects the original ORM design rather than the current runtime backend; resolution requires checking whether the SQLAlchemy AuthTransaction model is still active or has been replaced by a Redis-backed store.
 
 #### registry-celery-broker-redis-vs-rabbitmq
@@ -82,8 +82,8 @@ Items in `## Resolved` are preserved verbatim across regenerations.
 
 - **Topic:** Whether the IAM service maintains server-side sessions (RefreshToken table) or is entirely stateless beyond browser cookies
 - **Page A:** [[entity-iam-service]] — Server-side sessions (the RefreshToken table) exist specifically to support backchannel logout; the durable RefreshToken/Session record makes IAM's logout server-authoritative rather than purely client-side.
-- **Page B:** [[entity-openg2p-iam-service]] — No long-lived server-side session is stored; the session is entirely represented by the browser cookies and validated against the IdP's JWKS on each protected request.
-- **Notes:** An operator reading entity-openg2p-iam-service would conclude backchannel logout is impossible (no server state to invalidate); entity-iam-service explicitly models backchannel logout through the RefreshToken table. These appear to be two wiki pages covering the same service with divergent accounts of its statefulness — one page needs to be merged or deprecated.
+- **Page B:** [[entity-iam-service]] — No long-lived server-side session is stored; the session is entirely represented by the browser cookies and validated against the IdP's JWKS on each protected request.
+- **Notes:** An operator reading entity-iam-service would conclude backchannel logout is impossible (no server state to invalidate); entity-iam-service explicitly models backchannel logout through the RefreshToken table. These appear to be two wiki pages covering the same service with divergent accounts of its statefulness — one page needs to be merged or deprecated.
 
 ### Severity: medium
 

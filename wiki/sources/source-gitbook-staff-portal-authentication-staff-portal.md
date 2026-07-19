@@ -6,7 +6,7 @@ sources:
   - gitbook/staff-portal/authentication-staff-portal.md
 related:
   - entity-iam-service
-  - entity-openg2p-iam-service
+  - entity-iam-service
   - entity-pbms
   - entity-spar
 tags:

@@ -14,7 +14,9 @@ sources:
     raw/repos/spar/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/__init__.py
   - >-
     raw/repos/spar/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/mapper_controller.py
-related: []
+related:
+  - entity-g2p-bridge
+  - flow-bridge-spar-resolution
 tags:
   - spar
   - financial-address

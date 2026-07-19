@@ -10,7 +10,7 @@ related:
   - entity-iam-service
   - entity-id-generator
   - entity-openg2p-deployment
-  - entity-openg2p-iam-service
+  - entity-iam-service
   - entity-openg2p-staff-portal-ui
   - entity-registry-platform
 tags:

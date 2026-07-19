@@ -34,7 +34,9 @@ sources:
     raw/repos/g2p-bridge/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/account_statement.py
   - >-
     raw/repos/g2p-bridge/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/ussd_controller.py
-related: []
+related:
+  - entity-spar
+  - flow-bridge-spar-resolution
 tags:
   - payment
   - disbursement
@@ -116,7 +118,7 @@ Migration files are not present in the extracted structural files; for column-le
 
 **Async Celery workers** — bank operations are slow, unreliable, and subject to rate limits. The sync API accepts instructions and returns immediately; Celery workers process them in the background. This decouples PBMS response latency from bank execution latency and allows retries without blocking the caller.
 
-**Pluggable extensions layer** — `extensions/` contains connectors for bank integrations, mapper connectors (ID-to-account resolution via SPAR), geo-resolvers, agency allocators, and notification connectors. The extension pattern isolates bank-specific and country-specific logic from core disbursement management, allowing deployments to swap connectors without modifying core.
+**Pluggable extensions layer** — `extensions/` contains connectors for bank integrations, mapper connectors (ID-to-account resolution via [[entity-spar]]), geo-resolvers, agency allocators, and notification connectors. The extension pattern isolates bank-specific and country-specific logic from core disbursement management, allowing deployments to swap connectors without modifying core.
 
 **Packages not published to PyPI** — every Docker image builds Python packages from local in-repo source. This avoids version-coordination overhead between packages that always evolve together, at the cost of preventing external consumers from depending on a stable published API.
 
@@ -139,7 +141,7 @@ The example bank models a simpler lifecycle for the bank side: `InitiatePaymentB
 **Internal (OpenG2P):**
 - `openg2p-fastapi-common` — base controller, DB engine context, FastAPI app scaffolding
 - `openg2p-fastapi-auth` / `openg2p-fastapi-partner-auth` — two distinct auth libraries for the two caller populations
-- `openg2p-spar-models` — imported in Celery workers (mapper connector path), suggesting SPAR is used for ID-to-account resolution during disbursement processing
+- `openg2p-spar-models` — imported in Celery workers (mapper connector path); [[entity-spar]] is called for ID-to-account resolution during disbursement processing (see [[flow-bridge-spar-resolution]])
 
 **External:**
 - PostgreSQL — primary data store (async SQLAlchemy sessions throughout)
@@ -150,7 +152,7 @@ The example bank models a simpler lifecycle for the bank side: `InitiatePaymentB
 
 - PBMS-to-bank disbursement flow: PBMS calls Partner API to create envelope and disbursements → Celery beat producer schedules batch → Celery worker calls bank connector → bank processes payments → reconciliation via MT940 upload → Celery worker updates disbursement statuses — no flow page exists yet.
 - Beneficiary self-service query: beneficiary authenticates via Bene Portal API and retrieves payment history — no flow page exists yet.
-- ID-to-account resolution via SPAR mapper connector: disbursement worker resolves beneficiary ID to financial account before instructing bank — no flow page exists yet.
+- [[flow-bridge-spar-resolution]] — disbursement worker resolves a beneficiary ID to a financial address by calling [[entity-spar]]'s mapper resolve API before instructing the sponsor bank.
 
 ## Deployment shape
 

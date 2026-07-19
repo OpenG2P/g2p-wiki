@@ -6,7 +6,7 @@ sources:
   - gitbook/identity-and-access-management/README.md
 related:
   - entity-iam-service
-  - entity-openg2p-iam-service
+  - entity-iam-service
   - entity-pbms
   - entity-registry-platform
   - entity-spar

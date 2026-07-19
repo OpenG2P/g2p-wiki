@@ -33,7 +33,7 @@ sources:
     raw/repos/registry-platform/apis/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/g2p_ingest_controller.py
 related:
   - entity-awe
-  - entity-openg2p-iam-service
+  - entity-iam-service
   - entity-openg2p-staff-portal-ui
 tags:
   - registry
@@ -152,7 +152,7 @@ The `approve_change_request_for_core_data` and `reject_change_request_for_core_d
 **Internal (OpenG2P):**
 - `openg2p_registry_core` — shared controller services, schemas, error codes, and helper utilities used by all three API services. The business logic lives here; the API packages are thin routing layers.
 - `openg2p_fastapi_common` — base controller, response schemas (`G2PResponse`, `G2PResponseHeader`), and exception types.
-- `iam_core` — provides `@require_permissions` and `@requires_auth` decorators; integrates with the IAM service for JWT validation and RBAC. See [[entity-openg2p-iam-service]].
+- `iam_core` — provides `@require_permissions` and `@requires_auth` decorators; integrates with the IAM service for JWT validation and RBAC. See [[entity-iam-service]].
 - AWE (Approval Workflow Engine) — external service brokered through this platform. See [[entity-awe]].
 
 **External:**

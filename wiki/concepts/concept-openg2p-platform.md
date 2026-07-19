@@ -49,7 +49,7 @@ OpenG2P (Government-to-Person) is an open-source Digital Public Infrastructure (
 - [[entity-audit-manager]] — platform-level audit event ingestion service
 - [[entity-awe]] — platform-level multi-stage approval workflow service
 - [[entity-id-generator]] — platform-level unique numeric ID dispensing service
-- [[entity-openg2p-iam-service]] — platform-level authentication and authorisation backbone
+- [[entity-iam-service]] — platform-level authentication and authorisation backbone
 - [[source-gitbook-interoperability]] — enumerates the seven open standards OpenG2P has implemented (G2P Connect, DCI, GovStack, and others)
 - [[source-gitbook-blogs-openg2p-and-sdg-goals]] — frames the platform mission against UN SDGs; describes digital cash-transfer and in-kind support delivery
 - [[source-gitbook-blogs-dynamic-registry-a-foundation-for-effective-g2p-delivery]] — makes the case for dynamic social registries as DPI; distinguishes registries from ordinary databases on verified identity, data integration, and interoperability

@@ -35,6 +35,10 @@ sources:
     # Repos to skip (in addition to archived/private which are auto-skipped).
     deny:
       - .github
+      # Superseded by `iam-service` (the current IAM repo). Denied so a broadened
+      # allow-list can never re-ingest these stale duplicates.
+      - openg2p-iam-service
+      - openg2p-iam-service-deployment
     # Only repos to include. Empty list means "include all that pass deny + auto filters".
     allow: 
       - registry-platform

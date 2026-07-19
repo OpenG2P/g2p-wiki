@@ -10,7 +10,7 @@ related:
   - entity-keycloak-init
   - entity-openg2p-commons-deployment
   - entity-openg2p-deployment
-  - entity-openg2p-iam-service
+  - entity-iam-service
   - entity-partner-management
   - entity-postgres-init
 tags:

@@ -16,8 +16,8 @@ sources:
   - >-
     raw/repos/openg2p-iam-service-deployment/charts/openg2p-iam-service/values.yaml
 related:
-  - entity-openg2p-iam-service
-  - entity-openg2p-iam-service-deployment
+  - entity-iam-service
+  - entity-iam-service
   - entity-keycloak-init
   - entity-awe
   - concept-openg2p-security
@@ -64,8 +64,8 @@ OpenG2P's IAM layer separates authentication from authorisation. Authentication 
 ## Where it appears
 
 **Service implementation:**
-- [[entity-openg2p-iam-service]] — monorepo: `iam-core` shared library + three portal-specific packages (staff, agent, beneficiary); OIDC callback flow; RBAC query surface; MOSIP KeyManager integration for Partner interface signatures
-- [[entity-openg2p-iam-service-deployment]] — Helm packaging: login providers rendered as a Kubernetes Secret from values at deploy time; Keycloak OIDC endpoints auto-constructed from `keycloakBaseUrl + /realms/<realm>`
+- [[entity-iam-service]] — monorepo: `iam-core` shared library + three portal-specific packages (staff, agent, beneficiary); OIDC callback flow; RBAC query surface; MOSIP KeyManager integration for Partner interface signatures
+- [[entity-iam-service]] — Helm packaging: login providers rendered as a Kubernetes Secret from values at deploy time; Keycloak OIDC endpoints auto-constructed from `keycloakBaseUrl + /realms/<realm>`
 
 **Keycloak bootstrapping:**
 - [[entity-keycloak-init]] — one-shot Kubernetes Job sub-chart that provisions realms, clients, roles, and initial users; client secrets pre-generated as K8s Secrets with `helm.sh/resource-policy: keep`

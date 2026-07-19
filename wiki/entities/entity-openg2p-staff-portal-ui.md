@@ -16,7 +16,7 @@ sources:
   - >-
     raw/repos/openg2p-staff-portal-ui/charts/openg2p-staff-portal-ui/templates/staff-portal-ui/virtualservice.yaml
 related:
-  - entity-openg2p-iam-service
+  - entity-iam-service
   - entity-openg2p-commons-deployment
   - entity-openg2p-helm
 tags:
