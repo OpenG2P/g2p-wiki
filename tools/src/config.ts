@@ -35,6 +35,15 @@ export const CLAUDE_MODEL = process.env.CLAUDE_MODEL ?? "claude-sonnet-4-6";
 export const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY ?? "";
 
 /**
+ * GitLab access for the `gitlab_repos` source. Optional for public groups —
+ * listing and cloning public projects works unauthenticated. Set a read-api
+ * token (Group Access Token or PAT, scope `read_api` + `read_repository`)
+ * only if any target repo is private. GITLAB_API_URL defaults to gitlab.com.
+ */
+export const GITLAB_TOKEN = process.env.GITLAB_TOKEN ?? "";
+export const GITLAB_API_URL = process.env.GITLAB_API_URL ?? "https://gitlab.com/api/v4";
+
+/**
  * Optional path-prefix filter for `synthesise:sources`. When set, only
  * source files whose rel_path under raw/ starts with this prefix are
  * synthesised. Useful for narrowing first-run validation to a subset.
@@ -80,6 +89,17 @@ export interface ReposSource {
   extract_globs: string[];
 }
 
+export interface GitlabReposSource {
+  id: "gitlab_repos";
+  kind: "gitlab_group";
+  description: string;
+  /** Top-level GitLab group path, e.g. "openg2p". Subgroups are included. */
+  group: string;
+  deny: string[];
+  allow: string[];
+  extract_globs: string[];
+}
+
 export interface WebsiteSource {
   id: "website";
   kind: "website";
@@ -103,11 +123,12 @@ export interface GdriveSource {
   deny: string[];
 }
 
-export type Source = GitbookSource | ReposSource | WebsiteSource | GdriveSource;
+export type Source = GitbookSource | ReposSource | GitlabReposSource | WebsiteSource | GdriveSource;
 
 export type SourceById = {
   gitbook: GitbookSource;
   repos: ReposSource;
+  gitlab_repos: GitlabReposSource;
   website: WebsiteSource;
   gdrive: GdriveSource;
 };

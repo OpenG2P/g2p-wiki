@@ -49,7 +49,7 @@ async function listOrgRepos(org: string): Promise<RepoMeta[]> {
   return arrays.flat();
 }
 
-async function shallowClone(cloneUrl: string, branch: string, dest: string): Promise<string> {
+export async function shallowClone(cloneUrl: string, branch: string, dest: string): Promise<string> {
   await execFileP("git", ["clone", "--depth", "1", "--single-branch", "--branch", branch, cloneUrl, dest], {
     maxBuffer: 64 * 1024 * 1024,
   });
@@ -57,7 +57,7 @@ async function shallowClone(cloneUrl: string, branch: string, dest: string): Pro
   return stdout.trim();
 }
 
-async function extractFiles(repoDir: string, globs: string[], destDir: string): Promise<string[]> {
+export async function extractFiles(repoDir: string, globs: string[], destDir: string): Promise<string[]> {
   const matches = await globby(globs, {
     cwd: repoDir,
     dot: true,

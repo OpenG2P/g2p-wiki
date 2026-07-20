@@ -1,5 +1,6 @@
 import { ingestGitbook } from "./ingest/gitbook.js";
 import { ingestRepos } from "./ingest/repos.js";
+import { ingestGitlabRepos } from "./ingest/gitlabRepos.js";
 import { ingestSites } from "./ingest/sites.js";
 import { ingestGdrive } from "./ingest/gdrive.js";
 import { synthesiseSources } from "./synthesise/sources.js";
@@ -20,7 +21,7 @@ import { error } from "./util/log.js";
 
 const USAGE = `
 Usage:
-  wiki ingest <gitbook|repos|sites|gdrive>
+  wiki ingest <gitbook|repos|github-repos|gitlab-repos|sites|gdrive>   (repos = GitHub + GitLab)
   wiki synthesise <sources|entities|cross>
   wiki mirror <playbooks>
   wiki discover <gdrive>
@@ -53,7 +54,23 @@ async function main(): Promise<void> {
 
   if (cmd === "ingest") {
     if (sub === "gitbook") return await ingestGitbook();
-    if (sub === "repos") return await ingestRepos();
+    if (sub === "repos") {
+      // Ingest from both hosts into raw/repos/. Each is independent — a failure
+      // on one host is logged but does not block the other.
+      try {
+        await ingestRepos();
+      } catch (e) {
+        error(`GitHub repos ingest failed: ${(e as Error).message}`);
+      }
+      try {
+        await ingestGitlabRepos();
+      } catch (e) {
+        error(`GitLab repos ingest failed: ${(e as Error).message}`);
+      }
+      return;
+    }
+    if (sub === "github-repos") return await ingestRepos();
+    if (sub === "gitlab-repos") return await ingestGitlabRepos();
     if (sub === "sites") return await ingestSites();
     if (sub === "gdrive") return await ingestGdrive();
     error(`Unknown ingest target: ${sub}`);
