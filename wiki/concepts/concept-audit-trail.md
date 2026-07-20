@@ -1,73 +1,66 @@
 ---
-title: Audit Trail in OpenG2P
+title: Audit Trail
 type: concept
 slug: concept-audit-trail
 sources:
   - raw/repos/audit-manager/README.md
   - raw/repos/audit-manager/docs/openapi.json
-  - raw/repos/audit-manager/pyproject.toml
-  - raw/repos/audit-manager/helm/openg2p-audit-manager/Chart.yaml
   - raw/repos/audit-manager/helm/openg2p-audit-manager/values.yaml
+  - raw/repos/awe/docs/openapi.json
 related:
   - entity-audit-manager
+  - entity-awe
   - concept-openg2p-security
-  - concept-openg2p-platform
-  - concept-openg2p-stack
+  - concept-openg2p-modules
 tags:
   - audit
   - cloudevents
   - kafka
-  - compliance
-  - security
-  - platform-services
   - postgresql
-  - partitioning
-created: 2026-06-10T00:00:00.000Z
-updated: 2026-06-10T00:00:00.000Z
+  - retention
+  - append-only
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
-    https://github.com/OpenG2P/audit-manager/blob/01daf0c352b8572ef57144299d89fde03656b037/README.md
+    https://github.com/OpenG2P/audit-manager/blob/b63bc7753efed44a199939a6033c99539d628295/README.md
   - >-
-    https://github.com/OpenG2P/audit-manager/blob/01daf0c352b8572ef57144299d89fde03656b037/docs/openapi.json
+    https://github.com/OpenG2P/audit-manager/blob/b63bc7753efed44a199939a6033c99539d628295/docs/openapi.json
   - >-
-    https://github.com/OpenG2P/audit-manager/blob/01daf0c352b8572ef57144299d89fde03656b037/pyproject.toml
+    https://github.com/OpenG2P/audit-manager/blob/b63bc7753efed44a199939a6033c99539d628295/helm/openg2p-audit-manager/values.yaml
   - >-
-    https://github.com/OpenG2P/audit-manager/blob/01daf0c352b8572ef57144299d89fde03656b037/helm/openg2p-audit-manager/Chart.yaml
-  - >-
-    https://github.com/OpenG2P/audit-manager/blob/01daf0c352b8572ef57144299d89fde03656b037/helm/openg2p-audit-manager/values.yaml
+    https://github.com/OpenG2P/awe/blob/201996b6919f3e74def2b6bac25cf5306c5f2e3c/docs/openapi.json
 ---
 ## Definition
 
-Every OpenG2P registry backend service emits a CloudEvents 1.0 envelope to the centralised Audit Manager on every API call. The canonical event payload carries three required fields — `actor`, `action`, and `outcome` — forming a "who did what, and did it succeed" record. Emission is fire-and-forget: the `AuditMiddleware` in each Backend-for-Frontend service uses `asyncio.create_task` so audit I/O never delays an API response. The Audit Manager is itself async-buffered: it accepts events into a bounded in-process queue (returns 202 immediately), then asynchronously publishes to a Kafka topic, from which a consumer group drains into PostgreSQL. Audit data is retained for 7 years in monthly range-partitioned PostgreSQL tables. There are no read/query endpoints on the Audit Manager — consumers access audit data directly via PostgreSQL.
+OpenG2P provides a two-layer audit trail: a platform-wide audit sink ([[entity-audit-manager]]) that receives CloudEvents from any service, and service-local audit logs (e.g., AWE's `AuditAction` table) that track entity-level operations within a specific service. The two layers serve different purposes — the platform sink provides a single, tamper-resistant, long-retention store for all auditable events across the platform; the service-local logs provide queryable audit access scoped to a single service's operations. Both are append-only.
 
 ## Where it appears
 
-- [[entity-audit-manager]] — full entity description: async buffer architecture, data model (monthly partitioning, idempotency key, DLQ), deployment shape, Kafka/PostgreSQL dependencies
-- [[source-gitbook-platform-platform-services-audit-manager-readme]] — overview: who did what, when, and whether it succeeded; covers logins, permission checks, beneficiary updates, payment approvals, admin actions, system reversals
-- [[source-gitbook-platform-platform-services-audit-manager-functional-specifications]] — CloudEvents v1.0 envelope specification; required `data.actor`, `data.action`, `data.outcome` fields; canonical event schema
-- [[source-gitbook-platform-platform-services-audit-manager-technical-architecture]] — design rationale: why HTTP→queue→Kafka→Postgres (vs. direct DB writes); why bounded queue for backpressure; why monthly partitioning for retention
-- [[source-gitbook-platform-platform-services-audit-manager-integration-with-registry-readme]] — AuditMiddleware pattern: every registry BFF service installs its own middleware; fire-and-forget `asyncio.create_task`; deliberate no-sync-wait design
-- [[source-gitbook-platform-platform-services-audit-manager-integration-with-registry-audit-middleware]] — Staff Portal API `AuditMiddleware` implementation detail
-- [[source-gitbook-platform-platform-services-audit-manager-integration-with-registry-partner-api]] — Partner API `AuditMiddleware` — structurally mirrors the Staff Portal implementation
-- [[source-gitbook-platform-platform-services-audit-manager-testing]] — three-layer test approach: unit (no infra), e2e (docker compose with live Kafka+Postgres), performance
+**Platform-level (Audit Manager):**
+- [[entity-audit-manager]] accepts CloudEvents via `POST /v1/auditmanager/events` or `/events/batch`. Calls return `202 Accepted` immediately; persistence is async via Kafka → PostgreSQL.
+- Events are stored in monthly-partitioned PostgreSQL tables. Partitions older than the retention window (default 84 months / 7 years) are dropped atomically. Pre-created N months ahead (default 3).
+- Inserts are idempotent on `(id, occurred_at)`, making Kafka consumer replays after crash safe — no duplicate rows.
+- No authentication on the ingest endpoint — the service is assumed to be an internal cluster service behind Istio mTLS.
+
+**Service-level (AWE `AuditAction`):**
+- [[entity-awe]] maintains an `AuditAction` table recording all admin and ops actions with before/after snapshots.
+- Queryable via `GET /v1/awe/admin/audit/actions`, filterable by actor, action, resource, and date range.
+- This is AWE-scoped — it captures who changed which policy, who managed which delegation — not a general platform audit.
 
 ## Variants and decisions
 
-**Fire-and-forget delivery is deliberate.** A failed or slow Audit Manager does not surface to the API caller. This prioritises availability over guaranteed audit completeness. Operators requiring regulatory guarantees (e.g., no missed events) must monitor the Kafka dead-letter topic (`openg2p.audit.dlq`) and the in-process queue fill rate (observable via `GET /v1/auditmanager/config`), and consider adding compensating controls if strict completeness is required.
+**202-first availability trade-off**: Events in the Audit Manager's in-process queue are lost on hard crash before the Kafka producer flushes. This is an explicit trade-off: caller availability is not blocked by Kafka or PostgreSQL latency, but a sub-second window of events could be lost on pod restart. Kafka at-least-once delivery with idempotent inserts handles durability once the event leaves the in-process queue. See [[entity-audit-manager]] Rationale.
 
-**Bounded in-process queue as explicit backpressure.** When the queue (`queue_max_size`, default 10,000 events) is full, the service returns 503 with error code `AUD-001` rather than accepting unbounded memory growth. Callers should retry on 503; a sustained 503 rate indicates the Kafka consumer is not keeping pace with ingest.
+**HPA capped by Kafka partition count**: Audit Manager replicas must not exceed the Kafka topic's partition count (default 12). Each replica is both an HTTP ingest worker and a Kafka consumer; excess replicas over the partition count sit idle with no assigned partitions. This constraint is documented but not automatically enforced.
 
-**Monthly range partitioning for 7-year retention.** Dropping an expired partition is a single DDL statement (O(1)), vs. a row-by-row `DELETE` on a monolithic table that would be expensive at audit-data scale. New partitions are pre-created 3 months ahead (`partition_pre_create_months`) and automatically dropped after the retention window (`partition_retention_months`, default 84 months). The 7-year default aligns with common government programme data retention requirements.
+**Partition-level retention vs. row-level deletion**: Dropping a monthly partition is a single DDL statement — near-instantaneous, no index bloat, no VACUUM pressure. This is why monthly partitioning was chosen over a retention column plus periodic `DELETE`.
 
-**Idempotent writes on `(id, occurred_at)`.** The consumer enforces idempotency on the composite natural key derived from the CloudEvent `id` and timestamp. Kafka consumer restarts that cause a message to be re-processed do not produce duplicate audit rows.
-
-**Read access is out-of-band via PostgreSQL.** No query API exists on the Audit Manager. This is a deliberate design choice: it keeps the ingest path simple and avoids building a query API for a use case (audit log review, compliance reporting) that is inherently infrequent and can tolerate direct database access or a reporting layer (Apache Superset) on top of PostgreSQL.
-
-**CloudEvents 1.0 envelope standard.** Using the standard CloudEvents schema means any OpenG2P module can produce audit events without a bespoke client library, and standard CloudEvents tooling (routers, schema registries, transformers) can process the event stream.
+**Gap — audit ingestion auth**: The Audit Manager has no visible auth on its ingest endpoints; it relies on network policy (internal-only service) for access control. This means any pod in the cluster can submit audit events. Whether this is intentional (openness to encourage broad adoption) or a gap is not stated in sources — the entity page notes this as an open design question.
 
 ## Related concepts
 
 - [[concept-openg2p-security]]
-- [[concept-openg2p-platform]]
-- [[concept-openg2p-stack]]
+- [[entity-audit-manager]]
+- [[entity-awe]]

@@ -4,103 +4,111 @@ type: concept
 slug: concept-openg2p-stack
 sources:
   - raw/repos/audit-manager/pyproject.toml
-  - raw/repos/audit-manager/Dockerfile
-  - raw/repos/awe/Dockerfile
-  - raw/repos/id-generator/Dockerfile
-  - raw/repos/openg2p-iam-service/README.md
-  - raw/repos/openg2p-commons-deployment/charts/openg2p-commons-base/Chart.yaml
-  - raw/repos/openg2p-commons-deployment/charts/openg2p-commons-base/values.yaml
-  - raw/repos/openg2p-deployment/README.md
-  - raw/repos/openg2p-helm/README.md
+  - raw/repos/awe/README.md
+  - raw/repos/g2p-bridge/README.md
+  - raw/repos/id-generator/docs/technical-architecture.md
+  - raw/repos/consent-manager/README.md
+  - raw/repos/iam-service/docs/staff-portal-sso-login-flow.md
+  - raw/repos/farmer-registry/README.md
+  - raw/repos/master-data-service/README.md
 related:
   - concept-openg2p-platform
   - concept-openg2p-deployment
-  - concept-iam-rbac
-  - concept-audit-trail
+  - entity-g2p-bridge
   - entity-audit-manager
-  - entity-awe
-  - entity-id-generator
   - entity-iam-service
-  - entity-openg2p-commons-deployment
-  - entity-openg2p-deployment
 tags:
+  - stack
+  - technology
   - python
   - fastapi
-  - react
-  - typescript
   - celery
-  - kafka
-  - helm
   - kubernetes
+  - helm
   - keycloak
-  - istio
-  - minio
-created: 2026-06-10T00:00:00.000Z
-updated: 2026-06-10T00:00:00.000Z
-confidence: medium
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
+confidence: high
 source_urls:
   - >-
-    https://github.com/OpenG2P/audit-manager/blob/01daf0c352b8572ef57144299d89fde03656b037/pyproject.toml
+    https://github.com/OpenG2P/audit-manager/blob/b63bc7753efed44a199939a6033c99539d628295/pyproject.toml
   - >-
-    https://github.com/OpenG2P/audit-manager/blob/01daf0c352b8572ef57144299d89fde03656b037/Dockerfile
+    https://github.com/OpenG2P/awe/blob/201996b6919f3e74def2b6bac25cf5306c5f2e3c/README.md
   - >-
-    https://github.com/OpenG2P/awe/blob/de52470b9a0fc32e21076f610d2cad72ea01b7f4/Dockerfile
+    https://github.com/OpenG2P/g2p-bridge/blob/4bcae93fcd9b7c82f280f189c8f52441ff07e36b/README.md
   - >-
-    https://github.com/OpenG2P/id-generator/blob/76b708ede20f43f3d2e5de8980536dfd2ebfc467/Dockerfile
+    https://github.com/OpenG2P/id-generator/blob/da86c41d00c48db6030005548ef6c1d31d4b6e48/docs/technical-architecture.md
   - >-
-    https://github.com/OpenG2P/openg2p-iam-service/blob/2b3b8afe1dea259d1aacb78b1de604a61bb141fb/README.md
+    https://github.com/OpenG2P/consent-manager/blob/954ee5f21b87245c3c5dfc2583552881f23d4f77/README.md
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b05ca43b2c6f0f7b85941e9ad846d00cf6eaf03c/charts/openg2p-commons-base/Chart.yaml
+    https://github.com/OpenG2P/iam-service/blob/947f58f1b04920854189aa65c8b9c99ff708da39/docs/staff-portal-sso-login-flow.md
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b05ca43b2c6f0f7b85941e9ad846d00cf6eaf03c/charts/openg2p-commons-base/values.yaml
+    https://github.com/OpenG2P/farmer-registry/blob/03eb3cad247750a8f7881beefb88105ebde0c9bd/README.md
   - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/README.md
-  - >-
-    https://github.com/OpenG2P/openg2p-helm/blob/7a18060c94f97f97687a0fbcd8b67a74ac56ac90/README.md
+    https://github.com/OpenG2P/master-data-service/blob/6daf634a199e62ecf99338f1e024b1f71474f026/README.md
 ---
 ## Definition
 
-OpenG2P's backend services are uniformly Python/FastAPI microservices using Pydantic v2 for data validation and async SQLAlchemy (via asyncpg) for PostgreSQL access. A shared `openg2p-fastapi-common` library standardises controller base classes, middleware, and database engine setup across all services. Frontend portals (staff, agent, beneficiary) are TypeScript/React applications. Background processing uses Celery; the broker is RabbitMQ or Redis depending on the product. The deployment substrate is Kubernetes (RKE2 distribution), packaged with Helm charts, networked via Istio service mesh, and managed via Rancher. Keycloak is the standard OIDC identity provider. For the Audit Manager, the asynchronous messaging backbone is Apache Kafka. Object storage (profile images, document templates) uses MinIO (S3-compatible API).
+OpenG2P's backend services share a consistent technology stack built around Python FastAPI microservices, async I/O via asyncpg/SQLAlchemy 2.x, PostgreSQL as the primary data store, and Kubernetes + Helm for deployment. Celery with Redis as broker handles all asynchronous processing. Keycloak provides identity management across all user-facing portals. The stack is consistent enough to be treated as a platform default: any new OpenG2P backend service is expected to follow this pattern unless it has a stated reason to deviate. The PBMS module is the primary exception — it is built on Odoo rather than FastAPI, a choice inherited from the platform's origins as an extension of UNDP's Odoo-based system.
 
 ## Where it appears
 
-**Backend services:**
-- [[entity-audit-manager]] — Python 3.13, FastAPI, Uvicorn, aiokafka, SQLAlchemy asyncio, asyncpg, Pydantic v2
-- [[entity-awe]] — Python, FastAPI; Keycloak JWKS-based JWT validation; Pydantic v2
-- [[entity-id-generator]] — Python, FastAPI, PostgreSQL; `secrets` module for cryptographic RNG; Verhoeff checksum in pure Python
-- [[entity-iam-service]] — Python, FastAPI, Authlib (OAuth2/OIDC); `openg2p-fastapi-common` base; monorepo with `iam-core` shared library
+**Backend services (Python / FastAPI pattern):**
+- All of: [[entity-audit-manager]], [[entity-awe]], [[entity-consent-manager]], [[entity-g2p-bridge]], [[entity-id-generator]], [[entity-iam-service]], [[entity-master-data-service]], [[entity-farmer-registry]], [[entity-national-social-registry]]
+- Common base libraries: `openg2p-fastapi-common` (base controller framework), `openg2p-fastapi-auth` / `iam_core` (auth decorators), `openg2p-fastapi-partner-auth` (partner JWT validation)
+- Async I/O: FastAPI + Uvicorn, SQLAlchemy 2.x async sessions, asyncpg driver for PostgreSQL
+- Minimum Python version: 3.11 (Audit Manager explicit); G2P Bridge targets Python 3.12
 
-**Background processing:**
-- [[entity-farmer-registry]] — Celery worker + Celery Beat Producer as two separate Kubernetes Deployments from the same Docker image; mode selected via environment variable at runtime
-- [[entity-national-social-registry]] — same single-image / dual-mode Celery pattern; broker is Redis (v19.6.4 subchart)
+**Asynchronous processing (Celery pattern):**
+- [[entity-g2p-bridge]]: Celery beat (scheduler) + Celery workers, Redis broker; all bank processing and reconciliation is Celery-driven
+- [[entity-farmer-registry]]: Celery beat + worker pair for async processing; Redis carries queue state
+- [[entity-national-social-registry]]: same Celery pair inherited from registry platform
+- [[entity-g2p-bridge-connectors]]: connector packages are pip-installed into the Celery worker image
 
-**Shared infrastructure:**
-- [[entity-openg2p-commons-deployment]] — Kubernetes (RKE2), Istio service mesh, Rancher cluster manager, Apache Kafka, Redis ×2 (one auth-disabled for general caching, one auth-enabled for eSignet), MinIO, SoftHSM, Keycloak, mail relay
-- [[entity-openg2p-deployment]] — Helm packaging using `openg2p/common` 2.30.0 library for shared label generation, image resolution, affinity helpers, and pull-secret handling across all charts
-- [[entity-openg2p-helm]] — GitHub Pages Helm chart repository; serves versioned chart tarballs indexed by `index.yaml`
+**Message streaming (Kafka):**
+- [[entity-audit-manager]]: aiokafka producer + consumer; Kafka is the durable buffer between HTTP ingest and PostgreSQL persistence
 
-**Analytics and observability:**
-- [[source-gitbook-platform-platform-services-reporting-and-analytics-apache-superset-readme]] — Apache Superset for pre-configured dashboards; SQL-query-based visualisation wired to PostgreSQL
-- [[source-gitbook-platform-platform-services-system-monitoring-readme]] — OpenTelemetry Collector (DaemonSet + gateway topology), Grafana Loki for log storage (MinIO-backed), Grafana dashboards; provisioned automatically in the `observability` namespace
+**Data layer:**
+- PostgreSQL is universal across all services that own state
+- Monthly-partitioned tables: [[entity-audit-manager]] uses range partitioning for retention management
+- Per-type tables: [[entity-id-generator]] uses table-per-ID-type for independent pool management
+- Redis: cache backend (fastapi_cache in [[entity-master-data-service]]), Celery broker (farmer-registry, g2p-bridge)
+- MinIO: object storage for profile images and document templates ([[entity-farmer-registry]], [[entity-national-social-registry]])
 
-**MOSIP-adjacent services (Java stack):**
-- eSignet (OIDC provider, packaged in [[entity-openg2p-deployment]]) is a MOSIP Spring Boot service. OpenG2P's own services are uniformly Python; Java appears only in upstream MOSIP-origin components.
+**Identity (Keycloak):**
+- All user-facing portals authenticate via Keycloak OIDC
+- [[entity-keycloak-init]]: bootstraps realms, clients, roles at deploy time
+- [[entity-iam-service]]: runtime auth and session management for Staff, Agent, and Beneficiary portals
+- Service accounts: AWE uses a `awe-admin-resolver` service account for Keycloak user enumeration
+
+**Deployment stack:**
+- Kubernetes (RKE2) as the runtime platform
+- Helm charts for every service; [[entity-charts]] is the central chart registry
+- Istio for service mesh (mTLS, VirtualServices, Gateway)
+- Rancher as the cluster management UI
+- See [[concept-openg2p-deployment]]
+
+**PBMS exception (Odoo):**
+- PBMS core runs on Odoo (Community Edition), chosen for rapid application development and extensibility
+- Odoo provides the staff UI, module system, and workflow engine for programme management
+- Celery pipeline runs alongside Odoo for eligibility computation and disbursement batch processing
+- See [[source-gitbook-blogs-why-odoo]] and [[source-gitbook-pbms-design-architecture]]
+
+**Frontend:**
+- Staff Portal UI: TypeScript/React SPA; tiles populated dynamically via [[entity-iam-service]] self-registration
+- Beneficiary Portal: separate frontend, user-auth via Keycloak OIDC
+- PBMS staff UI: Odoo web client
 
 ## Variants and decisions
 
-**Async-all-the-way.** All OpenG2P FastAPI services use asyncio-mode SQLAlchemy and asyncpg. The Audit Manager additionally uses aiokafka. This enables non-blocking I/O in Uvicorn workers at the cost of requiring every I/O call to be awaited; any inadvertent blocking call (e.g., synchronous ORM startup operations) must be explicitly run in a thread executor.
+**Full async vs. Odoo sync**: New services default to full async FastAPI + asyncpg. Odoo is synchronous by nature; PBMS lives with this trade-off because its UI and business logic complexity would require substantial re-implementation to migrate.
 
-**Celery single-image dual-mode.** Bundling the Celery worker and beat scheduler into one Docker image per product minimises image build surface and registry costs. The trade-off: the worker and scheduler share the same release cycle and cannot be upgraded independently.
+**Connector extension point (G2P Bridge)**: Rather than extending the Celery service's Python source, adopters write connector classes that implement abstract interfaces and install them as pip packages into the Celery image. This is the primary mechanism for country-specific customisation without forking. See [[entity-g2p-bridge-connectors]].
 
-**Two Redis instances.** The commons base provisions a Redis without auth (general-purpose caching) and a Redis with auth (eSignet-specific requirement). Separating them avoids retrofitting authentication onto general consumers and avoids eSignet failing if the shared Redis is unauthenticated.
-
-**Istio-only ingress.** No Kubernetes Ingress resources exist in the standard charts. All external exposure is via Istio VirtualService and Gateway. Deployments without Istio are not supported.
-
-**openg2p-helm as distribution rail.** Module repositories build and publish chart tarballs to the GitHub Pages branch of [[entity-openg2p-helm]] as part of their CI/CD release pipelines. There is no OCI registry or chart museum; the static GitHub Pages host is intentional for zero-infrastructure simplicity.
+**No PyPI publication**: OpenG2P Python packages are not published to PyPI. Adoption happens via Docker image extension or git-ref installs, keeping intermediate packages off the public registry. See [[source-gitbook-g2p-bridge-development-technology-stack]].
 
 ## Related concepts
 
 - [[concept-openg2p-deployment]]
 - [[concept-openg2p-platform]]
-- [[concept-iam-rbac]]
-- [[concept-audit-trail]]
+- [[concept-approval-workflow]]

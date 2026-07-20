@@ -25,6 +25,36 @@ Items in `## Resolved` are preserved verbatim across regenerations.
 
 ### Severity: high
 
+#### awe-deployment-per-module-vs-shared-environment
+
+- **Topic:** Whether AWE is deployed once per OpenG2P module (isolated) or shared once per environment
+- **Page A:** [[entity-awe]] — AWE is deployed once per module, not as a shared cross-module service, to enforce isolation of approval policies and audit trails between modules.
+- **Page B:** [[entity-farmer-registry]] — AWE is installed once per environment by commons-services, and all registry instances in the environment share one AWE deployment to reduce resource cost.
+- **Notes:** An implementer following entity-awe would provision separate AWE instances per module; following entity-farmer-registry (and entity-national-social-registry, which echoes the same rationale) they would rely on a single shared instance — operationally opposite choices. Resolution requires determining which deployment model is current canonical practice, likely by checking the AWE Helm chart and commons-services chart.yaml.
+
+### Severity: medium
+
+#### consent-manager-single-process-vs-per-audience-deployments
+
+- **Topic:** Whether the Consent Manager runs as a single process serving all API audiences or as separate per-audience deployments
+- **Page A:** [[entity-consent-manager]] — CM exposes two logically separate API planes under the same process, differentiated by trust model.
+- **Page B:** [[source-gitbook-consent-management-deployment-readme]] — The Consent Manager Helm chart runs one Deployment per API audience (staff, partner, beneficiary) from the same image, differentiated by the CONSENT_MANAGER_API_AUDIENCE env var.
+- **Notes:** An operator following entity-consent-manager would expect one running pod; following the deployment source they would deploy three. This matters for sizing, network policy authoring, and troubleshooting. Resolution requires inspecting the actual Helm chart template count.
+
+#### g2p-bridge-helm-chart-registry-github-pages-vs-gitlab
+
+- **Topic:** Whether the G2P Bridge Helm chart is distributed via the openg2p-helm GitHub Pages repository or the GitLab charts registry
+- **Page A:** [[entity-openg2p-helm]] — openg2p-helm (GitHub Pages) is the canonical Helm chart distribution endpoint for all OpenG2P platform components.
+- **Page B:** [[source-gitbook-g2p-bridge-deployment-readme]] — The G2P Bridge chart is now published to the shared GitLab openg2p/charts Helm registry, explicitly replacing the old GitHub-Pages repo.
+- **Notes:** An operator who adds the openg2p-helm GitHub Pages repo and searches for the bridge chart will not find it; it has migrated to GitLab. entity-openg2p-helm needs a caveat that newer modules (starting with G2P Bridge) publish to GitLab instead, or the entity should be narrowed to describe its current actual catalogue.
+
+## Resolved` and add a `Resolved:` line with date + notes.
+Items in `## Resolved` are preserved verbatim across regenerations.
+
+## Open
+
+### Severity: high
+
 #### awe-one-per-module-vs-shared-per-environment
 
 - **Topic:** Whether AWE is deployed once per module (isolated) or once per environment (shared across all registry instances)

@@ -407,13 +407,20 @@ export async function synthesiseCross(): Promise<void> {
     warn(`Contradiction-detection pass failed: ${(e as Error).message}. Cross pages were still written.`);
   }
 
-  // Persist input hash so the next run can detect "nothing changed" and skip.
-  await writeCrossState({
-    inputHash,
-    generated: new Date().toISOString(),
-    entityCount: entities.length,
-    sourceCount: sources.length,
-  });
+  // Persist input hash so the next run can detect "nothing changed" and skip —
+  // but ONLY when this run actually produced pages. A run that wrote 0 pages
+  // means the generation failed/returned empty (e.g. CLI auth/limit); caching
+  // its state would make every subsequent run skip and never recover.
+  if (written > 0) {
+    await writeCrossState({
+      inputHash,
+      generated: new Date().toISOString(),
+      entityCount: entities.length,
+      sourceCount: sources.length,
+    });
+  } else {
+    warn("Cross produced 0 pages — not persisting cross-state so the next run retries.");
+  }
 
   await rebuildIndex();
 }

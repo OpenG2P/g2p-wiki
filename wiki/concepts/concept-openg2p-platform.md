@@ -3,67 +3,61 @@ title: OpenG2P Platform Overview
 type: concept
 slug: concept-openg2p-platform
 sources:
-  - raw/repos/openg2p-commons-deployment/README.md
-  - raw/repos/openg2p-deployment/README.md
-  - raw/repos/farmer-registry/README.md
+  - raw/repos/g2p-bridge/README.md
+  - raw/repos/audit-manager/README.md
+  - raw/repos/awe/README.md
+  - raw/repos/consent-manager/README.md
   - raw/repos/national-social-registry/README.md
+  - raw/repos/farmer-registry/README.md
 related:
   - concept-openg2p-modules
   - concept-openg2p-stack
   - concept-openg2p-deployment
   - concept-openg2p-security
-  - concept-openg2p-releases
-  - entity-openg2p-commons-deployment
-  - entity-openg2p-deployment
-  - entity-farmer-registry
+  - entity-g2p-bridge
   - entity-national-social-registry
 tags:
   - platform
+  - overview
   - dpi
   - dpg
-  - overview
-  - open-source
-created: 2026-06-10T00:00:00.000Z
-updated: 2026-06-10T00:00:00.000Z
+  - g2p
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b05ca43b2c6f0f7b85941e9ad846d00cf6eaf03c/README.md
+    https://github.com/OpenG2P/g2p-bridge/blob/4bcae93fcd9b7c82f280f189c8f52441ff07e36b/README.md
   - >-
-    https://github.com/OpenG2P/openg2p-deployment/blob/540d8c2c329c3d887fdd198a8f85a48f111b0d4f/README.md
+    https://github.com/OpenG2P/audit-manager/blob/b63bc7753efed44a199939a6033c99539d628295/README.md
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/8763b08371df96af3ba39429b3998da96bc4ed25/README.md
+    https://github.com/OpenG2P/awe/blob/201996b6919f3e74def2b6bac25cf5306c5f2e3c/README.md
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/2df31fb768261bca67158dd94fd83c23155495f4/README.md
+    https://github.com/OpenG2P/consent-manager/blob/954ee5f21b87245c3c5dfc2583552881f23d4f77/README.md
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/README.md
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/03eb3cad247750a8f7881beefb88105ebde0c9bd/README.md
 ---
 ## Definition
 
-OpenG2P (Government-to-Person) is an open-source Digital Public Infrastructure (DPI) platform that enables governments and humanitarian organisations to register beneficiaries, manage social protection programmes, and disburse benefits directly to people. It is positioned as a Digital Public Good (DPG) licensed under MPL 2.0 (for OpenG2P-authored code) and LGPLv3 (for Odoo-derived components). The platform is modular: it ships four core product lines — Registry (who the beneficiaries are), PBMS (Programme and Beneficiary Management System — eligibility and programme management), SPAR (Social Protection Account Registry — linking beneficiaries to financial accounts), and G2P Bridge (disbursement orchestration to payment rails) — plus a set of shared platform services (IAM, Audit Manager, Approval Workflow Engine, ID Generator) that every product module consumes. Its design philosophy is standards-based interoperability: it implements G2P Connect, DCI (Digital Convergence Initiative), and GovStack so that implementations can interoperate with national identity systems, payment rails, and data-sharing frameworks without bespoke integration work.
+OpenG2P is an open-source Digital Public Infrastructure (DPI) platform designed to help governments and humanitarian agencies deliver cash transfers and social benefits directly to individuals at scale. It provides the full technical stack for a government-to-person delivery chain: identifying and registering beneficiaries, determining eligibility, authorising payments, disbursing funds or in-kind benefits through financial institutions, and auditing every action. Modules are independently deployable but designed to interoperate, enabling adopters to deploy the full stack or slot individual components into existing national systems. The platform is licensed under MPL 2.0 (OpenG2P-originated components) and LGPLv3 (Odoo-derived components), qualifying it as a Digital Public Good (DPG). It has been used in live deployments across multiple countries and tested against OWASP security standards by third-party auditors as of mid-2025.
 
 ## Where it appears
 
-- [[entity-openg2p-commons-deployment]] — shared infrastructure foundation (PostgreSQL, Kafka, Redis, Keycloak, MinIO) every deployment depends on
-- [[entity-openg2p-deployment]] — Helm chart packaging for eSignet, Artifactory, and G2P Bridge
-- [[entity-farmer-registry]] — Registry product instantiation for the agricultural domain
-- [[entity-national-social-registry]] — Registry product instantiation for national social protection
-- [[entity-audit-manager]] — platform-level audit event ingestion service
-- [[entity-awe]] — platform-level multi-stage approval workflow service
-- [[entity-id-generator]] — platform-level unique numeric ID dispensing service
-- [[entity-iam-service]] — platform-level authentication and authorisation backbone
-- [[source-gitbook-interoperability]] — enumerates the seven open standards OpenG2P has implemented (G2P Connect, DCI, GovStack, and others)
-- [[source-gitbook-blogs-openg2p-and-sdg-goals]] — frames the platform mission against UN SDGs; describes digital cash-transfer and in-kind support delivery
-- [[source-gitbook-blogs-dynamic-registry-a-foundation-for-effective-g2p-delivery]] — makes the case for dynamic social registries as DPI; distinguishes registries from ordinary databases on verified identity, data integration, and interoperability
-- [[source-gitbook-license]] — dual-licence stance (MPL 2.0 / LGPLv3); DPG compliance rationale
+- **Registry module** — beneficiary data management; domain-specific variants include [[entity-farmer-registry]] and [[entity-national-social-registry]], both built on a shared OpenG2P Registry Platform.
+- **PBMS** — Programme and Benefits Management System; manages programme definitions, eligibility computation, and disbursement cycles; hands off payment orders to G2P Bridge.
+- **SPAR** — Social Payments Account Registry; maps beneficiary IDs to financial account addresses (bank accounts, mobile wallets); consumed by G2P Bridge for ID resolution.
+- **G2P Bridge** — [[entity-g2p-bridge]]; middleware between PBMS and financial institutions; manages disbursement envelopes, async bank processing, and MT940 reconciliation.
+- **Supporting services**: [[entity-audit-manager]] (centralised audit sink), [[entity-awe]] (approval workflow engine), [[entity-consent-manager]] (data-sharing PDP), [[entity-iam-service]] (auth backbone), [[entity-id-generator]] (unique ID pools), [[entity-master-data-service]] (geo and partner reference data), [[entity-keycloak-init]] (IAM bootstrap).
 
 ## Variants and decisions
 
-**DPG licensing split.** OpenG2P uses MPL 2.0 for code it authored directly and LGPLv3 for components that extend the Odoo Platform Community Edition. MPL 2.0 applies file-level copyleft, sufficient for DPG obligations without requiring full GPL propagation to dependent works. The split reflects OpenG2P's origin as an extension of UNDP's Odoo-based system (see [[source-gitbook-blogs-why-odoo]]).
+**Full-stack vs. modular adoption**: Adopters can deploy the entire OpenG2P stack (Registry → PBMS → G2P Bridge → bank) or integrate individual components with existing national systems. G2P Bridge is explicitly designed as a standalone DPI component that requires only a PBMS on one side and a bank or DSP on the other.
 
-**Standards-first interoperability.** The platform participates in G2P Connect, DCI, and GovStack rather than defining its own protocols. This means programme interoperability can be achieved without bespoke integration work at the cost of dependence on evolving external standards bodies.
+**Domain-specific registries vs. generic platform**: The Registry Platform provides the generic capability; domain-specific charts (Farmer Registry, NSR) layer on top with domain-specific data models, ID configurations, and IAM registration. New domains can be added as new deployment charts without forking the core.
 
-**Modular product lines with shared platform services.** Product modules (Registry, PBMS, SPAR, Bridge) are independently deployable; shared platform services (IAM, Audit Manager, AWE, ID Generator) are not bundled into each product but deployed once per environment and called over HTTP. This reduces per-product maintenance burden but requires each deployment to provision the shared services first.
-
-**Gap:** The primary OpenG2P documentation README (a GitBook root page) was not among the entity canonical paths ingested in this pass. Module descriptions are drawn from product-specific READMEs and blog sources rather than a single authoritative overview document. The [[source-gitbook-deployment-openg2p-deployment-model]] source is the closest to a platform-level architecture reference available.
+**DPI positioning**: OpenG2P avoids proprietary integration methods in favour of open standards (DCI for registry interoperability, G2P Connect for account mapping, OIDC for authentication, CloudEvents for audit), making it composable with other national DPI components such as MOSIP (identity) and IUDX (urban data exchange). See [[source-gitbook-interoperability]] and [[source-gitbook-blogs-dynamic-registry-a-foundation-for-effective-g2p-delivery]].
 
 ## Related concepts
 
@@ -71,4 +65,5 @@ OpenG2P (Government-to-Person) is an open-source Digital Public Infrastructure (
 - [[concept-openg2p-stack]]
 - [[concept-openg2p-deployment]]
 - [[concept-openg2p-security]]
-- [[concept-openg2p-releases]]
+- [[concept-consent-enforcement]]
+- [[concept-partner-signing]]
