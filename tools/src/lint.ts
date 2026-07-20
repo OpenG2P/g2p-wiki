@@ -35,10 +35,15 @@ async function loadAllWikiPages(): Promise<LoadedPage[]> {
   return out;
 }
 
+// Append-only / machine-written meta files that are not wiki "pages" and so
+// carry no page frontmatter. Exempt from the frontmatter-completeness check.
+const NON_PAGE_FILES = new Set(["log.md"]);
+
 function checkFrontmatterCompleteness(pages: LoadedPage[]): LintIssue[] {
   const issues: LintIssue[] = [];
   const required = requiredFrontmatterFields();
   for (const p of pages) {
+    if (NON_PAGE_FILES.has(p.rel)) continue;
     for (const f of required) {
       const v = p.fm[f];
       if (v === undefined || v === null || (typeof v === "string" && v.trim() === "")) {

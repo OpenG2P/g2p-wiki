@@ -5,61 +5,61 @@ slug: source-gitbook-platform-platform-services-audit-manager-readme
 sources:
   - gitbook/platform/platform-services/audit-manager/README.md
 related:
-  - concept-openg2p-stack
-  - entity-openg2p-deployment
+  - entity-audit-manager
 tags:
   - audit
   - kafka
   - postgresql
+  - cloudEvents
   - fastapi
-  - cloudevents
   - platform-services
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: d66c0f6bc2ed0094e09cdbc16583dfd2b5fac166dce1e779011279afe41e6b90
+source_hash: be7238be7cc7a74e9d1716cbc2cf4c3dc7cdcb0c8eabf6b185c31ac60c04c391
 source_urls:
   - 'https://docs.openg2p.org/latest/platform/platform-services/audit-manager'
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/platform/platform-services/audit-manager/README.md`, the top-level README for the OpenG2P Audit Manager service.
+GitBook page at `gitbook/platform/platform-services/audit-manager/README.md` — the top-level README for the OpenG2P Audit Manager platform service.
 
 ## Summary
 
-The Audit Manager is a centralised audit-event service for the OpenG2P stack, built to record who did what, when, and whether it succeeded across logins, permission checks, beneficiary updates, payment approvals, admin actions, and system reversals. It accepts structured CloudEvents 1.0 events via a single HTTP POST endpoint, buffers them through an in-process asyncio queue and an Apache Kafka topic (12 partitions), and persists them to a monthly-partitioned PostgreSQL table designed for 7-year retention. Callers always receive HTTP 202 immediately; Kafka and Postgres latency are fully hidden. The service is designed for horizontal scaling on Kubernetes, with every replica running both ingest and consumer roles, coordinated via Kafka consumer groups. At-least-once delivery with idempotent inserts (`ON CONFLICT DO NOTHING`) ensures replay safety.
+The Audit Manager is a centralised, structured audit-event service for the OpenG2P stack. It accepts events over HTTP (`POST /v1/auditmanager/events`), returns `202 Accepted` immediately, buffers through an in-process `asyncio.Queue` and then an Apache Kafka topic (`openg2p.audit.events`, 12 partitions), and persists events to a monthly range-partitioned PostgreSQL table (`audit_events`) with a seven-year retention policy. The service is built with FastAPI and aiokafka, runs both ingest and consumer roles in the same process, and is designed for horizontal scaling on Kubernetes via Kafka consumer groups. At-least-once delivery is guaranteed with idempotent `ON CONFLICT DO NOTHING` inserts; a dead-letter queue (`openg2p.audit.dlq`) captures unparseable messages. The project has moved to GitLab; the GitHub repository is archived and read-only.
 
 ## Key claims
 
-- Single ingest endpoint: `POST /v1/auditmanager/events`, always returns `202 Accepted`.
-- In-process `asyncio.Queue` is bounded; overflow returns `503` rather than silently dropping events.
-- Kafka topic `openg2p.audit.events` uses 12 partitions; messages are keyed by subject.
-- Bad messages are routed to a dead-letter queue: `openg2p.audit.dlq`.
-- PostgreSQL table `audit_events` is range-partitioned by month; dropping old partitions is "effectively instant."
-- Retention target is 7 years.
-- All dependencies use permissive open-source licenses; no GPL/copyleft components.
-- Technology stack: Python 3.11+, FastAPI, Uvicorn, aiokafka, asyncpg, SQLAlchemy 2.x (async), Pydantic Settings, CloudEvents 1.0.
-- The service is explicitly **not** a replacement for application logs — events are "few, structured, long-lived, and authoritative."
-- Active development is on the `develop` branch; Helm chart version `0.0.0-develop`, Docker image `openg2p/openg2p-audit-manager:develop`.
+- The Audit Manager returns HTTP `202 Accepted` the instant an event is enqueued in-process — Kafka and Postgres latency are fully hidden from callers.
+- Every event follows the CNCF CloudEvents 1.0 envelope, enabling any language to emit events by POSTing JSON.
+- The Kafka topic `openg2p.audit.events` has 12 partitions; keys are the event `subject`, enabling ordered delivery per subject.
+- A bounded `asyncio.Queue` sits between HTTP ingest and the Kafka producer; overflow returns `503` rather than silently dropping events.
+- The `audit_events` table is range-partitioned by month; retiring old data is an instant partition drop, making seven-year retention cheap.
+- At-least-once delivery is guaranteed; replays are safe because inserts use `ON CONFLICT DO NOTHING`.
+- Bad/unparseable messages are routed to `openg2p.audit.dlq` rather than being discarded or retried indefinitely.
+- The service has migrated from GitHub to GitLab (`https://gitlab.com/openg2p/audit-manager`); Docker images publish to GitLab Container Registry and the Helm chart to the shared `openg2p/charts` catalogue.
+- The active Docker image tag is `registry.gitlab.com/openg2p/audit-manager/openg2p-audit-manager:develop`; Helm chart version is `0.0.0-develop`.
+- The entire dependency stack uses permissive open-source licenses (MIT, Apache 2.0, BSD-3-Clause, PSF, PostgreSQL) — no GPL dependencies.
 
 ## Terminology introduced
 
-- **Audit Manager** — the OpenG2P centralised audit-event service; distinct from application logs.
-- **CloudEvents 1.0** — CNCF envelope standard used for all audit event payloads.
-- **`openg2p.audit.events`** — Kafka topic name for inbound audit events.
-- **`openg2p.audit.dlq`** — Kafka dead-letter queue topic for unprocessable messages.
-- **`audit_events`** — PostgreSQL table, monthly range-partitioned, holding persisted audit records.
+- **Audit Manager** — OpenG2P's authoritative, structured audit-event service; distinct from application logs (few, long-lived, investigator-facing records).
+- **`openg2p.audit.events`** — the Kafka topic through which audit events are buffered before DB persistence.
+- **`openg2p.audit.dlq`** — the Kafka dead-letter queue for messages the consumer cannot parse.
+- **`audit_events`** — the monthly-partitioned PostgreSQL table that stores persisted audit events.
+- **CloudEvents 1.0** — the CNCF event envelope standard adopted for all audit event payloads.
 
 ## Cross-references
 
-- OpenG2P Registry Staff Portal API (used as the reference integration in the "Integration with Registry" sub-page).
-- Apache Kafka (message bus dependency).
-- PostgreSQL (persistence layer).
-- Kubernetes and Helm (deployment target).
-- CNCF CloudEvents 1.0 specification.
+- OpenG2P Registry Staff Portal API (reference integration for emitting audit events)
+- Apache Kafka (message bus / durable buffer)
+- PostgreSQL (partitioned persistent store)
+- Kubernetes / Helm (`openg2p/charts` GitLab catalogue)
+- OpenG2P GitLab Repositories (`operations/deployment/gitlab-repositories`)
+- Audit Manager Functional Specifications, API Reference, Technical Architecture, Deployment, Testing, and Integration with Registry sub-pages (all under the same GitBook section)
 
 ## Notes for synthesis
 
-- The README links to five sub-pages (Functional Specifications, API Reference, Technical Architecture, Deployment, Testing, Integration with Registry) that contain deeper detail — notably the full CloudEvents schema, DB column mapping, PII handling rules, scalability rationale, and Helm configuration reference. Entity synthesis should draw on those pages, not just this README.
-- The service is in active development (`0.0.0-develop`); no stable release is documented. Confidence in the deployment shape is medium until a stable Helm chart version exists.
-- The source explicitly scopes this as a platform service (not module-specific), implying it is intended to be shared across the entire OpenG2P stack.
+- The source explicitly states the GitHub repository is archived and no longer built or released; any entity page for Audit Manager must reflect the GitLab-primary status.
+- The `0.0.0-develop` Helm chart version signals this is pre-release; confidence in stability claims should be tempered accordingly.
+- Sub-pages (functional-specifications, api-reference, technical-architecture, deployment, testing, integration-with-registry) each carry significant detail not present in this README — entity synthesis should ingest those pages before finalising the entity page.

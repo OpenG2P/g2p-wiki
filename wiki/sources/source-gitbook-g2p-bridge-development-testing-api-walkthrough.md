@@ -4,71 +4,72 @@ type: source
 slug: source-gitbook-g2p-bridge-development-testing-api-walkthrough
 sources:
   - gitbook/g2p-bridge/development/testing/api-walkthrough.md
-related:
-  - entity-g2p-bridge
-  - entity-openg2p-deployment
-  - entity-spar
+related: []
 tags:
   - g2p-bridge
   - testing
   - postman
   - disbursement
   - api
-  - walkthrough
   - training
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: 4b7974b37f02c2c6a16ad020bdfdb713e950150afff08fcdc0cf9994dfba4d34
+source_hash: a6f07145e5ee328e2dba93a4a42b5d627da2e94d229a6f408196da94dc75f984
 source_urls:
   - >-
     https://docs.openg2p.org/latest/g2p-bridge/development/testing/api-walkthrough
 ---
 ## Origin
 
-GitBook page at `gitbook/g2p-bridge/development/testing/api-walkthrough.md`, part of the G2P Bridge development/testing section; the underlying collection lives in the monorepo at `test/api-walkthrough/`.
+GitBook page at `gitbook/g2p-bridge/development/testing/api-walkthrough.md`, part of the G2P Bridge development documentation.
 
 ## Summary
 
-This page is a guided, manual Postman walkthrough of the G2P Bridge disbursement APIs intended for implementers and trainers. It walks through the complete digital-cash lifecycle — linking beneficiaries in SPAR, creating a disbursement envelope, batching disbursements, observing the asynchronous pipeline, and reconciling — using a 25-row CSV seed file that deliberately mixes success and failure scenarios. The walkthrough signs all requests with a detached JWS (RS256) by default, ships with a pre-trusted test-partner key, and can also run headless via newman for CI. It complements the Regression Sanity Suite: the sanity suite is the automated pass/fail check; this walkthrough is the learn-by-doing counterpart. The collection, environment template, and CSV are generated from a single build script (`build_collection.py`) and are designed to be re-usable as demo data population for Superset dashboards.
+This document describes a manual, hands-on Postman walkthrough of the G2P Bridge disbursement APIs, intended for implementers learning the system or doing live demos. It covers the complete digital-cash lifecycle across six ordered Postman folders: health checks, envelope creation, SPAR linking, batch disbursement submission, asynchronous pipeline observation, and SPAR cleanup. A 25-row seed CSV drives the data-driven folders and deliberately mixes success and failure scenarios so learners observe both happy-path and error outcomes. Every Bridge and SPAR request is signed as a detached JWS (RS256) using a pre-request script; the walkthrough ships with a bundled test-partner key that the trial deployment trusts out of the box. The three walkthrough artifacts (collection, environment, CSV) are generated from a single Python script (`build_collection.py`) and can also run headless via newman for lightweight CI.
 
 ## Key claims
 
-- The walkthrough covers the full disbursement lifecycle: SPAR link → envelope creation → batch disbursement creation → asynchronous pipeline observation → reconciliation → SPAR unlink.
-- All G2P Bridge and SPAR requests are signed with a detached JWS (`alg: RS256`; signature in `Signature` header as `base64url(header)..base64url(sig)`); signing is handled by a Postman pre-request script and also works in newman's sandbox.
-- The collection ships with a bundled `test-partner` key that the trial deployment trusts as `PARTNER_TRAINING`; no setup is needed for a trial install.
-- The Bridge derives the signing partner from `sender_app_mnemonic` and verifies against the public key stored in Partner Manager as `PARTNER_<MNEMONIC>`.
-- The seed CSV has 25 beneficiaries across three scenarios: 20 `happy` (paid and reconciled), 3 `missing_from_spar` (never disbursed), and 2 `bad_account` (foreign-bank routing; own account never credited, ~30% probabilistic reversal by the Example Bank simulator).
-- All disbursements for a batch must be sent in a **single** `create_disbursements` call under one `batch_control_id`; splitting across calls with the same id causes collisions.
-- The `disbursement_id` rides in the MT940 `:61:` reference field and is capped at 16 characters; the collection keeps ids short (`D` + token + index) by design.
-- The collection, environment, and CSV are generated from `test/api-walkthrough/build_collection.py` — this is the single source of truth for request shapes, mirroring the sanity suite.
-- The walkthrough can run headless via `npx newman run` with the CSV as a data file; one CSV row per iteration acts as a self-contained mini-campaign.
-- Folder 5 (pipeline observation) must be re-run manually every ~15–30 seconds because the pipeline advances on background worker beats, not synchronously.
+- The walkthrough lives at `test/api-walkthrough/` in the G2P Bridge monorepo on GitLab.
+- The seed CSV ships with 25 beneficiaries across three scenarios: `happy` (20 rows — paid and reconciled), `missing_from_spar` (3 rows — never disbursed), and `bad_account` (2 rows — routed to clearing account, own account never credited).
+- The `bad_account` behavior is simulator-specific: the Example Bank randomly reverses ~30% of foreign-bank payments but the reliable, observable effect is that the beneficiary's own account is never credited.
+- Every Bridge and SPAR request is signed as a detached JWS (`alg: RS256`) with the signature in the `Signature` header as `base64url(header)..base64url(sig)` (empty payload segment).
+- The Bridge derives the partner from `sender_app_mnemonic` and verifies the signature against the partner's public key fetched from the Partner Manager service as `PARTNER_<MNEMONIC>`.
+- The shipped key signs as `sender_app = TRAINING`; the trial seeds that certificate as `PARTNER_TRAINING`, so no key setup is needed against a default trial install.
+- `sign_requests=false` disables signing for deployments with signature validation off.
+- A `create_disbursements` call must batch all disbursements in a single call per `batch_control_id`; calling it once per beneficiary with the same id causes collisions and failures.
+- The disbursement pipeline is asynchronous; Folder 5 (Observe the pipeline) must be re-run every ~15–30 seconds to watch stages advance: FA resolution → funds available → funds blocked → sponsor dispatch → beneficiaries credited → reconciled.
+- The `disbursement_id` is embedded in the MT940 `:61:` reference field, which has a hard 16-character limit.
+- Folder 2 (envelope creation) mints a fresh `run_id` / `run_token` per campaign; re-running always starts from Folder 2 to avoid duplicate-id errors.
+- The three artifacts are generated from `test/api-walkthrough/build_collection.py`; after edits, run `python3 build_collection.py` to regenerate.
+- The collection runs headless via newman; data-driven folders are passed with `-d beneficiaries.csv`.
 
 ## Terminology introduced
 
-- **Disbursement envelope** — a container (type `CASH_DIGITAL`) that groups a batch of disbursements; must be created before disbursements are added.
-- **batch_control_id** — the identifier for a group of disbursements sent in one `create_disbursements` call; used to query FA-resolution and dispatch status.
-- **run_id / run_token** — a per-campaign unique identifier minted by folder 2 to namespace disbursement ids and prevent collisions across walkthrough re-runs.
-- **FA resolution** — the step where the Bridge resolves each beneficiary's Financial Address from SPAR before funds can be dispatched.
-- **Detached JWS** — a JSON Web Signature where the payload segment is empty (`base64url(header)..base64url(sig)`); used by G2P Bridge for request signing.
-- **PARTNER_<MNEMONIC>** — the Partner Manager key registration scheme; the Bridge fetches the partner's public certificate by this name to verify request signatures.
-- **scenario** (CSV column) — controls walkthrough behaviour per beneficiary row: `happy`, `missing_from_spar`, or `bad_account`.
+- **Disbursement envelope** — a container of type `CASH_DIGITAL` grouping a batch of disbursements under one envelope id.
+- **batch_control_id** — identifier for a single `create_disbursements` API call; all disbursements in a batch share this id and must be submitted together.
+- **run_id / run_token** — campaign-scoped identifiers minted when Folder 2 runs; used to namespace disbursement ids so re-runs do not collide.
+- **sender_app_mnemonic** — the partner identifier embedded in requests; the Bridge resolves the partner's verification key from `PARTNER_<MNEMONIC>`.
+- **signing_kid** — the JWS `kid` header value, set to the signing certificate's SHA-256 thumbprint.
+- **scenario** — a CSV column that drives walkthrough behavior per beneficiary row (`happy`, `missing_from_spar`, `bad_account`).
+- **FA resolution** — Financial Address resolution; the first asynchronous stage in the disbursement pipeline where SPAR is queried for each beneficiary's bank financial address.
+- **CASH_DIGITAL** — the envelope type used for digital cash disbursements in this walkthrough.
 
 ## Cross-references
 
-- G2P Bridge (the product being tested)
-- SPAR (ID-to-financial-address mapper; linked and unlinked per beneficiary in the walkthrough)
-- Example Bank (payment simulator; auto-creates accounts and handles foreign-bank routing)
-- Partner Manager (holds partner public certificates for signature verification)
-- Regression Sanity Suite (automated complement to this walkthrough)
-- Superset dashboards (Operations Overview, Failures & Exceptions, SPAR dashboard — populated by walkthrough data)
-- Onboarding Partners guide (for registering custom signing keys)
-- Address resolver / account-mapper-resolution tech guide (for SPAR strategy configuration)
+- G2P Bridge — the service under test
+- SPAR (Social Protection Account Registry) — used for beneficiary Financial Address (FA) linking and resolution
+- Example Bank — the bundled bank simulator used in the walkthrough deployment
+- G2P Bridge Regression Sanity Suite — the automated, pass/fail counterpart to this manual walkthrough
+- Partner Manager service — stores and serves partner public certificates for signature verification
+- Superset dashboards — visualise walkthrough data after the run (Operations Overview, Failures & Exceptions, SPAR dashboard)
+- G2P Bridge address resolver with SPAR — referenced for SPAR strategy configuration (`spar_strategy_id`)
+- Onboarding Partners documentation — referenced for how to register a partner certificate as `PARTNER_<mnemonic>`
 
 ## Notes for synthesis
 
-- The walkthrough explicitly distinguishes between `bad_account` (foreign-bank routing; own account never credited) and `missing_from_spar` (never disbursed at all) — these are two distinct failure modes that synthesis of the G2P Bridge entity should surface separately.
-- The 16-character MT940 `:61:` reference limit for `disbursement_id` is a non-obvious operational constraint worth capturing in any entity page covering the reconciliation flow.
-- The requirement that all disbursements in a batch be sent in a single `create_disbursements` call (not one-per-beneficiary) is a key API contract constraint, not obvious from the endpoint name alone.
-- The signing architecture (detached JWS, Partner Manager key lookup by mnemonic) is described here more concretely than in most other sources; this page is a good primary cite for that claim.
+- The walkthrough and the Regression Sanity Suite cover the same lifecycle flow but serve different purposes: this is manual/training-oriented, the sanity suite is automated CI. Entity pages for G2P Bridge should reflect that both paths exist and are generated from the same source (`build_collection.py` mirrors sanity suite request shapes).
+- The `bad_account` simulator behavior (probabilistic ~30% reversals, clearing-account routing) is specific to the Example Bank and must not be attributed to production bridge or bank behavior in entity or concept pages.
+- The `spar_strategy_id` default of `5` is a concrete config value that may drift; synthesis of entity-spar or entity-g2p-bridge should not hard-code this without flagging it as environment-specific.
+- The 16-character MT940 `:61:` reference limit on `disbursement_id` is a non-obvious operational constraint worth capturing in the G2P Bridge entity's data model or deployment shape section.
+- The `jsrsasign_url` pointing to a CDN is a dependency for the pre-request signing script; air-gapped deployments may need to host this library locally — a gap not addressed in this document.

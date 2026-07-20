@@ -2,13 +2,9 @@
 title: IAM Service
 type: entity
 slug: entity-iam-service
-commit_sha: eb6c3bd9ad36fed8db94c5de3b313b2276c1e76f
+commit_sha: 947f58f1b04920854189aa65c8b9c99ff708da39
 sources:
   - raw/repos/iam-service/docs/staff-portal-sso-login-flow.md
-  - >-
-    raw/repos/iam-service/iam-agent-portal-api/src/iam_agent_portal_api/controllers/auth_controller.py
-  - >-
-    raw/repos/iam-service/iam-bene-portal-api/src/iam_bene_portal_api/controllers/auth_controller.py
   - >-
     raw/repos/iam-service/iam-staff-portal-api/src/iam_staff_portal_api/controllers/__init__.py
   - >-
@@ -19,123 +15,120 @@ sources:
     raw/repos/iam-service/iam-staff-portal-api/src/iam_staff_portal_api/controllers/oauth_callback_controller.py
   - >-
     raw/repos/iam-service/iam-staff-portal-api/src/iam_staff_portal_api/controllers/user_access_controller.py
+  - >-
+    raw/repos/iam-service/iam-agent-portal-api/src/iam_agent_portal_api/controllers/auth_controller.py
+  - >-
+    raw/repos/iam-service/iam-bene-portal-api/src/iam_bene_portal_api/controllers/auth_controller.py
 related: []
 tags:
   - iam
   - auth
   - oidc
+  - oauth2
   - sso
   - portals
-  - keycloak
+  - python
   - fastapi
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/iam-service/blob/eb6c3bd9ad36fed8db94c5de3b313b2276c1e76f/docs/staff-portal-sso-login-flow.md
+    https://github.com/OpenG2P/iam-service/blob/947f58f1b04920854189aa65c8b9c99ff708da39/docs/staff-portal-sso-login-flow.md
   - >-
-    https://github.com/OpenG2P/iam-service/blob/eb6c3bd9ad36fed8db94c5de3b313b2276c1e76f/iam-agent-portal-api/src/iam_agent_portal_api/controllers/auth_controller.py
+    https://github.com/OpenG2P/iam-service/blob/947f58f1b04920854189aa65c8b9c99ff708da39/iam-staff-portal-api/src/iam_staff_portal_api/controllers/__init__.py
   - >-
-    https://github.com/OpenG2P/iam-service/blob/eb6c3bd9ad36fed8db94c5de3b313b2276c1e76f/iam-bene-portal-api/src/iam_bene_portal_api/controllers/auth_controller.py
+    https://github.com/OpenG2P/iam-service/blob/947f58f1b04920854189aa65c8b9c99ff708da39/iam-staff-portal-api/src/iam_staff_portal_api/controllers/auth_controller.py
   - >-
-    https://github.com/OpenG2P/iam-service/blob/eb6c3bd9ad36fed8db94c5de3b313b2276c1e76f/iam-staff-portal-api/src/iam_staff_portal_api/controllers/__init__.py
+    https://github.com/OpenG2P/iam-service/blob/947f58f1b04920854189aa65c8b9c99ff708da39/iam-staff-portal-api/src/iam_staff_portal_api/controllers/identity_provider_controller.py
   - >-
-    https://github.com/OpenG2P/iam-service/blob/eb6c3bd9ad36fed8db94c5de3b313b2276c1e76f/iam-staff-portal-api/src/iam_staff_portal_api/controllers/auth_controller.py
+    https://github.com/OpenG2P/iam-service/blob/947f58f1b04920854189aa65c8b9c99ff708da39/iam-staff-portal-api/src/iam_staff_portal_api/controllers/oauth_callback_controller.py
   - >-
-    https://github.com/OpenG2P/iam-service/blob/eb6c3bd9ad36fed8db94c5de3b313b2276c1e76f/iam-staff-portal-api/src/iam_staff_portal_api/controllers/identity_provider_controller.py
+    https://github.com/OpenG2P/iam-service/blob/947f58f1b04920854189aa65c8b9c99ff708da39/iam-staff-portal-api/src/iam_staff_portal_api/controllers/user_access_controller.py
   - >-
-    https://github.com/OpenG2P/iam-service/blob/eb6c3bd9ad36fed8db94c5de3b313b2276c1e76f/iam-staff-portal-api/src/iam_staff_portal_api/controllers/oauth_callback_controller.py
+    https://github.com/OpenG2P/iam-service/blob/947f58f1b04920854189aa65c8b9c99ff708da39/iam-agent-portal-api/src/iam_agent_portal_api/controllers/auth_controller.py
   - >-
-    https://github.com/OpenG2P/iam-service/blob/eb6c3bd9ad36fed8db94c5de3b313b2276c1e76f/iam-staff-portal-api/src/iam_staff_portal_api/controllers/user_access_controller.py
+    https://github.com/OpenG2P/iam-service/blob/947f58f1b04920854189aa65c8b9c99ff708da39/iam-bene-portal-api/src/iam_bene_portal_api/controllers/auth_controller.py
 ---
 ## Purpose
 
-IAM Service is OpenG2P's shared identity and access management layer, consumed by every portal in the stack — staff, agent, and beneficiary. It implements OAuth2 Authorization Code + PKCE with OIDC on top of Authlib, handles the browser-facing authentication handshake (redirect → callback → cookie set), validates incoming tokens on protected routes, and maintains server-side sessions to support server-initiated logout and backchannel logout. Beyond per-request auth, the staff portal variant also owns the portal application registry — the mechanism by which downstream products (registries, PBMS, etc.) self-register their dashboard tiles, roles, and permissions at install time rather than having those values hardcoded into IAM.
+IAM Service is the shared authentication and authorisation backbone for all OpenG2P portals. It provides OAuth2 Authorization Code + OIDC login, session management, and a self-registering application-permission catalog for the staff portal. The repo is a monorepo: a shared `iam-core` library carries all the reusable auth logic (OIDC client, token validation, decorators, schemas), and three thin FastAPI applications — `iam-staff-portal-api`, `iam-agent-portal-api`, and `iam-bene-portal-api` — each surface that logic with audience-specific configuration for their respective user populations (staff/operators, field agents, and beneficiaries).
 
 ## Public surface
 
-The repo is structured as `iam-core` (shared library) plus one API package per portal type (`iam-staff-portal-api`, `iam-agent-portal-api`, `iam-bene-portal-api`). Each portal API assembles its own FastAPI application from `iam-core` controller building blocks.
+Each portal API exposes an `/auth/*` group with a consistent shape: retrieve configured providers, start an OIDC transaction, handle the callback (setting cookies), fetch the validated user profile, and log out. The staff portal is a superset: it additionally supports backchannel logout (IdP-initiated session termination), an `/identity-providers/` lookup endpoint, and a `/user-access/` group for the staff portal application registry.
 
-All three portal APIs expose the same `/auth/*` group (6 routes): providers list, start transaction, direct redirect, callback, profile, logout. The callback and profile endpoints are the two load-bearing ones — callback completes the code exchange and writes three cookies (`X-Access-Token`, `X-ID-Token`, `X-Session`); profile validates those cookies and returns the principal.
+Two auth decorators govern all protected routes: `@requires_auth` validates the incoming JWT (from `Authorization: Bearer` header or `X-Access-Token` cookie) and populates `request.state.auth`; `@requires_user` goes further and enriches the request state with a resolved user object. The former is used for raw claims access; the latter for richer application-level identity.
 
-The staff portal API extends this with three additional groups:
+The non-obvious endpoint worth highlighting is `POST /user-access/staff_portal_applications`. This is the **self-registration** entry point: a product (e.g. social-registry, farmer-registry) calls this at install time to declare its portal tile (URL, icon, ordering), its permission catalog, and its role-to-permission mappings. The staff portal navigation is not hardcoded in IAM — it is populated dynamically by whatever applications have registered themselves. The `application_mnemonic` must equal the application's Keycloak `client_id` so that role-gating (`get_staff_portal_applications` returns apps the calling user actually has a role for) resolves correctly.
 
-- `/auth/*` additionally has `GET /auth/get_logged_in_user`, `GET /auth/logout` (OIDC end-session redirect), and `POST /auth/backchannel-logout` (server-push session invalidation).
-- `/identity-providers/*` — one endpoint, `GET /identity-providers/get_provider_by_issuer`, for resolving a provider record from a JWT issuer claim.
-- `/user-access/*` — four endpoints covering staff portal application registration (`POST /user-access/staff_portal_applications`) and permission/role queries for the authenticated user.
-
-The self-registration endpoint on `/user-access/staff_portal_applications` is notable: it is the seam through which products like the social registry or farmer registry push their own tile metadata, roles, and permissions into IAM at install time. It is fully idempotent (upsert by `application_mnemonic`), which means re-installs and upgrades are safe to re-run.
-
-Full route signatures are in `raw/repos/iam-service/iam-staff-portal-api/src/iam_staff_portal_api/controllers/`.
+Full route lists are in the controller `__init__.py` files under each portal package.
 
 ## Data model
 
-IAM Service owns two distinct data domains that share one database but serve different purposes:
+IAM Service owns two logical data domains:
 
-- **LoginProvider** — configured OIDC providers; stores the issuer, client credentials, discovery URL, and display metadata used to drive the auth flow. Looked up by `provider_id` at transaction start and by `issuer` claim at logout.
-- **AuthTransaction** — short-lived in-flight state for an OAuth2 code exchange: `state`, `nonce`, `code_verifier`, and the original `redirect_uri`. Created at `start_authentication_transaction`, consumed (and effectively invalidated) at `callback`.
-- **RefreshToken / Session** — durable record keyed by `session_id`; stores the refresh token issued by the IdP alongside the session cookie. Deleted on logout or backchannel-logout. This is what makes IAM's logout server-authoritative rather than purely client-side.
-- **StaffPortalApplication** — one row per registered downstream product. `application_mnemonic` is the canonical join key and must match the product's Keycloak `client_id`; role-gating in the tile list resolves via this key.
-- **StaffApplicationPermission** / **StaffRole** / **StaffRolePermission** — the access catalog pushed by each product at self-registration. Permissions are arbitrary `<resource>:<action>` strings; roles group permissions; the many-to-many between them is rebuilt on each self-registration call.
+**Auth provider configuration** — OIDC login providers (issuer URL, client credentials, display metadata, `default_redirect_uri`) stored in the database and queried at runtime via `ProviderRepository`. Multiple providers can be active simultaneously; the portal frontend lists them and the user picks one.
 
-Migration files carry the authoritative column definitions; the relationships above are the non-FK meaning.
+**Staff portal access catalog** — four tables managed by the staff portal:
+- `StaffPortalApplication` — one row per registered application; carries tile metadata (URL, icon, order, active flag) and a `is_self_registered` flag distinguishing dynamically registered apps from any manually seeded ones.
+- `StaffApplicationPermission` — permission mnemonics owned by an application (e.g. `registry:read`, `pbms:approve`).
+- `StaffRole` — named roles per application, with mnemonics that must match Keycloak client roles.
+- `StaffRolePermission` — many-to-many between roles and permissions; rebuilt on every self-registration call to stay in sync with whatever the application declares.
+
+**Sessions** — server-side refresh token records keyed by `session_id` (stored as a cookie). Created on callback, deleted on logout or backchannel logout. This enables revocation without expiry-only token management.
+
+Point at the DB migration files under `iam-core` and `iam-staff-portal-api` for column-level detail.
 
 ## Rationale
 
-The `iam-core` shared library pattern means auth logic is written once and assembled into each portal API rather than duplicated. This is the primary reason for the monorepo structure — portal APIs are thin FastAPI applications that register `iam-core` controllers; the core handles all provider lookups, Authlib calls, token validation, and session management.
+The monorepo split between `iam-core` (library) and three portal APIs is a deliberate reuse strategy: the OIDC dance, Authlib integration, token validation logic, and decorators live once in `iam-core` and are imported by all portals. The per-portal FastAPI apps are thin shells that wire `iam-core` to portal-specific routes, cookie settings, and CORS rules. This avoids duplicating auth logic across repositories while still allowing each portal to have different OIDC audiences, provider lists, and cookie domains.
 
-Server-side sessions (the `RefreshToken` table) exist specifically to support backchannel logout: when an IdP pushes a `logout_token` to `POST /auth/backchannel-logout`, the service can invalidate the session even if the browser never initiates a logout. Pure stateless JWT auth cannot do this.
+The self-registration pattern for staff portal applications (`POST /user-access/staff_portal_applications`) inverts the usual dependency: rather than IAM knowing about Registry or PBMS at deploy time, those products push their catalog into IAM at install time. This makes IAM independent of the product landscape — adding a new module doesn't require an IAM schema migration or a hardcoded tile. The tradeoff is that IAM's DB becomes a runtime rendezvous point for product metadata.
 
-The self-registration design on `POST /user-access/staff_portal_applications` reflects an install-time contract: each OpenG2P product owns its own access catalog definition and registers it into IAM on startup. This decouples IAM from knowing product-specific roles ahead of time and keeps upgrades clean (idempotent upsert, not manual SQL migrations).
-
-The current cookie implementation writes host cookies (no explicit `domain` attribute). This is a known constraint: cross-subdomain SSO — e.g., `staff.openg2p.org` and `registry.openg2p.org` — requires either adding an `auth_cookie_domain` config pointing at a shared parent domain, or switching to frontend-held bearer tokens with `Authorization` headers. The token validator in `iam-core` already accepts both `X-Access-Token` cookie and `Authorization: Bearer` header, so the validator itself needs no change for the bearer-token SSO path.
+Cookie-based sessions with server-side refresh token storage (rather than stateless JWT-only) was chosen to enable explicit revocation — both user-initiated logout and backchannel logout from the IdP can invalidate a session immediately by deleting the server-side record.
 
 ## State and lifecycle
 
-**Auth transaction lifecycle:**
-`transaction created (state stored)` → `browser redirected to IdP` → `callback received (state validated, code exchanged)` → `tokens issued, session stored, cookies set, transaction consumed`
+**Authentication transaction** (in-flight state, likely in DB or cache keyed by `state` value):
+- `INITIATED` — `start_authentication_transaction` called; `state`, `nonce`, and `code_verifier` generated; user browser redirected to IdP.
+- `COMPLETED` — callback received with matching `state`; code exchanged for tokens via Authlib; cookies set; server-side refresh token created.
 
-If the callback never arrives (e.g., user abandons), the transaction record ages out; no explicit cleanup is visible in the structural files.
+**Session**:
+- `ACTIVE` — after callback; `X-Access-Token`, `X-ID-Token`, and session cookies present.
+- `REVOKED` — after user logout (`GET /auth/logout` on staff portal, `POST /auth/logout` on agent/bene) or backchannel logout (`POST /auth/backchannel-logout`); server-side refresh token deleted and auth cookies cleared.
 
-**Session lifecycle:**
-`session created (store_refresh_token on callback)` → `active (X-Session cookie present)` → `deleted` via one of three paths:
-- User-initiated: `GET /auth/logout` (staff) or `POST /auth/logout` (agent/bene)
-- Server-initiated: `POST /auth/backchannel-logout` push from IdP
-- (Implicit expiry path not visible in structural files; `needs-review` for TTL handling)
-
-**Staff portal application lifecycle:**
-`unregistered` → `registered / active` (via self-registration at product install) → `disabled` (active=false upsert) — tile is still returned in the applications list but `disabled=true` and `application_url=null`.
+**Staff portal application registration**:
+- `REGISTERED` — application has called `POST /user-access/staff_portal_applications`; tile visible to users with matching Keycloak client roles.
+- `INACTIVE` — `active: false` in registration payload; tile exists in DB but is not served to frontends.
 
 ## Dependencies
 
-**Internal (other OpenG2P entities):**
-- Consumed by every OpenG2P portal (social registry staff portal, PBMS, farmer registry, agent portals, beneficiary portals). The self-registration endpoint is called by registries at install time.
+**Internal (OpenG2P):**
+- `openg2p-fastapi-common` — base controller, DB engine abstraction, standard HTTP error types; every portal API and `iam-core` itself depends on it.
 
 **External:**
-- **OIDC Identity Provider** (Keycloak in standard deployments) — all auth transactions delegate to an external IdP. Provider metadata (including `end_session_endpoint`) is fetched dynamically via OIDC discovery.
-- **PostgreSQL** — stores LoginProviders, AuthTransactions, Sessions/RefreshTokens, and the staff application access catalog.
-- **Authlib** — handles PKCE code exchange and server metadata fetching.
-- **`openg2p-fastapi-common`** — base controller, DB engine, and HTTP exception helpers.
-- **`python-jose`** — JWT claim extraction (used in logout to read issuer from the access token before it is validated).
+- **OIDC-compliant IdP** (Keycloak in practice) — all authentication is delegated; IAM Service never holds or verifies passwords.
+- **PostgreSQL** — provider configuration, staff portal access catalog, server-side session/refresh-token records.
+- **Authlib** — Python OAuth2/OIDC client library used for PKCE flow, token exchange, and JWKS-backed validation.
+- **fastapi-cache** — response caching on role/permission lookup endpoints to reduce DB load.
 
 ## Cross-layer flows
 
-- Staff portal SSO login (browser → staff portal API → iam-core → IdP → callback → cookies) — no flow page exists yet
-- Agent portal SSO login (same pattern, agent portal API variant) — no flow page exists yet
-- Beneficiary portal SSO login (same pattern, bene portal API variant) — no flow page exists yet
-- OIDC backchannel logout (IdP pushes logout token → staff portal API invalidates session) — no flow page exists yet
-- Product self-registration (registry/PBMS calls `POST /user-access/staff_portal_applications` at install, IAM upserts access catalog) — no flow page exists yet
+- Staff Portal SSO login (OAuth2 PKCE, `iam-core` → IdP → callback → cookies) — no flow page exists yet.
+- Backchannel logout from IdP terminating active staff sessions — no flow page exists yet.
+- Application self-registration at product install time (Registry/PBMS → `POST /user-access/staff_portal_applications`) — no flow page exists yet.
 
 ## Deployment shape
 
-Python/FastAPI monorepo. Each portal type (`iam-staff-portal-api`, `iam-agent-portal-api`, `iam-bene-portal-api`) is a separately deployable package that imports `iam-core` as a library dependency. In practice, a deployment includes one running process per portal type served, all backed by the same PostgreSQL instance. Cookie security flags (`httponly`, `secure`, `samesite`) and the optional `auth_cookie_domain` are runtime configuration; defaults are conservative (no domain attribute, httponly).
+Three FastAPI services, one per portal type (staff, agent, beneficiary), all sharing a single PostgreSQL database. `iam-core` is a Python library package imported at build time, not a deployed service. Configuration is environment-variable-driven (cookie domain, OIDC provider URLs, DB DSN, cache backend). The staff portal API has a larger footprint than the other two due to the `/user-access/` controller group and its cache layer.
 
-Helm charts and Dockerfiles were not present in the ingested structural files.
+See the Helm chart and Dockerfile under each portal package for values.
 
 ## Where to read deeper
 
-- `raw/repos/iam-service/docs/staff-portal-sso-login-flow.md` — end-to-end sequence diagram, API contracts for all six staff auth routes, and the cross-subdomain SSO options (shared parent-domain cookie vs bearer token)
-- `raw/repos/iam-service/iam-staff-portal-api/src/iam_staff_portal_api/controllers/user_access_controller.py` — self-registration logic, upsert semantics, SERIAL sequence sync, and role/permission catalog rebuild
-- `raw/repos/iam-service/iam-staff-portal-api/src/iam_staff_portal_api/controllers/auth_controller.py` — staff-specific auth: OIDC end-session redirect, backchannel logout handler, `requires_user` vs `requires_auth` decorator split
-- `raw/repos/iam-service/iam-agent-portal-api/src/iam_agent_portal_api/controllers/auth_controller.py` and `raw/repos/iam-service/iam-bene-portal-api/src/iam_bene_portal_api/controllers/auth_controller.py` — agent and bene variants (identical surface, simpler logout — no OIDC end-session redirect)
+- `raw/repos/iam-service/docs/staff-portal-sso-login-flow.md` — sequence diagram and API contract for the full OIDC login flow; also documents cookie-domain SSO strategy for multi-host deployments.
+- `raw/repos/iam-service/iam-staff-portal-api/src/iam_staff_portal_api/controllers/user_access_controller.py` — self-registration logic, upsert semantics, sequence-sync workaround for seeded DBs.
+- `raw/repos/iam-service/iam-staff-portal-api/src/iam_staff_portal_api/controllers/auth_controller.py` — staff-portal logout flow including OIDC end-session redirect and backchannel logout handler.
+- `raw/repos/iam-service/iam-agent-portal-api/src/iam_agent_portal_api/controllers/auth_controller.py` and `iam-bene-portal-api/…/auth_controller.py` — agent and beneficiary portal variants (simpler: no backchannel logout, no `/user-access/`).
+- DB migration files under `iam-core` and `iam-staff-portal-api` — authoritative schema for provider config, access catalog, and session tables.

@@ -1,5 +1,5 @@
 ---
-title: 'G2P Bridge Deployment: Keycloak Client (Legacy Keymanager Backend)'
+title: 'G2P Bridge Deployment: Keycloak Client (Historical)'
 type: source
 slug: source-gitbook-g2p-bridge-deployment-keycloak-client
 sources:
@@ -7,60 +7,53 @@ sources:
 related:
   - entity-g2p-bridge
   - entity-keycloak-init
-  - entity-openg2p-deployment
-  - entity-pbms
-  - entity-spar
+  - source-gitbook-g2p-bridge-deployment-readme
 tags:
   - g2p-bridge
   - keycloak
   - keymanager
-  - deployment
-  - legacy
-  - oidc
-  - authentication
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - historical
+  - deprecated
+  - partner-signing
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: 011d16fcbb084214498388ee20b9e1e9859c475d26c65e23842021bf23f4d960
+source_hash: 4a49bd9b7616ea9c29945705dea1429a7f6cfb98806d6c0c9f21831a6a9a22f8
 source_urls:
   - 'https://docs.openg2p.org/latest/g2p-bridge/deployment/keycloak-client'
 ---
 ## Origin
 
-GitBook page at `gitbook/g2p-bridge/deployment/keycloak-client.md`, part of the G2P Bridge deployment guide; describes the legacy Keycloak OIDC client used only with the `keymanager` crypto backend (Bridge version 1.0.0).
+GitBook page at `gitbook/g2p-bridge/deployment/keycloak-client.md`, part of the G2P Bridge deployment documentation section; flagged in its own description as historical.
 
 ## Summary
 
-This page is explicitly marked legacy: the current G2P Bridge verifies partner signatures against the Partner Manager (PM) service using an unauthenticated `GET /keys` call, so Keycloak and Keymanager are not needed at runtime and `keycloak-init.enabled` defaults to `false`. The Keycloak client described here (`g2p-bridge`) applies only when `global.g2pBridgeCryptoBackend: keymanager` is set, in which case the Bridge must authenticate to MOSIP Keymanager via the OAuth2 client-credentials grant. The `keycloak-init` subchart creates the client in the `staff` realm, generates a client secret stored in a Kubernetes Secret named `g2p-bridge`, and the Bridge reads that secret at runtime. A deliberate naming convention distinguishes the client secret (`g2p-bridge`) from the database secret (`<release>-db`) to avoid collision. The Keycloak client survives `helm uninstall` since it lives in Keycloak, not the release namespace, and `keycloak-init` is idempotent.
+This page documents a removed feature: an optional Keymanager crypto backend that shipped in G2P Bridge version 1.0.0. When enabled, the Bridge authenticated to MOSIP Keymanager as a confidential `g2p-bridge` OIDC client, provisioned by the `keycloak-init` subchart, to validate partner signatures. That backend and all associated Helm values (`global.g2pBridge*`, `keycloak-init.*`) were removed in versions after 1.0.0. The current Bridge validates partner signatures entirely in-process, fetching public keys from the Partner Manager (PM) service via an unauthenticated `GET /keys` endpoint — no Keycloak or external key service required at runtime. A Keycloak client with a `partner_manager` role still exists for the trial partner-onboarding job (`pm-register` / `pm-seed`), but that belongs to Partner Manager's `commons-services-staff-portal` client and is unrelated to the removed `g2p-bridge` client.
 
 ## Key claims
 
-- The current Bridge crypto backend uses Partner Manager (`GET /keys`, unauthenticated); `keycloak-init.enabled` is `false` by default and Keycloak/Keymanager are not required.
-- The legacy `g2p-bridge` OIDC client is required only when `global.g2pBridgeCryptoBackend: keymanager` is active.
-- The client is confidential and service-account type (machine-to-machine, client-credentials grant), created in realm `staff` (default) at the configured Keycloak base URL.
-- `keycloak-init` names the Kubernetes Secret after the client id (`g2p-bridge`); to avoid collision the Bridge database secret is explicitly named `<release>-db`.
-- The key `global.g2pBridgeKeymanagerAuthEnabled` (default `false`) controls whether the Bridge authenticates to Keymanager using this client.
-- The Keycloak realm/client is not namespace-scoped and survives `helm uninstall`; `keycloak-init` is idempotent on reinstall.
-- The trial's `pm-seed` Job needs a Keycloak client with the `partner_manager` role, but that is the `commons-services-staff-portal` client owned by Partner Manager, not the `g2p-bridge` client.
+- Version 1.0.0 shipped an optional **Keymanager crypto backend** for partner-signature validation.
+- That backend provisioned a confidential OIDC client named `g2p-bridge` in Keycloak via the `keycloak-init` subchart.
+- The `keycloak-init` dependency and all `global.g2pBridge*` / `keycloak-init.*` Helm values have been **removed** from the chart in post-1.0.0 versions.
+- The current partner-signature verification model is **in-process**, consuming public keys from the Partner Manager service at `GET /keys` (unauthenticated).
+- The trial onboarding job (`pm-register` / `pm-seed`) still uses a Keycloak client, but it carries the `partner_manager` role and belongs to Partner Manager, not to G2P Bridge.
 
 ## Terminology introduced
 
-- **`keycloak-init` subchart** — a post-install Helm job that creates OIDC clients and their Kubernetes Secrets in Keycloak; shared pattern across OpenG2P products.
-- **`keymanager` crypto backend** — legacy partner-signature-validation mechanism that delegates to MOSIP Keymanager via OAuth2; contrasted with the current local/PM-based backend.
-- **`g2pBridgeKeymanagerAuthEnabled`** — Helm value that enables Keymanager authentication for the Bridge; distinct from whether the Keycloak client itself exists.
-- **`pm-seed` Job** — trial-environment job that onboards partners into Partner Manager; requires its own Keycloak client (`<release>-staff-portal`), unrelated to the `g2p-bridge` client.
+- **Keymanager crypto backend** — the now-removed optional component that delegated partner-signature crypto to MOSIP Keymanager via an OIDC flow.
+- **`g2p-bridge` OIDC client** — the Keycloak confidential client provisioned by `keycloak-init` for the removed backend; distinct from Partner Manager's `commons-services-staff-portal` client.
+- **`pm-register` / `pm-seed`** — trial partner-onboarding jobs that still use a Keycloak client (via Partner Manager's client, not the removed one).
 
 ## Cross-references
 
-- G2P Bridge (the component this client serves)
-- MOSIP Keymanager (the service the Bridge authenticates to under the legacy backend)
-- Partner Manager (PM) service (the current, non-Keycloak alternative for partner signature verification)
-- OpenG2P `keycloak-init` subchart (shared provisioning mechanism across NSR, SPAR, PBMS, Bridge)
-- Onboarding Partners page and Partner Signing Key page (current-model documentation)
-- G2P Bridge teardown / uninstall script
+- G2P Bridge (the service this page documents a removed feature of)
+- MOSIP Keymanager (the external key service that the removed backend authenticated to)
+- Partner Manager (`GET /keys` endpoint; current public-key source for in-process verification)
+- `keycloak-init` subchart (removed dependency that provisioned the `g2p-bridge` OIDC client)
+- Onboarding Partners page and Partner Signing Key page (current model documentation)
 
 ## Notes for synthesis
 
-- This page is self-labeled legacy and should be treated as describing a deprecated configuration path; any entity page for G2P Bridge should flag the keymanager backend as non-default and not recommended for new deployments.
-- The secret-naming convention (`g2p-bridge` for the OIDC secret, `<release>-db` for the database) is a Bridge-specific deviation from the broader OpenG2P naming pattern and worth capturing in the Bridge entity page.
-- The distinction between the `g2p-bridge` OIDC client and the `commons-services-staff-portal` client used by `pm-seed` is easy to conflate; synthesis should keep these clearly separated.
+- This page is explicitly marked historical; any entity or comparison page for G2P Bridge should note that the `keycloak-init` dependency existed in ≤1.0.0 and was subsequently removed — it is **dead configuration** in current charts.
+- The distinction between the removed `g2p-bridge` Keycloak client and the still-live `commons-services-staff-portal` client (used by Partner Manager's onboarding jobs) is easy to conflate; synthesis should preserve this separation clearly in entity pages for both G2P Bridge and Keycloak Init.
+- The `entity-keycloak-init` page should flag that its role in G2P Bridge deployments is historical and no longer load-bearing at runtime.

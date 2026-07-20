@@ -1,71 +1,81 @@
 ---
-title: Backup Stack Architecture
+title: Backup Architecture — Tool Choices and Topology
 type: source
 slug: source-gitbook-operations-deployment-backups-architecture
 sources:
   - gitbook/operations/deployment/backups/architecture.md
-related:
-  - entity-openg2p-deployment
+related: []
 tags:
   - backup
+  - deployment
+  - operations
   - postgresql
   - kubernetes
-  - rke2
-  - pgbackrest
+  - etcd
   - restic
-  - operations
-  - deployment
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - pgbackrest
+  - rancher-backup
+  - nfs
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: 5e89160612425a08f739aa67184fcdfa183c1fba088b2fa431c5bd0f59016e45
+source_hash: 5776bd2acb34b8bc512fe248fa97a81aea6c6d347249011301acb74dcfa33d75
 source_urls:
   - 'https://docs.openg2p.org/latest/operations/deployment/backups/architecture'
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/backups/architecture.md`, part of the OpenG2P operations / deployment / backups section.
+GitBook page at `gitbook/operations/deployment/backups/architecture.md`, part of the OpenG2P operations/deployment/backups section.
 
 ## Summary
 
-The OpenG2P backup stack uses a four-node topology (Reverse Proxy, Compute/RKE2, Storage/NFS+PG, dedicated Backup node) with a pull-based design: the backup node SSHes outward to production nodes so a compromised production host cannot erase its own backups. Four tools are delegated the heavy lifting — pgBackRest for PostgreSQL WAL archiving and PITR, RKE2's built-in `etcd-snapshot` for etcd, `rancher-backup` operator for curated Kubernetes resource tarballs, and `restic` for NFS data and config files. All tool choices are explicitly justified against rejected alternatives. The total custom bash orchestration is under 2 000 lines and lives in `automation/backups/` of the deployment repo.
+The OpenG2P backup stack is a pull-based hybrid of established specialist tools (pgBackRest, RKE2 built-in etcd snapshots, rancher-backup operator, restic, rclone) orchestrated by a thin custom shell script. The backup node SSHes outward to pull from production nodes; compromised production nodes cannot reach back and erase backups. Custom code is deliberately minimal — restricted to config parsing, SSH orchestration, cron rendering, and drill harness logic — while all data-touching operations are delegated to the specialist tools. Passphrases for all encrypted repos are kept in a p12 keystore on the backup host and are never committed to the repo; losing them renders the corresponding backups unrecoverable. The topology spans four node roles: Reverse Proxy, Compute (RKE2), Storage (NFS + PostgreSQL), and a dedicated 4th Backup node.
 
 ## Key claims
 
-- Pull-based model: the backup node initiates SSH outward; production nodes never reach back into the backup node.
-- pgBackRest is chosen over `pg_dump` because dumps are point-in-time only; WAL archiving is required for ~1-minute RPO. pgBackRest provides WAL streaming, parallel full/diff backups, AES-256 repo encryption, and PITR via `--type=time --target=...`.
-- pgBackRest is chosen over Barman due to simpler config for the single-stanza/single-repo-host shape and built-in parallel WAL push.
-- RKE2's built-in `etcd-snapshot-schedule-cron` is used rather than external etcdctl jobs to avoid duplicating the mechanism that already includes cluster-reset-from-snapshot.
-- rancher-backup operator is chosen over Velero because Velero requires an S3-compatible object store (MinIO adds unwanted moving parts) and Velero's strength is volume snapshots, which are handled separately via restic on the NFS export.
-- rancher-backup backs up Secrets, ConfigMaps, PV/PVCs, and curated CRD groups (cert-manager, monitoring, Istio, Keycloak, Logging) — not only Rancher-specific state.
-- restic is chosen over borg/duplicati for its single Go binary (air-gap friendly), encrypted-by-default, content-addressed dedup, and stdin backup support.
-- The NFS export is mounted **read-only** on the backup host to prevent a compromised backup process from writing into the live volume.
-- A sidecar PVC manifest (`.pvc-mapping.yaml`) is written alongside each restic backup, joining `kubectl get pv -o json` output against the live NFS file listing so that UUID-named export directories can be mapped back to `(namespace, pvc, app)` triples at restore time.
-- Three secrets must be in operator custody: `restic.pass` (one passphrase for both NFS and configs restic repos), `pgbackrest.pass`, and `etcd-aescbc.key` (if etcd encryption-at-rest is enabled). Loss of any of these renders the corresponding backups unrecoverable.
-- All three key files are stored mode-0600 under `/etc/openg2p-backup/` on the backup host and are never committed to the repo.
+- The architecture is **pull-based**: the backup node initiates all transfers; production nodes never push to the backup host.
+- Remote commands run under `sudo bash -lc` with `TERM=dumb` to prevent login-shell profile hooks from polluting SSH-captured stdout.
+- **pgBackRest** is used for PostgreSQL, providing WAL archiving, parallel full/differential backups, AES-256 encryption, and PITR (`--type=time --target=...`). `pg_dump` was rejected because it cannot provide sub-minute RPO.
+- **RKE2's built-in `etcd-snapshot`** mechanism is used for etcd; external etcdctl-based jobs were rejected to avoid duplicating and drifting from the built-in mechanism.
+- **rancher-backup operator** is used for Kubernetes API objects (Secrets, ConfigMaps, PV/PVCs, and curated CRD groups including cert-manager, monitoring, Istio, Keycloak, Logging), backing up arbitrary GVKs via a curated `ResourceSet`. Velero was rejected because it requires an always-on S3 store and volume snapshots were already covered by restic on NFS.
+- The rancher-backup operator writes to a **static NFS PV** (`openg2p-rancher-backup-store`) rather than dynamic per-helm-revision PVCs, because dynamic PVCs rotate empty on `helm upgrade`. Tarballs are AES-encrypted via an `encryptionConfigSecretName` Secret.
+- **restic** is used for NFS data and config files. The NFS export is mounted **read-only** on the backup host so a compromised backup process cannot write into the live NFS volume.
+- **rclone + restic** backs up object-store (MinIO/S3) content onto the backup host when `groups.objectstore: true`; this is opt-in, not enabled by default.
+- A **sidecar PVC manifest** (`<repo>/nfs/.pvc-mapping.yaml`) is written each backup run, joining `kubectl get pv -o json` output against the NFS file listing to map UUID-named NFS directories to `(namespace, pvc, app)` triples. The jq filter handles both native NFS PVs and CSI PVs.
+- Keys live in a p12 keystore: `restic.pass` (shared across NFS and configs repos), `pgbackrest.pass`, optionally `etcd-aescbc.key`, `smtp.env`, `rclone.conf`, and `objectstore-restic.pass`. Pushed to the backup host at install time as mode-0600 files under `/etc/openg2p-backup/`.
+- Custom code lives in `automation/backups/` of the deployment repo: one orchestrator (`openg2p-backup.sh`), a lib layer with per-group lifecycle scripts, metrics/notify/wal-health helpers, a PrometheusRule template, and node-role bootstrap scripts.
 
 ## Terminology introduced
 
-- **pgBackRest** — PostgreSQL backup tool providing WAL archiving, parallel incremental backups, AES-256 encryption, and PITR; the chosen alternative to `pg_dump` and Barman.
-- **rancher-backup operator** — Kubernetes operator that produces encrypted tarballs of curated GVK resource sets on a schedule; the chosen alternative to Velero.
-- **restic** — content-addressed, encrypted backup tool used for NFS data and remote config directories; chosen for its single-binary air-gap friendliness.
-- **Sidecar PVC manifest** — a YAML file written alongside each NFS backup that maps PV UUIDs to `(namespace, pvc, app)` triples; stored as `.pvc-mapping.yaml` inside the restic repo.
-- **p12 keystore** — operator-held keystore (referenced in `prerequisites.md`) that holds all three backup passphrases/keys.
-- **PITR** — Point-In-Time Recovery; achieved via pgBackRest's `--type=time --target=...` restore flag.
-- **Pull-based backup** — architecture pattern where the backup node initiates outbound SSH connections to production nodes, preventing production nodes from accessing or deleting backup data.
+- **Pull-based backup** — backup node initiates all data transfers; production nodes never push.
+- **stanza** — pgBackRest term for a named backup configuration unit (one stanza covers one PostgreSQL cluster).
+- **WAL archiving** — PostgreSQL write-ahead log streaming used to achieve ~1-minute RPO between full/differential backups.
+- **PITR** — Point-In-Time Recovery; supported via `pgbackrest restore --type=time --target=...`.
+- **ResourceSet** — rancher-backup operator CRD defining which Kubernetes GVKs to include in a backup.
+- **`openg2p-rancher-backup-store`** — the static NFS PV name used to persist rancher-backup tarballs across helm upgrades.
+- **sidecar PVC manifest** — a YAML file written alongside each NFS restic snapshot mapping UUID-named NFS paths to `(namespace, pvc, app)` for restore-time identification.
+- **groups** — the orchestrator's concept of togglable backup groups (e.g., `groups.objectstore`), controlling which backup subsystems are enabled.
+- **p12 keystore** — the operator's secret-custody mechanism holding all backup passphrases, pushed to the backup host at install time.
+- **wal-health** — an independent WAL probe sub-command/cron job monitoring PostgreSQL WAL archiving health separately from the main backup run.
 
 ## Cross-references
 
-- OpenG2P deployment repo (`automation/backups/` directory) — contains the orchestrator script `openg2p-backup.sh`, per-group lifecycle libs, and the `roles/` scripts.
-- RKE2 — the Kubernetes distribution whose built-in etcd snapshot mechanism is used.
-- Rancher / rancher-backup-restore-operator — upstream of the rancher-backup component.
-- pgBackRest upstream documentation (`pgbackrest.org`).
-- restic upstream documentation (`restic.readthedocs.io`).
-- `prerequisites.md` (same gitbook section) — defines the p12 keystore and secret custody model.
+- pgBackRest (external tool, PostgreSQL backup)
+- RKE2 (Rancher Kubernetes Engine 2, the cluster platform)
+- rancher-backup operator / backup-restore-operator (Rancher-provided Kubernetes backup CRD)
+- restic (external backup tool)
+- rclone (external sync/mount tool)
+- MinIO / S3 (object storage, opt-in backup target)
+- NFS (Network File System, used as both primary storage and backup staging mount)
+- Prometheus / Pushgateway (monitoring integration via PrometheusRule and textfile metrics)
+- cert-manager, Istio, Keycloak, Logging (CRD groups included in rancher-backup ResourceSet)
+- Velero, Barman, etcdctl, K10 (tools explicitly considered and rejected)
+- Prerequisites page (referenced for p12 keystore / secret custody details)
+- Alerting page (referenced for SMTP notify setup)
 
 ## Notes for synthesis
 
-- The source explicitly enumerates rejected tools with reasons; this decision table is valuable for entity and concept pages covering the backup/DR domain.
-- The `automation/backups/` path is relative to an unnamed "deployment repo" — the synthesis pass should resolve which OpenG2P repository this refers to (likely `openg2p-deployment` or similar) and cross-reference accordingly.
-- The ~1-minute RPO claim for PostgreSQL is stated as a design target, not a measured SLA; flag as `medium` confidence if used in a derived entity page.
-- The read-only NFS mount on the backup host is an important security invariant worth capturing in any entity or concept page about the backup system.
+- The source references a `prerequisites.md` page for secret custody details and an `alerting.md` page for SMTP configuration; these should be ingested as separate sources if available.
+- The `automation/backups/` path is stated to be in "the deployment repo" but does not name the specific repository; the entity synthesis pass should resolve which OpenG2P deployment repo this refers to (likely `openg2p-deployment`).
+- The document states one restic passphrase covers both NFS and configs repos, which is a deliberate simplification — this is a security trade-off worth noting in the entity page (single passphrase compromise affects two repos).
+- The rancher-backup `storageLocation` field is noted as "only supports explicit S3" — meaning the NFS PV path is not a `storageLocation` CRD field but rather a PVC mount; this is a subtle distinction that could confuse operators expecting S3-style backup location configuration.

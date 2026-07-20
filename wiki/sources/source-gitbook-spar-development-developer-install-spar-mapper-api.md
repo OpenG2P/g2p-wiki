@@ -1,5 +1,5 @@
 ---
-title: SPAR Mapper Partner API — Developer Install Guide
+title: SPAR Mapper Partner API — Developer Install
 type: source
 slug: source-gitbook-spar-development-developer-install-spar-mapper-api
 sources:
@@ -9,65 +9,61 @@ related:
 tags:
   - spar
   - mapper
-  - developer-setup
-  - g2p-connect
+  - developer-install
   - fastapi
-  - postgresql
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - g2p-connect
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: 8480f86917fb23a5fb53ede290bef17224c0c13b1481374e6f7518e3e4c6a4bf
+source_hash: 3844074c84074bdeaa92c38ecb7242a6ef85e01ff027de78118b22a6230ff364
 source_urls:
   - >-
     https://docs.openg2p.org/latest/spar/development/developer-install/spar-mapper-api
 ---
 ## Origin
 
-GitBook page at `gitbook/spar/development/developer-install/spar-mapper-api.md` in the OpenG2P documentation repo — a developer setup guide for the SPAR Mapper Partner API.
+GitBook page at `gitbook/spar/development/developer-install/spar-mapper-api.md` in the OpenG2P documentation repo, covering local development setup for the SPAR Mapper Partner API.
 
 ## Summary
 
-The SPAR Mapper Partner API is a FastAPI service that implements the G2P Connect Mapper specification, enabling beneficiary ID–to–Financial Address (ID–FA) linking, resolution, updating, and unlinking. The service lives in the `spar` monorepo alongside three sibling Python packages (`openg2p-spar-models`, `openg2p-spar-mapper-core`, `openg2p-spar-bene-portal-api`), which must be installed in dependency order. All four mapper endpoints (`/mapper/link`, `/mapper/resolve`, `/mapper/update`, `/mapper/unlink`) require a signed JWT validated against a configured Keycloak issuer. The application uses PostgreSQL as its backing store and manages its own schema via an in-app `python main.py migrate` command that creates the `id_fa_mapping` and `strategy` tables. Partner request signatures are verified against keys fetched from a Partner Manager service (the preferred backend), not locally held keys — SPAR verifies but never signs.
+The SPAR Mapper Partner API is a FastAPI service that implements the G2P Connect Mapper specification, enabling link, resolve, update, and unlink operations between a beneficiary's national ID and a Financial Address (mobile wallet or bank account). It lives in a monorepo (`spar`) as one of four Python packages under `core/`, with a strict installation dependency chain: `openg2p-fastapi-common` → `openg2p-spar-models` → `openg2p-spar-mapper-core` → `openg2p-spar-mapper-partner-api`. All endpoints require a signed JWT from a trusted issuer (e.g., Keycloak) and, when `JWT_AUTH_ENABLED=true`, also verify a per-request JWS signature using public keys fetched from the Partner Manager service. The service manages its own PostgreSQL schema via an in-app `python main.py migrate` command, and can run as a bare uvicorn/gunicorn process or as a Docker container that auto-migrates on startup.
 
 ## Key claims
 
-- SPAR Mapper Partner API is a FastAPI service implementing the G2P Connect Mapper specification.
-- The `spar` repo is a monorepo with four Python packages under `core/`: `openg2p-spar-models`, `openg2p-spar-mapper-core`, `openg2p-spar-mapper-partner-api`, and `openg2p-spar-bene-portal-api`.
-- The dependency chain is: `openg2p-fastapi-common` → `openg2p-spar-models` → `openg2p-spar-mapper-core` → `openg2p-spar-mapper-partner-api`; packages must be installed in this order.
-- `openg2p-fastapi-partner-auth` is a required runtime dependency for JWT validation but is not declared in `pyproject.toml` and must be installed explicitly.
-- All mapper endpoints require a signed JWT (`Authorization: Bearer`) from a configured Keycloak issuer.
-- Partner JWS signature verification uses `CRYPTO_BACKEND=partner-mgmt` by default, fetching public keys from Partner Manager via `GET {url}/keys/PARTNER_<MNEMONIC>`; `local` and `keymanager` backends are described as legacy.
-- The application manages its own database schema via `python main.py migrate`, which creates/updates the `id_fa_mapping` and `strategy` tables.
-- All config is read from environment variables prefixed `SPAR_MAPPER_PARTNER_API_`; a `.env` file in the working directory is also supported.
-- The Docker build context must be the repo root (not the API subdirectory) because the Dockerfile copies multiple packages.
-- The container runs `python main.py migrate` automatically on startup before launching gunicorn.
-- Integration tests require a live PostgreSQL instance; no mock database is used.
-- Tested with Python 3.11 and PostgreSQL 15 in CI.
-- The external `openg2p-fastapi-common` library is pinned to `v1.1.5` in the Dockerfile reference.
+- The API implements exactly four mapper operations: `link`, `resolve`, `update`, `unlink` — all as `POST` endpoints under the `/mapper` prefix, conforming to the G2P Connect Mapper API specification.
+- The monorepo contains four packages: `openg2p-spar-models` (SQLAlchemy models + Pydantic schemas), `openg2p-spar-mapper-core` (business logic), `openg2p-spar-mapper-partner-api` (FastAPI app), and `openg2p-spar-bene-portal-api` (separate beneficiary portal service).
+- `openg2p-fastapi-partner-auth` is a required runtime dependency for JWT/JWS validation but is **not** declared in `pyproject.toml`; it must be installed manually from GitHub.
+- Configuration uses the `SPAR_MAPPER_PARTNER_API_` prefix; all variables can be set via environment or a `.env` file in the working directory.
+- Partner signature verification backend defaults to `partner-mgmt`, which fetches partner public keys from the Partner Manager service at `GET {PARTNER_MGMT_API_URL}/keys/PARTNER_<MNEMONIC>`; `local` is noted as a legacy option.
+- Schema migrations are self-contained (`python main.py migrate`) and create (or update) the `id_fa_mapping` and `strategy` tables.
+- Integration tests require a live PostgreSQL instance; there is no mock-database option.
+- The Docker build context must be the repo root (not the api subdirectory) because the Dockerfile copies multiple packages; the external `FASTAPI_COMMON_REF` build arg defaults to `v1.1.5`.
+- The container runs `python main.py migrate` automatically on startup before launching gunicorn with 4 workers (vs. 1 in local dev mode).
+- `JWT_AUTH_ENABLED` defaults to `false`; production deployments must set it to `true` to enforce partner JWS signature verification.
 
 ## Terminology introduced
 
-- **SPAR** — Social Protection Account Registry; the system that maps beneficiary IDs to Financial Addresses.
-- **Financial Address (FA)** — the destination payment identifier linked to a beneficiary ID (e.g., mobile wallet URI, bank account number).
-- **ID–FA mapping** — the core data object SPAR manages: a relationship between a beneficiary's identification number and their Financial Address.
-- **G2P Connect Mapper specification** — the interoperability protocol that defines the link/resolve/update/unlink API shape; SPAR implements this specification.
-- **Partner Manager** — an external OpenG2P service that holds partner public keys; SPAR fetches keys from it at `GET {url}/keys/PARTNER_<MNEMONIC>` to verify inbound JWS signatures.
-- **`openg2p-fastapi-common`** — an external shared library providing FastAPI base classes, auth helpers, and partner-auth middleware used across OpenG2P services.
-- **`openg2p-fastapi-partner-auth`** — a sub-package of `openg2p-fastapi-common` that handles partner JWS signature verification; must be installed explicitly.
-- **`CRYPTO_BACKEND`** — config switch controlling which key-fetch mechanism SPAR uses for partner signature verification (`partner-mgmt`, `local`, or `keymanager`).
-- **`strategy`** — a database table managed by SPAR migrations, alongside `id_fa_mapping`; purpose not fully explained in this source.
+- **SPAR** — Social Protection Account Registry; the umbrella system this API belongs to.
+- **Financial Address (FA)** — the payment destination linked to a beneficiary ID; expressed as a URI (e.g., `wallet://provider/account123`).
+- **Mapper** — the G2P Connect component that holds ID-to-FA mappings and answers resolution queries.
+- **G2P Connect Mapper API** — the open specification that defines the link/resolve/update/unlink contract.
+- **Partner Manager** — an external OpenG2P service that holds partner public keys; SPAR fetches them for JWS verification, never stores them locally.
+- **`openg2p-fastapi-common`** — shared FastAPI base library (auth, partner-auth, common utilities) maintained separately from SPAR; pinned to a git ref (e.g., `v1.1.5`) at build time.
+- **`FASTAPI_COMMON_REF`** — Docker build arg used to pin the external common library version.
+- **`strategy`** — a database table (alongside `id_fa_mapping`) created by the in-app migration; its domain meaning is not fully explained in this source.
 
 ## Cross-references
 
-- SPAR (Social Protection Account Registry) — the parent system this API belongs to.
-- G2P Connect — the interoperability standard whose Mapper specification this API implements.
-- Keycloak — the JWT issuer used for authenticating API callers.
-- Partner Manager (`openg2p-commons` / `commons-services-pm-partner-api`) — the service from which SPAR fetches partner public keys for JWS verification.
-- `openg2p-fastapi-common` — shared FastAPI library hosted under `github.com/openg2p/openg2p-fastapi-common`.
+- SPAR (Social Protection Account Registry) — parent system containing this service and the Beneficiary Portal API.
+- Partner Manager — external OpenG2P service supplying partner public keys for JWS signature verification.
+- Keycloak — referenced as the expected JWT issuer for bearer-token authentication.
+- G2P Connect Mapper API specification — external protocol spec governing all four endpoints.
+- `openg2p-fastapi-common` (GitHub: `openg2p/openg2p-fastapi-common`) — upstream shared library dependency.
 
 ## Notes for synthesis
 
-- The `strategy` table is created by migrations but its domain purpose (what a "strategy" is in the FA mapping context) is not explained in this source; entity synthesis should look for it in the mapper-core package.
-- The source notes `local` and `keymanager` as legacy crypto backends without deprecation dates or migration guidance — worth flagging in entity page rationale.
-- `openg2p-fastapi-partner-auth` being a runtime dependency not declared in `pyproject.toml` is a packaging gap that may cause silent failures for developers who follow only the standard install path; the entity page should call this out as a known sharp edge.
-- The guide does not explain the G2P Connect Mapper wire format beyond a single `link` curl example; the full message envelope schema lives in the G2P Connect specification, not in this source.
+- The purpose of the `strategy` table created during migration is not explained; entity synthesis should look for its definition in the SQLAlchemy models (`core/models/`).
+- The source does not describe what happens when a resolve request finds no mapping — error shape and status code are unstated; worth flagging as a gap for the entity page.
+- The `local` crypto backend is labeled a "legacy option" but not elaborated; it may represent a dead code path worth noting.
+- This source is developer-install documentation only; it does not describe production Helm/k8s deployment, which likely lives in a separate gitbook or helm-charts source.
+- The `openg2p-spar-bene-portal-api` package is mentioned in the architecture table but is otherwise out of scope for this document — it may warrant its own source page when its developer-install guide is ingested.

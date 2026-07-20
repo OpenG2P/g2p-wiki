@@ -6,18 +6,17 @@ slug: >-
 sources:
   - >-
     gitbook/spar/user-guides/admin-guide-to-link-id-with-financial-address-information.md
-related:
-  - entity-spar
+related: []
 tags:
   - spar
-  - admin
   - financial-address
-  - id-linking
+  - admin
   - bulk-operations
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - identity-linking
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: 9e737326efe65ee471b3017afef7c5e74db2f047a34ef38983c20ebde52dde36
+source_hash: f6e4d092e01e6bdf9094cbf5d388a84138353f872c05a0d81efbc83529dbed3e
 source_urls:
   - >-
     https://docs.openg2p.org/latest/spar/user-guides/admin-guide-to-link-id-with-financial-address-information
@@ -28,32 +27,31 @@ GitBook page at `gitbook/spar/user-guides/admin-guide-to-link-id-with-financial-
 
 ## Summary
 
-This document provides step-by-step instructions for an administrator to bulk-link National IDs with Financial Address (FA) information in SPAR. The process relies on a Python script (`link_mapper.py`) located in the SPAR repository's admin/seed scripts directory. The administrator prepares a CSV file containing beneficiary FA data (mandatory: National ID and Account number; optional: Name, Phone), configures the script with the correct mapper link API URL and CSV path, then executes it. The script calls the SPAR mapper link API for each record and outputs responses in the command prompt, which can be formatted with a JSON formatter for readability.
+This document provides step-by-step instructions for an administrator to bulk-link National IDs with Financial Address (FA) information in SPAR. The process uses a Python script (`link_mapper.py`) sourced from the SPAR GitLab repository, which reads a CSV file containing beneficiary FA data and calls the SPAR mapper link API to create the ID-to-FA associations. The CSV must include National ID and account number as mandatory columns, with name and phone as optional fields.
 
 ## Key claims
 
-- The bulk ID-to-FA linking operation is performed by an administrator using a Python script, not through a UI workflow.
-- The script is `link_mapper.py`, located in the `scripts/` directory of the `openg2p-spar` repository (develop branch).
-- The CSV file format requires two mandatory columns: National ID and Account number; Name and Phone are optional.
-- Before running, the administrator must configure `mapper_link_api_url` and `csv_path` variables inside the script.
-- Prerequisites are Python with the `cryptography` and `requests` modules installed on the administrator's machine.
-- The script outputs a command-prompt response confirming that National IDs have been linked to beneficiary FAs.
-- A JSON formatter is recommended to parse and interpret the raw response output.
+- The bulk ID-to-FA linking operation is performed by an administrator running a Python script, not through a UI workflow.
+- The script `link_mapper.py` is located in the `admin/seed scripts` directory of the SPAR repository at `https://gitlab.com/openg2p/spar/spar`.
+- The script requires two configuration values to be verified/updated before running: `mapper_link_api_url` and `csv_path`.
+- The CSV input file must have at minimum two columns: National ID and Account number; Name and Phone are optional.
+- The Python dependencies required are `cryptography` and `requests`.
+- A sample CSV template (`sample_data.csv`) is available in the `scripts/` directory of the SPAR repository.
+- The script outputs a response to the command prompt; administrators can use a JSON formatter to parse the response.
 
 ## Terminology introduced
 
-- **FA (Financial Address)** — the financial account identifier associated with a beneficiary, linked to their National ID in SPAR.
-- **mapper link API** — the SPAR API endpoint used by `link_mapper.py` to perform the ID-to-FA mapping operation.
-- **link_mapper.py** — the admin/seed Python script used for bulk linking of National IDs to Financial Addresses.
+- **FA (Financial Address)** — the financial account identifier (e.g., bank account number) linked to a beneficiary's National ID within SPAR.
+- **mapper_link_api_url** — the SPAR API endpoint called by `link_mapper.py` to register ID-to-FA mappings.
+- **link_mapper.py** — the admin seed script that performs bulk ID-to-FA linking by reading a CSV and calling the SPAR mapper API.
 
 ## Cross-references
 
-- Social Payments Account Registry (SPAR) — the system this admin guide belongs to.
-- `openg2p-spar` GitHub repository — source of the `link_mapper.py` script and sample CSV.
-- National ID — the beneficiary identifier used as the primary key for linking.
+- SPAR (Social Payments Account Registry) — the system that stores and manages ID-to-financial-address mappings.
+- National ID — the identity credential used as the primary key for linking to financial addresses.
 
 ## Notes for synthesis
 
-- The procedure is entirely script-based with no mention of a web UI for bulk FA linking; synthesis passes covering SPAR admin capabilities should note this operational pattern.
-- The `mapper_link_api_url` must be set manually in the script, implying there is no automatic environment discovery — worth flagging if SPAR entity pages describe the mapper API surface.
-- Sample data reference points to the `develop` branch of `social-payments-account-registry`; it is unclear whether `openg2p-spar` and `social-payments-account-registry` are the same repository or separate — the guide names both, which may indicate a repo rename or split.
+- The guide references the SPAR GitLab repository (`https://gitlab.com/openg2p/spar/spar`), not a GitHub repo — synthesis should note the GitLab hosting for SPAR source.
+- The procedure is entirely CLI/script-based with no mention of a UI equivalent for bulk linking; this may be a gap worth noting if SPAR entity documentation implies UI-driven FA management.
+- The source does not describe what happens on partial failure (e.g., some rows succeed, others fail) — the error/retry behaviour of `link_mapper.py` is undocumented here.

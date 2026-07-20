@@ -1,71 +1,74 @@
 ---
-title: Backup Drills — Weekly Automated Verify and Restore
+title: Backup Drills — Weekly Automated Drill Orchestration
 type: source
 slug: source-gitbook-operations-deployment-backups-drills
 sources:
   - gitbook/operations/deployment/backups/drills.md
-related:
-  - entity-openg2p-deployment
+related: []
 tags:
   - backup
   - disaster-recovery
-  - drills
   - operations
-  - postgres
-  - etcd
-  - nfs
-  - restic
+  - drills
   - pgbackrest
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - restic
+  - etcd
+  - rancher
+  - nfs
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: b7fdb3451f333fac585ad761e8ef0ca65733323ea7056b720541083173f3c381
+source_hash: d04299d9292c6837b2904108d84bf0d526388d6602818b029abb2d3a949615ef
 source_urls:
   - 'https://docs.openg2p.org/latest/operations/deployment/backups/drills'
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/backups/drills.md`, documenting the OpenG2P backup orchestrator's `drill` subcommand and weekly automated backup verification process.
+GitBook page at `gitbook/operations/deployment/backups/drills.md`, part of the OpenG2P operations > deployment > backups section.
 
 ## Summary
 
-The OpenG2P backup system includes a `drill` subcommand that runs weekly (Sunday 05:00 by default) to verify and dry-run-restore every enabled backup group. Each component group (pg, etcd, rancher, nfs, configs) has its own drill steps — ranging from pgBackRest verify plus canary-table checks for Postgres, to `restic check --read-data-subset=5%` plus canary-file restore for NFS and configs. Results are aggregated into a JSON status file at `/var/lib/openg2p-backup/.status.json` on the backup host. Drills restore into temporary directories and do not modify production data. They do not cover full cluster rebuild, network DR simulation, cross-version restores, or encryption key rotation — those require separate quarterly rehearsals.
+The drills document describes the `drill` subcommand of `openg2p-backup.sh`, which runs a weekly automated verify-and-dry-run-restore cycle across every enabled backup group (pg, etcd, rancher, nfs, configs, objectstore). Drills are scheduled by default for Sunday 05:00 — after the nightly backup runs complete — and restore into temporary directories on the storage node without touching production data. Results are aggregated into a JSON status file at `/var/lib/openg2p-backup/.status.json`, surfaced via `status` subcommand, daily-report email, and Prometheus gauges. The document also distinguishes what drills do not cover — network DR, cross-version restores, full cluster rebuilds, and encryption key rotation — and recommends a separate quarterly full-DR rehearsal into a sandbox VPC.
 
 ## Key claims
 
-- The `drill` subcommand is the mechanism for automated backup verification; cron schedules it for Sunday 05:00 by default.
-- Each backup group has distinct drill steps: pg uses pgBackRest verify + optional canary table check on port 55432; etcd uses `etcdutl snapshot status`; rancher uses kubectl + SSH + `gzip -t`; nfs and configs both use `restic check --read-data-subset=5%` plus canary-file restore.
-- `--read-data-subset=5%` re-reads 5% of actual blob bytes, providing statistical confidence against bit-rot while keeping runtime short (5–15 minutes total).
-- Drill results are written to `/var/lib/openg2p-backup/.status.json`; the `status` subcommand reads and tabulates this file.
-- Possible drill result values are `ok`, `fail`, `disabled`, and `-` (never run).
-- A failed drill does NOT roll back the broken backup; the last successfully verified backup remains the recovery point.
+- Drills run `pgbackrest verify` for pg, then restore the latest full backup into a timestamped temp directory; if `pg.canary_table` is configured, a temporary Postgres instance is started on port 55432 and a `SELECT count(*)` is run against the canary table before teardown.
+- etcd drill uses `etcdctl`/`etcdutl snapshot status` with a fallback to RKE2-bundled tools when the backup host's `etcd-client` is too old to handle the snapshot format.
+- Rancher drill resolves the NFS path via the `openg2p-rancher-backup-store` static PV, then SSH-checks the latest `*.tar.gz` or `*.tar.gz.enc` on the storage node for presence, non-zero size, and (when unencrypted) `gzip -t` integrity; encrypted tarballs cannot be verified with `tar -tzf`.
+- NFS and configs drills both use `restic check --read-data-subset=5%` (re-reading 5% of actual blob bytes for bit-rot confidence) followed by a `restic restore` of a canary file into a tempdir.
+- The NFS canary file is `.pvc-mapping.yaml`; the configs canary is the smallest snapshot tagged `openg2p`.
+- The status file schema has per-component fields: `last_run`, `last_run_result`, `last_run_details`, `last_drill`, `last_drill_result`, `last_drill_details`.
+- Drill result codes are `ok`, `fail`, `disabled`, and `-` (never run).
+- A failed drill does not roll back the broken backup; the last-good backup remains whatever previously passed `verify`.
 - Drill cadence is configurable via `schedules.drill` in `backup-config.yaml`; re-running `install` updates the cron file.
-- Drills explicitly do not cover: network DR, cross-version restore, full cluster rebuild, and encryption key rotation.
-- Quarterly full DR rehearsal procedure involves provisioning a fresh sandbox VPC, running provisioning scripts, then following the Full rebuild runbook end-to-end.
-- Common `pg fail` cause: pgBackRest stanza dropped (e.g., PG reinstalled) or `archive_command` not set.
-- Common `nfs fail` cause: NFS export not mounted read-only on backup host or recent restic snapshots absent.
+- Drills explicitly do not cover: network partition DR, cross-version restores, full cluster rebuild, and encryption key rotation.
+- Quarterly full-DR rehearsal procedure: provision a fresh sandbox VPC with `openg2p-aws-provision.sh` + `openg2p-prod.sh`, then follow the Full rebuild runbook to layer backups onto it.
 
 ## Terminology introduced
 
-- **drill** — the `openg2p-backup.sh` subcommand that runs verify + dry-run-restore for all enabled backup groups.
-- **canary table** — a Postgres table configured via `pg.canary_table`; queried during drill to confirm a restored database is queryable.
-- **canary file** — `.pvc-mapping.yaml`; the specific file restored from the NFS restic repo during drills to confirm recoverability.
-- **`--read-data-subset=5%`** — restic flag that re-reads 5% of actual blob bytes to detect bit-rot without full repo verification.
-- **status file** — `/var/lib/openg2p-backup/.status.json`; aggregated per-component drill and backup run results on the backup host.
-- **Full DR rehearsal** — quarterly manual exercise of the full cluster rebuild runbook in a sandbox VPC.
+- **drill subcommand** — the `openg2p-backup.sh drill` command that runs weekly verify + dry-run-restore across all enabled backup groups.
+- **canary table** (`pg.canary_table`) — an optional Postgres table name; when set, the pg drill starts a temporary Postgres and queries it to confirm data-level restorability.
+- **canary file** — a known small file used as a probe for NFS (``.pvc-mapping.yaml``) and configs (smallest `openg2p`-tagged snapshot) restore verification.
+- **read-data-subset=5%** — a restic check flag that re-reads 5% of actual blob bytes to detect bit-rot without reading the full repository.
+- **status file** — `/var/lib/openg2p-backup/.status.json` on the backup host; the canonical record of last-run and last-drill outcomes per component.
+- **openg2p-rancher-backup-store** — the static PV name used to resolve the NFS path for rancher backup files.
+- **schedules.drill** — the cron expression field in `backup-config.yaml` that controls drill frequency.
 
 ## Cross-references
 
-- Postgres PITR restoration runbook (referenced as `restoration/postgres-pitr.md`)
-- Full rebuild runbook (referenced as `restoration/full-rebuild.md`)
-- OpenG2P backup orchestrator (`openg2p-backup.sh`) and its `backup-config.yaml`
-- pgBackRest (used for Postgres backup and verify)
-- restic (used for NFS and configs backup groups)
-- RKE2 / rancher-backup operator
-- `openg2p-aws-provision.sh` and `openg2p-prod.sh` provisioning scripts
+- Alerting integration (Prometheus gauges, Alertmanager, email daily-report) — referenced as `alerting.md` sibling page.
+- Postgres PITR restoration runbook — referenced for cross-version restore guidance.
+- Full rebuild runbook — referenced for quarterly DR rehearsal procedure.
+- `openg2p-aws-provision.sh` and `openg2p-prod.sh` — provisioning scripts used in the quarterly rehearsal.
+- pgBackRest — the tool used for pg backup verify and restore.
+- restic — the tool used for NFS, configs, and objectstore backup verify and restore.
+- etcdctl / etcdutl — tools used for etcd snapshot status checks.
+- RKE2 — Kubernetes distribution whose bundled etcd tools serve as a fallback when the host's etcd-client is incompatible.
+- rancher-backup operator — produces the `*.tar.gz` / `*.tar.gz.enc` files checked by the rancher drill.
 
 ## Notes for synthesis
 
-- The drill documentation assumes the backup orchestrator (`openg2p-backup.sh`) is already installed and configured; there is no cross-reference to where that orchestrator is defined or how it is installed — the entity synthesis pass should locate the orchestrator source or configuration documentation.
-- The rancher group drill cannot verify tarball contents when `encryptionConfigSecretName` is set, which is a known gap in drill coverage for encrypted rancher backups.
-- The quarterly full DR rehearsal procedure is described briefly here but defers to `restoration/full-rebuild.md`; that runbook should be ingested and cross-referenced.
+- The objectstore drill is described as "(When enabled)" with no further configuration detail in this page — the trigger condition and configuration key are not specified here; synthesis should flag this as potentially incomplete.
+- The distinction between encrypted and unencrypted rancher tarballs (encrypted ones skip `gzip -t`) is a non-obvious operational constraint worth surfacing in any entity page covering rancher backup.
+- The temporary Postgres port (55432) is a hardcoded implementation detail that could conflict with other services; worth flagging if a deployment entity page covers port allocation.
+- Cross-version restore is explicitly out of scope for drills but no tooling or automation is described for it — synthesis should note this gap when building a DR concept or comparison page.

@@ -1,8 +1,8 @@
 ---
-title: PBMS — Programme & Beneficiary Management System
+title: Programme & Beneficiary Management System (PBMS)
 type: entity
 slug: entity-pbms
-commit_sha: 82c20f68361ef60e305b2b58ef7cd56b3ef9fedd
+commit_sha: 9129bbd4fb4f73fa37af929a44a7124071d845f3
 sources:
   - raw/repos/pbms/README.md
   - >-
@@ -23,123 +23,130 @@ sources:
 related: []
 tags:
   - pbms
-  - program-management
+  - programme-management
   - beneficiary-management
+  - monorepo
   - odoo
   - fastapi
   - celery
-  - monorepo
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - eligibility
+  - entitlement
+  - disbursement
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/pbms/blob/82c20f68361ef60e305b2b58ef7cd56b3ef9fedd/README.md
+    https://github.com/OpenG2P/pbms/blob/9129bbd4fb4f73fa37af929a44a7124071d845f3/README.md
   - >-
-    https://github.com/OpenG2P/pbms/blob/82c20f68361ef60e305b2b58ef7cd56b3ef9fedd/apis/openg2p-pbms-bene-portal-api/api-docs/generated/openapi.json
+    https://github.com/OpenG2P/pbms/blob/9129bbd4fb4f73fa37af929a44a7124071d845f3/apis/openg2p-pbms-bene-portal-api/api-docs/generated/openapi.json
   - >-
-    https://github.com/OpenG2P/pbms/blob/82c20f68361ef60e305b2b58ef7cd56b3ef9fedd/apis/openg2p-pbms-staff-portal-api/api-docs/generated/openapi.json
+    https://github.com/OpenG2P/pbms/blob/9129bbd4fb4f73fa37af929a44a7124071d845f3/apis/openg2p-pbms-staff-portal-api/api-docs/generated/openapi.json
   - >-
-    https://github.com/OpenG2P/pbms/blob/82c20f68361ef60e305b2b58ef7cd56b3ef9fedd/apis/openg2p-pbms-bene-portal-api/src/openg2p_pbms_bene_portal_api/controllers/benefit_program.py
+    https://github.com/OpenG2P/pbms/blob/9129bbd4fb4f73fa37af929a44a7124071d845f3/apis/openg2p-pbms-bene-portal-api/src/openg2p_pbms_bene_portal_api/controllers/benefit_program.py
   - >-
-    https://github.com/OpenG2P/pbms/blob/82c20f68361ef60e305b2b58ef7cd56b3ef9fedd/apis/openg2p-pbms-staff-portal-api/src/openg2p_pbms_staff_portal_api/controllers/beneficiary_search.py
+    https://github.com/OpenG2P/pbms/blob/9129bbd4fb4f73fa37af929a44a7124071d845f3/apis/openg2p-pbms-staff-portal-api/src/openg2p_pbms_staff_portal_api/controllers/beneficiary_search.py
   - >-
-    https://github.com/OpenG2P/pbms/blob/82c20f68361ef60e305b2b58ef7cd56b3ef9fedd/apis/openg2p-pbms-staff-portal-api/src/openg2p_pbms_staff_portal_api/controllers/disbursement.py
+    https://github.com/OpenG2P/pbms/blob/9129bbd4fb4f73fa37af929a44a7124071d845f3/apis/openg2p-pbms-staff-portal-api/src/openg2p_pbms_staff_portal_api/controllers/disbursement.py
   - >-
-    https://github.com/OpenG2P/pbms/blob/82c20f68361ef60e305b2b58ef7cd56b3ef9fedd/apis/openg2p-pbms-staff-portal-api/src/openg2p_pbms_staff_portal_api/controllers/summary.py
+    https://github.com/OpenG2P/pbms/blob/9129bbd4fb4f73fa37af929a44a7124071d845f3/apis/openg2p-pbms-staff-portal-api/src/openg2p_pbms_staff_portal_api/controllers/summary.py
   - >-
-    https://github.com/OpenG2P/pbms/blob/82c20f68361ef60e305b2b58ef7cd56b3ef9fedd/odoo/community-addons/formio/controllers/backend.py
+    https://github.com/OpenG2P/pbms/blob/9129bbd4fb4f73fa37af929a44a7124071d845f3/odoo/community-addons/formio/controllers/backend.py
   - >-
-    https://github.com/OpenG2P/pbms/blob/82c20f68361ef60e305b2b58ef7cd56b3ef9fedd/odoo/community-addons/formio/controllers/portal.py
+    https://github.com/OpenG2P/pbms/blob/9129bbd4fb4f73fa37af929a44a7124071d845f3/odoo/community-addons/formio/controllers/portal.py
   - >-
-    https://github.com/OpenG2P/pbms/blob/82c20f68361ef60e305b2b58ef7cd56b3ef9fedd/odoo/community-addons/formio/controllers/public.py
+    https://github.com/OpenG2P/pbms/blob/9129bbd4fb4f73fa37af929a44a7124071d845f3/odoo/community-addons/formio/controllers/public.py
 ---
 ## Purpose
 
-PBMS (Programme & Beneficiary Management System) is the consolidated monorepo that implements OpenG2P's core social-protection programme logic: defining benefit programmes, determining eligibility, enrolling beneficiaries, and disbursing payments. It brings together an Odoo layer (UI, admin, business models), a decoupled FastAPI layer (Beneficiary Portal API and Staff Portal API), a Celery-based background-task engine (for long-running eligibility and disbursement jobs), and a single Helm chart that deploys the whole stack. The monorepo consolidation is explicit in the README — what were previously separate components now share a single repo, a single CI pipeline, and a single Helm release.
+PBMS (Programme & Beneficiary Management System) is OpenG2P's consolidated monorepo for managing social protection programmes end-to-end: defining programmes, assessing beneficiary eligibility and entitlement, processing disbursements, and exposing programme data to both staff and beneficiaries. It packages together the Odoo-based programme workflow engine, a decoupled async eligibility/entitlement engine (Celery), two FastAPI portal services, Docker images, and a single Helm chart. PBMS sits between the social registry (which holds beneficiary identity and demographic data) and the payment bridge (which executes disbursements), acting as the orchestration layer for the entire benefit lifecycle.
 
 ## Public surface
 
-PBMS exposes three distinct surfaces, each with a different audience and auth pattern:
+PBMS exposes three distinct API surfaces:
 
-**Beneficiary Portal API** (`openg2p-pbms-bene-portal-api`) — 3 POST endpoints under the `/benefit_program/` group. All require a JWT Bearer token; the `auth_credentials.sub` claim is extracted as the beneficiary identity and passed into the service layer. The three endpoints let a citizen discover which programmes they are enrolled in, list all available programmes, and fetch detail for one programme. RPC-shaped (all POST), no REST resource semantics. Full spec in `apis/openg2p-pbms-bene-portal-api/api-docs/generated/openapi.json`.
+**Beneficiary Portal API** (`openg2p-pbms-bene-portal-api`) — 3 POST endpoints under `/benefit_program/`, all requiring JWT bearer auth (`AuthFactory` with `auth_credentials.sub` as the beneficiary identity). Queries are beneficiary-scoped: a beneficiary can list only programmes they are enrolled in, list all available programmes, or retrieve a single programme's details. The API intentionally returns success-shaped responses even on errors, wrapping failures in the response model rather than using HTTP error codes. Full spec: `raw/repos/pbms/apis/openg2p-pbms-bene-portal-api/api-docs/generated/openapi.json`.
 
-**Staff Portal / Background-Task API** (`openg2p-pbms-staff-portal-api`) — 5 POST endpoints in 3 controller groups: eligibility summary (`/summary`), disbursement processing (`/disbursement_envelope`, `/disbursement_batch`), and beneficiary search (`/search_beneficiaries`). The OpenAPI tags on all five endpoints read "PBMS Background Task …", signalling that this surface is the processing endpoint called by Celery workers during background task execution, not a direct user-facing CRUD API. No explicit JWT auth middleware is wired at the controller level (unlike the bene-portal). Full spec in `apis/openg2p-pbms-staff-portal-api/api-docs/generated/openapi.json`.
+**Staff Portal API** (`openg2p-pbms-staff-portal-api`) — ~5 POST endpoints across 3 controller groups, all labelled as "Background Task" operations:
+- `POST /summary` — retrieve eligibility/programme summary (notably uses a nested `request_body.request_payload` envelope, consistent with the `openg2p_bg_task_models` contract)
+- `POST /disbursement_envelope` and `POST /disbursement_batch` — trigger or retrieve disbursement processing units; the envelope/batch split distinguishes the grouping level of a disbursement run
+- `POST /search_beneficiaries` — search across beneficiary records
 
-**Odoo web layer** — the Odoo image exposes standard Odoo HTTP routes plus community add-on routes: `formio` (form builder at `/formio/builder/`, portal intake at `/my/formio`, public forms at `/formio/public/`), file-storage for form attachments (`/formio/storage/filestore`), and a GraphQL demo endpoint (`/graphql/demo`, `/graphiql/demo`). The formio surface supports three auth tiers — authenticated internal users, portal users, and fully public/unauthenticated form submission.
+The "Background Task" tag on all staff portal endpoints is significant: these are the FastAPI-side counterparts to Celery-dispatched work, not a conventional CRUD staff UI. Full spec: `raw/repos/pbms/apis/openg2p-pbms-staff-portal-api/api-docs/generated/openapi.json`.
+
+**Odoo HTTP controllers** — the Odoo layer bundles several community add-ons with their own HTTP surfaces: `formio` (form builder, portal forms, public forms, file storage), `graphql_base`/`graphql_demo` (GraphQL endpoint at `/graphql/demo`), `endpoint_route_handler` (dynamic route registration), and `password_security`. These are Odoo-session-authenticated and serve the Odoo web client and portal.
 
 ## Data model
 
-The data model spans two persistence layers (Odoo PostgreSQL and whatever the FastAPI/bg-task models reference):
+PBMS owns its data across two persistence zones: Odoo's PostgreSQL (programme definitions, enrolment records, entitlement calculations, formio builder/form instances) and the background-task engine's data store (disbursement envelopes and batches, beneficiary search results, task state).
 
-- **Benefit Programme** — the programme definition (eligibility criteria, entitlements). Owned by the Odoo layer; the Beneficiary Portal API projects a read-only view of it for citizens.
-- **Beneficiary / Registrant** — person records enrolled in programmes. The `BeneficiarySearchRequest/Response` schema in the staff API suggests beneficiary lookup is a first-class background-task operation, likely bridging to a connected Social Registry.
-- **Disbursement Envelope** — a top-level grouping that organises a payment run. The envelope/batch split (`DisbursementEnvelopeRequest` → `DisbursementBatchRequest`) suggests a two-level hierarchy: one envelope contains multiple batches.
-- **Disbursement Batch** — a sub-unit of a payment run, processed independently by the background-task engine.
-- **formio.builder / formio.form** — dynamic intake form definitions and submissions, stored in Odoo. The builder carries a schema (JSON) and lifecycle state; the form records submission data and carry their own state machine (see § State and lifecycle).
+Key entity roles (structural files do not expose migration details; see source for schema):
+- **Programme** — the top-level programme definition, holds eligibility criteria, entitlement rules, and disbursement configuration
+- **Beneficiary enrolment** — the relationship between a registered individual and a programme, carrying eligibility assessment outcome and entitlement amount
+- **Disbursement envelope** — a grouping of disbursements for a programme cycle; the coarse unit the payment bridge receives
+- **Disbursement batch** — a finer subdivision within an envelope, used to parallelise or retry payment processing
+- **formio.builder / formio.form** — form schema definitions and per-instance submission records, used for intake and data collection; carry `STATE_DRAFT → STATE_COMPLETE` lifecycle
 
-Exact column definitions are in the Odoo migration files and the `openg2p_bg_task_models` / `openg2p_pbms_models` Python packages (not present in this structural extract).
+The envelope → batch hierarchy is visible in the staff portal API's two disbursement endpoints and their distinct request/response schemas from `openg2p_bg_task_models`.
 
 ## Rationale
 
-**Monorepo consolidation** — the README explicitly frames PBMS as a "consolidated monorepo bringing together" previously separate components. This choice eliminates cross-repo version skew for a system where the Odoo modules, the FastAPI services, and the Celery workers must be deployed together and share schema assumptions.
+The monorepo consolidates what the README describes as previously separate concerns: Odoo modules, the decoupled eligibility/entitlement engine, portal APIs, and deployment. The consolidation into a single repo with one Helm chart reflects operational maturity — a single versioned artefact is easier to deploy and keep internally consistent.
 
-**Odoo + FastAPI hybrid** — Odoo handles the admin UI, permission model, and business-rule authoring (programmes, eligibility rules, formio forms). FastAPI handles programmatic API access at scale (beneficiary self-service, background task callbacks). Keeping them separate avoids forcing JSON-API clients through Odoo's RPC interface.
+The choice to run eligibility/entitlement processing as a Celery background-task engine (separate from Odoo's request/response cycle) addresses Odoo's inherent synchrony: eligibility assessment across large registries is a bulk compute workload that would block Odoo workers for unacceptable durations. The FastAPI staff portal API is, in effect, a task-dispatch and result-query layer over this async engine, not a traditional REST CRUD surface.
 
-**Celery background tasks** — eligibility checks and disbursements are long-running, fan-out operations unsuited to synchronous HTTP. Celery beat producers schedule work; Celery workers execute it and call back into the staff-portal FastAPI endpoints. This is why those endpoints carry "Background Task" tags — they are the processing surface, not the UI surface.
-
-**Licensing split** — Odoo modules under `odoo/` are LGPL-3.0 (required by Odoo's copyleft terms); all other code (`core/`, `extensions/`, `apis/`, `docker/`, `deployment/`) is MPL-2.0. The layout explicitly separates these paths so the license boundary is structurally enforced.
+Splitting the portal into two FastAPI services (staff vs beneficiary) rather than a single multi-tenant API enforces separate auth domains — beneficiary-facing endpoints are individually JWT-scoped to the caller's identity, while staff endpoints operate without per-call beneficiary scoping (the background-task layer handles authorisation internally).
 
 ## State and lifecycle
 
-**formio.form** (intake forms): `DRAFT → COMPLETE`, with an `ERROR` terminal state written on submission failure. The `saveDraft` flag in the submit payload drives the `DRAFT` branch; absence of it with a `submit` signal drives `COMPLETE`. The `after_submit()` / `after_save_draft()` hooks on the model trigger downstream Odoo automation.
+Formio form instances carry a two-state machine visible in the bundled `formio` add-on: `DRAFT → COMPLETE`, with an `ERROR` terminal state on failed submission. This governs intake form submissions attached to programme enrolments.
 
-**formio.builder**: carries a `STATE_CURRENT` state (visible as the `portal` domain filter `state = STATE_CURRENT`), implying at minimum a draft/archived lifecycle around the current published version.
-
-**Disbursement lifecycle**: the envelope/batch split implies a multi-step state machine for payment runs, but the states are not visible in the structural files provided. The `DisbursementEnvelopeResponse` and `DisbursementBatchResponse` schemas likely carry status fields — see the `openg2p_bg_task_models` package for the authoritative state machine.
+Disbursement processing implies an envelope/batch lifecycle (created → processed → settled/failed), but the specific states are defined in `openg2p_bg_task_models` (an external shared-models package) and are not visible in these structural files.
 
 ## Dependencies
 
-**Internal (other OpenG2P entities):**
-- Social Registry — the `search_beneficiaries` endpoint and `extensions/` (registry adapter extensions) suggest PBMS queries a connected registry for beneficiary data. The exact integration point is in `extensions/` which is not present in this extract.
-- `openg2p-fastapi-common` — shared FastAPI base library, tracked at `develop` branch.
-- `openg2p_fastapi_auth` / `openg2p_fastapi_auth_models` — JWT authentication library used by the Beneficiary Portal API.
-- `openg2p_pbms_models` — shared schema/error definitions used by both the bene and staff portal APIs.
-- `openg2p_bg_task_models` — background-task schema definitions (request/response envelopes, exceptions) used by the staff portal API.
+**Internal OpenG2P:**
+- `openg2p_fastapi_common` — FastAPI base framework for both portal APIs
+- `openg2p_fastapi_auth` / `openg2p_fastapi_auth_models` — JWT bearer authentication layer
+- `openg2p_pbms_models` — shared PBMS domain schemas (benefit program request/response, PBMSException)
+- `openg2p_bg_task_models` — shared background-task schemas for disbursement and beneficiary search contracts
 
 **External:**
-- Odoo (community edition) — ORM, web framework, permission model, portal.
-- PostgreSQL — Odoo's primary datastore.
-- Celery + message broker (Redis or RabbitMQ implied by beat/worker split) — async task queue.
-- Keycloak (or compatible OIDC IdP) — JWT issuer for the Beneficiary Portal API's `JwtBearerAuth` scheme.
+- Odoo (ERP platform, version not pinned in visible files) — core programme workflow engine
+- Celery — async task execution (workers and beat producers are separate Docker images)
+- PostgreSQL — Odoo persistence and background-task store
+- A compatible identity provider for JWT issuance (consumed by `AuthFactory`)
+
+External library tracking follows the `develop` branch of `openg2p-fastapi-common` and related packages.
 
 ## Cross-layer flows
 
-- Beneficiary self-service programme lookup (citizen authenticates → Beneficiary Portal API → Odoo benefit programme models) — no flow page exists yet.
-- Eligibility check background task (Odoo triggers → Celery beat → Celery worker → staff-portal-api `/summary`) — no flow page exists yet.
-- Disbursement run (Odoo programme manager initiates → Celery workers → `/disbursement_envelope` → `/disbursement_batch` → payment system) — no flow page exists yet.
-- Intake form submission (citizen fills formio public/portal form → `formio.form` write → Odoo after_submit hook → programme processing) — no flow page exists yet.
+- Beneficiary portal programme lookup flow — beneficiary authenticates via IdP, calls Bene Portal API to discover programmes and enrolment status — no flow page exists yet
+- Staff-triggered disbursement flow — Odoo initiates disbursement via Staff Portal API, Celery workers process envelope/batch, payment bridge receives grouped disbursement — no flow page exists yet
+- Eligibility assessment flow — programme enrolment triggers background-task eligibility engine, result written back to Odoo enrolment record — no flow page exists yet
 
 ## Deployment shape
 
-Five Docker images, one Helm chart:
+PBMS deploys as five images from a single Helm chart (`deployment/charts/openg2p-pbms`):
 
 | Image | Role |
 |---|---|
-| `openg2p-pbms-core` | Odoo instance |
-| `openg2p-pbms-staff-portal-api` | Staff/background-task FastAPI service |
-| `openg2p-pbms-bene-portal-api` | Beneficiary Portal FastAPI service |
-| `openg2p-pbms-bg-task-celery-workers` | Celery task consumers |
-| `openg2p-pbms-bg-task-celery-beat-producers` | Celery scheduled-task producers |
+| `openg2p-pbms-core` | Odoo application server |
+| `openg2p-pbms-staff-portal-api` | FastAPI background-task API for staff/system use |
+| `openg2p-pbms-bene-portal-api` | FastAPI API for beneficiary self-service |
+| `openg2p-pbms-bg-task-celery-workers` | Celery task executors |
+| `openg2p-pbms-bg-task-celery-beat-producers` | Celery beat schedulers |
 
-All five are built by `.github/workflows/` and tagged with the branch name (`develop` → `:develop`). The single Helm chart at `deployment/charts/openg2p-pbms` installs the full stack; chart versions are published to `openg2p-helm` as `0.0.0-develop.<run-number>` for the develop branch. Point at `deployment/charts/openg2p-pbms` for values and resource configuration — do not duplicate here.
+All images are built by `.github/workflows/` and tagged from the branch name (e.g., `develop` → `:develop`). Chart versions are published to openg2p-helm with the pattern `0.0.0-develop.<run-number>`.
+
+See `deployment/charts/openg2p-pbms` for values files and `docker/` for Dockerfiles.
 
 ## Where to read deeper
 
-- `raw/repos/pbms/README.md` — monorepo layout and image registry overview.
-- `raw/repos/pbms/apis/openg2p-pbms-bene-portal-api/api-docs/generated/openapi.json` — full Beneficiary Portal API spec.
-- `raw/repos/pbms/apis/openg2p-pbms-staff-portal-api/api-docs/generated/openapi.json` — full Staff Portal / Background-Task API spec.
-- `raw/repos/pbms/apis/openg2p-pbms-bene-portal-api/src/openg2p_pbms_bene_portal_api/controllers/benefit_program.py` — JWT auth wiring and bene-portal controller logic.
-- `raw/repos/pbms/apis/openg2p-pbms-staff-portal-api/src/openg2p_pbms_staff_portal_api/controllers/` — disbursement and search controller logic; shows BGTask exception handling pattern.
-- `raw/repos/pbms/odoo/community-addons/formio/controllers/` — formio form state machine (backend.py, portal.py, public.py).
-- `deployment/charts/openg2p-pbms` — Helm chart for production deployment configuration.
+- `raw/repos/pbms/README.md` — monorepo layout, image names, Helm install command
+- `raw/repos/pbms/apis/openg2p-pbms-bene-portal-api/api-docs/generated/openapi.json` — Beneficiary Portal API full spec
+- `raw/repos/pbms/apis/openg2p-pbms-staff-portal-api/api-docs/generated/openapi.json` — Staff Portal API full spec (background-task surface)
+- `raw/repos/pbms/apis/openg2p-pbms-bene-portal-api/src/openg2p_pbms_bene_portal_api/controllers/benefit_program.py` — beneficiary-scoped auth pattern and error-wrapping convention
+- `raw/repos/pbms/apis/openg2p-pbms-staff-portal-api/src/openg2p_pbms_staff_portal_api/controllers/disbursement.py` — envelope/batch split and bg-task response construction
+- `raw/repos/pbms/deployment/charts/openg2p-pbms` — Helm chart (values, service topology)
+- `raw/repos/pbms/docker/` — Dockerfiles for each image

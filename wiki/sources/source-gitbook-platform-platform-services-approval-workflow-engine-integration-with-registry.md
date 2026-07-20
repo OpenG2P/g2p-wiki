@@ -1,82 +1,81 @@
 ---
-title: AWE Integration with Registry — Design
+title: AWE Integration with Registry
 type: source
 slug: >-
   source-gitbook-platform-platform-services-approval-workflow-engine-integration-with-registry
 sources:
   - >-
     gitbook/platform/platform-services/approval-workflow-engine/integration-with-registry.md
-related:
-  - entity-awe
-  - entity-keycloak-init
+related: []
 tags:
   - awe
-  - registry
   - approval-workflow
+  - registry
   - change-request
+  - intake-form
   - integration
-  - design
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: 381b58d58b4295429e84b022d5d8279327da85b1ee4a939acdc12c6e7d86e088
+source_hash: d4d92b04c55b2af8b6fe4e197cbd7393a146517411132ad3c1f868696db3ede5
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/integration-with-registry
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/integration-with-registry.md`, part of the OpenG2P platform-services documentation for the Approval Workflow Engine.
+GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/integration-with-registry.md`, describing how the Approval Workflow Engine is wired into the OpenG2P Registry as its first concrete Caller integration.
 
 ## Summary
 
-This document specifies the design — currently pre-code — for wiring the Approval Workflow Engine (AWE) into the OpenG2P Registry as the first concrete Caller integration. The integration seam is the Registry's existing Change Request (CR) machinery: AWE inserts as a multi-stage approval gate between "CR created" and "CR applied to the live register," replacing the existing single-step `approve_change_request` endpoint. Two distinct token flows govern the integration: the Registry's service-account token opens a flow with AWE on behalf of a human requester, while the approver's own JWT (forwarded as-is) is required on the decision call so AWE can cryptographically verify the identity of the person approving. For v1, AWE's audience verification is disabled (`awe.keycloak.audience: ""`) to allow forwarded approver tokens (minted for the Registry client) to pass without a Keycloak-side configuration change. The document enumerates all Registry-side code changes required — model additions, a new `AWEClient` helper, service rewiring, a new webhook controller with HMAC validation, a dedup event-log table, UI additions, config, and per-section toggle fields — and closes with five open design choices with explicit v1 recommendations.
+The Registry integrates with AWE through two artifact types: `registry.change_request` (staged mutations to existing register records) and `registry.intake_form` (new beneficiary registrations via configurable intake forms). Both follow the same Caller contract — create request → task decisions → webhook terminal events — and share the same proxy, webhook handler, and policy-configuration machinery. For change requests, AWE inserts a multi-stage approval gate between CR creation and the register write, while the underlying approve/reject core logic (`_approve_change_request_core`) remains unchanged. For intake forms, AWE is opened at finalize time (not draft creation), and terminal approval enqueues a register ingest worker rather than performing an immediate upsert. Decisions flow through a JWT-authenticated staff-portal proxy (`/awe/submit-task-decision`) so approvers never call AWE directly; inbound webhook callbacks are authenticated by HMAC signature only.
 
 ## Key claims
 
-- The Registry's `G2PRegisterChangeRequest` model already carries `approval_status: PENDING | APPROVED | REJECTED`, `approved_by`, and `approved_at`; AWE inserts as the gate without replacing this state machine.
-- Integration requires adding one column to the CR model (`awe_request_id: str | None`), null for auto-approved or legacy CRs.
-- A new `AWEClient` async httpx helper (four methods: `create_request`, `list_my_open_tasks`, `submit_decision`, `cancel_request`) mirrors the existing `WebsubHelper` style.
-- On CR create, the service looks up `awe_policy_key` from section config; if set, it calls AWE with the requester's JWT and stores the returned AWE request UUID. If null and `auto_approval=True`, existing behaviour is unchanged.
-- On approve/reject, when `awe_request_id` is set the service finds the approver's open task via AWE and submits a decision rather than writing `approval_status` directly; the CR stays `PENDING` until the webhook fires.
-- A new `POST /awe/webhooks/decision` controller validates an HMAC signature, dedups on event id, and dispatches: `request_approved` → `_approve_change_request_core(skip_verification=True)`; `request_rejected` → `_reject_change_request_core`; `request_cancelled` → mark CR `CANCELLED`.
-- `skip_verification=True` is deliberately passed on webhook-driven approvals because AWE has already enforced the approval gate.
-- A new `AWEWebhookEventLog` table (event_id, request_id, event_type, received_at, applied, error) provides dedup and audit for webhook deliveries.
-- For v1, AWE audience verification is **disabled** (`awe.keycloak.audience: ""`); the recommended path to tighten (Option 1) requires `keycloak-init` to support additional audience mappers per client, which it does not yet.
-- A new `changeRequest:decide` permission is introduced for approvers acting on AWE-gated CRs; the legacy `changeRequest:approve` becomes a break-glass admin-only direct override.
-- Adoption is gradual: per-section toggle via `awe_policy_key` on `g2p_register_sections`; sections without it follow the existing flow unchanged.
-- If the AWE `create_request` call fails after the Registry CR insert, the recommended v1 behaviour is to roll back the whole CR (fail the whole thing).
-- The public CR lifecycle (`PENDING → APPROVED | REJECTED`) is unchanged externally; the AWE detour is internal.
+- Registry integrates AWE via exactly two artifact types: `registry.change_request` and `registry.intake_form`.
+- The existing CR approval machinery (`_approve_change_request_core()`) is unchanged; AWE adds a multi-stage gate before that code runs.
+- For intake forms, AWE is **not** invoked when a draft is created or edited — only inside `finalize_submission_with_session()` after `draft_status` is set to `FINAL`.
+- Terminal `request_approved` webhook for intake forms sets `register_ingest_process_status=PENDING` and enqueues a worker to write into the live register; no direct upsert occurs.
+- Policy resolution uses `g2p_registry_awe_policy_configurations` rows keyed by `policy_scope` (`REGISTER`, `INTAKE_FORM`, `SECTION`), `register_id`, and optionally `section_id`/`intake_form_id`, with a `policy_key` that must match an active AWE policy.
+- `context_field_names` (a JSON list in the policy config row) controls which payload keys are forwarded into AWE's `context` beyond the fixed base fields.
+- On AWE failure at CR create or intake finalize, the entire transaction rolls back (fail-the-whole-thing, v1 behaviour).
+- Webhook dedup is handled by `X-Approval-Event-Id` against the `G2PAweReqEvent` event log table.
+- `awe_request_id` and `awe_request_status_summary` columns are added to both `G2PRegisterChangeRequest` and `G2PIntakeFormSubmission` models.
+- The staff-portal AWE proxy validates that the artifact is still in-flight in the Registry DB before forwarding decisions to AWE (stage guard + terminal status check).
+- Decisions never go through the direct `approve_change_request()` / `reject_change_request()` / `approve_submission()` / `reject_submission()` endpoints when AWE is enabled.
+- Shared UI components (`IntakeApprovalCard`, `useApprovalTasks`, `useSubmitApprovalDecision`) are used for both artifact types; the intake approval panel is visible only when `draft_status != DRAFT`.
+- AWE is disabled by default (`awe_enabled: bool = False`); the deployment checklist requires seeding policy config rows, activating AWE policies, registering the callback secret, and configuring all `awe_*` env vars.
 
 ## Terminology introduced
 
-- **AWE (Approval Workflow Engine)** — the OpenG2P platform service that provides multi-stage, policy-driven approval flows; the Registry integrates with it as a "Caller."
-- **Caller** — AWE's term for a service that opens approval flows; the Registry is the first concrete Caller integration.
-- **`policy_key`** — AWE concept identifying which workflow policy governs a flow; mapped from Registry's `register_mnemonic + section_id` via a template (e.g. `farmer.section-farmer-edit`).
-- **`artifact_id` / `artifact_type`** — AWE concepts identifying what is being approved; mapped to CR id and the constant `"registry.change_request"`.
-- **`requester`** — AWE field recording who submitted the CR; a plain string (e.g. `u-alice`), never verified by AWE — provenance only.
-- **`context`** — AWE field carrying resolution data the policy needs; a small subset of CR fields lifted by `awe_context_fields` section config.
-- **`skip_verification=True`** — flag passed to `_approve_change_request_core()` when invoked from the webhook handler, signalling that AWE has already enforced the approval gate and the legacy direct-approval guards should be bypassed.
-- **`AWEWebhookEventLog`** — new Registry table for idempotent webhook delivery dedup and audit.
-- **`changeRequest:decide`** — new Registry permission for approvers acting through the AWE gate, distinct from the legacy `changeRequest:approve` (now break-glass only).
-- **`awe_policy_key`** — new field on `g2p_register_sections`; presence enables AWE routing for CRs in that section.
-- **`awe_context_fields`** — new field on `g2p_register_sections`; lists keys to lift from `change_payload` into AWE context.
-- **Option 2 (audience relaxation)** — v1 decision to set `awe.keycloak.audience: ""` so AWE accepts any validly-signed token from the trusted realm, allowing forwarded approver tokens to pass without Registry-side Keycloak changes.
+- **AWE Caller** — a system (here: Registry) that opens AWE requests, receives task decisions via proxy, and consumes terminal webhook events.
+- **artifact type** — the string constant that identifies what kind of Registry object is under approval (`registry.change_request` or `registry.intake_form`).
+- **artifact_id** — the Registry-side UUID (`change_request_id` or `submission_id`) passed to AWE to identify the object being approved.
+- **policy_key** — a string that links a Registry policy-configuration row to an active policy in AWE; must match exactly.
+- **policy_scope** — the granularity at which a policy applies: `REGISTER`, `INTAKE_FORM`, or `SECTION`.
+- **context_field_names** — a JSON list of payload keys in the policy config row that controls which additional fields are forwarded as AWE `context`.
+- **G2PAweIntegrationService** — the Registry orchestration service that opens AWE requests on CR create and intake finalize.
+- **G2PAWEWebhookController / G2PAweWebhookService** — the inbound webhook handler (HMAC-authenticated) that dispatches terminal and stage events to Registry business logic.
+- **G2PAweProxyControllerService** — the JWT-authenticated staff-portal proxy that forwards approver decisions to AWE without exposing AWE directly.
+- **G2PAweReqEvent** (`awe_req_events` table) — the event log used for webhook dedup, audit, and status-summary replay.
+- **awe_request_status_summary** — a human-readable field on CR/submission rows updated from webhook event log entries to show current AWE stage/status.
+- **idempotency key** — per-artifact deterministic key (`cr-{change_request_id}` / `intake-{submission_id}`) sent on AWE request creation to prevent duplicate requests.
+- **register_ingest_process_status** — field on an intake submission set to `PENDING` on approval to trigger the async worker that writes the record into the live register.
 
 ## Cross-references
 
-- Approval Workflow Engine (AWE) — the platform service being integrated
-- OpenG2P Registry (`G2PRegisterService`, `G2PRegisterChangeRequest`, staff-portal API)
-- Keycloak / `keycloak-init` — shared IAM for both services; audience mapper enhancement is a deferred prerequisite for tightening to Option 1
-- `WebsubHelper` in `openg2p-registry-core` — existing outbound httpx pattern that `AWEClient` should mirror
-- `jwt_signature_validator.py` in `iam-core` — existing inbound signature validation pattern for the webhook controller
-- `G2PChangeRequestWorkerService` — existing auto-approval worker; untouched by this integration
-- WebSub publishing — orthogonal; continues firing on webhook-driven approvals unchanged
+- Approval Workflow Engine (AWE) — the external workflow service Registry integrates with.
+- Registry Platform / OpenG2P Registry — the Caller system described throughout.
+- National Social Registry (NSR) — referenced as having an example intake policy seed SQL.
+- Staff Portal UI (`openg2p-registry-staff-portal-ui`) — hosts the AWE proxy, webhook controller, and approval UI components.
+- Registry Core (`openg2p-registry-core`) — houses the AWE HTTP client, integration service, webhook service, and all model changes.
+- Keycloak — referenced via the AWE Helm `keycloak.audience` configuration needed for v1 forwarded tokens.
 
 ## Notes for synthesis
 
-- This is a **design document only**; no code has been written in Registry repos as of the document's writing. Entity pages for the Registry and AWE should note this integration as planned/in-design, not implemented.
-- The v1 audience-relaxation decision (Option 2) is explicitly a deliberate security trade-off; future synthesis should flag that `keycloak-init` needs enhancement before this can be tightened to Option 1.
-- Five open design choices are listed at the end with v1 recommendations; the most architecturally significant are: (1) bearer-token forwarding vs. service-to-service token — forwarding recommended; (4) failure mode of `create_request` — fail-whole-thing recommended; (3) cancel propagation requires both directions to work.
-- The document contains concrete file-path references relative to the local `openg2p-registry-gen2-docker` mono-repo layout — useful for entity page `Where to read deeper` pointers but may drift as the repo evolves.
-- The `CANCELLED` CR status implied by the `request_cancelled` webhook handler is described as a new enum value, which is a model change not yet reflected elsewhere in existing Registry source pages.
+- The "fail-the-whole-thing" rollback on AWE failure is explicitly labelled as a v1 behaviour, implying a future retry or partial-failure path may be planned but is not yet documented.
+- The source is self-contained and internally consistent; no contradictions detected.
+- The entity page for AWE (`entity-awe.md`) should note Registry as the first concrete Caller and capture the two artifact types, the proxy pattern, and the HMAC webhook auth model.
+- The entity page for Registry Platform should note the `awe_request_id` / `awe_request_status_summary` columns added to CR and intake submission models, and the policy-config table `g2p_registry_awe_policy_configurations`.
+- The policy-configuration table schema (fields: `policy_scope`, `register_id`, `section_id`, `intake_form_id`, `policy_type`, `policy_key`, `context_field_names`) is worth surfacing in the Registry entity data-model section as a non-obvious configuration seam.
+- The proxy route table (seven Registry routes → AWE endpoints) is implementation detail; the entity page should characterise it as a JWT-authenticated proxy layer rather than enumerate every mapping.

@@ -1,66 +1,63 @@
 ---
-title: Agency Allocator — G2P Bridge Tech Guide
+title: 'G2P Bridge: Agency Allocator — Design & Implementation'
 type: source
 slug: source-gitbook-products-g2p-bridge-tech-guides-agency-alloctor
 sources:
   - gitbook/products/g2p-bridge/tech-guides/agency-alloctor.md
-related:
-  - entity-g2p-bridge
-  - entity-pbms
+related: []
 tags:
   - g2p-bridge
-  - agency-allocation
+  - agency-allocator
+  - connector
   - disbursement
-  - geographic-routing
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: b5fdc9af9b0e08d06cd14423ece7df7ecd3e1d85ead26dd486fe54f6f536543f
+source_hash: 16f5f7de0816ae5956e354a968913afa9588338319bd19325e72bc32ccf1094b
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/g2p-bridge/tech-guides/agency-alloctor
 ---
 ## Origin
 
-GitBook tech guide at `gitbook/products/g2p-bridge/tech-guides/agency-alloctor.md`, covering the design and implementation of the `openg2p-g2p-bridge-agency-allocator` module.
+GitBook tech guide at `gitbook/products/g2p-bridge/tech-guides/agency-alloctor.md`, documenting the design and implementation of the `openg2p-g2p-bridge-agency-allocator` module.
 
 ## Summary
 
-The Agency Allocator is a pluggable module within G2P Bridge responsible for assigning a disbursing agency to each geographic zone in a benefit batch. The reference implementation (`AgencyAllocatorRefImpl`) resolves eligible agencies via a two-set intersection: agencies authorised for a given program+benefit-code (from an authorization matrix table) intersected with agencies that serve a given small administrative zone (from a geographic coverage table). From the eligible set it randomly selects one agency and returns full agency contact and attribute details. If no eligible agency exists for any zone in the batch, the entire batch allocation raises an exception. The module is exposed through a factory pattern so the reference implementation can be swapped without changing call sites.
+The agency allocator is a pluggable G2P Bridge component responsible for assigning a disbursing agency to each geographic zone in a payment batch. The reference implementation (`AgencyAllocatorRefImpl`) resolves eligible agencies by intersecting two sets — agencies authorized for a given program/benefit-code combination and agencies mapped to the target administrative zone — then selects one at random. The module follows the Bridge connector pattern: a defined interface, a factory that returns the active implementation, and a reference implementation that can be replaced by a custom connector. It is invoked from Celery workers in the main Bridge and raises a hard exception for any geographic zone where no eligible agency is found, failing the entire batch.
 
 ## Key claims
 
-- The allocator interface (`AgencyAllocator.allocate_agency`) takes a list of small geographic zones plus a benefit code dict and a program dict, and returns one enriched allocation record per zone.
-- Eligibility is computed as the intersection of (1) agencies authorised for the program+benefit_code pair and (2) agencies geographically mapped to the small administrative zone.
-- Agency selection from the eligible set is uniformly random (`random.choice()`); there is no load-balancing or priority logic in the reference implementation.
-- If no eligible agency is found for any single zone in the batch, the implementation raises a generic `Exception` and aborts the entire batch — there is no partial success path.
-- Additional agency attributes (per program/benefit-code) are sourced from the `G2PAgencyProgramBenefitCode.additional_info` JSON column, not from the agency master record.
-- The module connects to the PBMS database via a named SQLAlchemy engine (`db_engine_pbms`).
-- Integration is via Celery worker tasks in the main bridge, which call `AgencyAllocatorFactory.get_agency_allocator()` to obtain the implementation.
-- The factory pattern is the extension point: custom implementations replace `AgencyAllocatorRefImpl` in the factory without changing any call site.
-- Three database tables are required: `G2PAgency` (agency master), `G2PAgencyProgramBenefitCode` (authorization matrix), `G2PAdministrativeAreaSmallAgencyRel` (geo-to-agency mapping).
-- None values in the `program` or `benefit_code` parameters are not handled; the implementation assumes valid non-null inputs.
+- Module name is `openg2p-g2p-bridge-agency-allocator`; primary implementation class is `AgencyAllocatorRefImpl`.
+- The interface method `allocate_agency` takes a list of geographic zones plus `benefit_code` and `program` dicts, and returns one allocation record per zone containing agency identity and contact details.
+- Eligibility is determined by a two-set intersection: agencies authorized for the program+benefit-code (`G2PAgencyProgramBenefitCode`) AND agencies with geographic coverage for the zone (`G2PAdministrativeAreaSmallAgencyRel`).
+- Agency selection among eligible candidates is random (`random.choice()`); no load balancing or priority logic exists in the reference implementation.
+- If any geographic zone in the batch has no eligible agency, the entire batch fails with a generic `Exception`; there are no granular error codes.
+- Additional attributes per allocation are sourced from `G2PAgencyProgramBenefitCode.additional_info` (JSON), not from the agency master table.
+- The factory class `AgencyAllocatorFactory` returns the active implementation; custom connectors are substituted at the factory level.
+- Database access uses a `db_engine_pbms` SQLAlchemy engine pointing at the PBMS database; the reference implementation does not handle `None` values in program or benefit-code parameters.
+- The module is invoked by Celery workers in the main Bridge via the factory pattern.
 
 ## Terminology introduced
 
-- **Agency Allocator** — the component responsible for matching a disbursing agency to a geographic zone within a G2P Bridge disbursement batch.
-- **`G2PAgencyProgramBenefitCode`** — authorization matrix table recording which agencies are permitted to disburse which program+benefit-code combinations.
-- **`G2PAdministrativeAreaSmallAgencyRel`** — mapping table recording which agencies have geographic coverage for a given small administrative zone.
-- **`small_geo_list`** — the input list of small administrative zones (each identified by `batch_control_geo_id`, `administrative_zone_id_small`, `administrative_zone_mnemonic_small`) for which agencies must be allocated.
-- **`db_engine_pbms`** — the named SQLAlchemy database engine key used to connect to the PBMS database.
-- **`AgencyAllocatorRefImpl`** — the shipped reference implementation of the `AgencyAllocator` interface.
-- **`AgencyAllocatorFactory`** — factory class providing the active `AgencyAllocator` implementation to callers.
+- **AgencyAllocator** — the abstract interface (BaseService subclass) that all agency-allocator implementations must satisfy.
+- **AgencyAllocatorRefImpl** — the bundled reference implementation of the AgencyAllocator interface.
+- **AgencyAllocatorFactory** — factory class that resolves and returns the active AgencyAllocator implementation.
+- **G2PAgency** — agency master data table (id, mnemonic, name, admin contact fields).
+- **G2PAgencyProgramBenefitCode** — authorization matrix table linking agencies to programs and benefit codes; carries `additional_info` JSON.
+- **G2PAdministrativeAreaSmallAgencyRel** — geographic coverage table mapping administrative small zones to agencies.
+- **db_engine_pbms** — SQLAlchemy engine key used to connect to the PBMS database from within the allocator.
+- **small_geo_list** — input parameter: list of small administrative zone records to be allocated an agency.
 
 ## Cross-references
 
-- G2P Bridge (main bridge module whose Celery workers call this allocator)
-- PBMS (Program Beneficiary Management System — the database source for agency master data and authorization matrices)
-- Celery (task queue used for asynchronous batch processing in G2P Bridge)
-- OpenG2P administrative zone model (small administrative zones are a named concept in the OpenG2P geographic hierarchy)
+- G2P Bridge (main bridge service, hosts the Celery workers that call the allocator)
+- PBMS (Program and Benefit Management System — source of the agency master, authorization matrix, and geographic mapping tables)
+- Connector extensibility pattern documented in "How to write your own connector" (`design-specifications/connectors-and-extensibility.md`)
 
 ## Notes for synthesis
 
-- The all-or-nothing exception behaviour (any missing geo aborts the whole batch) is a significant operational characteristic that entity and flow pages for G2P Bridge should document explicitly.
-- The random agency selection with no load-balancing is a deliberate simplification; the factory pattern implies this is meant to be overridden in production deployments with custom logic — worth flagging as an expected customisation point.
-- The source does not describe how `G2PAgencyProgramBenefitCode.additional_info` is structured or consumed downstream; this is a gap for the entity synthesis pass.
-- No mention of idempotency or retry semantics if the Celery task fails after partial allocation — worth surfacing as an open question for the G2P Bridge entity page.
+- The "fail entire batch if any zone is unallocated" behaviour is a significant operational risk worth surfacing in the entity page — a single missing agency mapping blocks all disbursements in a batch.
+- Random agency selection with no load balancing may produce uneven disbursement distribution in production; the source explicitly notes this as a gap in the reference implementation.
+- The source spells the module name "agency-alloctor" (missing an 'a') in the GitBook path; this appears to be a typo in the source material rather than an intentional name.
+- No versioning or changelog information is present; confidence on stability is medium.

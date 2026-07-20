@@ -4,73 +4,65 @@ type: source
 slug: source-gitbook-products-g2p-bridge-design-specifications-physical-organization
 sources:
   - gitbook/products/g2p-bridge/design-specifications/physical-organization.md
-related:
-  - entity-g2p-bridge
-  - entity-openg2p-deployment
-  - entity-pbms
-  - entity-spar
+related: []
 tags:
   - g2p-bridge
   - monorepo
-  - architecture
-  - deployment
-  - celery
-  - fastapi
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - source-code-layout
+  - ci
+  - docker
+  - helm
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: 20813401fab0d4d5e9ffa6cc97b2a4301fdb1d058697194da8e0d6f6ee5edd02
+source_hash: 7685da390636e167a0ca9d0efa2f417b26b60544469f05451d7f9b42a1771691
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/g2p-bridge/design-specifications/physical-organization
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/products/g2p-bridge/design-specifications/physical-organization.md`, describing the physical source code layout of the G2P Bridge monorepo.
+GitBook documentation page at `gitbook/products/g2p-bridge/design-specifications/physical-organization.md`, describing the physical source-code layout of the G2P Bridge monorepo on GitLab.
 
 ## Summary
 
-G2P Bridge consolidates what were previously seven separate repositories into a single monorepo at `github.com/OpenG2P/g2p-bridge`. The repo is structured into six top-level folders: `core/` (the production services and shared models), `extensions/` (pluggable adapters for per-implementation customisation), `example-bank/` (a non-production Sponsor Bank simulator), `docker/` (Dockerfiles), `deployment/` (a single consolidated Helm chart), and `test/` (regression and e2e test artefacts). The `openg2p-g2p-bridge-` prefix was stripped from folder and file names but intentionally preserved in Python package names, Docker image names, and Helm chart names. Python packages are not published to PyPI — every Docker image builds them from local in-repo source.
+The G2P Bridge codebase was consolidated from seven separate repositories into a single monorepo at `gitlab.com/openg2p/g2p-bridge/g2p-bridge`. The repo is divided into five top-level folders: `core/` (production services and shared models), `example-bank/` (a non-production Sponsor Bank simulator), `docker/` (Dockerfiles), `deployment/` (a single consolidated Helm chart covering Bridge and the optional Example Bank), and `test/` (regression and e2e test artefacts). Pluggable connectors were extracted into a separate repo (`g2p-bridge-connectors`) so the platform repo stays standard and adopters can extend it without forking. CI runs on GitLab using a central shared pipeline; Python packages are not published to PyPI — images are built from in-repo source with connectors pulled by git ref at build time.
 
 ## Key claims
 
-- Seven previously separate repositories are now folders inside the single `g2p-bridge` monorepo.
-- The `openg2p-g2p-bridge-` prefix is stripped from folder/file names but retained in Python package names, Docker image names, and Helm `Chart.yaml` names.
-- `core/` contains five components: `models` (library), `partner-api`, `bene-portal-api`, `celery-beat-producers`, and `celery-workers`.
-- `partner-api` is secured via in-process local JWS partner signature validation — it does not use Keymanager.
-- `celery-beat-producers` must run as a **single replica**; the other core services scale horizontally.
-- The beat producer and celery workers ship as a **single Docker image** (`openg2p/openg2p-bridge-celery`), differentiated by Helm chart configuration.
-- `extensions/` contains pluggable adapters (agency-allocator, bank-connectors, geo-resolver, mapper-connectors, notification-connectors, warehouse-allocator) intended to be customised per implementation.
-- `deployment/` contains a single Helm chart (`charts/openg2p-bridge`) that bundles both Bridge and the Example Bank, with the Example Bank toggled via `exampleBank.enabled`.
-- The Example Bank is for demos and end-to-end testing only — not for production use.
-- GitHub Actions CI workflows use `paths:` filters so each workflow runs only when its component changes; the Docker image tag matches the `g2p-bridge` repository ref (branch name or git tag).
-- On the `develop` branch, each module's `__version__` is `0.0.0.dev0`.
-- The only external OpenG2P library dependencies are `openg2p-fastapi-common` and `openg2p-spar-models` (for celery), both overridable at Docker build time.
+- What were previously seven separate repositories are now folders within the single `g2p-bridge` monorepo; the redundant `openg2p-g2p-bridge-` prefix was stripped from folder and file names, but Python package names, Docker image names, and Helm `Chart.yaml` names are left unchanged.
+- `core/` contains five components: `models` (library), `partner-api`, `bene-portal-api`, `celery-beat-producers` (single replica), and `celery-workers` (horizontally scalable).
+- The `celery-beat-producers` and `celery-workers` share a single Docker image; the Helm chart selects the role via configuration.
+- `partner-api` is secured via in-process local JWS (partner signature validation), not an external IdP.
+- `bene-portal-api` is secured via an access token from an identity provider.
+- The `example-bank/` folder is a reference Sponsor Bank simulator for demos only and is not used in production.
+- The consolidated Helm chart (`charts/openg2p-bridge`) includes both Bridge and the Example Bank, with the latter toggled via `exampleBank.enabled`.
+- Pluggable connectors (bank, mapper, notification, geo, agency, warehouse) were moved to `g2p-bridge-connectors` so the platform repo remains unforked and versioned.
+- The Celery image pulls connectors from `g2p-bridge-connectors` by git ref at build time (`G2P_BRIDGE_CONNECTORS_REF`).
+- CI runs on GitLab using OpenG2P's central Helm & Docker packaging pipeline; images publish to the project's GitLab Container Registry and the chart to the shared `openg2p/charts` Helm registry.
 
 ## Terminology introduced
 
-- **partner-api** — FastAPI service accepting disbursement instructions from upstream systems (e.g. PBMS); secured by in-process local JWS.
-- **bene-portal-api** — FastAPI service serving the OpenG2P Beneficiary Portal; secured by IdP access token.
-- **celery-beat-producers** — single-replica service that emits periodic Celery task beats.
-- **celery-workers** — horizontally scalable workers executing beats (balance check, fund block, payment initiation, MT940 reconciliation, in-kind geo/warehouse/agency tasks).
-- **models** (core library) — SQLAlchemy persistence models and Pydantic schemas shared across api, beat producer, and workers.
-- **extensions/** — pluggable adapter layer for per-deployment customisation (bank connectors, geo resolver, etc.).
-- **example-bank** — reference Sponsor Bank simulator for demos; not production.
-- **`exampleBank.enabled`** — Helm values flag to toggle bundled Example Bank on/off.
-- **`openg2p-fastapi-common`** — external OpenG2P shared library used by core services.
-- **`openg2p-spar-models`** — external OpenG2P library used by celery components.
+- **monorepo** — the single `g2p-bridge` GitLab repository consolidating what were seven separate repos.
+- **celery-beat-producers** — the single-replica Celery service that emits periodic task beats.
+- **celery-workers** — horizontally scalable Celery workers consuming those beats.
+- **Example Bank** — a fictitious Sponsor Bank simulator bundled in `example-bank/`; for demos, not production.
+- **`G2P_BRIDGE_CONNECTORS_REF`** — build argument controlling which git ref of `g2p-bridge-connectors` is pulled into the Celery image at build time.
+- **in-process local JWS** — the partner-api authentication mechanism; JWS signature validation happens within the process, not via an external service.
 
 ## Cross-references
 
-- PBMS (Programme and Beneficiary Management System) — referenced as an upstream system that calls partner-api to hand over disbursement instructions.
-- OpenG2P Beneficiary Portal — the consumer of bene-portal-api.
-- Keymanager — explicitly noted as NOT used by partner-api (uses local JWS instead).
-- SPAR — `openg2p-spar-models` is a dependency for the celery image.
-- Partner APIs authentication documentation (`partner-apis.md#authentication`) — referenced for JWS details.
+- G2P Bridge core platform (`core/` folder — partner-api, bene-portal-api, celery-beat-producers, celery-workers, models)
+- `g2p-bridge-connectors` repository (pluggable bank, mapper, notification, geo, agency, warehouse connectors)
+- OpenG2P Beneficiary Portal (consumer of `bene-portal-api`)
+- PBMS (upstream caller of `partner-api`)
+- OpenG2P central Helm & Docker packaging pipeline (shared CI across repos)
+- `openg2p/charts` Helm registry
+- `openg2p-fastapi-common` and `openg2p-spar-models` (external OpenG2P libraries, overridable as build args)
 
 ## Notes for synthesis
 
-- The distinction between `celery-beat-producers` (single replica) and `celery-workers` (horizontally scalable) is operationally significant and worth surfacing in any entity page for G2P Bridge.
-- The fact that Python packages are built from local source (not PyPI) affects how dependency overrides work at build time — relevant for deployment and CI documentation.
-- The `exampleBank.enabled` Helm flag means a single chart ships both production and demo artefacts; synthesis should flag this as a potential source of confusion in production deployments.
-- The stripping of the `openg2p-g2p-bridge-` prefix from folder names but retention in package/image names is a non-obvious convention that could cause confusion when cross-referencing code and container names.
+- The entity page for G2P Bridge (`entity-g2p-bridge`) should reflect the monorepo structure: five production pods/libraries under `core/`, a single Helm chart with togglable Example Bank, and connectors living in a separate repo.
+- The connector separation is architecturally significant: it defines the extension boundary for adopters and should be surfaced in the entity's Rationale or Deployment shape section.
+- The single-replica constraint on `celery-beat-producers` is a deployment invariant worth capturing in the entity's Deployment shape section.
+- The `partner-api` in-process JWS authentication pattern differs from the IdP-based pattern on `bene-portal-api`; this dual-auth surface is non-obvious and belongs in the entity's Public surface characterisation.

@@ -35,6 +35,7 @@ sources:
       - pbms/README.md
       - spar/README.md
       - g2p-bridge/README.md
+      - platform/roadmap.md
       - platform/architecture/README.md
       - platform-services/README.md
       - portals-and-apps/README.md
@@ -65,20 +66,12 @@ sources:
       - openg2p-deployment
       - openg2p-commons-deployment
       - openg2p-helm
-      - awe
-      - pbms
-      - g2p-bridge
-      - spar
       - openg2p-odoo-commons
       - openg2p-fastapi-commons
-      - audit-manager
       - postgres-init
-      - audit-manager
       - openg2p-staff-portal-ui
       - keycloak-init
       - iam-service
-      - id-generator
-      - partner-management 
 
     # Files to extract per repo (glob patterns, anchored at repo root).
     extract_globs: &repo_globs
@@ -130,9 +123,16 @@ sources:
     # copy in raw/repos/<name>/. Put each repo under exactly one host.
     allow:
       - consent-manager
-      - data-aggregrator
       - g2p-bridge-connectors
-      - g2p-insights
+      - g2p-bridge
+      - pbms
+      - spar
+      - partner-management
+      - audit-manager
+      - charts
+      - master-data-service
+      - awe
+      - id-generator
     # Same structural globs as the GitHub source (shared via YAML anchor).
     extract_globs: *repo_globs
 

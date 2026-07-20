@@ -1,70 +1,63 @@
 ---
-title: 'G2P Bridge: Bank Connector Interface Guide'
+title: 'G2P Bridge: Sponsor Bank Connector Interface Guide'
 type: source
 slug: source-gitbook-products-g2p-bridge-tech-guides-bank-connector-interface-guide
 sources:
   - gitbook/products/g2p-bridge/tech-guides/bank-connector-interface-guide.md
-related:
-  - entity-g2p-bridge
+related: []
 tags:
   - g2p-bridge
   - bank-connector
   - disbursement
-  - payments
-  - interface
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - integration
+  - extensibility
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: medium
-source_hash: 50589b220f48b84f5d07a36b2d43240d9d073c19359bad59877fab18899a1dcb
+source_hash: b87b4608d9e07067fdc6baa47abbd7b691c89ed32a60ee9a5a233d5187ccc3e2
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/g2p-bridge/tech-guides/bank-connector-interface-guide
 ---
 ## Origin
 
-GitBook tech guide at `gitbook/products/g2p-bridge/tech-guides/bank-connector-interface-guide.md`, describing the design and implementation of the sponsor bank connector interface for the G2P Bridge module.
+GitBook tech guide at `gitbook/products/g2p-bridge/tech-guides/bank-connector-interface-guide.md`, part of the G2P Bridge product documentation under Design & Implementation.
 
 ## Summary
 
-The G2P Bridge bank connector subsystem (`openg2p-g2p-bridge-bank-connectors`) defines a Python abstract interface (`BankConnectorInterface`) that decouples payment disbursement logic from any specific sponsor bank. The interface exposes six methods: checking fund availability, blocking funds, initiating payments, and three retrieval helpers for parsing bank response narratives (reconciliation ID, beneficiary name, reversal reason). A `BankConnectorFactory` resolves the active implementation at runtime. An `ExampleBankConnector` ships as a reference implementation intended for development, testing, and as a template for real bank integrations. Payment instructions support three disbursement channels — bank account transfer, mobile wallet, and email wallet — determined by which fields are populated in `DisbursementPaymentPayload`. The source flags a potential interface mismatch: `initiate_payment()` accepts a list of payloads but returns a single `PaymentResponse`.
+This guide describes the `BankConnectorInterface` that G2P Bridge exposes for sponsor bank integration, the data models it uses, and the reference implementation (`ExampleBankConnector`). The interface defines six methods covering the three-step disbursement lifecycle: check fund availability, block funds, and initiate payment — plus three retrieval helpers for parsing bank response narratives (reconciliation ID, beneficiary name, reversal reason). A `BankConnectorFactory` selects the active connector via a static factory method, and all endpoint URLs are loaded from configuration, so swapping banks requires no code changes. The `ExampleBankConnector` reference implementation uses `httpx` for HTTP communication and dispatches to one of three payment methods (bank account, mobile wallet, email wallet) based on which fields are populated in the payment payload.
 
 ## Key claims
 
-- Module name is `openg2p-g2p-bridge-bank-connectors`; primary reference implementation is `ExampleBankConnector` in `bank_connectors/example_bank_connector.py`
-- `BankConnectorInterface` inherits from `BaseService` and defines six methods: `check_funds`, `block_funds`, `initiate_payment`, `retrieve_reconciliation_id`, `retrieve_beneficiary_name`, `retrieve_reversal_reason`
-- All six interface methods raise `NotImplementedError` — concrete subclasses must override all of them
-- `BankConnectorFactory.get_bank_connector()` is a static factory method that returns the active `BankConnectorInterface` implementation; currently returns `ExampleBankConnector`
-- `ExampleBankConnector` uses `httpx.Client` for HTTP communication, calls bank endpoints via POST with JSON bodies, and raises on 4xx/5xx via `response.raise_for_status()`
-- Bank endpoint URLs are loaded from a `config.py` Settings object (e.g., `funds_available_check_url_example_bank`), making different banks configurable without code changes
-- `DisbursementPaymentPayload` encodes three mutually exclusive payment channels: bank account transfer (account/bank/branch codes), mobile wallet (phone number + provider), and email wallet (email + provider); `initiate_payment()` dispatches on whichever fields are populated
-- Status enums `FundsAvailableWithBankEnum` and `FundsBlockedWithBankEnum` are imported from the separate `openg2p_g2p_bridge_models` package; actual enum values are not shown in the source
-- The intended call sequence in a Celery worker is: `check_funds` → `block_funds` → `initiate_payment`, with early exit on failure at each step
-- `initiate_payment()` accepts `List[DisbursementPaymentPayload]` but returns a single `PaymentResponse`; the source itself labels this a possible interface mismatch
-- `ExampleBankConnector` is explicitly positioned as a development/testing mock and a template, not a production bank integration
+- The interface is defined in `bank_interface/bank_connector_interface.py` within the `openg2p-g2p-bridge-bank-connectors` module.
+- The disbursement lifecycle follows three ordered steps: `check_funds` → `block_funds` → `initiate_payment`, typically orchestrated from a Celery worker.
+- `DisbursementPaymentPayload` carries three mutually exclusive payment method variants (bank account, mobile wallet, email wallet) as optional field groups; the connector implementation selects the method based on which fields are non-null.
+- `initiate_payment()` accepts a `List[DisbursementPaymentPayload]` but returns a single `PaymentResponse` — the guide itself flags this as a possible interface mismatch.
+- HTTP errors in `ExampleBankConnector` propagate as exceptions (via `response.raise_for_status()`) rather than being caught and returned as structured error responses.
+- The `BankConnectorFactory` uses a static `get_bank_connector()` method, returning `ExampleBankConnector.get_component()` by default; real connectors replace this return value.
+- Fund availability and block-fund outcomes are expressed via enums (`FundsAvailableWithBankEnum`, `FundsBlockedWithBankEnum`) defined in the separate `openg2p_g2p_bridge_models` package.
+- The `ExampleBankConnector` is intended as a development/testing template, not for production bank integration.
 
 ## Terminology introduced
 
-- **BankConnectorInterface** — abstract Python base (inheriting `BaseService`) that defines the contract every sponsor bank connector must implement
-- **ExampleBankConnector** — reference implementation of `BankConnectorInterface` using HTTP; ships as a template and dev/test mock
-- **BankConnectorFactory** — static factory class that resolves and returns the active `BankConnectorInterface` implementation
-- **DisbursementPaymentPayload** — Pydantic model carrying all fields needed to instruct a bank to make one payment, including remitting account, beneficiary identity, and channel-specific fields
-- **CheckFundsResponse** — response model for the fund-availability check, wrapping a `FundsAvailableWithBankEnum` status and an error code
-- **BlockFundsResponse** — response model for the fund-blocking step, wrapping a `FundsBlockedWithBankEnum` status, a `block_reference_no`, and an error code
-- **PaymentResponse** — response model for payment initiation, with a `PaymentStatus` enum (`SUCCESS` / `ERROR`) and an error code
-- **FundsAvailableWithBankEnum** — enum from `openg2p_g2p_bridge_models` indicating whether funds are available; exact values not shown
-- **FundsBlockedWithBankEnum** — enum from `openg2p_g2p_bridge_models` indicating whether funds were successfully blocked; exact values not shown
-- **retrieve_reconciliation_id / retrieve_beneficiary_name / retrieve_reversal_reason** — interface methods that parse a bank's free-text narrative fields to extract structured data; decoupled from `initiate_payment` response
+- **BankConnectorInterface** — the abstract base class all sponsor bank connectors must implement.
+- **ExampleBankConnector** — the reference/template implementation of `BankConnectorInterface` for development and testing.
+- **BankConnectorFactory** — factory service that returns the active `BankConnectorInterface` instance.
+- **DisbursementPaymentPayload** — the data model passed to `initiate_payment()`, carrying remitting account, beneficiary identity, and payment method fields.
+- **funds_blocked_reference_number** — the block reference returned by `block_funds()` and embedded in each payment payload to link the disbursement to the reserved funds.
+- **FundsAvailableWithBankEnum / FundsBlockedWithBankEnum** — status enums from `openg2p_g2p_bridge_models` used in check and block fund responses.
 
 ## Cross-references
 
-- G2P Bridge (parent product)
-- `openg2p_g2p_bridge_models` package (provides shared enums and likely other models)
-- Celery workers (consume `BankConnectorFactory` to drive the check → block → pay sequence)
-- Sponsor bank (external system reached via HTTP; `ExampleBankConnector` stands in for it during testing)
+- G2P Bridge (the parent product this connector extends)
+- `openg2p-g2p-bridge-bank-connectors` module
+- `openg2p_g2p_bridge_models` package (provides shared enums)
+- Connectors and Extensibility design specification (referenced as the end-to-end guide for implementing and deploying a custom connector)
+- Celery workers (the typical orchestration layer that calls the connector methods)
 
 ## Notes for synthesis
 
-- The `initiate_payment()` signature mismatch (list in, single response out) is an open design question flagged by the source itself; synthesis of the G2P Bridge entity should call this out as a known ambiguity.
-- Implementation details for `block_funds` and all three `retrieve_*` methods were incomplete or cut off in the source; confidence on those methods is low.
-- The source does not show the actual values of `FundsAvailableWithBankEnum` or `FundsBlockedWithBankEnum`; those need to be sourced from the `openg2p_g2p_bridge_models` package.
-- The flow diagram referenced (`Flow - Digital Cash Transfers.jpg`) is an image asset embedded in GitBook and its content is not available in text form; the disbursement flow described textually (check → block → pay) should be treated as authoritative for now.
+- The guide notes a probable interface mismatch: `initiate_payment()` takes a list of payloads but returns a single `PaymentResponse`. This should be flagged when synthesising the G2P Bridge entity page — it may indicate the batch semantics are handled differently than the signature implies (e.g., all-or-nothing batch, or the return value represents the overall batch outcome).
+- Several implementation sections are described as "not fully visible in provided code excerpt" (e.g., `block_funds`, the retrieve helpers) — confidence on those details is low; the source itself acknowledges incompleteness.
+- The source does not specify actual enum values for `FundsAvailableWithBankEnum` or `FundsBlockedWithBankEnum`; the models package is the authoritative source for those.
+- HTTP exception propagation (no catch) means Celery workers calling the connector will receive unhandled exceptions on bank connectivity failures; retry/dead-letter handling is not described here and likely lives in the worker layer.

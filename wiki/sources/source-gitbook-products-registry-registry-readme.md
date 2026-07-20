@@ -1,73 +1,71 @@
 ---
-title: OpenG2P Registry (Platform) — README
+title: OpenG2P Registry Platform — README
 type: source
 slug: source-gitbook-products-registry-registry-readme
 sources:
   - gitbook/products/registry/registry/README.md
-related:
-  - entity-farmer-registry
-  - entity-openg2p-deployment
-  - entity-registry-platform
+related: []
 tags:
   - registry
-  - gen2
   - platform
   - dpi
   - functional-registry
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - gen2
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: 8f3a87f6729926f425691759eef320644356862068c0fdc10be48173bd328d94
+source_hash: 55819d92f3c5565dd9824d09db452f988060377341ecff3283aab5bb1fb48a39
 source_urls:
   - 'https://docs.openg2p.org/latest/products/registry/registry'
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/products/registry/registry/README.md` — the top-level overview of the OpenG2P Registry platform.
+GitBook documentation page at `gitbook/products/registry/registry/README.md` — the top-level README for the OpenG2P Registry (Platform) product.
 
 ## Summary
 
-OpenG2P Registry is an open-source platform for building functional registries of individuals, groups, and non-human entities, designed to fit into a country's digital public infrastructure (DPI). A single deployment can host multiple domain-specific Registers (Farmer, Household, Vehicle, etc.) sharing the same core capabilities: change-management workflows, version history, column-level encryption at rest, consent-aware data sharing, and event publishing via WebSub. The platform is internally designated **Gen 2** and is a complete architectural rewrite of the previous Social Registry (which was Odoo-based), now built on FastAPI services with a metadata-driven design. Every data modification — regardless of entry channel (Staff Portal, Beneficiary Portal, Partner API, Ingestion Pipeline) — passes through a change request workflow with verification and approval before being committed. The key design premise is that a registry is fundamentally different from an application database: it is an authoritative, interoperable, versioned source of truth shared across agencies and programmes, not a private store for a single application.
+OpenG2P Registry is an open-source platform for building functional registries of individuals, groups, and non-human entities as digital public infrastructure (DPI). A single deployment can host multiple domain-specific Registers (Farmer, Household, Vehicle, etc.) sharing the same core capabilities. The platform is internally called **Gen 2** — a full architectural rewrite from the previous Odoo-based Social Registry — built on FastAPI services with a metadata-driven design. Every data modification, regardless of entry channel, passes through a change-request workflow before being committed, and all changes are versioned, auditable, and published as events via WebSub. Data sharing with external systems is governed by configurable consent policies.
 
 ## Key claims
 
-- OpenG2P Registry is domain-agnostic; only the data model changes between domain deployments — the change management, versioning, encryption, and interoperability capabilities are shared.
-- A single deployment hosts one or more Registers; example domains include Farmer, Individual, Household, Vehicle, Disability, and Crop registries.
-- All data modifications, from any channel, are routed through a common change request workflow before being applied.
-- Records are stored with column-level encryption at rest to protect sensitive fields even in the event of infrastructure compromise.
-- Full version history is maintained for every record, enabling historical queries for grievance redressal and audit.
-- Events are published via WebSub, allowing downstream systems to react to changes in near real-time.
-- Data sharing with external consumers is governed by configurable consent policies.
-- An Outgestion Pipeline pushes data proactively to partner systems on defined schedules and filters.
-- Gen 2 uses FastAPI services and a metadata-driven design; it is a complete replacement for the legacy Odoo-based Social Registry.
-- Deployment is Helm-based on Kubernetes.
-- The platform claims alignment with DPI and functional registry standards.
+- A registry is distinct from an application database: it provides unique authoritative identifiers, versioned audit trails with approval workflows, and cross-sector interoperability via standard APIs.
+- One Registry deployment can host multiple domain Registers; only the domain-specific data model differs — the core (change management, encryption, consent, versioning) is shared.
+- All data changes — from Staff Portal, Beneficiary Portal, Agency App, Partner API, or Ingestion Pipeline — pass through the same change-request workflow with verification and approval steps before being applied.
+- Records are stored with column-level encryption at rest.
+- Full version history of every record is maintained, queryable at any point in time.
+- Changes are published via WebSub, enabling near-real-time downstream reactions.
+- Data is shared with external consumers only when configurable consent requirements are satisfied.
+- An outgestion pipeline supports proactive, schedule-driven push of data to partner systems.
+- The platform is cloud-native, deployed via Helm on Kubernetes.
+- Gen 2 is built on FastAPI (not Odoo), representing a complete architectural break from the legacy Social Registry.
 
 ## Terminology introduced
 
-- **Register** — a specific registry instance hosted within the platform (e.g., Farmer Register, Household Register); multiple Registers can coexist in one deployment.
-- **Functional registry** — a registry that serves as authoritative, interoperable shared infrastructure across agencies, as distinct from a single-application database.
-- **Gen 2** — internal designation for the current Registry platform; signals a major architectural break from the Odoo-based predecessor.
-- **Partner API** — the API surface by which external systems push data into the Registry programmatically.
-- **Ingestion Pipeline** — the bulk and streaming data import facility for external system integrations.
-- **Outgestion Pipeline** — a push-based pipeline for proactively delivering data to partner systems according to schedules and filters.
-- **Change request workflow** — the approval mechanism every data modification must traverse before being applied to the registry data.
-- **WebSub** — the event publishing protocol used to notify downstream subscribers of Registry changes.
+- **Functional registry** — a registry that serves as an authoritative, interoperable shared infrastructure across government agencies and programmes, as opposed to an isolated application database.
+- **Register** — a domain-specific data set hosted within a Registry deployment (e.g., Farmer Register, Household Register).
+- **Gen 2** — internal name for the current Registry platform, to distinguish it from the legacy Odoo-based Social Registry.
+- **Change request workflow** — the approval pipeline that every data modification must pass through before being committed.
+- **Outgestion pipeline** — push-based mechanism for proactively sending Registry data to partner systems on defined schedules.
+- **WebSub** — the event-publishing protocol used to notify downstream subscribers of Registry changes.
+- **Partner API** — the integration surface allowing external systems to push data into the Registry programmatically.
+- **Ingestion Pipeline** — the bulk/streaming import path for external data, with validation and mapping before workflow routing.
+- **Consent-aware data sharing** — data-sharing model where external access is gated on configurable consent policies.
+- **DPI (Digital Public Infrastructure)** — the broader country-level infrastructure context in which the Registry is designed to operate.
 
 ## Cross-references
 
-- Social Registry (legacy, Odoo-based, now archived under `_archive/`)
-- Farmer Registry (example domain deployment)
-- Staff Portal, Beneficiary Portal, Agency App (data entry channels)
-- Partner API (system integration channel)
-- Dynamic Registry blog post (linked for rationale on registry as DPI)
-- Digital Public Infrastructure (DPI) standards
-- Functional registry standards (referenced as a compliance target)
+- Social Registry (legacy Odoo-based predecessor, now archived)
+- Farmer Registry (example domain register)
+- Staff Portal (data entry channel)
+- Beneficiary Portal (data entry channel)
+- Agency App (data entry channel)
+- MOSIP / identity systems (implied by unique identifier and DPI framing)
+- WebSub (event publishing standard)
+- OpenG2P blog: "Dynamic Registry: A Foundation for Effective G2P Delivery"
 
 ## Notes for synthesis
 
-- The explicit contrast between "Gen 2" and the legacy Odoo-based Social Registry is architecturally significant; entity pages for both should make this lineage clear and avoid conflating the two.
-- The "functional registry vs application database" distinction (summarised in the source comparison table) is the foundational concept underpinning the platform's design rationale — a concept page for functional registry or registry-as-DPI would be valuable.
-- The source lists twelve named capability areas (Unified Registry Model, Change Management, Metadata-Driven Extensibility, etc.) each linking to a dedicated features page; synthesis passes over those feature pages should cross-reference this overview.
-- "Consent-aware data sharing" and "configurable consent policies" are mentioned without specifying the consent protocol or framework — the detail pages would need to be ingested to fill this gap.
-- The Outgestion Pipeline is mentioned as a distinct capability but receives no detail in this source; it is a synthesis gap.
+- The source explicitly frames Gen 2 as a complete architectural break from the Odoo-based Social Registry; entity pages for both should reflect this discontinuity clearly.
+- The functional architecture diagram (referenced as an image asset) is not available as text; synthesis cannot derive layer details beyond what the prose describes.
+- The source lists twelve named capabilities with links to sub-pages not ingested here; synthesis of feature-level detail requires reading those child pages.
+- A Google Drive video embed (`drive.google.com/file/d/1FmAZ4Tf_iFBTtsHJEV4FTm1h95rqq87K`) is referenced but not accessible from this source text.

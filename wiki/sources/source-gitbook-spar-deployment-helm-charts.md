@@ -4,13 +4,7 @@ type: source
 slug: source-gitbook-spar-deployment-helm-charts
 sources:
   - gitbook/spar/deployment/helm-charts.md
-related:
-  - concept-openg2p-security
-  - entity-g2p-bridge
-  - entity-keycloak-init
-  - entity-openg2p-deployment
-  - entity-postgres-init
-  - entity-spar
+related: []
 tags:
   - spar
   - helm
@@ -18,65 +12,65 @@ tags:
   - kubernetes
   - postgresql
   - keycloak
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: 55f216d9c336e06296d015c1bea3018bb11cc34f0cdf5513d8fd5e54492f7bc9
+source_hash: 57788c55c20a83c2082e17a6255b88916151006ed9390843f264dcdb7a285f1e
 source_urls:
   - 'https://docs.openg2p.org/latest/spar/deployment/helm-charts'
 ---
 ## Origin
 
-GitBook page at `gitbook/spar/deployment/helm-charts.md`, part of the SPAR deployment guide in the OpenG2P documentation repository.
+GitBook page at `spar/deployment/helm-charts.md` in the OpenG2P documentation repository, describing the consolidated `openg2p-spar` Helm chart hosted at `gitlab.com/openg2p/spar/spar` under `deployment/charts/openg2p-spar`.
 
 ## Summary
 
-The entire SPAR subsystem installs from a single consolidated Helm chart (`openg2p-spar`) in the `spar` repository. The chart deploys two workloads — the Mapper Partner API and the Beneficiary Portal API — and manages database and OIDC client provisioning through subcharts (`postgres-init`, `keycloak-init`). SPAR does not install its own PostgreSQL server; it uses the shared `commons-postgresql` provided by the commons environment. Partner JWS signature verification is handled in-process using the Partner Manager service as the public key backend, with no dependency on Keycloak or Keymanager for signature verification. The chart seeds four default Financial Address and ID strategies via an idempotent, append-only post-install/post-upgrade Job.
+The entire SPAR subsystem is installed from a single consolidated Helm chart (`openg2p-spar`) that lives in the `spar` monorepo — there are no longer separate per-service charts. One `helm install` deploys two workloads (Mapper Partner API and Beneficiary Portal API), creates the SPAR PostgreSQL database and role inside the shared `commons-postgresql` via the `postgres-init` subchart, and seeds four default Financial Address / ID strategies into the `strategy` table via an idempotent post-install/post-upgrade Job. The chart depends on the shared commons environment (PostgreSQL and Istio gateway) already being present. SPAR verifies inbound JWS signatures against partner public keys fetched from the Partner Manager service; it never signs and maintains no local key store. Strategies are append-only, managed declaratively via the chart values, and intentionally have no runtime creation API.
 
 ## Key claims
 
-- A single `helm install` of `openg2p-spar` brings up the complete SPAR subsystem; there are no longer separate charts per service.
-- The chart depends on a pre-existing commons environment that provides shared PostgreSQL and an Istio gateway; SPAR does not deploy its own database server.
-- Database naming derives from the Helm release name (dashes become underscores), e.g. release `spar` → database `spar`, role `spar_user`.
-- The `keycloak-init` subchart provisions an `openg2p-spar` OIDC client; however, SPAR itself only verifies partner JWS signatures and does not require Keycloak or Keymanager for that purpose.
-- The default partner signature verification backend is `partner-mgmt`: SPAR fetches partner public keys from the Partner Manager (PM) service; `local` and `keymanager` are legacy backends.
-- `global.sparJwtAuthEnabled: true` enforces JWS verification on every Mapper Partner API request; only RS256 is allowed.
-- Partners are onboarded in Partner Manager, not in SPAR itself.
-- The chart seeds four default strategies (1 ID type via Keycloak `sub` claim, 3 FA types: bank account, email wallet, phone/mobile wallet) using an idempotent `INSERT … ON CONFLICT (id) DO NOTHING` Job.
-- Strategies are append-only and must never be deleted or have their `id` reused, because existing Financial Address mappings depend on the strategy's regex for resolution.
-- There is intentionally no runtime API for creating strategies; they are managed declaratively via the chart values file (GitOps).
-- The seed Job runs on both `post-install` and `post-upgrade` hooks, is resilient to ordering, and is safe to re-run.
-- The recommended install path is Rancher-driven (UI form generated from `questions.yaml`); CLI install is for advanced/developer use.
+- The `openg2p-spar` Helm chart is a single chart that installs the complete SPAR subsystem; separate per-service charts no longer exist.
+- The chart deploys two workloads: Mapper Partner API (route `/api/mapper`) and Beneficiary Portal API (route `/api/bene-portal`).
+- SPAR does not install its own PostgreSQL; the `postgres-init` subchart creates a SPAR database and role inside the namespace's shared `commons-postgresql`. The DB name and role are derived from the Helm release name (dashes → underscores).
+- The chart ships a `questions.yaml` making it Rancher-catalog-ready; all changeable values are exposed as a form.
+- SPAR verifies partner JWS signatures in-process via `openg2p-fastapi-common`'s `PyJWTCryptoHelper`; it fetches public keys from the Partner Manager service (`global.sparCryptoBackend: partner-mgmt`) and has no local key store or signing key.
+- Partners are onboarded in Partner Manager, not in SPAR. The G2P Bridge chart's `pm-seed` Job onboards the Bridge as `PARTNER_G2P_BRIDGE` in PM automatically for trial environments.
+- The chart seeds four default strategies (1 ID / Keycloak, 2 FA / bank account, 3 FA / email wallet, 4 FA / phone wallet) via a post-install and post-upgrade Job using `INSERT … ON CONFLICT (id) DO NOTHING` — seeding is additive and idempotent.
+- Strategies are append-only and must never be deleted or have their `id` reused, because existing FA mappings depend on the regex to resolve; there is no runtime API to create strategies.
+- The current moving chart version is `0.0.0-develop`; canonical version history is on the main Versions page.
+- The bare API base path (e.g., `/api/mapper/`) returns 404 by design; Swagger is at `/docs`.
+- Full teardown (including the DB/role left behind by `helm uninstall`) requires the bundled uninstall script documented in `teardown.md`.
 
 ## Terminology introduced
 
-- **`openg2p-spar`** — the single consolidated Helm chart covering the entire SPAR subsystem.
-- **Mapper Partner API** — the G2P-Connect-compliant ID ↔ Financial Address mapper API consumed by partner systems, routed at `/api/mapper`.
-- **Beneficiary Portal API** — the REST API backing the OpenG2P Beneficiary Portal (DFSP directory + FA self-update), routed at `/api/bene-portal`.
-- **`postgres-init` subchart** — creates the SPAR database and role inside the shared `commons-postgresql`.
-- **`keycloak-init` subchart** — creates the `openg2p-spar` OIDC client and stores its secret.
-- **`partner-mgmt` backend** — the default crypto verification backend; SPAR fetches partner public keys from Partner Manager with no local key store.
-- **strategy** — a configuration record (with pinned `id`, `strategy_type`, `construct_strategy` format string, and `deconstruct_strategy` regex) that defines how Financial Addresses and IDs are built and parsed.
-- **`seedData`** — the chart section that renders strategies into a ConfigMap of SQL and executes them via a post-install/post-upgrade Job.
-- **`questions.yaml`** — Rancher catalog UI descriptor; exposes all changeable chart values as a form.
-- **`0.0.0-develop`** — the current moving (development) chart version.
+- **openg2p-spar** — the consolidated single Helm chart for the entire SPAR subsystem.
+- **Mapper Partner API** — the G2P-Connect-compliant ID ↔ Financial Address mapper API consumed by partner systems; route `/api/mapper`.
+- **Beneficiary Portal API** — REST API backing the OpenG2P Beneficiary Portal (DFSP directory and FA self-update); route `/api/bene-portal`.
+- **postgres-init** — Helm subchart that creates the SPAR database and role inside the shared `commons-postgresql`.
+- **commons-postgresql** — shared PostgreSQL instance provided by the commons environment; used by SPAR and other subsystems.
+- **strategy** — a database record defining how to construct and deconstruct a Financial Address or ID; append-only, managed via chart values.
+- **seedData** — chart feature that renders strategies into a ConfigMap of SQL and runs a Job to insert them idempotently on install/upgrade.
+- **sparCryptoBackend** — Helm value controlling which backend SPAR uses to fetch partner public keys for JWS verification (`partner-mgmt` or legacy `local`).
+- **PyJWTCryptoHelper** — `openg2p-fastapi-common` utility that handles JWS signature verification in-process.
+- **PARTNER_G2P_BRIDGE** — the Partner Manager identity under which G2P Bridge is onboarded in trial environments via the Bridge chart's `pm-seed` Job.
 
 ## Cross-references
 
-- SPAR consolidated repository (`github.com/OpenG2P/spar`)
-- Partner Manager (PM) service — external dependency for partner public key fetching
-- OpenG2P commons environment — provides shared PostgreSQL and Istio gateway
-- Keycloak — OIDC provider; client provisioned by `keycloak-init` subchart
-- G2P Bridge — onboards as `PARTNER_G2P_BRIDGE` in PM via its own `pm-seed` Job; exercises the signed Bridge → SPAR resolve flow
-- `openg2p-fastapi-common` / PyJWTCryptoHelper — in-process JWS verification library
-- SPAR Versions page (`../versions.md`) — chart version history and image tags
-- SPAR Deployment guide (`README.md`) — end-to-end install flow
-- SPAR Keycloak Client page (`keycloak-client.md`) — details on the OIDC client
-- SPAR Teardown guide (`teardown.md`) — uninstall including database cleanup
-- FA and ID Strategy concept (`../development/tech-guides.md#fa-and-id-strategy`)
+- SPAR subsystem (Mapper Partner API, Beneficiary Portal API)
+- Partner Manager service (key-fetch backend for JWS verification)
+- G2P Bridge (auto-onboarded as `PARTNER_G2P_BRIDGE` in PM by the Bridge chart)
+- OpenG2P commons deployment (provides shared PostgreSQL and Istio gateway)
+- postgres-init subchart
+- openg2p-fastapi-common library (PyJWTCryptoHelper)
+- Keycloak (ID strategy 1 uses the Keycloak `sub` auth claim)
+- Rancher UI (catalog-driven install via `questions.yaml`)
+- SPAR Versions page (chart version history)
+- SPAR Teardown/Uninstall guide
 
 ## Notes for synthesis
 
-- The page explicitly states `keymanager` and `local` are **legacy** backends, but `local` appears as the default in the `global.sparCryptoBackend` description while `partner-mgmt` is listed as the default value — synthesis should reconcile this; `partner-mgmt` is the current default per the values table, `local`/`keymanager` are superseded.
-- SPAR only verifies signatures, never signs — this asymmetry is worth surfacing in any entity page for SPAR to distinguish its security posture from signing-capable services.
-- The "never delete a strategy" rule is a non-obvious operational constraint with data-integrity implications; it should be captured prominently in any SPAR entity or concept page covering Financial Addresses.
+- The entity page for SPAR should note that strategies are intentionally config-only (no runtime API) for security reasons — the source explains this explicitly and it is non-obvious.
+- The JWS verification architecture (verify-only, no signing, keys fetched from PM) is a security-relevant design decision worth carrying in the entity rationale.
+- The `ON CONFLICT (id) DO NOTHING` seeding pattern and the append-only strategy rule are cross-cutting constraints that affect both the deployment entity and any flow pages involving FA resolution.
+- The note that the G2P Bridge `pm-seed` Job handles partner onboarding for trials is a cross-entity dependency that the Bridge and SPAR entity pages should both reference.
+- Database naming derived from release name (dashes → underscores) is a convention worth noting in the entity deployment shape section.

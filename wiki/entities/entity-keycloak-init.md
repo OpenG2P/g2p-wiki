@@ -7,20 +7,20 @@ sources:
   - raw/repos/keycloak-init/README.md
   - raw/repos/keycloak-init/helm/Chart.yaml
   - raw/repos/keycloak-init/helm/values.yaml
-  - raw/repos/keycloak-init/helm/questions.yaml
   - raw/repos/keycloak-init/helm/templates/job.yaml
-  - raw/repos/keycloak-init/helm/templates/client-secrets.yaml
   - raw/repos/keycloak-init/helm/templates/configmap.yaml
-related: []
+  - raw/repos/keycloak-init/helm/templates/client-secrets.yaml
+  - raw/repos/keycloak-init/helm/questions.yaml
+related:
+  - entity-iam-service
 tags:
   - keycloak
-  - auth
-  - helm
-  - kubernetes
-  - init
   - iam
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - init-job
+  - helm
+  - infrastructure
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
@@ -30,80 +30,80 @@ source_urls:
   - >-
     https://github.com/OpenG2P/keycloak-init/blob/0372871de5ecdd78776162991e25ca7f18ebda12/helm/values.yaml
   - >-
-    https://github.com/OpenG2P/keycloak-init/blob/0372871de5ecdd78776162991e25ca7f18ebda12/helm/questions.yaml
-  - >-
     https://github.com/OpenG2P/keycloak-init/blob/0372871de5ecdd78776162991e25ca7f18ebda12/helm/templates/job.yaml
+  - >-
+    https://github.com/OpenG2P/keycloak-init/blob/0372871de5ecdd78776162991e25ca7f18ebda12/helm/templates/configmap.yaml
   - >-
     https://github.com/OpenG2P/keycloak-init/blob/0372871de5ecdd78776162991e25ca7f18ebda12/helm/templates/client-secrets.yaml
   - >-
-    https://github.com/OpenG2P/keycloak-init/blob/0372871de5ecdd78776162991e25ca7f18ebda12/helm/templates/configmap.yaml
+    https://github.com/OpenG2P/keycloak-init/blob/0372871de5ecdd78776162991e25ca7f18ebda12/helm/questions.yaml
 ---
 ## Purpose
 
-`keycloak-init` is a one-shot Kubernetes Job (backed by a Python image and a Helm chart) that automates Keycloak realm, client, and user provisioning for OpenG2P deployments. It is not a running service — it executes at Helm install or upgrade time, configures Keycloak to match the declared state, and exits. The entire operation is explicitly designed to be idempotent: realms that already exist in Keycloak are left untouched; only absent realms, clients, and users are created. This makes it safe to re-run on every Helm revision without side-effects.
+`keycloak-init` is a run-once Kubernetes Job, packaged as a Helm chart, that bootstraps Keycloak realms, clients, client roles, and users to the configuration required by OpenG2P deployments. It is not a long-running service — it fires once per Helm release revision, idempotently creates what is missing, and exits. Its role in the stack is to decouple IAM bootstrapping from individual service deployments: every OpenG2P module that depends on Keycloak authentication can declare its client requirements here rather than embedding init logic in its own chart.
 
 ## Public surface
 
-This entity exposes no HTTP API. Its interface is the Helm `values.yaml` schema: callers (parent charts or operators) declare the desired Keycloak state as values, and the init job reconciles that state against a live Keycloak instance. The two config surfaces are:
+There is no HTTP API. The public interface is the Helm `values.yaml` configuration contract. Callers (parent charts, Rancher UI) supply:
 
-- **Job inputs** — `KEYCLOAK_URL`, `KEYCLOAK_USER`, `KEYCLOAK_PASSWORD` (or an existing K8s Secret reference). Wired via Helm `questions.yaml` for Rancher-based installs.
-- **Realm/client/user schema** — the `realms:` key in `values.yaml` is the full declarative spec. It supports: realm creation with optional theme overrides (`loginTheme`, `adminTheme`); confidential and public clients (distinguished by `publicClient: bool`); per-client role lists including composite roles; and per-realm user creation with realm-role and client-role-mapping assignments.
+- Keycloak server coordinates (`keycloak.url`, `keycloak.user`, a password or reference to a K8s Secret).
+- A `realms` map describing every realm, client, role, and user to create. This is the primary input; the chart itself has no defaults for `realms` — it is always provided by the caller.
 
-Full schema with field semantics is in `raw/repos/keycloak-init/helm/values.yaml` — the comments there are authoritative.
+The Rancher UI surface (`helm/questions.yaml`) exposes only the four Keycloak connection fields; realm/client configuration is passed as structured values by parent charts.
+
+Full `values.yaml` schema — including all optional fields and composite role structure — is in `raw/repos/keycloak-init/helm/values.yaml`, which carries inline documentation.
 
 ## Data model
 
-`keycloak-init` owns no persistent datastore of its own. Its durable artefacts are Kubernetes objects:
+The job does not own a database. It manages Keycloak-side entities:
 
-- **ConfigMap** (`<release>-config`) — rendered from `realms:` values; holds `clients.yaml` mounted into the Job container at `/config`. Regenerated on each Helm upgrade.
-- **K8s Secrets** (one per confidential client, named by `clientId`) — hold `client_secret`. Created on first install with a random 32-char alphanumeric value; the template checks for an existing secret before generating a new one, so secrets survive Helm upgrades. Annotated with `helm.sh/resource-policy: keep` so they are not deleted on `helm uninstall`.
+- **Realm** — top-level Keycloak namespace. Created if absent; left untouched if it already exists. Optional `themes` (loginTheme, adminTheme) are set at creation time.
+- **Client** — OAuth2/OIDC client within a realm. Two modes: `publicClient: true` (SPA/browser-only, no secret) or confidential (default, secret required). Clients carry redirect URIs, web origins, and an ordered list of roles.
+- **Client role** — simple (name only) or composite (name + list of child role names). Composite roles bundle permissions into an assignable group.
+- **User** — optional bootstrap users per realm, with initial passwords and pre-assigned realm-level and client-level roles. Intended for seeding admin or service accounts.
 
-The actual realm/client/user records live in Keycloak's own database; `keycloak-init` writes to them via the Keycloak Admin API. `keycloak-init` holds no read replica of this state.
+Confidential client secrets are materialised as Kubernetes `Secret` objects (one per client, named by `clientId`), not stored in Keycloak config. The Helm template generates secrets only on first install; subsequent upgrades preserve the existing secret value via `helm.sh/resource-policy: keep`.
 
 ## Rationale
 
-**Job, not Deployment** — Keycloak configuration is bootstrap work, not steady-state work. A Job (with `backoffLimit: 3` and `ttlSecondsAfterFinished: 600`) runs to completion and cleans up, rather than occupying a pod slot indefinitely.
+The init-job pattern was chosen over embedding Keycloak setup in each service's own chart because OpenG2P deployments involve many services that share realms and may share roles. A centralised init job avoids race conditions (two services trying to create the same realm simultaneously) and gives operators a single place to audit and declare the full IAM topology.
 
-**Per-revision Job names** — the Job manifest appends `.Release.Revision` to its name, ensuring a new Job object is created on every `helm upgrade` without conflicting with the previous run's completed Job.
+Idempotency — create if absent, leave if present — is a deliberate choice that protects production realms from being reset by a re-deploy. The trade-off is that post-creation mutations (renaming a client, changing themes on an existing realm) are not handled automatically; an operator would need to act manually.
 
-**Secret pre-generation in Helm, not in the Python script** — the `client-secrets.yaml` template generates client secrets at Helm render time and stores them as K8s Secrets before the Job runs. The Job then mounts each secret as a volume at `/secrets/<clientId>/client_secret`. This separation means secret rotation is controlled by Helm, not by the Python process, and the `resource-policy: keep` annotation prevents accidental deletion.
+The job name includes `.Release.Revision` so every `helm upgrade` triggers a new Job object; Kubernetes does not re-run a completed Job by name, so the versioned name is required for upgrade-time re-execution.
 
-**Idempotency by convention** — the `values.yaml` documents that existing realms are left untouched. This relies on the Python init script making additive-only Keycloak API calls (create-if-absent), not on any Kubernetes reconciliation loop.
+Client secrets are volume-mounted into the container (at `/secrets/<clientId>/client_secret`) rather than passed as environment variables, following the principle of least exposure for credentials.
 
 ## State and lifecycle
 
-The init entity itself is stateless between runs. The lifecycle is:
+The job itself is ephemeral: `pending → running → succeeded | failed`. On failure it retries up to `backoffLimit: 3` (default); after success or exhausted retries the Job object is cleaned up after `ttlSecondsAfterFinished: 600` seconds (default 10 minutes).
 
-1. `helm install` / `helm upgrade` → Helm renders ConfigMap and client Secrets, then creates the Job.
-2. Job Pod starts → mounts ConfigMap + client Secret volumes → Python process reads `/config/clients.yaml` and calls Keycloak Admin API.
-3. Keycloak creates missing realms, clients, roles, and users. Existing objects are skipped.
-4. Job completes (`Completed` or `Failed` after `backoffLimit` retries). Pod is garbage-collected after `ttlSecondsAfterFinished` (default 600 s).
-
-Client secrets, once generated, persist in K8s until manually deleted. They are not rotated by subsequent Helm upgrades.
+The Keycloak entities it creates are persistent. The lifecycle of a confidential client secret is: auto-generated on first install (32-char random alphanumeric, base64-encoded), preserved across all subsequent upgrades by the `keep` resource policy. An operator wishing to rotate a secret must delete the K8s Secret object before upgrading.
 
 ## Dependencies
 
 **External:**
-- **Keycloak** — target system; must be reachable at `KEYCLOAK_URL` during Job execution. The configured user must have client-management permissions in the target realms.
-- **Kubernetes** (batch/v1 Job, v1 ConfigMap, v1 Secret) — runtime environment.
+- Keycloak — the target IAM server. The job authenticates as a Keycloak admin user and uses the Keycloak Admin REST API to create entities.
+- Kubernetes — Job, ConfigMap, and Secret objects are all created in-cluster.
 
-**Internal (OpenG2P):**
-- Consumed as a sub-chart or standalone chart by every OpenG2P module that requires Keycloak clients (Social Registry staff portal, PBMS, etc.). The `global.keycloakBaseUrl` value allows parent charts to inject the Keycloak URL without repeating it per-chart.
+**Internal OpenG2P:**
+- No runtime dependency on other OpenG2P services. Other OpenG2P services depend on the *output* of this job (the Keycloak clients it creates), but there is no service-to-service call at runtime.
 
 ## Cross-layer flows
 
-- Keycloak client bootstrapping during deployment — Helm renders config → Job runs → Keycloak Admin API called → clients/roles/users created — no flow page exists yet.
-- Parent chart integration pattern — module Helm charts include `keycloak-init` as a dependency, passing their client definitions via `realms:` values — no flow page exists yet.
+- Keycloak bootstrap as a prerequisite to all service-level authentication flows — no flow page exists yet.
 
 ## Deployment shape
 
-Single Kubernetes `batch/v1` Job per Helm revision. No Deployment, no StatefulSet, no persistent volumes. The Docker image (`openg2p/keycloak-init:develop`) is a Python process; no sidecar containers. Config surface: four Rancher `questions.yaml` prompts (Keycloak URL, user, secret name, secret key) plus the open-ended `realms:` values tree.
+Single Kubernetes Job. One container: `openg2p/keycloak-init:<tag>`. No persistent volumes, no databases. Configuration is mounted from a ConfigMap; confidential client secrets are mounted from K8s Secrets. Credentials for the Keycloak admin user come from an existing K8s Secret referenced by name.
 
-Helm chart metadata in `raw/repos/keycloak-init/helm/Chart.yaml`. Job template in `raw/repos/keycloak-init/helm/templates/job.yaml`.
+The chart is registered in the Rancher catalog (`catalog.cattle.io/display-name: "OpenG2P Keycloak Init"`), meaning it can be deployed from the Rancher UI as a standalone app or as a dependency in a parent chart.
+
+See `raw/repos/keycloak-init/helm/templates/job.yaml` for the full Job spec and volume-mount wiring.
 
 ## Where to read deeper
 
-- `raw/repos/keycloak-init/helm/values.yaml` — authoritative schema for the `realms:` config including all field semantics and a worked example.
-- `raw/repos/keycloak-init/helm/templates/job.yaml` — how env vars and secret volumes are wired into the Job container.
-- `raw/repos/keycloak-init/helm/templates/client-secrets.yaml` — the idempotent secret-generation pattern (lookup before generate).
-- `raw/repos/keycloak-init/helm/templates/configmap.yaml` — how `realms:` values are rendered into the `clients.yaml` the Python process reads.
+- `raw/repos/keycloak-init/helm/values.yaml` — authoritative schema for the `realms` input structure, with inline documentation and a worked example.
+- `raw/repos/keycloak-init/helm/templates/job.yaml` — Job spec: env vars, volume mounts, secret injection pattern.
+- `raw/repos/keycloak-init/helm/templates/client-secrets.yaml` — how confidential client secrets are generated and preserved across upgrades.
+- `raw/repos/keycloak-init/helm/templates/configmap.yaml` — how `realms` values are rendered into the `clients.yaml` config file consumed by the Python container.

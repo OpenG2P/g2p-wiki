@@ -2,7 +2,7 @@
 title: OpenG2P Commons Deployment
 type: entity
 slug: entity-openg2p-commons-deployment
-commit_sha: 5414c00ce2c45bad955369d383b90c41e36f7bf4
+commit_sha: b8ccf09a8d45ee99827ba2fbb20d82fb0519616f
 sources:
   - raw/repos/openg2p-commons-deployment/README.md
   - raw/repos/openg2p-commons-deployment/charts/openg2p-commons-base/Chart.yaml
@@ -27,159 +27,163 @@ sources:
   - >-
     raw/repos/openg2p-commons-deployment/charts/openg2p-commons-services/install.sh
   - >-
-    raw/repos/openg2p-commons-deployment/charts/openg2p-commons-services/templates/client-secrets-sync/configmap.yaml
-  - >-
-    raw/repos/openg2p-commons-deployment/charts/openg2p-commons-services/templates/client-secrets-sync/job.yaml
+    raw/repos/openg2p-commons-deployment/charts/openg2p-commons-services/README.md
 related:
   - entity-audit-manager
   - entity-awe
+  - entity-iam-service
   - entity-keycloak-init
-  - entity-national-social-registry
-  - entity-farmer-registry
+  - entity-master-data-service
+  - entity-consent-manager
 tags:
   - deployment
   - helm
   - kubernetes
   - infrastructure
-  - shared-services
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
-confidence: high
+  - istio
+  - keycloak
+  - postgresql
+  - kafka
+  - minio
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
+confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/README.md
+    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b8ccf09a8d45ee99827ba2fbb20d82fb0519616f/README.md
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/charts/openg2p-commons-base/Chart.yaml
+    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b8ccf09a8d45ee99827ba2fbb20d82fb0519616f/charts/openg2p-commons-base/Chart.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/charts/openg2p-commons-base/Chart.lock
+    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b8ccf09a8d45ee99827ba2fbb20d82fb0519616f/charts/openg2p-commons-base/Chart.lock
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/charts/openg2p-commons-base/values.yaml
+    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b8ccf09a8d45ee99827ba2fbb20d82fb0519616f/charts/openg2p-commons-base/values.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/charts/openg2p-commons-base/questions.yaml
+    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b8ccf09a8d45ee99827ba2fbb20d82fb0519616f/charts/openg2p-commons-base/questions.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/charts/openg2p-commons-base/install-base.sh
+    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b8ccf09a8d45ee99827ba2fbb20d82fb0519616f/charts/openg2p-commons-base/install-base.sh
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/charts/openg2p-commons-base/uninstall-base.sh
+    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b8ccf09a8d45ee99827ba2fbb20d82fb0519616f/charts/openg2p-commons-base/uninstall-base.sh
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/charts/openg2p-commons-base/templates/client-secrets-sync/configmap.yaml
+    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b8ccf09a8d45ee99827ba2fbb20d82fb0519616f/charts/openg2p-commons-base/templates/client-secrets-sync/configmap.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/charts/openg2p-commons-base/templates/client-secrets-sync/job.yaml
+    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b8ccf09a8d45ee99827ba2fbb20d82fb0519616f/charts/openg2p-commons-base/templates/client-secrets-sync/job.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/charts/openg2p-commons-base/templates/client-secrets-sync/rbac.yaml
+    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b8ccf09a8d45ee99827ba2fbb20d82fb0519616f/charts/openg2p-commons-base/templates/client-secrets-sync/rbac.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/charts/openg2p-commons-services/Chart.yaml
+    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b8ccf09a8d45ee99827ba2fbb20d82fb0519616f/charts/openg2p-commons-services/Chart.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/charts/openg2p-commons-services/questions.yaml
+    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b8ccf09a8d45ee99827ba2fbb20d82fb0519616f/charts/openg2p-commons-services/questions.yaml
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/charts/openg2p-commons-services/install.sh
+    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b8ccf09a8d45ee99827ba2fbb20d82fb0519616f/charts/openg2p-commons-services/install.sh
   - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/charts/openg2p-commons-services/templates/client-secrets-sync/configmap.yaml
-  - >-
-    https://github.com/OpenG2P/openg2p-commons-deployment/blob/5414c00ce2c45bad955369d383b90c41e36f7bf4/charts/openg2p-commons-services/templates/client-secrets-sync/job.yaml
+    https://github.com/OpenG2P/openg2p-commons-deployment/blob/b8ccf09a8d45ee99827ba2fbb20d82fb0519616f/charts/openg2p-commons-services/README.md
 ---
 ## Purpose
 
-`openg2p-commons-deployment` is the Kubernetes deployment repository for the shared infrastructure and application services that every OpenG2P environment needs before any registry or programme module can run. It contains two Helm charts — `openg2p-commons-base` (infrastructure layer) and `openg2p-commons-services` (shared application layer) — that must be installed in that order into the same namespace. The base chart provisions databases, messaging, object storage, caching, and identity infrastructure; the services chart sits on top and adds shared application services (IAM, audit, staff portal, analytics, document signing, and more) that individual registry charts then consume rather than provision themselves.
+`openg2p-commons-deployment` is the canonical Helm-based deployment repository for the shared infrastructure and application services that every OpenG2P environment needs before any domain-specific module (registry, benefit management, etc.) can be installed. It is split into two layered Helm charts — `openg2p-commons-base` (stateful infrastructure) and `openg2p-commons-services` (application services) — that must be installed in that order. The repository ships install and uninstall shell scripts, Rancher-compatible `questions.yaml` forms, and custom Kubernetes resource templates that wire the bundled sub-charts together.
 
 ## Public surface
 
-This repository has no HTTP API. Its public surface is Helm-operator-facing:
+This repository has no HTTP API surface. Its deployment contract is `helm upgrade --install`, exposed to operators via:
 
-- **Two installable Helm charts** published to `https://openg2p.github.io/openg2p-helm`, each with a `questions.yaml` for Rancher UI configuration and an `install.sh`/`uninstall.sh` wrapper.
-- **Rancher catalog integration** via `catalog.cattle.io/` annotations. Both charts lock their release names (`commons` for base, `commons-services` for services) in the catalog annotations, and the install scripts enforce this at runtime — other names break cross-chart service references.
-- **Istio Gateway + VirtualService** objects are the ingress mechanism for all exposed services; no Ingress resources are used. Every service hostname follows `<service>.<baseDomain>`.
+- `install-base.sh` / `uninstall-base.sh` — install or teardown the base infrastructure chart
+- `install.sh` / `uninstall.sh` — install or teardown the services chart
+- `questions.yaml` files — Rancher UI form definitions that map to the same `--set` parameters
+
+Both install scripts run a pre-flight resource-name length check (Kubernetes 63-char DNS label limit) before submitting the Helm release, then poll until all deployments and statefulsets are ready (15-minute timeout each).
+
+The `questions.yaml` files are the authoritative list of operator-tunable parameters grouped by subsystem (General, Keycloak, PostgreSQL, Kafka, Mail, MinIO, AWE, Partner Management, etc.). See `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-base/questions.yaml` and the services equivalent for the full parameter surface, including inline sandbox-vs-production guidance for Kafka replica counts and persistence settings.
 
 ## Data model
 
-This is a deployment repository with no owned application schema. The base chart provisions and initialises several databases via the `postgres-init` subchart:
+This repository owns no application data model. The `openg2p-commons-base` chart provisions databases inside the shared PostgreSQL instance via `postgres-init` on behalf of services that do not create their own:
 
-- **superset** — analytics dashboard database (user `superset`)
-- **odkdb** — ODK Central form data (user `odkuser`)
-- **mosip_keymgr** — MOSIP Key Manager key material (user `keymgruser`)
-- **mosip_mockidentitysystem** — mock IdP for sandbox/dev environments (user `mockidsystemuser`)
-- **esignet** — eSignet OIDC provider state (created here because the password must land in a K8s Secret, not be passed in plain text)
+- `superset` / `superset` user → Apache Superset
+- `odkdb` / `odkuser` → ODK Central
+- `mosip_keymgr` / `keymgruser` → Keymanager
+- `mosip_mockidentitysystem` / `mockidsystemuser` → Mock Identity System
+- `esignet` / dedicated user → eSignet
 
-Each database's credentials are written to a named K8s Secret so downstream subcharts can reference them. The PostgreSQL instance is configured with `wal_level = logical` and generous `max_replication_slots`/`max_wal_senders`, indicating the cluster is expected to serve as a logical replication source (e.g., for CDC pipelines).
-
-Two Redis instances are provisioned: one general-purpose (`redis`) and one auth-enabled (`redis-auth`). Services that need authentication-scoped caching (token validation, session state) use `redis-auth`; others use the open instance.
+Each gets a Kubernetes Secret holding its password (e.g., `superset-db-user`, `odk-db-user`). These secrets carry a `resource-policy: keep` annotation and survive `helm uninstall`; the uninstall script documents that they must be deleted manually.
 
 ## Rationale
 
-**Two-chart split (base + services):** Infrastructure dependencies (PostgreSQL, Kafka, Keycloak) must be fully ready before application services can start. Splitting into two separately installable charts lets operators install and validate the infra layer first, then layer services on top without a single monolithic chart that would require all pods to be healthy simultaneously.
+**Two-chart split (base then services):** Base owns stateful infrastructure (PostgreSQL, Redis, Kafka, MinIO, SoftHSM, Keycloak). Services depend on base being healthy — particularly Keycloak for OIDC client registration and PostgreSQL for application databases. The split allows base infrastructure to be upgraded independently and lets operators swap in external PostgreSQL or Keycloak without redeploying application services.
 
-**Enforced release names:** Both charts hard-code cross-chart service references using Helm release names (`commons-postgresql`, `commons-kafka`, `commons-services-iam-staff-portal-api`, etc.). The install scripts and Rancher catalog annotations refuse other names at install time. This is a deliberate trade-off of flexibility for reliability — a misconfigured release name silently breaks inter-service connectivity.
+**Enforced release names (`commons` and `commons-services`):** Cross-chart service DNS references are formed by prepending the release name (e.g., `commons-postgresql`, `commons-kafka`, `commons-services-iam-staff-portal-api`). A different release name breaks these references silently at runtime. Both install scripts exit with an error if the release name is wrong; Rancher's `catalog.cattle.io/release-name` annotation encodes the same constraint at the catalog level.
 
-**`postgres-init` is not a Helm hook:** The values file documents this explicitly. A `pre-install` hook would run before PostgreSQL (which is in the same release) exists, and a `post-install` hook would deadlock because application pods (Keycloak, etc.) can't become Ready until their databases exist. Running `postgres-init` as a regular Job means it retries via `pg_isready` polling while PostgreSQL starts, and apps retry their own startup until databases appear.
+**`postgres-init` as a regular Job, not a Helm hook:** The PostgreSQL instance is embedded in the same Helm release. A `pre-install` hook fires before PostgreSQL's PVC and secret exist; a `post-install` hook deadlocks behind applications (e.g., Keycloak) that cannot become Ready until their databases exist. Running it as a regular resource means it retries via `pg_isready` until PostgreSQL is up, and applications retry connecting until databases appear. This is explicitly documented in `values.yaml`.
 
-**client-secrets-sync Jobs:** Keycloak generates OIDC client secrets only after `keycloak-init` completes its client creation. Application pods that consume those secrets (Kafka UI, MinIO, Superset) need them as K8s Secrets. The sync job bridges this gap: it polls Keycloak's admin API with retries, upserts the secrets, then rolling-restarts the affected deployments. This pattern appears in both charts (base restarts kafka-ui and minio; services restarts superset and superset-worker).
+**`client-secrets-sync` Job:** Keycloak generates OIDC client secrets at creation time, but those secrets must also be available as Kubernetes Secrets for applications to consume without direct Keycloak API calls at startup. This custom Job polls the Keycloak Admin API, writes each client secret into a named K8s Secret (creating or patching), then rolling-restarts `kafka-ui` and `minio` deployments. It retries up to 20 times per client (10-second intervals) to tolerate race conditions between `keycloak-init` completing and the sync job running.
 
-**AWE installed once as a shared service:** The Approval Workflow Engine ([[entity-awe]]) is declared in `commons-services`, not in individual registry charts. The comments state this explicitly — registries (NSR, Farmer Registry) consume the shared instance via `global.aweBaseUrl` rather than each deploying their own.
+**Two Redis instances:** The chart deploys `redis` and `redis-auth` (via an alias) as separate instances — one for general caching, one for workloads requiring auth-enabled Redis. This is a configuration split, not a HA split.
 
-**Partner Management version pinned differently:** The partner-management subchart is pinned to `0.0.0-develop.5`, not the bare `0.0.0-develop` used by other subcharts. The chart comment explains this must be manually bumped when partner-management publishes a new develop version — it cannot track a floating develop tag the same way.
-
-**External PostgreSQL support:** Both charts support swapping out the embedded PostgreSQL for an external server. The install script includes a pre-flight check that validates the required K8s superuser Secret exists before `helm install` runs, because subcharts reference it during render and the install will fail silently if it is absent.
+**SoftHSM sourced from MOSIP helm charts:** OpenG2P uses MOSIP's Keymanager for cryptographic operations; SoftHSM is MOSIP's software HSM. Using the MOSIP-maintained chart (`mosip.github.io/mosip-helm`) keeps HSM chart versions aligned with Keymanager's expectations.
 
 ## State and lifecycle
 
-### Environment bootstrap sequence
+The install lifecycle has an explicit ordering constraint enforced by the install scripts:
 
-The enforced install order creates a dependency chain:
+1. **`commons` (base)** — PostgreSQL, Redis ×2, Kafka, MinIO, SoftHSM, Keycloak come up; `postgres-init` creates shared databases; `keycloak-init` creates base-level OIDC clients (Kafka UI, MinIO console); `client-secrets-sync` writes client secrets to K8s and restarts consumers.
+2. **`commons-services` (services)** — Application services start against ready databases and Keycloak clients; a second `keycloak-init` in this chart creates service-level OIDC clients (Superset, ODK, Staff Portal).
 
-1. `openg2p-commons-base` installs PostgreSQL, Kafka, Redis, MinIO, mail relay, SoftHSM, Keycloak, and runs `keycloak-init` (creates realms and clients) and `postgres-init` (creates databases and users).
-2. The `client-secrets-sync` Job in base polls Keycloak until OIDC secrets for kafka-ui and minio are available, writes them as K8s Secrets, then restarts those deployments.
-3. `openg2p-commons-services` installs IAM service, Audit Manager, Staff Portal UI, AWE, Partner Management, Superset, ODK, eSignet, Keymanager, and runs its own `keycloak-init` (adds staff-portal, superset, ODK clients).
-4. The `client-secrets-sync` Job in services polls and syncs superset OIDC secrets, then restarts superset.
-
-The `uninstall-base.sh` script performs an irreversible teardown: it removes the Helm release, all Jobs and ServiceAccounts, **all Secrets in the namespace**, all PVCs, and the PVs that were bound to them. This is documented with explicit WARNING banners.
-
-### Kafka sizing
-
-The questions.yaml documents the sandbox vs production fork for Kafka:
-- Sandbox: 1 controller replica, 1 broker replica, persistence optional.
-- Production: 3 controller replicas (quorum), 3 broker replicas, persistence required, replication factors set to 3.
+Uninstall runs in reverse: services first, then base. Deleting the base chart's PostgreSQL PVC destroys all databases irreversibly — base "owns" the data volume for both its own and the services databases. The uninstall script (step 5/6) makes this explicit and requires the operator to type the release name as a confirmation.
 
 ## Dependencies
 
-**Internal (OpenG2P):**
-- [[entity-keycloak-init]] — creates realms, clients, and the default admin user; runs in both charts
-- [[entity-audit-manager]] — installed via commons-services; consumes the base Kafka instance
-- [[entity-awe]] — installed via commons-services as the shared approval workflow engine
-- IAM service (`openg2p-iam-service`) — installed via commons-services; staff-portal and registries authenticate through it
-- Staff Portal UI (`openg2p-staff-portal-ui`) — installed via commons-services
-- Partner Management (`partner-management`) — installed via commons-services
+**Infrastructure (managed by `openg2p-commons-base`):**
+- PostgreSQL 15.5.38 (embedded or external)
+- Redis 19.6.4 ×2 instances
+- Apache Kafka 29.3.14
+- MinIO 12.12.2
+- SoftHSM 12.0.1 (from MOSIP helm)
+- Keycloak 21.4.5 (OpenG2P-flavoured image)
+- `keycloak-init` 1.1.1, `postgres-init` (version: `0.0.0-develop`)
+- Custom `client-secrets-sync` Job (this repo)
 
-**External/third-party:**
-- PostgreSQL 15 — primary data store for all OpenG2P services; embedded or external
-- Kafka (KRaft mode, controller + broker topology) — event streaming for audit and async flows
-- Redis — two instances: general-purpose session/cache, auth-scoped cache
-- MinIO — S3-compatible object storage for documents
-- Keycloak — OIDC identity provider for all UI and API authentication
-- SoftHSM — PKCS#11 hardware security module emulation for Keymanager
-- Istio — service mesh used as the sole ingress mechanism (Gateway + VirtualService)
-- MOSIP Keymanager — cryptographic key lifecycle service
-- Apache Superset — analytics dashboards
-- ODK Central — form-based data collection
-- eSignet + Mock Identity System — OIDC identity bridge (mock IdP for sandbox)
+**Application services (managed by `openg2p-commons-services`):**
+- [[entity-iam-service]] (`openg2p-iam-service`) — staff portal IAM API
+- [[entity-audit-manager]] (`openg2p-audit-manager`) — audit event consumer on Kafka
+- [[entity-awe]] (`openg2p-awe`) — shared Approval Workflow Engine
+- [[entity-master-data-service]] (`openg2p-master-data`) — reference data service
+- [[entity-consent-manager]] (`openg2p-consent-manager`) — consent management
+- [[entity-keycloak-init]] (`keycloak-init`) — services-level Keycloak client registration
+- Keymanager 12.1.1 (MOSIP) — cryptographic key lifecycle
+- Apache Superset 0.12.11 — data visualisation
+- ODK Central v2025.2.2 — data collection
+- eSignet 1.4.3 + Mock Identity System 0.9.5 — sandbox authentication mock
+- Staff Portal UI (`openg2p-staff-portal-ui`) — operator web interface
+- Partner Management — partner public key registry
+- Artifactory 12.0.3 — artifact storage
+
+**External (optional/swappable):** External PostgreSQL (requires pre-created K8s Secret before install); external Keycloak (via `global.keycloakBaseUrl` override).
 
 ## Cross-layer flows
 
-- Environment bootstrap (base infra → keycloak-init → postgres-init → client-secrets-sync → services layer) — no flow page exists yet
-- OIDC client secret propagation (Keycloak → client-secrets-sync Job → K8s Secrets → deployment rolling restart) — no flow page exists yet
+- Keycloak client-secret sync (keycloak-init → client-secrets-sync Job → K8s Secrets → consumer deployments restart) — no flow page exists yet
+- Kafka audit event flow (application services → Kafka → [[entity-audit-manager]]) — no flow page exists yet
 
 ## Deployment shape
 
-**Two Helm releases per environment**, both in the same namespace:
-- `commons` (base): up to 9 statefulsets/deployments depending on which optional components are enabled. Minimum viable: PostgreSQL, Keycloak, Redis. Full: adds Kafka (2 statefulsets: controller + broker), MinIO, SoftHSM, mail relay, Kafka UI.
-- `commons-services`: up to ~12 deployments depending on enabled services. Core: IAM service, Staff Portal UI. Full: adds Superset, ODK Central, eSignet, Mock Identity System, Keymanager, AWE, Partner Management, Audit Manager.
+Two Helm releases in one Kubernetes namespace, sequential install:
 
-All public hostnames derive from `global.baseDomain` and are routed via Istio. No values files are duplicated here; configuration surfaces are defined in the `questions.yaml` files for both charts.
+| Release name | Chart | Approximate workload count |
+|---|---|---|
+| `commons` | `openg2p-commons-base` | ~7 StatefulSets/Deployments + 3 one-shot Jobs |
+| `commons-services` | `openg2p-commons-services` | ~12 Deployments (depending on enabled flags) |
+
+Ingress uses Istio — each exposed service has a `Gateway` + `VirtualService` pair. No nginx ingress resources are generated. Hostname convention is `<service>.<baseDomain>` (e.g., `kafka.trial.openg2p.org`, `keycloak.trial.openg2p.org`, `minio.trial.openg2p.org`). MinIO exposes two VirtualServices: one for the console UI and one for the S3 API endpoint.
+
+The `client-secrets-sync` Job runs under a namespace-scoped RBAC Role granting `get/create/patch` on Secrets and `get/patch` on Deployments only — no cluster-scoped permissions.
+
+Sandbox defaults: Kafka single-replica controller and broker, persistence disabled. Production guidance is embedded as comments in `questions.yaml` (3 replicas, enabled persistence, specific `server.properties` replication-factor overrides).
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-base/Chart.yaml` — full dependency list with versions for the base layer
-- `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-base/values.yaml` — global namespace structure, PostgreSQL external support pattern, Keycloak realm/client/user bootstrap, Redis dual-instance naming, service hostname derivation
-- `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-base/questions.yaml` — Rancher UI config surface for the base layer; sandbox vs production guidance for Kafka
-- `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-services/Chart.yaml` — full dependency list for the services layer; partner-management version-pinning note
-- `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-services/questions.yaml` — Rancher UI config surface for services; AWE shared-instance rationale
-- `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-base/install-base.sh` — enforced release name, pre-flight resource-name-length check, external PostgreSQL secret pre-flight, readiness polling logic
-- `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-base/templates/client-secrets-sync/configmap.yaml` — client-secrets-sync shell script; retry/polling logic and deployment restart pattern
+- `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-base/Chart.yaml` — full base dependency list with pinned versions
+- `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-services/Chart.yaml` — full services dependency list with pinned versions
+- `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-base/values.yaml` — all configurable values: global DNS conventions, external PostgreSQL swap pattern, Keycloak realm/client definitions, two-Redis topology
+- `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-base/questions.yaml` — Rancher operator form with inline sandbox-vs-production Kafka guidance
+- `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-services/questions.yaml` — services operator form (AWE, Partner Management, Consent Manager, eSignet toggles)
+- `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-base/templates/client-secrets-sync/configmap.yaml` — client-secrets-sync shell logic (Keycloak Admin API polling, K8s Secret upsert, deployment restart)
+- `raw/repos/openg2p-commons-deployment/charts/openg2p-commons-base/uninstall-base.sh` — 6-step teardown sequence with data-loss warnings

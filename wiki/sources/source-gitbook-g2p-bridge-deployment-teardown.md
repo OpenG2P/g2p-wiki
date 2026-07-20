@@ -1,26 +1,24 @@
 ---
-title: 'G2P Bridge: Teardown / Uninstall'
+title: 'G2P Bridge Deployment: Teardown / Uninstall'
 type: source
 slug: source-gitbook-g2p-bridge-deployment-teardown
 sources:
   - gitbook/g2p-bridge/deployment/teardown.md
 related:
   - entity-g2p-bridge
-  - entity-keycloak-init
-  - entity-openg2p-deployment
-  - entity-pbms
-  - entity-postgres-init
+  - source-gitbook-g2p-bridge-deployment-readme
+  - source-gitbook-g2p-bridge-deployment-helm-charts
 tags:
   - g2p-bridge
   - deployment
   - teardown
-  - kubernetes
   - helm
+  - kubernetes
   - postgresql
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: da32760de9f026c2bf9409984301811a4dc80a6324cd941d988a2b6667917870
+source_hash: 7a3772163d0df5b8c588d34f903c74c50b0c7dd237bfb5c31de09b5b62765730
 source_urls:
   - 'https://docs.openg2p.org/latest/g2p-bridge/deployment/teardown'
 ---
@@ -30,39 +28,38 @@ GitBook page at `gitbook/g2p-bridge/deployment/teardown.md`, documenting the com
 
 ## Summary
 
-`helm uninstall` alone is insufficient for fully removing a G2P Bridge deployment because PostgreSQL databases/roles, hook Jobs, retained PVs, and leftover Secrets/ConfigMaps all survive outside Helm's ownership. The repository ships `deployment/scripts/uninstall-bridge.sh` to handle the full teardown sequence safely. The script operates in six ordered steps: Helm uninstall, hook Job cleanup, label-scoped Secret/ConfigMap sweep, Postgres database and role drops (via `kubectl exec`), PVC deletion, and PV deletion. A `--dry-run` flag prints the full blast radius without making changes; `--yes` enables non-interactive CI use. Notably, the script never touches the shared `commons-postgresql` pod, leaves `registry_db` and `pbms_db` intact, and preserves the Keycloak realm/client since `keycloak-init` is idempotent. Superset dashboards require separate removal via `remove_dashboards.py`.
+`helm uninstall` alone is insufficient to fully remove a G2P Bridge deployment because PostgreSQL databases and roles live inside the shared `commons-postgresql` instance outside Helm's ownership. The repository ships `deployment/scripts/uninstall-bridge.sh` to handle the full teardown. The script proceeds in six ordered steps: Helm uninstall, deletion of leftover hook Jobs (`postgres-init`, `keycloak-init`), sweep of labelled Secrets/ConfigMaps, dropping of Bridge-owned Postgres databases and roles via `kubectl exec`, deletion of PVCs, and deletion of retained PVs. The script deliberately preserves the `commons-postgresql` pod, any unrelated databases (`registry_db`, `pbms_db`), and the Keycloak realm/client. Superset dashboards are not removed and require a separate `remove_dashboards.py` step.
 
 ## Key claims
 
-- `helm uninstall` does not drop the PostgreSQL database or role — they live in the shared `commons-postgresql` instance and survive the release deletion.
-- Hook Jobs (`postgres-init`, `keycloak-init`) linger after uninstall due to `hook-delete-policy: before-hook-creation`; the uninstall script removes them.
-- The script drops only the databases it created: the release-scoped database (e.g., `g2p_bridge`) and `example_bank_db` — it does not touch `registry_db` or `pbms_db`.
-- `example_bank_db` and `bankuser` are fixed (non-release-scoped) names; if multiple Bridge releases share one Postgres, `--keep-example-bank-db` must be passed to avoid affecting other releases.
-- The Keycloak realm/client (`g2p-bridge`) is intentionally left intact because `keycloak-init` is idempotent and a reinstall will reuse it.
-- PVs with `reclaimPolicy=Retain` transition to `Released` state after PVC deletion and must be explicitly deleted; `--keep-pvs` skips PV deletion while still removing PVCs.
-- The `--drop-superset-ro` flag optionally drops the `superset_ro` analytics role and its Secret; without it, they are preserved for reinstall.
-- Superset dashboards are stored in Superset's metadata DB and are not removed by the uninstall script — removal requires running `remove_dashboards.py` in the Superset pod.
-- The script requires `kubectl` with cluster-admin privileges, `helm`, and `bash` 4+.
+- `helm uninstall` does **not** drop the PostgreSQL database and role; they survive in the shared `commons-postgresql` instance.
+- The uninstall script drops only databases created by this chart's `postgres-init`: a release-scoped DB (e.g. `g2p_bridge`) and `example_bank_db` (the bundled Example Bank).
+- `registry_db` and `pbms_db` are explicitly out of scope — they belong to other components and are never touched.
+- The script never deletes the `commons-postgresql` pod/instance; it only `kubectl exec`s into it.
+- The Keycloak realm/client (`g2p-bridge`) is left intact; `keycloak-init` is idempotent and a re-install will reuse it.
+- `example_bank_db` and `bankuser` are fixed, non-release-scoped names — dropping them affects all Bridge releases sharing one Postgres; `--keep-example-bank-db` guards against this.
+- A `--dry-run` flag prints the full blast radius without making changes; `--yes` skips interactive confirmation for CI use.
+- The `--drop-superset-ro` flag is required to also remove the `superset_ro` analytics role; by default it is preserved for reinstall.
+- Superset dashboards require a separate `remove_dashboards.py` script run inside the Superset pod.
+- Prerequisites: `kubectl` with cluster-admin rights, `helm`, and `bash` 4+.
 
 ## Terminology introduced
 
-- **`commons-postgresql`** — the shared PostgreSQL Helm release that hosts databases for multiple OpenG2P components; the uninstall script execs into it rather than deleting it.
-- **`postgres-init` / `keycloak-init`** — Helm subchart hook Jobs that initialise the database and Keycloak client respectively; they persist after install due to their hook-delete policy.
-- **`hook-delete-policy: before-hook-creation`** — Helm hook annotation that keeps a Job around after it completes, only cleaning it up before the next hook run.
-- **`superset_ro`** — a read-only analytics role created for Superset integration; optionally dropped via `--drop-superset-ro`.
-- **`example_bank_db` / `bankuser`** — fixed-name database and role for the bundled Example Bank component, shared across all Bridge releases on a given Postgres instance.
+- **`commons-postgresql`** — the shared PostgreSQL Helm release that hosts databases for multiple OpenG2P components including G2P Bridge, Registry, and PBMS.
+- **`example_bank_db` / `bankuser`** — fixed-name database and role for the bundled Example Bank subchart; not release-scoped.
+- **`superset_ro`** — a read-only analytics role for Superset; optional to drop during teardown.
+- **hook-delete-policy: before-hook-creation** — Helm hook annotation that causes Jobs to persist after execution (so the script must delete them explicitly).
 
 ## Cross-references
 
-- G2P Bridge deployment (Helm chart, `postgres-init`, `keycloak-init`)
-- Example Bank (bundled component sharing `example_bank_db`)
-- commons-postgresql (shared PostgreSQL instance)
-- Superset dashboards integration (`remove_dashboards.py`, `dashboards.md`)
-- OpenG2P Social Registry (`registry_db`)
-- PBMS (`pbms_db`)
+- G2P Bridge Helm chart deployment (the chart whose releases this script tears down)
+- `postgres-init` subchart (creates the databases and roles that the script drops)
+- `keycloak-init` subchart (creates the Keycloak client; left intact by teardown)
+- Superset dashboards page (`dashboards.md`) for the complementary `remove_dashboards.py` step
+- `commons-postgresql` shared Postgres instance
 
 ## Notes for synthesis
 
-- The explicit carve-out of `registry_db` and `pbms_db` from the drop list confirms that G2P Bridge shares its `commons-postgresql` instance with the Social Registry and PBMS components — a cross-component dependency worth capturing in entity pages for those systems.
-- The Keycloak client preservation rationale (idempotent `keycloak-init`) implies the init Job is safe to re-run on reinstall without manual Keycloak cleanup — worth noting in any entity page covering G2P Bridge's auth setup.
-- The fixed naming of `example_bank_db`/`bankuser` is a latent footgun in multi-tenant deployments; synthesis of a G2P Bridge entity page should flag this under known operational risks.
+- The six-step teardown order matters: Helm uninstall must precede connection termination before `DROP DATABASE`. Entity and comparison pages for G2P Bridge should note that its databases are not Helm-managed and require out-of-band cleanup.
+- The `example_bank_db` naming collision (fixed name, not release-scoped) is a notable operational hazard for multi-tenant deployments; worth surfacing in the entity page's deployment shape or rationale section.
+- The Keycloak client preservation on teardown (by design) implies an implicit assumption that reinstalls reuse the same client — synthesis should note this as a stateful external dependency that survives namespace deletion.

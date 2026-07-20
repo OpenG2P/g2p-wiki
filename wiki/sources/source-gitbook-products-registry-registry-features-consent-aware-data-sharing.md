@@ -1,58 +1,67 @@
 ---
-title: 'Source: Consent-Aware Data Sharing (Registry Features)'
+title: Consent-Aware Data Sharing (Registry Feature)
 type: source
 slug: source-gitbook-products-registry-registry-features-consent-aware-data-sharing
 sources:
   - gitbook/products/registry/registry/features/consent-aware-data-sharing.md
-related:
-  - concept-consent-management
+related: []
 tags:
   - registry
   - consent
   - data-sharing
-  - privacy
-  - interoperability
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - dci
+  - partner-api
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: 0593adbb4c3db584f3b9247a730a5b99ebdc50c121d1be388b782bc99687f8d9
+source_hash: 56b8658ba8122347a3d825a28f72174de0d960444038c0105b12231b09dbe8f8
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/features/consent-aware-data-sharing
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/products/registry/registry/features/consent-aware-data-sharing.md`, part of the OpenG2P Registry product documentation.
+GitBook page at `gitbook/products/registry/registry/features/consent-aware-data-sharing.md`, describing how the OpenG2P Registry implements consent-aware data sharing via a split PEP/PDP architecture.
 
 ## Summary
 
-The Base Registry implements a consent governance model for outbound data sharing by delegating all consent verification to a dedicated Consent Management microservice rather than embedding consent logic in the registry core. When an external partner requests personal data, the registry passes the request context (subject identifier, partner identifier, data categories, and purpose) to the Consent Management service, which returns an authoritative authorization decision. Two invocation paths are supported: the service validates previously stored consent records, or it validates a consent artefact submitted inline by the requesting partner (as in DCI/UNDP-style interoperability payloads). No data leaves the registry until a positive authorization decision is received. The Consent Management service issues both a consent artefact (structured representation of consent intent) and a consent certificate (cryptographically signed, timestamped proof suitable for audit).
+The Registry acts as a Policy Enforcement Point (PEP) for data-sharing decisions but never evaluates consent policy itself — that responsibility belongs entirely to the Consent Manager (CM) microservice, which is the Policy Decision Point (PDP). A partner calling the registry's DCI search API embeds a signed consent object (JWS) in the request; the registry verifies the caller's DCI envelope signature against keys fetched from Partner Management, then forwards the consent JWS to the CM's `/validate` endpoint. The CM returns an authorization decision plus effective data scopes (the intersection of consent scope and policy), and the registry clamps every returned record to those scopes. The design is fail-closed: any non-permit decision rejects the request. Enforcement is governed by two independent opt-in switches (verify partner signature; enforce consent), both off by default to preserve existing behaviour.
 
 ## Key claims
 
-- Consent enforcement is externalized to a dedicated Consent Management microservice; the registry does not evaluate consent semantics locally.
-- Consent decisions are scoped to four dimensions: data subject identity, requesting partner system, specific data categories, and an expiry period.
-- Two invocation paths exist: (1) validating a previously stored consent record, and (2) validating a consent payload included inline in the partner request.
-- The Consent Management service generates a canonical consent artefact and a cryptographically signed consent certificate in both paths, and stores them.
-- Outbound data sharing is blocked unless the Consent Management service returns a positive authorization decision.
-- This architecture supports privacy-by-design and interoperable data exchange standards (explicitly mentioning DCI/UNDP-style payloads).
+- The Registry is the PEP; the Consent Manager is the PDP — consent semantics are never interpreted by the registry.
+- Consent travels with the request: a partner embeds a compact JWS in `search_request[i].search_criteria.authorize.consent_jws` of the DCI envelope.
+- The registry verifies the DCI envelope signature against the partner's public key fetched from Partner Management (looked up as `PARTNER_<sender_id>`, cached in-process); the registry stores no partner keys.
+- The registry forwards the consent JWS verbatim to the CM's `/validate` endpoint; it does not re-verify signatures or interpret policy.
+- The CM returns a decision and effective scopes (consent scope ∩ policy); the registry clamps returned fields to those scopes — a narrower scope can only remove fields, never add them.
+- Non-permit decisions are fail-closed: the request is rejected.
+- CM records the consent artefact and issues a signed consent receipt for audit/non-repudiation; the registry retains none of this.
+- Two independent switches control enforcement: **Verify Partner Signature** and **Enforce Consent**; both default off, making the feature opt-in per deployment.
+- When a switch is OFF, the bypass is logged and stamped into the DCI response `meta` header so bypassed responses are distinguishable from authorised ones.
+- The full contract (consent object format, signatures, key handling, configuration, request flow) is specified on the Consent Manager side, not here.
 
 ## Terminology introduced
 
-- **Consent Management microservice** — a dedicated service external to the registry core that owns all consent verification, artefact management, and certificate issuance.
-- **Consent artefact** — the structured representation of a data subject's consent intent, stored and managed by the Consent Management service.
-- **Consent certificate** — a cryptographically signed, timestamped proof of consent issued by the Consent Management service, suitable for audit or dispute resolution.
-- **Authorization decision** — the binary outcome (positive/negative) the Consent Management service returns to the registry after consent validation.
-- **DCI/UNDP-style payloads** — an interoperability protocol pattern where the requesting partner includes the consent artefact directly in the request payload.
+- **PEP (Policy Enforcement Point)** — the role the Registry plays: enforces the decision but does not make it.
+- **PDP (Policy Decision Point)** — the role the Consent Manager plays: evaluates consent policy and returns the decision.
+- **Consent JWS** — a compact JWS signed with the partner's own key, embedded in the DCI `authorize` block and forwarded verbatim to the CM.
+- **Effective data scopes** — the intersection of the partner's consent scope and the deployment's data-share policy, returned by the CM; fields not in scope are stripped from results.
+- **Fail-closed** — any non-permit decision from CM causes the request to be rejected outright.
+- **Verify Partner Signature** — opt-in switch that enables DCI envelope signature verification against Partner Management keys.
+- **Enforce Consent** — opt-in switch that enables CM delegation and field clamping.
 
 ## Cross-references
 
-- Base Registry (the entity delegating consent checks)
-- Consent Management microservice (the entity receiving and resolving consent)
-- DCI/UNDP interoperability standards (referenced as a protocol supporting inline consent payloads)
+- Consent Manager microservice (the PDP, `/validate` endpoint, consent artefact and receipt)
+- Partner Management service (source of partner public keys, `PARTNER_<sender_id>` lookup)
+- Registry partner-api (the component that performs verification and enforcement)
+- DCI search API (the registry surface where consent-aware data sharing applies)
+- Registry integration design page on the Consent Manager side (full contract: consent format, signatures, key handling, configuration, Helm values)
+- Partner integration guide (partner onboarding, key registration, obtaining consent, signing requests)
 
 ## Notes for synthesis
 
-- The source does not specify the API protocol between the registry and the Consent Management service (REST, gRPC, async message). This is a gap worth flagging in entity pages for both components.
-- The source does not describe what happens on a negative authorization decision beyond "no data is shared" — error propagation to the requesting partner is unspecified.
-- The two invocation paths (stored consent vs. inline payload) share the same output (artefact + certificate + authorization decision) but differ in how the consent evidence arrives; the synthesis pass should model both as branches of the same consent-check flow rather than two separate mechanisms.
+- This page deliberately describes only the registry side; the full contract lives in the Consent Manager's registry-integration design doc (`gitbook/consent-management/design/registry-integration.md`). Entity synthesis for the registry should cross-link there rather than duplicating the protocol details.
+- The two-switch opt-in design is architecturally significant: deployments can enable signature verification without enabling full consent enforcement (or vice versa), and existing integrations are unaffected until explicitly opted in.
+- The bypass-logging behaviour (stamping the `meta` header when a switch is off) is a non-obvious auditability guarantee worth surfacing in the entity page.
+- No contradiction with other known sources, but the CM side should be ingested to produce a complete picture of the end-to-end flow.

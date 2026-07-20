@@ -6,8 +6,8 @@ sources:
   - raw/gitbook/products/registry/registry/use-case-implementation.md
 related: []
 tags: ["playbook", "registry", "phased"]
-created: '2026-07-07'
-updated: '2026-07-07'
+created: '2026-07-20'
+updated: '2026-07-20'
 confidence: high
 mirrored: true
 ---

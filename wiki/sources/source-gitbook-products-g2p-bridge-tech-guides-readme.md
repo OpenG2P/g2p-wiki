@@ -1,58 +1,55 @@
 ---
-title: 'G2P Bridge Tech Guides: Extensions Overview'
+title: 'G2P Bridge Tech Guides: Extensions README'
 type: source
 slug: source-gitbook-products-g2p-bridge-tech-guides-readme
 sources:
   - gitbook/products/g2p-bridge/tech-guides/README.md
-related:
-  - entity-g2p-bridge
-  - entity-spar
+related: []
 tags:
   - g2p-bridge
-  - extensibility
-  - tech-guides
-  - integration
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - extensions
+  - connectors
+  - tech-guide
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: 51a4982e92cb9baf2f89f120795bfb6f8bfcc8d1b7d180bfd3797921457cf62b
+source_hash: a33be62460717b831da9530d3dd801ce6df52ba346aeaa684ed4f61570ff868d
 source_urls:
   - 'https://docs.openg2p.org/latest/products/g2p-bridge/tech-guides'
 ---
 ## Origin
 
-GitBook page at `gitbook/products/g2p-bridge/tech-guides/README.md` — the index page for the G2P Bridge technical extension guides.
+GitBook page at `gitbook/products/g2p-bridge/tech-guides/README.md` — the landing page for the G2P Bridge extension guides section.
 
 ## Summary
 
-This page serves as the entry point for the G2P Bridge's developer-facing extension guides. It establishes that the Bridge is designed with pluggable integration points so that country-specific, bank-specific, or delivery-model-specific behaviour can be added without forking the core. Five extension categories are enumerated: financial address resolution, sponsor bank connectivity, geo resolution, in-kind allocation (warehouse and agency allocators), and notification delivery. The page links each category to its dedicated guide and cross-references the conceptual extensibility overview in the Features section.
+The G2P Bridge is designed to be extensible at the points where it touches external systems. Rather than forking the core, implementers provide their own connector by implementing a defined interface, extending the published Bridge Docker image via a `pip install` layer, selecting the implementation via config, and deploying. The guides section covers five distinct extension interfaces: financial address resolver, sponsor bank connector, geo resolver, warehouse and agency allocators, and notification connector. The page directs readers to a deeper design specification page for the end-to-end flow and to individual guides for per-interface method contracts.
 
 ## Key claims
 
-- The G2P Bridge's external-system integrations are pluggable extension points, not hard-coded implementations.
-- Adapting the Bridge to a country, sponsor bank, or delivery model is the intended customisation path — forking core is not required.
-- Five named extension points exist: financial address resolver, sponsor bank connector, geo resolver, warehouse/agency allocator, and notification connector.
-- The financial address resolver has a documented SPAR-based implementation (`address-resolver/account-mapper-resolution.md`).
-- The sponsor bank connector guide exists to replace the bundled Example Bank with a real institution.
-- A conceptual companion page (`features/extensibility-connect-to-sponsor-banks.md`) covers the architectural rationale for these extension points.
+- The G2P Bridge's external-facing parts are pluggable; the core does not need to be forked for country- or bank-specific customisation.
+- The recommended extension pattern is: implement an interface → extend the published Bridge Docker image (`FROM … + pip install`) → select via config → deploy.
+- Five named extension points exist: financial address resolver, sponsor bank connector, geo resolver, warehouse allocator, and agency allocator, and notification connector.
+- SPAR is cited as one concrete implementation of the financial address resolver (account-mapper resolution).
+- The authoritative conceptual overview of these extension points lives in `Features → Extensibility` (`../features/extensibility-connect-to-sponsor-banks.md`).
+- The authoritative end-to-end implementation guide lives in `Design Specifications → Connectors and extensibility` (`../design-specifications/connectors-and-extensibility.md`).
 
 ## Terminology introduced
 
-- **Financial address resolver** — extension point that maps a beneficiary ID to a financial address (e.g. account number via SPAR).
-- **Sponsor Bank connector** — extension point for integrating a real sponsor bank; the bridge ships an Example Bank by default.
-- **Geo resolver** — extension point for resolving geography, used in in-kind allocation flows.
-- **Warehouse allocator** — extension point for in-kind fulfilment allocation via warehouse.
-- **Agency allocator** — extension point for in-kind fulfilment allocation via agency.
-- **Notification connector** — extension point for delivering notifications to partners and beneficiaries.
+- **Financial address resolver** — interface for resolving a beneficiary ID to a financial address (e.g. account number via SPAR).
+- **Sponsor Bank connector** — interface for integrating a real sponsor bank in place of the bundled Example Bank.
+- **Geo resolver** — interface for resolving geography used in in-kind allocation.
+- **Warehouse allocator** / **Agency allocator** — interfaces for in-kind fulfilment allocation logic.
+- **Notification connector** — interface for delivering notifications to partners and beneficiaries.
+- **Example Bank** — the stub bank bundled with the Bridge, replaced by a real Sponsor Bank connector in production.
 
 ## Cross-references
 
-- G2P Bridge (core product)
-- SPAR (referenced as one implementation of the financial address resolver)
-- Features → Extensibility page (`features/extensibility-connect-to-sponsor-banks.md`)
+- G2P Bridge core (the extensible system described)
+- SPAR (referenced as an account-mapper implementation of the financial address resolver)
+- G2P Bridge Design Specifications — Connectors and Extensibility (the end-to-end how-to)
+- G2P Bridge Features — Extensibility / Connect to Sponsor Banks (conceptual overview)
 
 ## Notes for synthesis
 
-- This page is a navigation index; the substance lives in the linked sub-guides. Entity synthesis for G2P Bridge should treat these five extension points as the canonical list of pluggable surfaces.
-- The distinction between "warehouse allocator" and "agency allocator" as two separate in-kind fulfilment strategies is worth surfacing in any G2P Bridge entity page under the extensibility or public surface sections.
-- The SPAR integration is singled out as a concrete example of the financial address resolver — synthesis should link the G2P Bridge entity to a SPAR entity or concept page if one exists.
+The page is a navigation hub; actual interface contracts live in child pages. Synthesis of the Bridge entity page should note the five extension points by name and point at the child guide pages for detail. The Docker image extension pattern (`FROM … + pip install`) is an important deployment-time detail that distinguishes this from compile-time or fork-based extension — worth capturing in the entity's Deployment shape or Rationale section.

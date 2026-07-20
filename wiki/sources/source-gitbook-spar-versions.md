@@ -1,73 +1,64 @@
 ---
-title: SPAR Versions
+title: SPAR Versions and Changelog
 type: source
 slug: source-gitbook-spar-versions
 sources:
   - gitbook/spar/versions.md
 related:
-  - entity-g2p-bridge
-  - entity-keycloak-init
-  - entity-openg2p-deployment
-  - entity-postgres-init
   - entity-spar
 tags:
   - spar
-  - helm
-  - deployment
   - versioning
-  - release
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - helm
+  - docker
+  - deployment
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: c3ee205b41c360c8789d93307ae6e51839320b4ba650aecc7b9697bdf2ffd10c
+source_hash: b9375ef72fd91599773800e00abf802a0d187ac55bae7e9af8d12c645148392a
 source_urls:
   - 'https://docs.openg2p.org/latest/spar/versions'
 ---
 ## Origin
 
-GitBook page at `gitbook/spar/versions.md` documenting the Helm chart versions and release history for the SPAR subsystem.
+GitBook documentation page at `gitbook/spar/versions.md`, serving as the versioning reference for the SPAR (Social Protection Account Registry) product.
 
 ## Summary
 
-SPAR is distributed via two distinct Helm chart lineages that share the same Docker images but are incompatible with each other. The current, consolidated chart is named `openg2p-spar` (visible in Rancher as "OpenG2P SPAR") and installs the full SPAR subsystem from a single chart. The legacy chart is named `spar` and predates the consolidation. Two active versions exist on the current chart line: the rolling `develop` build (versioned `0.0.0-develop.<run>`) and the stable `1.0.0` release. The key architectural difference between them is signature verification: `1.0.0` uses MOSIP Keymanager, while `develop` replaces it with Partner Manager (PM) service-based verification using `PartnerMgmtKeyStore`. Helm chart versions are derived from the branch name at publish time, not from `Chart.yaml`.
+SPAR has migrated its build and publish pipeline from GitHub and Docker Hub to GitLab, adopting OpenG2P's shared Helm and Docker packaging pipeline. Each commit produces an immutable version (`0.0.0-develop.<n>` on the develop branch, frozen `N.N.N` on release), and versions are never rebuilt or overwritten. Helm charts are published to the shared OpenG2P Helm registry; Docker images live in SPAR's own GitLab Container Registry. There are two chart lineages — the current `openg2p-spar` chart and the legacy `spar` chart — which are incompatible with each other. A key architectural shift between 1.0.0 and the current develop build is the replacement of MOSIP Keymanager with the Partner Manager (PM) service for partner signature verification.
 
 ## Key claims
 
-- The canonical current Helm chart is `openg2p-spar`; the legacy chart is `spar` — the two are not compatible despite sharing Docker image names.
-- A single `openg2p-spar` chart installs the complete SPAR subsystem: Mapper Partner API, Beneficiary Portal API, PostgreSQL database/role (via `postgres-init`), Keycloak realms/clients (via `keycloak-init`), and SPAR reference seed data.
-- All SPAR source lives in one repository: `github.com/OpenG2P/spar`.
-- The `develop` build replaces MOSIP Keymanager with Partner Manager (PM) for signature verification; partner public keys are fetched from PM rather than a local key store.
-- In the `develop` build, partner signature verification is ON by default; the G2P Bridge chart onboards `PARTNER_G2P_BRIDGE` in PM so Bridge→SPAR resolve verifies out of the box.
-- Stable `1.0.0` uses MOSIP Keymanager for signature verification and provisions a Keycloak OIDC client (`openg2p-spar` in the `staff` realm) to authenticate the Mapper API to Keymanager.
-- Helm chart version is injected at publish time via `helm package --version` from the branch name; the `version:` field in `Chart.yaml` is only a placeholder.
-- Pre-release `*-develop.*` builds are hidden from `helm search`/`helm install` by default and require `--devel`; Rancher lists them but treats only frozen `N.N.N` as "latest".
-- A one-off custom chart version can be published by running the "Publish SPAR Helm chart" workflow manually with an explicit `version` parameter.
-- Legacy `spar` chart 2.0.0 (Apr 2026) introduced breaking changes: replaced `spar-mapper-api` with `spar-partner-api` and `self-service-api` with `spar-bene-portal-api`; rationalised DFSP models to BANK, BRANCH, and WALLET-PROVIDER.
+- The authoritative changelog and current version are at the generated changelog page on GitLab Pages; the historical tables in the document cover only pre-GitLab builds.
+- SPAR's current chart is named `openg2p-spar`; the legacy chart is named `spar`. Both use `openg2p-spar-*` Docker images, so the chart name is the only distinguishing factor, and they are not compatible.
+- The two SPAR runtime images are `mapper-partner-api` and `bene-portal-api`, hosted at `registry.gitlab.com/openg2p/spar/spar/<name>`.
+- Version 1.0.0 (stable, 27-Jun-2026): signature verification via MOSIP Keymanager; Keycloak client provisioning via `keycloak-init` subchart; aligned Keycloak/auth config with NSR conventions using `global` values; fixed Helm rendering errors; added uninstall script.
+- Current develop build (`0.0.0-develop.26`, 01-Jul-2026): partner signature verification moved from MOSIP Keymanager to the Partner Manager (PM) service via `openg2p-fastapi-common` `PartnerMgmtKeyStore`; verification is on by default against public keys from PM; SPAR only verifies (no signing key of its own).
+- Legacy `spar` chart version 2.0.0 (17-Apr-2026) introduced breaking changes: replaced `self-service-api` with `spar-bene-portal-api` and replaced `spar-mapper-api` with `spar-partner-api`; rationalized DFSP models to BANK, BRANCH, and WALLET-PROVIDER.
+- The versioning scheme is shared across all OpenG2P repos and documented at the Helm & Docker Versioning Strategy and CI page.
 
 ## Terminology introduced
 
-- **`openg2p-spar`** — the current, consolidated Helm chart name (distinct from the legacy `spar` chart).
-- **`spar`** — the legacy Helm chart name, predating the consolidation.
-- **Partner Manager (PM)** — service used in the `develop` build to store and serve partner public keys for signature verification, replacing MOSIP Keymanager.
-- **`PartnerMgmtKeyStore`** — the `openg2p-fastapi-common` class used by SPAR `develop` for PM-based signature verification.
-- **`postgres-init`** / **`keycloak-init`** — subcharts bundled in `openg2p-spar` that handle database role provisioning and Keycloak realm/client setup respectively.
-- **SPAR reference (strategy) seed data** — initial configuration data seeded by the consolidated chart at install time.
-- **Branch-derived versioning** — the scheme where published Helm chart version is derived from the git branch name at CI publish time, not from `Chart.yaml`.
+- **`openg2p-spar`** — the current consolidated SPAR Helm chart (Rancher display name: "OpenG2P SPAR").
+- **`spar`** — the legacy per-service SPAR Helm chart; incompatible with `openg2p-spar`.
+- **`mapper-partner-api`** — the SPAR runtime that handles mapper/partner-facing API requests.
+- **`bene-portal-api`** — the SPAR runtime that serves the beneficiary portal API (replaced the former `self-service-api`).
+- **`PartnerMgmtKeyStore`** — an `openg2p-fastapi-common` class used by the develop build to verify partner signatures via the Partner Manager service, replacing MOSIP Keymanager.
+- **promote-on-release** — the practice of freezing a `N.N.N` version tag at release time without rebuilding.
 
 ## Cross-references
 
-- SPAR Mapper Partner API (Docker image: `openg2p-spar-mapper-partner-api`)
-- SPAR Beneficiary Portal API (Docker image: `openg2p-spar-bene-portal-api`)
-- MOSIP Keymanager (used for signature verification in SPAR 1.0.0)
-- Partner Manager service (replaces Keymanager in SPAR develop build)
-- G2P Bridge (onboards `PARTNER_G2P_BRIDGE` in PM for Bridge→SPAR signed resolve)
-- openg2p-fastapi-common (provides `PartnerMgmtKeyStore`)
-- Keycloak (realm/client provisioning via `keycloak-init` subchart)
-- PostgreSQL (database provisioning via `postgres-init` subchart)
-- Rancher (Helm catalog and app list where chart names can be confused)
+- SPAR (Social Protection Account Registry) — the product this page versions.
+- Partner Manager (PM) service — used in develop builds for partner signature verification.
+- MOSIP Keymanager — used in 1.0.0 for signature verification; replaced in develop.
+- Keycloak / `keycloak-init` subchart — used in 1.0.0 to provision the `openg2p-spar` OIDC client in the `staff` realm.
+- National Social Registry (NSR) — conventions referenced for Keycloak/auth alignment in 1.0.0.
+- G2P Bridge — mentioned as a partner onboarded in PM; its chart onboards `PARTNER_G2P_BRIDGE` so signed Bridge→SPAR resolve works out of the box in develop.
+- OpenG2P shared Helm registry — `gitlab.com/groups/openg2p/-/packages`.
+- `openg2p-fastapi-common` — shared Python library providing `PartnerMgmtKeyStore`.
 
 ## Notes for synthesis
 
-- The chart name collision (`openg2p-spar` vs `spar`) is explicitly called out as a known operator hazard — worth surfacing in any SPAR entity page or deployment playbook.
-- The migration from MOSIP Keymanager to Partner Manager for signature verification is a significant architectural shift between `1.0.0` and `develop`; any entity page describing SPAR's auth/signing model should note which version it applies to.
-- Legacy versions `1.0.0` (May 2024) and `1.1.0` (Nov 2025) of the `spar` chart have no content documented beyond their dates — the source is sparse for those rows.
+- The document explicitly states the historical tables are not updated for GitLab builds; any entity page citing specific version numbers should note they refer to pre-GitLab builds only.
+- The migration from MOSIP Keymanager to PM-based verification is a significant architectural dependency change and should be reflected in the entity-spar page's Dependencies and Rationale sections.
+- There is a naming ambiguity risk: `spar-partner-api` (introduced in legacy 2.0.0) appears to be an intermediate name that was later renamed to `mapper-partner-api` in the current chart. Synthesis should reconcile these names against the entity page.

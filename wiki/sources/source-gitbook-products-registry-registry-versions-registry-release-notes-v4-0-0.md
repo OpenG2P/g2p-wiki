@@ -1,80 +1,71 @@
 ---
-title: Registry Release Notes v4.0.0
+title: Registry Release Notes - v4.0.0
 type: source
 slug: >-
   source-gitbook-products-registry-registry-versions-registry-release-notes-v4-0-0
 sources:
   - gitbook/products/registry/registry/versions/registry-release-notes-v4.0.0.md
-related:
-  - entity-farmer-registry
-  - entity-iam-service
-  - entity-id-generator
-  - entity-openg2p-deployment
-  - entity-iam-service
-  - entity-registry-platform
+related: []
 tags:
   - registry
   - release-notes
   - gen2
   - farmer-registry
-  - v4
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+created: 2026-07-20T00:00:00.000Z
+updated: 2026-07-20T00:00:00.000Z
 confidence: high
-source_hash: fb6f61545f3ed7875ba588e2db7e84a0270b8cff41c19ad37cb275e4c89ca041
+source_hash: 9725dd861d87876284f279a99162fa4fc6c941437839ab108e11e2dd97089a03
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/versions/registry-release-notes-v4.0.0
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/versions/registry-release-notes-v4.0.0.md`, the official release notes for OpenG2P Registry v4.0.0 (Helm Chart v4.0.0, released 17-Apr-2026).
+GitBook page at `gitbook/products/registry/registry/versions/registry-release-notes-v4.0.0.md`, part of the OpenG2P Registry product documentation; describes the v4.0.0 release dated 17-Apr-2026 with Helm Chart version 4.0.0.
 
 ## Summary
 
-Registry v4.0.0 is the first release of the Gen 2 Registry platform, built on domain agnosticism as its core architectural principle — the core registry is domain-neutral and domain-specific implementations are delivered as extensions without modifying platform code. The Farmer Registry ships as the first domain manifestation, built entirely via the extension framework. The release introduces change-request-centred write operations, version history snapshots, async task processing via Celery, envelope encryption at rest, and multi-provider OIDC/OAuth authentication through OpenG2P IAM Service. This release is explicitly incompatible with Gen 1 Registry (v3.x and earlier); there is no migration path stated.
+Registry v4.0.0 is the first release of the Gen 2 Registry platform, built around domain agnosticism as its central architectural principle: the core platform carries no domain-specific models, and all domain logic is delivered through an extension framework. The Farmer Registry ships as the first reference domain manifestation, implemented entirely via extensions without touching core code. The release bundles nine major capabilities — functional ID generation via a decoupled ID Generator service, OIDC/OAuth multi-provider authentication via the IAM Service, a centralised change-request workflow governing all write operations, per-change version snapshots for audit traceability, Celery-based async task processing for ingestion/outgestion/deduplication, envelope encryption (AES + KMS) for sensitive fields, and comprehensive verification and audit logging. This release is a clean break: Gen 2 is explicitly incompatible with Gen 1 Registry (3.x and earlier).
 
 ## Key claims
 
-- v4.0.0 is the first release of Registry Gen 2; there is no previous version.
-- Domain agnosticism is the stated core architectural principle: domain-specific registries are extensions, not forks of core code.
-- The Farmer Registry is the reference domain manifestation for v4.0.0, defined in a separate extensions repository.
-- All write operations are routed through a centralised change-request infrastructure with verification and approval steps.
-- Every register change is stored as a version snapshot linked to its originating change request, providing audit-ability and traceability.
-- Functional ID generation is decoupled via the OpenG2P ID Generator service and is configurable per Register.
-- Background work (ingestion, outgestion, deduplication, computation) runs via Celery Workers and Celery Beat.
-- Sensitive fields use envelope encryption (AES + KMS).
-- Authentication is handled via OIDC/OAuth integration through the OpenG2P IAM Service; Keycloak is the shipped provider.
-- The Farmer Registry implements the Farmer DCI Standards (spdci.org) in its ingestion and outgestion pipelines.
-- Known bugs are tracked in Jira with label `Reg_tagged_4.0.0`.
-- A Google Sheets test plan document is linked for testing artefacts.
+- v4.0.0 is the inaugural release of the Registry Gen 2 platform; there is no previous version.
+- The core registry is domain-neutral; domain-specific registries are implemented as extensions without modifying core platform code.
+- The Farmer Registry is the first domain manifestation and reference implementation of the extension architecture.
+- Functional ID generation is decoupled and delegated to the OpenG2P ID Generator, configurable per Register.
+- All write operations flow through a centralised change-request infrastructure with verification and approval steps.
+- Every register change is logged as a versioned snapshot linked to its originating change request.
+- Background tasks (ingestion, outgestion, deduplication, computation) run on Celery Workers and Beat.
+- Sensitive fields are protected by envelope encryption using AES + KMS.
+- The Farmer Registry implements the Farmer DCI Standards (SPDCI) in its ingestion and outgestion pipelines.
+- Gen 2 is NOT compatible with Gen 1 Registry (3.x and before) — this is a complete new architecture.
+- Authentication integrates via OIDC/OAuth through the OpenG2P IAM Service, shipping with Keycloak support.
 
 ## Terminology introduced
 
-- **Registry Gen 2** — the new domain-agnostic registry platform; contrasted with Gen 1 (v3.x, social-registry-based).
-- **Domain agnosticism** — the principle that the core registry platform carries no domain-specific logic; domains are added via an extension framework.
-- **Farmer Registry** — the first domain manifestation of Registry Gen 2, implementing farmer-specific data models via the extension framework.
-- **Extension framework** — the mechanism by which domain-specific registries are built on top of the core without modifying it.
-- **Change Request Infrastructure** — the centralised pathway through which all write operations flow, including verification and approval.
-- **Version History** — per-register snapshots of every change, linked to the originating change request.
-- **Envelope encryption** — AES encryption of sensitive fields with KMS-managed keys.
-- **Register** — the unit of configuration within Registry Gen 2 (ID generation is configurable per Register).
+- **Registry Gen 2** — the new domain-agnostic registry platform; distinct from Gen 1 (Social Registry, ≤3.x).
+- **Domain agnosticism** — architectural principle that the core registry carries no domain-specific models; all domain logic lives in extensions.
+- **Extension framework** — the mechanism by which domain-specific registries (e.g., Farmer Registry) are built on top of the core platform.
+- **Farmer Registry** — first reference domain implementation built using the extension framework.
+- **Change Request Infrastructure** — centralised workflow that all write operations pass through, with verification and approval steps.
+- **Version History** — per-change snapshot log linked to originating change requests, providing audit traceability.
+- **Envelope encryption** — AES + KMS encryption pattern applied to sensitive fields at rest.
+- **Farmer DCI Standards** — SPDCI interoperability standards implemented in the Farmer Registry ingestion/outgestion pipelines.
 
 ## Cross-references
 
-- OpenG2P Registry Gen 2 core platform
-- Farmer Registry (domain manifestation)
-- OpenG2P ID Generator service
-- OpenG2P IAM Service (Keycloak integration)
-- Celery Workers and Celery Beat (async processing)
-- DCI Farmer Registry Standards (spdci.org)
-- Helm Chart v4.0.0 (`openg2p-registry-gen2-deployment` repository, tag `v4.0.0`)
-- Gen 1 Registry / Social Registry (v3.x, noted as incompatible)
-- Jira bug tracker (label `Reg_tagged_4.0.0`)
+- OpenG2P Registry Gen 2 (core platform, this release)
+- Farmer Registry (first domain extension manifestation)
+- OpenG2P ID Generator (decoupled functional ID generation service)
+- OpenG2P IAM Service (OIDC/OAuth authentication provider, Keycloak)
+- Celery Workers and Beat (async task processing runtime)
+- SPDCI Farmer DCI Standards (interoperability standard implemented in pipelines)
+- OpenG2P Registry Gen 1 / Social Registry (predecessor; explicitly incompatible)
 
 ## Notes for synthesis
 
-- The incompatibility with Gen 1 Registry is asserted but no migration guidance is provided in this source; synthesis passes covering Gen 1 should flag this gap.
-- The Farmer DCI Standards link points to an external standards body (spdci.org); this is the only interoperability standard named — worth checking whether other DCI standards are implemented in the core or only in domain extensions.
-- The test plan is in a Google Sheets document (linked via embed); it may be ingested separately as a gdrive source.
-- "Configurable per Register" for ID generation implies Register is a first-class configurable entity, but the exact configuration surface is not described in this source — deeper reading needed in the design and deployment docs.
+- The release explicitly marks a hard architectural break from Gen 1; entity pages for the registry platform should reflect that Gen 1 and Gen 2 co-exist in the documentation but are separate products with no migration path described here.
+- The Farmer Registry is described as a "manifestation" built purely via extensions — useful signal that the extension pattern is considered stable and production-ready at this release.
+- Interoperability (Farmer DCI Standards) is scoped to the Farmer Registry extension, not to the core platform — the core is standard-agnostic by design.
+- Known issues are tracked externally in Jira (label `Reg_tagged_4.0.0`); no specific bugs are enumerated in this source.
+- Test evidence is stored in a linked Google Spreadsheet; the source does not describe test scope or results in prose.
