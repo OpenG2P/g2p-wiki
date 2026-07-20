@@ -45,17 +45,15 @@ export const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY ?? "";
 export const SYNTHESISE_INCLUDE_PREFIX = process.env.SYNTHESISE_INCLUDE_PREFIX ?? "";
 
 /**
- * Comma-separated list of SUMMARY.md anchor paths. When non-empty,
- * `ingest:gitbook` only mirrors files reachable (transitively) from those
- * anchors via SUMMARY.md, after applying exclude_patterns. Empty/unset
- * means: ingest everything that passes the existing exclude rules.
+ * OPTIONAL override for the gitbook source's `include_sections`, which now
+ * lives canonically in raw/MANIFEST.yaml. When this env var is non-empty it
+ * takes precedence over the MANIFEST list — useful for a one-off narrow run
+ * without editing MANIFEST. Empty/unset = use MANIFEST's include_sections.
  *
- * Each anchor is the path of the section's top-level page as it appears
- * in SUMMARY.md, relative to the docs root.
- *
- * Example: GITBOOK_INCLUDE_SECTIONS=products/registry/README.md,products/pbms/README.md
+ * Comma-separated SUMMARY.md anchor paths, e.g.
+ *   GITBOOK_INCLUDE_SECTIONS=products/registry/README.md,pbms/README.md
  */
-export const GITBOOK_INCLUDE_SECTIONS = (process.env.GITBOOK_INCLUDE_SECTIONS ?? "")
+export const GITBOOK_SECTIONS_OVERRIDE = (process.env.GITBOOK_INCLUDE_SECTIONS ?? "")
   .split(",")
   .map((s) => s.trim())
   .filter((s) => s.length > 0);
@@ -67,6 +65,9 @@ export interface GitbookSource {
   path: string;
   exclude_patterns: string[];
   include_extensions: string[];
+  /** SUMMARY.md anchor paths to ingest (whole subtrees). Empty = everything.
+   *  Canonical scope config; GITBOOK_SECTIONS_OVERRIDE env var wins if set. */
+  include_sections?: string[];
 }
 
 export interface ReposSource {

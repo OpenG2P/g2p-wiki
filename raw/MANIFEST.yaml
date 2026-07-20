@@ -24,6 +24,24 @@ sources:
     # Only ingest these file extensions.
     include_extensions:
       - .md
+    # Which SUMMARY.md sections to ingest. Each entry is a top-level page path
+    # as it appears in SUMMARY.md; the whole subtree reachable from it (minus
+    # exclude_patterns) is mirrored. Empty list = ingest everything.
+    # This is the canonical place for section scope. The GITBOOK_INCLUDE_SECTIONS
+    # env var, if set, overrides this list for one-off narrow runs.
+    include_sections:
+      - README.md
+      - products/registry/README.md
+      - pbms/README.md
+      - spar/README.md
+      - g2p-bridge/README.md
+      - platform/architecture/README.md
+      - platform-services/README.md
+      - portals-and-apps/README.md
+      - deployment/README.md
+      - use-cases/README.md
+      - blogs/README.md
+      - license.md
 
   # ---------------------------------------------------------------------------
   # OpenG2P repositories (GitHub)
