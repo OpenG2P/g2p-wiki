@@ -716,3 +716,358 @@ areas:
         elicit:
           - What are the top performance bottlenecks at scale and how do you tune them?
         artifacts: [a perf-tuning writeup from a real site]
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # OPERATOR persona — a government administrator running an ALREADY-DEPLOYED
+  # system. "How do I do X" on the product UI/portals. No devops, no infra, no
+  # concepts — that is the implementer persona (every area above). These areas
+  # are the coverage spec for the operator persona; the persona harness
+  # generates its question bank from them and tests them against the live
+  # advisor. `tacit_likely` is mostly false — the knowledge is codified in the
+  # product; it is just under-documented for operators.
+  # ══════════════════════════════════════════════════════════════════════════
+
+  - id: registry-ops
+    title: Beneficiary registry operations (records, corrections, deduplication)
+    weight: 5
+    persona: operator
+    cells:
+      - id: registry-ops.search-view-record
+        question: How does an operator find and view an individual beneficiary's record and its history?
+        why: The most frequent daily task; everything else starts from locating a record.
+        tacit_likely: false
+        axes: [role, channel]
+        keywords: [search beneficiary, view record, registrant, lookup, registry ui]
+        expect_tags: [operator, registry, user-guide]
+        expect_slugs: []
+        elicit:
+          - What are the non-obvious search tricks operators rely on when the ID or name is wrong or partial?
+        artifacts: [a screenshot walkthrough of the registry search UI]
+      - id: registry-ops.correct-record
+        question: How does an operator correct a field on a registered beneficiary record, and what approval/maker-checker step is required?
+        why: Data corrections are constant and usually gated by an approval workflow operators must understand.
+        tacit_likely: false
+        axes: [with-approval, role]
+        keywords: [correct record, edit beneficiary, update field, maker checker, approval, change request]
+        expect_tags: [operator, registry, user-guide]
+        expect_slugs: []
+        elicit:
+          - Which fields can operators edit directly vs which force an approval, and who approves?
+        artifacts: [a real correction SOP with the approval matrix]
+      - id: registry-ops.update-status
+        question: How does an operator change a beneficiary's status (e.g. active, suspended, deceased, exited)?
+        why: Status drives eligibility and payment; wrong status pays the wrong people.
+        tacit_likely: false
+        axes: [program-type]
+        keywords: [status, suspend, deactivate, deceased, exit, lifecycle]
+        expect_tags: [operator, registry, user-guide]
+        expect_slugs: []
+        elicit:
+          - What status transitions are operators allowed to make, and what downstream effects surprise them?
+        artifacts: [the status/lifecycle diagram operators are trained on]
+      - id: registry-ops.review-duplicates
+        question: How does an operator review records flagged as potential duplicates and merge or reject them?
+        why: Deduplication decisions are irreversible and affect payment integrity.
+        tacit_likely: true
+        axes: [program-type]
+        keywords: [duplicate, deduplication, merge, potential match, dedupe review]
+        expect_tags: [operator, registry, deduplication, user-guide]
+        expect_slugs: []
+        elicit:
+          - How do experienced operators decide a borderline duplicate is or isn't the same person?
+        artifacts: [a dedupe adjudication SOP]
+      - id: registry-ops.register-new
+        question: How does an operator register a new beneficiary (staff-assisted entry or intake form), outside self-registration?
+        why: Field/counter registration is a core channel for populations that can't self-serve.
+        tacit_likely: false
+        axes: [channel, role]
+        keywords: [register beneficiary, enroll individual, intake form, staff registration, new registrant]
+        expect_tags: [operator, registry, user-guide]
+        expect_slugs: []
+        elicit:
+          - What mandatory-field and validation gotchas trip up new operators during registration?
+        artifacts: [a filled sample intake form]
+
+  - id: enrollment-ops
+    title: Eligibility & enrollment operations
+    weight: 4
+    persona: operator
+    cells:
+      - id: enrollment-ops.run-eligibility-cycle
+        question: How does an operator run and approve an eligibility cycle so a programme's beneficiary list is recalculated?
+        why: The mechanism that turns registry data into an actual benefit roll.
+        tacit_likely: false
+        axes: [program-type]
+        keywords: [eligibility cycle, run eligibility, recompute, beneficiary list, eligibility rules]
+        expect_tags: [operator, eligibility, user-guide]
+        expect_slugs: []
+        elicit:
+          - What do operators check before approving a cycle to avoid wrongly including/excluding people?
+        artifacts: [an eligibility-cycle runbook]
+      - id: enrollment-ops.enroll-into-programme
+        question: How does an operator enroll eligible individuals/households into a specific programme?
+        why: Enrollment is the step that grants benefit entitlement.
+        tacit_likely: false
+        axes: [program-type]
+        keywords: [enroll, programme enrollment, benefit assignment, entitlement]
+        expect_tags: [operator, eligibility, user-guide]
+        expect_slugs: []
+        elicit:
+          - Where does enrollment differ across programme types operators handle?
+        artifacts: [an enrollment SOP]
+      - id: enrollment-ops.review-results
+        question: How does an operator review why specific people were included or excluded by an eligibility run?
+        why: Operators must explain and defend eligibility decisions to citizens and auditors.
+        tacit_likely: false
+        axes: [program-type]
+        keywords: [eligibility result, included excluded, reason, appeal, why not eligible]
+        expect_tags: [operator, eligibility, user-guide]
+        expect_slugs: []
+        elicit:
+          - How do operators trace an individual's eligibility outcome back to the rule that decided it?
+        artifacts: [a sample eligibility decision report]
+
+  - id: disbursement-ops
+    title: Disbursement operations (PBMS — cycles, approvals, returns, reconciliation)
+    weight: 5
+    persona: operator
+    cells:
+      - id: disbursement-ops.create-cycle
+        question: How does an operator create a new disbursement cycle and generate the list of payments in it?
+        why: The entry point for every payment run.
+        tacit_likely: false
+        axes: [program-type]
+        keywords: [disbursement cycle, payment run, benefit disbursement, create cycle, pbms]
+        expect_tags: [operator, pbms, disbursement, user-guide]
+        expect_slugs: []
+        elicit:
+          - What pre-run checks prevent a bad disbursement cycle from going out?
+        artifacts: [a disbursement-cycle checklist]
+      - id: disbursement-ops.approve-payments
+        question: How does an operator review and approve the payments in a cycle before they are sent?
+        why: Approval is the financial control point; operators own it.
+        tacit_likely: false
+        axes: [with-approval, role]
+        keywords: [approve payment, payment approval, authorize disbursement, maker checker]
+        expect_tags: [operator, pbms, disbursement, user-guide]
+        expect_slugs: []
+        elicit:
+          - What are the approval tiers/limits and how are exceptions handled?
+        artifacts: [the payment approval authority matrix]
+      - id: disbursement-ops.handle-returned-payment
+        question: How does an operator see why a payment was returned/failed by the bank and re-issue it?
+        why: A material fraction of payments bounce; handling them is routine operator work.
+        tacit_likely: true
+        axes: [program-type]
+        keywords: [returned payment, failed payment, bounce, re-issue, reason code, rejected]
+        expect_tags: [operator, pbms, disbursement, user-guide]
+        expect_slugs: []
+        elicit:
+          - What are the common return reason codes and the operator playbook for each?
+        artifacts: [a return-reason handling guide]
+      - id: disbursement-ops.reconcile-settlement
+        question: How does an operator reconcile the system's disbursement records against the payment provider's settlement report?
+        why: Reconciliation is a legal/audit requirement and a daily operator task.
+        tacit_likely: true
+        axes: [program-type]
+        keywords: [reconcile, reconciliation, settlement report, matching, unreconciled]
+        expect_tags: [operator, pbms, reconciliation, user-guide]
+        expect_slugs: []
+        elicit:
+          - How do operators resolve unmatched lines between the ledger and the bank statement?
+        artifacts: [a reconciliation SOP and a sample settlement file]
+
+  - id: bridge-ops
+    title: Payment rail operations (G2P Bridge — batches, status, retries)
+    weight: 4
+    persona: operator
+    cells:
+      - id: bridge-ops.submit-batch
+        question: How does an operator send a disbursement batch through G2P Bridge to the banks/PSPs?
+        why: Bridge is the rail that moves approved payments to financial institutions.
+        tacit_likely: false
+        axes: [program-type]
+        keywords: [g2p bridge, submit batch, disbursement batch, send payment, payment rail]
+        expect_tags: [operator, g2p-bridge, user-guide]
+        expect_slugs: []
+        elicit:
+          - What must be true about FAs/mandates before a batch can be submitted?
+        artifacts: [a batch submission runbook]
+      - id: bridge-ops.track-batch-status
+        question: How does an operator check the status of a batch and of individual payments in G2P Bridge?
+        why: Operators must answer "did this person get paid?" at any moment.
+        tacit_likely: false
+        axes: [program-type]
+        keywords: [batch status, payment status, track, bridge status, disbursement status]
+        expect_tags: [operator, g2p-bridge, user-guide]
+        expect_slugs: []
+        elicit:
+          - What do the bridge status values actually mean operationally, and which need action?
+        artifacts: [a status-code reference operators use]
+      - id: bridge-ops.retry-failed-payments
+        question: How does an operator retry only the payments in a batch that failed at the bank?
+        why: Reprocessing failures without re-paying successes is a delicate, frequent task.
+        tacit_likely: true
+        axes: [program-type]
+        keywords: [retry payment, reprocess, failed at bank, partial retry, resend]
+        expect_tags: [operator, g2p-bridge, user-guide]
+        expect_slugs: []
+        elicit:
+          - How do operators avoid double-paying when retrying a partially-failed batch?
+        artifacts: [a retry procedure]
+
+  - id: spar-ops
+    title: Financial address management (SPAR — FA registration, bulk-link, directory)
+    weight: 4
+    persona: operator
+    cells:
+      - id: spar-ops.beneficiary-self-service-fa
+        question: How does a beneficiary register or change the bank account / wallet (financial address) their payments go to?
+        why: Correct FAs are the precondition for any successful payment.
+        tacit_likely: false
+        axes: [channel]
+        keywords: [financial address, bank account, register fa, update account, bene portal, self service]
+        expect_tags: [operator, spar, user-guide]
+        expect_slugs: [entity-spar]
+        elicit:
+          - What do operators tell beneficiaries who can't complete FA self-registration?
+        artifacts: [the beneficiary FA-registration walkthrough]
+      - id: spar-ops.bulk-link-fa
+        question: How does an operator bulk-link financial addresses for beneficiaries who cannot self-register?
+        why: Large cohorts are onboarded in bulk, not one portal login at a time.
+        tacit_likely: true
+        axes: [channel, scale]
+        keywords: [bulk link, mass upload fa, batch financial address, import accounts]
+        expect_tags: [operator, spar, user-guide]
+        expect_slugs: [entity-spar]
+        elicit:
+          - What file format and validation does the bulk-link path require, and what fails silently?
+        artifacts: [a sample bulk-FA upload file]
+      - id: spar-ops.partner-api-update-fa
+        question: Can a bank or partner system update beneficiaries' financial addresses in SPAR via an API, and how is that set up?
+        why: Banks/partners are a primary channel for FA capture; operators must know it exists and how to enable it. (This is the exact gap the SPAR case exposed.)
+        tacit_likely: false
+        axes: [channel]
+        keywords: [partner api, mapper partner, bank api, jwt, link fa api, trusted partner]
+        expect_tags: [operator, spar, integration]
+        expect_slugs: [entity-spar]
+        elicit:
+          - How is a partner/bank onboarded and authorised to write FAs, from the operator's side?
+        artifacts: [a partner-onboarding guide for the SPAR partner API]
+      - id: spar-ops.manage-dfsp-directory
+        question: How does an operator add or update a bank / wallet provider in the directory beneficiaries choose from?
+        why: A missing FSP in the directory blocks beneficiaries of that institution.
+        tacit_likely: false
+        axes: [country]
+        keywords: [dfsp directory, add bank, wallet provider, branch, ifsc, institution list]
+        expect_tags: [operator, spar, user-guide]
+        expect_slugs: [entity-spar]
+        elicit:
+          - Who maintains the FSP/branch directory and how are additions validated?
+        artifacts: [the DFSP directory maintenance procedure]
+
+  - id: access-ops
+    title: Beneficiary access & credentials support
+    weight: 3
+    persona: operator
+    cells:
+      - id: access-ops.beneficiary-login-national-id
+        question: How do beneficiaries log in / authenticate (national ID, OTP, eSignet) and what does the operator need to enable it?
+        why: Access is the front door; operators field the "I can't log in" load.
+        tacit_likely: false
+        axes: [country, id-system]
+        keywords: [beneficiary login, authentication, otp, esignet, national id, mosip, sign in]
+        expect_tags: [operator, identity, user-guide]
+        expect_slugs: []
+        elicit:
+          - What are the top login failure causes operators see and their fixes?
+        artifacts: [a beneficiary login troubleshooting guide]
+      - id: access-ops.issue-verify-credential
+        question: How does an operator issue or verify a beneficiary's credential / entitlement card (VC)?
+        why: Credentials gate benefit collection at service points.
+        tacit_likely: false
+        axes: [country]
+        keywords: [credential, verifiable credential, entitlement card, issue vc, verify, 4sure]
+        expect_tags: [operator, identity, user-guide]
+        expect_slugs: []
+        elicit:
+          - What is the operator flow when a credential fails verification at a payout point?
+        artifacts: [a credential issuance/verification SOP]
+
+  - id: grm-ops
+    title: Grievance & case management
+    weight: 3
+    persona: operator
+    cells:
+      - id: grm-ops.register-grievance
+        question: How does an operator log a grievance/complaint from a beneficiary?
+        why: A functioning grievance channel is a programme accountability requirement.
+        tacit_likely: false
+        axes: [channel]
+        keywords: [grievance, complaint, grm, register case, ticket, redressal]
+        expect_tags: [operator, grievance, user-guide]
+        expect_slugs: []
+        elicit:
+          - What grievance categories exist and how does routing depend on them?
+        artifacts: [the grievance intake form and category list]
+      - id: grm-ops.triage-resolve
+        question: How does an operator triage, assign, resolve, and close a grievance case?
+        why: The case lifecycle is the operator's core GRM workflow.
+        tacit_likely: false
+        axes: [role]
+        keywords: [triage, assign case, resolve, close grievance, case lifecycle, sla]
+        expect_tags: [operator, grievance, user-guide]
+        expect_slugs: []
+        elicit:
+          - What SLAs and escalation paths govern grievance handling in practice?
+        artifacts: [a grievance-handling SOP with SLA/escalation]
+
+  - id: admin-ops
+    title: Reporting, monitoring & user administration
+    weight: 3
+    persona: operator
+    cells:
+      - id: admin-ops.programme-reports-export
+        question: How does an operator generate and export programme reports (beneficiary lists, disbursement summaries)?
+        why: Reporting to ministries/donors is a recurring, non-negotiable operator duty.
+        tacit_likely: false
+        axes: [program-type]
+        keywords: [report, export, beneficiary list, disbursement summary, csv, download report]
+        expect_tags: [operator, reporting, user-guide]
+        expect_slugs: []
+        elicit:
+          - Which standard reports do operators run most, and which do they build by hand because they're missing?
+        artifacts: [examples of real reports operators must produce]
+      - id: admin-ops.dashboards-monitoring
+        question: How does an operator use the built-in dashboards to monitor programme and payment progress?
+        why: Operators steer daily work off these views, not infra metrics.
+        tacit_likely: false
+        axes: [program-type]
+        keywords: [dashboard, monitor, programme progress, kpi, overview screen]
+        expect_tags: [operator, reporting, user-guide]
+        expect_slugs: []
+        elicit:
+          - Which dashboard signals prompt an operator to act, and what action?
+        artifacts: [a dashboard walkthrough]
+      - id: admin-ops.add-staff-user-roles
+        question: How does an operator/admin add a staff user and assign the right roles and permissions?
+        why: Access administration is a delegated operator responsibility with audit weight.
+        tacit_likely: false
+        axes: [role]
+        keywords: [add user, staff account, role, permission, assign role, access management]
+        expect_tags: [operator, administration, user-guide]
+        expect_slugs: []
+        elicit:
+          - What is the standard role catalogue and the principle operators use to assign it?
+        artifacts: [the role/permission catalogue]
+      - id: admin-ops.review-audit-trail
+        question: How does an operator review the audit trail / history of who changed what?
+        why: Audit review is required for accountability, disputes, and fraud checks.
+        tacit_likely: false
+        axes: [role]
+        keywords: [audit trail, history, who changed, activity log, accountability]
+        expect_tags: [operator, administration, audit, user-guide]
+        expect_slugs: []
+        elicit:
+          - What audit questions do operators actually need answered, and can the current logs answer them?
+        artifacts: [a sample audit-trail export]

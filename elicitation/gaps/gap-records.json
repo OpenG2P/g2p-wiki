@@ -1,0 +1,283 @@
+[
+  {
+    "id": "operator-registry-ops.search-view-record#1",
+    "title": "How a program/registry administrator uses the OpenG2P Registry (Social Registry/OpenSPP-based) admin UI to search or filter beneficiaries by national ID, rather than SPAR's financial-address resolution API.",
+    "question": "How do I look up a specific beneficiary in the registry? I have their national ID number.",
+    "source": "persona-elicitation",
+    "persona": "operator",
+    "surfaced": "2026-07-21, persona-elicitation run (operator)",
+    "demand": {
+      "count": 1,
+      "thumbs_up": 0,
+      "thumbs_down": 1
+    },
+    "retrieval_trace": [
+      {
+        "slug": "source-gitbook-spar-features-spar-mapper",
+        "score": 0.03202,
+        "fetched": true
+      },
+      {
+        "slug": "source-gitbook-spar-features-spar-self-service",
+        "score": 0.03105,
+        "fetched": true
+      },
+      {
+        "slug": "source-gitbook-spar-readme",
+        "score": 0.02778,
+        "fetched": true
+      },
+      {
+        "slug": "source-gitbook-spar-user-guides-self-update-id-with-financial-address-information",
+        "score": 0.03178,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-platform-platform-services-vc-issuance-registry-data-connector",
+        "score": 0.03105,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-spar-user-guides-admin-guide-to-link-id-with-financial-address-information",
+        "score": 0.02976,
+        "fetched": false
+      },
+      {
+        "slug": "entity-spar",
+        "score": 0.02932,
+        "fetched": false
+      }
+    ],
+    "answer_excerpt": "To look up a specific beneficiary in the OpenG2P registry using their national ID number, you can use the **SPAR Mapper** (ID Account Mapper) component. Here's how:\n\n1. **SPAR Mapper**:\n   - The SPAR Mapper maintains a one-to-one mapping between a beneficiary's national ID and their financial address (e.g., bank account or mobile wallet).\n   - It exposes a G2P Connect-compliant API endpoint called `resolve`, which allows you to query the financial address associated with a given national ID.\n   - The API is typically consumed by systems like PBMS (Program and Beneficiary Management System) or G2P Bridge to resolve beneficiary IDs into financial addresses for disbursements.\n\n2. **How to Use**:\n   - If you are a partner system or an administrator, you can call the `resolve` API endpoint of t",
+    "critic": {
+      "verdict": "failed",
+      "reason": "The answer describes the SPAR Mapper's ID-to-financial-address resolve API instead of explaining how to search for a beneficiary in the Registry module using an admin UI or beneficiary search feature, and gives API-only steps that a non-engineer operator cannot act on."
+    },
+    "model": "deepseek/deepseek-chat",
+    "candidate_pages": [
+      "source-gitbook-spar-features-spar-mapper",
+      "source-gitbook-spar-features-spar-self-service",
+      "source-gitbook-spar-readme"
+    ],
+    "sink": "source-fix",
+    "target": "GitBook operator guide: registry — search and view a beneficiary record by national ID",
+    "priority": 30,
+    "status": "triaged",
+    "jira": null,
+    "resolved_by": null,
+    "triage_rationale": "No registry-module UI page ranked or was opened; retrieval latched onto SPAR (national-ID-to-financial-address) pages because they mention national IDs, revealing that operator-facing beneficiary-search documentation for the Registry admin UI is entirely absent from the wiki."
+  },
+  {
+    "id": "operator-registry-ops.search-view-record#4",
+    "title": "Concrete steps: e.g. how a Program Super Administrator/Operations Administrator role is assigned in Keycloak/Odoo, or whether there's a way to look up a record without full role elevation (e.g. via Registry search vs PBMS).",
+    "question": "My colleague can only see beneficiaries from her own program — is there a way for her to look up a record from a different program, or does that need a different access level?",
+    "source": "persona-elicitation",
+    "persona": "operator",
+    "surfaced": "2026-07-21, persona-elicitation run (operator)",
+    "demand": {
+      "count": 1,
+      "thumbs_up": 0,
+      "thumbs_down": 0
+    },
+    "retrieval_trace": [
+      {
+        "slug": "source-gitbook-pbms-design-roles-and-privileges",
+        "score": 0.02619,
+        "fetched": true
+      },
+      {
+        "slug": "source-gitbook-products-registry-registry-features-rbac-roles-and-permissions",
+        "score": 0.02585,
+        "fetched": true
+      },
+      {
+        "slug": "source-gitbook-privacy-and-security-readme",
+        "score": 0.02944,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-pbms-features-decoupled-yet-registry-aware",
+        "score": 0.02942,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-products-registry-registry-design-record-level-permissions",
+        "score": 0.02613,
+        "fetched": false
+      }
+    ],
+    "answer_excerpt": "Your colleague's ability to look up records from a different program depends on her assigned role and permissions within the OpenG2P system. Here's what the documentation reveals:\n\n1. **PBMS Roles and Privileges**:\n   - The PBMS (Programme and Beneficiary Management System) enforces role-based access control (RBAC) via Keycloak and Odoo security groups.\n   - There are 11 high-level groups, such as Program Administration, Enrolment Operation, and Disbursement Approval.\n   - The **Program Super Administration** role is the only one that bypasses program-level access restrictions, allowing access to all programs. Regular Program Administrators are restricted to their assigned programs.\n   - Other roles (e.g., Enrolment Operation, Disbursement Verification) are typically scoped to specific pro",
+    "critic": {
+      "verdict": "partial",
+      "reason": "The answer only says access depends on role/permissions and elevation 'typically requires administrative intervention' but never gives a concrete lookup mechanism or actual steps her admin would take to grant/perform the cross-program lookup."
+    },
+    "model": "deepseek/deepseek-chat",
+    "candidate_pages": [
+      "source-gitbook-pbms-design-roles-and-privileges",
+      "source-gitbook-products-registry-registry-features-rbac-roles-and-permissions"
+    ],
+    "sink": "synthesis-fix",
+    "target": "source-gitbook-products-registry-registry-design-record-level-permissions",
+    "priority": 10,
+    "status": "triaged",
+    "jira": null,
+    "resolved_by": null,
+    "triage_rationale": "The record-level-permissions page (score 0.02613) was ranked but never opened; the model produced generic RBAC theory from two lesser pages instead of the concrete cross-program access mechanism that page likely carries."
+  },
+  {
+    "id": "operator-registry-ops.correct-record#1",
+    "title": "Step-by-step UI instructions for an administrator: navigate to the beneficiary record in the staff portal, edit the phone number field, submit for approval, and how to check/approve the request",
+    "question": "A beneficiary's phone number on file is wrong — how do I update it in the registry?",
+    "source": "persona-elicitation",
+    "persona": "operator",
+    "surfaced": "2026-07-21, persona-elicitation run (operator)",
+    "demand": {
+      "count": 1,
+      "thumbs_up": 0,
+      "thumbs_down": 0
+    },
+    "retrieval_trace": [
+      {
+        "slug": "source-gitbook-spar-user-guides-self-update-id-with-financial-address-information",
+        "score": 0.03202,
+        "fetched": true
+      },
+      {
+        "slug": "source-gitbook-spar-features-spar-self-service",
+        "score": 0.032,
+        "fetched": true
+      },
+      {
+        "slug": "source-gitbook-products-registry-registry-design-change-management",
+        "score": 0.02899,
+        "fetched": true
+      },
+      {
+        "slug": "source-gitbook-utilities-and-tools-beneficiary-portal-readme",
+        "score": 0.02929,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-spar-readme",
+        "score": 0.02831,
+        "fetched": false
+      }
+    ],
+    "answer_excerpt": "To update a beneficiary's phone number in the OpenG2P registry, follow these steps:\n\n1. **Change Request Submission**:\n   - All updates to beneficiary data, including phone numbers, must go through a change request process. This ensures that changes are tracked and approved before being committed to the registry.\n   - The change request is logged in the `g2p_register_change_log` table, where it awaits approval.\n\n2. **Approval Process**:\n   - The change request must be approved by an authorized user. Depending on the registry's configuration, this may involve one or more verification steps.\n   - Once approved, the change is applied to the master register table, and a snapshot is stored in the history table for audit purposes.\n\n3. **Self-Service Option (if available)**:\n   - If the registry ",
+    "critic": {
+      "verdict": "partial",
+      "reason": "The answer describes the backend change-request architecture (tables, approval flow) instead of giving concrete operator steps in the staff portal UI for actually editing the phone field and submitting the request"
+    },
+    "model": "deepseek/deepseek-chat",
+    "candidate_pages": [
+      "source-gitbook-spar-user-guides-self-update-id-with-financial-address-information",
+      "source-gitbook-spar-features-spar-self-service",
+      "source-gitbook-products-registry-registry-design-change-management"
+    ],
+    "sink": "source-fix",
+    "target": "GitBook operator guide: registry staff portal — editing beneficiary records",
+    "priority": 10,
+    "status": "triaged",
+    "jira": null,
+    "resolved_by": null,
+    "triage_rationale": "All three opened pages cover the beneficiary-side SPAR self-service flow or backend change-management design; no page in the trace describes the operator staff-portal UI steps for correcting a beneficiary field, so the documentation simply does not exist."
+  },
+  {
+    "id": "operator-registry-ops.correct-record#2",
+    "title": "Concrete guidance on how the operator can find who the assigned approver is (e.g., via the Registry UI's change request/approval status view) or how to escalate/expedite it, rather than deferring to 'consult your system administrator'.",
+    "question": "I corrected a beneficiary's address but the change still shows as pending — does someone need to approve it before it takes effect?",
+    "source": "persona-elicitation",
+    "persona": "operator",
+    "surfaced": "2026-07-21, persona-elicitation run (operator)",
+    "demand": {
+      "count": 1,
+      "thumbs_up": 0,
+      "thumbs_down": 0
+    },
+    "retrieval_trace": [
+      {
+        "slug": "concept-approval-workflow",
+        "score": 0,
+        "fetched": true
+      },
+      {
+        "slug": "entity-awe",
+        "score": 0,
+        "fetched": true
+      },
+      {
+        "slug": "source-gitbook-platform-platform-services-approval-workflow-engine-functional-specifications",
+        "score": 0,
+        "fetched": true
+      },
+      {
+        "slug": "source-gitbook-products-registry-registry-features-change-management-and-approval-workflow",
+        "score": 0.03202,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-spar-features-spar-self-service",
+        "score": 0.03154,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-products-g2p-bridge-tech-guides-address-resolver-account-mapper-resolution",
+        "score": 0.03033,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-spar-user-guides-self-update-id-with-financial-address-information",
+        "score": 0.03021,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-products-registry-registry-features-multi-level-approval-workflow",
+        "score": 0.03012,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-products-registry-registry-design-awe-integration",
+        "score": 0.03002,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-platform-platform-services-approval-workflow-engine-how-to-conditional-skip",
+        "score": 0.02973,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-products-registry-registry-design-intake-forms-readme",
+        "score": 0.02924,
+        "fetched": false
+      },
+      {
+        "slug": "flow-bridge-spar-resolution",
+        "score": 0.02921,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-consent-management-design-approval-workflow-integration",
+        "score": 0.02854,
+        "fetched": false
+      }
+    ],
+    "answer_excerpt": "Yes, in OpenG2P, changes to a beneficiary's address (or any other registry data) require approval before they take effect. The platform uses the **Approval Workflow Engine (AWE)** to manage multi-stage human approvals for such changes. Here's how it works:\n\n1. **Change Requests**: When you correct a beneficiary's address, the change is staged as a \"change request\" rather than applied directly to the registry. This ensures no unauthorized or erroneous changes are made.\n\n2. **Approval Workflow**: The change request is routed through a configurable approval workflow managed by AWE. The workflow can involve multiple stages, with different roles (e.g., verifiers, approvers) required to review and approve the change.\n\n3. **Pending Status**: Until the change is approved by all required parties, i",
+    "critic": {
+      "verdict": "partial",
+      "reason": "Answer is generic AWE theory rather than identifying who specifically approves this operator's address change or how to check/act on the actual pending item in their system."
+    },
+    "model": "deepseek/deepseek-chat",
+    "candidate_pages": [
+      "concept-approval-workflow",
+      "entity-awe",
+      "source-gitbook-platform-platform-services-approval-workflow-engine-functional-specifications"
+    ],
+    "sink": "synthesis-fix",
+    "target": "source-gitbook-products-registry-registry-features-change-management-and-approval-workflow",
+    "priority": 10,
+    "status": "triaged",
+    "jira": null,
+    "resolved_by": null,
+    "triage_rationale": "The model opened only generic wiki pages (concept-approval-workflow, entity-awe, AWE platform spec) while the three highest-scoring registry-specific pages — change-management-and-approval-workflow (0.03202), multi-level-approval-workflow (0.03012), and registry-design-awe-integration (0.03002) — were all ranked but never fetched, yielding generic AWE theory instead of registry-specific approver identity and UI steps."
+  }
+]

@@ -21,6 +21,8 @@
     "elicit:scan": "tsx src/cli.ts elicit scan",
     "elicit:guide": "tsx src/cli.ts elicit guide",
     "elicit:synthesise": "tsx src/cli.ts elicit synthesise",
+    "elicit:persona-generate": "tsx src/cli.ts elicit persona-generate",
+    "elicit:triage": "tsx src/cli.ts elicit triage",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

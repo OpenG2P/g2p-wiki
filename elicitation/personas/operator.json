@@ -1,0 +1,765 @@
+{
+  "persona": "operator",
+  "description": "a government administrator who OPERATES an already-deployed OpenG2P system day to day (registry, payments/PBMS, G2P Bridge, SPAR, grievances). They are NOT engineers: no devops, no infrastructure, no source code, no architecture. They ask concrete 'how do I do X on the system' questions in plain, non-technical language, often under time pressure while handling a real case.",
+  "weight": 4,
+  "generated_by": "elicit persona-generate (taxonomy-derived)",
+  "per_cell": 4,
+  "questions": [
+    {
+      "id": "registry-ops.search-view-record#1",
+      "area": "registry-ops",
+      "cell": "registry-ops.search-view-record",
+      "q": "How do I look up a specific beneficiary in the registry? I have their national ID number.",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.search-view-record#2",
+      "area": "registry-ops",
+      "cell": "registry-ops.search-view-record",
+      "q": "A beneficiary came to the counter saying their record is wrong, but I can't find them by name — what other ways can I search for them?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.search-view-record#3",
+      "area": "registry-ops",
+      "cell": "registry-ops.search-view-record",
+      "q": "Where do I go to see the full history of changes made to a beneficiary's record, including who changed what and when?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.search-view-record#4",
+      "area": "registry-ops",
+      "cell": "registry-ops.search-view-record",
+      "q": "My colleague can only see beneficiaries from her own program — is there a way for her to look up a record from a different program, or does that need a different access level?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.correct-record#1",
+      "area": "registry-ops",
+      "cell": "registry-ops.correct-record",
+      "q": "A beneficiary's phone number on file is wrong — how do I update it in the registry?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.correct-record#2",
+      "area": "registry-ops",
+      "cell": "registry-ops.correct-record",
+      "q": "I corrected a beneficiary's address but the change still shows as pending — does someone need to approve it before it takes effect?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.correct-record#3",
+      "area": "registry-ops",
+      "cell": "registry-ops.correct-record",
+      "q": "I'm a data entry officer. Can I edit a beneficiary's date of birth directly, or do I have to submit a change request for a supervisor to approve?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.correct-record#4",
+      "area": "registry-ops",
+      "cell": "registry-ops.correct-record",
+      "q": "Who has to sign off on a correction before it goes live? Can a supervisor approve their own edits, or does it have to be someone else?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.update-status#1",
+      "area": "registry-ops",
+      "cell": "registry-ops.update-status",
+      "q": "A beneficiary has passed away — how do I mark them as deceased in the system so their payments stop?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.update-status#2",
+      "area": "registry-ops",
+      "cell": "registry-ops.update-status",
+      "q": "We need to temporarily suspend a beneficiary who is under investigation without removing them from the program — how do I change their status?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.update-status#3",
+      "area": "registry-ops",
+      "cell": "registry-ops.update-status",
+      "q": "A beneficiary voluntarily wants to exit the program — what status do I set and how do I do it in the registry?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.update-status#4",
+      "area": "registry-ops",
+      "cell": "registry-ops.update-status",
+      "q": "I changed a beneficiary's status to suspended but a payment still went out — does a status change take effect right away or only from the next payment cycle?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.review-duplicates#1",
+      "area": "registry-ops",
+      "cell": "registry-ops.review-duplicates",
+      "q": "The system flagged two records as possible duplicates — where do I go in the registry to review them?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.review-duplicates#2",
+      "area": "registry-ops",
+      "cell": "registry-ops.review-duplicates",
+      "q": "I'm looking at two flagged records and I'm sure they're the same person — how do I merge them, and which record's information gets kept?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.review-duplicates#3",
+      "area": "registry-ops",
+      "cell": "registry-ops.review-duplicates",
+      "q": "I checked two flagged records and they're actually two different people with similar names — how do I mark them as not a duplicate so they stop coming up?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.review-duplicates#4",
+      "area": "registry-ops",
+      "cell": "registry-ops.review-duplicates",
+      "q": "If I merge two records by mistake and realize later they were two different people, can I undo the merge?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.register-new#1",
+      "area": "registry-ops",
+      "cell": "registry-ops.register-new",
+      "q": "Someone came to our office wanting to enroll in the program but they never registered online — how do I add them to the registry on their behalf?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.register-new#2",
+      "area": "registry-ops",
+      "cell": "registry-ops.register-new",
+      "q": "I'm a field officer visiting households — can I register new beneficiaries on my tablet in the field, or do I have to come back to the office to do it?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.register-new#3",
+      "area": "registry-ops",
+      "cell": "registry-ops.register-new",
+      "q": "We use an intake form for counter registrations — where do I fill it in the system, and does it go through any approval before the person is officially registered?",
+      "weight": 5
+    },
+    {
+      "id": "registry-ops.register-new#4",
+      "area": "registry-ops",
+      "cell": "registry-ops.register-new",
+      "q": "What information do I need to collect from a person before I can create a new record for them in the registry?",
+      "weight": 5
+    },
+    {
+      "id": "enrollment-ops.run-eligibility-cycle#1",
+      "area": "enrollment-ops",
+      "cell": "enrollment-ops.run-eligibility-cycle",
+      "q": "How do I run an eligibility check for my programme so I know who qualifies for the next payment cycle?",
+      "weight": 4
+    },
+    {
+      "id": "enrollment-ops.run-eligibility-cycle#2",
+      "area": "enrollment-ops",
+      "cell": "enrollment-ops.run-eligibility-cycle",
+      "q": "The beneficiary list needs to be updated after we changed the income threshold — how do I trigger a recalculation?",
+      "weight": 4
+    },
+    {
+      "id": "enrollment-ops.run-eligibility-cycle#3",
+      "area": "enrollment-ops",
+      "cell": "enrollment-ops.run-eligibility-cycle",
+      "q": "Where do I go to approve the results of an eligibility run before the list is finalized and locked?",
+      "weight": 4
+    },
+    {
+      "id": "enrollment-ops.run-eligibility-cycle#4",
+      "area": "enrollment-ops",
+      "cell": "enrollment-ops.run-eligibility-cycle",
+      "q": "Our food assistance programme has different rules from the cash transfer programme — do I need to run eligibility separately for each one, and how do I do that?",
+      "weight": 4
+    },
+    {
+      "id": "enrollment-ops.enroll-into-programme#1",
+      "area": "enrollment-ops",
+      "cell": "enrollment-ops.enroll-into-programme",
+      "q": "After the eligibility check is done, how do I actually enroll the qualifying people into the programme so they can start receiving benefits?",
+      "weight": 4
+    },
+    {
+      "id": "enrollment-ops.enroll-into-programme#2",
+      "area": "enrollment-ops",
+      "cell": "enrollment-ops.enroll-into-programme",
+      "q": "A whole household passed the eligibility check — how do I enroll all the members at once rather than adding them one by one?",
+      "weight": 4
+    },
+    {
+      "id": "enrollment-ops.enroll-into-programme#3",
+      "area": "enrollment-ops",
+      "cell": "enrollment-ops.enroll-into-programme",
+      "q": "I'm setting up a new cash transfer programme — what steps do I follow to enroll the first batch of beneficiaries after eligibility has been run?",
+      "weight": 4
+    },
+    {
+      "id": "enrollment-ops.enroll-into-programme#4",
+      "area": "enrollment-ops",
+      "cell": "enrollment-ops.enroll-into-programme",
+      "q": "How do I enroll a specific individual who was found eligible but somehow did not get added to the programme list automatically?",
+      "weight": 4
+    },
+    {
+      "id": "enrollment-ops.review-results#1",
+      "area": "enrollment-ops",
+      "cell": "enrollment-ops.review-results",
+      "q": "A beneficiary came to our office saying they were left off the programme list — how do I find out why they were excluded from the last eligibility run?",
+      "weight": 4
+    },
+    {
+      "id": "enrollment-ops.review-results#2",
+      "area": "enrollment-ops",
+      "cell": "enrollment-ops.review-results",
+      "q": "Where can I see the full list of who was included and who was excluded from the latest eligibility check, along with the reasons?",
+      "weight": 4
+    },
+    {
+      "id": "enrollment-ops.review-results#3",
+      "area": "enrollment-ops",
+      "cell": "enrollment-ops.review-results",
+      "q": "My supervisor is asking me to explain why certain households were dropped from the food programme after the last recalculation — where do I find that information in the system?",
+      "weight": 4
+    },
+    {
+      "id": "enrollment-ops.review-results#4",
+      "area": "enrollment-ops",
+      "cell": "enrollment-ops.review-results",
+      "q": "Someone has filed an appeal saying they should qualify for the cash transfer — how do I check which eligibility criteria they failed so I can respond to their complaint?",
+      "weight": 4
+    },
+    {
+      "id": "disbursement-ops.create-cycle#1",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.create-cycle",
+      "q": "How do I start a new payment run for this month's cash transfer program — where do I go in the system to create a disbursement cycle?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.create-cycle#2",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.create-cycle",
+      "q": "When I create a disbursement cycle, does the system automatically pull in all the eligible beneficiaries, or do I have to add them manually?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.create-cycle#3",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.create-cycle",
+      "q": "I'm setting up a cycle for an in-kind voucher program, not a cash transfer — is the process for creating the cycle any different from what I normally do?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.create-cycle#4",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.create-cycle",
+      "q": "After I create the cycle, how do I know the payment list is ready — is there a status I should see before I can move it forward?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.approve-payments#1",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.approve-payments",
+      "q": "I'm the supervisor who has to sign off on payments before they go out — where in the system do I go to review and approve the payment list?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.approve-payments#2",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.approve-payments",
+      "q": "Our program uses a maker-checker setup where one officer prepares the payments and I approve them. If I was the one who created the cycle, am I allowed to approve it too, or does it have to be a different person?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.approve-payments#3",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.approve-payments",
+      "q": "Can I approve most of the payments in a cycle but put a hold on a few specific ones, or is it all-or-nothing?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.approve-payments#4",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.approve-payments",
+      "q": "Our small pilot program doesn't go through a formal approval step — is there a way to send payments directly without the approval stage, or do we always need someone to approve first?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.handle-returned-payment#1",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.handle-returned-payment",
+      "q": "The bank sent back a file saying some payments were rejected — where in the system can I see which beneficiaries' payments bounced and why?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.handle-returned-payment#2",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.handle-returned-payment",
+      "q": "I can see a payment is marked as returned but I don't understand the reason code the bank gave. Is there somewhere in the system that explains what the code means?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.handle-returned-payment#3",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.handle-returned-payment",
+      "q": "Once I've corrected a beneficiary's bank account details, how do I re-send just their payment without creating a whole new disbursement cycle for everyone?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.handle-returned-payment#4",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.handle-returned-payment",
+      "q": "One beneficiary's payment has been returned twice in a row — is there a way to flag their record so someone reviews it before we try to pay them again?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.reconcile-settlement#1",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.reconcile-settlement",
+      "q": "The bank sends me a settlement report every morning — how do I upload it into the system so it can be matched against our disbursement records?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.reconcile-settlement#2",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.reconcile-settlement",
+      "q": "After reconciliation, I can see some payments are still showing as unreconciled. What does that mean and what am I supposed to do about them?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.reconcile-settlement#3",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.reconcile-settlement",
+      "q": "Our system shows a payment as successful, but the bank's report says they never received it. How do I handle that discrepancy in the reconciliation?",
+      "weight": 5
+    },
+    {
+      "id": "disbursement-ops.reconcile-settlement#4",
+      "area": "disbursement-ops",
+      "cell": "disbursement-ops.reconcile-settlement",
+      "q": "Is reconciliation something I have to trigger manually each day, or does the system do it automatically once I upload the settlement file?",
+      "weight": 5
+    },
+    {
+      "id": "bridge-ops.submit-batch#1",
+      "area": "bridge-ops",
+      "cell": "bridge-ops.submit-batch",
+      "q": "How do I send the approved payment batch to the bank through G2P Bridge? Is there a button I click or does it go automatically?",
+      "weight": 4
+    },
+    {
+      "id": "bridge-ops.submit-batch#2",
+      "area": "bridge-ops",
+      "cell": "bridge-ops.submit-batch",
+      "q": "I have a cash transfer batch that's been approved in the payment module — what steps do I take in G2P Bridge to actually push those payments out to the bank?",
+      "weight": 4
+    },
+    {
+      "id": "bridge-ops.submit-batch#3",
+      "area": "bridge-ops",
+      "cell": "bridge-ops.submit-batch",
+      "q": "We run a government pension program and the payment list is ready. How do I submit it through G2P Bridge so the bank can process the disbursements?",
+      "weight": 4
+    },
+    {
+      "id": "bridge-ops.submit-batch#4",
+      "area": "bridge-ops",
+      "cell": "bridge-ops.submit-batch",
+      "q": "Before I send a batch through G2P Bridge, is there anything I need to check or set up, or can I just submit it as soon as the payments are approved?",
+      "weight": 4
+    },
+    {
+      "id": "bridge-ops.track-batch-status#1",
+      "area": "bridge-ops",
+      "cell": "bridge-ops.track-batch-status",
+      "q": "How do I check in G2P Bridge whether the bank has processed a disbursement batch I sent?",
+      "weight": 4
+    },
+    {
+      "id": "bridge-ops.track-batch-status#2",
+      "area": "bridge-ops",
+      "cell": "bridge-ops.track-batch-status",
+      "q": "A beneficiary from our social transfer program is saying she never received her payment. How do I look up just her payment in G2P Bridge to see what happened?",
+      "weight": 4
+    },
+    {
+      "id": "bridge-ops.track-batch-status#3",
+      "area": "bridge-ops",
+      "cell": "bridge-ops.track-batch-status",
+      "q": "Where in G2P Bridge can I see a breakdown of which payments in a batch are done, which are still pending, and which the bank rejected?",
+      "weight": 4
+    },
+    {
+      "id": "bridge-ops.track-batch-status#4",
+      "area": "bridge-ops",
+      "cell": "bridge-ops.track-batch-status",
+      "q": "How long does it take for G2P Bridge to get a response back from the bank, and where do I go to check once that response comes in?",
+      "weight": 4
+    },
+    {
+      "id": "bridge-ops.retry-failed-payments#1",
+      "area": "bridge-ops",
+      "cell": "bridge-ops.retry-failed-payments",
+      "q": "Some payments in my batch came back as failed from the bank. How do I resend only those failed ones without accidentally paying the successful ones again?",
+      "weight": 4
+    },
+    {
+      "id": "bridge-ops.retry-failed-payments#2",
+      "area": "bridge-ops",
+      "cell": "bridge-ops.retry-failed-payments",
+      "q": "The bank rejected a few beneficiaries in our pension batch because their account numbers were wrong. I've corrected the accounts — how do I resubmit just those specific payments?",
+      "weight": 4
+    },
+    {
+      "id": "bridge-ops.retry-failed-payments#3",
+      "area": "bridge-ops",
+      "cell": "bridge-ops.retry-failed-payments",
+      "q": "If I retry a failed batch in G2P Bridge, is there any risk that beneficiaries who already received their money will get a duplicate payment?",
+      "weight": 4
+    },
+    {
+      "id": "bridge-ops.retry-failed-payments#4",
+      "area": "bridge-ops",
+      "cell": "bridge-ops.retry-failed-payments",
+      "q": "Where in G2P Bridge do I go to see which individual payments failed and then trigger a retry for only those?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.beneficiary-self-service-fa#1",
+      "area": "spar-ops",
+      "cell": "spar-ops.beneficiary-self-service-fa",
+      "q": "A beneficiary just called saying their payment went to the wrong account. How can they log in and update their bank details themselves without coming to our office?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.beneficiary-self-service-fa#2",
+      "area": "spar-ops",
+      "cell": "spar-ops.beneficiary-self-service-fa",
+      "q": "Where does a beneficiary go to register their bank account the first time so that payments actually reach them?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.beneficiary-self-service-fa#3",
+      "area": "spar-ops",
+      "cell": "spar-ops.beneficiary-self-service-fa",
+      "q": "One of our beneficiaries doesn't have internet access at home — is there any other way they can register or change their bank account, like through a phone or a field agent?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.beneficiary-self-service-fa#4",
+      "area": "spar-ops",
+      "cell": "spar-ops.beneficiary-self-service-fa",
+      "q": "A beneficiary switched banks and wants to change their account number before the next payment run. What are the exact steps they follow on the beneficiary portal to do that?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.bulk-link-fa#1",
+      "area": "spar-ops",
+      "cell": "spar-ops.bulk-link-fa",
+      "q": "We enrolled 4,000 new beneficiaries through a field survey and collected their bank details on paper. What is the process to load all those bank accounts into SPAR at once instead of entering them one by one?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.bulk-link-fa#2",
+      "area": "spar-ops",
+      "cell": "spar-ops.bulk-link-fa",
+      "q": "What file format or template do I need to prepare when uploading bank account details for a large batch of beneficiaries?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.bulk-link-fa#3",
+      "area": "spar-ops",
+      "cell": "spar-ops.bulk-link-fa",
+      "q": "Some of our beneficiaries are elderly and cannot use the portal at all. Can I as the program officer upload their financial address on their behalf, and if so, how?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.bulk-link-fa#4",
+      "area": "spar-ops",
+      "cell": "spar-ops.bulk-link-fa",
+      "q": "After a mass registration drive, I have a spreadsheet with account numbers for hundreds of people. Is there a way to import that whole spreadsheet into SPAR in one go, and what can go wrong if some entries are wrong?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.partner-api-update-fa#1",
+      "area": "spar-ops",
+      "cell": "spar-ops.partner-api-update-fa",
+      "q": "Our partner bank told us they can send beneficiary account details directly from their own system into SPAR. Is that actually possible and what do we need to do on our side to allow it?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.partner-api-update-fa#2",
+      "area": "spar-ops",
+      "cell": "spar-ops.partner-api-update-fa",
+      "q": "A mobile money provider wants to automatically push wallet addresses for our beneficiaries whenever those people open a wallet with them. How do we set that up?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.partner-api-update-fa#3",
+      "area": "spar-ops",
+      "cell": "spar-ops.partner-api-update-fa",
+      "q": "How do I give a bank or payment partner permission to update financial addresses in SPAR on behalf of our beneficiaries — is there a setting or an approval I need to configure?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.partner-api-update-fa#4",
+      "area": "spar-ops",
+      "cell": "spar-ops.partner-api-update-fa",
+      "q": "We want to stop collecting bank details manually and instead have our partner bank send them directly into SPAR. What needs to be in place before that can happen?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.manage-dfsp-directory#1",
+      "area": "spar-ops",
+      "cell": "spar-ops.manage-dfsp-directory",
+      "q": "A beneficiary says their mobile money provider is not showing up in the list when they try to register their financial address. How do I add that provider so beneficiaries can select it?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.manage-dfsp-directory#2",
+      "area": "spar-ops",
+      "cell": "spar-ops.manage-dfsp-directory",
+      "q": "A new bank joined our national payment network last month. What do I need to do in SPAR so beneficiaries at that bank can start registering their accounts?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.manage-dfsp-directory#3",
+      "area": "spar-ops",
+      "cell": "spar-ops.manage-dfsp-directory",
+      "q": "Several beneficiaries are complaining they cannot find their bank branch when registering — apparently the bank updated its branch codes. Where do I go to fix the branch information in the system?",
+      "weight": 4
+    },
+    {
+      "id": "spar-ops.manage-dfsp-directory#4",
+      "area": "spar-ops",
+      "cell": "spar-ops.manage-dfsp-directory",
+      "q": "How do I see the current list of banks and wallet providers available to beneficiaries, and what is the process to remove one that has shut down?",
+      "weight": 4
+    },
+    {
+      "id": "access-ops.beneficiary-login-national-id#1",
+      "area": "access-ops",
+      "cell": "access-ops.beneficiary-login-national-id",
+      "q": "A beneficiary is calling to say they can't sign in to the self-service portal with their national ID number. What should I check first to help them?",
+      "weight": 3
+    },
+    {
+      "id": "access-ops.beneficiary-login-national-id#2",
+      "area": "access-ops",
+      "cell": "access-ops.beneficiary-login-national-id",
+      "q": "How do I turn on OTP login for beneficiaries in our program? Is there a setting I need to switch on somewhere in the system?",
+      "weight": 3
+    },
+    {
+      "id": "access-ops.beneficiary-login-national-id#3",
+      "area": "access-ops",
+      "cell": "access-ops.beneficiary-login-national-id",
+      "q": "We're going live with eSignet authentication next week. What do I need to configure in the portal before beneficiaries can actually use it to sign in?",
+      "weight": 3
+    },
+    {
+      "id": "access-ops.beneficiary-login-national-id#4",
+      "area": "access-ops",
+      "cell": "access-ops.beneficiary-login-national-id",
+      "q": "A beneficiary has their MOSIP ID card but keeps getting a login error on the portal. Is the problem on the MOSIP side or something I need to fix in my system?",
+      "weight": 3
+    },
+    {
+      "id": "access-ops.issue-verify-credential#1",
+      "area": "access-ops",
+      "cell": "access-ops.issue-verify-credential",
+      "q": "How do I issue a digital credential to a beneficiary after they're approved? Where in the system do I go to do that?",
+      "weight": 3
+    },
+    {
+      "id": "access-ops.issue-verify-credential#2",
+      "area": "access-ops",
+      "cell": "access-ops.issue-verify-credential",
+      "q": "A beneficiary showed up at the distribution point but the field worker says their entitlement card isn't being accepted. How do I check whether their credential is still valid?",
+      "weight": 3
+    },
+    {
+      "id": "access-ops.issue-verify-credential#3",
+      "area": "access-ops",
+      "cell": "access-ops.issue-verify-credential",
+      "q": "What is 4sure and how does the field worker use it to verify a beneficiary's credential before handing out benefits?",
+      "weight": 3
+    },
+    {
+      "id": "access-ops.issue-verify-credential#4",
+      "area": "access-ops",
+      "cell": "access-ops.issue-verify-credential",
+      "q": "A beneficiary lost their phone and needs their credential reissued. What are the steps I follow to give them a new one?",
+      "weight": 3
+    },
+    {
+      "id": "grm-ops.register-grievance#1",
+      "area": "grm-ops",
+      "cell": "grm-ops.register-grievance",
+      "q": "A beneficiary walked into our office saying their payment was wrong — how do I log their complaint in the system?",
+      "weight": 3
+    },
+    {
+      "id": "grm-ops.register-grievance#2",
+      "area": "grm-ops",
+      "cell": "grm-ops.register-grievance",
+      "q": "A beneficiary called our helpline about a problem with their registration. How do I record their grievance while I have them on the phone?",
+      "weight": 3
+    },
+    {
+      "id": "grm-ops.register-grievance#3",
+      "area": "grm-ops",
+      "cell": "grm-ops.register-grievance",
+      "q": "Can a beneficiary file their own complaint through the self-service portal, or does an operator have to enter it on their behalf?",
+      "weight": 3
+    },
+    {
+      "id": "grm-ops.register-grievance#4",
+      "area": "grm-ops",
+      "cell": "grm-ops.register-grievance",
+      "q": "I am out on a field visit and a community member wants to raise a complaint. Can I register their grievance on the spot, or do they have to come to the office?",
+      "weight": 3
+    },
+    {
+      "id": "grm-ops.triage-resolve#1",
+      "area": "grm-ops",
+      "cell": "grm-ops.triage-resolve",
+      "q": "A new grievance just came in — how do I decide what category and priority to give it before passing it on?",
+      "weight": 3
+    },
+    {
+      "id": "grm-ops.triage-resolve#2",
+      "area": "grm-ops",
+      "cell": "grm-ops.triage-resolve",
+      "q": "How do I assign a grievance case to a specific officer or department so they know it is their responsibility to follow up?",
+      "weight": 3
+    },
+    {
+      "id": "grm-ops.triage-resolve#3",
+      "area": "grm-ops",
+      "cell": "grm-ops.triage-resolve",
+      "q": "One of my officers has finished looking into a complaint and the beneficiary is satisfied — what steps do I take in the system to mark it resolved and close the case?",
+      "weight": 3
+    },
+    {
+      "id": "grm-ops.triage-resolve#4",
+      "area": "grm-ops",
+      "cell": "grm-ops.triage-resolve",
+      "q": "How can I see which grievance cases are still open and check if any have gone past their deadline without a response?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.programme-reports-export#1",
+      "area": "admin-ops",
+      "cell": "admin-ops.programme-reports-export",
+      "q": "How do I download a list of all approved beneficiaries in my cash transfer programme as a CSV file?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.programme-reports-export#2",
+      "area": "admin-ops",
+      "cell": "admin-ops.programme-reports-export",
+      "q": "Where do I go to export the disbursement summary for this month so I can send it to the ministry?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.programme-reports-export#3",
+      "area": "admin-ops",
+      "cell": "admin-ops.programme-reports-export",
+      "q": "Can I get a report showing only the beneficiaries who actually received payment in the last food voucher cycle — not everyone who enrolled, just those who were paid?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.programme-reports-export#4",
+      "area": "admin-ops",
+      "cell": "admin-ops.programme-reports-export",
+      "q": "How do I export a report of all rejected applicants from the last enrollment round to share with our donor?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.dashboards-monitoring#1",
+      "area": "admin-ops",
+      "cell": "admin-ops.dashboards-monitoring",
+      "q": "Where do I check how many payments went out today and how many are still pending or failed?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.dashboards-monitoring#2",
+      "area": "admin-ops",
+      "cell": "admin-ops.dashboards-monitoring",
+      "q": "Is there a screen that shows me the overall progress of our current enrollment campaign — like how many people have been registered so far compared to our target?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.dashboards-monitoring#3",
+      "area": "admin-ops",
+      "cell": "admin-ops.dashboards-monitoring",
+      "q": "How do I see at a glance which payment batches are stuck or failed so I can follow up with the bank?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.dashboards-monitoring#4",
+      "area": "admin-ops",
+      "cell": "admin-ops.dashboards-monitoring",
+      "q": "Where can I find a summary of how many open grievances we have right now across the whole programme?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.add-staff-user-roles#1",
+      "area": "admin-ops",
+      "cell": "admin-ops.add-staff-user-roles",
+      "q": "How do I create a login for a new data entry officer who just joined our team?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.add-staff-user-roles#2",
+      "area": "admin-ops",
+      "cell": "admin-ops.add-staff-user-roles",
+      "q": "One of our staff has been promoted to supervisor — where do I go to update their access so they can approve records?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.add-staff-user-roles#3",
+      "area": "admin-ops",
+      "cell": "admin-ops.add-staff-user-roles",
+      "q": "I need to give a colleague access to view beneficiary records but not make any changes — how do I set that up?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.add-staff-user-roles#4",
+      "area": "admin-ops",
+      "cell": "admin-ops.add-staff-user-roles",
+      "q": "How do I add a new user who should only handle grievances and not have access to the payments section at all?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.review-audit-trail#1",
+      "area": "admin-ops",
+      "cell": "admin-ops.review-audit-trail",
+      "q": "A beneficiary is saying someone changed their bank account details without their knowledge — how do I find out who made that change and when?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.review-audit-trail#2",
+      "area": "admin-ops",
+      "cell": "admin-ops.review-audit-trail",
+      "q": "How do I see a log of everything a specific staff member did in the system over the past two weeks?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.review-audit-trail#3",
+      "area": "admin-ops",
+      "cell": "admin-ops.review-audit-trail",
+      "q": "Where can I check whether a payment batch was approved by the right person before it was sent out?",
+      "weight": 3
+    },
+    {
+      "id": "admin-ops.review-audit-trail#4",
+      "area": "admin-ops",
+      "cell": "admin-ops.review-audit-trail",
+      "q": "We have an external audit next month and they need a record of all changes made to beneficiary records over the last three months — where do I pull that from?",
+      "weight": 3
+    }
+  ]
+}

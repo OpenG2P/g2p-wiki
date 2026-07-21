@@ -17,6 +17,8 @@ import { mirrorPlaybooks } from "./mirror/playbooks.js";
 import { elicitScan } from "./elicit/scan.js";
 import { elicitGuide } from "./elicit/guide.js";
 import { elicitSynthesise } from "./elicit/synthesise.js";
+import { elicitPersonaGenerate } from "./elicit/persona.js";
+import { elicitTriage } from "./elicit/triage.js";
 import { error } from "./util/log.js";
 
 const USAGE = `
@@ -129,6 +131,8 @@ async function main(): Promise<void> {
     if (sub === "scan") return await elicitScan();
     if (sub === "guide") return await elicitGuide();
     if (sub === "synthesise" || sub === "synthesize") return await elicitSynthesise();
+    if (sub === "persona-generate") return await elicitPersonaGenerate();
+    if (sub === "triage") return await elicitTriage();
     error(`Unknown elicit target: ${sub}`);
     console.log(USAGE);
     process.exitCode = 1;

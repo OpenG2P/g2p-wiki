@@ -94,6 +94,9 @@ export interface GapRecord {
   // ── committed work (source-fix only, after human-approved rollup) ──
   jira: { key: string; epic: string } | null;
   resolved_by: string | null; // wiki page / commit / PR that closed it
+
+  // ── triage output (set by `elicit triage`) ──
+  triage_rationale?: string; // one-line why this sink was chosen
 }
 
 /**
