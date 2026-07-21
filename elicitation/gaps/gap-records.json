@@ -1,7 +1,7 @@
 [
   {
     "id": "operator-registry-ops.search-view-record#1",
-    "title": "How a program/registry administrator uses the OpenG2P Registry (Social Registry/OpenSPP-based) admin UI to search or filter beneficiaries by national ID, rather than SPAR's financial-address resolution API.",
+    "title": "How to use the Registry (OpenSPP/OpenG2P Registry) search/lookup UI or API to find a beneficiary record by their national ID.",
     "question": "How do I look up a specific beneficiary in the registry? I have their national ID number.",
     "source": "persona-elicitation",
     "persona": "operator",
@@ -18,54 +18,111 @@
         "fetched": true
       },
       {
+        "slug": "source-gitbook-spar-user-guides-self-update-id-with-financial-address-information",
+        "score": 0.03178,
+        "fetched": true
+      },
+      {
         "slug": "source-gitbook-spar-features-spar-self-service",
         "score": 0.03105,
         "fetched": true
       },
       {
-        "slug": "source-gitbook-spar-readme",
-        "score": 0.02778,
-        "fetched": true
-      },
-      {
-        "slug": "source-gitbook-spar-user-guides-self-update-id-with-financial-address-information",
-        "score": 0.03178,
-        "fetched": false
-      },
-      {
-        "slug": "source-gitbook-platform-platform-services-vc-issuance-registry-data-connector",
-        "score": 0.03105,
-        "fetched": false
-      },
-      {
         "slug": "source-gitbook-spar-user-guides-admin-guide-to-link-id-with-financial-address-information",
         "score": 0.02976,
-        "fetched": false
+        "fetched": true
       },
       {
         "slug": "entity-spar",
         "score": 0.02932,
+        "fetched": true
+      },
+      {
+        "slug": "source-gitbook-platform-platform-services-vc-issuance-registry-data-connector",
+        "score": 0.0308,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-blogs-dynamic-registry-a-foundation-for-effective-g2p-delivery",
+        "score": 0.02947,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-utilities-and-tools-beneficiary-portal-readme",
+        "score": 0.02847,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-pbms-readme",
+        "score": 0.02837,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-products-registry-registry-versions-registry-platform-release-notes-v1-0-0",
+        "score": 0.02837,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-pbms-features-decoupled-yet-registry-aware",
+        "score": 0.0283,
         "fetched": false
       }
     ],
-    "answer_excerpt": "To look up a specific beneficiary in the OpenG2P registry using their national ID number, you can use the **SPAR Mapper** (ID Account Mapper) component. Here's how:\n\n1. **SPAR Mapper**:\n   - The SPAR Mapper maintains a one-to-one mapping between a beneficiary's national ID and their financial address (e.g., bank account or mobile wallet).\n   - It exposes a G2P Connect-compliant API endpoint called `resolve`, which allows you to query the financial address associated with a given national ID.\n   - The API is typically consumed by systems like PBMS (Program and Beneficiary Management System) or G2P Bridge to resolve beneficiary IDs into financial addresses for disbursements.\n\n2. **How to Use**:\n   - If you are a partner system or an administrator, you can call the `resolve` API endpoint of t",
+    "answer_excerpt": "To look up a specific beneficiary in the OpenG2P registry using their national ID number, you can use the **SPAR (Social Payments Address Repository)** module, which maintains mappings between beneficiary IDs (such as national IDs) and financial addresses (like bank accounts or mobile wallets). Here’s how you can do it:\n\n### Steps to Look Up a Beneficiary:\n1. **Access the SPAR Mapper API**:\n   - The SPAR Mapper provides an API endpoint (`/mapper/resolve`) to resolve a beneficiary's national ID to their financial address.\n   - This API is typically consumed by trusted systems like G2P Bridge or PBMS.\n\n2. **Use the Resolve Endpoint**:\n   - Send a request to the `/mapper/resolve` endpoint with the beneficiary's national ID in the request body.\n   - The API will return the financial address (e",
     "critic": {
       "verdict": "failed",
-      "reason": "The answer describes the SPAR Mapper's ID-to-financial-address resolve API instead of explaining how to search for a beneficiary in the Registry module using an admin UI or beneficiary search feature, and gives API-only steps that a non-engineer operator cannot act on."
+      "reason": "The operator wants to search the registry UI for a beneficiary by national ID, but the answer misidentifies the question as a SPAR financial-address resolution API lookup and never explains how to search/find a beneficiary record in the Registry module itself."
     },
     "model": "deepseek/deepseek-chat",
     "candidate_pages": [
       "source-gitbook-spar-features-spar-mapper",
+      "source-gitbook-spar-user-guides-self-update-id-with-financial-address-information",
       "source-gitbook-spar-features-spar-self-service",
-      "source-gitbook-spar-readme"
+      "source-gitbook-spar-user-guides-admin-guide-to-link-id-with-financial-address-information",
+      "entity-spar"
     ],
     "sink": "source-fix",
     "target": "GitBook operator guide: registry — search and view a beneficiary record by national ID",
     "priority": 30,
     "status": "triaged",
     "jira": null,
+    "resolved_by": null
+  },
+  {
+    "id": "evaluator-eval-overview.what-is-openg2p#2",
+    "title": "The core problem OpenG2P solves: disparate, siloed registries and disbursement systems across ministries/programmes causing duplicate beneficiary data, inclusion/exclusion errors, and inefficient fragmented payment processes — which a shared, interoperable G2P platform consolidates.",
+    "question": "We run several social protection programmes across different ministries. What problem is OpenG2P actually designed to solve for governments in our position?",
+    "source": "persona-elicitation",
+    "persona": "evaluator",
+    "surfaced": "2026-07-21, persona-elicitation run (evaluator)",
+    "demand": {
+      "count": 1,
+      "thumbs_up": 0,
+      "thumbs_down": 1
+    },
+    "retrieval_trace": [
+      {
+        "slug": "source-gitbook-readme",
+        "score": 0,
+        "fetched": true
+      }
+    ],
+    "answer_excerpt": "OpenG2P is designed to help governments and humanitarian agencies deliver social benefits efficiently and securely. It addresses several key challenges faced by governments running multiple social protection programs across different ministries:\n\n1. **Modular and Interoperable Architecture**: OpenG2P provides four primary modules that can be used standalone or together:\n   - **Dynamic Registry**: Manages beneficiary data dynamically, ensuring accurate and up-to-date records.\n   - **Program and Beneficiary Management System (PBMS)**: Handles program definitions, eligibility, and disbursement cycles.\n   - **Social Payments Account Registry (SPAR)**: Maps beneficiary identities to financial accounts for seamless payments.\n   - **G2P Disbursement Bridge**: Facilitates digital cash transfers an",
+    "critic": {
+      "verdict": "failed",
+      "reason": "The answer describes OpenG2P's modules and features rather than the actual problem it solves (fragmented, siloed per-ministry beneficiary/payment systems leading to duplication, exclusion errors, and inefficiency), so it never names the specific pain point relevant to running multiple programmes across ministries."
+    },
+    "model": "deepseek/deepseek-chat",
+    "candidate_pages": [
+      "source-gitbook-readme"
+    ],
+    "sink": "synthesis-fix",
+    "target": "source-gitbook-readme",
+    "priority": 30,
+    "status": "triaged",
+    "jira": null,
     "resolved_by": null,
-    "triage_rationale": "No registry-module UI page ranked or was opened; retrieval latched onto SPAR (national-ID-to-financial-address) pages because they mention national IDs, revealing that operator-facing beneficiary-search documentation for the Registry admin UI is entirely absent from the wiki."
+    "triage_rationale": "The source page was opened (rank 0) but synthesis extracted a feature list instead of the upstream problem framing (siloed per-ministry systems → duplication, exclusion, inefficiency); the page should be regenerated with an explicit problem-first lens."
   },
   {
     "id": "operator-registry-ops.search-view-record#4",
@@ -279,5 +336,221 @@
     "jira": null,
     "resolved_by": null,
     "triage_rationale": "The model opened only generic wiki pages (concept-approval-workflow, entity-awe, AWE platform spec) while the three highest-scoring registry-specific pages — change-management-and-approval-workflow (0.03202), multi-level-approval-workflow (0.03012), and registry-design-awe-integration (0.03002) — were all ranked but never fetched, yielding generic AWE theory instead of registry-specific approver identity and UI steps."
+  },
+  {
+    "id": "operator-registry-ops.search-view-record#2",
+    "title": "Concrete list of alternate lookup fields (national ID/registration number, phone number, date of birth, address, household ID) and how to use them in the actual search UI.",
+    "question": "A beneficiary came to the counter saying their record is wrong, but I can't find them by name — what other ways can I search for them?",
+    "source": "persona-elicitation",
+    "persona": "operator",
+    "surfaced": "2026-07-21, persona-elicitation run (operator)",
+    "demand": {
+      "count": 1,
+      "thumbs_up": 0,
+      "thumbs_down": 0
+    },
+    "retrieval_trace": [
+      {
+        "slug": "source-gitbook-products-registry-registry-features-dynamic-ui-rendering",
+        "score": 0,
+        "fetched": true
+      },
+      {
+        "slug": "source-gitbook-products-registry-registry-features-rbac-roles-and-permissions",
+        "score": 0,
+        "fetched": true
+      },
+      {
+        "slug": "source-gitbook-products-registry-registry-features-metadata-driven-extensibility",
+        "score": 0,
+        "fetched": true
+      },
+      {
+        "slug": "entity-pbms",
+        "score": 0.032,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-pbms-developer-zone-tech-guides-registry-database-contract",
+        "score": 0.032,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-spar-features-spar-self-service",
+        "score": 0.02947,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-products-registry-registry-design-record-level-permissions",
+        "score": 0.02872,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-utilities-and-tools-beneficiary-portal-readme",
+        "score": 0.0283,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-pbms-features-decoupled-yet-registry-aware",
+        "score": 0.02762,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-consent-management-partner-integration-guide",
+        "score": 0.02721,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-pbms-developer-zone-tech-guides-registry-connectors-key-components",
+        "score": 0.02643,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-pbms-readme",
+        "score": 0.02592,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-pbms-design-workflow-design",
+        "score": 0.02579,
+        "fetched": false
+      }
+    ],
+    "answer_excerpt": "Here are the key methods to search for a beneficiary record in the OpenG2P Registry when the name search fails:\n\n### 1. **Dynamic UI Rendering**\nThe Registry platform supports dynamic form rendering based on JSON schema, allowing you to search by various fields such as:\n- **Unique IDs**: Beneficiary ID, household ID, or other unique identifiers.\n- **Program Enrollment**: Filter by programs the beneficiary is enrolled in.\n- **Location**: Search by geographic or administrative boundaries.\n- **Custom Fields**: Use any additional fields configured in the registry.\n\n[Learn more about Dynamic UI Rendering](https://docs.openg2p.org/latest/products/registry/registry/features/dynamic-ui-rendering).\n\n---\n\n### 2. **RBAC Roles and Permissions**\nDepending on your role, you may have access to advanced s",
+    "critic": {
+      "verdict": "partial",
+      "reason": "Answer describes generic search capabilities and feature pages but gives no concrete alternate identifiers (e.g. ID number, phone number, address, household/family ID) the operator can actually type into the search box, instead pointing to abstract 'dynamic UI' and 'metadata' feature docs without actionable specifics."
+    },
+    "model": "deepseek/deepseek-chat",
+    "candidate_pages": [
+      "source-gitbook-products-registry-registry-features-dynamic-ui-rendering",
+      "source-gitbook-products-registry-registry-features-rbac-roles-and-permissions",
+      "source-gitbook-products-registry-registry-features-metadata-driven-extensibility"
+    ],
+    "sink": "source-fix",
+    "target": "GitBook operator guide: registry search — alternate identifiers",
+    "priority": 10,
+    "status": "triaged",
+    "jira": null,
+    "resolved_by": null
+  },
+  {
+    "id": "operator-registry-ops.update-status#2",
+    "title": "The exact beneficiary status field/values (e.g., a specific 'Suspended' or 'On Hold' enrollment status) and the concrete UI/API steps to change it, sourced from PBMS beneficiary status management documentation rather than inferred from workflow-design content.",
+    "question": "We need to temporarily suspend a beneficiary who is under investigation without removing them from the program — how do I change their status?",
+    "source": "persona-elicitation",
+    "persona": "operator",
+    "surfaced": "2026-07-21, persona-elicitation run (operator)",
+    "demand": {
+      "count": 1,
+      "thumbs_up": 0,
+      "thumbs_down": 0
+    },
+    "retrieval_trace": [
+      {
+        "slug": "source-gitbook-pbms-design-workflow-design",
+        "score": 0.032,
+        "fetched": true
+      },
+      {
+        "slug": "source-gitbook-products-g2p-bridge-features-notification-to-partners-and-beneficiaries",
+        "score": 0.03037,
+        "fetched": false
+      },
+      {
+        "slug": "entity-pbms",
+        "score": 0.03012,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-pbms-developer-zone-api-reference-beneficiary-portal-apis",
+        "score": 0.03008,
+        "fetched": false
+      },
+      {
+        "slug": "source-gitbook-products-g2p-bridge-features-funds-management",
+        "score": 0.02683,
+        "fetched": false
+      }
+    ],
+    "answer_excerpt": "To temporarily suspend a beneficiary under investigation without removing them from the program, you can use the **Programme and Beneficiary Management System (PBMS)** workflow in OpenG2P. Here's how:\n\n1. **Access the Beneficiary List**:\n   - Navigate to the relevant beneficiary list in PBMS where the beneficiary is enrolled.\n\n2. **Update Beneficiary Status**:\n   - Locate the beneficiary in the list and update their status to \"Suspended\" or a similar status that indicates they are under investigation. This can typically be done through the UI by selecting the beneficiary and choosing the appropriate status option.\n\n3. **Workflow Stages**:\n   - The PBMS workflow allows for multi-stage approval processes. If the suspension requires approval, ensure the change is submitted through the workflo",
+    "critic": {
+      "verdict": "partial",
+      "reason": "The answer gives generic, hedged UI guesses ('typically', 'similar status') rather than confirmed concrete steps or exact status field/values, and doesn't verify these against actual PBMS status-management docs since only the workflow-design page was opened."
+    },
+    "model": "deepseek/deepseek-chat",
+    "candidate_pages": [
+      "source-gitbook-pbms-design-workflow-design"
+    ],
+    "sink": "synthesis-fix",
+    "target": "entity-pbms",
+    "priority": 10,
+    "status": "triaged",
+    "jira": null,
+    "resolved_by": null
+  },
+  {
+    "id": "evaluator-eval-overview.modules-capabilities#3",
+    "title": "Verified sourcing from the actual PBMS and SPAR wiki/repo pages confirming the technical details and correct links, rather than mismatched citations.",
+    "question": "I've heard mentions of a social registry, a payments module, and something called SPAR — how do these pieces fit together, and do we have to take all of them or can we pick what we need?",
+    "source": "persona-elicitation",
+    "persona": "evaluator",
+    "surfaced": "2026-07-21, persona-elicitation run (evaluator)",
+    "demand": {
+      "count": 1,
+      "thumbs_up": 0,
+      "thumbs_down": 0
+    },
+    "retrieval_trace": [
+      {
+        "slug": "concept-openg2p-modules",
+        "score": 0,
+        "fetched": true
+      }
+    ],
+    "answer_excerpt": "OpenG2P is designed as a modular platform where you can adopt components incrementally. Here's how the core modules you mentioned fit together:\n\n1. **Registry** (Social Registry)\n   - Acts as the authoritative record of beneficiaries and their attributes\n   - Domain-specific variants exist (e.g., Farmer Registry, National Social Registry)\n   - Handles enrollment, verification, and data management\n   - [Registry documentation](https://github.com/OpenG2P/farmer-registry/blob/03eb3cad247750a8f7881beefb88105ebde0c9bd/README.md)\n\n2. **PBMS** (Programme and Benefits Management System)\n   - Manages program definitions, eligibility rules, and disbursement authorization\n   - Built on Odoo with Celery for async processing\n   - Hands off approved payment lists to G2P Bridge\n   - [PBMS architecture](h",
+    "critic": {
+      "verdict": "partial",
+      "reason": "The answer gives a plausible module breakdown and directly claims modularity is supported, but its citations don't match their claims (e.g., the 'PBMS architecture' link points to the consent-manager README, not PBMS) and only one low-score wiki page was actually retrieved, so the specific technical details (Odoo/Celery for PBMS, G2P Connect Account Mapper API for SPAR) appear unsourced/fabricated rather than grounded in retrieved docs."
+    },
+    "model": "deepseek/deepseek-chat",
+    "candidate_pages": [
+      "concept-openg2p-modules"
+    ],
+    "sink": "source-fix",
+    "target": "GitBook operator guide: module integration and selective adoption (wiki/concepts/concept-openg2p-modules)",
+    "priority": 10,
+    "status": "triaged",
+    "jira": null,
+    "resolved_by": null,
+    "triage_rationale": "Only one low-score page was opened and specific architectural details (Odoo/Celery in PBMS, G2P Connect Account Mapper for SPAR, mix-and-match modularity) appear fabricated, indicating the wiki lacks coverage of how Social Registry, PBMS, and SPAR integrate and whether they are independently adoptable."
+  },
+  {
+    "id": "evaluator-eval-overview.modules-capabilities#4",
+    "title": "Concrete examples of which countries/governments have deployed which OpenG2P modules in production, sourced from actual retrieved wiki content rather than generic architecture descriptions.",
+    "question": "Which parts of OpenG2P are fully built and in use by other governments today, and which are still being developed?",
+    "source": "persona-elicitation",
+    "persona": "evaluator",
+    "surfaced": "2026-07-21, persona-elicitation run (evaluator)",
+    "demand": {
+      "count": 1,
+      "thumbs_up": 0,
+      "thumbs_down": 0
+    },
+    "retrieval_trace": [],
+    "answer_excerpt": "Based on the wiki content, here's an overview of OpenG2P components currently in use and those under development:\n\n### **Fully Built and Deployed Components**\n1. **Registry Platform (Gen2)**\n   - Farmer Registry (`entity-farmer-registry`) — Domain-specific registry for agricultural populations.\n   - National Social Registry (`entity-national-social-registry`) — Prototype for national-scale social registries.\n   - Features: Dynamic UI, consent-aware data sharing, multi-level approval workflows, and cloud-native deployment.\n\n2. **Programme & Beneficiary Management System (PBMS)**\n   - Manages social protection programmes, eligibility rules, and disbursement cycles.\n   - Integrates with Sponsor Banks and supports reconciliation via MT940 format.\n\n3. **G2P Bridge**\n   - Middleware for payment ",
+    "critic": {
+      "verdict": "partial",
+      "reason": "Answer lists components but doesn't specifically identify which are actually deployed by other governments today versus OpenG2P's own reference implementation, and PAGES RETRIEVED is empty so the citations appear fabricated/unverifiable."
+    },
+    "model": "deepseek/deepseek-chat",
+    "candidate_pages": [],
+    "sink": "source-fix",
+    "target": "GitBook overview or wiki/concepts: OpenG2P production deployments and component maturity",
+    "priority": 10,
+    "status": "triaged",
+    "jira": null,
+    "resolved_by": null,
+    "triage_rationale": "Nothing was retrieved; the answer's deployment-status claims are fabricated, indicating the wiki has no page covering which components are in production use by which governments versus which remain reference implementations."
   }
 ]

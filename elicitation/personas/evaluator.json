@@ -1,0 +1,429 @@
+{
+  "persona": "evaluator",
+  "description": "a decision-maker (government department or programme lead) evaluating whether OpenG2P fits their G2P programme — capabilities, scope, fit, what it does and doesn't do. Non-technical, high level.",
+  "weight": 4,
+  "generated_by": "elicit persona-generate (taxonomy-derived)",
+  "per_cell": 4,
+  "questions": [
+    {
+      "id": "eval-overview.what-is-openg2p#1",
+      "area": "eval-overview",
+      "cell": "eval-overview.what-is-openg2p",
+      "q": "What exactly is OpenG2P — is it a software product our department would install and own, a service someone else runs for us, or something in between?",
+      "weight": 5
+    },
+    {
+      "id": "eval-overview.what-is-openg2p#2",
+      "area": "eval-overview",
+      "cell": "eval-overview.what-is-openg2p",
+      "q": "We run several social protection programmes across different ministries. What problem is OpenG2P actually designed to solve for governments in our position?",
+      "weight": 5
+    },
+    {
+      "id": "eval-overview.what-is-openg2p#3",
+      "area": "eval-overview",
+      "cell": "eval-overview.what-is-openg2p",
+      "q": "I keep hearing OpenG2P described as 'digital public infrastructure' — what does that mean in plain terms for a programme director who isn't a technologist?",
+      "weight": 5
+    },
+    {
+      "id": "eval-overview.what-is-openg2p#4",
+      "area": "eval-overview",
+      "cell": "eval-overview.what-is-openg2p",
+      "q": "Is OpenG2P a complete, ready-to-use solution, or is it more of a foundation that still requires a lot of additional building before we can go live?",
+      "weight": 5
+    },
+    {
+      "id": "eval-overview.modules-capabilities#1",
+      "area": "eval-overview",
+      "cell": "eval-overview.modules-capabilities",
+      "q": "What are the main components that come with OpenG2P — what would we actually be getting if we decided to adopt it?",
+      "weight": 5
+    },
+    {
+      "id": "eval-overview.modules-capabilities#2",
+      "area": "eval-overview",
+      "cell": "eval-overview.modules-capabilities",
+      "q": "Does OpenG2P cover the full beneficiary journey from enrolment and eligibility checking all the way through to getting payments into people's hands, or only certain parts of it?",
+      "weight": 5
+    },
+    {
+      "id": "eval-overview.modules-capabilities#3",
+      "area": "eval-overview",
+      "cell": "eval-overview.modules-capabilities",
+      "q": "I've heard mentions of a social registry, a payments module, and something called SPAR — how do these pieces fit together, and do we have to take all of them or can we pick what we need?",
+      "weight": 5
+    },
+    {
+      "id": "eval-overview.modules-capabilities#4",
+      "area": "eval-overview",
+      "cell": "eval-overview.modules-capabilities",
+      "q": "Which parts of OpenG2P are fully built and in use by other governments today, and which are still being developed?",
+      "weight": 5
+    },
+    {
+      "id": "eval-overview.value-proposition#1",
+      "area": "eval-overview",
+      "cell": "eval-overview.value-proposition",
+      "q": "We're designing a new national cash transfer programme from scratch — why would we use OpenG2P rather than procuring a commercial off-the-shelf system or commissioning a custom build from a vendor?",
+      "weight": 5
+    },
+    {
+      "id": "eval-overview.value-proposition#2",
+      "area": "eval-overview",
+      "cell": "eval-overview.value-proposition",
+      "q": "Our country already has a functioning social registry. What does OpenG2P add on top of that, and is adoption still worth it if we're not starting from zero?",
+      "weight": 5
+    },
+    {
+      "id": "eval-overview.value-proposition#3",
+      "area": "eval-overview",
+      "cell": "eval-overview.value-proposition",
+      "q": "How much faster or cheaper does OpenG2P make it to launch a programme compared to the traditional approach of tendering for a bespoke system?",
+      "weight": 5
+    },
+    {
+      "id": "eval-overview.value-proposition#4",
+      "area": "eval-overview",
+      "cell": "eval-overview.value-proposition",
+      "q": "Our programme distributes food vouchers rather than cash — is the case for OpenG2P still relevant for us, or is it mainly built around direct cash transfers?",
+      "weight": 5
+    },
+    {
+      "id": "eval-fit.programme-types#1",
+      "area": "eval-fit",
+      "cell": "eval-fit.programme-types",
+      "q": "What kinds of social protection programmes can OpenG2P actually run — is it just for cash transfers, or does it cover other types like food subsidies or pensions?",
+      "weight": 5
+    },
+    {
+      "id": "eval-fit.programme-types#2",
+      "area": "eval-fit",
+      "cell": "eval-fit.programme-types",
+      "q": "We distribute agricultural inputs and food vouchers to farmers, not cash — would OpenG2P work for an in-kind benefits programme like ours?",
+      "weight": 5
+    },
+    {
+      "id": "eval-fit.programme-types#3",
+      "area": "eval-fit",
+      "cell": "eval-fit.programme-types",
+      "q": "Our ministry manages a contributory pension scheme for civil servants. Is OpenG2P built for that kind of programme, or is it mainly for welfare and poverty-targeted transfers?",
+      "weight": 5
+    },
+    {
+      "id": "eval-fit.programme-types#4",
+      "area": "eval-fit",
+      "cell": "eval-fit.programme-types",
+      "q": "After last year's floods we struggled to get emergency payments to affected families within days. Does OpenG2P support rapid-onset disaster response, or is it designed for ongoing regular programmes?",
+      "weight": 5
+    },
+    {
+      "id": "eval-fit.suitability-assessment#1",
+      "area": "eval-fit",
+      "cell": "eval-fit.suitability-assessment",
+      "q": "How do we actually assess whether OpenG2P fits our programme before we commit? Is there a checklist or evaluation process we should go through?",
+      "weight": 5
+    },
+    {
+      "id": "eval-fit.suitability-assessment#2",
+      "area": "eval-fit",
+      "cell": "eval-fit.suitability-assessment",
+      "q": "Our eligibility rules are tied to our national poverty score and regional quotas — how would we know upfront if OpenG2P can handle those specific criteria without a lot of custom work?",
+      "weight": 5
+    },
+    {
+      "id": "eval-fit.suitability-assessment#3",
+      "area": "eval-fit",
+      "cell": "eval-fit.suitability-assessment",
+      "q": "We're a small island country with around 40,000 beneficiaries and limited government IT capacity. What questions should we be asking to decide if OpenG2P is right for our scale and context?",
+      "weight": 5
+    },
+    {
+      "id": "eval-fit.suitability-assessment#4",
+      "area": "eval-fit",
+      "cell": "eval-fit.suitability-assessment",
+      "q": "What are the most common reasons a government decides OpenG2P is not the right fit for them? I want to understand the gaps before we invest time in evaluation.",
+      "weight": 5
+    },
+    {
+      "id": "eval-fit.greenfield-vs-existing#1",
+      "area": "eval-fit",
+      "cell": "eval-fit.greenfield-vs-existing",
+      "q": "We already have a beneficiary database and a payment system that's been running for eight years. Does adopting OpenG2P mean replacing all of that, or can it work alongside what we have?",
+      "weight": 5
+    },
+    {
+      "id": "eval-fit.greenfield-vs-existing#2",
+      "area": "eval-fit",
+      "cell": "eval-fit.greenfield-vs-existing",
+      "q": "We're building a brand new social registry — nothing exists yet. Is OpenG2P well suited for a greenfield setup, and how quickly can a new programme get up and running?",
+      "weight": 5
+    },
+    {
+      "id": "eval-fit.greenfield-vs-existing#3",
+      "area": "eval-fit",
+      "cell": "eval-fit.greenfield-vs-existing",
+      "q": "Our current system is essentially a set of spreadsheets and a legacy database managed by one vendor. What does moving to OpenG2P look like in practice — how do we bring our existing beneficiary records across?",
+      "weight": 5
+    },
+    {
+      "id": "eval-fit.greenfield-vs-existing#4",
+      "area": "eval-fit",
+      "cell": "eval-fit.greenfield-vs-existing",
+      "q": "We can't afford to switch off our existing payment system overnight because payments have to keep going. Can OpenG2P be introduced gradually alongside the old system, or does it require a full cutover?",
+      "weight": 5
+    },
+    {
+      "id": "eval-scope.in-out-of-scope#1",
+      "area": "eval-scope",
+      "cell": "eval-scope.in-out-of-scope",
+      "q": "What does OpenG2P actually cover from end to end — is it a complete solution for our cash transfer programme, or just one piece of it?",
+      "weight": 4
+    },
+    {
+      "id": "eval-scope.in-out-of-scope#2",
+      "area": "eval-scope",
+      "cell": "eval-scope.in-out-of-scope",
+      "q": "Does OpenG2P handle the actual money transfers to beneficiaries, or does that happen through a separate system?",
+      "weight": 4
+    },
+    {
+      "id": "eval-scope.in-out-of-scope#3",
+      "area": "eval-scope",
+      "cell": "eval-scope.in-out-of-scope",
+      "q": "What are the things OpenG2P deliberately does not do — what would we still need to build or buy elsewhere?",
+      "weight": 4
+    },
+    {
+      "id": "eval-scope.in-out-of-scope#4",
+      "area": "eval-scope",
+      "cell": "eval-scope.in-out-of-scope",
+      "q": "We also run a case management system for our social workers — is that the kind of thing OpenG2P replaces, or is it out of scope for the platform?",
+      "weight": 4
+    },
+    {
+      "id": "eval-scope.complementary-systems#1",
+      "area": "eval-scope",
+      "cell": "eval-scope.complementary-systems",
+      "q": "What other government systems do we need to already have in place before OpenG2P can work for us?",
+      "weight": 4
+    },
+    {
+      "id": "eval-scope.complementary-systems#2",
+      "area": "eval-scope",
+      "cell": "eval-scope.complementary-systems",
+      "q": "Our country does not yet have a national ID system — does that prevent us from using OpenG2P, and how have other countries handled that gap?",
+      "weight": 4
+    },
+    {
+      "id": "eval-scope.complementary-systems#3",
+      "area": "eval-scope",
+      "cell": "eval-scope.complementary-systems",
+      "q": "Beneficiaries in our programme are paid through mobile money. Does OpenG2P connect to that directly, or do we need a separate payment system sitting between them?",
+      "weight": 4
+    },
+    {
+      "id": "eval-scope.complementary-systems#4",
+      "area": "eval-scope",
+      "cell": "eval-scope.complementary-systems",
+      "q": "If I am putting together a full budget for this programme, what else beyond OpenG2P do I need to procure or build to make disbursements actually reach people?",
+      "weight": 4
+    },
+    {
+      "id": "eval-standards.dpi-dpg#1",
+      "area": "eval-standards",
+      "cell": "eval-standards.dpi-dpg",
+      "q": "Our government's ICT policy requires us to prioritise open-source solutions — does OpenG2P qualify, and what licence does it use?",
+      "weight": 4
+    },
+    {
+      "id": "eval-standards.dpi-dpg#2",
+      "area": "eval-standards",
+      "cell": "eval-standards.dpi-dpg",
+      "q": "Is OpenG2P officially recognised as a Digital Public Good? Our donors keep asking us to show we are using DPG-certified tools.",
+      "weight": 4
+    },
+    {
+      "id": "eval-standards.dpi-dpg#3",
+      "area": "eval-standards",
+      "cell": "eval-standards.dpi-dpg",
+      "q": "When people say OpenG2P is built on Digital Public Infrastructure, what does that actually mean for a country like ours — in practical terms, not technical ones?",
+      "weight": 4
+    },
+    {
+      "id": "eval-standards.dpi-dpg#4",
+      "area": "eval-standards",
+      "cell": "eval-standards.dpi-dpg",
+      "q": "If we adopt OpenG2P, can we tell our parliament and oversight bodies that it meets international open-standards requirements for government software?",
+      "weight": 4
+    },
+    {
+      "id": "eval-standards.interoperability#1",
+      "area": "eval-standards",
+      "cell": "eval-standards.interoperability",
+      "q": "We already have a national ID system that is not MOSIP — can OpenG2P still verify beneficiary identity against it, or does it only work with MOSIP?",
+      "weight": 4
+    },
+    {
+      "id": "eval-standards.interoperability#2",
+      "area": "eval-standards",
+      "cell": "eval-standards.interoperability",
+      "q": "Our payments go through the central bank's rails and a couple of mobile money operators. Does OpenG2P connect to those, or would we have to change how we disburse?",
+      "weight": 4
+    },
+    {
+      "id": "eval-standards.interoperability#3",
+      "area": "eval-standards",
+      "cell": "eval-standards.interoperability",
+      "q": "Another ministry runs our existing beneficiary registry. Can OpenG2P draw beneficiary information from that system, or would we have to migrate everyone into a new database?",
+      "weight": 4
+    },
+    {
+      "id": "eval-standards.interoperability#4",
+      "area": "eval-standards",
+      "cell": "eval-standards.interoperability",
+      "q": "We keep hearing about G2P Connect and DCI in these discussions — do we need to implement those to use OpenG2P, or are they optional add-ons?",
+      "weight": 4
+    },
+    {
+      "id": "eval-maturity.production-adoption#1",
+      "area": "eval-maturity",
+      "cell": "eval-maturity.production-adoption",
+      "q": "Which countries or governments are already using OpenG2P to pay real beneficiaries today?",
+      "weight": 3
+    },
+    {
+      "id": "eval-maturity.production-adoption#2",
+      "area": "eval-maturity",
+      "cell": "eval-maturity.production-adoption",
+      "q": "How many people does the largest OpenG2P deployment currently serve, and what kind of programme is it?",
+      "weight": 3
+    },
+    {
+      "id": "eval-maturity.production-adoption#3",
+      "area": "eval-maturity",
+      "cell": "eval-maturity.production-adoption",
+      "q": "Has OpenG2P been used for a social cash transfer programme before, and what were the biggest challenges those governments ran into?",
+      "weight": 3
+    },
+    {
+      "id": "eval-maturity.production-adoption#4",
+      "area": "eval-maturity",
+      "cell": "eval-maturity.production-adoption",
+      "q": "Can we speak with another government that has gone live on OpenG2P to hear directly about their experience?",
+      "weight": 3
+    },
+    {
+      "id": "eval-maturity.module-readiness#1",
+      "area": "eval-maturity",
+      "cell": "eval-maturity.module-readiness",
+      "q": "Is the social registry module something governments are already running in production, or is it still being built out?",
+      "weight": 3
+    },
+    {
+      "id": "eval-maturity.module-readiness#2",
+      "area": "eval-maturity",
+      "cell": "eval-maturity.module-readiness",
+      "q": "The payments piece is our priority — is the G2P Bridge stable and proven enough to handle our transaction volumes without issues?",
+      "weight": 3
+    },
+    {
+      "id": "eval-maturity.module-readiness#3",
+      "area": "eval-maturity",
+      "cell": "eval-maturity.module-readiness",
+      "q": "We've heard the grievance handling module is newer — is it ready to use, or should we plan to manage complaints through our own system for now?",
+      "weight": 3
+    },
+    {
+      "id": "eval-maturity.module-readiness#4",
+      "area": "eval-maturity",
+      "cell": "eval-maturity.module-readiness",
+      "q": "Which parts of OpenG2P would you consider battle-tested and which are still maturing — we need to know where we'd be taking on risk?",
+      "weight": 3
+    },
+    {
+      "id": "eval-adoption.licensing-openness#1",
+      "area": "eval-adoption",
+      "cell": "eval-adoption.licensing-openness",
+      "q": "Is OpenG2P free to use, or does our government need to pay for a licence to run it?",
+      "weight": 3
+    },
+    {
+      "id": "eval-adoption.licensing-openness#2",
+      "area": "eval-adoption",
+      "cell": "eval-adoption.licensing-openness",
+      "q": "If our country builds an entire cash transfer programme on OpenG2P and the organisation behind it shuts down, can we keep running the system on our own?",
+      "weight": 3
+    },
+    {
+      "id": "eval-adoption.licensing-openness#3",
+      "area": "eval-adoption",
+      "cell": "eval-adoption.licensing-openness",
+      "q": "Who actually owns OpenG2P — could the people behind it change the terms one day and take control of how we use it?",
+      "weight": 3
+    },
+    {
+      "id": "eval-adoption.licensing-openness#4",
+      "area": "eval-adoption",
+      "cell": "eval-adoption.licensing-openness",
+      "q": "Are we allowed to have our own IT team modify OpenG2P to fit our local rules and processes, or are there restrictions on what we can change?",
+      "weight": 3
+    },
+    {
+      "id": "eval-adoption.cost-and-effort#1",
+      "area": "eval-adoption",
+      "cell": "eval-adoption.cost-and-effort",
+      "q": "Roughly how long does it take to go from a decision to adopt OpenG2P to actually paying out benefits to real beneficiaries?",
+      "weight": 3
+    },
+    {
+      "id": "eval-adoption.cost-and-effort#2",
+      "area": "eval-adoption",
+      "cell": "eval-adoption.cost-and-effort",
+      "q": "What kind of team would we need in-house — how many people and what skills — to implement and then operate OpenG2P at national scale?",
+      "weight": 3
+    },
+    {
+      "id": "eval-adoption.cost-and-effort#3",
+      "area": "eval-adoption",
+      "cell": "eval-adoption.cost-and-effort",
+      "q": "Beyond the software, what are the main costs we should budget for — servers, implementation partners, training, ongoing maintenance?",
+      "weight": 3
+    },
+    {
+      "id": "eval-adoption.cost-and-effort#4",
+      "area": "eval-adoption",
+      "cell": "eval-adoption.cost-and-effort",
+      "q": "If we start with a pilot covering 50,000 people and want to grow to five million beneficiaries, does the cost and complexity grow proportionally or does it jump significantly?",
+      "weight": 3
+    },
+    {
+      "id": "eval-adoption.support-community#1",
+      "area": "eval-adoption",
+      "cell": "eval-adoption.support-community",
+      "q": "Who is behind OpenG2P — is it a single company, a UN agency, a donor-funded project — and how confident can we be it will still be maintained five or ten years from now?",
+      "weight": 3
+    },
+    {
+      "id": "eval-adoption.support-community#2",
+      "area": "eval-adoption",
+      "cell": "eval-adoption.support-community",
+      "q": "If something goes wrong in a live payment run — say disbursements fail — is there an official helpdesk or support team we can call, or are we entirely responsible for fixing it ourselves?",
+      "weight": 3
+    },
+    {
+      "id": "eval-adoption.support-community#3",
+      "area": "eval-adoption",
+      "cell": "eval-adoption.support-community",
+      "q": "Are other governments already using OpenG2P in production, and is there a way for our team to speak with them directly about their experience?",
+      "weight": 3
+    },
+    {
+      "id": "eval-adoption.support-community#4",
+      "area": "eval-adoption",
+      "cell": "eval-adoption.support-community",
+      "q": "Who decides what gets built next in OpenG2P, and does our government have any influence over the product roadmap once we adopt it?",
+      "weight": 3
+    }
+  ]
+}

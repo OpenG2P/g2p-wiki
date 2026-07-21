@@ -1,7 +1,7 @@
 # Interview guide — `additional-modules.g2p-bridge-deployment`
 
-> **Area:** Additional modules — PBMS, SPAR, G2P Bridge  ·  **Status:** partial  ·  **Priority:** 12  ·  **Tacit:** yes
-> _Generated 2026-07-08 by `wiki elicit guide`. Fill the answers inline, attach the artifacts, hand back for synthesis._
+> **Area:** Additional modules — PBMS, SPAR, G2P Bridge  ·  **Status:** partial  ·  **Priority:** 20  ·  **Tacit:** yes
+> _Generated 2026-07-21 by `wiki elicit guide`. Fill the answers inline, attach the artifacts, hand back for synthesis._
 
 ## What we're trying to learn
 
@@ -13,9 +13,9 @@ _Varies by:_ country, payment-system
 
 ## What the wiki already knows (don't re-explain this)
 
-- **[[concept-openg2p-modules]]** (confidence: medium) — OpenG2P is structured around four primary programme modules plus a shared services layer. The four modules are: **Registry** (who people are, what they own, what they need), **PBMS — Programme Beneficiary Management System** (benefit programme design, eligibility, enrolment and disbursement cycles), **SPAR — Social Payments Account Registry** (mapping beneficiary functional IDs to payment accounts), and **G2P Bridge** (executing payments through financial institutions). The delivery chain flows:
+- **[[concept-openg2p-modules]]** (confidence: medium) — OpenG2P is composed of four primary product modules — Registry, PBMS, SPAR, and G2P Bridge — plus a layer of shared platform services that all modules depend on. The modules form a sequential delivery chain: the Registry identifies and enrolls beneficiaries; PBMS determines eligibility and authorises payments; SPAR maps beneficiary IDs to financial accounts; G2P Bridge executes and reconciles the actual payments through financial institutions. Each module is independently deployable and can inte
 - **[[source-gitbook-products-g2p-bridge-tech-guides-address-resolver-account-mapper-resolution]]** (confidence: high) — This document describes the specific implementation of G2P Bridge's address resolver that connects to OpenG2P SPAR (an ID-Account Mapper) to retrieve beneficiary financial addresses. Under the DPI paradigm, financial address information is decoupled from Program Management (MIS) systems into a purpose-built account mapper, so beneficiaries register their financial address in one place rather than in every social protection program. G2P Bridge receives only Beneficiary IDs from upstream MIS disbu
-- **[[source-sites-disbursement]]** (confidence: high) — The page describes OpenG2P's disbursement layer as two distinct modules. SPAR (Social Payments Account Registry) manages the mapping between a beneficiary's unique ID and their Financial Address (FA) — bank account, mobile wallet, etc. — and extends a traditional ID–Account Mapper by adding a self-service portal and agent-assisted update capability. G2P Bridge is a standalone Digital Public Infrastructure component that sits between government social protection systems and downstream Disbursemen
+- **[[source-gitbook-g2p-bridge-deployment-deployment-of-example-bank]]** (confidence: high) — The Example Bank is a reference simulator of a Sponsor Bank bundled directly into the `openg2p-bridge` Helm chart; it exists solely for demonstrations and testing of the digital cash transfer flow without requiring a real bank. It is enabled or disabled via a single Helm toggle (`exampleBank.enabled`, default `true`) and must be disabled for production. In pure digital cash mode (`g2pBridgeInKindEnabled: false`), the Bridge requires neither PBMS nor the Registry — sponsor bank configuration come
 
 > The above is the **codified** layer. We need the **experiential** layer it can't carry: rationale, thresholds, failure modes, and what varies site-to-site.
 
@@ -39,6 +39,8 @@ For each answer above, note how it changes across: **country, payment-system**.
 
 ## Why this surfaced (evidence)
 
+- _(contradictions)_ g2p-bridge-helm-chart-registry-github-pages-vs-gitlab
+- _(contradictions)_ g2p-bridge-helm-chart-github-pages-vs-gitlab
 - _(contradictions)_ g2p-bridge-partner-api-endpoint-and-group-count
 - _(contradictions)_ pbms-staff-portal-api-endpoint-count
 
@@ -46,4 +48,4 @@ For each answer above, note how it changes across: **country, payment-system**.
 
 Fill the answers and check off any artifacts you can share (attach or link them). Then hand this file back — it will be synthesised into a `lessons/proposed/` page (PII-scrubbed, confidence-scored), reviewed, and promoted into the wiki the Advisor reads.
 
-<!-- meta: cell=additional-modules.g2p-bridge-deployment area=additional-modules priority=12 tacit=true -->
+<!-- meta: cell=additional-modules.g2p-bridge-deployment area=additional-modules priority=20 tacit=true -->

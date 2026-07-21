@@ -1071,3 +1071,477 @@ areas:
         elicit:
           - What audit questions do operators actually need answered, and can the current logs answer them?
         artifacts: [a sample audit-trail export]
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # EVALUATOR persona — a decision-maker (government department or programme
+  # lead) deciding whether OpenG2P fits their G2P programme. High-level, non-
+  # technical: capabilities, scope, fit, standards, maturity, cost, what it does
+  # and does NOT do. Knowledge is codified (docs/site), so tacit_likely is
+  # false — these route to the persona-harness → source-fix path, not interviews.
+  # ══════════════════════════════════════════════════════════════════════════
+
+  - id: eval-overview
+    title: What OpenG2P is (overview & value)
+    weight: 5
+    persona: evaluator
+    cells:
+      - id: eval-overview.what-is-openg2p
+        question: What is OpenG2P, and what problem does it solve for a government running G2P programmes?
+        why: The first question every evaluator asks; frames everything else.
+        tacit_likely: false
+        axes: [audience]
+        keywords: [what is openg2p, overview, digital public infrastructure, g2p, social protection]
+        expect_tags: [overview, concept]
+        expect_slugs: [concept-openg2p-modules]
+        elicit:
+          - What do evaluators consistently misunderstand about what OpenG2P is on first contact?
+        artifacts: [a one-page OpenG2P overview used with governments]
+      - id: eval-overview.modules-capabilities
+        question: What are the main modules and capabilities (registry, eligibility, PBMS, SPAR, G2P Bridge, portals, ID integration)?
+        why: Evaluators need the capability map to see what they'd actually get.
+        tacit_likely: false
+        axes: []
+        keywords: [modules, capabilities, registry, pbms, spar, bridge, portal, features]
+        expect_tags: [overview, comparison, concept]
+        expect_slugs: [concept-openg2p-modules]
+        elicit:
+          - Which capabilities do evaluators assume exist but don't, and vice versa?
+        artifacts: [a capability/module matrix]
+      - id: eval-overview.value-proposition
+        question: How does adopting OpenG2P help a department deliver its programme better, faster, or cheaper than the alternatives?
+        why: The business case that justifies adoption.
+        tacit_likely: false
+        axes: [program-type]
+        keywords: [value, benefits, why openg2p, alternatives, build vs adopt]
+        expect_tags: [overview, comparison]
+        expect_slugs: []
+        elicit:
+          - What is the most convincing value argument that isn't written down anywhere?
+        artifacts: [a real value/business-case deck]
+
+  - id: eval-fit
+    title: Fit for a programme (use cases & suitability)
+    weight: 5
+    persona: evaluator
+    cells:
+      - id: eval-fit.programme-types
+        question: Which kinds of G2P programmes and registries does OpenG2P support (cash transfer, in-kind, pensions, subsidies, disaster response)?
+        why: Evaluators must see their own programme reflected.
+        tacit_likely: false
+        axes: [program-type]
+        keywords: [programme types, use cases, cash transfer, social registry, pension, subsidy]
+        expect_tags: [overview, concept, playbook]
+        expect_slugs: []
+        elicit:
+          - Which programme types is OpenG2P a poor fit for, honestly?
+        artifacts: [a list of programme types with real deployments]
+      - id: eval-fit.suitability-assessment
+        question: How does a department assess whether OpenG2P fits its specific programme's needs and constraints?
+        why: Turns a generic pitch into a go/no-go for their context.
+        tacit_likely: true
+        axes: [program-type, country]
+        keywords: [fit assessment, suitability, requirements fit, gap analysis, evaluation]
+        expect_tags: [overview, playbook]
+        expect_slugs: []
+        elicit:
+          - What questions do you ask a government to judge fit before committing?
+        artifacts: [a fit/gap assessment from a real engagement]
+      - id: eval-fit.greenfield-vs-existing
+        question: How does OpenG2P fit when a country already runs a legacy G2P/registry system versus starting fresh?
+        why: Most governments are not greenfield; migration/coexistence is decisive.
+        tacit_likely: true
+        axes: [existing-system]
+        keywords: [legacy, existing system, migration, coexistence, greenfield, brownfield]
+        expect_tags: [overview, playbook]
+        expect_slugs: []
+        elicit:
+          - How do you position OpenG2P against an incumbent system without a rip-and-replace?
+        artifacts: [a coexistence/migration approach doc]
+
+  - id: eval-scope
+    title: Scope & boundaries
+    weight: 4
+    persona: evaluator
+    cells:
+      - id: eval-scope.in-out-of-scope
+        question: What does OpenG2P explicitly do, and what does it deliberately NOT do?
+        why: Prevents mismatched expectations — the top cause of failed evaluations.
+        tacit_likely: false
+        axes: []
+        keywords: [scope, out of scope, boundaries, what it does not do, limitations]
+        expect_tags: [overview, comparison]
+        expect_slugs: []
+        elicit:
+          - What do people wrongly expect OpenG2P to include out of the box?
+        artifacts: [a scope/boundary statement]
+      - id: eval-scope.complementary-systems
+        question: What other systems does a government need alongside OpenG2P (payment rails, national ID, case management)?
+        why: Evaluators must budget for the whole stack, not just OpenG2P.
+        tacit_likely: false
+        axes: [country]
+        keywords: [complementary, dependencies, payment rail, national id, ecosystem, adjacent systems]
+        expect_tags: [overview, concept]
+        expect_slugs: []
+        elicit:
+          - Which adjacent systems are always needed but rarely mentioned upfront?
+        artifacts: [an ecosystem/context diagram]
+
+  - id: eval-standards
+    title: Standards & interoperability
+    weight: 4
+    persona: evaluator
+    cells:
+      - id: eval-standards.dpi-dpg
+        question: How does OpenG2P relate to Digital Public Infrastructure / Digital Public Goods and open standards?
+        why: Increasingly a procurement and policy requirement.
+        tacit_likely: false
+        axes: []
+        keywords: [dpi, dpg, digital public good, open standard, open source]
+        expect_tags: [overview, concept]
+        expect_slugs: []
+        elicit:
+          - What DPI/DPG claims can OpenG2P actually substantiate?
+        artifacts: [a DPG registry entry or standards-alignment statement]
+      - id: eval-standards.interoperability
+        question: How does OpenG2P interoperate with national ID (e.g. MOSIP) and payment systems via G2P Connect / DCI?
+        why: Interoperability with existing national rails makes or breaks adoption.
+        tacit_likely: false
+        axes: [country, id-system]
+        keywords: [interoperability, g2p connect, dci, mosip, national id, payment interoperability]
+        expect_tags: [overview, concept, comparison]
+        expect_slugs: []
+        elicit:
+          - Which interoperability standards are truly supported vs aspirational?
+        artifacts: [an interoperability/standards matrix]
+
+  - id: eval-maturity
+    title: Maturity & adoption
+    weight: 3
+    persona: evaluator
+    cells:
+      - id: eval-maturity.production-adoption
+        question: Where is OpenG2P deployed in production, and what can be learned from those deployments?
+        why: Reference deployments are the strongest credibility signal.
+        tacit_likely: true
+        axes: []
+        keywords: [production, deployments, references, adoption, who uses, case study]
+        expect_tags: [overview]
+        expect_slugs: []
+        elicit:
+          - Which real deployments can be cited, and what did each prove or expose?
+        artifacts: [an anonymised list of production deployments]
+      - id: eval-maturity.module-readiness
+        question: How mature/production-ready is each module, and which are still evolving?
+        why: Evaluators must not bet on a module that's still early.
+        tacit_likely: true
+        axes: [service]
+        keywords: [maturity, readiness, production ready, stability, roadmap stage]
+        expect_tags: [overview, comparison]
+        expect_slugs: []
+        elicit:
+          - Which modules would you caution an evaluator is not yet battle-tested?
+        artifacts: [a module maturity/readiness assessment]
+
+  - id: eval-adoption
+    title: Cost, licensing & adoption path
+    weight: 3
+    persona: evaluator
+    cells:
+      - id: eval-adoption.licensing-openness
+        question: What is OpenG2P's licensing and open-source model, and what does that mean for lock-in and control?
+        why: Governments need to understand ownership and exit options.
+        tacit_likely: false
+        axes: []
+        keywords: [license, open source, mozilla, lock-in, ownership, governance]
+        expect_tags: [overview]
+        expect_slugs: []
+        elicit:
+          - What licensing questions do governments raise that the docs don't answer?
+        artifacts: [the licensing/governance statement]
+      - id: eval-adoption.cost-and-effort
+        question: At a high level, what does it cost and take to adopt OpenG2P (infrastructure, team, timeline, support)?
+        why: The decisive practical question after fit is established.
+        tacit_likely: true
+        axes: [scale]
+        keywords: [cost, tco, effort, team, timeline, budget, total cost of ownership]
+        expect_tags: [overview, playbook]
+        expect_slugs: []
+        elicit:
+          - What is a realistic effort/cost envelope for a first deployment, and what drives it?
+        artifacts: [a rough sizing/cost model from a real engagement]
+      - id: eval-adoption.support-community
+        question: What support, community, and governance exist behind OpenG2P for a government that adopts it?
+        why: Long-term viability depends on the backing organisation and community.
+        tacit_likely: false
+        axes: []
+        keywords: [support, community, governance, backing, maintenance, sustainability]
+        expect_tags: [overview]
+        expect_slugs: []
+        elicit:
+          - What support options actually exist, and who provides them?
+        artifacts: [a support/community overview]
+
+  # ══════════════════════════════════════════════════════════════════════════
+  # DEVELOPER persona — a software developer working AGAINST OpenG2P: APIs, data
+  # models, module internals, extension points, integration. Technical but NOT
+  # devops/deployment (that's implementer). Knowledge is codified in code/specs,
+  # so tacit_likely is false — these route to the persona-harness → source-fix /
+  # synthesis-fix path (the entity/flow/source wiki pages).
+  # ══════════════════════════════════════════════════════════════════════════
+
+  - id: dev-api
+    title: API surface & how to call it
+    weight: 5
+    persona: developer
+    cells:
+      - id: dev-api.surface-overview
+        question: What APIs does each OpenG2P module expose, and how are they shaped (REST/RPC, grouping, conventions)?
+        why: The entry point for anyone building against OpenG2P.
+        tacit_likely: false
+        axes: [service]
+        keywords: [api, endpoints, rest, rpc, openapi, controllers, surface]
+        expect_tags: [entity, developer, api]
+        expect_slugs: []
+        elicit:
+          - Which API conventions trip up new developers because they're implicit?
+        artifacts: [the list of OpenAPI/proto specs per module]
+      - id: dev-api.calling-and-auth
+        question: How does a developer call an OpenG2P API and authenticate (user OIDC bearer vs partner JWT signature)?
+        why: Auth is the first wall every integrator hits.
+        tacit_likely: false
+        axes: [service]
+        keywords: [authentication, bearer, jwt, oidc, api key, partner auth, calling api]
+        expect_tags: [entity, developer, api]
+        expect_slugs: [entity-spar]
+        elicit:
+          - What auth mistakes do developers make most against these APIs?
+        artifacts: [a working authenticated API call example]
+      - id: dev-api.where-specs-live
+        question: Where are the machine-readable API specs (OpenAPI, proto) and how does a developer navigate them?
+        why: Points developers to the source of truth instead of guessing.
+        tacit_likely: false
+        axes: []
+        keywords: [openapi spec, swagger, proto, api documentation, schema location]
+        expect_tags: [entity, developer, source]
+        expect_slugs: []
+        elicit:
+          - Which specs are authoritative vs out of date?
+        artifacts: [links to the canonical spec files]
+
+  - id: dev-data
+    title: Data models
+    weight: 4
+    persona: developer
+    cells:
+      - id: dev-data.model-per-module
+        question: What is the data model of each module — the key entities it owns and their meaning?
+        why: Developers must understand the domain data to build correctly.
+        tacit_likely: false
+        axes: [service]
+        keywords: [data model, entities, tables, schema, migrations, domain model]
+        expect_tags: [entity, developer]
+        expect_slugs: [entity-spar]
+        elicit:
+          - Which entities' purpose is non-obvious from the schema alone?
+        artifacts: [pointers to the migration/schema files per module]
+      - id: dev-data.relationships-lifecycle
+        question: What are the key relationships and lifecycle/state transitions across entities?
+        why: Non-FK relationships and state machines are invisible in the schema.
+        tacit_likely: false
+        axes: [service]
+        keywords: [relationships, state machine, lifecycle, status, transitions, foreign key]
+        expect_tags: [entity, flow, developer]
+        expect_slugs: []
+        elicit:
+          - Which lifecycle states are enforced in code rather than the schema?
+        artifacts: [a state-transition diagram for a core entity]
+
+  - id: dev-arch
+    title: Module architecture & repo topology
+    weight: 4
+    persona: developer
+    cells:
+      - id: dev-arch.module-shape
+        question: How is an OpenG2P module structured internally (fastapi commons, controllers/services/stores, shared libraries)?
+        why: The mental model needed to read or extend any module.
+        tacit_likely: false
+        axes: [service]
+        keywords: [architecture, fastapi commons, controller, service, layering, structure]
+        expect_tags: [entity, developer, concept]
+        expect_slugs: []
+        elicit:
+          - What architectural conventions are shared across modules but written down nowhere?
+        artifacts: [an annotated module structure]
+      - id: dev-arch.repo-topology
+        question: How are the repos organised — which repo owns which module, and how do they relate?
+        why: Developers must know where the code they need actually lives.
+        tacit_likely: false
+        axes: []
+        keywords: [repositories, monorepo, polyrepo, repo layout, which repo, github, gitlab]
+        expect_tags: [entity, comparison, developer]
+        expect_slugs: []
+        elicit:
+          - Which repo-ownership boundaries surprise developers?
+        artifacts: [a repo-to-module map]
+
+  - id: dev-ext
+    title: Extension & customization points
+    weight: 5
+    persona: developer
+    cells:
+      - id: dev-ext.customization-model
+        question: How does a developer customize OpenG2P behaviour without forking (configuration, strategies, plugins)?
+        why: The whole adoption model depends on config-driven extension, not forking.
+        tacit_likely: true
+        axes: [service]
+        keywords: [customize, extend, configuration, strategy, plugin, without forking]
+        expect_tags: [entity, developer, concept]
+        expect_slugs: []
+        elicit:
+          - What is the intended extension model, and where do developers wrongly fork instead?
+        artifacts: [a real customization done via config/strategy]
+      - id: dev-ext.pluggable-strategies
+        question: What pluggable extension points exist (e.g. FA construction strategies, deduplication, eligibility rules)?
+        why: These are the seams where real customization happens.
+        tacit_likely: true
+        axes: [service]
+        keywords: [strategy, pluggable, extension point, hook, dedupe, eligibility rule, fa strategy]
+        expect_tags: [entity, developer, concept]
+        expect_slugs: [entity-spar]
+        elicit:
+          - Which extension points are stable/supported vs internal and likely to change?
+        artifacts: [an example custom strategy implementation]
+      - id: dev-ext.custom-data-models
+        question: How does a developer define custom registry data models / fields for a new programme?
+        why: Every deployment defines its own registry schema; this is core dev work.
+        tacit_likely: false
+        axes: [program-type]
+        keywords: [custom data model, registry schema, custom fields, data model config, entity definition]
+        expect_tags: [entity, developer, playbook]
+        expect_slugs: []
+        elicit:
+          - What are the constraints and gotchas when defining a custom data model?
+        artifacts: [a sample custom data-model definition]
+
+  - id: dev-integration
+    title: Integration & events
+    weight: 4
+    persona: developer
+    cells:
+      - id: dev-integration.external-systems
+        question: How does a developer integrate an external system with OpenG2P (partner ingest, national ID, payment provider)?
+        why: Real deployments are integration-heavy; this is frequent dev work.
+        tacit_likely: false
+        axes: [service, country]
+        keywords: [integration, partner api, ingest, external system, connector, webhook]
+        expect_tags: [entity, flow, developer]
+        expect_slugs: []
+        elicit:
+          - Which integration patterns are recommended vs bolted on in practice?
+        artifacts: [a real integration implementation]
+      - id: dev-integration.events-messaging
+        question: How does OpenG2P use events/messaging (Kafka), and how does a developer consume or emit events?
+        why: Async event flows are how modules decouple; often undocumented.
+        tacit_likely: true
+        axes: [service]
+        keywords: [events, kafka, messaging, async, event schema, publish subscribe]
+        expect_tags: [entity, flow, developer]
+        expect_slugs: []
+        elicit:
+          - Which events exist, what are their schemas, and which are safe to depend on?
+        artifacts: [an event catalogue / sample consumer]
+      - id: dev-integration.dci-g2pconnect
+        question: How does a developer implement or consume DCI / G2P Connect envelopes (e.g. SPAR sync/search)?
+        why: The interoperability protocol developers must implement for payments/registry sync.
+        tacit_likely: false
+        axes: []
+        keywords: [dci, g2p connect, envelope, sync search, mapper, protocol]
+        expect_tags: [entity, flow, developer]
+        expect_slugs: [entity-spar]
+        elicit:
+          - What parts of the DCI/G2P Connect spec are actually implemented vs partial?
+        artifacts: [a working DCI envelope example]
+
+  - id: dev-auth-code
+    title: Auth & identity in code
+    weight: 4
+    persona: developer
+    cells:
+      - id: dev-auth-code.securing-endpoints
+        question: How does the permission model work in code (iam decorators, resource:action strings) when building or securing an endpoint?
+        why: Developers must secure new endpoints correctly to the platform's model.
+        tacit_likely: false
+        axes: [service]
+        keywords: [permission, iam, authorization, decorator, resource action, rbac, securing endpoint]
+        expect_tags: [entity, developer]
+        expect_slugs: []
+        elicit:
+          - What are the pitfalls in wiring permissions on a new endpoint?
+        artifacts: [an example secured endpoint]
+      - id: dev-auth-code.identity-integration
+        question: How does a developer integrate identity/authentication (Keycloak, OIDC, eSignet) into a module?
+        why: Every module sits behind the shared identity layer.
+        tacit_likely: false
+        axes: [country, id-system]
+        keywords: [keycloak, oidc, esignet, identity, authentication integration, token]
+        expect_tags: [entity, developer, concept]
+        expect_slugs: []
+        elicit:
+          - What identity-integration steps are error-prone or under-documented?
+        artifacts: [a module's identity-integration config]
+
+  - id: dev-local
+    title: Local development
+    weight: 3
+    persona: developer
+    cells:
+      - id: dev-local.run-a-module
+        question: How does a developer run and iterate on a single module locally?
+        why: The first practical thing a new contributor must do.
+        tacit_likely: false
+        axes: [service]
+        keywords: [local development, run locally, dev environment, docker compose, setup]
+        expect_tags: [entity, developer]
+        expect_slugs: []
+        elicit:
+          - What local-setup steps are missing or broken in the docs?
+        artifacts: [a working local run recipe for one module]
+      - id: dev-local.shared-libraries
+        question: What shared libraries (e.g. openg2p-fastapi-common) do modules build on, and how do developers use them?
+        why: Modules are thin over shared libs; you can't build without knowing them.
+        tacit_likely: false
+        axes: []
+        keywords: [fastapi common, shared library, base package, common, framework]
+        expect_tags: [entity, developer]
+        expect_slugs: []
+        elicit:
+          - What does the shared framework provide that developers reinvent because they don't know it exists?
+        artifacts: [the shared-library docs or a usage example]
+
+  - id: dev-testing
+    title: Testing & contributing
+    weight: 3
+    persona: developer
+    cells:
+      - id: dev-testing.testing-approach
+        question: How does a developer test an OpenG2P module (frameworks, patterns, fixtures)?
+        why: Contributions and customizations need tests that fit the project's approach.
+        tacit_likely: false
+        axes: [service]
+        keywords: [testing, unit test, integration test, pytest, fixtures, test framework]
+        expect_tags: [entity, developer]
+        expect_slugs: []
+        elicit:
+          - What testing conventions does the project expect that aren't documented?
+        artifacts: [an example test suite for a module]
+      - id: dev-testing.build-ci-contributing
+        question: What are the build, CI, and contribution conventions for OpenG2P repos?
+        why: Needed to get a change merged and released.
+        tacit_likely: false
+        axes: []
+        keywords: [build, ci, pipeline, contributing, pull request, release, conventions]
+        expect_tags: [entity, developer]
+        expect_slugs: []
+        elicit:
+          - What build/CI/contribution steps do first-time contributors stumble on?
+        artifacts: [the contribution guide / CI config]

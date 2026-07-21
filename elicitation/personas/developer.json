@@ -1,0 +1,541 @@
+{
+  "persona": "developer",
+  "description": "a software developer working against OpenG2P — APIs, data models, module internals, extension points.",
+  "weight": 4,
+  "generated_by": "elicit persona-generate (taxonomy-derived)",
+  "per_cell": 4,
+  "questions": [
+    {
+      "id": "dev-api.surface-overview#1",
+      "area": "dev-api",
+      "cell": "dev-api.surface-overview",
+      "q": "What endpoints does the Social Registry expose, and are they REST or more RPC-style?",
+      "weight": 5
+    },
+    {
+      "id": "dev-api.surface-overview#2",
+      "area": "dev-api",
+      "cell": "dev-api.surface-overview",
+      "q": "How are the PBMS APIs organized — is there a consistent naming or grouping convention across controllers?",
+      "weight": 5
+    },
+    {
+      "id": "dev-api.surface-overview#3",
+      "area": "dev-api",
+      "cell": "dev-api.surface-overview",
+      "q": "Does the partner ingest API follow the same surface conventions as the staff portal API, or are they shaped differently?",
+      "weight": 5
+    },
+    {
+      "id": "dev-api.surface-overview#4",
+      "area": "dev-api",
+      "cell": "dev-api.surface-overview",
+      "q": "What's the API surface of G2P Bridge — how many endpoints, how are they grouped, and what pattern do they follow?",
+      "weight": 5
+    },
+    {
+      "id": "dev-api.calling-and-auth#1",
+      "area": "dev-api",
+      "cell": "dev-api.calling-and-auth",
+      "q": "What auth mechanism do I use to call the Social Registry API — is it a bearer token from Keycloak, or something else?",
+      "weight": 5
+    },
+    {
+      "id": "dev-api.calling-and-auth#2",
+      "area": "dev-api",
+      "cell": "dev-api.calling-and-auth",
+      "q": "How does partner authentication work for the partner ingest API — does it use OIDC like internal users or a different JWT scheme?",
+      "weight": 5
+    },
+    {
+      "id": "dev-api.calling-and-auth#3",
+      "area": "dev-api",
+      "cell": "dev-api.calling-and-auth",
+      "q": "I'm building a server-side service that needs to call PBMS programmatically. Do I get a client-credentials token from Keycloak, or is there a dedicated API key flow?",
+      "weight": 5
+    },
+    {
+      "id": "dev-api.calling-and-auth#4",
+      "area": "dev-api",
+      "cell": "dev-api.calling-and-auth",
+      "q": "What's the difference between how a staff user authenticates to the staff portal API versus how an external partner system authenticates to push data?",
+      "weight": 5
+    },
+    {
+      "id": "dev-api.where-specs-live#1",
+      "area": "dev-api",
+      "cell": "dev-api.where-specs-live",
+      "q": "Is there an OpenAPI spec for the Social Registry, and where do I find it in the repo?",
+      "weight": 5
+    },
+    {
+      "id": "dev-api.where-specs-live#2",
+      "area": "dev-api",
+      "cell": "dev-api.where-specs-live",
+      "q": "Where are the machine-readable API specs checked in across OpenG2P repos — is there a central location or do I dig through each repo?",
+      "weight": 5
+    },
+    {
+      "id": "dev-api.where-specs-live#3",
+      "area": "dev-api",
+      "cell": "dev-api.where-specs-live",
+      "q": "Does G2P Bridge expose a proto file or an OpenAPI spec — where's the canonical API definition I should be working from?",
+      "weight": 5
+    },
+    {
+      "id": "dev-api.where-specs-live#4",
+      "area": "dev-api",
+      "cell": "dev-api.where-specs-live",
+      "q": "How do I navigate the OpenAPI specs across OpenG2P modules — is there an index, or do I check each repo separately?",
+      "weight": 5
+    },
+    {
+      "id": "dev-data.model-per-module#1",
+      "area": "dev-data",
+      "cell": "dev-data.model-per-module",
+      "q": "What are the core tables the Social Registry module owns, and what does each one represent in the domain?",
+      "weight": 4
+    },
+    {
+      "id": "dev-data.model-per-module#2",
+      "area": "dev-data",
+      "cell": "dev-data.model-per-module",
+      "q": "In the G2P Bridge, which entities are central to how disbursements are tracked — and what's the difference between them semantically?",
+      "weight": 4
+    },
+    {
+      "id": "dev-data.model-per-module#3",
+      "area": "dev-data",
+      "cell": "dev-data.model-per-module",
+      "q": "I'm building against the Program module — what data model does it manage, and what does each entity actually mean as opposed to what the column names imply?",
+      "weight": 4
+    },
+    {
+      "id": "dev-data.model-per-module#4",
+      "area": "dev-data",
+      "cell": "dev-data.model-per-module",
+      "q": "Where does the Individual vs Group distinction live in the data model, and which module owns those tables?",
+      "weight": 4
+    },
+    {
+      "id": "dev-data.relationships-lifecycle#1",
+      "area": "dev-data",
+      "cell": "dev-data.relationships-lifecycle",
+      "q": "What states can a payment cycle go through in the Payment Manager, and what events drive the transitions between them?",
+      "weight": 4
+    },
+    {
+      "id": "dev-data.relationships-lifecycle#2",
+      "area": "dev-data",
+      "cell": "dev-data.relationships-lifecycle",
+      "q": "How are beneficiary records linked to program enrollments — is that a FK relationship or something softer, and how does that connection change over time?",
+      "weight": 4
+    },
+    {
+      "id": "dev-data.relationships-lifecycle#3",
+      "area": "dev-data",
+      "cell": "dev-data.relationships-lifecycle",
+      "q": "In the ID deduplication flow, what status values does a candidate record go through and what does each status actually mean for downstream processing?",
+      "weight": 4
+    },
+    {
+      "id": "dev-data.relationships-lifecycle#4",
+      "area": "dev-data",
+      "cell": "dev-data.relationships-lifecycle",
+      "q": "I see a `state` column on the change-request table in the Social Registry — what are the valid values and what code drives it from one to the next?",
+      "weight": 4
+    },
+    {
+      "id": "dev-arch.module-shape#1",
+      "area": "dev-arch",
+      "cell": "dev-arch.module-shape",
+      "q": "What's the internal layer structure of a typical OpenG2P FastAPI service — how do the controller, service, and store layers divide responsibility?",
+      "weight": 4
+    },
+    {
+      "id": "dev-arch.module-shape#2",
+      "area": "dev-arch",
+      "cell": "dev-arch.module-shape",
+      "q": "What does the `g2p-commons` shared library actually provide, and which parts do I need to import when building a new OpenG2P module?",
+      "weight": 4
+    },
+    {
+      "id": "dev-arch.module-shape#3",
+      "area": "dev-arch",
+      "cell": "dev-arch.module-shape",
+      "q": "If I want to add a new API endpoint to the social registry, which file and layer do I write it in, and what does the call chain look like down to the database?",
+      "weight": 4
+    },
+    {
+      "id": "dev-arch.module-shape#4",
+      "area": "dev-arch",
+      "cell": "dev-arch.module-shape",
+      "q": "How are OpenG2P services wired up at startup — where does dependency injection happen and how do shared libraries get pulled in?",
+      "weight": 4
+    },
+    {
+      "id": "dev-arch.repo-topology#1",
+      "area": "dev-arch",
+      "cell": "dev-arch.repo-topology",
+      "q": "Is OpenG2P a monorepo or spread across multiple repos, and how do I know which repo owns which module?",
+      "weight": 4
+    },
+    {
+      "id": "dev-arch.repo-topology#2",
+      "area": "dev-arch",
+      "cell": "dev-arch.repo-topology",
+      "q": "Which GitHub repos make up the social registry stack, and how do they depend on each other?",
+      "weight": 4
+    },
+    {
+      "id": "dev-arch.repo-topology#3",
+      "area": "dev-arch",
+      "cell": "dev-arch.repo-topology",
+      "q": "Where does the G2P Bridge live — is it its own repo or nested inside a larger one, and what other repos does it pull from?",
+      "weight": 4
+    },
+    {
+      "id": "dev-arch.repo-topology#4",
+      "area": "dev-arch",
+      "cell": "dev-arch.repo-topology",
+      "q": "What's split between GitHub and GitLab in the OpenG2P org — are there modules that only live in one of them?",
+      "weight": 4
+    },
+    {
+      "id": "dev-ext.customization-model#1",
+      "area": "dev-ext",
+      "cell": "dev-ext.customization-model",
+      "q": "What's the extension model for OpenG2P — if I need to change behaviour for a specific service, do I configure it, implement an interface, or register a plugin?",
+      "weight": 5
+    },
+    {
+      "id": "dev-ext.customization-model#2",
+      "area": "dev-ext",
+      "cell": "dev-ext.customization-model",
+      "q": "How do I add custom business logic to the social registry without modifying core code — is there a hook or override mechanism per module?",
+      "weight": 5
+    },
+    {
+      "id": "dev-ext.customization-model#3",
+      "area": "dev-ext",
+      "cell": "dev-ext.customization-model",
+      "q": "If I need to change how OpenG2P behaves for a specific deployment, what's the recommended pattern — feature flags, config values, or pluggable classes?",
+      "weight": 5
+    },
+    {
+      "id": "dev-ext.customization-model#4",
+      "area": "dev-ext",
+      "cell": "dev-ext.customization-model",
+      "q": "Where does OpenG2P draw the line between what's config-driven versus what requires a code extension or plugin?",
+      "weight": 5
+    },
+    {
+      "id": "dev-ext.pluggable-strategies#1",
+      "area": "dev-ext",
+      "cell": "dev-ext.pluggable-strategies",
+      "q": "What's the extension point for FA construction — is there an interface I implement, or does the strategy get resolved from configuration?",
+      "weight": 5
+    },
+    {
+      "id": "dev-ext.pluggable-strategies#2",
+      "area": "dev-ext",
+      "cell": "dev-ext.pluggable-strategies",
+      "q": "How do I plug in a custom deduplication strategy — is there a Python class to subclass, a registry to add an entry to, or something else?",
+      "weight": 5
+    },
+    {
+      "id": "dev-ext.pluggable-strategies#3",
+      "area": "dev-ext",
+      "cell": "dev-ext.pluggable-strategies",
+      "q": "Where are the hooks for custom eligibility rule evaluation — what's the interface signature and how does the engine discover my implementation?",
+      "weight": 5
+    },
+    {
+      "id": "dev-ext.pluggable-strategies#4",
+      "area": "dev-ext",
+      "cell": "dev-ext.pluggable-strategies",
+      "q": "Which OpenG2P modules expose pluggable strategy interfaces, and is there a canonical place in the codebase where all registered strategies are listed?",
+      "weight": 5
+    },
+    {
+      "id": "dev-ext.custom-data-models#1",
+      "area": "dev-ext",
+      "cell": "dev-ext.custom-data-models",
+      "q": "How do I define a new registry data model for a programme — is it a Python class, a JSON config, a DB migration, or some combination?",
+      "weight": 5
+    },
+    {
+      "id": "dev-ext.custom-data-models#2",
+      "area": "dev-ext",
+      "cell": "dev-ext.custom-data-models",
+      "q": "What's the format for adding custom fields to a registry entity, and are there constraints on field types I can define?",
+      "weight": 5
+    },
+    {
+      "id": "dev-ext.custom-data-models#3",
+      "area": "dev-ext",
+      "cell": "dev-ext.custom-data-models",
+      "q": "If I'm building a new programme type and need its own beneficiary schema, what's the end-to-end dev workflow to create and register that data model?",
+      "weight": 5
+    },
+    {
+      "id": "dev-ext.custom-data-models#4",
+      "area": "dev-ext",
+      "cell": "dev-ext.custom-data-models",
+      "q": "Once I define a custom data model in the registry, does the staff portal pick it up automatically or do I have to wire the UI separately?",
+      "weight": 5
+    },
+    {
+      "id": "dev-integration.external-systems#1",
+      "area": "dev-integration",
+      "cell": "dev-integration.external-systems",
+      "q": "What interface or base class do I implement to add a new payment rails provider, and how does the payment manager discover and route to it?",
+      "weight": 4
+    },
+    {
+      "id": "dev-integration.external-systems#2",
+      "area": "dev-integration",
+      "cell": "dev-integration.external-systems",
+      "q": "What does the `/partner/ingest_data` endpoint expect — payload structure, auth headers, and how does it map incoming records to a specific data model in the registry?",
+      "weight": 4
+    },
+    {
+      "id": "dev-integration.external-systems#3",
+      "area": "dev-integration",
+      "cell": "dev-integration.external-systems",
+      "q": "How do I integrate MOSIP as the national ID verifier — which module handles the eSignet/MOSIP auth flow, and what config does my deployment need to wire it up?",
+      "weight": 4
+    },
+    {
+      "id": "dev-integration.external-systems#4",
+      "area": "dev-integration",
+      "cell": "dev-integration.external-systems",
+      "q": "If I'm integrating a country-specific social protection system that pushes beneficiary updates via webhook, where in OpenG2P do I register the receiving handler and normalize the payload into a change request?",
+      "weight": 4
+    },
+    {
+      "id": "dev-integration.events-messaging#1",
+      "area": "dev-integration",
+      "cell": "dev-integration.events-messaging",
+      "q": "Which OpenG2P modules publish Kafka events, and where are the topic names and event schemas defined — is there a central registry or are they scattered per module?",
+      "weight": 4
+    },
+    {
+      "id": "dev-integration.events-messaging#2",
+      "area": "dev-integration",
+      "cell": "dev-integration.events-messaging",
+      "q": "I want my custom module to emit an event when a record is updated — is there a producer utility or base class I should use, or do I instantiate a Kafka producer directly?",
+      "weight": 4
+    },
+    {
+      "id": "dev-integration.events-messaging#3",
+      "area": "dev-integration",
+      "cell": "dev-integration.events-messaging",
+      "q": "Which topic carries the event when a beneficiary application transitions to approved, and what does the payload look like so I can build a downstream consumer?",
+      "weight": 4
+    },
+    {
+      "id": "dev-integration.events-messaging#4",
+      "area": "dev-integration",
+      "cell": "dev-integration.events-messaging",
+      "q": "Is the decoupling between the social registry and payment manager done through Kafka events or direct API calls — and if it's events, how do I trace a payment back to the registry record that triggered it?",
+      "weight": 4
+    },
+    {
+      "id": "dev-integration.dci-g2pconnect#1",
+      "area": "dev-integration",
+      "cell": "dev-integration.dci-g2pconnect",
+      "q": "What fields are required in a G2P Connect sync/search request envelope, and how does OpenG2P validate the envelope before dispatching to the registry?",
+      "weight": 4
+    },
+    {
+      "id": "dev-integration.dci-g2pconnect#2",
+      "area": "dev-integration",
+      "cell": "dev-integration.dci-g2pconnect",
+      "q": "I'm building a custom module that needs to expose a DCI-compliant search endpoint — is there a base class or mixin that handles envelope wrapping and response formatting, or do I implement it from scratch?",
+      "weight": 4
+    },
+    {
+      "id": "dev-integration.dci-g2pconnect#3",
+      "area": "dev-integration",
+      "cell": "dev-integration.dci-g2pconnect",
+      "q": "When OpenG2P resolves a beneficiary's payment destination through SPAR, what does the outbound call look like — is it a G2P Connect sync/search envelope over REST, and where in the codebase does that call originate?",
+      "weight": 4
+    },
+    {
+      "id": "dev-integration.dci-g2pconnect#4",
+      "area": "dev-integration",
+      "cell": "dev-integration.dci-g2pconnect",
+      "q": "What's the practical difference between calling the DCI sync/search endpoint versus the regular registry search API — when should I use the envelope protocol and when is the plain REST API the right choice?",
+      "weight": 4
+    },
+    {
+      "id": "dev-auth-code.securing-endpoints#1",
+      "area": "dev-auth-code",
+      "cell": "dev-auth-code.securing-endpoints",
+      "q": "How do I apply the `iam_core` permission decorator to a new endpoint I'm adding — what arguments does it take and where does it go relative to the route definition?",
+      "weight": 4
+    },
+    {
+      "id": "dev-auth-code.securing-endpoints#2",
+      "area": "dev-auth-code",
+      "cell": "dev-auth-code.securing-endpoints",
+      "q": "What's the naming convention for the `resource:action` string? Is there a list of existing resource names I should match, or can I define new ones for my module?",
+      "weight": 4
+    },
+    {
+      "id": "dev-auth-code.securing-endpoints#3",
+      "area": "dev-auth-code",
+      "cell": "dev-auth-code.securing-endpoints",
+      "q": "I'm adding a new resource type to my module. What do I need to do so the IAM layer recognises it and I can assign it to roles in the admin UI?",
+      "weight": 4
+    },
+    {
+      "id": "dev-auth-code.securing-endpoints#4",
+      "area": "dev-auth-code",
+      "cell": "dev-auth-code.securing-endpoints",
+      "q": "My endpoint does different things depending on the request body — sometimes a read, sometimes a write. Can I guard those paths with different `resource:action` strings in one handler, or do I need to split it into two endpoints?",
+      "weight": 4
+    },
+    {
+      "id": "dev-auth-code.identity-integration#1",
+      "area": "dev-auth-code",
+      "cell": "dev-auth-code.identity-integration",
+      "q": "How does my module validate the OIDC token on incoming requests — is there a shared middleware I register, or do I wire up Keycloak validation myself per service?",
+      "weight": 4
+    },
+    {
+      "id": "dev-auth-code.identity-integration#2",
+      "area": "dev-auth-code",
+      "cell": "dev-auth-code.identity-integration",
+      "q": "We're deploying in a country that uses eSignet for national ID instead of Keycloak. What do I need to change in the module config or code to point at eSignet as the identity provider?",
+      "weight": 4
+    },
+    {
+      "id": "dev-auth-code.identity-integration#3",
+      "area": "dev-auth-code",
+      "cell": "dev-auth-code.identity-integration",
+      "q": "Inside a request handler, how do I get the authenticated user's identity — like their ID or roles — out of the token after it's been validated?",
+      "weight": 4
+    },
+    {
+      "id": "dev-auth-code.identity-integration#4",
+      "area": "dev-auth-code",
+      "cell": "dev-auth-code.identity-integration",
+      "q": "What happens to the token when a user logs in via MOSIP eSignet — does it arrive at my service unchanged, or does something in the platform translate it into a Keycloak-compatible token first?",
+      "weight": 4
+    },
+    {
+      "id": "dev-local.run-a-module#1",
+      "area": "dev-local",
+      "cell": "dev-local.run-a-module",
+      "q": "How do I run the social registry module locally for development — is there a docker-compose file I should be using?",
+      "weight": 3
+    },
+    {
+      "id": "dev-local.run-a-module#2",
+      "area": "dev-local",
+      "cell": "dev-local.run-a-module",
+      "q": "What's the minimum set of services I need to bring up just to work on the G2P bridge module, without spinning up the entire OpenG2P stack?",
+      "weight": 3
+    },
+    {
+      "id": "dev-local.run-a-module#3",
+      "area": "dev-local",
+      "cell": "dev-local.run-a-module",
+      "q": "When I change Python code in a module, do I have to rebuild the Docker image to see the effect, or is there a hot-reload setup?",
+      "weight": 3
+    },
+    {
+      "id": "dev-local.run-a-module#4",
+      "area": "dev-local",
+      "cell": "dev-local.run-a-module",
+      "q": "I cloned the `openg2p-social-registry` repo — what are the exact steps to get it running on my machine so I can hit its API locally?",
+      "weight": 3
+    },
+    {
+      "id": "dev-local.shared-libraries#1",
+      "area": "dev-local",
+      "cell": "dev-local.shared-libraries",
+      "q": "What is `openg2p-fastapi-common` and what does it actually give me — base controllers, auth middleware, DB session management?",
+      "weight": 3
+    },
+    {
+      "id": "dev-local.shared-libraries#2",
+      "area": "dev-local",
+      "cell": "dev-local.shared-libraries",
+      "q": "Which shared packages do I need to install when starting a new OpenG2P module, and where do I find them?",
+      "weight": 3
+    },
+    {
+      "id": "dev-local.shared-libraries#3",
+      "area": "dev-local",
+      "cell": "dev-local.shared-libraries",
+      "q": "I want to patch `openg2p-fastapi-common` itself while working on a module — how do I point my local module at an editable install of the library instead of the published PyPI version?",
+      "weight": 3
+    },
+    {
+      "id": "dev-local.shared-libraries#4",
+      "area": "dev-local",
+      "cell": "dev-local.shared-libraries",
+      "q": "How do OpenG2P modules extend or override behavior from the shared common library — do they subclass, register plugins, or override config?",
+      "weight": 3
+    },
+    {
+      "id": "dev-testing.testing-approach#1",
+      "area": "dev-testing",
+      "cell": "dev-testing.testing-approach",
+      "q": "What test framework does OpenG2P use — pytest, unittest, something else — and how are fixtures typically set up in a module like the Social Registry?",
+      "weight": 3
+    },
+    {
+      "id": "dev-testing.testing-approach#2",
+      "area": "dev-testing",
+      "cell": "dev-testing.testing-approach",
+      "q": "I added a new endpoint to the ODK Importer — is there a test database the integration tests spin up, or do existing tests mock the DB layer?",
+      "weight": 3
+    },
+    {
+      "id": "dev-testing.testing-approach#3",
+      "area": "dev-testing",
+      "cell": "dev-testing.testing-approach",
+      "q": "I'm writing a custom eligibility rule for the Benefits Management module. Are there unit test patterns or example test files in the repo I should model mine after?",
+      "weight": 3
+    },
+    {
+      "id": "dev-testing.testing-approach#4",
+      "area": "dev-testing",
+      "cell": "dev-testing.testing-approach",
+      "q": "Do OpenG2P services seed test data with factory fixtures or SQL files? I need to test a change to the deduplication handler and need realistic records to work against.",
+      "weight": 3
+    },
+    {
+      "id": "dev-testing.build-ci-contributing#1",
+      "area": "dev-testing",
+      "cell": "dev-testing.build-ci-contributing",
+      "q": "What's the standard way to run the CI checks locally before I open a PR against an OpenG2P repo?",
+      "weight": 3
+    },
+    {
+      "id": "dev-testing.build-ci-contributing#2",
+      "area": "dev-testing",
+      "cell": "dev-testing.build-ci-contributing",
+      "q": "Are there contribution guidelines I need to follow — branch naming, commit message format, PR template — before submitting a change to openg2p-social-registry?",
+      "weight": 3
+    },
+    {
+      "id": "dev-testing.build-ci-contributing#3",
+      "area": "dev-testing",
+      "cell": "dev-testing.build-ci-contributing",
+      "q": "How does versioning and release work across OpenG2P modules — does each repo version independently, and is there a changelog format I should follow?",
+      "weight": 3
+    },
+    {
+      "id": "dev-testing.build-ci-contributing#4",
+      "area": "dev-testing",
+      "cell": "dev-testing.build-ci-contributing",
+      "q": "What does the CI pipeline actually check on a PR — lint, type checks, tests, something else — and how do I make sure my change passes before pushing?",
+      "weight": 3
+    }
+  ]
+}
