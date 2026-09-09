@@ -1,5 +1,5 @@
 ---
-title: Developer Zone — OpenG2P Registry
+title: Registry Developer Zone README
 type: source
 slug: source-gitbook-products-registry-registry-developer-zone-readme
 sources:
@@ -10,37 +10,39 @@ tags:
   - developer
   - codebase
   - api
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
-confidence: low
-source_hash: 84de61ab36add4fc71b7e6ebca9cfd3390dd0a098e806567eef98d41d7209e5d
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
+confidence: high
+source_hash: 25e78bd4607508fbd755388d340ecc7aba86bce817ca87177499b687142a93f8
 source_urls:
   - 'https://docs.openg2p.org/latest/products/registry/registry/developer-zone'
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/README.md` — the landing page for the Registry Developer Zone section.
+GitBook page at `gitbook/products/registry/registry/developer-zone/README.md` — the landing page for the OpenG2P Registry Developer Zone.
 
 ## Summary
 
-This is a navigation/index page for the OpenG2P Registry Developer Zone. It signals that the registry codebase is organized across multiple repositories and points developers to four sub-sections: codebase organization, building a registry, developer install, and API documentation. The page contains no substantive technical content itself — it is a table of contents.
+This is the index page for the Registry Developer Zone, a documentation section aimed at developers building on or extending OpenG2P Registry. It signals that the registry codebase spans multiple repositories and points to four sub-sections: an organisation-of-codebase overview, a three-phase end-to-end guide for building a registry, a developer install guide, and API documentation. The page is purely navigational with no technical content of its own.
 
 ## Key claims
 
-- The OpenG2P Registry codebase is organized across multiple repositories (detail deferred to `organization-of-codebase.md`).
-- Developer-facing documentation is grouped into four areas: codebase organization, building a registry, developer install, and API documentation.
+- The registry codebase is organised across multiple repositories.
+- There is an end-to-end guide called "Building a Registry" structured in three phases: empty repository → sandbox → production.
+- Developer-facing sub-sections cover codebase organisation, registry building, developer install, and API documentation.
 
 ## Terminology introduced
 
-- **Developer Zone** — the GitBook section grouping developer-facing Registry resources.
+- **Developer Zone** — the umbrella documentation section for developers working with or extending OpenG2P Registry.
+- **Building a Registry** — the name of the three-phase end-to-end implementation guide for registry developers.
 
 ## Cross-references
 
-- Organization of Codebase (sub-page `organization-of-codebase.md`)
-- Building a Registry (sub-section)
-- Developer Install (sub-section)
-- API Documentation (sub-section)
+- OpenG2P Registry (the product being documented)
+- Organization of Codebase page (codebase structure breakdown)
+- Developer Install section
+- API Documentation section
 
 ## Notes for synthesis
 
-This page is a pure navigation stub with no technical claims. Its only synthesis value is confirming that the Registry has dedicated developer documentation organized into the four sub-sections listed. The substance is in the child pages; this page should not be the primary source for any wiki claim.
+This page is a pure navigation stub; all substantive content lives in the linked sub-pages. Synthesis should defer claims about codebase structure, developer install steps, and API surface to the child pages rather than citing this one.

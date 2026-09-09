@@ -12,57 +12,52 @@ tags:
   - staff-portal
   - developer-install
   - local-dev
-  - python
-  - fastapi
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: aaa53d48dec2e70497b4dec76dae0d082e88a2eda39f800f7c453eadb13c407f
+source_hash: 711aa2171aa24a011aeb27d25a3f9e2e08fd5eee6143922f0125ef6fa24a26f4
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/developer-install/staff-portal-api
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/developer-install/staff-portal-api.md` — a developer installation guide for running the OpenG2P Registry Staff Portal API locally on a Linux machine.
+GitBook page at `gitbook/products/registry/registry/developer-zone/developer-install/staff-portal-api.md` — a developer guide for running the OpenG2P Registry Staff Portal API locally on a Linux machine.
 
 ## Summary
 
-This guide covers the local installation of the Registry Staff Portal API on a Linux-based developer machine. It requires Python 3, Git, and PostgreSQL as prerequisites. The API is sourced from the `openg2p-registry-gen2-apis` GitHub repository and assembled from several installable Python packages (`openg2p-fastapi-common`, `openg2p-registry-core`, `openg2p-registry-extensions`, `openg2p-registry-staff-portal-api`, `asyncpg`, `psycopg2`). The service depends on two PostgreSQL databases (a master data DB and a main registry DB), Redis for auth token storage, Minio for object/document storage, and Keycloak for authentication. It is served via Gunicorn with a Uvicorn worker on port 8002.
+This page is a step-by-step Linux installation guide for the Registry Staff Portal API, aimed at developers who want to run the service locally. It covers system prerequisites (Python 3, Git, PostgreSQL), cloning the `registry-platform` repo, setting up a Python virtual environment, installing Python packages (`openg2p-fastapi-common`, `openg2p-registry-core`, `openg2p-registry-extensions`, `openg2p-registry-staff-portal-api`, asyncpg, psycopg2), and wiring the service to its required backing stores via a `.env` file. The API is served by Gunicorn with a Uvicorn worker class on port 8002, and the OpenAPI docs are available at `/docs`.
 
 ## Key claims
 
-- The Staff Portal API is served by Gunicorn with a UvicornWorker; the canonical local binding is `127.0.0.1:8002`.
-- The service requires two separate PostgreSQL databases: one for master data (`commons_services_master_data`) and one for the registry itself (`registry`), each configurable on different hostnames and ports.
-- Authentication state (session/refresh tokens) is stored in Redis; the auth provider URL points to an IAM service (Keycloak-backed).
-- The Keycloak client ID for the staff portal is `registry-staff-portal`.
-- Minio is used for document and template storage; it is configured with two buckets (`default` and `template`).
-- The API integrates with AWE (Automated Workflow Engine) via a webhook callback; the integration is toggleable via `REGISTRY_STAFF_PORTAL_API_AWE_ENABLED` and secured with an HMAC secret.
-- OpenAPI docs are served at `/docs` on the running instance.
-- The repository housing the API code is `github.com/OpenG2P/openg2p-registry-gen2-apis`, with the relevant sub-path being `openg2p-registry-staff-portal-api/`.
+- The Staff Portal API depends on two PostgreSQL databases: a main registry DB and a master data DB, configured via separate `DB_*` env vars.
+- Auth is backed by an IAM provider (Keycloak) and a Redis session store; cookie-based token handling is configurable (domain, max-age, secure flag, HttpOnly).
+- Keycloak client ID for the portal is `registry-staff-portal`.
+- MinIO is required for document/template storage; two buckets are used — `default` and `template`.
+- An AWE (Automated Workflow Engine) integration is enabled by default and requires a callback HMAC secret and a webhook timestamp tolerance setting.
+- The Python package `openg2p-registry-staff-portal-api` is published to PyPI and installable via pip; no local build step is required for a basic developer setup.
+- The repository path is `github.com/OpenG2P/registry-platform`, subdirectory `apis/openg2p-registry-staff-portal-api`.
 
 ## Terminology introduced
 
-- **Staff Portal API** — the backend API service for the Registry staff-facing portal, distinct from the public-facing or partner-facing APIs.
-- **AWE (Automated Workflow Engine)** — an external service that the Staff Portal calls out to, and that calls back to the Staff Portal via a secured webhook to deliver eligibility/assessment decisions.
-- **AWE callback HMAC secret** — a shared secret used to verify authenticity of inbound AWE webhook payloads, with a configurable timestamp tolerance window.
-- `openg2p-registry-gen2-apis` — the GitHub repository containing the generation-2 Registry API implementations, including the Staff Portal API.
+- **AWE (Automated Workflow Engine)** — external workflow engine integrated with the Staff Portal API via webhook callbacks; decisions are posted back to `REGISTRY_STAFF_PORTAL_API_AWE_DEFAULT_CALLBACK_URL`.
+- **Master data DB** — a separate PostgreSQL database (`commons_services_master_data`) distinct from the primary registry DB, used for reference/lookup data.
+- **openg2p-fastapi-common** — shared FastAPI base library used across OpenG2P Python services.
 
 ## Cross-references
 
-- Registry Staff Portal API (the service being installed)
-- OpenG2P Registry (the broader registry platform this API is part of)
-- IAM / Keycloak (authentication provider, client ID `registry-staff-portal`)
-- Redis (used as auth transaction store and refresh token backend)
-- Minio (object storage for documents and templates)
-- AWE — Automated Workflow Engine (webhook integration for assessment decisions)
-- openg2p-fastapi-common (shared FastAPI base library)
-- openg2p-registry-core (core registry library dependency)
-- openg2p-registry-extensions (registry extension library dependency)
+- Registry Staff Portal API (component within the registry platform)
+- OpenG2P Registry core (`openg2p-registry-core` Python package)
+- OpenG2P Registry extensions (`openg2p-registry-extensions` Python package)
+- Keycloak (IAM / auth provider)
+- MinIO (object storage for documents and templates)
+- Redis (session / token transaction store)
+- AWE (Automated Workflow Engine) — external service integrated via webhooks
+- PostgreSQL (primary datastore)
 
 ## Notes for synthesis
 
-- The `.env` example exposes two database connections on different ports (5432 and 5434), suggesting that in practice the master-data DB and the main registry DB may run as separate PostgreSQL instances rather than schemas in one instance — worth verifying against deployment configs.
-- `AUTH_COOKIE_SECURE=false` in the example config is a local-dev convenience; entity pages for the Staff Portal API should note that production deployments should set this to `true`.
-- The AWE default callback URL (`https://staff-ofr.dev.openg2p.org/awe/webhooks/decision`) and AWE base URL reference a `dev.openg2p.org` environment, suggesting these are example/dev values, not production defaults.
-- No mention of database migrations or seeding in this guide; synthesis of the entity page should look elsewhere for how the schema is initialised.
+- The `.env` sample hard-codes `iam.dev.openg2p.org`, `awe-ofr.dev.openg2p.org`, and `staff-ofr.dev.openg2p.org` as dev environment endpoints — these are environment-specific and should not be treated as canonical production values.
+- The guide clones a specific subdirectory path (`registry-platform/tree/develop/apis`), which is a GitHub UI URL, not a valid `git clone` target — this is likely a documentation error.
+- Two separate PostgreSQL databases (registry + master data) running on different ports (5434 and 5432 respectively in the sample env) suggests a multi-DB topology that is not explained here; synthesis should cross-reference entity pages for the registry data model to clarify the split.
+- AWE integration is enabled by default (`REGISTRY_STAFF_PORTAL_API_AWE_ENABLED=true`) but the AWE service itself is not documented here; its purpose and lifecycle are gaps.

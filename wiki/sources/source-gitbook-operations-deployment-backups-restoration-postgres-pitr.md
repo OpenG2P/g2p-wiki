@@ -1,63 +1,66 @@
 ---
-title: Postgres PITR Restoration Guide
+title: Postgres PITR Restoration via pgBackRest
 type: source
 slug: source-gitbook-operations-deployment-backups-restoration-postgres-pitr
 sources:
   - gitbook/operations/deployment/backups/restoration/postgres-pitr.md
 related: []
 tags:
-  - operations
   - backup
   - restore
-  - postgresql
+  - postgres
   - pitr
   - pgbackrest
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - operations
+  - disaster-recovery
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: e64ce5a8e357e1a7a34ff626a48d47670283c3dda1a0eb50832c6520b6ea07e1
+source_hash: 2ac998ea6ed21508f36db2f09a19663a3853014783b839f8bac8ba25d043c6c7
 source_urls:
   - >-
     https://docs.openg2p.org/latest/operations/deployment/backups/restoration/postgres-pitr
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/backups/restoration/postgres-pitr.md`, part of the OpenG2P operations/deployment/backups documentation set.
+GitBook page at `gitbook/operations/deployment/backups/restoration/postgres-pitr.md`, part of the OpenG2P operations / deployment / backups / restoration documentation set.
 
 ## Summary
 
-This source is a step-by-step operator runbook for restoring a PostgreSQL database to a specific point in time using pgBackRest. It covers a four-phase procedure: dry-run to validate the target, staged restore into an isolated directory, inspection of the staged data on a temporary Postgres instance, and a destructive cutover replacing the live data directory. Two cutover options are documented: a full replacement (simpler, more downtime) and a selective table restore (less downtime, more skill required). The runbook applies to Ubuntu-packaged Postgres 16 and assumes pgBackRest is already configured with a stanza named `openg2p`.
+This runbook describes how to restore a PostgreSQL database to a specific point in time (PITR) or to the latest available backup using the `openg2p-backup.sh` orchestrator on top of pgBackRest. The procedure is four-phase: dry-run to validate, staged restore to a temporary directory (leaving live Postgres untouched), verify by spinning up a temporary Postgres instance against the staged data, and finally cutover via either a full directory swap (Option A) or selective table-level restore (Option B). The restore is designed to be safe-by-default — the staged directory is always a complete `PGDATA` that can be inspected before any live data is touched. Post-cutover, the pgBackRest stanza must be re-created so future backups continue normally.
 
 ## Key claims
 
-- The `openg2p-backup.sh restore` script wraps pgBackRest; it accepts `--component pg`, `--point-in-time`, and `--dry-run` flags.
-- Staged restores land in `/var/lib/openg2p-backup-restore/pg-<timestamp>/` on the storage node, owned by `postgres`.
-- The staged restore uses `pgbackrest --type=time --target=... --target-action=promote` and replays WAL up to the target time.
-- The staged restore does **not** touch the live Postgres instance; it creates a valid, standalone `PGDATA` for inspection.
-- On Ubuntu packaging, Postgres cluster config lives under `/etc/postgresql/…`, not inside `PGDATA`, so a temporary instance against the staged directory requires a minimal `postgresql.conf` injected into the staged dir.
-- Full cutover (Option A) stops `postgresql@16-main`, moves the live `main` datadir aside (not deleted), moves the staged dir into place, then starts the service and re-creates the pgBackRest stanza with `stanza-create` and `check`.
-- The live precrash datadir (`main.precrash`) should be kept until at least one successful subsequent backup confirms the new primary is healthy, then can be removed.
-- Selective table restore (Option B) starts the staged instance on port 55432, uses `pg_dump`/`pg_restore` to move only affected tables, and avoids a full cutover.
-- pgBackRest's restore is atomic at the dataset level: a mid-restore failure leaves the staged directory incomplete but leaves the live Postgres untouched.
-- pgBackRest path-mismatch warnings (`[032]`) during archive recovery are described as typically noisy but harmless if recovery completes.
+- The `openg2p-backup.sh` script accepts `--point-in-time '<ISO-8601 timestamp>'` for PITR; omitting it selects the latest backup set.
+- The `--dry-run` flag prints the resolved pgBackRest command without touching anything — it is the mandated first step.
+- The staged restore creates the target directory at `/var/lib/openg2p-backup-restore/pg-<timestamp>/` on the storage node, owned by `postgres`; it does not modify the live Postgres instance.
+- For PITR, pgBackRest is invoked with `--type=time --target=... --target-action=promote`; for latest, `--type=immediate --target-action=promote`.
+- On Ubuntu packaging, Postgres cluster config lives under `/etc/postgresql/…`, not inside `PGDATA`, so a minimal `postgresql.conf`, `pg_hba.conf`, and `pg_ident.conf` must be written into the staged directory before starting a temporary instance.
+- The default verification port is `55432`; if that port is in use, the operator should try another (e.g. `56432`, `57432`).
+- Option A (full replace) involves stopping the live Postgres service, moving the live `PGDATA` aside (not deleting it), moving the staged directory into place, starting Postgres, and re-creating the pgBackRest stanza with `stanza-create` and `check`.
+- Option B (selective table restore) dumps only affected tables from the staged Postgres instance via `pg_dump` and restores them into the live database with `pg_restore`, avoiding full downtime.
+- pgBackRest restore is atomic at the dataset level — a failed restore leaves the staged directory incomplete but the live Postgres untouched.
+- The pre-crash `PGDATA` moved aside in Option A should be deleted only after at least one successful subsequent backup confirms the restored instance is healthy.
 
 ## Terminology introduced
 
-- **PITR** — Point-In-Time Recovery; rolling the database back to a specific ISO-8601 timestamp using WAL replay.
-- **staged restore** — restoring into an isolated directory separate from the live data directory so the result can be inspected before cutover.
-- **`openg2p-backup.sh`** — the OpenG2P backup orchestrator script wrapping pgBackRest commands.
-- **stanza** — pgBackRest's named configuration unit for a Postgres cluster; the OpenG2P stanza is named `openg2p`.
-- **`--target-action=promote`** — pgBackRest flag that promotes the restored standby to primary after WAL replay reaches the target time.
+- **PITR (Point-in-Time Recovery)** — restoring a PostgreSQL database to an exact historical moment by replaying WAL segments up to a target timestamp.
+- **staged restore** — a restore into a temporary directory separate from the live `PGDATA`, allowing inspection and verification before cutover.
+- **pgBackRest stanza** — a named configuration unit in pgBackRest that groups a PostgreSQL cluster with its backup repository; must be re-created after a full `PGDATA` replacement.
+- `--type=time` / `--type=immediate` — pgBackRest restore flags selecting PITR or latest-backup mode respectively; set by the orchestrator, not passed directly by the operator.
+- `--target-action=promote` — pgBackRest flag that promotes the restored standby to primary after WAL replay completes.
+- `openg2p-backup.sh` — the OpenG2P backup orchestrator script wrapping pgBackRest with a simplified interface.
 
 ## Cross-references
 
-- pgBackRest (external tool, not an OpenG2P module)
-- OpenG2P deployment backup infrastructure (the broader backup/restore subsystem this runbook belongs to)
-- Ubuntu Postgres 16 packaging conventions
+- pgBackRest backup and restore infrastructure (OpenG2P backup configuration)
+- OpenG2P backup architecture documentation
+- OpenG2P backup operations runbooks
+- pgBackRest upstream documentation (pgbackrest.org user guide, restore command, recovery options)
 
 ## Notes for synthesis
 
-- The runbook assumes the backup infrastructure (`openg2p-backup.sh`, pgBackRest stanza `openg2p`) is already set up — no reference to how it is configured or where `backup-config.yaml` is maintained. A synthesis pass covering the broader backup subsystem should cross-link to the stanza configuration source.
-- No mention of which OpenG2P services write to Postgres or how they handle the maintenance window during cutover — the entity pages for service components should note the dependency.
-- The passphrase reference (`pgbackrest.pass` from "your keystore") is vague; no link to how the keystore is provisioned.
-- Port 55432 for the temporary inspection instance is hardcoded in the runbook; operators should ensure no other service is bound to that port.
+- This page is part of a restoration sub-section; related pages cover etcd in-place restoration, full rebuild, and backup configuration — cross-referencing those would strengthen the entity or concept page for the backup/restore subsystem.
+- The port `55432` as a default for the temporary verification Postgres is a non-obvious operational detail worth surfacing in any operator-facing concept page on PITR.
+- The requirement to re-run `stanza-create` and `check` after Option A cutover is a step that could easily be missed; synthesis of an operational concept page should flag it as a common pitfall.
+- The source does not specify which OpenG2P deployments or environments this runbook applies to (on-prem only? cloud? specific Kubernetes vs bare-metal?); that scope is ambiguous.

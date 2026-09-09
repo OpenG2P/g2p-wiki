@@ -1,5 +1,5 @@
 ---
-title: Partner API — Registry Partner Ecosystem
+title: Partner API — Registry
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-api-documentation-partner-api
@@ -9,54 +9,54 @@ sources:
 related: []
 tags:
   - registry
-  - partner-api
+  - api
+  - partner
   - dci
-  - openapi
   - ingest
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: medium
-source_hash: 8d1d249eac930093b3b69702617bafa02e172e0276ad8d50b7871919ec37af19
+source_hash: c78690a254939350f533c7ea89247b527ca9ae0853437f55a7d8914f70ff6e58
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/api-documentation/partner-api
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/api-documentation/partner-api.md`, part of the Registry Developer Zone API documentation section.
+GitBook page at `gitbook/products/registry/registry/developer-zone/api-documentation/partner-api.md`, documenting the APIs available for the Registry Partner ecosystem; the full OpenAPI spec is hosted at `https://raw.githubusercontent.com/OpenG2P/registry-platform/develop/apis/docs/openapi/openapi-partner.json`.
 
 ## Summary
 
-This page documents the Partner API exposed by the OpenG2P Registry Gen2 system for its partner ecosystem. The API surface is defined by an OpenAPI spec hosted at the `openg2p-registry-gen2-apis` repository on the `develop` branch. The page renders three operations from that spec — data ingestion, DCI-protocol sync-search, and a health-check ping — plus a full schema listing of DCI and G2P envelope types. The spec-driven rendering means the page itself carries no inline path or schema definitions; all detail lives in the referenced OpenAPI JSON.
+This page is a thin GitBook wrapper that renders the Registry Partner API from an external OpenAPI spec (`openapi-partner.json`). It exposes exactly three endpoints: a data ingestion entry point (`POST /partner/ingest_data`), a DCI-protocol search endpoint (`POST /dci/registry/sync/search`), and a health check (`GET /ping`). The full schema catalogue covers DCI-envelope types (authorize, consent, encrypted message, pagination, query, request/response headers, search request/response hierarchy) alongside G2P-specific pagination and response types, plus ingestion payload and response shapes. The source carries no prose explanation of these endpoints beyond the OpenAPI spec itself.
 
 ## Key claims
 
-- The Partner API has exactly three endpoints: `POST /partner/ingest_data`, `POST /dci/registry/sync/search`, and `GET /ping`.
-- The OpenAPI spec is located at `https://raw.githubusercontent.com/OpenG2P/openg2p-registry-gen2-apis/develop/docs/openapi/openapi-partner.json`.
-- The DCI sync-search endpoint follows the DCI (G2P Connect / Data and Credential Interoperability) protocol, using envelope types such as `DciSearchRequestEnvelope` and `DciSearchResponseEnvelope`.
-- The ingest endpoint uses `IngestDataPayload` as its request body and returns `IngestDataResponse` / `IngestDataResponseBody`.
-- The API exposes both G2P-native response types (`G2PResponseHeader`, `G2PResponseStatus`, `G2PPaginationResponse`) and DCI envelope types, indicating the API bridges two protocol vocabularies.
-- Schema types include consent (`DciConsent`), authorization (`DciAuthorize`), encrypted message (`DciEncryptedMessage`), and pagination (`DciPagination`), suggesting the DCI search path supports authenticated, potentially encrypted, paginated queries.
+- The Partner API exposes exactly two functional POST endpoints: `/partner/ingest_data` and `/dci/registry/sync/search`.
+- A `GET /ping` health-check endpoint is also part of the surface.
+- The OpenAPI spec is located at `https://raw.githubusercontent.com/OpenG2P/registry-platform/develop/apis/docs/openapi/openapi-partner.json` (branch: `develop`).
+- The DCI search endpoint uses a multi-layer envelope structure: `DciSearchRequestEnvelope` → `DciSearchRequestItem` → `DciSearchCriteria`, and correspondingly `DciSearchResponseEnvelope` → `DciSearchResponseItem` → `DciSearchResultData`.
+- Consent and authorization are first-class schema types (`DciAuthorize`, `DciConsent`), indicating the search flow is consent-gated.
+- Encrypted messaging is a supported schema type (`DciEncryptedMessage`), suggesting the protocol supports end-to-end encrypted payloads.
+- Ingestion has its own payload and response types (`IngestDataPayload`, `IngestDataResponse`, `IngestDataResponseBody`), separate from the DCI envelope types.
 
 ## Terminology introduced
 
-- **Partner API** — the external-facing API surface of the Registry Gen2 system, intended for the partner ecosystem (as distinct from the Staff Portal API used by internal operators).
-- **DCI (Data and Credential Interoperability)** — the protocol namespace used for the sync-search endpoint; governs envelope structure, consent, and authorization fields.
-- **`/partner/ingest_data`** — the entry point for external partners to push registrant data into the registry.
-- **`/dci/registry/sync/search`** — the DCI-protocol search endpoint; not standard CRUD, follows the DCI sync-search envelope pattern.
-- **`IngestDataPayload`** — the request schema for data ingestion via the partner path.
-- **`DciSearchRequestEnvelope` / `DciSearchResponseEnvelope`** — the outer DCI protocol wrappers for search requests and responses.
+- **Partner API** — the API surface exposed by the Registry to external partner systems (as distinct from the staff portal API).
+- **DCI** — the Digital Convergence Initiative protocol used for registry sync/search; gives the search endpoint its envelope-based structure.
+- **`/partner/ingest_data`** — the Registry's entry point for partner-driven data ingestion.
+- **`/dci/registry/sync/search`** — the DCI-protocol search endpoint; not a standard CRUD call, follows DCI sync-search conventions.
+- **DciSearchRequestEnvelope / DciSearchResponseEnvelope** — outer wrappers for the DCI search protocol, carrying header metadata alongside the search payload.
+- **IngestDataPayload** — the request body schema for partner data ingestion.
 
 ## Cross-references
 
-- OpenG2P Registry Gen2 APIs repository (`openg2p-registry-gen2-apis`, `develop` branch)
-- OpenG2P Registry Gen2 core module
-- DCI / G2P Connect protocol standards
-- Staff Portal API (the internal-operator counterpart to this partner-facing API)
+- Registry Platform (the service exposing this API; repo: `openg2p/registry-platform`)
+- DCI (Digital Convergence Initiative) — external protocol standard
+- OpenG2P Registry staff portal API (separate surface on the same platform)
 
 ## Notes for synthesis
 
-- The page contains no inline documentation — it is entirely rendered from the external OpenAPI spec via GitBook's `{% openapi-operation %}` and `{% openapi-schemas %}` directives. The actual endpoint semantics, field descriptions, and validation rules are only in `openapi-partner.json`, not in this source file.
-- Confidence is `medium` rather than `high` because the page itself is a thin shell; the substantive claims here are inferred from the schema type names and endpoint paths, not from prose documentation in the source.
-- The presence of `DciEncryptedMessage` and `DciConsent` schemas implies the DCI search path may support encrypted payloads and consent-scoped queries — but this is inference from type names, not stated in the source.
-- Entity synthesis for `entity-openg2p-registry-gen2-apis` should point at `openapi-partner.json` rather than reproducing the schema list from this page.
+- This GitBook page is purely a spec renderer; all semantic content lives in `openapi-partner.json`. Any entity page for the Registry should point at that spec file rather than this GitBook page.
+- The presence of `DciConsent` and `DciAuthorize` as schema types implies a consent/authorization flow upstream of the search call — the source does not elaborate on the flow, which is a gap worth investigating.
+- The `DciEncryptedMessage` schema suggests optional or required payload encryption; the source does not clarify when it applies.
+- The spec is pinned to the `develop` branch, so the URL may diverge from released versions — a synthesis pass should note this when referencing specific schema details.

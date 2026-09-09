@@ -6,67 +6,66 @@ slug: >-
 sources:
   - >-
     gitbook/operations/deployment/infrastructure-setup/production-automation/aws-provisioning.md
-related:
-  - entity-openg2p-deployment
+related: []
 tags:
   - aws
   - provisioning
-  - ec2
   - infrastructure
-  - deployment
   - production
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - ec2
+  - wireguard
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: f3033df06f2f9a633fc457e4936fb35c058719fb7ec123d968c751628257d9cd
+source_hash: df8ee9e8dd6e8d3dcb05efd857eda4c6067db7b86bbec8ddbe3728e646d99cbc
 source_urls:
   - >-
     https://docs.openg2p.org/latest/operations/deployment/infrastructure-setup/production-automation/aws-provisioning
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/infrastructure-setup/production-automation/aws-provisioning.md`, describing the optional AWS provisioning step in the OpenG2P production deployment flow.
+GitBook page at `gitbook/operations/deployment/infrastructure-setup/production-automation/aws-provisioning.md`, part of the OpenG2P production deployment automation documentation.
 
 ## Summary
 
-The AWS provisioning module (`automation/production/aws/`) is an optional, separate step that creates EC2 instances (Reverse Proxy, Compute, Storage, and optionally a Backup node), security groups, an Elastic IP for the Reverse Proxy, and a key pair, then writes `provision-output.yaml` for the infrastructure orchestrator to consume. It fits into a five-step production deployment flow: Procurement → Provisioning → Infrastructure → Environment → Modules. Users who already have VMs (other clouds, on-prem, or manually created EC2) skip this step entirely. After provisioning completes in approximately 5–8 minutes, the orchestrator reads `provision-output.yaml` as an overlay atop `prod-config.yaml`, so operators never need to manually copy IPs. A matching destroy script tears down all tagged resources in ordered steps and performs a final sweep to surface any leaks.
+This source documents the optional AWS provisioning step (`automation/production/aws/`) that creates EC2 instances, security groups, and an Elastic IP for a production OpenG2P deployment. It sits at step 2 of a five-step production deployment flow (Procurement → Provisioning → Infrastructure → Environment → Modules). The provisioner creates four node roles — Reverse Proxy (RP), Compute/K8s, Storage, and optionally a Backup node — tagged uniformly for later teardown. After provisioning, it writes `provision-output.yaml` containing IPs and SSH paths that the infrastructure orchestrator (`openg2p-prod.sh`) consumes automatically. The source also covers IAM permissions, EIP quota behaviour, security-group reuse, teardown, rough cost estimates, and common troubleshooting scenarios.
 
 ## Key claims
 
-- Provisioning is optional — skip it if VMs already exist from any source.
-- Four node roles are created: Reverse Proxy (`t3a.medium`, 64 GB gp3), Compute/K8s (`m5a.4xlarge`, 128 GB gp3), Storage (`t3a.2xlarge`, 256 GB gp3), and optionally Backup (enabled via `backup_node.enabled: true`).
-- One Elastic IP is allocated and attached to the Reverse Proxy; this is required so the Wireguard endpoint IP survives instance stop/start. Compute and Storage use dynamic public IPs (used only for SSH from operator laptops).
-- The provisioner hard-fails at EIP allocation (step 2) if the AWS account is at the 5-EIP per-region quota — no instances are launched yet at that point, so no cleanup is needed.
-- All resources are tagged `Project=<project>`; the destroy script uses this tag to scope deletions and never touches untagged or differently-tagged resources.
-- Security groups are reused if they already exist; missing ingress rules are added but existing rules are never removed.
-- When `vpc_id`, `subnet_id`, or `key_mode` are blank, the script presents interactive numbered menus and writes the selection back to `aws-config.yaml` for non-interactive re-runs. Pass `--non-interactive` for CI.
-- `provision-output.yaml` is auto-generated next to `prod-config.yaml`; the orchestrator detects and loads it as an overlay, with its keys winning on conflict.
-- After teardown, `provision-output.yaml` is deleted but the orchestrator's laptop-side state under `.state/` is not; run `--reset-laptop` before the next install to avoid phases being skipped.
-- Key pairs are only deleted on destroy if they were created by the provisioner (tagged `ManagedBy=openg2p-aws-provision`); pre-existing keys are preserved.
-- Rough on-demand cost in us-east-1 is ~$785/month running 24/7; stopping instances reduces EC2 charges to near-zero while EBS and EIP (attached) costs continue.
-- Multiple environments on the same AWS account are isolated by using distinct `project:` values in `aws-config.yaml`.
+- The AWS provisioning step is **optional** — operators with existing VMs (other clouds, on-prem, or manually created EC2 instances) skip it and go directly to the infrastructure automation step.
+- Four EC2 instance roles are created: Reverse Proxy (`t3a.medium`, 4 GB RAM, 64 GB gp3), Compute/K8s (`m5a.4xlarge`, 64 GB RAM, 128 GB gp3), Storage (`t3a.2xlarge`, 32 GB RAM, 256 GB gp3), and an optional Backup node.
+- Only the Reverse Proxy node receives an Elastic IP; the reason is that the RP's public IP is baked into every Wireguard peer config as the `Endpoint`, so it must survive instance stop/start.
+- The provisioner hard-fails at step 2 (before any instances are launched) if the EIP quota is exhausted (`AddressLimitExceeded`), leaving no partial cleanup required.
+- All resources are tagged `Project=<project>`, and the destroy script (`openg2p-aws-destroy.sh`) removes everything with that tag — including stray EBS volumes, snapshots, and ENIs — then lists any remaining tagged resources for operator review.
+- `provision-output.yaml` is auto-generated and loaded as an overlay by the orchestrator; operators never need to manually copy IPs into `prod-config.yaml`.
+- The destroy script does **not** clear the orchestrator's laptop-side state under `.state/`; operators must run `--reset-laptop` before re-provisioning into the same config directory.
+- `admin_cidr` defaults to `0.0.0.0/0` (open SSH from any IP) when left blank; it previously attempted to auto-detect the laptop's current `/32` but that behaviour was removed because it broke login on network changes.
+- Rough cost for all three nodes running 24/7 in us-east-1 is approximately $785/month on-demand.
+- For CI/automation, `--non-interactive` mode requires all values pre-filled; interactive mode presents numbered menus and writes selections back to `aws-config.yaml` for future non-interactive runs.
 
 ## Terminology introduced
 
-- **Reverse Proxy (RP)** — the node that holds the Elastic IP and serves as the Wireguard endpoint for all peers.
-- **provision-output.yaml** — auto-generated file containing IPs, SSH paths, and Wireguard endpoint; consumed by the orchestrator as an overlay.
-- **`--non-interactive` flag** — CLI option to suppress interactive menus, requiring all values pre-filled in config; intended for CI/automation.
-- **`--reset-laptop` flag** — orchestrator option to clear laptop-side phase state under `.state/` before a fresh install.
-- **`--keep-key` flag** — destroy-script option to force-retain the key pair even if the provisioner created it.
-- **`backup_node.enabled`** — config flag that controls whether a fourth Backup node is provisioned.
+- **Reverse Proxy (RP)** — the public-facing EC2 node that terminates Wireguard and acts as the network ingress point for the cluster.
+- **Elastic IP (EIP)** — AWS static public IP allocated to the RP to keep the Wireguard endpoint address stable across instance stop/start cycles.
+- **`provision-output.yaml`** — auto-generated file written by the AWS provisioner containing node IPs and SSH paths; consumed by the infrastructure orchestrator as an overlay.
+- **`admin_cidr`** — the CIDR block from which SSH (TCP/22) and ICMP are allowed into all nodes' security groups.
+- **Backup node** — an optional fourth EC2 instance enabled via `backup_node.enabled: true` in the config.
+- **`openg2p-aws-provision.sh`** — the provisioning script residing at `automation/production/aws/`.
+- **`openg2p-aws-destroy.sh`** — the teardown script that removes all project-tagged AWS resources.
+- **`--reset-laptop`** — orchestrator flag that clears laptop-side state markers before a fresh install run.
 
 ## Cross-references
 
-- OpenG2P production infrastructure orchestrator (`openg2p-prod.sh`)
-- `prod-config.yaml` — operator-edited configuration file for the orchestrator
-- `aws-config.yaml` — operator-edited configuration file for AWS provisioning
-- Wireguard (used for the private mesh between nodes)
-- OpenG2P prerequisites and procurement page
-- OpenG2P environment setup (multi-node) page
-- OpenG2P provisioning overview page
+- OpenG2P production infrastructure automation (`openg2p-prod.sh` orchestrator)
+- Wireguard (used for private overlay networking between nodes)
+- Prerequisites / Procurement step (step 1 in the production deployment flow)
+- Infrastructure setup automation (step 3, the immediate consumer of `provision-output.yaml`)
+- Environment setup multi-node guide (steps 4–5)
+- AWS EC2 service (instances, security groups, EIPs, EBS volumes, key pairs)
 
 ## Notes for synthesis
 
-- Public ports 80/443 are explicitly **not** opened by this provisioner — the source notes they are opened later by environment automation, which is a non-obvious split worth surfacing in any entity page covering the RP or network topology.
-- The destroy script's warning about VPC peering, NAT gateways, EFS, and other resources tagged with the same project name is operationally important and easy to miss.
-- The source is self-contained and unambiguous; no contradictions with other known facts detected.
+- The source explicitly positions this as one optional sub-path of a broader provisioning step; a `source-gitbook-operations-deployment-infrastructure-setup-production-automation` page (if it exists) is the natural parent.
+- The `admin_cidr` default-behaviour change (from auto-detect `/32` to `0.0.0.0/0`) is a deliberate UX decision worth capturing in any entity or concept page covering the provisioner, since operators accustomed to the old behaviour may be confused.
+- Cost figures are for us-east-1 on-demand and will drift; treat as order-of-magnitude, not authoritative pricing.
+- The note about `.state/` not being cleared on teardown is an operationally important gotcha that should surface in any playbook covering production re-provisioning cycles.

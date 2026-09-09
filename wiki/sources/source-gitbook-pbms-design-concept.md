@@ -1,44 +1,42 @@
 ---
-title: 'PBMS Design: Concept'
+title: PBMS Design Concept (Component Notes)
 type: source
 slug: source-gitbook-pbms-design-concept
 sources:
   - gitbook/pbms/design/concept.md
-related:
-  - entity-pbms
+related: []
 tags:
   - pbms
   - design
   - architecture
-  - concept
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: low
-source_hash: 5043b83ca5ce7862212dd1a78e039ca935d14e837f9a0b7d8507b502dba0fce0
+source_hash: 6ad9c2f84b4769e75780ab96d2cf89ae8912bf9f3c044aef120a028c35db01e2
 source_urls:
   - 'https://docs.openg2p.org/latest/pbms/design/concept'
 ---
 ## Origin
 
-GitBook page at `gitbook/pbms/design/concept.md` under the PBMS (Program and Benefit Management System) design section.
+GitBook page at `gitbook/pbms/design/concept.md`, part of the PBMS (Program and Beneficiary Management System) design section.
 
 ## Summary
 
-This page consists entirely of two embedded Miro diagram iframes with no accompanying prose. The first diagram is labelled "Design - Conceptual Diagram" and the second is labelled "Diagram - explaining the role of the 3 services that fulfil the PBMS functionality." No textual description of either diagram is present in the source; the content is exclusively visual and hosted externally on Miro.
+This page is a near-empty stub containing only an embedded Miro diagram link. The diagram is described as explaining the role of three services that fulfil the PBMS functionality, but no textual description of those services or their roles is provided in the source document. All substantive content resides in the external Miro board, which is not accessible as raw text.
 
 ## Key claims
 
-- PBMS functionality is fulfilled by 3 distinct services (per the second diagram's label).
-- A conceptual design diagram exists for PBMS architecture, hosted on Miro.
+- PBMS functionality is fulfilled by three services (names not given in this source).
+- A Miro diagram exists that explains the relationships and roles of those three services.
 
 ## Terminology introduced
 
-- PBMS — Program and Benefit Management System, the overarching system whose design is being diagrammed.
+- **PBMS** — Program and Beneficiary Management System; the broader system whose component architecture this page is intended to document.
 
 ## Cross-references
 
-- PBMS (Program and Benefit Management System)
+- PBMS (the system being described)
 
 ## Notes for synthesis
 
-The source carries no readable text beyond the two embed captions. Both diagrams are hosted externally on Miro and are not accessible as text. The claim that "3 services fulfil the PBMS functionality" is surfaced only from a caption label — the actual service names and their roles cannot be extracted from this source. Confidence is set to `low` because the meaningful content is locked in inaccessible external embeds. Any synthesis pass attempting to characterise PBMS architecture should look for other sources (API specs, README files, helm charts, or other GitBook pages) rather than relying on this page.
+The source is effectively a diagram-only page with no prose content. The Miro embed (`uXjVIkyYHxE`) is external and was not fetched during ingest, so the diagram content is unavailable. Any entity or concept page covering PBMS component architecture cannot be populated from this source alone — it needs either the Miro diagram content or a companion prose page. Mark any derived page `confidence: needs-review` until a richer source is available.

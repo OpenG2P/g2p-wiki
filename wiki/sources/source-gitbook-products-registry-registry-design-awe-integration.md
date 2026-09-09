@@ -1,78 +1,75 @@
 ---
-title: AWE Integration (Registry)
+title: AWE Integration — Registry Design
 type: source
 slug: source-gitbook-products-registry-registry-design-awe-integration
 sources:
   - gitbook/products/registry/registry/design/awe-integration.md
-related:
-  - entity-awe
-  - entity-farmer-registry
-  - entity-openg2p-deployment
-  - entity-openg2p-staff-portal-ui
+related: []
 tags:
   - registry
   - awe
   - approval-workflow
   - change-request
+  - webhook
   - integration
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: a132d3dd77f8d1ea3c65216ba9684fbd0c6cbca20edabb9b93b4542bb8d2fdad
+source_hash: bf234d531e27585a16285c5d0591f395fb7a7700fc5b012d4e411c30bdf86a74
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/design/awe-integration
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/awe-integration.md`, part of the OpenG2P Registry design documentation.
+GitBook page at `products/registry/registry/design/awe-integration.md` in the OpenG2P documentation repository, describing the design of the Registry's integration with the Approval Workflow Engine.
 
 ## Summary
 
-The OpenG2P Registry integrates with the Approval Workflow Engine (AWE), an environment-level shared service, to gate change requests behind configurable multi-stage human approval. Prior to this integration, the registry handled approvals internally via a simple `approval_status` column and a fixed verifier model; AWE replaces that model and becomes the sole authority on whether a change request may be applied. The registry acts as a caller service: it submits change requests to AWE via an async HTTP helper, proxies approver task interactions through the staff portal, and receives terminal outcomes via HMAC-signed webhooks. Policy bindings — which AWE policy governs which register, intake form, or section — are stored in a configuration table and are adjustable at runtime without code changes. AWE is installed once per environment as part of `commons-services` and is shared across multiple registries (e.g., NSR, Farmer Registry) in the same environment.
+The OpenG2P Registry integrates with the Approval Workflow Engine (AWE) to replace its previous internal approval model with a configurable, multi-stage external workflow gate. AWE is deployed once per environment as a shared `commons-services` component; individual registries (NSR, Farmer Registry) point to this shared instance and register their own callback secrets. The registry acts as a caller service — it submits change requests to AWE, proxies approver interactions through the staff portal, and updates its own `approval_status` only upon receipt of an HMAC-signed terminal-state webhook from AWE. Policy bindings mapping registry artefacts to AWE policy keys are stored in the `g2p_registry_awe_policy_configurations` table, allowing scope at register, intake-form, or section granularity without code changes. Change requests without a matching policy binding continue through the legacy local approval flow.
 
 ## Key claims
 
-- AWE is deployed once per environment (part of `commons-services`) and shared by all registries; each registry registers its own HMAC callback secret via a `db-seed` job.
-- The registry's `approval_status` column (`PENDING` / `APPROVED` / `REJECTED`) remains the source of truth; it is updated only when AWE delivers a terminal-state webhook (`request_approved`, `request_rejected`, `request_cancelled`).
-- Policy binding is configuration-driven: the `g2p_registry_awe_policy_configurations` table maps AWE policy keys to registers, intake forms, or sections at three levels of granularity (`REGISTER`, `INTAKE_FORM`, `SECTION`); the most specific matching binding wins.
-- If no policy binding is found for a change request, it falls through to the existing local approval flow (no AWE submission).
-- Two new columns are added to `g2p_register_change_requests`: `awe_request_id` (nullable, indexed; stores the AWE-assigned UUID) and `awe_request_status_summary` (nullable text; stores the last AWE status summary for operator visibility).
-- The `AweHelper` singleton exposes methods covering the full AWE runtime surface: create, list tasks (self and all), submit decision, claim, cancel, get request, get events, and search requests.
-- Approver interactions are proxied through the registry staff portal using the approver's own Keycloak JWT, so AWE's `sub`-based task ownership and decision authoring are preserved end-to-end.
-- Webhook authentication uses HMAC signature (`X-Approval-Signature`, `X-Approval-Timestamp`, `X-Approval-Event-Id`); no JWT is required on the webhook endpoint.
-- Webhook deduplication is performed on `X-Approval-Event-Id` to handle AWE's at-least-once delivery; the handler returns `200` without reprocessing on duplicate delivery.
-- AWE retries non-2xx webhook responses on an exponential backoff schedule (1m → 5m → 15m → 1h → 6h).
-- If AWE is unreachable during change request submission, the change request remains `PENDING` with `awe_request_id = NULL`; no partial state is written.
-- The context snapshot sent to AWE is controlled by the `context_field_names` JSON column on the policy configuration row; for policies using only `user`/`role`/`group` rules, an empty context is sufficient.
+- AWE is installed **once per environment** as part of `commons-services`; multiple registries share the same AWE instance, each registering its own `awe-callback-hmac-secret` via its `db-seed` job.
+- The registry's existing `approval_status` column (`PENDING` / `APPROVED` / `REJECTED`) remains the source of truth; it is updated only when AWE fires a terminal webhook (`request_approved`, `request_rejected`, `request_cancelled`).
+- Two columns are added to `g2p_register_change_requests`: `awe_request_id` (nullable, indexed; `NULL` until AWE responds) and `awe_request_status_summary` (nullable text; written by webhook handler).
+- The `g2p_registry_awe_policy_configurations` table stores admin-configured policy bindings; scope resolution applies most-specific-wins: SECTION > INTAKE_FORM > REGISTER. If no binding is found, the change request proceeds through the legacy local approval flow.
+- Approvers interact exclusively via the staff portal, which proxies task listing and decision calls to AWE forwarding the approver's Keycloak JWT unchanged so AWE's `sub`-based task ownership is preserved.
+- `AweHelper` is an async HTTP client singleton (obtained via `AweHelper.get_component()`) wrapping all AWE runtime endpoints the registry calls.
+- `G2PAWEWebhookController` (at `POST /awe/webhooks/decision`) authenticates inbound webhooks purely via HMAC signature (`X-Approval-Signature`, `X-Approval-Timestamp`, `X-Approval-Event-Id`); no JWT is required on this endpoint.
+- Webhook deduplication is performed on `X-Approval-Event-Id`; duplicate deliveries return `200` without reprocessing.
+- AWE retries non-2xx webhook responses on a backoff schedule: 1 min → 5 min → 15 min → 1 h → 6 h.
+- The `request_cancelled` webhook event maps to `approval_status = REJECTED` (not a distinct CANCELLED state).
+- Context snapshots sent to AWE are driven by `context_field_names` in the policy configuration row; policies using only `user`, `role`, or `group` rules can receive an empty context object.
+- If `approve_change_request()` fails inside the webhook handler, `422` is returned and AWE retries; the change request remains `PENDING`.
+- Key config values: `awe_base_url` (default `http://localhost:8000`) and `awe_http_timeout_seconds` (default `30.0`), prefixed `registry_core_`.
 
 ## Terminology introduced
 
-- **AWE (Approval Workflow Engine)** — the external, shared service that owns approval-routing logic including stage modes, approver resolution, SLA enforcement, and delegation.
-- **`awe_request_id`** — the UUID returned by AWE when a change request is submitted; stored on the registry change request record for correlation.
-- **`g2p_registry_awe_policy_configurations`** — the configuration table that binds AWE policy keys to specific registers, intake forms, or sections.
-- **`AwePolicyScopeEnum`** — enumeration with values `REGISTER`, `INTAKE_FORM`, `SECTION` governing the granularity of a policy binding.
-- **`AweHelper`** — async HTTP client singleton in `openg2p_registry_core.helpers.awe_helper` wrapping all AWE runtime calls.
-- **`G2PAWEWebhookController`** — the registry staff portal controller that receives inbound HMAC-signed webhooks from AWE at `POST /awe/webhooks/decision`.
-- **`G2PAwePolicyConfigurationService`** — CRUD service for managing AWE policy configuration bindings at runtime.
-- **`AWEClientError`** — the exception type raised when AWE returns a non-2xx or is unreachable.
-- **context snapshot** — the subset of change request payload fields (selected by `context_field_names`) included in the AWE submission payload so AWE policy expressions can resolve approvers dynamically.
+- **AWE (Approval Workflow Engine)** — shared platform service that manages multi-stage human approval flows; the registry is a caller service, not an embedded instance.
+- **`awe_request_id`** — correlation ID stored on the change request after AWE accepts it; `NULL` means AWE submission has not yet succeeded.
+- **`awe_request_status_summary`** — operator-visible free-text field written by the webhook handler summarising the last AWE status update.
+- **`g2p_registry_awe_policy_configurations`** — admin-managed table binding registry artefact scopes to AWE policy keys.
+- **`AwePolicyScopeEnum`** — enum with values `REGISTER`, `INTAKE_FORM`, `SECTION` controlling the granularity of a policy binding.
+- **`AweHelper`** — async HTTP client singleton in `openg2p_registry_core.helpers.awe_helper` wrapping all outbound AWE calls.
+- **`G2PAwePolicyConfigurationService`** — CRUD service for policy configuration bindings, used by admin APIs.
+- **`G2PAWEWebhookController`** — webhook receiver in `openg2p_registry_staff_portal_api.controllers` at `POST /awe/webhooks/decision`.
+- **context snapshot** — a subset of fields from the change payload, configured per policy binding, sent to AWE so its rules can resolve approvers dynamically.
+- **`AWEClientError`** — exception raised by `AweHelper` on non-2xx AWE responses, carrying `status_code`, `error_code`, and `message`.
 
 ## Cross-references
 
-- Approval Workflow Engine (AWE) — the external platform service this integration consumes; documented at platform-services level.
-- OpenG2P Registry (NSR, Farmer Registry) — the registries that consume the shared AWE instance.
+- Approval Workflow Engine (AWE) — the external platform service this integration depends on.
 - Registry Staff Portal API (`openg2p-registry-staff-portal-api`) — hosts the webhook controller and proxy endpoints.
-- Registry Staff Portal UI (`openg2p-registry-gen2-staff-portal-ui`) — surfaces the approver inbox and decision UI backed by the proxy endpoints.
-- Registry Core (`openg2p-registry-core`) — houses `AweHelper`, `G2PAwePolicyConfigurationService`, and the `g2p_register_change_requests` / `g2p_registry_awe_policy_configurations` data models.
-- Change Management design — the existing change request model that AWE gates, referenced as a related page.
-- Keycloak — the identity provider whose JWTs are forwarded from approvers through the proxy to AWE for `sub`-based task ownership.
-- `commons-services` Helm chart — the deployment vehicle for the shared AWE instance per environment.
+- Registry Core (`openg2p-registry-core`) — hosts `AweHelper` and `G2PAwePolicyConfigurationService`.
+- NSR (National Social Registry) and Farmer Registry — example registries that consume the shared AWE instance.
+- Keycloak — identity provider whose JWTs are forwarded to AWE for `sub`-based task assignment.
+- Change Management design page — describes the change request model that AWE gates.
+- Change Management & Approval Workflow feature page — describes the approver-facing UX in the staff portal.
 
 ## Notes for synthesis
 
-- The document supersedes an earlier internal approval model (simple `approval_status` + fixed verifier); entity pages describing the registry change request flow should note this transition and flag the old path as disabled for AWE-gated requests.
-- The policy scope resolution order (SECTION → INTAKE_FORM → REGISTER → local fallback) is a key behavioural contract; it should be surfaced in any entity or concept page covering Registry approval flows.
-- The at-least-once delivery guarantee from AWE and the deduplication-by-`event_id` pattern is worth capturing in a concept or flow page on webhook reliability if one is created.
-- Configuration key prefix is `registry_core_` (not `registry_`); this is a naming detail that could trip up operators and is worth a glossary or entity note.
-- The shared-AWE-per-environment model (not bundled per registry) is an architectural decision with deployment implications; the entity page for AWE or for the registry should highlight this to avoid the common assumption of per-service AWE instances.
+- The mapping of `request_cancelled` to `approval_status = REJECTED` (rather than a distinct `CANCELLED`) is a deliberate domain choice that the entity page for registry change management should note; it affects operator-facing status semantics.
+- The "fallback to local approval flow when no policy binding is found" means AWE-gated and non-AWE change requests coexist in the same `g2p_register_change_requests` table, distinguished by whether `awe_request_id` is NULL or not. This is a non-obvious invariant worth capturing on the entity page.
+- The shared-AWE-per-environment deployment topology (one AWE, many registries, each with its own callback secret) is architecturally significant for operators planning multi-registry deployments and should be surfaced in the AWE entity or deployment playbook.
+- The source does not describe how the `db-seed` job registers the `awe-callback-hmac-secret` into the shared AWE database; that detail would need to be sourced from the AWE or registry Helm chart documentation.

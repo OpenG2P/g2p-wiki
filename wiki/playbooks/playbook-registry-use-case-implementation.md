@@ -6,12 +6,16 @@ sources:
   - raw/gitbook/products/registry/registry/use-case-implementation.md
 related: []
 tags: ["playbook", "registry", "phased"]
-created: '2026-07-20'
-updated: '2026-07-20'
+created: '2026-09-08'
+updated: '2026-09-08'
 confidence: high
 mirrored: true
 ---
 # Use Case Implementation
+
+{% hint style="info" %}
+**New home: GitLab.** **`farmer-registry`** is now developed at [github.com/OpenG2P/farmer-registry](https://github.com/OpenG2P/farmer-registry).
+{% endhint %}
 
 This page is the operating contract for the OpenG2P Advisor when it walks an implementer through deploying OpenG2P Registry. It is structured for machine consumption: every Discovery item, Activity, Gap-analysis check, and Output element has a deterministic shape, and the advisor relies on that shape. Human readers will find the format unusually rigid; that is intentional.
 
@@ -1303,10 +1307,10 @@ Run `python -m py_compile` over every `.py` file in the extension package. Catch
 #### 7. generate_deployment_files
 
 * **Inputs:** `helm_resource_profile`, `production_domain_name`, `sandbox_base_domain`, `organisation_mnemonic`, `registry_mnemonic`, image base path computed from Activity 2.
-* **Side effects:** workspace — writes Dockerfiles, Helm wrapper chart, sandbox compose file, README, disabled `.gitlab-ci.yml` to `<workspace>/deployment/`.
+* **Side effects:** workspace — writes Dockerfiles, Helm wrapper chart, sandbox compose file, README, disabled `.github/workflows/build-publish.yml` to `<workspace>/deployment/`.
 * **On failure:** abort.
 
-Adapt the reference's `docker/` and `helm/` into the customised deployment repo. Substitute farmer→`<org>-<mnemonic>` per the substitution map. Generate the Helm `Chart.yaml` + `values.yaml` from inputs. Generate the `docker-compose.sandbox.yaml`. Generate a stub `.gitlab-ci.yml` with `workflow.rules: when: never` (CI is disabled in v0.x because builds happen locally; the file is preserved as a hook for future toggling).
+Adapt the reference's `docker/` and `helm/` into the customised deployment repo. Substitute farmer→`<org>-<mnemonic>` per the substitution map. Generate the Helm `Chart.yaml` + `values.yaml` from inputs. Generate the `docker-compose.sandbox.yaml`. Generate a stub `.github/workflows/build-publish.yml` with `workflow.rules: when: never` (CI is disabled in v0.x because builds happen locally; the file is preserved as a hook for future toggling).
 
 #### 8. compile_deployment
 

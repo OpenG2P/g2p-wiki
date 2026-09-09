@@ -1,5 +1,5 @@
 ---
-title: 'G2P Bridge: Regression / Sanity Suite'
+title: 'G2P Bridge: Regression Sanity Suite'
 type: source
 slug: source-gitbook-g2p-bridge-development-testing-regression-sanity-suite
 sources:
@@ -8,68 +8,73 @@ related: []
 tags:
   - g2p-bridge
   - testing
-  - regression
+  - qa
   - sanity
+  - regression
   - pytest
   - celery
   - spar
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - e2e
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: f4d8094e251378c861cd688561551cb1e0465e6f8d278e8c753ce924d78b27f1
+source_hash: 26d01913ad40101acc0f641f63994bca628fc25af8c4ffe468059c9d18975159
 source_urls:
   - >-
     https://docs.openg2p.org/latest/g2p-bridge/development/testing/regression-sanity-suite
 ---
 ## Origin
 
-GitBook page at `g2p-bridge/development/testing/regression-sanity-suite.md`, documenting the black-box regression/sanity suite for an installed G2P Bridge.
+GitBook page at `g2p-bridge/development/testing/regression-sanity-suite.md`, documenting the black-box regression and sanity test suite shipped in the G2P Bridge monorepo at `test/sanity/`.
 
 ## Summary
 
-The G2P Bridge ships a Python (pytest) black-box regression suite (`test/sanity/` in the monorepo) designed to run against a live, already-installed environment — fresh or in-use. It operates across three levels: L0 smoke (service pings), L1 contract (every API endpoint with basic and negative inputs), and L2 end-to-end (full digital-cash lifecycle verified stage by stage). The e2e flow is inherently asynchronous — each stage is driven by Celery beat workers — so the suite polls between stages and a full run typically takes 2–5 minutes. All test data is namespaced under a configurable prefix (default `TEST_SANITY`) with a per-run token, making it safe to run alongside production data and easy to exclude from operational reports. The suite is also packaged as a Docker image and ships in the `openg2p-bridge` Helm chart as an optional post-install/post-upgrade hook Job, with an optional nginx report viewer; failing sanity runs fail the deployment by default.
+The G2P Bridge Regression Sanity Suite is a Python (pytest) black-box test suite designed to verify the health of an already-deployed Bridge instance by hitting its live URLs. It operates at three levels — smoke (L0), contract (L1), and end-to-end (L2) — covering every Partner API, Bene-Portal, and Example Bank endpoint, plus the complete digital-cash lifecycle verified stage by stage. All test data is namespaced under a `TEST_SANITY` prefix with a per-run token, making it safe to execute against production-in-use environments; SPAR links are auto-unlinked at session end, and disbursement rows persist but are filterable. The suite is complementary to the in-repo white-box unit tests: those are fast and hermetic (CI on every commit), while this suite catches integration and deployment regressions against a real running system. It can run locally via `pytest` or in-cluster as a post-install/post-upgrade Helm hook Job, with results written as HTML and JUnit XML.
 
 ## Key claims
 
-- The suite is black-box (no code imports) and complementary to the white-box unit tests in `core/partner-api/tests/`; they catch different classes of bug.
-- L0/L1 markers (`smoke`, `contract`) create no side-effect data; L2 (`e2e`) creates `TEST_SANITY_*`-namespaced disbursement data and auto-unlinks SPAR links at session end.
-- Partner API coverage includes: `ping`, `create_disbursement_envelopes`, `cancel_disbursement_envelope`, `amend_disbursement_envelope`, `create_disbursements`, `cancel_disbursements`, `get_disbursement_status`, `get_disbursement_envelope_status`, `get_disbursement_batch_control`, `upload_mt940`.
-- Bene-Portal coverage: `ping`, `disbursement/get_all_disbursements`, `disbursement/get_disbursement_summary_till_date`.
-- Example Bank coverage: `ping`, `check_funds`, `block_funds`, `generate_account_statement`, `initiate_payment`, `ussd`.
-- Three endpoints in Partner API and three in Example Bank are marked `xfail` — they currently return HTTP 500 on not-found/invalid input instead of a graceful error; they are tracked and will auto-pass once fixed.
-- The `test_l1_partner_negatives` module asserts that disbursement validations (missing beneficiary, negative amount, total/count over envelope) return `ERROR` envelopes; additional gaps (past date, unknown program, duplicate beneficiary, disburse against cancelled envelope) are `xfail`-tracked.
-- The `test_l2_mt940_recon` module uploads a crafted MT940 with an unknown reconciliation id and asserts the async processor records an `INVALID_RECONCILIATION_ID` error, readable via `get_disbursement_status`.
-- The e2e verifies 7 discrete stages: envelope creation → FA resolution (Bridge ↔ SPAR) → funds checked → funds blocked → disbursed to bank → bank distributes to beneficiaries (verified via `check_funds` on the beneficiary account) → MT940 reconciliation.
-- All editable seed/config lives in `config.yaml`; run-scoped identifiers are generated per run and are not static.
-- Results are written to `results/<test_prefix>_<UTC-timestamp>/report.html` and `junit.xml` automatically.
-- The in-cluster Helm chart component (`sanity.enabled`) runs as a post-install/post-upgrade hook Job; `sanity.failOnError=true` (default) causes a failing sanity run to fail the install/upgrade.
-- SPAR mapper URL (`sanity.sparMapperBaseUrl`) must be set manually — it is not derivable from the chart because SPAR is a separate deployment.
-- An optional nginx viewer (`sanity.viewer.enabled`, off by default) serves HTML reports and run history but requires a ReadWriteMany PVC.
-- `sign_requests: true` (default) — the suite signs Bridge and SPAR requests as detached JWS using the bundled test key (`PARTNER_TEST_SANITY`), so it passes against environments with signature validation enabled.
+- The suite lives at `test/sanity/` in the `g2p-bridge` monorepo and is packaged as the Docker image `openg2p/openg2p-g2p-bridge-sanity`.
+- Three test levels: `smoke` (L0 — pings every service, no side effects), `contract` (L1 — every endpoint responds for basic input, no side effects), `e2e` (L2 — full cash lifecycle, creates `TEST_SANITY_*` data).
+- L1 includes business-rule negative tests (`test_l1_partner_negatives`) asserting the Bridge returns graceful `ERROR` envelopes for invalid disbursement input.
+- L1 also tests MT940 reconciliation error handling (`test_l2_mt940_recon`): uploads a crafted MT940 with an unknown reconciliation id and asserts the Bridge records an `INVALID_RECONCILIATION_ID` error.
+- Several endpoints are marked `xfail` because they currently return HTTP 500 on invalid input instead of a graceful response — they are tracked, not skipped, and will auto-pass once fixed.
+- The L2 e2e flow verifies 7 distinct stages: envelope creation, FA resolution via SPAR, funds check with bank, funds blocked with bank, disbursed to bank, bank credits beneficiary account, and MT940 reconciliation.
+- Each e2e stage transition is driven by an asynchronous Celery beat/worker; the suite polls between stages. A full smoke + contract + e2e run typically takes 2–5 minutes on a healthy cluster.
+- Configuration lives entirely in `config.yaml`; every value can be overridden by a `SANITY_<UPPER_SNAKE>` environment variable.
+- Run-scoped identifiers (beneficiary IDs, disbursement IDs, account numbers, request IDs) are generated per run using a prefix + run token, so concurrent runs never collide.
+- Test data is excluded from operational reports by filtering `benefit_program_mnemonic LIKE 'TEST_%'`.
+- In-cluster, the suite runs as a post-install/post-upgrade Helm hook Job (`sanity.enabled`); `sanity.failOnError=true` (default) makes a failing run fail the install/upgrade.
+- Reports are always available from Job pod logs; an optional nginx viewer (`sanity.viewer.enabled`) serves HTML + run history via a ReadWriteMany PVC.
+- Manual teardown for crashed runs is handled via `teardown.py` using per-run manifests stored in `.sanity-runs/`.
+- Requests to Bridge and SPAR are signed as detached JWS by default (`sign_requests: true`) using a bundled test `.p12` key trusted by the trial deployment as `PARTNER_TEST_SANITY`.
 
 ## Terminology introduced
 
-- **L0 / smoke** — ping-level health checks against every service; no data created.
-- **L1 / contract** — every API endpoint exercised for basic reachability and business-rule negatives; no persistent data created.
-- **L2 / e2e** — full digital-cash lifecycle test, creates `TEST_SANITY_*` data.
-- **`xfail`** — expected failure: a known robustness gap tracked in the suite; does not count as a test failure.
-- **`TEST_SANITY` prefix** — namespace used for all test-created data; operational reports exclude it with `benefit_program_mnemonic LIKE 'TEST_%'`.
+- **L0 / smoke** — ping-level tests; verifies every service is reachable and treasury is seeded.
+- **L1 / contract** — endpoint-level tests; every API endpoint is called for basic valid and invalid input.
+- **L2 / e2e** — end-to-end cash lifecycle test, stage-by-stage verification.
+- **xfail** — pytest marker for known gaps that are tracked but not counted as failures.
+- **TEST_SANITY prefix** — the namespacing convention for all suite-created test data.
+- **run token** — a per-run UUID fragment appended to the prefix to prevent cross-run collision.
 - **`e2e_pipeline_timeout_seconds` / `e2e_recon_timeout_seconds`** — configurable polling budgets before a stage is declared stalled.
-- **`sanity.failOnError`** — Helm value controlling whether a sanity failure fails the deployment (default true) or is advisory.
-- **Run manifest** — per-run file written to `.sanity-runs/`; used by `teardown.py` to clean up SPAR links if a run crashed.
-- **`config.yaml`** — single editable file controlling seed data, service URLs, signing keys, and run behaviour; overridable per-value via `SANITY_<UPPER_SNAKE>` environment variables.
+- **`sanity.failOnError`** — Helm value controlling whether a failing sanity Job fails the chart install/upgrade.
+- **viewer** — optional nginx sidecar that serves HTML reports from a shared PVC.
+- **FA (Financial Address)** — the resolved bank account address returned by SPAR for a beneficiary.
 
 ## Cross-references
 
-- G2P Bridge (monorepo, `test/sanity/` directory)
-- SPAR (Social Protection Account Registry) — required for e2e FA resolution seeding; separate deployment with its own ingress URL
-- Example Bank — simulator used for deterministic happy-path e2e verification
-- Celery (beat scheduler and workers) — drives asynchronous stage transitions in the e2e flow
-- `openg2p-bridge` Helm chart — ships the sanity suite as an optional hook Job component
+- G2P Bridge (the system under test)
+- Partner API (Bridge-facing API for disbursement envelope management)
+- Bene-Portal (beneficiary-facing query API)
+- Example Bank (bank simulator used in the e2e happy path)
+- SPAR (Social Payments Account Registry — provides FA resolution in the e2e)
+- Celery (async task/beat workers driving e2e stage transitions)
+- OpenG2P Bridge Helm chart (`openg2p-bridge`) — ships the suite as an optional component
+- MT940 (bank statement format used in reconciliation testing)
 
 ## Notes for synthesis
 
-- The `xfail` list in `test_l1_partner_negatives` (past schedule date, unknown program, duplicate beneficiary, disburse against cancelled envelope, cancel endpoint HTTP 500) is an explicit list of known Bridge robustness gaps as of the time this doc was written; the entity page for G2P Bridge should note these as tracked deficiencies rather than features.
-- The suite intentionally leaves Bridge disbursement rows in place (no delete API exists); the `TEST_%` filter is the only cleanup mechanism for those rows — worth flagging on the entity page as a data hygiene consideration.
-- The SPAR mapper URL being explicitly excluded from chart auto-derivation is an architectural observation: SPAR lives outside the Bridge chart boundary, reinforcing that SPAR is a fully independent service dependency.
-- The claim that a full run takes "~2–5 minutes on a healthy cluster" depends on Celery beat cadence (10–30 seconds per beat); this is configuration-dependent and should be treated as a guideline rather than a hard figure.
+- The `xfail`-tracked gaps (graceful handling of past-schedule-date, unknown-program, duplicate-beneficiary, disburse-against-cancelled-envelope, and cancel endpoint HTTP 500) are documented explicitly as known Bridge/Example-Bank robustness deficiencies — worth capturing in the Bridge entity page as open quality gaps.
+- The SPAR mapper URL configuration note is significant: the suite runs off-cluster and must use SPAR's public ingress, not the in-cluster service name — this is a non-obvious operational requirement for anyone deploying the sanity suite.
+- The ReadWriteMany PVC requirement for the nginx viewer may be a constraint in environments without RWX storage classes (e.g. single-node or cloud providers without NFS/CephFS).
+- There is no delete API for Bridge disbursements — test rows permanently persist, filtered only by the `TEST_%` naming convention. This is called out as a deliberate design constraint, not an oversight.

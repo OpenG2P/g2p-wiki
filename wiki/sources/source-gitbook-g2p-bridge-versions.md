@@ -1,13 +1,10 @@
 ---
-title: G2P Bridge — Versions
+title: G2P Bridge — Versions & Changelog
 type: source
 slug: source-gitbook-g2p-bridge-versions
 sources:
   - gitbook/g2p-bridge/versions.md
-related:
-  - entity-g2p-bridge
-  - source-gitbook-g2p-bridge-deployment-helm-charts
-  - source-gitbook-g2p-bridge-deployment-readme
+related: []
 tags:
   - g2p-bridge
   - versioning
@@ -15,53 +12,55 @@ tags:
   - docker
   - changelog
   - deployment
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: c6c2caaa952f0568488687d54e42b37092aa560f372753c9b01f5324b7aac7a4
+source_hash: 5fc94824645f9cbdf36e4b1482932f3e98ad7a47258d9b871c34ad2a25839509
 source_urls:
   - 'https://docs.openg2p.org/latest/g2p-bridge/versions'
 ---
 ## Origin
 
-GitBook page at `gitbook/g2p-bridge/versions.md`, part of the G2P Bridge deployment documentation section.
+GitBook page at `gitbook/g2p-bridge/versions.md` in the OpenG2P documentation repository, describing the G2P Bridge versioning scheme, publishing pipeline, and historical version table.
 
 ## Summary
 
-This page documents the versioning scheme and release history for G2P Bridge. Current versions, Helm chart links, and Docker image tags are published to a GitLab-generated changelog page and are not maintained in the GitBook source. G2P Bridge moved from a GitHub + Docker Hub + multi-repository build to a fully GitLab-hosted pipeline; the scheme produces immutable versions — `0.0.0-develop.<n>` on `develop` and a frozen `N.N.N` on release — and publishes Helm charts to the shared OpenG2P Helm registry while Docker images live in each repo's own GitLab Container Registry. The page also provides a read-only historical table of builds published before the GitLab migration and warns of a chart-naming confusion between the current `openg2p-bridge` chart and the legacy `openg2p-g2p-bridge` chart.
+G2P Bridge is now built and published entirely on GitLab using OpenG2P's shared Helm and Docker packaging pipeline, replacing the former GitHub + Docker Hub approach. Each commit on `develop` produces an immutable `0.0.0-develop.<n>` image (by commit ordinal); a release cut produces a frozen `N.N.N`. Helm charts go to the shared OpenG2P Helm registry; Docker images live in the per-repo Container Registry under `openg2p/openg2p-bridge/<name>`. There are two distinct chart lines — the current `openg2p-bridge` and the legacy `openg2p-g2p-bridge` — which are incompatible; images are distinguished by the presence (`openg2p-bridge-*`) or absence (`openg2p-g2p-bridge-*`) of the extra `g2p` segment. The historical tables in the source cover builds up to `1.0.0` (stable) and `0.0.0-develop.41` (rolling develop), and legacy versions back to `1.0.2` from the old multi-repo layout.
 
 ## Key claims
 
-- The authoritative, always-current changelog and version list is at `https://openg2p.gitlab.io/versions/g2p-bridge-g2p-bridge/CHANGELOG.html`, generated on every build.
-- Versions are immutable: `0.0.0-develop.<commit-ordinal>` on `develop`; frozen `N.N.N` on release. A version is never rebuilt or overwritten.
-- Helm charts are published to the shared OpenG2P Helm registry (`gitlab.com/groups/openg2p/-/packages`); Docker images are in the repo's own GitLab Container Registry under `registry.gitlab.com/openg2p/g2p-bridge/g2p-bridge/<name>`.
-- Docker image names for the current chart: `partner-api`, `bene-portal-api`, `celery`, `example-bank-api`, `example-bank-celery-beat-producers`, `example-bank-celery-workers` — all under the `openg2p-bridge-*` prefix.
-- **Two charts with similar names exist and are incompatible**: `openg2p-bridge` (current; Rancher: "OpenG2P Bridge") and `openg2p-g2p-bridge` (legacy; Rancher: "OpenG2P G2P Bridge"). New installs must use `openg2p-bridge`.
-- `develop` build `0.0.0-develop.41` (01-Jul-2026) replaced MOSIP Keymanager-based partner signature validation with Partner Manager (`PartnerMgmtKeyStore`) for fetching partner public keys; signature validation is enabled by default in the chart.
-- `1.0.0` (26-Jun-2026) was the first consolidated chart from the single `g2p-bridge` repository (previously seven repos); incompatible with previous Helm chart versions. Partner API authentication was disabled by default; when enabled, it validated via MOSIP Keymanager.
-- Legacy `openg2p-g2p-bridge` 3.0.0 (17-Apr-2026) introduced the Adapter pattern for SPAR, Warehouse/Agent interfaces for physical goods and services, and support for cash-digital, cash-physical, commodities, and services transfer types.
-- The full Helm & Docker versioning strategy is documented at `https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci` and applies uniformly across all OpenG2P repos.
+- G2P Bridge build and publish pipeline moved to GitLab; previous pipeline used GitHub and Docker Hub.
+- Versioning scheme: `0.0.0-develop.<commit-ordinal>` on `develop`; frozen `N.N.N` on release; no version is ever rebuilt or overwritten.
+- Helm charts are published to the shared OpenG2P Helm registry; Docker images are hosted in the repo's own Container Registry.
+- Docker image names for the current chart: `openg2p-bridge-partner-api`, `openg2p-bridge-bene-portal-api`, `openg2p-bridge-celery`, `openg2p-bridge-example-bank-{api,celery-beat-producers,celery-workers}`.
+- **Two incompatible chart lines exist**: current `openg2p-bridge` (images `openg2p-bridge-*`) and legacy `openg2p-g2p-bridge` (images `openg2p-g2p-bridge-*`); new installs must use `openg2p-bridge`.
+- `1.0.0` (stable, 26-Jun-2026): first consolidated single-chart install; source consolidated from seven repos into one (`g2p-bridge`); partner API authentication is **disabled by default** in this version; when enabled, signature validation uses MOSIP Keymanager.
+- `0.0.0-develop.41` (rolling, 01-Jul-2026): partner signatures verified via Partner Manager service (`PartnerMgmtKeyStore`) — MOSIP Keymanager removed; signature validation **enabled by default** in the chart; local `.p12` signing key with demo/inline/existing-secret modes; sanity smoke + e2e run as post-install hook.
+- Legacy `openg2p-g2p-bridge` 3.0.0 (17-Apr-2026) was the last pre-consolidation release: multi-chart-to-one overhaul, added Adapter pattern for SPAR, support for cash-digital, cash-physical, commodities, and services.
+- Canonical changelog and current Helm/Docker links are generated on every build at `https://openg2p.github.io/versions/g2p-bridge-g2p-bridge/CHANGELOG.html`; the historical tables in this doc are read-only records.
 
 ## Terminology introduced
 
-- **`openg2p-bridge`** — the current consolidated Helm chart name (images prefixed `openg2p-bridge-*`).
-- **`openg2p-g2p-bridge`** — the legacy Helm chart name (images prefixed `openg2p-g2p-bridge-*`; extra `g2p` in the name); pre-consolidation, not compatible with the current chart.
-- **`0.0.0-develop.<n>`** — immutable develop-branch version scheme, where `<n>` is the commit ordinal.
-- **PartnerMgmtKeyStore** — component from `openg2p-fastapi-common` used in `develop` to fetch partner public keys from the Partner Manager service, replacing MOSIP Keymanager.
-- **`pm-seed` Job** — Helm post-install Job that automatically onboards partners (including `PARTNER_G2P_BRIDGE`) in Partner Manager during trial deployments.
+- **`openg2p-bridge`** — the current Helm chart line (post-consolidation); Rancher display name "OpenG2P Bridge".
+- **`openg2p-g2p-bridge`** — the legacy Helm chart line (pre-consolidation); Rancher display name "OpenG2P G2P Bridge"; incompatible with the current chart.
+- **Partner Manager (PM) / `PartnerMgmtKeyStore`** — service used in the `develop` line to fetch partner public keys for signature verification, replacing MOSIP Keymanager.
+- **`pm-seed` Job** — a Helm install-time Job that onboards partners (including `PARTNER_G2P_BRIDGE`) into Partner Manager automatically during a trial install.
+- **`keycloak-init`** — Helm hook that provisions a Keycloak client, introduced in `1.0.0`.
+- **`develop.<n>`** — immutable develop-channel image tag where `n` is the commit ordinal.
 
 ## Cross-references
 
-- G2P Bridge repository and Helm chart
-- Partner Manager service (for partner public key lookup in `develop` builds)
-- MOSIP Keymanager (used for signature validation in `1.0.0`; removed in `develop`)
-- SPAR (referenced via the Adapter pattern introduced in legacy `3.0.0`)
-- PBMS Gen2 (referenced as the capability baseline for legacy `3.0.0`)
-- Keycloak (provisioning via `keycloak-init` added in `1.0.0`)
-- OpenG2P shared Helm registry and GitLab CI pipeline
+- OpenG2P shared Helm & Docker packaging pipeline (same scheme across all OpenG2P repos)
+- MOSIP Keymanager (used for partner API signature validation in `1.0.0`; removed in `develop` line)
+- Partner Manager service (replaces MOSIP Keymanager in `develop` line)
+- SPAR (Social Protection Account Registry) — Adapter pattern introduced in legacy 3.0.0
+- PBMS (Payments and Benefits Management System) — referenced in legacy 3.0.0 context
+- Keycloak — client provisioned via `keycloak-init` hook in `1.0.0`
+- G2P Bridge example bank — included as separate Docker images in both `1.0.0` and develop builds
 
 ## Notes for synthesis
 
-- The historical version table in the source is explicitly marked read-only and not updated for GitLab builds; entity pages should link to the GitLab changelog URL rather than reproduce version numbers.
-- The `develop` build and `1.0.0` differ materially in authentication architecture (Keymanager vs Partner Manager); entity and flow pages covering partner authentication should reflect this split rather than treating the two as equivalent.
-- The `openg2p-bridge` vs `openg2p-g2p-bridge` naming confusion is a known operator pain point; the glossary or a comparison page may benefit from calling this out explicitly.
+- The authentication default differs between chart versions: `1.0.0` ships with partner API auth **off** (MOSIP Keymanager path when on); `develop` ships with auth **on** (Partner Manager path). Entity pages for G2P Bridge should capture this as a versioned behaviour difference, not a single authoritative state.
+- The transition from MOSIP Keymanager to Partner Manager for signature verification is a significant architectural change visible only by comparing version notes; it is not explained in a dedicated design document in this source.
+- The historical tables are explicitly marked read-only; the source instructs readers to use the generated changelog page for current state. Any entity page citing specific version numbers should note they may be stale.
+- The Celery image consolidation (single image run as beat producer or worker via Helm config, introduced in `1.0.0`) is a deployment-shape detail worth capturing in the entity's deployment section.

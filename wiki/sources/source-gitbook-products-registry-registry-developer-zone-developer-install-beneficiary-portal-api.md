@@ -1,5 +1,5 @@
 ---
-title: 'Source: Beneficiary Portal API — Developer Install (GitBook)'
+title: Beneficiary Portal API — Developer Install
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-developer-install-beneficiary-portal-api
@@ -9,53 +9,51 @@ sources:
 related: []
 tags:
   - registry
-  - beneficiary-portal
   - developer-install
+  - beneficiary-portal
   - api
   - python
   - postgresql
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: dbe2c976dbb69bb59be4be8922418f905df0149f4c55cfd22d0ba27a0763c5dd
+source_hash: 894bd43353a7d30e9f26463e1d1cf991857db5e1d081b9933eefd27d21d75397
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/developer-install/beneficiary-portal-api
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/developer-install/beneficiary-portal-api.md`, part of the OpenG2P Registry developer documentation.
+GitBook page at `gitbook/products/registry/registry/developer-zone/developer-install/beneficiary-portal-api.md`, part of the OpenG2P Registry developer zone documentation.
 
 ## Summary
 
-This source is a step-by-step local developer installation guide for the OpenG2P Registry Beneficiary Portal API. It targets Linux-based machines and covers system setup, PostgreSQL configuration, cloning the `openg2p-registry-gen2-apis` repository, and running the API via `gunicorn`/`uvicorn`. The API component lives under the `openg2p-registry-bene-portal-api` subdirectory of the registry APIs monorepo. Configuration is fully environment-variable-driven via a `.env` file, and the running API exposes OpenAPI docs at `/docs`.
+This source is a step-by-step local installation guide for the OpenG2P Registry Beneficiary Portal API on Linux. It covers system prerequisites (Python 3, Git, PostgreSQL), dependency installation, database setup, cloning the `registry-platform` repository, configuring a Python virtual environment, installing required packages, and setting environment variables. The API server is run via Gunicorn with a Uvicorn worker class, and installation is verified by accessing the OpenAPI docs at `http://127.0.0.1:8000/docs`.
 
 ## Key claims
 
-- The Beneficiary Portal API is developed in Python and served with Gunicorn using a Uvicorn worker class.
-- It depends on PostgreSQL as the database engine; the guide creates a dedicated role (`registryuser`) and database (`registrydb`).
-- The API is sourced from the `openg2p-registry-gen2-apis` GitHub repository, under the `openg2p-registry-bene-portal-api` subdirectory.
-- Required Python packages include `openg2p-fastapi-common`, `openg2p-registry-core`, `openg2p-registry-extensions`, `openg2p-registry-bene-portal-api`, `asyncpg`, and `psycopg2`.
-- All runtime configuration (DB host, port, credentials, bind address, bind port) is expressed through environment variables prefixed `REGISTRY_BENE_PORTAL_API_`.
-- The default bind port for local development is `8000`; OpenAPI docs are accessible at `http://127.0.0.1:8000/docs`.
+- The Beneficiary Portal API requires Python 3, Git, and PostgreSQL as prerequisites.
+- The API is located in the `registry-platform` repository under `apis/openg2p-registry-bene-portal-api`.
+- Required Python packages are `openg2p-fastapi-common`, `openg2p-registry-core`, `openg2p-registry-extensions`, `openg2p-registry-bene-portal-api`, `asyncpg`, and `psycopg2`.
+- The API is configured entirely via a `.env` file with variables prefixed `REGISTRY_BENE_PORTAL_API_`.
+- The default port is 8000; the server is launched with `gunicorn` using `uvicorn.workers.UvicornWorker`.
+- OpenAPI documentation is served at `/docs` on the running instance.
 
 ## Terminology introduced
 
-- **Beneficiary Portal API** — the API component of the OpenG2P Registry that serves beneficiary-facing functionality, distinct from the staff portal API.
-- `openg2p-registry-bene-portal-api` — the Python package/module name for the beneficiary portal API within the `openg2p-registry-gen2-apis` repo.
-- `openg2p-fastapi-common` — a shared OpenG2P Python library underpinning FastAPI-based services.
-- `openg2p-registry-core` — the core registry Python package on which the beneficiary portal API depends.
-- `openg2p-registry-extensions` — an extensions package layered on top of the core registry.
+- **Beneficiary Portal API** — the OpenG2P Registry API component that serves the beneficiary-facing portal, distinct from the staff portal API.
+- `openg2p-registry-bene-portal-api` — the Python package name for this API component.
+- `openg2p-fastapi-common` — shared FastAPI utility package used across OpenG2P Registry API components.
+- `openg2p-registry-extensions` — an extension package layered on top of the registry core.
 
 ## Cross-references
 
-- OpenG2P Registry Gen2 APIs repository (`openg2p-registry-gen2-apis`)
-- OpenG2P Registry (the broader product this API belongs to)
-- Beneficiary Portal (the UI counterpart to this API)
-- Staff Portal API (sibling API serving operator-facing functionality)
+- OpenG2P Registry (the parent product this API belongs to)
+- OpenG2P Registry Core (`openg2p-registry-core` package)
+- `registry-platform` GitHub repository
 
 ## Notes for synthesis
 
-- This guide is purely operational/install-oriented and does not describe the API's business purpose, endpoint surface, or data model — those must come from other sources (OpenAPI spec, code, or design docs).
-- The dependency on `openg2p-registry-extensions` alongside `openg2p-registry-core` suggests a layered library architecture; the relationship between these packages is not explained here.
-- No authentication or identity provider configuration is mentioned in the `.env` template, which may mean auth is handled at a gateway layer or is omitted from this minimal dev-setup guide.
+- The guide clones a specific subdirectory path (`registry-platform/tree/develop/apis`) which is a GitHub tree URL, not a standard `git clone` target — the actual clone command may need correction to clone the repo root and navigate into the subdirectory.
+- No authentication or IAM configuration is mentioned for the local install; it is unclear whether the beneficiary portal API enforces any auth in development mode.
+- The relationship between the Beneficiary Portal API and the Staff Portal API is not explained in this source; synthesis should cross-reference staff portal developer install if available.

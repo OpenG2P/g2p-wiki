@@ -6,67 +6,68 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/versions/registry-platform-release-notes-v1.0.0.md
-related:
-  - entity-registry-platform
+related: []
 tags:
   - registry
   - release-notes
   - versioning
-  - consolidation
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - registry-platform
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: d6da256667ce6c9c09145dbf8fbb919aa43acaf44ce4149fd736f77cfb36ca81
+source_hash: d9b4fb3be233752f0dec4124f295c9db58fbf3271019f0830c36cc15a3a33164
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/versions/registry-platform-release-notes-v1.0.0
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/versions/registry-platform-release-notes-v1.0.0.md`, documenting the v1.0.0 release of the `registry-platform` GitHub repository (tagged 19-Jun-2026).
+GitBook page at `gitbook/products/registry/registry/versions/registry-platform-release-notes-v1.0.0.md`, documenting the v1.0.0 tag of the consolidated `registry-platform` repository released on 19-Jun-2026.
 
 ## Summary
 
-registry-platform v1.0.0 is the first semantic-version tag on the consolidated OpenG2P Registry platform repository, released 19 June 2026. It replaces seven deprecated Gen 2 split repositories (`openg2p-registry-gen2-*`) with a single monorepo containing the core library, three portal APIs (Staff, Partner, Beneficiary), Celery beat producers and workers, the Staff Portal UI, and a shared UI widget library. The platform is domain-agnostic — it carries no domain models; operators deploy a *manifestation* that layers domain-specific models, Docker build scripts, and a Helm chart on top. Key platform capabilities include a change-request infrastructure (all writes are staged and require approval), MinIO-backed document storage, a declarative JSON-schema-driven dynamic UI, and hooks for AWE (Approval Workflow Engine) integration.
+registry-platform v1.0.0 is the first semantic-version tag on the consolidated OpenG2P Registry platform repository, which supersedes seven deprecated `openg2p-registry-gen2-*` split repositories. The platform ships eight versioned components (core library, three portal APIs, Celery beat producers, Celery workers, Staff Portal UI, and a UI widget library), all at 1.0.0 except the widget library which is at 1.1.2. The platform is explicitly not a deployable product: operators deploy a _manifestation_ that combines platform runtimes with domain-specific models, a Docker build, and a self-contained Helm chart. Key capabilities include domain-agnostic metadata-driven extensibility, a change-request-first write pipeline with staged verification and approval, MinIO-backed document storage for change-request attachments, a declarative JSON-schema-driven UI widget library, and optional integration with the Approval Workflow Engine (AWE v1.0.0).
 
 ## Key claims
 
-- v1.0.0 is the first tagged release of `registry-platform`; there is no previous version in this repository.
-- The repository consolidates seven deprecated `openg2p-registry-gen2-*` split repos into a single source tree.
-- `registry-platform` is a **platform**, not a deployable product; a deployable unit is called a **manifestation** and lives in its own repository.
-- All eight components (core, three APIs, two Celery runtimes, UI, widgets) are versioned at 1.0.0 in this tag, except the UI widget library which is at 1.1.2.
-- All writes to registry data flow through staged change requests with verification and approval — no direct writes.
-- Supporting documents for change requests are stored in MinIO/S3 with metadata in the platform DB.
-- AWE integration is optional; it adds a multi-stage approval gate on change requests.
-- OpenAPI specs reside under `registry-platform/apis/docs/openapi/`.
+- registry-platform v1.0.0 was tagged on 19-Jun-2026 and is the first semantic-version release of the consolidated repository.
+- The platform replaces seven deprecated Gen 2 split repositories (`openg2p-registry-gen2-core`, `-apis`, `-celery`, `-staff-portal-ui`, `-ui-widgets`, `-deployment`, and `openg2p-registry-gen2-*` collectively).
+- The platform carries no domain model; domain-specific registers and metadata are supplied by manifestation repositories.
+- All writes to the registry flow through staged change requests with verification and approval rather than direct mutations.
+- Change-request supporting documents are stored in MinIO/S3 with metadata in the platform database.
+- The Staff Portal UI renders forms dynamically from a declarative JSON schema via the `@openg2p/registry-widgets` library.
+- AWE integration is optional: when enabled it gates change requests behind a multi-stage approval workflow.
+- Docker images for deployable registry products are built by manifestation repositories, not by the platform repository itself.
 - Platform source tags and manifestation image/chart tags are tracked independently (known issue).
-- The current latest tagged release at time of writing is v1.1.0.
+- Legacy Helm chart versions (4.0.0, 4.1.0) predate the consolidation and belong to the old split-repo history, not to registry-platform.
+- The current release at the time of writing is v1.1.0; active development is on the `develop` branch.
 
 ## Terminology introduced
 
-- **registry-platform** — the consolidated single-repository source for the OpenG2P Registry platform layer.
-- **manifestation** — a deployable registry product assembled from registry-platform runtimes plus domain-specific models, Docker build scripts, and a Helm chart; lives in its own repository.
-- **AWE (Approval Workflow Engine)** — optional multi-stage approval system that can gate registry change requests.
-- **Change request** — the staging mechanism through which all registry data writes flow before being committed.
-- **openg2p-registry-gen2-*** — the deprecated set of split repositories replaced by registry-platform.
+- **registry-platform** — the consolidated source repository for the OpenG2P Registry platform; not itself deployable.
+- **manifestation** — a deployment-ready product assembled from the platform runtimes plus domain-specific models, Docker build scripts, and a Helm chart.
+- **Change request infrastructure** — the platform-level mechanism by which all data writes are staged, verified, and approved before committing.
+- **AWE (Approval Workflow Engine)** — an optional external service that provides multi-stage approval gating for change requests.
+- **openg2p-registry-gen2-*** — the family of deprecated split repositories superseded by registry-platform.
+- **Domain agnosticism** — the design property that the core platform carries no domain model; domain registers are injected by manifestations.
 
 ## Cross-references
 
-- registry-platform GitHub repository (OpenG2P/registry-platform)
-- IAM Service — OIDC/OAuth token validation for Staff and Partner APIs
-- ID Generator — functional ID generation per register metadata
-- Master Data Service — partner and geo lookup data
-- MinIO / S3 — document storage for change-request attachments
-- AWE (Approval Workflow Engine) v1.0.0 — optional approval gate for change requests
-- Organization of Codebase documentation (developer zone)
-- Metadata-Driven Extensibility feature documentation
-- Change Management and Approval Workflow feature documentation
-- Dynamic UI Rendering feature documentation
-- AWE Integration design documentation
+- Registry platform repository (github.com/OpenG2P/registry-platform)
+- Organization of Codebase (developer-zone doc, lists deprecated repositories)
+- Metadata-Driven Extensibility feature doc
+- Change Management and Approval Workflow feature doc
+- Change Management design doc
+- Dynamic UI Rendering feature doc
+- AWE Integration design doc
+- IAM Service (OIDC/OAuth token validation dependency)
+- ID Generator (functional ID generation dependency)
+- Master Data Service (partner and geo lookup dependency)
+- MinIO / S3 (document storage dependency)
 
 ## Notes for synthesis
 
-- The platform/manifestation split is architecturally significant and should be captured in the entity-registry-platform page if not already reflected there — the entity must not be described as a directly deployable product.
-- The deprecation of seven `openg2p-registry-gen2-*` repos is a breaking-change boundary; any entity or source pages referencing those repos should note they are superseded.
-- The UI widget library version (1.1.2) diverging from the rest (1.0.0) at first tag may indicate the widgets were developed ahead of the platform consolidation — worth flagging for the entity page.
-- Known issue around independent versioning of platform source tags vs. manifestation image/chart tags is a potential source of confusion for operators; the entity page should surface this.
+- The GitBook hint box labels the repository move as "New home: GitLab" but the URL given is `github.com/OpenG2P/registry-platform`. This is internally contradictory — one of the two is wrong. The entity page for registry-platform should flag this and verify the canonical hosting location before asserting it as fact.
+- The platform/manifestation split is architecturally significant and should be captured in the entity page for registry-platform, not just noted in passing. The entity page should clarify what a "manifestation" owns vs what the platform owns.
+- The `ui-widgets` package (`@openg2p/registry-widgets`) ships at 1.1.2 rather than 1.0.0 alongside all other components — the reason is not explained in this source.
+- Known issue #1 (platform tags vs manifestation tags tracked independently) implies that version pinning in deployment is non-trivial; the entity or playbook pages covering deployment should address how operators reconcile these.

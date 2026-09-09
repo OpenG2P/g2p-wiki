@@ -1,73 +1,70 @@
 ---
-title: G2PRegisterDefinition — Register Metadata Table
+title: G2PRegisterDefinition — Registry Metadata Table
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-registry-and-register-metadata-g2pregisterdefinition
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisterdefinition.md
-related:
-  - entity-farmer-registry
+related: []
 tags:
   - registry
-  - gen2
   - metadata
   - data-model
-  - deduplication
   - dynamic-dispatch
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - deduplication
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: 2047ac0213586025250e44fb43739294b641a494ab07fdf5c576e5716e875139
+source_hash: dc571b07cb24e6b3b5b8380eb66b0fa9026f1d2b7cf163e111819a346f3c5800
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisterdefinition
 ---
 ## Origin
 
-GitBook page under Products › Registry › Developer Zone › Building a Registry › Concepts › Registry and Register Metadata, documenting the `g2p_register_definitions` table in `openg2p-registry-gen2-core`.
+GitBook page under OpenG2P Registry developer zone: `products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisterdefinition.md`, documenting the `g2p_register_definitions` table defined in `openg2p-registry-core`.
 
 ## Summary
 
-`g2p_register_definitions` is the principal metadata table for all register types in the OpenG2P Registry Gen2 platform. Every dataset — whether a `REGISTER`, `TABLE`, `PROGRAM_REGISTER`, or `CORE_TABLE` — must have a row in this table. The `register_mnemonic` field is architecturally critical: the platform uses it to dynamically resolve ORM model classes, history model classes, and domain service classes at runtime (e.g., mnemonic `PrimarySubject` → `G2PRegisterPrimarySubject`, `G2PRegisterHistoryPrimarySubject`, `G2PRegisterDomainServicePrimarySubject`). The table also carries configuration for register hierarchy (parent-child via `master_register_id`), UI display ordering, functional ID generation, deduplication (enabled/disabled plus threshold score), completion scoring, and registrant authentication validity. A reference SQL initialisation script is provided in the Farmer Registry extension.
+`g2p_register_definitions` is the principal metadata table for all datasets in the OpenG2P registry platform. Every dataset — whether typed as `REGISTER`, `TABLE`, `PROGRAM_REGISTER`, or `CORE_TABLE` — must have a row here. The table's most architecturally significant field is `register_mnemonic`: the platform uses it as a naming token to dynamically resolve ORM model classes, history model classes, and domain service classes at runtime (e.g., mnemonic `PrimarySubject` → `G2PRegisterPrimarySubject`, `G2PRegisterDomainServicePrimarySubject`). Beyond dynamic dispatch, the table configures per-register behaviour: hierarchy (parent register via `master_register_id`), UI display order and icon, functional-ID generation, deduplication (enabled/disabled plus a threshold score), completion-score computation, and registrant authentication validity windows. A reference SQL initialisation script for the Farmer Registry extension is published in the `farmer-registry` repository.
 
 ## Key claims
 
-- Every dataset in the registry must have a corresponding `g2p_register_definition` row; there is no unregistered dataset concept.
-- `register_mnemonic` drives dynamic class resolution: ORM model, history model, and domain service class names are all derived from it at runtime.
-- Four register purposes exist: `REGISTER`, `TABLE`, `PROGRAM_REGISTER`, `CORE_TABLE`.
-- `master_register_id` encodes a parent-child hierarchy among registers and tables (e.g., group register → primary subject register → child table).
-- `register_rank` controls UI dropdown ordering; lower numeric value = higher position.
-- Deduplication is opt-in per register (`dedup_is_enabled`) and uses a configurable threshold score; deduplication attributes are defined separately in `g2p_register_schemas`.
-- Functional ID generation is opt-in per register (`functional_id_generation_required`).
-- Completion score computation is opt-in per register (`completion_score_required`).
-- Registrant authentication is opt-in per register, with configurable validity days and re-auth warning lead time.
-- `PROGRAM_REGISTER` purpose adds two extra fields: `program_id` and `program_mnemonic` linking the register to a benefit program.
-- A reference SQL script for the Farmer Registry's `g2p_register_definition` initialisation lives in the `openg2p-registry-gen2-extensions` repo under the farmer extension.
+- Every dataset in the registry must have a corresponding entry in `g2p_register_definitions`.
+- Register types are enumerated as `REGISTER`, `TABLE`, `PROGRAM_REGISTER`, and `CORE_TABLE`.
+- The `register_mnemonic` field drives dynamic class resolution for ORM models (`G2PRegister{Mnemonic}`), history models (`G2PRegisterHistory{Mnemonic}`), and domain services (`G2PRegisterDomainService{Mnemonic}`).
+- `master_register_id` encodes a parent-child hierarchy among registers; for example, a child table points to a primary subject register, which points to a group register.
+- `register_rank` controls UI ordering: lower rank value means the register appears higher in dropdowns.
+- Deduplication is opt-in per register (`dedup_is_enabled`) with a configurable threshold score; the attributes used for deduplication are defined separately in `g2p_register_schemas`.
+- `functional_id_generation_required` controls whether the platform auto-generates a functional identifier for records in that register.
+- `completion_score_required` controls whether section completion scores are computed for register records.
+- Registrant authentication is configurable per register, including a validity window (`registrant_authentication_validity_days`) and an advance re-auth warning (`registrant_re_auth_warning_days_before`).
+- `program_id` and `program_mnemonic` fields are only applicable when `register_purpose` is `PROGRAM_REGISTER`.
+- The Farmer Registry's `farmer-extension` module provides a reference SQL script initialising this table for a real deployment.
 
 ## Terminology introduced
 
-- **register_mnemonic** — short identifier that the platform uses to dynamically derive class names for ORM model, history model, and domain service.
-- **REGISTER** — a top-level dataset type in the registry.
-- **TABLE** — a subordinate dataset type (child of a register) in the registry.
-- **PROGRAM_REGISTER** — a dataset type linked to a specific benefit program.
-- **CORE_TABLE** — a platform-defined core dataset type.
-- **master_register_id** — foreign-key-style attribute that encodes the parent register in the hierarchy.
-- **completion score** — a per-record metric indicating how fully a register entry's sections have been filled in.
-- **functional ID** — a platform-generated identifier for records in a register (distinct from the internal PK).
-- **registrant authentication** — the requirement for a registrant to authenticate before interacting with their records; validity is time-bounded.
+- **register_mnemonic** — a short name token used to dynamically derive the names of ORM model, history model, and domain service classes for a register.
+- **REGISTER** — a register purpose type representing a primary registry dataset.
+- **TABLE** — a register purpose type representing a child or auxiliary table dataset.
+- **PROGRAM_REGISTER** — a register purpose type tied to a specific benefit program.
+- **CORE_TABLE** — a register purpose type for platform-managed core datasets.
+- **master_register_id** — the FK-style reference that establishes parent-child hierarchy between register definitions.
+- **completion_score_required** — flag controlling whether section-level data completeness scores are computed per record.
+- **dedup_threshold_score** — numeric cut-off used by the deduplication algorithm to classify candidate duplicates.
+- **registrant authentication validity** — the period (in days) for which a registrant's authentication session is considered current.
 
 ## Cross-references
 
-- `g2p_register_schemas` table (sibling page `g2pregisterschema.md`) — stores deduplication attribute definitions as JSON.
-- `openg2p-registry-gen2-core` repository — contains the Python ORM model at `openg2p_registry_core/models/g2p_register_metadata.py`.
-- `openg2p-registry-gen2-extensions` repository — Farmer Registry extension provides a reference SQL initialisation script for this table.
-- OpenG2P Registry Gen2 platform (dynamic class resolution mechanism).
-- Benefit programs (referenced via `program_id` / `program_mnemonic` on `PROGRAM_REGISTER` rows).
+- OpenG2P Registry Core (`openg2p-registry-core`) — the module that owns the `g2p_register_definitions` model and dynamic class resolution logic.
+- `g2p_register_schemas` — sibling metadata table that stores the attribute definitions used in deduplication (referenced from the deduplication section).
+- Farmer Registry (`farmer-registry`) — provides a concrete reference implementation and SQL initialisation script for this table.
+- Registry Platform (`registry-platform`) — the parent repository under which `openg2p-registry-core` lives.
 
 ## Notes for synthesis
 
-- The dynamic class resolution pattern (mnemonic → class name) is a non-obvious architectural invariant that entity pages for `openg2p-registry-gen2-core` should capture explicitly — it is not visible from the schema alone.
-- The source does not explain how class resolution fails when a mnemonic has no registered implementation (error handling is undocumented here).
-- The relationship between `g2p_register_definitions` and `g2p_register_schemas` (dedup attributes) is stated but the join mechanism is not described; the `g2pregisterschema.md` sibling page should be cross-checked.
-- Registrant authentication validity and re-auth warning are defined at the register level, not per-record — this is a design decision worth surfacing in the entity rationale.
+- The dynamic class resolution mechanism (mnemonic → class name) is architecturally significant and should be captured in any entity page for the registry core — it means adding a new register type requires deploying Python classes whose names follow the naming convention, not just inserting a row.
+- The deduplication configuration is split across two tables (`g2p_register_definitions` for on/off + threshold, `g2p_register_schemas` for attribute selection); synthesis of a deduplication concept page should reflect this split.
+- The source does not explain what happens if a mnemonic-derived class is absent at runtime — whether it errors hard or degrades gracefully is an open question worth tracking.
+- `register_rank` ordering (lower = higher in UI) is a counter-intuitive convention worth flagging in any UI-facing documentation.

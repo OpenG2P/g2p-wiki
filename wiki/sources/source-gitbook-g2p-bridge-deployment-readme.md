@@ -11,55 +11,55 @@ tags:
   - kubernetes
   - helm
   - rancher
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: ffc9c312173f1275241b49eb32a319d4e7c707b0947b632284b816a60de325aa
+source_hash: cfe043bc5418fbe59835d85bb3c1e477d8141587ac5a8f14e0ef3ca5b36ac91c
 source_urls:
   - 'https://docs.openg2p.org/latest/g2p-bridge/deployment'
 ---
 ## Origin
 
-GitBook page at `gitbook/g2p-bridge/deployment/README.md`, part of the G2P Bridge deployment documentation section.
+GitBook page at `gitbook/g2p-bridge/deployment/README.md` — the top-level deployment guide for the G2P Bridge component.
 
 ## Summary
 
-The G2P Bridge is deployed on Kubernetes via a single Helm chart (`openg2p-bridge`) managed through the Rancher UI. The chart is now published to the shared GitLab `openg2p/charts` Helm registry (not the old GitHub-Pages repo). A single chart install provisions the full subsystem — APIs, Celery beat and workers, Redis, PostgreSQL database and role, Keycloak client, and an optional bundled Example Bank — with no manual post-install configuration required. The chart ships with a layered regression sanity suite (L0 smoke, L1 contract, L2 end-to-end) that runs automatically on install/upgrade; L2 is disabled by default because it creates data and moves treasury funds. After install, two guided next steps are recommended: loading the Superset monitoring dashboards and running the API Walkthrough (Postman) to exercise the full disbursement flow.
+The G2P Bridge is deployed on Kubernetes using a single Helm chart (`openg2p-bridge`) via the Rancher UI. The deployment is described as largely automated: once infrastructure and a commons environment (providing shared PostgreSQL and Istio gateway) are in place, the chart installs all subsystem components — APIs, Celery beat and workers, Redis, PostgreSQL database/role, and a Keycloak client — with no manual post-install configuration required. The chart optionally bundles an Example Bank simulator and a regression sanity suite. Post-install health checks cover a `/ping` endpoint, a Swagger UI at `/docs`, and an Example Bank fund-check API call. Next steps after a healthy install are loading Superset monitoring dashboards and running the Postman API walkthrough.
 
 ## Key claims
 
-- The entire G2P Bridge subsystem installs from a **single Helm chart** with no manual database, Keycloak, or post-install configuration required.
-- The G2P Bridge Helm chart has **moved** from the GitHub-Pages repo (`openg2p.github.io/openg2p-helm/rancher`) to the **GitLab** `openg2p/charts` Helm registry at `https://gitlab.com/api/v4/projects/<CHARTS_PROJECT_ID>/packages/helm/stable`.
-- The chart includes a **bundled regression sanity suite** with three levels: L0 (smoke, read-only), L1 (contract, read-only), L2 (end-to-end, creates data and moves funds). L0 and L1 are enabled by default; L2 is for test environments only.
-- Hostnames are derived automatically from the install namespace (e.g., `g2p-bridge.<namespace>.openg2p.org`).
-- The database name and role are derived from the installation name; `g2p-bridge` is the recommended name.
-- The Bridge performs partner request verification and signing **in-process** — no runtime key service is required.
-- The bare API base path (`/api/g2p-bridge/`) returns 404 by design; use `/ping`, `/docs`, or a specific endpoint.
-- The commons environment provides shared services (PostgreSQL, Istio gateway) that the Bridge depends on.
-- 3-digit version strings denote frozen releases; versions with a `-develop` tag are moving/rolling releases.
+- The entire G2P Bridge subsystem installs from a **single Helm chart** (`openg2p-bridge`) via the Rancher UI.
+- The chart is served from `https://openg2p.github.io/openg2p-helm`.
+- The `commons` environment must exist first and provides shared **PostgreSQL** and the **Istio** gateway.
+- The Bridge verifies and signs partner requests **in-process** — no external runtime key service is required.
+- The database name and role are derived from the Helm installation name (`g2p-bridge` recommended).
+- 3-digit version strings are frozen releases; versions with a `-develop` suffix are moving/rolling versions.
+- A bundled **regression sanity suite** is enabled by default: L0 (smoke) and L1 (contract) checks run on every install/upgrade and create no data; L2 (end-to-end) is for test environments only because it creates data and moves treasury funds.
+- For a digital-cash deployment, only the sponsor/treasury account and optional Example Bank / Keycloak client flags typically need to be set; hostnames are derived automatically from the install namespace.
+- The bare API base path (e.g. `/api/g2p-bridge/`) returns 404 by design — no route exists there.
+- Post-install health is verified via `/api/g2p-bridge/ping` and `/api/g2p-bridge/docs`.
 
 ## Terminology introduced
 
-- **L0 (smoke)** — read-only API checks that run on every install/upgrade by default.
-- **L1 (contract)** — read-only contract-level API checks, also enabled by default.
-- **L2 (end-to-end)** — full disbursement flow test that creates data and moves treasury funds; test-environment only.
-- **Example Bank** — a bundled bank simulator with a treasury/sponsor account used for end-to-end testing.
-- **Sponsor/treasury account** — the funding source account configured at install time for digital cash disbursements (default seed value `SPONSOR0001`).
-- **Commons environment** — the shared Kubernetes environment providing PostgreSQL and the Istio gateway to downstream services.
+- **commons environment** — shared Kubernetes environment that provides PostgreSQL and Istio gateway to dependent services including the Bridge.
+- **openg2p-bridge (Helm chart)** — the single chart that installs the full Bridge subsystem.
+- **L0 / L1 / L2 (sanity suite levels)** — L0 = smoke (read-only), L1 = contract (read-only), L2 = end-to-end (creates data, moves treasury funds).
+- **Example Bank** — a bundled bank simulator used for testing the digital-cash disbursement flow.
+- **sponsor/treasury account** — the funding account seeded in the Example Bank (`SPONSOR0001`) that backs disbursements.
 
 ## Cross-references
 
-- OpenG2P Deployment Model (general Kubernetes deployment architecture)
-- Rancher UI (cluster and application management interface)
-- Keycloak (OIDC client provisioned by the chart)
-- Superset (monitoring dashboards for operations, failures, reconciliation, SPAR, Example Bank)
-- Postman API Walkthrough (guided end-to-end disbursement flow exercise)
-- G2P Bridge Helm Chart details page (key parameters, command-line install option)
-- Regression Sanity Suite documentation (level descriptions and report reading guide)
-- GitLab `openg2p/charts` Helm registry (new chart publishing location)
+- G2P Bridge Helm Chart detail page (`helm-charts.md`)
+- Keycloak Client setup (`keycloak-client.md`)
+- Example Bank and Treasury Account configuration (`deployment-of-example-bank.md`)
+- Regression Sanity Suite (`development/testing/regression-sanity-suite.md`)
+- API Walkthrough / Postman guide (`development/testing/api-walkthrough.md`)
+- Superset Dashboards (`dashboards.md`)
+- OpenG2P deployment model architecture (`deployment/openg2p-deployment-model.md`)
+- Infrastructure setup and environment creation guides (`operations/deployment/`)
 
 ## Notes for synthesis
 
-- The Helm registry migration from GitHub-Pages to GitLab is a **breaking change for existing Rancher catalogue configurations** — entity and comparison pages covering G2P Bridge deployment should flag this explicitly.
-- The `<CHARTS_PROJECT_ID>` placeholder in the GitLab URL is not resolved in this source; readers must follow the linked publishing-to-gitlab page to obtain the actual project ID.
-- The sanity suite's automatic execution on upgrade (not just first install) means L2 must be explicitly disabled before upgrading production environments — worth capturing as an operator pitfall in the entity page.
+- The claim that no runtime key service is required (in-process signing) is architecturally significant and worth surfacing on the entity page for G2P Bridge — it distinguishes Bridge from components that delegate signing to an external service.
+- The sanity-suite level distinction (L0/L1 safe everywhere, L2 test-only) is an operational constraint worth noting in any deployment or testing entity page.
+- Hostname derivation from namespace is implicit; the exact pattern (`g2p-bridge.<namespace>.openg2p.org`) is shown in the post-install check but not formally documented on this page — the Helm chart parameters page is the canonical reference.

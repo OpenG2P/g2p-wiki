@@ -1,72 +1,88 @@
 ---
-title: VC Issuance — Overview (GitBook README)
+title: Verifiable Credentials — Platform Services Overview
 type: source
 slug: source-gitbook-platform-platform-services-vc-issuance-readme
 sources:
   - gitbook/platform/platform-services/vc-issuance/README.md
-related:
-  - entity-openg2p-deployment
-  - entity-pbms
-  - entity-spar
+related: []
 tags:
-  - vc-issuance
   - verifiable-credentials
   - inji-certify
   - mosip
+  - eSignet
   - registry
-  - phase-1
-  - paper-credential
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - vc-issuance
+  - agent-portal
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: 1c40af4331d15c62348417e3ab0344da9b4cf37bb40bd77541d1114043ab3dda
+source_hash: f4ae7c387b512de6e7dcd6c089a11508e5ce51544c2886a19eea431eddcc13b1
 source_urls:
   - 'https://docs.openg2p.org/latest/platform/platform-services/vc-issuance'
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/vc-issuance/README.md`, the top-level overview of the VC Issuance feature in the OpenG2P platform services section.
+GitBook page at `gitbook/platform/platform-services/vc-issuance/README.md`, the top-level overview of the Verifiable Credentials platform service in OpenG2P.
 
 ## Summary
 
-VC Issuance converts a citizen's OpenG2P data (starting with Registry records, later PBMS and SPAR) into standards-based Verifiable Credentials signed by MOSIP Inji Certify. The central design problem is not credential issuance itself but holder custody: the target population may have no smartphone, no laptop, or only a feature phone. Three custody options are defined — paper (A), hosted/custodial wallet (B), and device wallet (C) — and the strategy selects A for Phase 1 and C for Phase 2, explicitly deprioritising B. Phase 1 (paper) is proven end-to-end: an Agent Portal API reads a Registry record, pushes claims into Certify, receives an Ed25519-signed credential, and renders a printable PDF with a signed QR verifiable offline via Inji Verify. A single shared Inji Certify instance per environment serves all modules.
+OpenG2P's Verifiable Credentials (VC) platform turns Registry records (and later PBMS, SPAR data) into standards-based VCs signed by MOSIP Inji Certify. The central design challenge is not issuance itself but how citizens with no smartphone — and sometimes no device at all — can hold and present credentials. Three custody options are defined: Option A (paper, QR/PDF, agent-assisted), Option B (hosted/custodial wallet), and Option C (self-sovereign device wallet). The lowest common denominator, Option A, is the Phase 1 target: an Agent Portal API reads the citizen's Registry record, pushes claims into Certify, and renders a signed QR/PDF for the agent to print. Beneficiary authentication during issuance is mandatory and handled via eSignet (biometric at the agent counter or OTP), keeping the flow accessible to the device-less majority. Option B was considered and explicitly deferred as a custodial-locker policy choice rather than a default tier; Option C (Inji Mobile) is Phase 2.
 
 ## Key claims
 
-- The lowest common denominator for holder custody is Option A (paper): an agent-assisted issuance flow produces a printed PDF with an offline-verifiable signed QR; no device, login, or connectivity is required from the citizen.
-- A feature-phone user is treated the same as a device-less user — it can only receive an OTP and cannot run a wallet or hosted-wallet browser UI, so it falls back to paper.
-- Option B (hosted/custodial wallet) is deliberately not chosen as a default tier; it is only applicable as a custodial-locker policy decision (DigiLocker-style). For device-less citizens it is unusable; for smartphone owners the device wallet is strictly better.
-- Phase 1 architecture: an Agent Portal API pushes claims into Certify (using Certify's built-in `PreAuthDataProviderPlugin`); Certify stays decoupled from the Registry. No Logto, no Mimoto, no OpenID4VCI device flow in Phase 1.
-- Phase 2 is Inji Mobile (self-sovereign device wallets for smartphone holders); it is a separate, future phase.
-- One shared Inji Certify instance per environment hosts multiple credential types and multiple issuer DIDs/keys, one `credential_config` row per VC type.
-- Consent-based data sharing (department-to-department or third-party pull via registry partner APIs) is explicitly out of scope for VC Issuance.
-- Phase 1 is verified end-to-end locally; remaining work is switching to Certify's compact signed QR and verifying it offline with Inji Verify.
+- The design is driven by the constraint that the target population may own no smartphone, no laptop, and sometimes no device at all.
+- Three custody options (A/B/C) are enumerated; they differ by what the citizen must own and how the VC is held and presented.
+- Option A (paper) is the lowest common denominator: the citizen needs no device to hold the credential, but issuance still requires the beneficiary to digitally authenticate through eSignet (biometric or OTP).
+- Option B (hosted wallet) is considered not chosen as a default; it would only be adopted as a deliberate custodial-locker policy.
+- Option C (device wallet via Inji Mobile) is the Phase 2 path for the growing smartphone segment.
+- A feature-phone user cannot run a wallet or the hosted-wallet browser UI and is therefore still served by paper (Option A).
+- Two entirely distinct authenticated actors exist in Phase 1 issuance: the Agent (authenticates against Keycloak `agent` realm) and the Beneficiary (authenticates against eSignet via biometric or OTP).
+- The Agent Portal API pushes claims into Certify; Certify uses its built-in `PreAuthDataProviderPlugin` and remains decoupled from the Registry.
+- A single shared Inji Certify instance per environment serves all modules (Registry, PBMS, SPAR); each module pushes its own claims, each VC type is a `credential_config` row, and each can sign under its own issuer DID/key.
+- The issuance and signing chain is proven end-to-end locally: Registry data → push into Inji Certify → Ed25519-signed credential → printable PDF with QR.
+- Current known limitations: one issuer DID exposed per Certify chart deployment (multiple authorities need chart changes), and credential validity duration is per-deployment rather than per-credential-type.
+- Consent-based data sharing (department-to-department or third-party pull) is explicitly out of scope for this VC track.
+- Three operational gaps lack written guides: authoring a credential template, adding agents to the `agent` realm, and changing credential contents across the four places that must agree.
 
 ## Terminology introduced
 
-- **VC Issuance** — the OpenG2P feature that turns Registry (and later PBMS/SPAR) records into signed Verifiable Credentials.
-- **Option A / Paper** — agent-assisted issuance producing a PDF with a signed QR; the Phase-1 path.
-- **Option B / Hosted wallet** — server-side custodial credential storage accessed via browser; explicitly not chosen as a default.
-- **Option C / Device wallet** — self-sovereign credential held on a smartphone using Inji Mobile; the Phase-2 path.
-- **Agent Portal API** — the API that reads the citizen's Registry record and pushes claims into Inji Certify in the Phase-1 flow.
-- **PreAuthDataProviderPlugin** — Certify's built-in plugin that converts pushed claims into a VC, requiring no custom plugin.
-- **Inji Certify** — MOSIP's credential issuance service that signs VCs; one shared instance per environment in this design.
-- **Inji Verify** — the verifier app that scans and validates the signed QR on paper credentials offline.
-- **Inji Mobile** — MOSIP's device wallet app for Phase-2 self-sovereign holder custody.
-- **LCD (Lowest Common Denominator)** — used here to mean the minimum capability a citizen must have to participate; paper requires nothing from the citizen.
+- **Verifiable Credential (VC)** — standards-based credential signed by MOSIP Inji Certify, derived from OpenG2P Registry (or PBMS/SPAR) data.
+- **Option A / Paper** — agent-assisted issuance resulting in a printed PDF with a signed QR; no device required by the citizen.
+- **Option B / Hosted wallet** — server-side (custodial) wallet; requires browser access; not chosen as a default tier.
+- **Option C / Device wallet** — self-held keys on a smartphone; uses Inji Mobile; Phase 2.
+- **Inji Certify** — MOSIP component that signs and issues VCs; used with its built-in `PreAuthDataProviderPlugin`.
+- **Inji Mobile** — MOSIP smartphone wallet app for Phase 2 self-sovereign credential holding.
+- **Inji Web + Mimoto** — components for the hosted-wallet option (Option B); explicitly not used in Phase 1.
+- **Inji Verify** — hosted web portal (or SDK) used by verifiers to validate a signed QR credential offline.
+- **eSignet** — authentication gateway used for beneficiary identity verification during issuance (biometric or OTP).
+- **Agent Portal API** — the service built on the Registry Platform that reads Registry records and pushes claims into Certify on behalf of agents.
+- **`agent` realm** — dedicated Keycloak realm for agent authentication, separate from staff/admin realms.
+- **`credential_config`** — a Certify configuration row defining a VC type, its signing key/DID, and its claims.
+- **`PreAuthDataProviderPlugin`** — Certify's built-in plugin that turns pushed claims into a signed VC (no custom plugin required).
+- **`vcExpiryDuration`** — Certify chart configuration value (ISO-8601) controlling credential validity; currently global, not per-credential-type.
+- **`global.vcIssuerDid`** — single issuer DID exposed by the current Certify helm chart; multi-authority support requires chart changes.
+- **`internal_record_id`** — Registry identifier used as the issuance key in the agent flow.
+- **MOSIP claim 169** — the photograph field in a MOSIP-format VC; deferred to Phase 2.
+- **Lowest common denominator (LCD)** — the design term for the minimum capability tier that serves the widest population; maps to Option A.
 
 ## Cross-references
 
-- OpenG2P Registry (source of claims in Phase 1)
-- MOSIP Inji Certify (signs the VC)
-- MOSIP Inji Verify (offline QR verification)
-- MOSIP Inji Mobile (Phase-2 device wallet)
-- PBMS and SPAR (future sources of claims)
-- Sub-pages: Custody Options & Strategy, Phase 1 — Paper Credential, Registry Data Connector, Deployment, Local Developer Trial, Phase 2 — Device Wallet
+- MOSIP Inji Certify (external dependency — signs and issues VCs)
+- MOSIP eSignet (external dependency — beneficiary authentication gateway)
+- MOSIP Inji Mobile (Phase 2 device wallet)
+- MOSIP Inji Verify (verifier-side QR validation portal/SDK)
+- OpenG2P Registry (primary source of beneficiary claims for Phase 1)
+- OpenG2P PBMS and SPAR (future claim sources, Phase 2+)
+- Agent Portal (the web portal agents use; described in a separate GitBook page under Registry features)
+- Keycloak (identity provider for agent authentication, `agent` realm)
+- OpenID4VP and OpenID4VCI (protocols referenced for Phase 2 device wallet flow)
+- Consent-based data sharing / registry partner APIs (adjacent track, explicitly out of scope here)
 
 ## Notes for synthesis
 
-- The explicit three-option framework (A/B/C) with a deliberate decision matrix is unusual documentation — it is design rationale, not just architecture description, and belongs in the Rationale section of any entity page covering VC Issuance.
-- The claim that "one shared Certify instance per environment" with multiple `credential_config` rows and multiple issuer DIDs needs corroboration from the Deployment sub-page before high confidence can be assigned to an entity page.
-- The feature-phone reasoning (OTP-only, cannot run wallet or browser UI → treated as device-less → paper) is a non-obvious design constraint worth preserving explicitly.
-- Consent-based data sharing is explicitly out of scope here; any entity page should note this boundary to avoid conflation with the registry partner API flows.
+- The three-option custody taxonomy (A/B/C) is the core design framework for this entire feature area; concept and entity pages covering VC issuance should anchor to it.
+- The explicit rejection of Option B as a default tier is a notable design decision worth capturing in any entity or concept page covering VC custody.
+- The two-actor authentication model (Agent → Keycloak, Beneficiary → eSignet) is frequently misread according to the source; it should be clearly distinguished in any entity page covering the Agent Portal or the issuance flow.
+- The "one shared Certify instance per environment" pattern is an architectural decision with deployment consequences; it belongs in an entity page for Inji Certify or a comparison/deployment page.
+- Three documented operational gaps (credential template authoring, agent provisioning, multi-place claim editing) are explicit gaps the source flags as missing guides — worth tracking in the research queue.
+- The known limitation around per-credential-type validity duration is flagged as a TODO in the source; it should be noted as unresolved in any entity page covering Certify configuration.

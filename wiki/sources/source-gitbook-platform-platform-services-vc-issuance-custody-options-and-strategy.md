@@ -1,5 +1,5 @@
 ---
-title: VC Custody Options & Strategy
+title: 'VC Issuance: Custody Options and Strategy'
 type: source
 slug: >-
   source-gitbook-platform-platform-services-vc-issuance-custody-options-and-strategy
@@ -11,74 +11,76 @@ tags:
   - vc-issuance
   - verifiable-credentials
   - custody
-  - inji
-  - certify
-  - strategy
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - paper-credential
+  - wallet
+  - eSignet
+  - Certify
+  - Inji
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: da06aacdc2934115e571ccbe2d6e42677b8c3df4c0f7b81149e450e064c079b1
+source_hash: 4283c99e35014a3f2587127d50ad4c8d4860cf55d1e42aa64a2449eb2623da1a
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/custody-options-and-strategy
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/vc-issuance/custody-options-and-strategy.md`, part of the OpenG2P platform documentation on VC issuance.
+GitBook page at `gitbook/platform/platform-services/vc-issuance/custody-options-and-strategy.md`, part of the OpenG2P platform / platform-services / vc-issuance section.
 
 ## Summary
 
-The document argues that the hard problem in Verifiable Credentials is custody — how a citizen keeps and presents a credential — not issuance itself, and that the classic VC model (holder with a device wallet) excludes the device-less and low-literacy populations OpenG2P targets. It defines three custody options ranked by citizen device requirements: Option A (paper, assisted issuance, offline-verifiable signed QR, needs nothing from the citizen), Option B (hosted/custodial wallet via Inji Web and Mimoto, needs a browser session and phone for OTP), and Option C (device/self-sovereign wallet via Inji Mobile, needs a smartphone). It analyses who each option actually serves, concluding that feature-phone citizens cannot use Option B and are served by paper; the "browser-but-no-smartphone" segment for B is narrow and shrinking; and smartphone owners are better served by C than B. OpenG2P's declared strategy is: Phase 1 = paper only (Option A), Phase 2 = device wallet (Option C), with the hosted wallet (Option B) explicitly considered but not chosen as a default tier because OpenG2P's direction is self-sovereign rather than custodial.
+The source argues that the hard problem in Verifiable Credentials is not issuance but custody — how a citizen who may own no device keeps and presents a credential. It defines three custody tiers: Option A (paper, device-less), Option B (hosted/custodial wallet via Inji Web / Mimoto), and Option C (device/self-sovereign wallet via Inji Mobile). The source systematically compares the three on citizen device requirements, offline capability, holder-binding, privacy, revocability, and key custody. It concludes that OpenG2P's target population (device-less, feature-phone users) is served exclusively by paper in Phase 1, that the hosted wallet occupies a narrow and shrinking niche, and that the platform's strategic direction is self-sovereign (A → C), deliberately skipping B as a default tier. Phase 1 requires only Agent Portal API + eSignet + Certify + signed QR/PDF + Inji Verify; it explicitly excludes Mimoto, OpenID4VCI device flow, and the citizen wallet.
 
 ## Key claims
 
-- Classic VC architecture assumes a holder with a device and wallet, an assumption that excludes the OpenG2P target population.
-- Option A (paper): issuance is assisted at a kiosk/CSC; the credential is printed as a PDF with an offline-verifiable signed QR; verification uses Inji Verify against the issuer's published key/DID; requires nothing from the citizen.
-- Option B (hosted wallet): credentials stored server-side by Mimoto; citizen logs in via Inji Web using phone + OTP; follows the DigiLocker custodial model; keys held by the operator.
-- Option C (device wallet): credentials and keys on the citizen's device via Inji Mobile; supports offline presentation (QR/BLE) and online presentation (OpenID4VP); supports selective disclosure; keys held by citizen.
-- A feature-phone can receive an OTP but cannot run a wallet app or the hosted-wallet browser UI, so feature-phone citizens are served by paper (Option A), not Option B.
-- The "browser-but-no-smartphone" slice that uniquely needs Option B is described as "genuine but narrow and shrinking."
-- Hosted vs device wallet is a policy choice — custodial locker vs self-sovereign — not merely a capability tier.
-- OpenG2P's direction is self-sovereign, so Option B is not adopted as a default tier.
-- Phase 1 implementation requires only: Agent Portal API (reads the Registry, pushes claims) + Certify (issue and sign) + signed QR/PDF + Inji Verify.
-- Phase 1 explicitly requires none of: Logto, Mimoto, hosted-wallet login, OpenID4VCI device flow.
-- The data for re-issuance lives in the Registry; Certify is stateless, so paper credentials can be re-issued on demand at a kiosk.
+- Classic VC standards assume a holder with a device and a wallet — an assumption that excludes OpenG2P's core beneficiary population.
+- Option A (paper): assisted issuance at a kiosk/CSC; agent authenticates via `agent` realm; citizen authenticates via eSignet (biometric at counter or OTP); credential is issued by Certify and printed as a PDF with an offline-verifiable signed QR; no citizen device needed to hold or present it.
+- Option B (hosted wallet): custodial model (Mimoto stores credentials and keys server-side); citizen accesses via Inji Web with phone+OTP login; supports OpenID4VP for online presentation.
+- Option C (device wallet): self-sovereign; credentials and keys on citizen's device (Inji Mobile); offline QR/BLE or online OpenID4VP presentation; best privacy and selective disclosure.
+- A feature-phone citizen cannot run a wallet app or the hosted-wallet browser UI — an OTP alone unlocks nothing — so they are still served by paper.
+- The hosted wallet uniquely enables online/remote presentation (OpenID4VP) and holder-bound credentials, but these matter only when online relying parties accept VCs or fraud/privacy pressure is real; for purely in-person use, paper already suffices.
+- For smartphone owners, the device wallet is strictly superior to the hosted wallet.
+- The B vs C choice is a policy decision: custodial locker (B) vs self-sovereign (C); OpenG2P's direction is self-sovereign.
+- Phase 1 stack: Agent Portal API + eSignet + Certify (issue + sign) + signed QR/PDF + Inji Verify. Explicitly excludes: Mimoto, hosted-wallet login, OpenID4VCI device flow, citizen wallet app.
+- Certify is stateless; the data lives in the registry — re-issue-on-demand at a kiosk is a viable alternative to hosted-wallet durability in Phase 1.
+- Claim-169 verification does not resolve DIDs; it checks COSE signature against a pre-loaded trust anchor (issuer's ES256 key from Certify's JWKS).
 
 ## Terminology introduced
 
-- **Custody** — how a citizen keeps a VC and presents it to a verifier; distinguished from issuance.
-- **Option A / Paper credential** — lowest-common-denominator custody: assisted kiosk issuance, printed PDF with offline-verifiable signed QR.
-- **Option B / Hosted wallet** — custodial locker model: credentials stored server-side, citizen accesses via browser + OTP login (Inji Web / Mimoto).
-- **Option C / Device wallet** — self-sovereign model: credentials and keys on the citizen's smartphone (Inji Mobile), offline and online presentation.
-- **Offline-verifiable signed QR** — QR code embedded in a printed credential that a verifier can validate against the issuer's published key/DID without network connectivity.
-- **Certify** — OpenG2P's VC issuance and signing service; described as stateless.
-- **Inji Verify** — tool used by verifiers to validate the signed QR on a paper credential, offline.
-- **Inji Web** — browser-based hosted-wallet UI for Option B.
-- **Inji Mobile** — smartphone wallet app for Option C.
-- **Mimoto** — server-side credential storage backing the hosted wallet (Option B).
-- **Agent Portal API** — API that reads the Registry and pushes claims to Certify for paper credential issuance.
-- **OpenID4VP** — online credential presentation protocol used by Options B and C.
-- **OpenID4VCI** — device-wallet credential issuance flow, explicitly not needed in Phase 1.
-- **Functional ID** — the identifier used to look up a citizen at a kiosk during assisted issuance.
-- **CSC** — Common Service Centre; a kiosk point where assisted issuance occurs.
-- **Logto** — identity provider component explicitly excluded from Phase 1 scope.
-- **DigiLocker model** — India's custodial digital document locker, cited as the archetype for Option B.
+- **Option A / Paper credential** — lowest-common-denominator custody: no citizen device required to hold or present; issuance is assisted at a kiosk.
+- **Option B / Hosted wallet** — custodial locker model; operator holds keys/credentials server-side; citizen accesses via browser login.
+- **Option C / Device wallet** — self-sovereign; credentials and keys on citizen's device.
+- **Assisted issuance** — credential creation done by an agent on behalf of the citizen, with the citizen authenticating via eSignet at a counter.
+- **Agent realm** — the eSignet/IAM realm in which kiosk/CSC agents authenticate (distinct from citizen authentication).
+- **Offline-verifiable signed QR** — a QR code embedded in the printed PDF that encodes a COSE-signed payload verifiable without network connectivity.
+- **Inji Verify** — web portal or embeddable SDK used by verifying organisations to scan and validate signed QR codes.
+- **Inji Web** — hosted-wallet browser interface for citizens to view/re-print/present credentials stored in Mimoto.
+- **Inji Mobile** — device wallet app for self-sovereign credential storage and presentation.
+- **Mimoto** — server-side credential store used in the hosted-wallet (Option B) model.
+- **Custodial vs self-sovereign** — policy axis: operator-held keys (B) vs citizen-held keys (C).
+- **OpenID4VP** — OpenID for Verifiable Presentations; used for online credential presentation in Options B and C.
+- **Trust anchor** — the issuer's ES256 public key (from Certify's JWKS), pre-loaded into Inji Verify for offline QR validation.
 
 ## Cross-references
 
-- Certify (VC issuance and signing service, stateless, called by the Agent Portal API)
-- Inji Verify (verifier-side QR validation tool)
-- Inji Web (hosted wallet browser UI, backed by Mimoto)
-- Inji Mobile (device wallet app, self-sovereign)
+- Certify (VC issuance and signing service)
+- eSignet (citizen authentication at issuance)
 - Mimoto (server-side credential store for hosted wallet)
-- Logto (IdP, not used in Phase 1)
-- OpenG2P Registry (the data source for credential claims; Certify is stateless and draws from it)
-- Phase 1 — Paper Credential (sibling GitBook page linked at end of document)
+- Inji Web (hosted wallet browser interface)
+- Inji Mobile (device wallet app)
+- Inji Verify (verifier-side QR scanning portal/SDK)
+- Agent Portal API (reads Registry, pushes claims for assisted issuance)
+- OpenG2P Social Registry (data source; Certify is stateless and pulls from it)
+- Phase 1 — Paper Credential (sibling doc, referenced directly)
+- Signatures, Keys and the QR (sibling doc, referenced for COSE/JWKS detail)
+- DigiLocker (external reference for the custodial-locker model analogy)
+- DCI sync-search protocol (mentioned indirectly via DID non-resolution note)
 
 ## Notes for synthesis
 
-- This page is the primary source for OpenG2P's VC custody strategy decision and the rationale for the Phase 1 scope. Any entity page for Certify, Inji Verify, or a VC issuance entity should cite this page for strategic context.
-- The explicit exclusion of Logto, Mimoto, and OpenID4VCI from Phase 1 is load-bearing for scope decisions; entity pages for those components should note they are not part of the initial paper-credential path.
-- The claim that Certify is stateless (data lives in the Registry) is architecturally significant and should be cross-checked against Certify's own documentation if available.
-- The document draws a sharp policy distinction — custodial vs self-sovereign — that is relevant to any concept page on digital identity or VC architecture in OpenG2P.
-- A sibling source page for "Phase 1 — Paper Credential" should be created from `gitbook/platform/platform-services/vc-issuance/phase-1-paper-credential.md` to complete the picture; this page references it directly.
+- The explicit phasing table (Phase 1 = paper, Phase 2 = device wallet, B = not chosen as default) is a strong strategic signal for any entity or concept page covering VC issuance — it resolves the "why not offer the hosted wallet?" question.
+- The claim that a feature-phone citizen cannot use Option B (hosted wallet) even with OTP is non-obvious and worth surfacing on any concept page covering digital inclusion or wallet options.
+- The source cross-references two sibling pages (`signatures-keys-and-the-qr.md` and `phase-1-paper-credential.md`) that should be ingested and linked once available.
+- The source is silent on how Certify's stateless re-issue-on-demand interacts with registry data freshness or versioning — a potential gap for the entity page on Certify.
+- The comparison table treats "live revocation at presentation" as unavailable for paper (offline); synthesis should note this as a known limitation accepted by design for Phase 1.

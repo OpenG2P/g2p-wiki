@@ -1,24 +1,25 @@
 ---
-title: 'Backup Operations: Day-to-Day Subcommands and Group Toggles'
+title: 'Operations: Day-to-day Backup Operations'
 type: source
 slug: source-gitbook-operations-deployment-backups-operations
 sources:
   - gitbook/operations/deployment/backups/operations.md
 related: []
 tags:
-  - backup
+  - backups
   - operations
-  - deployment
-  - postgres
+  - orchestrator
+  - cron
+  - postgresql
   - etcd
   - rancher
   - nfs
   - restic
   - pgbackrest
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: 7d8e377666b611150762d54e41168b14a8da9ef7fff920a0d6668b2730fec535
+source_hash: 2f9a22729e1578b2bfbd37ba7ab26aac786220e5339ce97e8f648ccf2d831236
 source_urls:
   - 'https://docs.openg2p.org/latest/operations/deployment/backups/operations'
 ---
@@ -28,57 +29,53 @@ GitBook page at `gitbook/operations/deployment/backups/operations.md`, part of t
 
 ## Summary
 
-This page documents the day-to-day operational interface for the OpenG2P backup system, centred on the orchestrator script `automation/backups/openg2p-backup.sh`. It describes nine subcommands (`install`, `run`, `verify`, `drill`, `list`, `status`, `wal-health`, `daily-report`, `help`) that all accept `--config backup-config.yaml` and most accept `--component` to target a single backup group. Six backup groups are defined (`pg`, `etcd`, `rancher`, `nfs`, `configs`, `objectstore`), each with distinct tooling and cadence; group membership is toggled in `backup-config.yaml` and applied by re-running `install`. The `install` subcommand performs an ordered, idempotent bootstrap — SSH probes, preflight checks, passphrase resolution, host bootstrap, per-group provisioning, SMTP setup, PrometheusRule application, and cron deployment. Status and alerting are driven by a `.status.json` file on the backup host, Prometheus textfile metrics, and optional SMTP email.
+This source documents the day-to-day CLI interface of `automation/backups/openg2p-backup.sh`, the central orchestrator for OpenG2P backup operations. It describes all subcommands (`install`, `run`, `verify`, `drill`, `list`, `status`, `wal-health`, `daily-report`), each of which takes `--config backup-config.yaml` and optionally `--component <name>` to target a single backup group. The six backup groups are `pg`, `etcd`, `rancher`, `nfs`, `configs`, and `objectstore` (the last disabled by default). `install` is idempotent and bootstraps the backup host, deploys wrapper scripts, writes cron entries, and optionally applies a PrometheusRule; re-running it after config changes is the standard way to apply updates. Group toggles in `backup-config.yaml` gate which groups are active, and `run` fails gracefully per group rather than stopping all groups on a single failure.
 
 ## Key claims
 
-- The orchestrator is `automation/backups/openg2p-backup.sh`; every subcommand takes `--config backup-config.yaml`.
-- `--component` accepts exactly one group name or `all`; multiple group names on one line are not supported.
-- `install` is idempotent and safe to re-run; `--force` overrides state markers under `automation/backups/.state/` (laptop) and `/var/lib/openg2p/deploy-state/` (remote).
-- Backup-host preflight enforces hard limits (≥4 CPU, ≥8 GB RAM, ≥64 GB root disk) and a warn-only limit (≥1 TB repo data volume); skip with `--skip-preflight`.
-- Passphrases are read from `*_passphrase_file` keystore entries; missing passphrases are auto-generated with a banner reminder to move them into the keystore.
-- `pg` group uses pgBackRest with `PGBR_TYPE=full|diff`; cron passes `full` on Sundays and `diff` other days.
-- `rancher` backup cadence is driven by an in-cluster `Schedule` CR (Rancher Backup Operator chart `107.1.5+up8.1.5`); `run --component rancher` from the laptop creates an ad-hoc `Backup` CR, not the routine backup.
-- `verify` performs integrity checks without restoring data; etcd verify falls back to RKE2-bundled tools when the distro `etcd-client` cannot read RKE2 snapshot format.
-- `nfs` and `configs` verify use `restic check --read-data-subset=5%`; `objectstore` uses 1%.
-- `wal-health` runs independently every 5 minutes via cron and measures `pg_wal` size and `pg_stat_archiver` against `monitoring.wal.*` thresholds.
-- `daily-report` emails operators a `.status.json` summary at `0 7 * * *` by default; failure emails are sent automatically on backup/drill failure without invoking `daily-report`.
-- `objectstore` group defaults to disabled (`false`) when the key is absent to avoid surprising existing installs.
-- NFS PVC-to-UUID mapping is stored in `/var/lib/openg2p-backup/nfs/.pvc-mapping.yaml` on the backup host.
-- After pulling new orchestrator code, `install` must be re-run to refresh `/opt/openg2p-backup/lib` and the wrapper scripts.
-- The recommended provisioning order is to have the backup node in place before go-live; if added later, `openg2p-aws-provision.sh` is idempotent for RP/compute/storage nodes.
+- The orchestrator script is `automation/backups/openg2p-backup.sh`; every subcommand requires `--config backup-config.yaml`.
+- `--component` accepts exactly one value (`all` or a single group name); passing multiple names on one line is not supported.
+- `install` is idempotent and safe to re-run; re-running after pulling new orchestrator code refreshes `/opt/openg2p-backup/lib` and all wrapper scripts on the backup host.
+- `install` performs a backup-host preflight (Ubuntu version, ≥4 CPU, ≥8 GB RAM, ≥64 GB root disk — hard limits; ≥1 TB repo volume — warn only); `--skip-preflight` bypasses this on known-good hosts.
+- `install` deploys five wrapper scripts on the backup host: `openg2p-backup-run`, `openg2p-backup-drill`, `openg2p-backup-status`, `openg2p-backup-wal-health`, `openg2p-backup-daily-report`.
+- `run` honors `PGBR_TYPE=full|diff` for PostgreSQL; the cron file passes `full` on Sundays and `diff` on other days.
+- The nightly rancher backup is driven by an in-cluster `Schedule` CR, not by the cron file; `run --component rancher` creates an ad-hoc `Backup` CR, useful before upgrades but not the routine path.
+- `verify` for `etcd` auto-pulls a snapshot from compute if the backup host has none; if compute also has none, it triggers an on-demand RKE2 snapshot before checking.
+- `verify` for `rancher` resolves the static NFS path and checks for a non-zero `*.tar.gz` or `*.tar.gz.enc`; encrypted tarballs skip `gzip -t`.
+- `wal-health` runs every 5 minutes via cron, independently of the `pg` backup group, measuring `pg_wal` size and `pg_stat_archiver`.
+- `daily-report` runs automatically via cron at `0 7 * * *` (default); the laptop invocation is for smoke-testing only.
+- Failure emails are sent automatically on backup/drill run failure; `daily-report` is a separate scheduled summary, not a failure alert.
+- State markers under `automation/backups/.state/` (laptop) and `/var/lib/openg2p/deploy-state/` (remote) can be bypassed with `--force`.
+- `objectstore` defaults to `false` when the key is absent, so existing installs are not unexpectedly affected.
+- Per-group Prometheus textfile metrics are written to `$backup_repo_root/metrics/` on each run when `monitoring.enabled: true`.
+- For NFS restic snapshots, `.pvc-mapping.yaml` maps UUID snapshot names to PVC identities; it must be read directly from the backup host.
 
 ## Terminology introduced
 
-- **openg2p-backup.sh** — the primary orchestrator script for all backup operations.
-- **backup group** — a named unit of backup scope: `pg`, `etcd`, `rancher`, `nfs`, `configs`, `objectstore`.
-- **stanza-create** — pgBackRest operation executed during `pg` group install to initialise the backup repository.
-- **drill** — weekly backup exercise combining verify and dry-run-restore for each group.
-- **wal-health** — independent subcommand and cron job that probes PostgreSQL WAL archiving health separately from backup run health.
-- **daily-report** — subcommand and cron job that emails a `.status.json` summary to operators.
-- **ResourceSet** — Rancher Backup Operator CRD defining what cluster resources to include in a backup.
-- **Schedule CR** — in-cluster Kubernetes custom resource (Rancher Backup Operator) that drives the nightly rancher backup cadence.
-- **pvc-mapping.yaml** — sidecar file on the backup host mapping restic snapshot UUIDs to Kubernetes PVC names for NFS backups.
-- **PrometheusRule** — Kubernetes CRD applied into `cattle-monitoring-system` to register backup alerting rules.
+- **backup groups** — the six logical backup targets: `pg`, `etcd`, `rancher`, `nfs`, `configs`, `objectstore`; each has its own install, run, verify, and drill functions gated by a toggle in `backup-config.yaml`.
+- **`openg2p-backup.sh`** — the central orchestrator script for all backup lifecycle operations.
+- **`.status.json`** — JSON file on the backup host at `/var/lib/openg2p-backup/.status.json` capturing last-run and last-drill results per group; the source for `status`, `daily-report`, and Prometheus metrics.
+- **`PGBR_TYPE`** — environment variable controlling pgBackRest backup type (`full` or `diff`).
+- **PrometheusRule** — Kubernetes CRD applied into `cattle-monitoring-system` to expose backup health metrics; applied by `install` when `monitoring.enabled` and `monitoring.apply_prometheusrule` are true.
+- **NFS sidecar / `.pvc-mapping.yaml`** — metadata file written alongside NFS restic snapshots mapping snapshot UUIDs to PVC names.
+- **`wal-health` subcommand** — an independent WAL archiver health probe for PostgreSQL, separate from the `pg` backup group's run/verify cycle.
 
 ## Cross-references
 
-- pgBackRest (PostgreSQL backup tool used for the `pg` group)
-- restic (backup tool used for `nfs`, `configs`, and `objectstore` groups)
-- rclone (used alongside restic for the `objectstore` group targeting MinIO/S3)
-- RKE2 (Kubernetes distribution whose `etcd` snapshots and bundled tools are referenced)
-- Rancher Backup Operator (chart `107.1.5+up8.1.5`, drives `rancher` group)
-- MinIO / S3 (object storage targets for the optional `objectstore` group)
-- Prometheus / Prometheus textfile collector (metrics backend for backup monitoring)
-- `cattle-monitoring-system` namespace (where PrometheusRule is applied)
-- Restoration page (cross-referenced for the `restore` subcommand)
-- Drills page (cross-referenced for the `drill` subcommand)
-- Alerting page (cross-referenced for failure emails and Prometheus metrics)
-- `automation/production/aws/openg2p-aws-provision.sh` (used to add the backup node post-deployment)
+- pgBackRest (PostgreSQL backup tool)
+- RKE2 (etcd snapshot mechanism)
+- restic (backup tool used for nfs, configs, objectstore groups)
+- rancher-backup operator (chart `107.1.5+up8.1.5`)
+- Prometheus / PrometheusRule CRD (monitoring integration)
+- MinIO / S3 (objectstore group target)
+- Drills page (`drills.md`) — weekly drill procedure
+- Alerting page (`alerting.md`) — failure email and Prometheus metrics details
+- Restoration page — `restore` subcommand details
+- `aws-provision` script — adding a backup node post-deployment
 
 ## Notes for synthesis
 
-- The `rancher` group's split between in-cluster `Schedule` CR (routine cadence) and `run --component rancher` (ad-hoc only) is an important operational distinction that could easily be misread as a single unified flow — synthesis should carry this nuance into any entity or flow page covering backup.
-- The `objectstore` group's default-off behaviour is an intentional backwards-compatibility decision; worth noting in any entity page covering the backup system to avoid operators being surprised.
-- The page references three companion pages (Drills, Restoration, Alerting) that likely contain load-bearing operational detail not present here; those pages should be ingested and cross-linked.
-- Preflight hard limits (CPU, RAM, disk) are specific enough to be operationally significant but are not repeated elsewhere in visible sources — flag for the entity page on the backup system.
+- The `restore` subcommand is mentioned but not documented here; it is covered in a separate "Restoration" page.
+- The `drill` subcommand body here is minimal (points to `drills.md`); a dedicated source page for that doc would carry the per-group canary restore details.
+- The default cron schedule for `daily-report` (`0 7 * * *`) is stated inline; other group schedules are not enumerated here — they live in the configuration and architecture documents.
+- The `--enable-secret-encryption` flag triggers a kube-apiserver restart; this is a significant side effect worth flagging in any entity or playbook page that references `install`.

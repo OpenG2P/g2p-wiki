@@ -4,19 +4,18 @@ type: source
 slug: source-gitbook-deployment-deployment-guide-view-system-logs-in-grafana-loki
 sources:
   - gitbook/deployment/deployment-guide/view-system-logs-in-grafana-loki.md
-related:
-  - entity-openg2p-deployment
+related: []
 tags:
   - deployment
-  - observability
   - logging
   - grafana
   - loki
+  - observability
   - opentelemetry
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: af9b5583d1b531ce05bfb2166185e5771751b6a87a685fe779311c8cd3acf6c7
+source_hash: 1fc89f0069c9e5163cd5e214fa6ac566bf1a4f93a646852ffbb56527240092ad
 source_urls:
   - >-
     https://docs.openg2p.org/latest/deployment/deployment-guide/view-system-logs-in-grafana-loki
@@ -27,39 +26,38 @@ GitBook page at `gitbook/deployment/deployment-guide/view-system-logs-in-grafana
 
 ## Summary
 
-Cluster-wide logging in OpenG2P deployments uses an OpenTelemetry + Grafana Loki stack, replacing the former OpenSearch/Fluentd pipeline. An OTel DaemonSet tails pod logs, ships them through an OTel gateway to Grafana Loki (backed by a dedicated MinIO object store), and PII is redacted in the pipeline before storage. Operators query logs in Grafana's Explore view using LogQL, filtering by namespace, pod, container, and app labels. Loki's ruler also evaluates LogQL alert rules that forward to Alertmanager. The entire pipeline is installed automatically as part of the infrastructure provisioning stage.
+The OpenG2P cluster logging stack uses OpenTelemetry and Grafana Loki — not OpenSearch. An OTel DaemonSet agent tails pod logs, ships them through an OTel gateway to Loki (backed by a dedicated MinIO object store), and PII is redacted in the pipeline before storage. Operators query logs in Grafana's Explore view using LogQL with label selectors and pipeline filters. Loki's ruler evaluates LogQL alert rules and forwards alerts to the Alertmanager bundled with Rancher monitoring. The entire pipeline is installed automatically as part of the infrastructure stage.
 
 ## Key claims
 
-- The current logging stack is OpenTelemetry + Grafana Loki; OpenSearch and Fluentd have been removed.
-- An OTel DaemonSet tails every pod's logs and ships them through an OTel gateway to Loki.
-- Loki uses a dedicated MinIO object store (separate from any other MinIO deployment in the cluster).
-- PII is redacted in the OTel pipeline before logs reach storage.
-- Grafana is accessed via the Rancher UI (Cluster Explorer → Monitoring → Grafana) or via `kubectl port-forward`; it has no standalone public hostname.
-- Log queries use LogQL with labels: `namespace`, `pod`, `container`, `app`.
-- LogQL pipeline filters support substring match (`|=`), exclusion (`!=`), and case-insensitive regex (`|~`).
-- Loki's ruler evaluates alert rules for high error rate, fatals/panics/OOM, auth-failure bursts, and a dead-man's-switch; alerts fire into the same Alertmanager used by Rancher monitoring.
-- The full pipeline (OTel agent → gateway → Loki + MinIO → Grafana datasource) is provisioned automatically at the infrastructure stage — no manual setup required.
+- The current logging stack is OpenTelemetry + Grafana Loki; OpenSearch and the Fluentd-based pipeline have been removed entirely.
+- An OTel DaemonSet agent tails every pod's logs and ships them through an OTel gateway to Grafana Loki.
+- Loki uses its own dedicated MinIO object store as the backend.
+- PII is redacted in the OTel pipeline before logs are stored in Loki.
+- Grafana is accessed through the Rancher UI (Cluster Explorer → Monitoring → Grafana) or via `kubectl port-forward`; it has no public hostname of its own.
+- Logs are queried in Grafana Explore using LogQL; available labels include `k8s_namespace_name`, `k8s_pod_name`, `k8s_container_name`, and `service_name`.
+- Loki's ruler evaluates LogQL alert rules (high error rate, fatals/panics/OOM, auth-failure bursts, dead-man's-switch) and forwards alerts to Alertmanager.
+- The full pipeline (OTel agent → gateway → Loki + MinIO → Grafana datasource) is installed automatically at the infrastructure stage — no manual setup required.
 
 ## Terminology introduced
 
-- **LogQL** — Loki's query language; used to select and filter log streams by label and content.
-- **OTel DaemonSet** — the per-node OpenTelemetry agent that tails pod logs across the cluster.
-- **OTel gateway** — the intermediate OpenTelemetry collector through which the DaemonSet ships logs before they reach Loki.
-- **Dead-man's-switch** — an alert rule that fires when the logging pipeline itself goes silent, confirming the pipeline is live.
-- **Loki ruler** — the Loki component that evaluates LogQL-based alerting rules on a schedule.
+- **LogQL** — Loki's query language, used to select log streams by label and apply pipeline filters (include/exclude, regex, etc.).
+- **OTel gateway** — the OpenTelemetry collector gateway that receives logs from DaemonSet agents and forwards to Loki; also where PII redaction occurs.
+- **Dead-man's-switch alert** — a Loki alert rule that fires if the logging pipeline goes silent, indicating a pipeline failure rather than a quiet system.
+- **Loki ruler** — the Loki component that evaluates LogQL alerting rules on ingested log streams.
 
 ## Cross-references
 
-- Grafana (monitoring stack shipped with Rancher monitoring)
-- Rancher (cluster management UI through which Grafana is accessed)
-- Alertmanager (receives forwarded alerts from Loki ruler)
+- Grafana (monitoring UI, accessed via Rancher)
+- Grafana Loki (log storage backend)
+- OpenTelemetry (OTel agent DaemonSet and gateway)
 - MinIO (object storage backing Loki)
-- OpenTelemetry (replaces Fluentd in the logging pipeline)
-- OpenSearch / Fluentd (removed; referenced as the prior pipeline)
+- Alertmanager (alert routing, bundled with Rancher monitoring)
+- Rancher (cluster management UI, the access path to Grafana)
+- Production automation / infrastructure stage (installs the pipeline)
 
 ## Notes for synthesis
 
-- The page explicitly states OpenSearch and Fluentd have been removed; any entity or deployment pages that reference OpenSearch-based logging should be updated or flagged as stale.
-- The dedicated MinIO for Loki is worth distinguishing from any other MinIO instance in the stack when synthesising storage topology.
-- No version numbers are given for Loki, OTel, or Grafana; confidence in exact versions is low.
+- This page explicitly calls out that OpenSearch and Fluentd have been removed; any entity or deployment pages referencing OpenSearch for logging are outdated and should be corrected.
+- The PII-redaction step in the OTel pipeline is mentioned but not detailed — thresholds, rules, and the redaction mechanism are not described here.
+- Alert rule thresholds are said to be tunable per environment, but the alerting configuration is only referenced as existing "in the production automation" — no file path or repo is given.

@@ -1,80 +1,78 @@
 ---
-title: >-
-  Source: Base Models — ORM Models and Pydantic Schemas for Registry Domain
-  Objects
+title: 'Base Models: ORM Models and Pydantic Schemas for Registry Domain Objects'
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-base-models
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/base-models.md
-related:
-  - entity-farmer-registry
-  - entity-id-generator
+related: []
 tags:
   - registry
-  - gen2
   - orm
   - pydantic
   - data-model
-  - developer-zone
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - developer
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: 1fa52015f7ad6d04fedda716bdc14f30c5c754b0383f262478f2984d14df4076
+source_hash: e61510b9152c3270f8000a400504c25cd5f2701b53d0cdf60529a1959b2a281a
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/base-models
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/base-models.md`, part of the OpenG2P Registry developer documentation on building a registry.
+GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/base-models.md`, part of the OpenG2P Registry developer zone documentation on building a registry.
 
 ## Summary
 
-The OpenG2P Registry Gen2 platform provides a mandatory inheritance hierarchy of ORM base models that all domain registry models must extend. The three primary base models are `G2PRegister`, `G2PTable`, and `G2PProgramRegister`, each supplying core attributes for identity management, inter-register linking, foundational ID linkage, human-readable naming, and trigram-indexed full-text search. Two convenience models (`G2PPerson` and `G2PGeo`) simplify common patterns for person-centric and geo-hierarchical registers respectively. The platform also ships parallel history models for each base model to provide a complete audit trail of record changes. Matching Pydantic base schemas mirror the ORM hierarchy and are used for API validation and serialization; domain implementations extend both the ORM models and the Pydantic schemas.
+The OpenG2P Registry platform provides a set of base ORM models (`G2PRegister`, `G2PTable`, `G2PProgramRegister`) and corresponding Pydantic schemas that implementers must extend when defining domain models for a registry. Each base model supplies core attributes that support identity management, cross-register record linking, foundational ID linkage, human-readable naming, and trigram-indexed text search. The platform also provides convenience models (`G2PPerson`, `G2PGeo`) for common patterns such as individual-person registers and geographically-attributed records. A parallel set of history models (`G2PRegisterHistory`, `G2PTableHistory`, `G2PGeoHistory`, `G2PPersonHistory`) stores previous versions of every record to support audit trails, traceability, and rollback. Domain teams extend both the ORM base models and the corresponding base Pydantic schemas; a Farmer Registry reference implementation illustrates the pattern.
 
 ## Key claims
 
-- All domain models in a registry **must** extend one of `G2PRegister`, `G2PTable`, or `G2PProgramRegister`; this is mandatory, not optional.
-- `G2PRegister` carries five core attributes: `internal_record_id` (UUID primary key for all internal operations), `functional_record_id` (externally visible ID, allocated by default via MOSIP ID Generator), `link_internal_record_id` (cross-register record linkage, e.g. Individual → Household), `link_foundational_id` (linkage to an external foundational identity system for asset registries that don't maintain person records), `record_name` (human-readable label, configurable via domain service), and `search_text` (PostgreSQL `pg_trgm`-indexed column enabling partial/fuzzy search).
-- `G2PPerson` is the recommended base for person-centric registers (Farmer, Disability, Individual).
-- `G2PGeo` stores only the lowest-level administrative geography ID (`geo_lowest_level_value_id`) and the platform derives and caches the full hierarchy as JSON in `geo_code_hierarchy_json`.
-- Every base ORM model has a corresponding history model (`G2PRegisterHistory`, `G2PTableHistory`, `G2PGeoHistory`, `G2PPersonHistory`) that captures the previous version of a record on each update.
-- The `record_name` and `search_text` fields are populated by domain-specific logic implemented by extending `g2p_register_domain_service`; the Farmer Registry extension is the reference implementation.
-- Pydantic base schemas (`G2PRegisterBaseSchema`, `G2PTableBaseSchema`, `G2PProgramRegisterBaseSchema`, `G2PPersonSchema`, `G2PGeoSchema`, and their `*History*` counterparts) must be extended by domain implementations to define domain-specific API schemas.
-- MOSIP ID Generator produces numeric functional IDs with configurable digit count, prohibited sequences, and check-digit computation.
+- All domain models in a registry **must** extend one of the three primary base models (`G2PRegister`, `G2PTable`, `G2PProgramRegister`).
+- `G2PRegister` provides five core attributes: `internal_record_id` (UUID, internal PK), `functional_record_id` (external-facing numeric ID generated by MOSIP ID Generator), `link_internal_record_id` (FK-style link to a record in another register), `link_foundational_id` (link to an external foundational identity system), `record_name` (human-readable, customisable via domain service), and `search_text` (trigram-indexed for partial/fuzzy search).
+- The `functional_record_id` is generated by the MOSIP ID Generator with configurable digit count, prohibited sequences, and check-digit computation.
+- `link_internal_record_id` enables cross-register relationships (e.g., Individual → Household) while keeping datasets independent.
+- `link_foundational_id` supports assets (e.g., vehicles) that must reference individual owners via a national foundational ID system without the registry maintaining its own individual register.
+- `search_text` is indexed via PostgreSQL `pg_trgm` extension, enabling partial, fuzzy, and typo-tolerant lookups.
+- `record_name` and `search_text` population logic is customised by extending `g2p_register_domain_service` in the domain service layer.
+- `G2PPerson` is the convenience model for individual-person registers (e.g., Farmer, Disability, Individual).
+- `G2PGeo` stores only the lowest-level administrative geo ID (`geo_lowest_level_value_id`) and automatically derives the full hierarchy as JSON in `geo_code_hierarchy_json`.
+- History models (`G2PRegisterHistory`, `G2PTableHistory`, `G2PGeoHistory`, `G2PPersonHistory`) store previous record versions to support audit, traceability, rollback, and governance compliance.
+- Base Pydantic schemas (`G2PRegisterBaseSchema`, `G2PTableBaseSchema`, `G2PProgramRegisterBaseSchema`, `G2PPersonSchema`, `G2PGeoSchema`, and their history counterparts) mirror the ORM hierarchy and must be extended by domain implementations.
+- The Farmer Registry (`openg2p/farmer-registry`) serves as the canonical reference implementation for extending both ORM models and Pydantic schemas.
 
 ## Terminology introduced
 
-- **G2PRegister** — base ORM model for register datasets; mandatory parent for all domain register models.
-- **G2PTable** — base ORM model for table datasets (non-register domain objects).
-- **G2PProgramRegister** — base ORM model for program-register join datasets.
-- **G2PPerson** — convenience ORM model for person-centric registers.
-- **G2PGeo** — convenience ORM model for registers requiring geographic hierarchy.
-- **internal_record_id** — UUID-based internal primary key used by all registry business logic.
-- **functional_record_id** — externally visible numeric identifier, generated by MOSIP ID Generator by default.
-- **link_internal_record_id** — field for cross-register record relationships (e.g. individual → household).
-- **link_foundational_id** — field linking an asset register record to an external foundational identity system.
-- **search_text** — `pg_trgm`-indexed column for partial/fuzzy text search across register records.
-- **geo_lowest_level_value_id** — the only geography field stored directly on a `G2PGeo` record; the full hierarchy is derived.
-- **geo_code_hierarchy_json** — platform-derived JSON blob holding the complete administrative hierarchy for a geo record.
-- **g2p_register_domain_service** — the service class that domain implementations extend to customise `record_name` and `search_text` population.
-- **History models** — parallel ORM models that store previous record versions for audit and traceability.
+- **G2PRegister** — base ORM model for primary register datasets; all domain registers must extend this.
+- **G2PTable** — base ORM model for supporting/lookup tables within a registry.
+- **G2PProgramRegister** — base ORM model for program-linked register datasets.
+- **internal_record_id** — UUID-based internal primary key used exclusively within the registry platform.
+- **functional_record_id** — externally visible numeric identifier generated by the MOSIP ID Generator.
+- **link_internal_record_id** — attribute linking a record in one register to a record in another register.
+- **link_foundational_id** — attribute linking a registry asset record to an individual's foundational identity (e.g., national ID).
+- **record_name** — human-readable name of a record; constructed by customisable domain service logic.
+- **search_text** — trigram-indexed column enabling partial and fuzzy text search across registry records.
+- **G2PPerson** — convenience ORM model for registers representing individual persons.
+- **G2PGeo** — convenience ORM model for registers requiring geographical/address information; stores lowest-level admin unit only.
+- **geo_lowest_level_value_id** — the single geo identifier stored on a record; the platform derives the full hierarchy from this.
+- **geo_code_hierarchy_json** — JSON field auto-populated with the full administrative hierarchy derived from `geo_lowest_level_value_id`.
+- **g2p_register_domain_service** — the domain service class to extend when customising `record_name` and `search_text` logic.
+- **MOSIP ID Generator** — external service used to allocate functional IDs with configurable digit and sequence rules.
 
 ## Cross-references
 
-- OpenG2P Registry Gen2 core repository (`openg2p-registry-gen2-core`) — contains `g2p_register_domain_service` and all base schemas.
-- OpenG2P Registry Gen2 extensions repository (`openg2p-registry-gen2-extensions`) — contains the Farmer Registry reference implementation of domain service and schemas.
-- MOSIP ID Generator — external identity number generation service used by default for `functional_record_id`.
-- Farmer Registry — reference implementation for extending base ORM models and Pydantic schemas.
-- Household Register / Individual Register — referenced as canonical examples of cross-register linking via `link_internal_record_id`.
-- Vehicle Registry — referenced as a canonical example of `link_foundational_id` usage for asset registers without a person register.
-- PostgreSQL `pg_trgm` extension — infrastructure dependency for `search_text` indexing.
+- OpenG2P Registry platform (core framework providing base models)
+- MOSIP ID Generator (used for `functional_record_id` allocation)
+- Farmer Registry (`openg2p/farmer-registry`) — reference implementation for domain model and schema extension
+- `openg2p-registry-core` — Python package housing the base ORM models and Pydantic schemas
+- PostgreSQL `pg_trgm` extension (dependency for `search_text` indexing)
 
 ## Notes for synthesis
 
-- The source does not cover `G2PTable` or `G2PProgramRegister` attributes in detail — only `G2PRegister` attributes are enumerated. Entity pages for Gen2 core should flag this gap.
-- The geo hierarchy derivation mechanism (how the platform populates `geo_code_hierarchy_json` from `geo_lowest_level_value_id`) is not explained; the trigger or service responsible is not identified in this source.
-- History model storage does not describe the trigger mechanism (application layer vs. database trigger); this is a gap for the entity synthesis pass.
-- The MOSIP ID Generator is described as the default allocator for `functional_record_id`, implying alternatives exist, but none are named.
+- The document conflates ORM models and Pydantic schemas under "Base Models"; an entity page for the Registry platform should treat these as two parallel but distinct layers.
+- The `G2PTable` and `G2PProgramRegister` models are named but their specific attributes are not documented here — only `G2PRegister` attributes are detailed. The entity synthesis pass should flag this gap.
+- History model examples in the source table contain a naming inconsistency (`G2PGeoHistory` example shows `G2PRegistryHistoryIndividuals` and `G2PPersonHistory` example also shows `G2PRegistryHistoryIndividuals`) — likely a copy-paste error in the source; flag for review.
+- The source links directly to GitHub (`openg2p/registry-platform` and `openg2p/farmer-registry`) for schema files; the entity page should point at these raw paths rather than duplicating schema contents.

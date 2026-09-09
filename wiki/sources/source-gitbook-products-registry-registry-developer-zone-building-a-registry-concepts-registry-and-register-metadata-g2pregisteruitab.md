@@ -6,60 +6,56 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisteruitab.md
-related:
-  - entity-farmer-registry
+related: []
 tags:
   - registry
-  - ui
+  - ui-configuration
   - metadata
   - intake-form
-  - configuration
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - tabs
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: cca111554b675a8667c0051ee867e8a396d307fabc199fcd8d8bb6adba4130e6
+source_hash: 82c07db2206d9d1f186ffb306545fbc2cbae2af52bae564762e5791c0465814a
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisteruitab
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisteruitab.md`, documenting the `g2p_register_ui_tabs` metadata table in the OpenG2P Registry Gen2 platform.
+GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisteruitab.md`, documenting the `g2p_register_tabs` metadata table in the OpenG2P Registry platform.
 
 ## Summary
 
-The `g2p_register_ui_tabs` table defines tab configurations for datasets classified as REGISTER or PROGRAM_REGISTER. The Registry Staff UI consumes this metadata to dynamically render a tabbed interface when viewing or managing records. Beyond tab layout, the same table carries legacy intake-form flags that configure input channels (Staff Portal, Agent Portal, Beneficiary Portal) for creating new records; newer deployments are directed to use the dedicated `G2PIntakeFormDefinition` tables instead. Tabs have a lifecycle flag (`is_active`) that retires them without destroying configuration. Sections within a tab are linked through a separate join table, `g2p_register_ui_tab_sections`.
+The `g2p_register_tabs` table stores tab definitions that drive the tabbed interface rendered by the Registry Staff UI when viewing or managing records within a register. It applies only to datasets classified as `REGISTER` or `PROGRAM_REGISTER`. Beyond UI layout, the same table is used (in legacy deployments) to configure Intake Forms — input channels for creating new records — which can serve different operational portals (Staff, Agent, Beneficiary). Each tab is ordered, labelled, and can be soft-retired via an `is_active` flag without deleting its configuration. Sections within a tab are linked through a separate `g2p_register_ui_tab_sections` table.
 
 ## Key claims
 
-- The `g2p_register_ui_tabs` table is applicable only to REGISTER and PROGRAM_REGISTER dataset types — not to plain datasets.
+- The `g2p_register_tabs` table is applicable only to `REGISTER` and `PROGRAM_REGISTER` dataset types; other dataset types do not use it.
+- The Registry Staff UI reads this metadata to dynamically render tabbed interfaces; tab order is controlled by a numeric `tab_order` column (lower values appear first).
 - Tab labels support translation when a language configuration is present.
-- `tab_order` controls display sequence; lower values appear first.
-- The table carries legacy intake-form fields (`used_for_new_intake_form`, `intake_form_name`, `intake_form_description`, `no_of_verifications_required`, `intake_form_auto_approve`) that should be superseded by `G2PIntakeFormDefinition` metadata in current deployments.
-- A register may have multiple intake forms, each targeting a different operational channel.
-- The `is_active` flag retires a tab without deleting its configuration row.
-- Tab-to-section relationships are modelled through the `g2p_register_ui_tab_sections` join table, not directly on this table.
-- A reference implementation for the Farmer Registry is in `openg2p-registry-gen2-extensions` under the farmer extension's `db_scripts/register-metadata/` directory.
+- The table carries legacy intake-form flags (`used_for_new_intake_form`, `intake_form_name`, `intake_form_auto_approve`, etc.); newer deployments should use dedicated `g2p_intake_form_*` metadata tables instead.
+- A single register or program register can have multiple intake forms, each targeting a different portal channel.
+- Tabs can be retired by setting `is_active = FALSE` without deleting the row.
+- A reference SQL seed for a Farmer Registry is available in the `farmer-registry` GitHub repo under `farmer-extension/src/openg2p_registry_farmer_extension/db_scripts/register-metadata/g2p_register_ui_tabs.sql`.
 
 ## Terminology introduced
 
-- **G2PRegisterUITab** — the metadata model / DB table (`g2p_register_ui_tabs`) that defines tabs shown in the Registry Staff UI for a register.
-- **Intake Form** — a data-entry channel (per portal type) for creating new records in a register; configured either via legacy flags on this table or via the newer `G2PIntakeFormDefinition` tables.
-- **REGISTER / PROGRAM_REGISTER** — the two dataset classifications for which tab metadata applies.
-- **G2PRegisterUITabSection** — the join entity linking sections to tabs within a register's UI.
+- **G2PRegisterUITab** — the model/table (`g2p_register_tabs`) that defines UI tabs for registers and program registers.
+- **G2PRegisterUITabSection** — a related table (`g2p_register_ui_tab_sections`) that links sections to tabs.
+- **G2PRegisterSection** — the table describing individual sections within a tab.
+- **G2PIntakeFormDefinition** — the newer, preferred table for intake-form configuration, superseding the legacy flags on `g2p_register_tabs`.
+- **Intake Form** — an input channel for creating new records in a register, distinguished by portal (Staff Portal, Agent Portal, Beneficiary Portal).
 
 ## Cross-references
 
-- `g2p_register_ui_tab_sections` table (G2PRegisterUITabSection)
-- `g2p_register_sections` table (G2PRegisterSection)
-- G2PIntakeFormDefinition — the preferred replacement for legacy intake-form flags
-- openg2p-registry-gen2-core (`g2p_register_metadata.py` model file)
-- openg2p-registry-gen2-extensions (Farmer Extension reference implementation)
-- Registry Staff UI
-- Farmer Registry
+- OpenG2P Registry platform (`openg2p-registry-core`), specifically the `g2p_register_metadata.py` models file.
+- Farmer Registry (`farmer-registry`) as a concrete reference implementation of this metadata table.
+- G2PRegisterUITabSection — companion table linking sections to tabs.
+- G2PRegisterSection — sections referenced from tab-section linkage.
+- G2PIntakeFormDefinition — the preferred replacement for legacy intake-form fields stored on this table.
 
 ## Notes for synthesis
 
-- The dual use of this table (UI tabs AND intake-form configuration) signals a design evolution: older deployments overloaded the tab model with intake-form concerns; newer deployments should split these into `G2PIntakeFormDefinition`. Entity pages for the registry core should note this legacy/current split to avoid confusion.
-- The source does not specify which version introduced `G2PIntakeFormDefinition` or when the legacy fields were deprecated — this is a gap worth tracking.
-- The reference implementation link points to a SQL seed file in the farmer extension, which is the canonical example for how to populate this metadata for a concrete registry type.
+- The source explicitly marks the intake-form fields on this table as **legacy** and recommends `g2p_intake_form_*` tables for new deployments. Any entity or concept page covering intake forms should note this migration path.
+- The split between tab definitions (`g2p_register_tabs`) and section definitions (`g2p_register_ui_tab_sections`, `g2p_register_sections`) implies a two-level hierarchy (tab → section) for UI layout; this pattern is not explained in detail here and may warrant a concept page on registry UI metadata composition.

@@ -1,5 +1,5 @@
 ---
-title: VC Issuance (Registry Design)
+title: 'Registry Design: VC Issuance'
 type: source
 slug: source-gitbook-products-registry-registry-design-vc-issuance
 sources:
@@ -7,38 +7,39 @@ sources:
 related: []
 tags:
   - registry
-  - vc
+  - vc-issuance
   - verifiable-credentials
   - design
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
-confidence: needs-review
-source_hash: 3663fd475fee85c334f556ef8e31cabf2c1077a0911273daac0d45eed7d4b4af
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
+confidence: low
+source_hash: 36d92263d48c87e57b144cea8ecfae0ce2ec16645ac63fd9750ba300e78ccd30
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/design/vc-issuance
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/vc-issuance.md`, under the Registry product's design section.
+GitBook page at `gitbook/products/registry/registry/design/vc-issuance.md`, part of the Registry product design section.
 
 ## Summary
 
-This page is a stub marked "under development" with no substantive content yet. It declares sections for overview, credential types, issuance flow, verification, and standards compliance, but all sections are empty. The only informational element is a cross-reference to the Standards Compliance features page.
+This page is a stub. It declares intent to document registry-specific notes on verifiable credential (VC) issuance but contains no substantive content. A hint block redirects readers to the canonical VC issuance documentation under Platform Services → Verifiable Credentials. All body sections (Overview, Credential types, Issuance flow, Verification, Standards compliance) are present as headings only, with no body text.
 
 ## Key claims
 
-- The page is explicitly marked as under development; no content has been added yet.
-- The intended scope covers: credential types, issuance flow, verification, and standards compliance for the Registry.
+- Registry-specific VC issuance notes are intended to live here but have not yet been written.
+- The authoritative VC issuance documentation (design, deployment, operation) is located under Platform Services → Verifiable Credentials (`platform/platform-services/vc-issuance/README.md`), not in the Registry section.
 
 ## Terminology introduced
 
-- VC Issuance — verifiable credential issuance from the registry (term used but not yet defined in this source).
+- Verifiable Credentials (VC) — referenced but not defined here; canonical definition deferred to Platform Services.
 
 ## Cross-references
 
-- Standards Compliance (Features) — referenced via a related-pages link to `../features/standards-compliance.md`.
+- Platform Services → Verifiable Credentials (canonical VC issuance docs)
+- Standards Compliance (Features) page within the Registry product
 
 ## Notes for synthesis
 
-This source carries no substantive information and should not be used to populate entity or concept pages. A future synthesis pass should revisit once the page is populated. The intended sections (credential types, issuance flow, verification, standards compliance) signal that a concept page around verifiable credentials and a flow page for VC issuance are planned but not yet supported by source material.
+This page is a confirmed stub — do not treat its empty sections as evidence that the registry has no VC issuance behaviour. The real content lives in the Platform Services VC Issuance source. Any entity page for the Registry should point at the Platform Services source for VC issuance details rather than this page. Mark as `low` confidence because the source provides no usable claims beyond the redirect.

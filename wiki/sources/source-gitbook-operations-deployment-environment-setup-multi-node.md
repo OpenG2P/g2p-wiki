@@ -1,5 +1,5 @@
 ---
-title: 'Environment Setup: Multi-Node Deployment'
+title: 'Environment Setup: Multi-Node (GitBook)'
 type: source
 slug: source-gitbook-operations-deployment-environment-setup-multi-node
 sources:
@@ -7,68 +7,73 @@ sources:
 related: []
 tags:
   - deployment
-  - operations
-  - kubernetes
-  - nginx
   - environment-setup
   - multi-node
-  - helm
+  - nginx
+  - kubernetes
   - commons
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - helm
+  - rancher
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: cad6cdbd8ccdd852411b40518dd845e1c8c3b4338372c564b9cee8587a9f1d89
+source_hash: ee72820537831d7370d0113f91ee5daf3483296a88cbbf417748ebfcec0814a2
 source_urls:
   - >-
     https://docs.openg2p.org/latest/operations/deployment/environment-setup-multi-node
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/environment-setup-multi-node.md` — the operator guide for creating an OpenG2P environment (namespace + services) on an existing multi-node infrastructure where Nginx, the Kubernetes cluster, and storage run on separate nodes.
+GitBook page at `gitbook/operations/deployment/environment-setup-multi-node.md`, part of the OpenG2P operations/deployment section covering Stage 4 (Environment) of the production deployment flow.
 
 ## Summary
 
-This guide covers Stage 4 of the five-stage production deployment flow (Procurement → Provisioning → Infrastructure → **Environment** → Modules), assuming Stages 1–3 are complete. It has two execution paths: a mostly-automated path via `openg2p-prod.sh --stage environment` for clusters built by the production orchestrator, and a fully-manual path using `automation/environment/env-cluster.sh` for standalone or debug scenarios. The environment stage creates a Kubernetes namespace, Rancher Project, Istio Gateway, and installs the shared OpenG2P commons stack (commons-base: PostgreSQL, Kafka, MinIO, Redis, Keycloak; commons-services: eSignet, Superset, ODK) via Helm. Three of the five manual steps — TLS placement, Nginx server block creation, and running `env-cluster.sh` — are automated in the production path, leaving DNS records and the citizen "go-public" firewall action as the only manual work. After this stage, product modules (Registry, PBMS, SPAR, G2P Bridge) are installed independently.
+This page describes how to create an OpenG2P environment (namespace + services) on an existing multi-node infrastructure where Nginx, the Kubernetes cluster, and storage each run on separate nodes. It defines two paths — Production (using `openg2p-prod.sh` plus Rancher UI) and Standalone (using `env-cluster.sh` plus Rancher UI) — and covers the five sequential steps: verify DNS records, place the customer-provided wildcard TLS certificate on the Nginx node, expose the environment on the reverse proxy with a citizen-facing Nginx server block, scaffold the cluster namespace/project/gateway, and install `openg2p-commons-base` then `openg2p-commons-services` from the Rancher UI. Commons must always be installed via the Rancher UI — not via Helm CLI scripts — because the chart's `questions.yml` provides a guided form for production parameters. The page also documents environment uninstallation, multi-environment creation, day-2 PostgreSQL access over SSH tunnel, and a known bug where eSignet and mock-identity crashloop due to a post-install hook deadlock in `openg2p-commons-services`.
 
 ## Key claims
 
-- The production automation path (`openg2p-prod.sh`) automates TLS cert placement, `env-config.yaml` generation, and the `env-cluster.sh` run; the operator only sets DNS records and manually opens the public firewall when ready to serve citizen traffic.
-- The standalone path (`env-cluster.sh`) requires all five steps to be performed manually from a workstation with `kubectl` and `helm` access.
-- TLS certificates must be wildcard certs covering both the apex domain and `*.<base_domain>`; Let's Encrypt is explicitly disallowed for production government deployments — commercial or sovereign CA certs are required.
-- Nginx performs TLS termination and proxies all traffic to the Istio ingress gateway via an `istio_ingress` upstream (pointing at the cluster node's NodePort `30080`).
-- Channel separation is enforced at Nginx: admin server blocks (`rancher`, `keycloak`) carry a source-IP allowlist restricting access to Wireguard + private subnets; the citizen block has no allowlist, so opening public `80/443` does not expose admin tools.
-- `env-cluster.sh` is idempotent — it can be re-run safely on failure; `--step <N>` runs a single step and `--force` tears down and reinstalls Helm charts.
-- In-cluster PostgreSQL (via commons) is appropriate for testing; production deployments should disable `modules.commons` in the config and install commons charts via the Rancher UI to configure external PostgreSQL, storage classes, replicas, and image registry settings.
-- A known `CrashLoopBackOff` bug in `openg2p-commons-services` affects eSignet and mock-identity-system: their keymanager schema-init runs as a `post-install` Helm hook that deadlocks `helm --wait`; the production automation works around this automatically, but standalone installs require running the hook Jobs manually and restarting the affected deployments.
-- Multiple environments (e.g., `qa`, `staging`) can coexist on the same cluster — each gets its own namespace, Rancher project, Istio gateway, and full service stack; only DNS records and a new Nginx server block are required per additional environment.
-- `env-cluster-uninstall.sh` takes only `--namespace`; default mode removes all Helm releases, Secrets, PVCs, and PVs while preserving the namespace/gateway/project; `--full` also deletes those scaffolding resources.
-- Host PostgreSQL on the storage node is firewalled to the compute node only and must be accessed from a laptop via SSH tunnel, not direct connection.
+- Stage 4 (Environment) presupposes that Stages 1–3 are complete: VMs provisioned, DNS+TLS in place, and the platform (RKE2, Istio, Rancher, Wireguard, Nginx, NFS, host PostgreSQL) installed.
+- Production automation (`openg2p-prod.sh`) scaffolds the environment automatically (namespace, Rancher Project, Istio Gateway, Helm ClusterRepos, external-PG secret) via SSH tunnel — Wireguard is not required for scaffolding.
+- `openg2p-commons-base` and `openg2p-commons-services` must be installed from the Rancher UI (Apps → Charts); Helm CLI scripts under `automation/environment/` are scaffolding-only and do not install Commons.
+- The Nginx citizen server block carries no IP allowlist, while admin blocks (Rancher, Keycloak) carry a source-IP allowlist to remain private even after public 80/443 is opened.
+- In production, the citizen block binds to the RP's private IP (AWS/NAT) or public IP (on-prem direct), while admin blocks stay on the private IP — avoiding listen conflicts.
+- Public ports 80/443 are deliberately closed by the infrastructure automation and must be explicitly opened (AWS Security Group or on-prem perimeter firewall) as the "go-public" action.
+- Scaffolding config (`env-config.yaml`) only needs two keys: `environment` (namespace/project name) and `base_domain`.
+- Host PostgreSQL on the storage node is accessible from a laptop only via SSH tunnel, not a direct connection, even over Wireguard.
+- The uninstall script (`env-cluster-uninstall.sh`) filters ConfigMaps: it removes only Helm-labelled ones (those with `app.kubernetes.io/managed-by: Helm` or `meta.helm.sh/release-name`) to avoid destroying hand-applied seed data.
+- eSignet and mock-identity may enter CrashLoopBackOff with `relation "key_alias" does not exist` because their schema-init Jobs are packaged as `helm.sh/hook: post-install`, creating a deadlock with `helm --wait`; the workaround is to manually materialise and apply those Jobs, then restart the deployments.
+- Let's Encrypt is explicitly prohibited for production government deployments; commercial or sovereign CA certificates are required.
+- Each additional environment on the same cluster requires its own DNS records, TLS cert, Nginx server block, scaffolding run, and Commons install — but shares the already-open firewall from the first environment.
 
 ## Terminology introduced
 
-- **commons-base** — the first Helm chart installed by `env-cluster.sh`; provides PostgreSQL, Kafka, MinIO, Redis, and Keycloak for an environment.
-- **commons-services** — the second Helm chart; provides eSignet, Superset, and ODK.
-- **env-cluster.sh** — the shell script (under `automation/environment/`) that provisions the environment-scoped Kubernetes resources and installs commons charts.
-- **env-cluster-uninstall.sh** — the reverse script; namespace-scoped teardown with default and `--full` modes.
-- **env-config.yaml** — the per-environment configuration file consumed by `env-cluster.sh` (fields: `environment`, `base_domain`, `admin_email`, `modules.commons`, chart versions, extra Helm args).
-- **citizen channel** — the public-facing Nginx server block with no source-IP allowlist, serving citizen-accessible services.
-- **admin channel** (private channel) — Nginx server blocks for Rancher, Keycloak, and other operator tools, restricted by source-IP allowlist to Wireguard + private subnets.
-- **go-public action** — the deliberate operator step of opening public `80/443` on the firewall and adding the citizen Nginx server block when ready to serve citizen traffic.
-- **Stage 4** — the environment stage in the five-stage production flow; follows infrastructure setup and precedes module installation.
+- **Commons** — the shared infrastructure layer installed in every OpenG2P environment, comprising `openg2p-commons-base` (PostgreSQL, Kafka, MinIO, Redis, Keycloak) and `openg2p-commons-services` (eSignet, Superset, ODK, and other cross-cutting services).
+- **Scaffolding** — the subset of environment setup that creates the namespace, Rancher Project, Istio Gateway, Helm ClusterRepos, and external-PG secret, but does not install any application charts.
+- **`env-cluster.sh`** — the standalone scaffolding script under `automation/environment/`; creates namespace/project/gateway only.
+- **`env-cluster-uninstall.sh`** — uninstall script that tears down Helm releases (and optionally the namespace/project/gateway in `--full` mode) within a single namespace.
+- **`openg2p-prod.sh`** — the production automation script; stage `environment` runs the scaffolding equivalent of `env-cluster.sh`.
+- **Citizen channel** — the public-facing Nginx server blocks for citizen services, deliberately without IP allowlists.
+- **Admin channel / private channel** — the Nginx server blocks for Rancher, Keycloak, and other operator tools, protected by source-IP allowlists scoped to the Wireguard and private subnets.
+- **`commons-postgresql` secret** — the Kubernetes Secret (created during production scaffolding) that encodes the external host PostgreSQL connection details for use by Commons charts.
+- **`istio_ingress` upstream** — the Nginx upstream definition (created by infrastructure automation) that points to the cluster node's Istio ingress NodePort.
 
 ## Cross-references
 
-- openg2p-deployment repository (`automation/environment/` directory) — source of `env-cluster.sh` and related scripts
-- openg2p-commons Helm chart (`openg2p-commons-base`, `openg2p-commons-services`)
-- Prerequisites & Procurement page — DNS records, TLS certs, server access checklist
-- Infrastructure Setup / Production Automation — Stage 3, which installs RKE2, Istio, Rancher, Wireguard, Nginx, NFS, host PostgreSQL
-- Single-node sandbox installation — alternative path where environment setup is embedded in the single-node script
-- Farmer Registry, PBMS, SPAR, G2P Bridge — product modules installed after this environment stage
-- Access a Database from Outside the Cluster guide — SSH-tunnel how-to for host PostgreSQL
+- Prerequisites & Procurement page (DNS records, TLS certs, firewall ports checklist)
+- Infrastructure setup / provisioning page (operator's workstation toolchain)
+- Production automation pages (`automation/production/`, `openg2p-prod.sh`)
+- Single-node sandbox installation (contrast: environment and Commons installed as part of that flow, not separately)
+- `openg2p-deployment` GitHub repository (`automation/environment/`)
+- Commons changelog at openg2p.github.io/versions/commons/CHANGELOG.html
+- Channel separation / deployment model page (three-layer public vs private access model)
+- Access-a-database-from-outside-the-cluster page (host PostgreSQL SSH tunnel how-to)
+- Product module deployment guides: Farmer Registry (Gen2), PBMS, SPAR, G2P Bridge
+- RKE2, Istio, Rancher, Wireguard, Nginx, NFS (platform components assumed already installed)
+- eSignet, mock-identity-system (commons-services components affected by the keymanager hook bug)
 
 ## Notes for synthesis
 
-- The two-path design (production automation vs standalone) means the same five logical steps have very different operator experiences; entity pages for `openg2p-deployment` and `openg2p-commons-deployment` should reflect that `env-cluster.sh` is both the primitive and the thing the orchestrator wraps.
-- The eSignet/mock-identity CrashLoopBackOff bug is documented inline with a workaround — it signals a chart-level defect in `openg2p-commons-services` worth flagging in synthesis of that entity.
-- The guide conflates "production" PostgreSQL (host install on storage node) with "in-cluster" PostgreSQL (what commons installs by default); entity pages for the commons stack should clarify which is appropriate when.
-- The `admin_email` field mapping to `keycloak-init.realms.staff.users[0].email` is a non-obvious cross-chart dependency worth surfacing in any Keycloak or commons entity page.
+- The eSignet/mock-identity CrashLoopBackOff bug is a chart-level defect in `openg2p-commons-services` (post-install hook deadlock with `helm --wait`); this is worth flagging in an entity page for Commons or eSignet as a known operational issue requiring a manual workaround post-install.
+- The page is explicit that the production flow does not require `env-config.yaml` — only the standalone flow uses it. Any entity page describing environment setup should preserve this distinction to avoid operators writing a config file they don't need.
+- The three-node architecture (Nginx / Kubernetes / Storage) is described but not explained — rationale for the split is absent; confidence on that design decision should be `needs-review` until a rationale source is found.
+- The `env-refresh.sh` script is listed in the file structure but never explained in the body; its purpose (uninstall releases, reinstall Commons from Rancher UI) is only given in the comment — worth noting as a gap if an entity page covers environment lifecycle tooling.

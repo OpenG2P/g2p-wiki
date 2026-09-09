@@ -4,80 +4,74 @@ type: source
 slug: source-gitbook-platform-platform-services-vc-issuance-registry-data-connector
 sources:
   - gitbook/platform/platform-services/vc-issuance/registry-data-connector.md
-related:
-  - entity-openg2p-deployment
+related: []
 tags:
   - vc-issuance
   - inji-certify
   - registry
-  - data-provider
-  - wallet
+  - dataprovider
   - openid4vci
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - wallet
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: decb688fdea75254b77b796144702fff851da1b026094a60eef8795bbb98918b
+source_hash: 838bc9e6b3c3b283704232b328011ef9234e4883d923f9d9b8f290c84a7f0de3
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/registry-data-connector
 ---
 ## Origin
 
-GitBook page at `platform/platform-services/vc-issuance/registry-data-connector.md` describing how Inji Certify obtains citizen claim data during VC issuance, covering both the push path (Phase 1, paper) and the pull path (Phase 2, wallet) with a custom DataProvider plugin.
+GitBook page at `gitbook/platform/platform-services/vc-issuance/registry-data-connector.md`, part of the OpenG2P platform documentation for VC issuance.
 
 ## Summary
 
-Inji Certify retrieves citizen claims via two distinct paths depending on issuance phase. In Phase 1 (agent-driven, paper), the Agent Portal API reads the Registry and pushes claims to Certify using the built-in `PreAuthDataProviderPlugin` — Certify never touches the Registry directly. In Phase 2 (wallet/OpenID4VCI), Certify pulls claims itself via a custom `RegistryDataProviderPlugin` that connects to a dedicated external Registry database with scope-keyed SQL queries and configurable claim-to-parameter bindings. VC definitions (source SQL views, credential configs, claim mappings) are owned by the consuming module's Helm chart, not by the Certify chart, making Certify a generic signing service. The custom plugin was built because the stock Postgres plugin is limited to Certify's own database and hardcodes `sub` as the lookup key, whereas the Registry plugin supports an external datasource and any token claim as the lookup identifier. Security is enforced by a read-only DB user scoped to a purpose-built view; a future REST-based variant of the plugin is noted as a low-risk migration path.
+The Registry Data Connector page documents the two paths by which Inji Certify obtains citizen claim data at credential issuance time: a **push path** (Phase 1, agent-driven paper credentials) where the Agent Portal API reads the registry and pushes claims to Certify, and a **pull path** (Phase 2, wallet/OpenID4VCI) where Certify queries the registry directly via a custom `RegistryDataProviderPlugin`. In Phase 1, Certify uses its built-in `PreAuthDataProviderPlugin` and never touches the registry; the custom plugin is only active in Phase 2. VC definitions (source views, credential configs, claim mappings, SVG templates) are owned by the consuming module's Helm chart and registry extension — not by the Certify chart — so adding a new credential type requires only config and a view, not Certify code changes. The custom plugin removes two limitations of the stock Postgres plugin: it connects to a dedicated external registry datasource and supports configurable `param → claim` bindings rather than hardcoding `sub`. The source also documents lookup edge cases (0, 1, or multiple rows), the multiple-phone-per-person requirement for the view in wallet flows, and a future REST variant of the plugin.
 
 ## Key claims
 
-- There are exactly two data-connector paths: **push** (Phase 1, agent-driven) and **pull** (Phase 2, wallet). Exactly one data-provider plugin is active per deployment.
-- Phase 1 uses the **built-in** `PreAuthDataProviderPlugin`; no custom code is required for push issuance. The Agent Portal API owns the Registry connection.
-- Phase 2 uses the custom **`RegistryDataProviderPlugin`**, source code in `vc-issuance/registry-dataprovider-plugin/`.
-- VC definitions (source view SQL, `credential_config`, claim mapping, SVG card template) live in the **consuming module's Helm chart** (e.g. NSR/registry chart), not in the Certify chart.
-- The source SQL view (`meta_data/vc-views/*.sql`) auto-deploys with the model via the db-seed job in the `nsr-extension`.
-- The plugin is **schema-agnostic**: the table/view name, joins, and filters are entirely inside the configured SQL string; the plugin has no hardcoded schema knowledge.
-- The lookup identifier is **configurable** via `param-claim-mapping` (e.g., `'id': 'phone_number'`); no forced `sub`-equals-phone constraint.
-- A Registry individual may have multiple phone numbers; the view exposes **one row per phone number** so any registered number resolves to the person. Phone → person must be one-to-one from the view's perspective.
-- Lookup behaviour: 0 rows → `DataProviderExchangeException`; 1 row → VC issued; >1 rows → first row used and warning logged. Active/inactive filtering is handled entirely in the SQL view.
-- The plugin JAR is built with Maven via Docker (`build.sh`) with all dependencies marked `provided` to avoid version clashes in the Certify classloader.
-- The Certify chart has a `dbSchemaInit.seedDemoCredential` flag (off by default) for standalone-demo credential seeding; production modules register their `credential_config` via a Helm Job (`POST /credential-configurations`).
-- The issuer DID and signing key are **environment-level** (`global.vcIssuerDid`), set at Certify install; modules reference the env issuer, they do not define it.
-- Photo embedding: the view exposes a MINIO object key; the Agent Portal API fetches, thumbnails, and pushes it as the `face` claim; Certify embeds it in the signed claim-169 QR and card.
-- A REST-based `DataProviderPlugin` variant is identified as a future migration path, interchangeable via the same interface.
+- Exactly one data-provider plugin is active per deployment; Phase 1 uses push (`PreAuthDataProviderPlugin`, built-in), Phase 2 uses pull (`RegistryDataProviderPlugin`, custom).
+- In Phase 1, the Agent Portal API resolves `national ID → foundational_id → internal_record_id` and pushes the claims; Certify never connects to the registry.
+- The stock Certify `PostgresDataProviderPlugin` is unsuitable because it queries Certify's own database and hardcodes `:id = sub`; the custom plugin targets an external datasource with configurable claim binding.
+- The pull plugin selects the SQL to run based on the token `scope` claim (`scope-query-mapping`), then binds named parameters from token claims (`param-claim-mapping`).
+- The registry exposes a **read-only view** keyed on `internal_record_id` (Phase 1 push path) or phone number (Phase 2 pull path); active-only filtering is handled in the view/SQL, not in the plugin code.
+- In the wallet flow, if a person has multiple phone numbers the view must emit one row per phone number so any registered number resolves to the record.
+- VC definitions live in the registry extension (`meta_data/vc-views/*.sql` view) and the module's Helm chart (`vcDefinitions[]`), not in the Certify chart; `dbSchemaInit.seedDemoCredential` flag is off by default.
+- The issuer DID and signing key are set at environment level during Certify install; each module references this issuer, it does not define one.
+- Photo/face claim is deferred to Phase 2 and sourced from the eSignet KYC response, downscaled to ~1–2 KB before inclusion.
+- Multiple-row result (>1 rows) uses first row with a warning; the recommended guard is `LIMIT 1` or a unique view constraint.
+- The plugin JAR is built via a Docker-based Maven build (`build.sh`) with all dependencies marked `provided`, producing a plugin-only JAR with no version clashes.
+- A REST-based variant of the plugin is identified as a future option that would call the Registry API instead of the DB directly.
 
 ## Terminology introduced
 
-- **Push path** — issuance mode where the Agent Portal API reads the Registry and pushes claims to Certify; used in Phase 1 paper issuance.
-- **Pull path** — issuance mode where Certify itself queries the Registry; used in Phase 2 wallet/OpenID4VCI issuance.
-- **`PreAuthDataProviderPlugin`** — Certify's built-in plugin that returns pre-pushed claims as the VC subject; requires no custom code.
-- **`RegistryDataProviderPlugin`** — custom OpenG2P DataProvider plugin connecting Certify to an external Registry database via scope-keyed SQL.
-- **`scope-query-mapping`** — Certify plugin configuration property mapping an OAuth scope string to the SQL query used to fetch VC claims.
-- **`param-claim-mapping`** — Certify plugin configuration property mapping SQL named parameters to token claim names (e.g., `:id` ← `phone_number`).
-- **`certify_ro`** — read-only Postgres user granted access only to the VC view in the Registry DB.
-- **`beneficiary_vc_view`** — example name for the Registry-side read-only SQL view exposing VC columns, phone-keyed and active-only.
-- **`vcDefinitions[]`** — Helm values list in the module chart defining VC types: certifyConfig, claim mapping, photo key column, SVG template.
-- **`DataProviderExchangeException`** — exception thrown by the plugin when the query returns no rows; surfaces as "no eligible record" in the portal.
-- **claim-169 QR** — the signed QR code format Certify embeds the photo into (specific QR profile referenced by name).
-- **`dbSchemaInit.seedDemoCredential`** — Certify Helm flag (off by default) that seeds a demo `credential_config` for standalone testing.
+- **Push path** — issuance flow where the Agent Portal API reads the registry and supplies claims to Certify (Phase 1).
+- **Pull path** / **pull connector** — issuance flow where Certify itself fetches claims from the registry via the custom plugin (Phase 2).
+- **`RegistryDataProviderPlugin`** — OpenG2P custom Certify DataProvider plugin for the wallet/pull path; source at `vc-issuance/registry-dataprovider-plugin/`.
+- **`PreAuthDataProviderPlugin`** — Certify's built-in data-provider plugin used in the push/Phase 1 path; returns pre-pushed claims as the subject.
+- **`scope-query-mapping`** — configuration property mapping an OAuth scope string to the SQL query the plugin will execute.
+- **`param-claim-mapping`** — configuration property mapping SQL named parameters (e.g., `:id`) to token claims (e.g., `phone_number`).
+- **`vcDefinitions[]`** — Helm chart structure in the registry/NSR chart that carries `certifyConfig`, SVG templates, and claim mappings for each VC type.
+- **`beneficiary_vc_view`** — example name for the read-only registry view the pull plugin queries (actual name is config-driven inside the SQL).
+- **`internal_record_id`** — the registry's stable primary key; the Phase 1 view is keyed on this, not on phone or national ID.
+- **`dbSchemaInit.seedDemoCredential`** — Certify Helm flag (off by default) that seeds a demo `credential_config`; production deployments register configs via the module's Job.
+- **`global.vcIssuerDid`** — Certify Helm value for the environment-level issuer DID, referenced by module credential-config registration Jobs.
 
 ## Cross-references
 
-- Inji Certify — the generic VC signing service this connector integrates with
-- Agent Portal API — owns the Registry connection in Phase 1; reads the registry view and pushes claims
-- NSR (National Social Registry) / registry extension — owns the VC source view (`nsr-extension`) and Helm VC definitions
-- MINIO — object storage holding citizen photos referenced by the view's photo key column
-- OpenID4VCI — the wallet download protocol driving Phase 2 issuance
-- Phase 1 — Paper Credential (referenced sibling page)
-- Phase 2 — Device/Wallet Credential (referenced sibling page)
-- MOSIP / Inji Wallet — implied consumer of the Phase 2 pull flow
-- KeyManager — manages the signing key referenced by `global.vcIssuerDid`
+- Inji Certify (generic VC signing service)
+- Agent Portal API (reads registry, pushes claims in Phase 1)
+- OpenG2P Registry / National Social Registry (source of citizen data)
+- eSignet (identity/KYC system; supplies photo in Phase 2)
+- OpenID4VCI (wallet credential download protocol, Phase 2)
+- Phase 1 — Paper Credential (referenced for push path detail)
+- Phase 2 — Device Wallet (referenced for wallet/pull path detail)
+- MOSIP KeyManager (key management for signing)
 
 ## Notes for synthesis
 
-- The document states "exactly one data-provider plugin is active per deployment" — this is an important constraint for entity pages covering multi-VC deployments; the push/pull choice is per-deployment, not per-credential-type.
-- The claim-169 QR format is named but not explained; synthesis passes covering QR/VC standards should track this term.
-- The REST variant of the DataProvider plugin is mentioned as a future option but has no implementation reference; this is a gap worth tracking.
-- The document uses "Phase 1" and "Phase 2" as named issuance phases; synthesis should confirm these phase names are consistent with the sibling pages (`phase-1-paper-credential.md`, `phase-2-device-wallet.md`).
-- Photo thumbnail pipeline (MINIO key → Agent Portal API fetch → thumbnail → `face` claim → Certify QR embed) spans multiple components; a flow page would best capture this cross-layer behaviour.
-- The `db-seed` job that auto-applies the VC view after migration is mentioned briefly; its relationship to the standard Odoo migration job (if any) is not clarified.
+- The page is explicit that the custom plugin is **only** for Phase 2; entity pages for Inji Certify and the Agent Portal API should reflect this clean phase boundary.
+- The ownership model (VC definitions live in the module's Helm, not Certify's) is a significant architectural decision worth surfacing in any Certify entity page.
+- The multiple-phone-number requirement for the wallet-flow view is a non-obvious constraint that entity or playbook pages covering registry data modelling should capture.
+- The future REST variant is mentioned as low-risk but entirely unimplemented; treat as a design note, not a current capability.
+- No version numbers are stated for the plugin or Certify; confidence on version-specific claims would be low.

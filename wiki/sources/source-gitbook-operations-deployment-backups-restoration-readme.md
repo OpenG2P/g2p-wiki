@@ -1,5 +1,5 @@
 ---
-title: 'Restoration: Index of Restore Scenarios'
+title: 'Restoration: Scenario Index and General Principles'
 type: source
 slug: source-gitbook-operations-deployment-backups-restoration-readme
 sources:
@@ -7,7 +7,6 @@ sources:
 related: []
 tags:
   - operations
-  - deployment
   - backup
   - restore
   - disaster-recovery
@@ -15,61 +14,60 @@ tags:
   - etcd
   - pvc
   - minio
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: e613b5632af584a88fa4bb3a0bc0ebf24b4db8c021213a198dd15562cb1d7bfa
+source_hash: 7b1c29e148b8162b51417183374b1aec7adc3d11a8abd918c2cc395e825c0d86
 source_urls:
   - 'https://docs.openg2p.org/latest/operations/deployment/backups/restoration'
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/backups/restoration/README.md` — the index page for OpenG2P backup restoration scenarios, part of the operations/deployment/backups section.
+GitBook page at `gitbook/operations/deployment/backups/restoration/README.md` — the index page for OpenG2P backup restoration, listing available scenarios and governing principles.
 
 ## Summary
 
-This page is a decision guide for operators choosing among four primary restore scenarios: Postgres point-in-time recovery (PITR), single PVC restore, etcd in-place restore, and full cluster rebuild — plus an opt-in object-store path for MinIO/S3 content backed up with rclone and restic. It establishes general principles (staged restores, dry-run first, keystore dependency, no parallel restores) and prescribes an ordered restore sequence for both partial-loss and full-rebuild situations. Restoration always lands in a staging directory and requires a manual operator cutover; the orchestrator never overwrites live data directly. Several categories of state are explicitly out of scope for automatic restoration, including WireGuard client configs, customer-supplied TLS cert originals, off-cluster integrations, and Prometheus time-series history.
+This page is the entry point for OpenG2P restoration procedures. It catalogues five restore scenarios (Postgres PITR, Single PVC, Etcd in-place, Full rebuild, and opt-in Object store) and directs operators to the appropriate subpage based on what failed. It establishes four general principles: restore destination depends on the component, always use `--dry-run` first, never lose the restic passphrase, and never run two restores in parallel. It also prescribes a recommended restore order for both partial-loss and full-rebuild situations, and explicitly calls out items that are out-of-scope for automated restore.
 
 ## Key claims
 
-- There are four restore scenarios: Postgres PITR, Single PVC, Etcd in-place, and Full rebuild; object-store restore is opt-in (only when `groups.objectstore: true`).
-- Every restore lands in `/var/lib/openg2p-backup-restore/` (on the storage/backup host) or `/tmp/openg2p-*-restore/` and requires an explicit operator cutover — the orchestrator never overwrites live data.
-- Every restore subcommand supports `--dry-run` mode.
-- Restores require the same passphrases used at backup time; losing the passphrase means losing the backup. Object-store restores additionally need `rclone.conf` / `objectstore-restic.pass` or `/etc/openg2p-backup/restic-objectstore.env`.
-- The `restore` command requires a single `--component` value (`pg`, `etcd`, `rancher`, `nfs`, `configs`, or `objectstore`); there is no `--component all`.
-- Parallel restores across components are explicitly prohibited due to inter-dependencies between PG, NFS data, and PV/PVC bindings.
-- The prescribed full-rebuild restore order is: install platform → restore Postgres → restore Kubernetes resources (rancher-backup CR) → restore NFS data + reconcile PVC mappings → restore object-store if applicable → restart workloads.
-- PVC-backed object data under NFS is restored via the single-PVC / NFS restic path, not the objectstore group.
-- Object-store restore stages content onto the backup host only; the operator must manually copy/sync into live MinIO using `mc mirror` or `rclone sync` during a maintenance window.
-- Prometheus time-series data is explicitly out of scope for restoration; alerting rules may return via rancher-backup ResourceSet but metrics history does not.
-- WireGuard client-side `.conf` files, customer-supplied TLS cert originals, off-cluster integrations, and in-cluster SMTP delivery state are not automatically restored.
+- There are five restore scenarios; only four are always available — the object-store path is opt-in (`groups.objectstore: true`).
+- Each scenario targets a specific failure mode: PITR for bad migrations/accidental drops; Single PVC for one corrupt or wiped app volume; Etcd in-place for a broken control plane with reusable compute; Full rebuild for destroyed hardware.
+- Restore destination is component-dependent: NFS/rancher/configs land on the live target; etcd snapshot is copied to compute (manual cluster-reset required); Postgres is staged on storage before cutover; objectstore is staged on the backup host only and must be manually synced into MinIO.
+- The `restore` command accepts exactly one `--component` at a time (`pg`, `etcd`, `rancher`, `nfs`, `configs`, or `objectstore`); there is no `--component all`.
+- Full rebuild order: provision → install platform → restore PG → restore Kubernetes resources (rancher) → restore NFS PVC data → optionally restore object store → optionally restore RP configs → restart workloads.
+- After a storage rebuild, Keycloak and Superset ConfigMaps/Secrets must be updated to the new Postgres private IP.
+- PVC-backed object data under the NFS export is restored via the NFS/Single-PVC path, not the objectstore group.
+- Items explicitly out of scope: Wireguard client configs on admin laptops, customer-supplied TLS certificate originals, off-cluster integrations (DNS, external Postgres replicas, firewalls), Prometheus time-series history, and outbound SMTP port-25 blocks.
 
 ## Terminology introduced
 
-- **Postgres PITR** — point-in-time recovery for the database; used when a bad migration, accidental DROP TABLE, or DELETE without WHERE has occurred.
-- **Single PVC restore** — restoration of one application's persistent volume claim when the cluster and other apps are intact.
-- **Etcd in-place restore** — recovery of the Kubernetes control plane from an etcd snapshot when the compute node and disk are reusable.
-- **Full rebuild** — disaster-level restore where node(s) are destroyed or hardware is lost; involves provisioning fresh nodes before layering backups.
-- **objectstore group** — opt-in backup group (`groups.objectstore: true`) covering S3-API bucket contents snapshotted onto the backup host via rclone and restic; distinct from PVC-backed NFS object data.
-- **`openg2p-backup.sh`** — the orchestrator CLI used for listing snapshots and triggering restore operations.
-- **`openg2p-prod.sh install`** — the platform installation command used as the first step in a full rebuild.
-- **rancher-backup `Restore` CR** — Kubernetes custom resource used to restore Kubernetes resources during a full rebuild.
+- **PITR (Postgres Point-in-Time Recovery)** — rolling back the database to a specific moment using pgBackRest; `--type=immediate` restores the latest available state.
+- **Single PVC restore** — restoring one application's Persistent Volume Claim without touching the rest of the cluster.
+- **Etcd in-place** — restoring the cluster control plane from an etcd snapshot onto the existing compute node, followed by RKE2 `--cluster-reset`.
+- **Full rebuild** — complete disaster recovery: provision fresh nodes, install the platform, then layer backups.
+- **objectstore group** — optional backup group (`groups.objectstore: true`) that snapshots MinIO/S3 bucket contents via rclone + restic onto the backup host; distinct from PVC-backed MinIO data.
+- **`--dry-run`** — flag supported by every restore subcommand that prints what would happen without executing it.
+- **Backup host** — the dedicated host where restic objectstore snapshots are staged; restore does not push into live MinIO automatically.
+- **RP (Reverse Proxy)** — a node type referenced for config restoration (wireguard, nginx, openg2p configs).
+- **`openg2p-backup.sh`** — the CLI used to run list and restore operations.
 
 ## Cross-references
 
-- Postgres PITR restore detail page (`postgres-pitr.md`)
-- Single PVC restore detail page (`single-pvc.md`)
-- Etcd in-place restore detail page (`etcd-in-place.md`)
-- Full rebuild restore detail page (`full-rebuild.md`)
-- Alerting configuration (`alerting.md`) — referenced for SMTP delivery issues post-restore
-- MinIO / S3 object store
-- rancher-backup (Rancher's backup operator)
-- RKE2 (the Kubernetes distribution — referenced in the etcd cluster-reset procedure)
-- WireGuard (VPN peer config management)
+- OpenG2P backup system (the broader backup architecture this page indexes)
+- pgBackRest (used for Postgres PITR)
+- RKE2 (Kubernetes distribution; `--cluster-reset` used after etcd restore)
+- MinIO / S3 (object store restored via rclone + restic)
+- Keycloak (requires ConfigMap/Secret update after storage rebuild)
+- Superset (same post-rebuild ConfigMap/Secret update required)
+- Restic (backup tool used for NFS, rancher, objectstore snapshots)
+- Rclone (used alongside restic for objectstore backup/restore)
+- Wireguard (VPN; client configs are out of scope for automated restore)
+- Prometheus / Alertmanager (monitoring stack; metrics data is out of scope; alerting rules may return via rancher-backup ResourceSet)
 
 ## Notes for synthesis
 
-- The page references four sub-pages (`postgres-pitr.md`, `single-pvc.md`, `etcd-in-place.md`, `full-rebuild.md`) that likely each warrant their own source pages if not already ingested.
-- The distinction between PVC-backed NFS object data (restored via single-pvc path) and objectstore-group content (S3 API snapshots) is subtle and easily conflated — entity pages covering the backup system should call this out explicitly.
-- The staging-then-cutover model is a load-bearing design principle that should surface in any entity page describing the backup/restore subsystem.
-- No version numbers or explicit product versions are mentioned; confidence in version-specific behaviour is not possible from this source alone.
+- The page distinguishes PVC-backed MinIO (restored via NFS/Single-PVC path) from S3-API objectstore (restored to backup host only) — this is a non-obvious split that entity pages covering storage or backup should surface explicitly.
+- The out-of-scope list is unusually explicit and detailed; it is directly useful for operator training and gap-analysis synthesis.
+- The page references subpages (`postgres-pitr.md`, `single-pvc.md`, `etcd-in-place.md`, `full-rebuild.md`) that likely have their own source pages; cross-references should be wired once those are ingested.
+- The note about Keycloak and Superset requiring manual IP updates after a storage rebuild is a subtle operational dependency that a backup-operations entity page should highlight.

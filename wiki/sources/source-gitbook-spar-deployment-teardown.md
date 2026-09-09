@@ -10,12 +10,12 @@ tags:
   - deployment
   - teardown
   - helm
-  - postgresql
   - kubernetes
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - postgresql
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: 05135c2465ac0eb09216e009779822648024f501aca52b0929601ec3dcd2c54e
+source_hash: 37ecacb70b13192fc9b9b18d16cd95d680342ad229105e578832549bdcb3f782
 source_urls:
   - 'https://docs.openg2p.org/latest/spar/deployment/teardown'
 ---
@@ -25,37 +25,35 @@ GitBook page at `gitbook/spar/deployment/teardown.md`, documenting the procedure
 
 ## Summary
 
-`helm uninstall` alone does not fully remove a SPAR deployment: the PostgreSQL database and role created by the `postgres-init` subchart survive inside the shared `commons-postgresql` instance because they are not owned by the Helm release. Leftover subchart Jobs, Pods, labelled Secrets/ConfigMaps, PVCs, and retained PVs also persist. The repository ships an uninstall script (`deployment/scripts/uninstall-spar.sh`) that automates all six cleanup steps in the correct order, including `kubectl exec`-based `DROP DATABASE` / `DROP ROLE` against the shared Postgres instance. The script supports dry-run mode, an explicit release-name confirmation prompt, and a `--yes` flag for CI use. It never touches the `commons-postgresql` pod itself or any database owned by other components.
+`helm uninstall` alone is insufficient to fully remove SPAR because the PostgreSQL database and role live in a shared `commons-postgresql` instance outside Helm's ownership, and subchart Jobs and retained PVs also survive. The SPAR repository ships an uninstall script (`deployment/scripts/uninstall-spar.sh`) that performs the complete teardown in a safe, ordered sequence. The script supports a `--dry-run` mode that prints the full blast radius without making changes, an interactive confirmation prompt (requiring the user to type the release name), and a `--yes` flag for non-interactive CI use.
 
 ## Key claims
 
-- `helm uninstall` removes SPAR workloads but does **not** drop the Postgres database or role; those live in the shared `commons-postgresql` instance outside Helm ownership.
-- The `postgres-init` subchart Job and its Pods, plus any Secrets/ConfigMaps labelled `app.kubernetes.io/instance=<release>`, linger after `helm uninstall` and must be cleaned explicitly.
-- The uninstall script performs six ordered steps: `helm uninstall`, delete leftover Jobs/Pods, sweep labelled Secrets/ConfigMaps, drop the Postgres database and role via `kubectl exec`, delete PVCs, delete bound PVs.
-- The Postgres database name and role are derived from the release name (e.g., release `spar` → database `spar`, role `spar_user`).
-- The script's `--dry-run` flag prints all planned actions without making any changes.
-- The `--yes` / `-y` flag skips the interactive release-name confirmation, enabling non-interactive CI use.
-- Tool prerequisites are `kubectl` (with cluster-admin rights), `helm`, `jq`, and `bash` 4+.
-- `--keep-pvs` allows PVCs to be deleted while retaining PVs (relevant for `reclaimPolicy=Retain` volumes).
+- `helm uninstall` removes SPAR workloads, services, Helm-owned secrets/configmaps, Istio virtualservices/gateways, but does **not** drop the Postgres database or role.
+- The `postgres-init` subchart Job and its Pods linger after `helm uninstall` and must be deleted separately.
+- The uninstall script deletes, in order: Helm release, leftover Jobs/Pods, leftover Secrets/ConfigMaps labelled with the release, the Postgres database and role (via `kubectl exec` into the Postgres pod), PVCs, and retained PVs.
+- The database name and role name are derived from the release name (e.g., release `spar` → database `spar`, role `spar_user`).
+- The script does **not** delete the `commons-postgresql` pod/instance; it only drops SPAR's own database and role.
+- Dry-run mode (`--dry-run`) prints all planned actions without applying any changes.
+- Non-interactive mode is available via `--yes` / `-y` for CI pipelines.
+- Prerequisites: `kubectl` with cluster-admin privileges, `helm`, `jq`, and bash 4+.
+- `--keep-pvs` flag allows PVCs to be deleted while preserving the underlying PVs.
 
 ## Terminology introduced
 
-- **commons-postgresql** — the shared PostgreSQL Helm release that hosts databases for multiple OpenG2P components; not owned by the SPAR Helm release.
-- **postgres-init** — a subchart Job that creates the SPAR-specific database and role at install time; its resources linger after `helm uninstall`.
-- **uninstall-spar.sh** — the repository-provided script at `deployment/scripts/uninstall-spar.sh` that performs full teardown beyond `helm uninstall`.
-- **`--keep-pvs`** — flag to retain PersistentVolumes while deleting PersistentVolumeClaims.
+- **`commons-postgresql`** — the shared PostgreSQL Helm release that hosts databases for multiple OpenG2P components; SPAR does not own it.
+- **`postgres-init`** — a subchart Job that creates SPAR's database and role during installation; it must be cleaned up manually on teardown.
+- **`reclaimPolicy=Retain`** — Kubernetes PV reclaim policy that leaves PVs in `Released` state after PVC deletion, requiring explicit cleanup.
 
 ## Cross-references
 
-- SPAR (the product/module being torn down)
-- commons-postgresql (shared Postgres instance; also referenced in SPAR deployment and Keycloak-client pages)
-- postgres-init (subchart job; also referenced in SPAR Helm chart deployment docs)
-- Kubernetes / kubectl (required tooling)
-- Helm (release management)
-- Istio (VirtualServices and Gateways are removed by `helm uninstall`)
+- SPAR deployment (Helm charts / install procedure)
+- commons-postgresql (shared database instance)
+- Kubernetes (cluster runtime)
+- Istio (virtualservices/gateways removed by `helm uninstall`)
 
 ## Notes for synthesis
 
-- The teardown doc implicitly confirms that `commons-postgresql` is a shared, persistent dependency across OpenG2P components — entity pages for SPAR and commons-postgresql should reflect this ownership boundary.
-- The six-step cleanup sequence is a meaningful design pattern: Helm-owned resources first, then exec-based DB cleanup, then storage. Worth capturing in the SPAR entity's deployment-shape or rationale section.
-- No mention of Keycloak client cleanup or any IAM/OIDC teardown steps — it is unclear whether those are handled elsewhere or simply not required. Flag as a gap for synthesis.
+- The teardown script is the canonical reference for what SPAR "owns" at the infrastructure level versus what is shared. This is useful for the entity page's Deployment shape and Dependencies sections.
+- The fact that the Postgres database and role survive `helm uninstall` is a non-obvious operational gotcha worth surfacing prominently in any entity or playbook page covering SPAR deployment lifecycle.
+- The ordered teardown sequence (workloads → jobs → secrets → DB → PVCs → PVs) implies dependencies that are not visible from the Helm chart alone.

@@ -1,80 +1,79 @@
 ---
-title: Approval Workflow Engine — Deployment Guide
+title: Approval Workflow Engine — Deployment
 type: source
 slug: source-gitbook-platform-platform-services-approval-workflow-engine-deployment
 sources:
   - gitbook/platform/platform-services/approval-workflow-engine/deployment.md
 related: []
 tags:
-  - awe
+  - approval-workflow-engine
   - deployment
   - helm
   - keycloak
   - docker-compose
-  - approval-workflow
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - operations
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: 0a555e93964fd62fc5d35592406cef7bd8a71a1ef164bf6840d8c9ec44102a5d
+source_hash: d67a7aa92203c85cfd4b7780e50863776bc2d06b94ae86f3fadae8e5ce8b39d7
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/deployment
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/deployment.md`, covering local development, Helm chart installation, Keycloak prerequisites, configuration reference, operational runbook, and security considerations for the Approval Workflow Engine (AWE).
+GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/deployment.md` — the official deployment guide for the Approval Workflow Engine (AWE).
 
 ## Summary
 
-AWE ships as a single Helm chart (`openg2p-awe`) that deploys two workloads — the FastAPI backend (`awe`) and a nginx-served admin SPA (`awe-ui`) — behind one Istio VirtualService on a shared hostname, routing `/v1/awe/` to the backend and `/` to the UI. AWE is designed to run as **one shared instance per environment**, serving all caller modules (Registry, PBMS, etc.) simultaneously. On install, a `keycloak-init` subchart provisions two Keycloak clients in the shared `staff` realm: a public OIDC client for the SPA (`awe-admin-portal`, using PKCE) and a confidential service-account client (`awe-admin-resolver`) used by the backend to resolve `role:` and `group:` approver rules via the Keycloak admin API. Dev-mode runs with an empty `keycloak.issuer`, accepting unsigned JWTs; the Helm chart always sets a non-empty issuer so production deployments enforce JWKS signature verification. A dedicated `uninstall-awe.sh` script handles full teardown in eight steps, cleaning up resources that `helm uninstall` leaves behind by design.
+The document covers every stage of AWE deployment: local development via Docker Compose (three services: Postgres, backend `awe`, admin SPA `awe-ui`), Helm chart installation on Kubernetes, Keycloak prerequisites and what the `keycloak-init` subchart provisions automatically, a full configuration reference keyed under `awe:` in `config/default.yaml`, an operational runbook for common stuck-delivery and stuck-stage scenarios, and security considerations. AWE is designed as a single shared instance per environment serving all caller modules (Registry, PBMS, etc.), with `policy_key` namespacing by module as the coordination convention. The Helm chart deploys two Deployments (backend + admin SPA) behind a single Istio VirtualService, deriving most per-environment settings from a small set of `global.*` values.
 
 ## Key claims
 
-- `docker compose up --build` starts three services: Postgres, `awe` backend, and `awe-ui` (nginx static build); dev-mode auth accepts any unsigned JWT because `keycloak.issuer` is empty in `config/default.yaml`.
-- The Helm chart (`openg2p-awe`, published to the GitLab catalogue at project id `84460547`) deploys two Deployments and one Istio VirtualService; no GitHub Helm repo is used.
-- AWE is intended to run as one shared instance per environment; per-module dedicated instances are an explicit alternative trade-off documented in the architecture page.
-- `keycloak-init` subchart provisions `awe-admin-portal` (public OIDC client, browser PKCE flow) and `awe-admin-resolver` (confidential client credentials flow) in the shared `staff` realm.
-- `awe-admin-resolver` service account requires three `realm-management` roles: `view-users`, `view-clients`, `query-groups`; on realms with Fine-Grained Admin Permissions (FGAP), per-client `view` grants must be added manually.
-- `role:` approver rules support both realm roles and client roles (with optional `client:` field); AWE resolves members at request-creation time and stores resulting user IDs as task assignees.
-- `awe-admin-portal` must be a public client (Client authentication Off) because SPAs cannot protect a `client_secret`; PKCE provides equivalent security.
-- Policy keys are globally unique across the shared instance; callers must namespace them by module prefix (e.g., `registry.*`, `pbms.*`).
-- `AWE_ADMIN` and `AWE_VIEWER` roles are global across all modules' policies; the admin role should be held by a central commons team, not individual module teams.
-- Configuration lives under `awe:` in `config/default.yaml`; env-var overrides use `AWE__` prefix with `__` as the nested separator.
-- Webhook retries use exponential backoff `[60, 300, 900, 3600, 21600]` seconds with a default of 6 max attempts; a delivery stuck as `exhausted` can be reset by directly updating `webhook_delivery` in Postgres.
-- A stage stuck with no tasks indicates stage resolution failure; the cause is readable from `approval_event` rows (e.g., `request_rejected` with `reason=no_approvers_resolved`, or no event meaning a resolver exception).
-- Webhook signing secret rotation is zero-downtime: insert a new `status=active` row in `callback_secret` for the same `caller_service`, flip the old row to `status=rotated`; AWE loads the secret per-delivery with no in-process cache.
-- TLS is terminated at the Istio gateway; in-cluster traffic between gateway and pod is plain HTTP.
-- The AWE Helm chart is expected to join the OpenG2P commons bundle; that packaging is pending as of this document.
+- Docker Compose local dev starts Postgres, `awe` (FastAPI backend), and `awe-ui` (nginx-served admin SPA) with a single `docker compose up --build`. Dev-mode auth accepts any unsigned JWT because `keycloak.issuer` is empty in `config/default.yaml`; the Helm chart sets a non-empty issuer to enforce JWKS signature verification in production.
+- The `openg2p-awe` Helm chart ships two Deployments (`awe` backend and `awe-ui` SPA) plus one Istio VirtualService routing `/v1/awe/` to the backend and `/` (catch-all) to the UI on a shared hostname, eliminating CORS requirements.
+- AWE is deployed once per environment as a commons service alongside `commons-postgresql` and `commons-keycloak`; per-module dedicated instances are possible but non-default.
+- The `keycloak-init` subchart automatically provisions two Keycloak clients in the shared `staff` realm: `awe-admin-portal` (public OIDC client for the SPA, with `AWE_ADMIN` and `AWE_VIEWER` roles) and `awe-admin-resolver` (confidential service-account client for Keycloak admin API calls).
+- `awe-admin-portal` must be a public client (no `client_secret`) because SPAs cannot protect secrets; it uses PKCE instead, per RFC 7636 and OAuth 2.0 BCP.
+- The `awe-admin-resolver` service account needs three Keycloak `realm-management` roles: `view-users`, `view-clients`, and `query-groups`. In realms with Fine-Grained Admin Permissions (FGAP) enabled, additional per-client `view` grants are required.
+- Approver rules of type `role:` support both realm-level roles and client-level roles (via a `client:` field that triggers a `clientId` → UUID lookup).
+- All configuration keys live under `awe:` in `config/default.yaml`; env-var overrides use the `AWE__` prefix with `__` as separator.
+- Webhook retries use a five-element backoff list (60 s, 300 s, 900 s, 3600 s, 21600 s) for up to six total attempts before marking a delivery `exhausted`; manual recovery requires a direct Postgres UPDATE to reset `status`, `attempt`, and `next_attempt_at`.
+- Webhook signing secrets are stored per-caller in `callback_secret` and rotated by inserting a new active row and marking the old one `rotated` — no in-process cache to invalidate.
+- A dedicated `uninstall-awe.sh` script (eight ordered steps) is required for full teardown because `helm uninstall` leaves behind Postgres resources, Helm-hook Jobs, and `resource-policy: keep` Secrets.
+- `awe-admin` is a global role granting access to every module's policies and the combined audit log; the recommendation is to hold it with a single central (commons) team.
+- Policy change authorship is recorded in `approval_policy.created_by`; the document recommends pairing AWE with Audit Manager for long-term retention.
 
 ## Terminology introduced
 
-- **AWE** — Approval Workflow Engine; the service described by this source.
-- **`awe-admin-portal`** — the public Keycloak OIDC client for the AWE admin SPA; uses PKCE, no stored client secret.
-- **`awe-admin-resolver`** — the confidential Keycloak service-account client used by the AWE backend to call the Keycloak admin API for resolving `role:` and `group:` approver rules.
-- **`AWE_ADMIN`** / **`AWE_VIEWER`** — client roles on `awe-admin-portal` granting full write or read-only access to all policies, requests, and audit log across the shared instance.
-- **Dev-mode auth** — configuration state where `keycloak.issuer` is empty; AWE accepts any unsigned JWT. Explicitly unsafe for production.
-- **`policy_key` namespacing** — the convention (unenforced by AWE) that each caller module prefixes its `policy_key` values to avoid collisions on the shared instance.
-- **`exhausted` delivery** — a webhook delivery that has consumed all configured retry attempts without a successful acknowledgement.
-- **`on_empty`** — a per-stage policy setting controlling behaviour when approver resolution returns no candidates; `on_empty=block` causes stage resolution to stall.
-- **commons bundle** — the shared set of infrastructure charts (commons-postgresql, commons-keycloak, etc.) that AWE is expected to join.
-- **FGAP** — Keycloak Fine-Grained Admin Permissions; requires per-client `view` grants for the resolver service account beyond the default realm-management roles.
+- **AWE** — Approval Workflow Engine; the service described throughout.
+- **`awe-admin-portal`** — the public Keycloak OIDC client for the AWE admin SPA.
+- **`awe-admin-resolver`** — the confidential Keycloak service-account client AWE uses to resolve `role:` and `group:` approver rules via Keycloak admin API.
+- **`AWE_ADMIN` / `AWE_VIEWER`** — Keycloak client roles on `awe-admin-portal` granting full read-write and read-only access respectively to AWE.
+- **Dev-mode auth** — configuration state where `keycloak.issuer` is empty, causing AWE to accept any unsigned JWT; explicitly prohibited in production.
+- **`on_empty`** — a policy-stage setting governing behaviour when no approvers resolve (implied by runbook reference to `on_empty=block`).
+- **`callback_secret`** — the Postgres table holding per-caller webhook signing secrets.
+- **`exhausted`** — terminal status for a webhook delivery that has consumed all retry attempts.
+- **`keycloak-init` subchart** — Helm subchart responsible for provisioning Keycloak clients and service-account roles on install.
+- **`postgres-init` subchart** — Helm subchart that creates the AWE database and user in a shared Postgres server.
+- **PKCE** — Proof Key for Code Exchange (RFC 7636); the mechanism AWE's public SPA client uses instead of a client secret.
+- **FGAP** — Fine-Grained Admin Permissions; a Keycloak feature that requires additional per-client grants for the resolver service account.
+- **`policy_key`** — globally unique identifier for an approval policy across the shared AWE instance; modules are expected to namespace with a prefix (e.g., `registry.*`).
 
 ## Cross-references
 
-- Registry (caller module; namespaces policy keys under `registry.*`)
-- PBMS (caller module; namespaces policy keys under `pbms.*`)
-- Keycloak (shared `staff` realm; `keycloak-init` subchart provisions AWE clients)
-- commons-keycloak (owns the `staff` realm; AWE adds clients to it but does not own the realm)
-- commons-postgresql (shared Postgres server; AWE's `postgres-init` subchart creates the database within it)
-- Audit Manager (recommended pair for long-term retention of AWE admin-action audit events)
-- Istio (VirtualService / Gateway templates used by the chart)
-- AWE technical architecture page (cross-referenced for deployment topology trade-offs between shared and per-module instances)
+- Approval Workflow Engine (AWE) — the service being deployed.
+- Keycloak — identity provider; shared `staff` realm is a prerequisite, managed by the commons-keycloak chart.
+- Registry and PBMS — caller modules expected to share the single AWE instance.
+- Audit Manager — referenced for long-term retention of AWE admin-action audit events.
+- Istio — service mesh providing the VirtualService / Gateway for in-cluster routing.
+- commons-postgresql and commons-keycloak — shared infrastructure services AWE depends on.
+- Technical Architecture page (`technical-architecture.md#deployment-topology-shared-per-environment-default`) — cross-referenced for deployment topology trade-offs.
 
 ## Notes for synthesis
 
-- The source explicitly documents that the AWE Helm chart is **not** yet part of the commons bundle — this is a known gap / pending work, not an oversight.
-- The `awe-admin-portal` public-client design includes a detailed justification (OAuth 2.0 BCP, RFC 8252, RFC 7636); the entity page should carry this rationale rather than just asserting the configuration.
-- The shared-instance model has concrete operational conventions (policy key namespacing, global admin role) that are unenforced by AWE itself — worth surfacing in the entity page's Rationale or State/Lifecycle sections.
-- The FGAP caveat (realm-wide reads vs. per-client grants) is a potential operational footgun for adopters with locked-down Keycloak realms; worth flagging in the entity page.
-- Dev-mode auth (empty issuer) and the production guard (non-empty issuer from Helm values) are a security-critical invariant — the entity page should emphasise it clearly.
-- The uninstall script's eight-step sequence reveals which resources outlive `helm uninstall`; this is useful context for operators and worth preserving in the entity page's Deployment shape section.
+- The document implies AWE has its own entity page covering architecture; this deployment page is specifically operational. Entity synthesis should confirm the `awe` entity page covers the deployment topology and Keycloak integration model described here.
+- The `on_empty` stage setting is mentioned in the runbook but not formally defined in this document — the full policy schema is presumably in a separate API or data-model document.
+- The claim that AWE will eventually join the OpenG2P commons bundle is flagged as pending packaging work — not yet done as of this source.
+- The uninstall script path (`./scripts/uninstall-awe.sh`) is from the `awe` repo, not the Helm chart repo — synthesis of the AWE entity page should note this operational tooling lives in the source repo.
+- Dev-mode auth risk is called out twice (in the Docker Compose section and in Security considerations), suggesting it has been a real operational hazard worth flagging prominently in any entity or concept page covering AWE security.

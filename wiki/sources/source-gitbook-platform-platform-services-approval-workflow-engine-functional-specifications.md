@@ -1,5 +1,5 @@
 ---
-title: 'AWE Functional Specifications: Policy Model, Stage Modes, Lifecycle, Webhooks'
+title: 'Approval Workflow Engine: Functional Specifications'
 type: source
 slug: >-
   source-gitbook-platform-platform-services-approval-workflow-engine-functional-specifications
@@ -11,13 +11,13 @@ tags:
   - approval-workflow
   - awe
   - platform-services
-  - policy
-  - webhooks
+  - workflow-engine
   - keycloak
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - webhooks
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: d27b296fcd25ad5518f758b3c677a676a6af2970601ccf20ba3146f58bdca4b3
+source_hash: 32ebac6046ccb227ba9755f363404124a69139afa00712cba55a8996ad533025
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/functional-specifications
@@ -28,77 +28,79 @@ GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/fun
 
 ## Summary
 
-This document is the canonical functional specification for the Approval Workflow Engine (AWE), a shared platform service that manages multi-stage, rule-based approval workflows for OpenG2P modules such as Registry and PBMS. It defines the policy model (versioned blueprints of stages and approver rules), four stage completion modes, five approver rule types (including dynamic JSONLogic expression and HTTP resolver variants), a frozen context snapshot mechanism, skip rules, parallel stage groups, segregation-of-duties toggles, SLA/escalation behaviour, and an append-only audit log. AWE communicates state changes exclusively via outbound webhooks with HMAC-signed payloads and a six-attempt exponential retry schedule; notifications to approvers are explicitly delegated to the calling service. The document also enumerates v1 deferred features (webhook secret provisioning UI, auto-escalation, parallel stages, delegation, unified inbox) and answers common integration questions.
+This document is the authoritative functional specification for AWE, the shared approval orchestration service in the OpenG2P platform. It defines a versioned policy model (stages, approver rules, modes) that governs how arbitrary caller-defined artifacts move through multi-stage approval workflows. The engine manages its own request lifecycle state machine, fires webhooks on every state transition, and delegates all post-approval business logic and notifications to caller services. AWE is intentionally mechanism-not-policy: it resolves approvers, tracks decisions, and enforces quorum rules, but leaves channel selection, notifications, and downstream effects entirely to callers. Version 1 has several deferred features (parallel stages, delegation, webhook secret provisioning) documented explicitly.
 
 ## Key claims
 
-- A **policy** is versioned; at most one version per `policy_key` may be `active` at any time. Editing an active version is rejected (`409 AWE-007`); callers must draft a new version and activate it.
-- New approval requests are pinned to the **currently active** policy version at creation time; activating a newer version does not re-route in-flight requests.
-- Callers send only `policy_key` (no `policy_version`) when posting a request; AWE resolves the active version automatically.
-- Stages run **sequentially by default**; stages sharing the same `parallel_group` value activate together and the group completes only when every stage in it is approved.
-- Five approver rule types: `user` (literal), `role` (Keycloak realm or client role), `group` (Keycloak group path), `expression` (JSONLogic evaluated against the context snapshot), `http` (caller-hosted resolver returning `{"user_ids": [...]}`).
-- Only `expression` and `http` rules read `request.context`; `user`, `role`, and `group` rules are static.
-- `context` is stored frozen on the request row at creation and never modified; all stage resolutions (including Stage 2+) see the same snapshot.
-- Rules within a stage **union**: a user is eligible if any rule resolves them. A rule with `kind: "observer"` does not gate completion; a rule with `required: true` adds a hard must-approve gate on top of the quorum mode.
-- `forbid_self_approval` and `forbid_repeat_approvers` are policy-level segregation-of-duties toggles that filter approver lists at task-creation time; they do not affect observer rules.
-- `on_empty: "block"` (the default) rejects the request if stage resolution returns zero approvers; `on_empty: "skip"` advances to the next stage silently.
-- `skip_if` is a JSONLogic predicate evaluated when a stage becomes current; if truthy, the stage is skipped without creating tasks.
-- SLA breach options per stage: `notify` (default, fires webhook only), `escalate` (adds new approver tasks from `escalation_rules`), `auto_approve`, `auto_reject`. Observer tasks have no `due_at` and are unaffected.
-- Webhook payloads are HMAC-SHA256 signed with the value `timestamp + "." + raw_body`; callers should reject deliveries whose timestamp is more than ~5 minutes off wall clock.
-- Webhook retry schedule: attempts at +1m, +5m, +15m, +1h, +6h (~27h total window); after `max_attempts` (default 6) the delivery is marked `exhausted`.
-- Callers are responsible for deduplicating on `X-Approval-Event-Id` and processing events idempotently.
-- **Notifications (email/SMS/push) are the Caller's responsibility**, not AWE's. AWE fires `stage_started` with the resolved assignee list; the Caller picks the channel and template.
-- The `audit_action` table records admin/ops mutations (policy CRUD, activate/deactivate, cancel, delivery retry) with before/after snapshots; read operations and workflow state changes are NOT audited there.
-- AWE operates under the shared `staff` Keycloak realm; audience verification is disabled in v1 so callers can forward end-user JWTs to task decision endpoints.
-- Two admin roles: `AWE_ADMIN` (full read/write) and `AWE_VIEWER` (read-only), both client roles on `awe-admin-portal`, auto-provisioned by `keycloak-init`.
-- `awe-admin-resolver` is a confidential service-account client AWE uses to call Keycloak's admin API for `role` and `group` rule resolution; its secret is auto-synced to a Kubernetes Secret by `keycloak-init`.
-- The default deployment is **one shared AWE instance per environment** serving all modules, separated by `policy_key` namespacing; per-module instances are an option for isolated administration.
-- `POST /v1/awe/requests` accepts an `Idempotency-Key` header; AWE stores the response and replays it on retry. Keys are retained indefinitely in v1.
-- A decision (`approval_decision`) is append-only and cannot be reversed; to undo an approval, cancel the request and create a new one.
-- Only `(artifact_type, artifact_id)` and the caller-supplied context snapshot are stored; the artifact itself stays in the caller's DB.
-- An SMTP notifier scaffold lives in `src/awe/services/notifier.py` and is `enabled: false` by default; production deployments should leave it disabled.
+- A **policy** is versioned; at most one version per `policy_key` is `active` at any time; in-flight requests stay pinned to the version they started with.
+- Policy statuses follow: `draft → active → archived`; editing an active or archived version is rejected (`409 AWE-007`); to change an active policy, create a new draft.
+- Stages run sequentially by default; stages sharing the same `parallel_group` activate together and all must approve before the next group starts — but parallel stages are **deferred/not implemented in v1**.
+- Stage modes are: `all` (every resolved approver must approve), `any-n` / `quorum` (first N approvals complete), and `percentage` (ceil of P% approvals required).
+- Approver rule types: `user` (literal), `role` (Keycloak realm or client role), `group` (Keycloak group path), `expression` (JSONLogic against context), `http` (caller-side resolver HTTP call).
+- Rules within a stage **union** — a user is eligible if any rule resolves them.
+- Only `expression` and `http` rules consult `request.context`; `user`, `role`, and `group` rules are static.
+- `context` is an arbitrary JSON object supplied by the caller at request creation, **stored frozen** for the lifetime of the request; AWE never parses or validates it.
+- The caller–policy author contract over `context` keys is implicit (three management patterns: fixed artifact blob, per-policy spec, simulate-driven discovery).
+- `skip_if` (JSONLogic) evaluated at stage activation can skip a stage entirely; `on_empty` controls whether an empty-resolved stage skips or blocks (`on_empty: "block"` is the default — prevents accidental auto-approval from misconfiguration).
+- A rule with `required: true` adds a hard "must approve" gate on top of quorum; both conditions must hold.
+- A rule with `kind: "observer"` gives users a task and commenting rights without gating stage completion; observers are excluded from SLA, quorum math, and segregation-of-duties filters.
+- `forbid_self_approval` and `forbid_repeat_approvers` are policy-level segregation-of-duties toggles; they filter `approver` rules only, never observers.
+- **Delegation** (out-of-office redirect) and **reassignment** are described in the spec but delegation is listed as deferred in v1.
+- Request lifecycle states: `pending → in_review → approved`; branching to `rejected` (any stage rejects or `on_empty=block`) or `cancelled`/`expired`; all terminal states are final.
+- Every state-changing transition appends to `approval_event` and, if `callback_url` is set, enqueues a `webhook_delivery`.
+- Webhook HMAC signature scheme: `HMAC_SHA256(key=shared_secret, value=timestamp + "." + raw_body)`; timestamp prevents replay; callers should reject deliveries >5 minutes off wall clock.
+- Webhook retry schedule: attempts 2–6 at +60s, +5m, +15m, +1h, +6h (~27h window); after `max_attempts` the delivery is marked `exhausted` and operators can manually retry.
+- Callers must deduplicate on `X-Approval-Event-Id` and handle `request_approved` idempotently.
+- `POST /v1/awe/requests` accepts `Idempotency-Key`; replays the stored response on retry; keys retained indefinitely in v1.
+- SLA: `sla_hours` per stage sets `due_at` on approver tasks; SLA monitor worker scans every `awe.sla.check_interval_seconds` (default 300s); `on_breach` options: `notify` (default), `escalate`, `auto_approve`, `auto_reject`.
+- Two separate audit stores: `approval_event` (per-request workflow timeline, consumed via webhooks) and `audit_action` (admin/ops mutations — policy CRUD, cancellations, delivery retries); read endpoints and workflow events are NOT in `audit_action`.
+- Authentication: Keycloak JWT bearer required for all runtime endpoints; two roles provisioned on `awe-admin-portal` client: `AWE_ADMIN` (full read+write) and `AWE_VIEWER` (read-only); audience verification disabled in v1 to allow callers to forward end-user tokens to task decisions.
+- `awe-admin-resolver` is a confidential service-account client AWE uses to call Keycloak admin API for `role:` and `group:` rule resolution; granted `view-users` and `query-groups` automatically via helm values.
+- Sending approver notifications (email, SMS, in-app) is the **caller's responsibility**, not AWE's; AWE fires `stage_started` with the resolved assignee list and stops there; a disabled SMTP scaffold exists in `src/awe/services/notifier.py` for trial fallback only.
+- Caller integration surface: implement one webhook handler, call `/requests` for artifact lifecycle, proxy `/tasks` on behalf of approvers; policy APIs are for admin/ops only, not the caller.
+- AWE is designed as **one shared instance per environment** (single-tenant, no `module` column); modules are separated by `policy_key` namespacing; a dedicated per-module instance is the alternative for isolated administration.
+- `artifact_type`, `artifact_id`, and caller-supplied `context` are stored on the request row; the artifact itself stays in the caller's DB; AWE never mirrors caller state.
+- Decisions are append-only and cannot be reversed; to undo, cancel the request and create a new one.
 
 ## Terminology introduced
 
-- **Policy** — versioned blueprint for approving a given `artifact_type`; identified by `policy_key`.
-- **`policy_key`** — logical identifier for a policy (e.g. `registry.change_request`); namespaced by module.
-- **Stage** — one sequential (or parallel) unit of an approval workflow; has a mode, SLA, skip rule, and one or more approver rules.
-- **Stage mode** — `all`, `any-n` / `quorum`, `percentage`; governs how many approver approvals complete the stage.
-- **`parallel_group`** — a label shared by stages that should activate simultaneously; the group completes only when every member stage is approved.
-- **Approver rule** — one resolution definition within a stage (`user`, `role`, `group`, `expression`, `http`).
-- **`kind: "observer"`** — a rule variant that gives users task visibility but excludes them from completion gating.
-- **`required: true`** — rule flag that makes all resolved users mandatory approvers regardless of quorum mode.
-- **`skip_if`** — JSONLogic predicate on a stage; if truthy when the stage becomes current, the stage is skipped.
-- **`on_empty`** — stage setting controlling behaviour when zero approvers are resolved: `skip` or `block` (default).
-- **Context snapshot** — the arbitrary JSON object sent by the caller at request creation, stored frozen and passed to `expression` and `http` rules.
-- **`on_breach`** — stage SLA breach action: `notify` (default), `escalate`, `auto_approve`, `auto_reject`.
-- **`escalation_rules`** — additional approver rules evaluated on SLA breach when `on_breach: escalate`.
-- **`forbid_self_approval`** — policy toggle removing the requester from all approver lists.
-- **`forbid_repeat_approvers`** — policy toggle removing prior-stage approvers from later stages.
-- **`user_delegation`** — a time-windowed row redirecting new tasks from one user to a delegate.
-- **`audit_action`** — append-only table recording admin/ops mutations; distinct from `approval_event`.
-- **`approval_event`** — per-request event log driving webhooks (state machine transitions).
-- **`webhook_delivery`** — row tracking one outbound webhook attempt, with retry schedule.
-- **AWE_ADMIN / AWE_VIEWER** — Keycloak client roles on `awe-admin-portal` controlling admin access.
-- **`awe-admin-resolver`** — confidential Keycloak service-account client AWE uses for role/group lookups.
-- **Idempotency-Key** — optional request header on `POST /v1/awe/requests`; AWE replays stored response on duplicate.
+- **Policy** — versioned blueprint for approving a given artifact type; identified by `policy_key` + `version`.
+- **policy_key** — logical identifier for a policy (e.g. `registry.change_request`); namespaced by module.
+- **artifact_type** / **artifact_id** — caller-defined identifiers for the thing being approved; opaque to AWE.
+- **Stage** — one step in a policy's approval sequence; has a mode, SLA, skip rules, and ≥1 approver rules.
+- **parallel_group** — value shared by stages that should activate simultaneously.
+- **Stage mode** — determines how many approvals complete a stage: `all`, `any-n`, `quorum`, `percentage`.
+- **Approver rule types** — `user`, `role`, `group`, `expression`, `http`.
+- **kind** (rule field) — `approver` (gates completion) or `observer` (visibility only, no veto).
+- **required** (rule field) — boolean; forces the resolved user(s) to approve regardless of quorum.
+- **context** — arbitrary frozen JSON snapshot supplied by caller at request creation; read by `expression` and `http` rules.
+- **skip_if** — JSONLogic expression evaluated at stage activation; if truthy, the stage is skipped.
+- **on_empty** — policy for when a stage resolves zero approvers: `skip` or `block` (default).
+- **on_breach** — SLA expiry policy per stage: `notify`, `escalate`, `auto_approve`, `auto_reject`.
+- **forbid_self_approval** / **forbid_repeat_approvers** — segregation-of-duties toggles on the policy.
+- **user_delegation** — row that redirects new tasks for a user to a delegate during a time window.
+- **approval_event** — per-request event log; drives webhooks; consumed by callers.
+- **audit_action** — separate append-only log of admin/ops mutations for forensic/compliance use.
+- **webhook_delivery** — queued outbound webhook with retry schedule and HMAC signature.
+- **AWE_ADMIN** / **AWE_VIEWER** — Keycloak client roles on `awe-admin-portal` controlling admin access.
+- **awe-admin-resolver** — AWE's own service-account client for Keycloak admin API calls.
+- **Idempotency-Key** — caller-supplied header on `POST /requests`; deduplicates retries.
+- **callback_url** / **callback_secret** — per-request webhook destination and HMAC signing secret.
 
 ## Cross-references
 
-- Registry (references `registry.change_request` as an example `policy_key` and `artifact_type`)
-- PBMS (referenced as another AWE caller with `pbms.*` policy namespace)
-- Keycloak (used for JWT auth, role/group approver resolution, and client provisioning via `keycloak-init`)
-- `keycloak-init` subchart (provisions AWE clients and roles in the `staff` realm)
-- Staff portal UI (mentioned as an example Caller client: `registry-staff-portal`)
-- AWE technical architecture document (cross-linked for deployment topology)
-- AWE integration-with-Registry document (cross-linked for audience-claim rationale)
-- `src/awe/services/notifier.py` (SMTP scaffold, disabled by default)
-- Swagger UI at `/v1/awe/docs` (referenced as alternative to a missing Postman collection)
+- Registry (references `registry.change_request` as an example `policy_key`; Registry staff portal mentioned as example `clientId` for role resolution)
+- PBMS (referenced as example caller module with `pbms.*` policy namespace)
+- Keycloak (shared `staff` realm; JWKS verification; admin API for role/group resolution; `keycloak-init` subchart)
+- OpenG2P commons layer (shared `admin` user mapped to `AWE_ADMIN` on first install)
+- Integration with Registry page (cross-referenced for audience claim rationale)
+- Technical architecture page (cross-referenced for deployment topology)
+- AWE admin SPA (bundled frontend at `/v1/awe/admin`)
+- `src/awe/services/notifier.py` (disabled SMTP scaffold)
 
 ## Notes for synthesis
 
-- The document explicitly lists features **deferred from v1**: webhook secret provisioning UI, auto-escalation on SLA breach, parallel stages (only modelled as multi-rule single stages for now), delegation/OOO, cross-module unified inbox, attachment upload/download, AWE-side notification channels, context schema validation, idempotency key TTL sweeper, and a Postman collection. Entity and comparison pages for AWE should flag these as known gaps.
-- Audience verification being disabled in v1 is a documented security trade-off with a stated path to re-enabling it; the entity page should note this as a `needs-review`-worthy security posture.
-- The "notifications are the Caller's responsibility" stance is a deliberate design decision repeated multiple times; the entity page should capture this as a Rationale item.
-- The separation between `audit_action` (config/admin mutations) and `approval_event` (workflow state changes) is a non-obvious distinction that should be preserved in the entity page.
-- The `on_empty: "block"` default is a deliberate safety choice to prevent silent auto-approvals from misconfigured policies; worth calling out in rationale.
+- The "Deferred / TODO" table explicitly lists features described in the spec body that are **not implemented in v1**: webhook secret provisioning UI, auto-escalation on SLA breach, parallel stages (the body describes the model but the deferred table says strictly sequential in v1), delegation/OOO, cross-module unified inbox, attachments upload/download, AWE-side notification channels, `expected_context_keys` validation, idempotency key TTL, and Postman collection. Synthesis should flag this gap — the spec reads as if these features exist but the deferred table clarifies they do not.
+- Audience verification is intentionally disabled in v1; this is a known security trade-off explicitly called out, not an oversight. Future synthesis should track whether this has been re-enabled.
+- The notification architecture (Caller's responsibility, not AWE's) is a deliberate design stance worth capturing in any entity page for AWE — it affects how integrating teams must architect their systems.
+- `parallel_group` semantics are described as if implemented, but the deferred table says "Strictly sequential staging in v1." This contradiction should be flagged for review when writing an entity page.

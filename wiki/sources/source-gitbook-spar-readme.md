@@ -1,64 +1,61 @@
 ---
-title: SPAR README (GitBook)
+title: SPAR README
 type: source
 slug: source-gitbook-spar-readme
 sources:
   - gitbook/spar/README.md
-related:
-  - entity-spar
+related: []
 tags:
   - spar
-  - financial-address
   - id-account-mapper
-  - g2p-connect
+  - financial-address
+  - social-payments
   - dpi
-  - cash-transfer
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: 33735763b7836225d96448ac5ca2ad7c3042e4f1d33f063fb41bcffbb5749c79
+source_hash: 44ca68eaf7686d23b98fd3bde47a041e463540d8fc6229a7d55d9411e433c15e
 source_urls:
   - 'https://docs.openg2p.org/latest/spar'
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/spar/README.md` — the top-level README for the SPAR (Social Payments Account Registry) module in the OpenG2P documentation.
+GitBook documentation page at `gitbook/spar/README.md`, the top-level README for the Social Payments Account Registry (SPAR) module.
 
 ## Summary
 
-SPAR is an OpenG2P module that extends the concept of an ID Account Mapper by maintaining mappings between beneficiary IDs and Financial Addresses (bank account details, mobile wallet numbers, etc.) to support cash transfers in social benefit delivery. It is designed for contexts where full FSP integration with a national ID Account Mapper is not yet feasible, allowing a social welfare department to host self-service or agent-assisted Financial Address updates — provided that an online ID authentication mechanism (e.g., MOSIP biometric or OTP) is available. SPAR comprises two functional components — the SPAR Mapper (the ID-Account Mapper itself) and the SPAR Beneficiary Portal (an API-only portal for beneficiaries to view and update their Financial Address). Technically it is implemented as two FastAPI Python microservices sharing two supporting Python packages, all consolidated in a single GitLab repository at `gitlab.com/openg2p/spar/spar`.
+SPAR (Social Payments Account Registry) is an OpenG2P module that extends the ID Account Mapper concept to maintain mappings between beneficiary IDs and Financial Addresses (bank accounts, mobile wallets, etc.) for cash transfer programmes. It adds a self-service beneficiary portal on top of standard ID Account Mapper functionality, enabling beneficiaries — or agents acting on their behalf — to update their own financial address without requiring FSP-driven updates. The system assumes an online ID authentication mechanism (e.g., MOSIP biometric or OTP-based auth) is available. SPAR can be deployed centrally as national Digital Public Infrastructure or by a single social welfare department serving multiple programmes. The subsystem comprises two microservices (`openg2p-spar-mapper-partner-api` and `openg2p-spar-bene-portal-api`) backed by two shared Python libraries (`openg2p-spar-models` and `openg2p-spar-mapper-core`), all consolidated in the `spar` GitHub repository.
 
 ## Key claims
 
-- SPAR is an extension of the ID Account Mapper concept, adding a self-service beneficiary portal on top of the core mapping registry.
-- The SPAR Mapper holds the authoritative mapping of beneficiary ID → Financial Address; the SPAR Beneficiary Portal exposes the APIs for beneficiaries to search and update their Financial Address.
-- The Beneficiary Portal is **API-only** — implementing organisations are expected to build or integrate their own front-end.
-- SPAR is positioned as either a national DPI building block (country-level) or a department-level installation enabling cross-departmental reuse.
-- Requires an online ID authentication mechanism in-country (e.g., MOSIP biometric or OTP-based auth).
-- Two microservices: `openg2p-spar-mapper-partner-api` (G2P-Connect compliant ID-mapper, serves partner systems) and `openg2p-spar-bene-portal-api` (backs the beneficiary portal, uses PostgreSQL).
-- Two shared Python packages: `openg2p-spar-models` (SQLAlchemy models, Pydantic schemas, DFSP model types: BANK, BRANCH, WALLET-PROVIDER) and `openg2p-spar-mapper-core` (core mapper logic).
-- All SPAR source is consolidated in a single GitLab monorepo (`gitlab.com/openg2p/spar/spar`) with `core/` for Python projects, `docker/` for Dockerfiles, and `deployment/` for Helm chart and scripts.
-- SPAR is an inclusion tool — it enables beneficiaries to choose how they receive benefits.
+- SPAR is an extension of the ID Account Mapper; the Mapper component is the canonical store of beneficiary-ID-to-Financial-Address mappings.
+- The Beneficiary Portal is **API-only** — implementing organisations supply their own front-end.
+- The Beneficiary Portal exposes search APIs for banks, branches, and mobile wallet providers so beneficiaries can construct a complete Financial Address.
+- Partner/government systems consume G2P-Connect-compliant APIs from the Mapper service to update and retrieve financial address data.
+- SPAR fills a gap where not all FSPs in a country have integrated with a national ID Account Mapper; a department can deploy SPAR to bridge this.
+- SPAR is described as a financial **inclusion** tool because it gives end users choice over how they receive benefits.
+- All SPAR source code lives in a single consolidated repository (`github.com/OpenG2P/spar`), with `core/` for Python projects, `docker/` for Dockerfiles, and `deployment/` for Helm charts and scripts.
+- The shared `openg2p-spar-models` package defines three simplified DFSP model types: BANK, BRANCH, and WALLET-PROVIDER.
 
 ## Terminology introduced
 
-- **SPAR** — Social Payments Account Registry; the OpenG2P module described in this page.
-- **Financial Address (FA)** — a structured address for receiving digital payments (bank code + account number, or mobile wallet identifier); specification defined by CDPI.
-- **ID Account Mapper** — the underlying registry concept that maps a national/programme ID to a Financial Address; SPAR implements and extends this.
-- **DFSP** — Digital Financial Service Provider; modelled in `openg2p-spar-models` as three sub-types: BANK, BRANCH, WALLET-PROVIDER.
-- **G2P-Connect** — the interoperability protocol/standard that the SPAR Mapper partner API is compliant with.
+- **SPAR** — Social Payments Account Registry; the OpenG2P module described in this document.
+- **Financial Address (FA)** — a structured identifier for a payment destination (bank code + account details, mobile wallet number, etc.), as defined by the CDPI technical notes.
+- **ID Account Mapper** — the underlying concept SPAR implements: a registry mapping national/beneficiary IDs to financial accounts.
+- **DFSP** — Digital Financial Service Provider; modelled in `openg2p-spar-models` as BANK, BRANCH, or WALLET-PROVIDER.
+- **G2P-Connect** — the API standard the SPAR Mapper service conforms to for financial address operations.
+- **Beneficiary Portal** — the SPAR component (API layer) through which beneficiaries self-manage their financial address.
 
 ## Cross-references
 
-- OpenG2P (the broader platform that offers SPAR as an independent module)
-- MOSIP (cited as an example ID authentication provider in MOSIP-adopting countries)
-- G2P-Connect (API compliance standard for the mapper partner API)
-- CDPI (defines the Financial Address specification)
-- PostgreSQL (persistence layer for `openg2p-spar-bene-portal-api`)
+- MOSIP — cited as the example identity authentication provider (biometric and OTP) used by SPAR in MOSIP-adopting countries.
+- G2P-Connect — the interoperability standard governing the Mapper partner API.
+- OpenG2P Social Benefit Delivery System — the broader platform context in which SPAR operates.
+- CDPI (Centre for Digital Public Infrastructure) — defines the Financial Address technical specification that SPAR adopts.
 
 ## Notes for synthesis
 
-- The SPAR source has migrated to GitLab (`gitlab.com/openg2p/spar/spar`); entity pages or older sources referencing GitHub for SPAR components may be stale and should be updated to reflect this.
-- The consolidated monorepo structure (`core/`, `docker/`, `deployment/`) means entity synthesis should treat SPAR as a single-repo system, not multiple separate repos.
-- Functional and technical architecture diagrams are embedded as Miro board links in this README; their content is not accessible in plain text — entity synthesis cannot derive architectural details from them.
-- The distinction between the mapper partner API (for partner/programme systems, G2P-Connect compliant) and the beneficiary portal API (for end-users) is architecturally significant and should be preserved in the entity page.
+- Functional and technical architecture diagrams are embedded as Miro board links; no textual breakdown of the architecture is provided in the source — synthesis of the architecture must come from other sources (component READMEs, OpenAPI specs, Helm charts).
+- The source does not describe the G2P-Connect API surface in detail; the partner API section merely states the standard is followed.
+- No versioning or release information is present in this README; version details must come from other sources (e.g., CHANGELOG or `versions` page).
+- The statement that SPAR "may be housed centrally… as a building block of DPI" versus departmentally is presented as two valid deployment topologies without guidance on when to choose each — worth flagging as an open design question for the entity page.

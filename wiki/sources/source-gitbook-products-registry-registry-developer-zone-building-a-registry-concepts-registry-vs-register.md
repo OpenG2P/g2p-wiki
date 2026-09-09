@@ -1,66 +1,61 @@
 ---
-title: Registry vs Register — Base Registry Models
+title: Registry vs Register — Terminology and Data Model Categories
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-registry-vs-register
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-vs-register.md
-related:
-  - entity-pbms
-  - entity-registry-platform
+related: []
 tags:
   - registry
   - register
   - data-model
   - terminology
-  - openg2p-registry-gen2
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - pbms
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: 74fc51977da92dc1e5e676414e887b2652b199ff14ead37d3df2f8148f88f289
+source_hash: 1cbabfc886f11016e29c7d99bcd7837ef1c6b8c807a42dc04ab542e54d723fa1
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-vs-register
 ---
 ## Origin
 
-GitBook page at `products/registry/registry/developer-zone/building-a-registry/concepts/registry-vs-register.md` in the OpenG2P documentation repository.
+GitBook developer-zone page at `products/registry/registry/developer-zone/building-a-registry/concepts/registry-vs-register.md`, part of the OpenG2P Registry platform documentation.
 
 ## Summary
 
-This page defines the two-level naming convention used across the OpenG2P Registry platform: a deployed instance is called a **Registry**, while the individual data stores it contains are called **Registers**. Registers are classified into exactly three categories — `REGISTER`, `TABLE`, and `PROGRAM_REGISTER` — defined as enumerations in `g2p_register_metadata.py` inside the `openg2p-registry-core` module. A `REGISTER` is a formally governed record set that defines the primary purpose of a registry instance and assigns functional identifiers to each record. A `TABLE` stores supporting or repeating attributes for records in a register (one-to-many) but carries no functional identifier and has no independent approval workflow. A `PROGRAM_REGISTER` captures applications from individuals or households for a specific benefit program, assigns application identifiers, and feeds the Program and Benefit Management System (PBMS) eligibility evaluation.
+The source draws a precise terminological distinction between a **Registry** (a deployed platform instance) and a **Register** (an individual data store or model within that instance). It then defines three register categories — `REGISTER`, `TABLE`, and `PROGRAM_REGISTER` — enumerated in `g2p_register_metadata.py` within the `openg2p-registry-core` module. A `REGISTER` is a formally governed record set that assigns functional identifiers and subjects changes to claim-and-approval workflows. A `TABLE` stores supporting, one-to-many attributes for a parent register's records and carries no functional ID or independent workflow. A `PROGRAM_REGISTER` captures applications from individuals or households for a specific benefit program and typically serves as the base dataset for eligibility evaluation in the Program and Benefit Management System (PBMS).
 
 ## Key claims
 
-- A deployed instance is called a **Registry**; its constituent data stores are called **Registers**.
-- The three register categories — `REGISTER`, `TABLE`, `PROGRAM_REGISTER` — are defined as enumerations in `openg2p-registry-core/src/openg2p_registry_core/models/g2p_register_metadata.py`.
-- A single registry instance may contain multiple registers (e.g., a Household Registry containing both a Household Register and an Individual Register).
-- `REGISTER` records are assigned functional identifiers (Farmer ID, Household ID, Vehicle ID, etc.); `TABLE` records are not.
-- Modifications to records in a `REGISTER` are treated as **claims** and go through formal verification and approval workflows.
-- `TABLE` records follow the parent register's approval processes and cannot exist independently.
-- `PROGRAM_REGISTER` records also undergo verification and approval workflows before eligibility determination.
-- A `PROGRAM_REGISTER` typically serves as the base dataset for PBMS eligibility evaluation.
-- `TABLE` entries are not directly used by PBMS programs.
+- A deployed instance of the platform is called a **Registry**; individual data stores within it are called **Registers**.
+- The platform enumerates three register kinds — `REGISTER`, `TABLE`, `PROGRAM_REGISTER` — defined in `g2p_register_metadata.py` in the `openg2p-registry-core` module.
+- `REGISTER` records are always assigned a **functional identifier** (e.g., Farmer ID, Household ID); every change is treated as a **claim** subject to verification and approval workflows.
+- `TABLE` records have no functional identifier and no independent approval workflow; they are always subordinate to a parent register and represent one-to-many relationships (e.g., utility connections, education history).
+- `PROGRAM_REGISTER` records represent submitted applications for a benefit program, carry an Application ID, and go through verification workflows before eligibility determination.
+- A `PROGRAM_REGISTER` commonly serves as the **base register for PBMS** eligibility evaluation — program rules are evaluated against its records to determine which applicants qualify.
+- A single registry instance can contain multiple registers (e.g., a Household Registry may hold both a Household Register and an Individual Register).
 
 ## Terminology introduced
 
-- **Registry** — a deployed registry instance on the OpenG2P platform.
-- **Register** — an individual data store (table or model) within a registry instance; one of three typed categories.
-- **REGISTER** — the register category representing formally governed, primary-entity record sets with functional identifiers.
-- **TABLE** — the register category for supporting/repeating attributes linked to a parent register; no functional identifier, no independent workflow.
-- **PROGRAM_REGISTER** — the register category for benefit-program application datasets; assigns application identifiers and feeds PBMS eligibility rules.
-- **Functional identifier** — a registry-assigned ID for each record in a REGISTER (e.g., Farmer ID, Household ID).
-- **Claim** — the mechanism by which any modification to a register record is submitted for verification and approval.
+- **Registry** — the deployed platform instance (not a data store).
+- **Register** — an individual managed data store (table/model) within a registry instance; one of three typed categories.
+- **REGISTER** — the primary entity register category; assigns functional IDs and uses claim/approval governance.
+- **TABLE** — a supporting, non-governed data structure always linked to a parent REGISTER.
+- **PROGRAM_REGISTER** — an application-capture register tied to a benefit program; feeds PBMS eligibility evaluation.
+- **Functional identifier** — a domain-meaningful ID assigned to every record in a REGISTER or PROGRAM_REGISTER (e.g., Farmer ID, Application ID).
+- **Claim** — a proposed change to a register record, requiring documentation and approval before being committed.
 
 ## Cross-references
 
-- `openg2p-registry-core` module (repository: `openg2p-registry-gen2-core`)
-- Program and Benefit Management System (PBMS)
-- `g2p_register_metadata.py` (enumeration file defining the three register categories)
+- Registry platform (`openg2p-registry-core` module, `g2p_register_metadata.py`)
+- Program and Benefit Management System (PBMS) — consumes PROGRAM_REGISTER as its base population for eligibility rules
 
 ## Notes for synthesis
 
-- The three-way `REGISTER` / `TABLE` / `PROGRAM_REGISTER` classification is the canonical data-model vocabulary for all registry entity pages; entity and concept synthesis passes should use this terminology precisely.
-- The claim-and-approval workflow pattern is described at a conceptual level here; the implementation mechanics are not covered in this source — a deeper synthesis pass should locate the workflow engine source files to fill that gap.
-- The relationship between `PROGRAM_REGISTER` and PBMS is stated but not elaborated; the nature of how eligibility rules reference program register records warrants a cross-reference to PBMS entity pages.
+- The three-way `REGISTER` / `TABLE` / `PROGRAM_REGISTER` taxonomy is the foundational data-model concept for the registry platform; any entity page for the registry should surface this distinction.
+- The claim-and-approval governance model for `REGISTER` records is non-obvious and worth capturing explicitly in the entity or concept layer — it distinguishes this platform from simpler CRUD registries.
+- The source links directly to the enumeration file on GitHub (`g2p_register_metadata.py`) — the entity synthesis pass should verify the canonical location under `raw/repos/` if the repo has been ingested.

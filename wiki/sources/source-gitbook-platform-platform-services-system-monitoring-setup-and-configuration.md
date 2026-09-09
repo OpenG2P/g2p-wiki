@@ -6,65 +6,65 @@ slug: >-
 sources:
   - >-
     gitbook/platform/platform-services/system-monitoring/setup-and-configuration.md
-related:
-  - entity-openg2p-deployment
+related: []
 tags:
   - monitoring
   - observability
   - grafana
   - loki
+  - alerting
   - deployment
   - configuration
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: 039bafe053b012b49664ce114067fffcec1bfd7d2dc84b2ece27a4f62381efb9
+source_hash: b4d0fbe9eab0e69636c2c293377ccd5fd559d776877c0ad4c434340bcc5ca2d7
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/system-monitoring/setup-and-configuration
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/system-monitoring/setup-and-configuration.md` — the how-to complement to the System Monitoring README overview.
+GitBook page at `gitbook/platform/platform-services/system-monitoring/setup-and-configuration.md`, the how-to companion to the System Monitoring overview README.
 
 ## Summary
 
-The monitoring stack (OTel collectors, Loki, MinIO, Grafana, alert rules, and dashboards) is installed automatically as part of the `openg2p-prod` Helmfile deployment into an `observability` namespace — no manual installation steps are needed. Pre-install configuration is done via `prod-config.yaml`, with sensible defaults for log retention (7 days), MinIO storage size (50 GiB), and object-store credentials. Alert channels (SMTP email, Slack/Mattermost/Rocket.Chat webhook, Telegram) are included in the stack but remain inert until credentials are explicitly provided. Grafana is accessed through the Rancher UI rather than a direct hostname, and users are authenticated automatically via their Rancher session as Editors.
+The monitoring stack (OTel collectors, Loki, MinIO, Grafana, alert rules, and dashboards) is deployed automatically into the `observability` namespace by the infrastructure Helmfile — no manual installation steps are required for either single-node (`openg2p-single-node.sh`) or multi-node production (`openg2p-prod`) installs. Configuration is provided pre-install via `prod-config.yaml` (multi-node) or `single-node-config.yaml` (sandbox), with sensible defaults for all keys. Alert channels (SMTP, Slack/Mattermost/Rocket.Chat webhook, Telegram) are declared in config but remain inert until credentials are supplied. Grafana is accessed through the Rancher UI proxy path — not on its own hostname — and authenticates automatically via the Rancher session as an Editor role.
 
 ## Key claims
 
-- The monitoring stack is deployed automatically by the `openg2p-prod` Helmfile; no manual installation is required.
-- The Helmfile creates an `observability` namespace and deploys OTel collectors, Loki, MinIO (as Loki's object store), a Grafana Loki datasource, alert rules, and a ready-made dashboard.
-- Configuration is provided in `prod-config.yaml` before install; all keys have sensible defaults.
-- Default log retention is 168 hours (7 days); default MinIO disk allocation is 50 GiB.
-- Alert channels (SMTP, Slack/Mattermost/Rocket.Chat webhook, Telegram) are configured via `prod-config.yaml` but are inert until credentials are filled in.
-- An optional AI layer exists (`ai_enabled`, default `false`).
-- Grafana is accessed via Rancher UI → cluster → Monitoring → Grafana, not via a standalone hostname.
-- Rancher SSO grants automatic Editor access to Grafana — no separate Grafana login is required.
-- Bookmarked Grafana URLs must include the full Rancher cluster proxy prefix to resolve correctly.
+- The monitoring stack is installed automatically as part of infrastructure deployment; no manual steps are needed.
+- Both single-node and multi-node production installs provision the full observability stack via Helmfile into the `observability` namespace.
+- Log retention defaults to 168 hours (7 days) via `loki_retention_hours`.
+- Loki object storage (MinIO) defaults to 50 GiB (`loki_minio_size`).
+- Three alert channels are supported: SMTP email (`alert_smtp_*`), Slack/Mattermost/Rocket.Chat (`alert_slack_webhook_url`), and Telegram (`alert_telegram_bot_token` / `alert_telegram_chat_id`); all are blank by default and inert until credentials are filled.
+- An optional AI layer exists (`ai_enabled`) and is off by default.
+- Grafana is accessed via Rancher UI → cluster → Monitoring → Grafana; it is not exposed on its own hostname.
+- Authentication into Grafana is automatic via the Rancher session; users are granted Editor role with no separate Grafana login.
+- The Rancher proxy path for this stack is `…/api/v1/namespaces/cattle-monitoring-system/services/http:rancher-monitoring-grafana:80/proxy/`; appending `/k8s/clusters/local` is explicitly called out as incorrect.
 
 ## Terminology introduced
 
-- `openg2p-prod` — the production Helmfile installation that deploys the full OpenG2P stack including the monitoring sub-stack.
-- `observability` namespace — the Kubernetes namespace created by the Helmfile for the monitoring components.
-- `prod-config.yaml` — the pre-install configuration file where operators override monitoring defaults.
-- `loki_retention_hours` — config key controlling how long logs are retained in Loki (default 168 h).
-- `loki_minio_size` — config key for the MinIO PVC size backing Loki object storage (default 50 GiB).
-- `ai_enabled` — optional config flag that activates an AI layer on top of the monitoring stack (off by default).
+- `observability` namespace — the Kubernetes namespace created by the infra Helmfile to host the monitoring stack.
+- `prod-config.yaml` — pre-install configuration file for multi-node production deployments.
+- `single-node-config.yaml` — pre-install configuration file for sandbox/single-node deployments.
+- `loki_retention_hours` — config key controlling how long logs are retained in Loki.
+- `loki_minio_size` — config key controlling the disk allocation for Loki's MinIO object store.
+- `ai_enabled` — config flag to enable an optional AI layer on top of the monitoring stack.
 
 ## Cross-references
 
-- System Monitoring overview (README) — this how-to page explicitly defers concepts to that companion page.
-- Operations Guide → Alerting section — referenced for filling in alert channel credentials post-install.
-- Deployment documentation at docs.openg2p.org/operations/deployment — referenced for the overall production install procedure.
-- Rancher UI — the access gateway for Grafana; Rancher session provides SSO into Grafana.
-- Loki — log aggregation backend deployed as part of the stack.
-- MinIO — object storage backend for Loki, deployed within the same Helmfile.
-- Grafana — visualisation and alerting frontend, deployed under `cattle-monitoring-system` namespace.
-- OpenTelemetry (OTel) collectors — deployed as part of the observability namespace.
+- System Monitoring overview (README) — the conceptual companion document this page defers to for concepts.
+- OpenG2P infrastructure deployment (`openg2p-single-node.sh`, `openg2p-prod`) — the install scripts that trigger automatic monitoring stack provisioning.
+- Operations Guide → Alerting — where alert channel credential configuration is documented.
+- Loki — the log aggregation backend deployed as part of the stack.
+- MinIO — the object store backing Loki log retention.
+- Grafana — the dashboarding and alerting UI, accessed via Rancher proxy.
+- OTel (OpenTelemetry) collectors — the telemetry collection layer deployed alongside Loki and Grafana.
+- Rancher — the cluster management platform through which Grafana is accessed and which provides SSO into Grafana.
 
 ## Notes for synthesis
 
-- The page implies two separate namespaces are involved: `observability` (for Loki/OTel/MinIO) and `cattle-monitoring-system` (for Grafana, inferred from the Rancher proxy URL). Synthesis of an entity or comparison page should clarify whether these are truly separate namespaces or whether the proxy URL is misleading.
-- The `ai_enabled` flag is mentioned without any description of what the AI layer does or where it is documented — this is a gap worth tracking.
-- No version pins or chart versions are cited; synthesis cannot determine compatibility constraints from this source alone.
+- The `ai_enabled` flag is mentioned without any description of what the AI layer does — this is a gap worth flagging in the research queue or in a synthesis note for the monitoring entity page.
+- Grafana access being gated behind Rancher UI (no standalone hostname) is a notable operator UX constraint that could surprise implementers; worth surfacing in any entity or playbook page covering observability.
+- The auto-generated `loki_minio_root_password` implies some infrastructure secret management mechanism but the source does not describe where or how generated secrets are stored — gap for the entity synthesis pass.

@@ -6,67 +6,67 @@ slug: >-
 sources:
   - >-
     gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregistersection.md
-related:
-  - entity-farmer-registry
+related: []
 tags:
   - registry
   - metadata
   - data-model
   - change-request
-  - registry-gen2
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - ui-schema
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: b3b087846a3f7b09addcca2ffbd1b3690c437ab4344c6275cb313f28d1f6b325
+source_hash: 7f947839db755fd4f6d44bcc3458bcc37fbccf9c95c269dc1303ec2a9bc0e5dd
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregistersection
 ---
 ## Origin
 
-GitBook developer-zone page under the OpenG2P Registry Gen2 "Building a Registry" concepts series, documenting the `g2p_register_sections` table and its role in register metadata.
+GitBook page at `products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregistersection.md`, documenting the `g2p_register_sections` table in the OpenG2P Registry platform.
 
 ## Summary
 
-The `g2p_register_sections` table defines sections within a tab of a register; each section is a logical grouping of related attributes (e.g., Personal Profile, Employment Details). Sections are the primary unit of modification — only one section may be edited at a time, and every edit produces a Change Request that must be verified and approved before the change is written to the underlying dataset. A key attribute, `section_register_id`, identifies the actual dataset backing the section, which may be the same register or a different one; cross-register modifications are forbidden, making foreign-register sections display-only. Sections carry rich configuration: ordering, a primary-section flag (required for record creation), document-upload requirements, a verification count threshold, a `is_list` flag for multi-record sections, and a `section_ui_schema` JSON blob that drives dynamic React rendering without frontend code changes. Per-channel auto-approval flags (beneficiary portal, agent portal, staff portal, partner) control whether CRs are approved automatically or require manual action.
+The `g2p_register_sections` table defines sections within a tab of a register, where each section is a logical grouping of related attributes (e.g., Personal Profile, Educational Qualifications). Sections are the primary unit of modification: only one section can be edited at a time, and every modification generates a Change Request (CR) that must be verified and approved before changes are written to the underlying dataset. A key field, `section_register_id`, controls which dataset backs the section — if it points to a different register, the section becomes display-only, preventing cross-register edits. The table also carries configuration for intake form behavior, document upload requirements, multi-level verification thresholds, UI rendering (via a JSON schema consumed by React components), and per-channel auto-approval of change requests.
 
 ## Key claims
 
-- `g2p_register_sections` is the table that holds section definitions; each section belongs to a tab (`tab_id`) and a register (`register_id`).
-- `section_register_id` identifies the actual dataset the section reads from and writes to; it can differ from `register_id`.
-- If `section_register_id` refers to another REGISTER (not a TABLE), the section is display-only — cross-register edits are not permitted by the platform.
-- Modifications to TABLE datasets from within a parent register are permitted.
-- `is_primary_section = TRUE` marks the mandatory section that must exist before a record can be created in the register.
-- Submitting an intake form with multiple sections creates one Change Request per section; the primary section CR is processed first, and all associated CRs are auto-approved once the intake submission is approved.
-- `no_of_verifications_required` sets the number of independent verifications a CR must pass before it can be approved, supporting multi-level verification workflows.
-- `section_ui_schema` is a JSON schema consumed by the Registry UI to dynamically render the section in view and edit mode via React components, enabling UI changes without frontend code modifications.
-- Four boolean flags (`cr_auto_approve_for_bene_portal`, `cr_auto_approve_for_agent_portal`, `cr_auto_approve_for_staff_portal`, `cr_auto_approve_for_partner`) independently control auto-approval of CRs per originating channel.
-- A reference SQL implementation for `g2p_register_sections` exists in the Farmer Registry extension repo under `openg2p-registry-farmer-extension`.
+- Each register tab can contain one or more sections; sections are the smallest modifiable unit in the platform.
+- Every section edit produces a Change Request; CRs require verification and approval before changes reach the `REGISTER` or `PROGRAM_REGISTER` dataset.
+- `section_register_id` determines the actual data source for the section; if it references a different register (not a TABLE), the section is display-only and cross-register modification is blocked.
+- Cross-register modification is explicitly disallowed by the platform; edits to records of another register must be performed within that register.
+- Modification of TABLE datasets (as opposed to REGISTER datasets) from within a parent register is permitted.
+- `is_primary_section` marks the mandatory section required to create a record; a record cannot be created without it.
+- When an intake form is submitted, CRs are created for each section; the primary section is processed first, and all CRs are auto-approved upon intake approval.
+- `no_of_verifications_required` enables configurable multi-level verification workflows per section.
+- `section_ui_schema` is a JSON schema that drives dynamic React rendering in both view and edit modes, allowing UI changes without frontend code changes.
+- Four separate auto-approval flags (`cr_auto_approve_for_bene_portal`, `cr_auto_approve_for_agent_portal`, `cr_auto_approve_for_staff_portal`, `cr_auto_approve_for_partner`) allow per-channel CR auto-approval; when FALSE, manual approval is required.
+- A reference implementation for a Farmer Registry is available at `openg2p/farmer-registry` in `g2p_register_sections.sql`.
 
 ## Terminology introduced
 
-- **G2PRegisterSection** — a section within a register tab; the atomic unit of edit and the generator of Change Requests.
-- **section_register_id** — the dataset (register or table) that actually backs a section's data, which may differ from the section's display register.
-- **is_primary_section** — flag marking the mandatory section that gates record creation.
-- **is_list** — flag indicating the section displays multiple records for a single parent record (e.g., multiple utility subscriptions per individual).
-- **section_ui_schema** — JSON blob that drives metadata-driven dynamic UI rendering for the section.
-- **cr_auto_approve_for_*** — per-channel boolean flags controlling automatic Change Request approval.
-- **Change Request (CR)** — the artefact generated by any section modification; must be verified and approved before data is written to the underlying register or program-register dataset.
+- **Section** — a logical grouping of related attributes within a register tab; the atomic unit of modification.
+- **`section_register_id`** — the field that specifies the actual dataset backing a section, which may differ from the display register (`register_id`).
+- **`is_primary_section`** — flag marking the section that must exist for a register record to be created.
+- **`section_ui_schema`** — JSON schema driving metadata-driven React rendering of a section in view and edit modes.
+- **`is_list`** — flag indicating the section represents a one-to-many relationship (multiple records per parent record).
+- **`no_of_verifications_required`** — per-section threshold controlling how many independent verifications a CR needs before approval.
+- **CR auto-approval flags** — four boolean attributes controlling automatic approval of change requests by originating portal/partner channel.
 
 ## Cross-references
 
-- openg2p-registry-gen2-core (source model: `openg2p_registry_core/models/g2p_register_sections.py`)
-- openg2p-registry-gen2-extensions / Farmer Registry extension (reference SQL implementation)
-- Registry Gen2 tab model (G2PRegisterTab — the parent of sections)
-- Register and Program Register datasets (the targets of approved Change Requests)
-- Registry UI (React-based frontend that consumes `section_ui_schema`)
-- Beneficiary Portal, Agent Portal, Staff Portal, and Partner integration (CR origination channels)
-- Intake form subsystem (creates per-section CRs on submission)
+- Registry Platform (OpenG2P Registry core — `openg2p-registry-core`)
+- Change Request (CR) subsystem within the registry
+- Beneficiary Portal, Agent Portal, Staff Portal (as CR origination channels)
+- Partner systems/integrations (as a CR origination channel)
+- Intake Form subsystem
+- Farmer Registry (reference implementation)
+- `REGISTER` and `PROGRAM_REGISTER` datasets (target datasets for approved changes)
+- React-based Registry UI (consumes `section_ui_schema`)
 
 ## Notes for synthesis
 
-- The document describes the data model in column-level detail; entity synthesis should characterise this as a metadata-driven configuration table rather than reproducing the attribute table.
-- The cross-register edit restriction (REGISTER vs TABLE distinction) is a non-obvious business rule worth capturing explicitly in an entity or concept page — it is not derivable from the schema alone.
-- The intake form CR auto-approval sequence (primary section first, then all others) implies an ordering dependency in the CR workflow that should be verified against the Change Request lifecycle documentation.
-- `section_ui_schema` being a JSON schema driving React rendering is a significant architectural pattern (metadata-driven UI); it warrants a note in any entity page covering the Registry UI or the Gen2 core data model.
-- No versioning or migration strategy for `section_ui_schema` is mentioned — this is a gap worth tracking.
+- The distinction between a `REGISTER` dataset and a `TABLE` dataset is load-bearing for the cross-register editing rule, but this document does not define those terms — synthesis should locate the canonical definition of dataset types elsewhere in the registry metadata docs.
+- The document enumerates all attributes in table form; the entity/concept synthesis pass should not re-enumerate columns but should characterise the two key design choices: (1) section-as-unit-of-modification with mandatory CR, and (2) metadata-driven UI via `section_ui_schema`.
+- The auto-approval flag pattern (one flag per portal channel) is a recurring configuration pattern in the registry — worth noting in a concept or comparison page if other tables follow the same pattern.
+- No version or migration file is cited; the reference SQL script in `farmer-registry` is illustrative, not canonical for the core schema.

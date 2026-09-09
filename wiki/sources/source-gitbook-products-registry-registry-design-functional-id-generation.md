@@ -1,73 +1,79 @@
 ---
-title: Functional ID Generation — Registry Gen2 Design
+title: Functional ID Generation — Registry Gen2 Feature Design
 type: source
 slug: source-gitbook-products-registry-registry-design-functional-id-generation
 sources:
   - gitbook/products/registry/registry/design/functional-id-generation.md
-related:
-  - entity-id-generator
-  - entity-openg2p-deployment
+related: []
 tags:
   - registry
-  - gen2
   - functional-id
-  - celery
   - async
+  - celery
+  - queue
+  - gen2
   - design
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: 8abb192fa16c4bffdebfd77f009877df2381673b0bfb4f9dff7b47f7e73b9580
+source_hash: bcc97b6d68df24189bd00d54318b9674bacc201e00db07ccbb0be7dd9fe9df9e
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/design/functional-id-generation
 ---
 ## Origin
 
-GitBook design document for OpenG2P Registry Gen2, path `products/registry/registry/design/functional-id-generation.md`, dated 2026-04-10.
+GitBook page at `gitbook/products/registry/registry/design/functional-id-generation.md`, a feature design document for OpenG2P Registry Gen2, dated 2026-04-10, status: Implemented / Documentation.
 
 ## Summary
 
-Functional ID Generation is an opt-in, asynchronous, two-stage pipeline that assigns human-readable domain-specific identifiers (e.g., `FAR-00001`) to registry records after they are created via change-request approval. The feature is controlled by a per-register flag (`functional_id_generation_required` on `G2PRegisterDefinition`) and uses a Celery beat-producer + worker pattern backed by a durable queue table (`G2PFunctionalIdGenerationQueue`). Stage one (allocation) calls an external HTTP service to obtain a numeric ID, composes it with a domain-specific prefix/suffix, and writes `functional_record_id` to the register record; stage two (updation) notifies the external service that the ID is now in use. Both stages share the same retry strategy: up to five attempts, resetting to `PENDING` on transient failure and moving to `FAILED` after exhausting attempts, with failed items requiring manual intervention.
+Functional ID Generation is an opt-in, asynchronous feature that automatically assigns human-readable, domain-specific identifiers (e.g., `FAR-00001`, `HH-00045`) to registry records after creation, replacing the raw UUID in the user-facing `functional_record_id` field. The feature uses a queue-based, two-stage pipeline implemented with Celery beat producers and workers: the first stage (allocation) calls an external Functional ID Generation Service via HTTP to obtain a sequential numeric ID and composes it with a domain-specific prefix/suffix; the second stage (updation) notifies the external service that the ID is now in use. Both stages are independently retried up to a configurable maximum before being marked `FAILED` and left for manual intervention. Domain-specific prefix/suffix generation is delegated to an extension-provided implementation of `G2PIdGeneratorInterface`, discovered at runtime via a factory using `importlib`. The feature is enabled per register by setting `functional_id_generation_required = true` on `G2PRegisterDefinition`, and the queue is populated only on new-record creation (via change request approval), never on edits.
 
 ## Key claims
 
-- The feature is **opt-in per register** via `G2PRegisterDefinition.functional_id_generation_required = true`; records in registers with this flag disabled never receive a functional ID.
-- Queue items are created inside `G2PRegisterService.approve_change_request()` — only for new records, not for edit change requests; `functional_record_id` is stable across a record's lifetime.
-- The queue table `g2p_functional_id_generation_queue` carries a unique constraint on `(register_id, internal_record_id)` and is the audit trail for all allocation and updation attempts, storing attempt counts, timestamps, and error codes.
-- `G2PRegister.functional_record_id` is nullable: new records start null, and permanent allocation failures leave it null indefinitely.
-- Domain-specific prefix/suffix logic is provided by an extension implementing `G2PIdGeneratorInterface`; the factory (`G2PIdGeneratorFactory`) discovers the implementation at runtime via `importlib`, making the core decoupled from any specific domain.
-- The external ID service is called via HTTP POST to a configurable URL template `/idgenerator/{id_type}/id`; the `{id_type}` placeholder is substituted with the resolved prefix (e.g., `FAR-`).
-- Beat producers run on a configurable schedule (default ~20 seconds) and process a configurable batch size (`no_of_tasks_to_process`, default 4) per cycle.
-- The updation worker is explicitly marked as a placeholder (`TODO: Implement actual notification logic`) — it logs but does not yet call an external endpoint.
-- `functional_record_id` carries a `UNIQUE` database constraint; duplicate allocation from the external service would cause the second database update to fail.
+- The feature is opt-in per register via a `functional_id_generation_required` boolean flag on `G2PRegisterDefinition`; records created before the flag was enabled may have `functional_record_id = null` indefinitely.
+- Queue population occurs in the post-approval hook of `G2PRegisterService.approve_change_request()` and is guarded to run only for new records, not edits.
+- A single `G2PFunctionalIdGenerationQueue` row tracks both pipeline stages sequentially; the allocation stage must complete before updation status transitions from `NOT_APPLICABLE` to `PENDING`.
+- Allocation status state machine: `PENDING → PROCESSING → COMPLETED`; on error with remaining retries, resets to `PENDING`; after max retries, transitions to `FAILED`.
+- Updation stage is explicitly a placeholder as of the document date — `_notify_functional_id_used` logs and exits, marked `# TODO: Implement actual notification logic`.
+- Beat producers poll every ~20 seconds (default `default_beat_producer_frequency = 20`); batch size defaults to 4 items per cycle (`no_of_tasks_to_process = 4`).
+- The external ID service is called via `httpx.post` at a configurable URL with path template `/idgenerator/{id_type}/id`; expected response shape is `{ "response": { "id": "<numeric>" } }`.
+- `functional_record_id` carries a database-level `unique=True` constraint; if the external service allocates a duplicate (bug), the second update fails, leaving the record with the first ID.
+- Failed queue items remain in the queue indefinitely and require manual operator intervention to reset or remove.
+- Domain-specific prefix/suffix generation is entirely delegated to extensions: the factory dynamically imports `openg2p_registry_extensions.register_domain.id_generator.G2PIdGeneratorService` at runtime; if the module is absent, the factory returns `None` and allocation will fail.
+- `worker_max_attempts` defaults to 5 and is configurable via environment variable `REGISTRY_CELERY_WORKERS_WORKER_MAX_ATTEMPTS`.
+- No user-facing API currently exists to manually trigger ID generation; the document notes a potential future endpoint `/register-config/get_id_generation_queue_status` as optional.
 
 ## Terminology introduced
 
-- **Functional ID** — human-readable, domain-specific identifier composed as `prefix + numeric_id + suffix` (e.g., `FAR-00001`), distinct from the internal UUID `internal_record_id`.
-- **G2PFunctionalIdGenerationQueue** — the durable queue ORM model tracking both allocation and updation stages for a single record's ID generation lifecycle.
-- **Allocation stage** — the first pipeline stage: get domain prefix/suffix, call external service for a numeric ID, write `functional_record_id` to the register record.
-- **Updation stage** — the second pipeline stage: notify the external ID service that the allocated ID is now in use.
-- **Beat producer** — a Celery periodic task that polls for `PENDING` queue items and dispatches them to the appropriate worker task.
-- **G2PIdGeneratorInterface** — abstract base class defining `generate_prefix_suffix(g2p_register, register_mnemonic) -> IdAffix` for domain-specific prefix/suffix logic.
-- **G2PIdGeneratorFactory** — runtime factory that loads the active `G2PIdGeneratorService` from an extension package via `importlib`.
-- **IdAffix** — Pydantic model carrying `prefix` and `suffix` strings returned by the ID generator.
-- **ProcessStatusEnum** — state enum used for both stages: `NOT_APPLICABLE`, `PENDING`, `PROCESSING`, `COMPLETED`, `FAILED`.
-- **functional_id_generation_required** — boolean flag on `G2PRegisterDefinition` that gates whether ID generation is activated for a register.
+- **Functional ID** — A human-readable, domain-specific identifier (e.g., `FAR-00001`) assigned to a registry record, distinct from the internal UUID primary key.
+- **`functional_record_id`** — The nullable, unique field on `G2PRegister` that holds the functional ID; null until allocation completes or permanently if allocation fails.
+- **`functional_id_generation_required`** — Boolean flag on `G2PRegisterDefinition` that opts a register into automatic functional ID generation.
+- **Allocation stage** — The first pipeline stage: resolves prefix/suffix and calls the external service to obtain a numeric ID, then writes `functional_record_id` to the record.
+- **Updation stage** — The second pipeline stage: notifies the external service that an allocated ID is now in use; currently a placeholder.
+- **`G2PFunctionalIdGenerationQueue`** — The SQLAlchemy model and database table that tracks both pipeline stages for each record awaiting a functional ID.
+- **Beat producer** — A Celery periodic task that polls the queue for `PENDING` items and dispatches them to workers.
+- **`IdAffix`** — Pydantic model with `prefix: str` and `suffix: str` returned by the domain-specific ID generator.
+- **`G2PIdGeneratorInterface`** — Abstract base class defining the `generate_prefix_suffix` contract for domain-specific ID generation.
+- **`G2PIdGeneratorFactory`** — Singleton `BaseService` that dynamically discovers the registered extension's `G2PIdGeneratorService` via `importlib`.
+- **Register mnemonic** — A short string code for a register type (e.g., `"FARMER"`, `"HOUSEHOLD"`) used by the factory to route to the correct prefix.
+- **`ProcessStatusEnum`** — Enum with values `NOT_APPLICABLE`, `PENDING`, `PROCESSING`, `COMPLETED`, `FAILED` used for both allocation and updation status fields.
 
 ## Cross-references
 
-- openg2p-registry-gen2-core (queue model, register base model, `G2PRegisterDefinition`, `G2PIdGeneratorInterface`, `G2PIdGeneratorFactory`)
-- openg2p-registry-gen2-celery (beat producers and workers for allocation and updation)
-- External Functional ID Generation Service (HTTP, configurable base URL)
-- Celery Beat scheduler
-- Redis (broker and result backend)
-- openg2p-registry-gen2-core `G2PRegisterService.approve_change_request()` (trigger point)
+- OpenG2P Registry Gen2 (registry-platform)
+- openg2p-registry-core (hosts queue model, interface, factory)
+- Celery beat producers and workers (registry-platform/celery)
+- Functional ID Generation Service (external HTTP dependency)
+- Change request approval workflow (`G2PRegisterService.approve_change_request`)
+- `G2PRegisterDefinition` (register metadata model)
+- openg2p-registry-{domain}-extension (provides domain-specific `G2PIdGeneratorService`)
 
 ## Notes for synthesis
 
-- The **updation worker is a stub**: it logs but does not yet call an external endpoint. Entity and concept pages should reflect this as an incomplete implementation, not a finished feature.
-- The design document is dated 2026-04-10 and status is marked "Implemented / Documentation" — but the placeholder TODO in the updation worker creates a contradiction between the stated status and actual completeness.
-- The factory's dynamic `importlib` discovery pattern means the extension package `openg2p_registry_extensions.register_domain.id_generator` must exist at runtime; if absent, `get_id_generator()` returns `None` silently — callers must handle this null case.
-- Configuration for the external service URL is split across `celery-beat-producers` config and `celery-workers` config; synthesis of the deployment entity should flag this split configuration surface.
-- The document provides a complete end-to-end data flow diagram (section 11) that is useful for a flow page covering the functional ID generation path.
+- The updation stage is explicitly unfinished (placeholder `# TODO`); any entity page or flow page describing this feature should flag that the second stage does not currently send a real notification.
+- The document is self-described as "Implemented / Documentation" dated 2026-04-10; the allocation stage appears fully implemented but updation is partial.
+- The external ID service API contract (`{ "response": { "id": "..." } }`) is assumed but not formally specified — tight coupling to an undocumented external service shape is a fragility worth noting.
+- There is no documented cleanup mechanism for `COMPLETED` queue rows; the table may grow unboundedly in production.
+- The factory returns `None` silently if no extension is registered, which will cause a runtime `AttributeError` in the worker (calling `.generate_prefix_suffix` on `None`); this gap in error handling is not documented.
+- The unique constraint on `functional_record_id` creates a correctness risk if the external service has a bug and returns duplicate numeric IDs; the document notes this but offers no mitigation beyond trusting the external service.

@@ -4,9 +4,7 @@ type: source
 slug: source-gitbook-g2p-bridge-readme
 sources:
   - gitbook/g2p-bridge/README.md
-related:
-  - entity-g2p-bridge
-  - entity-openg2p-deployment
+related: []
 tags:
   - g2p-bridge
   - disbursement
@@ -14,49 +12,51 @@ tags:
   - reconciliation
   - cash-transfer
   - in-kind
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: 75ebd7427ecd6c30e4e8e003e596f3fb0b6cce82d879c4609e0325147e5c00ba
+source_hash: 9282d263c2effa92c3db9ccb640b759190925b0366679f60cb56f77190ad59ae
 source_urls:
   - 'https://docs.openg2p.org/latest/g2p-bridge'
 ---
 ## Origin
 
-GitBook page at `gitbook/g2p-bridge/README.md` — the top-level overview of the G2P Bridge component.
+GitBook page at `gitbook/g2p-bridge/README.md`, the top-level overview of the G2P Bridge component in the OpenG2P documentation.
 
 ## Summary
 
-G2P Bridge is a standalone Digital Public Infrastructure (DPI) component that connects upstream social protection systems with downstream Disbursement Service Providers (DSPs). It handles both digital cash transfers (bank accounts, mobile wallets) and in-kind benefits (goods, services, vaccines, food aid). For digital cash, it interfaces with a Sponsor Bank that then routes through the National Switch/Clearing network. The system is designed around five explicit principles: asynchronous processing, batch transaction handling, cost-effective deployment, robust reconciliation, and extensibility. It is intended for nationwide deployment serving multiple government departments through a single shared infrastructure.
+G2P Bridge is a standalone Digital Public Infrastructure (DPI) component that sits between upstream Social Protection Systems (and other G2P bulk benefit systems) and downstream Disbursement Service Providers (DSPs). It standardises the dispatch of disbursement instructions and reconciles those instructions against actual deliveries reported by DSPs. For digital cash transfers, it interfaces with a Sponsor Bank, which in turn routes payments through the National Switch/Clearing network; for in-kind benefits, it issues instructions to the responsible agency and expects status callbacks for reconciliation. The system is designed for nationwide, multi-department deployment, providing a single consolidated infrastructure for all benefit types. Its five stated design principles — asynchronous processing, batch transaction handling, cost-effective deployment, robust reconciliation, and extensibility — reflect a deliberate choice to avoid expensive real-time payment processing.
 
 ## Key claims
 
-- G2P Bridge is described as a standalone, independent DPI component — not embedded within any single social protection system.
-- It dispatches disbursement instructions to DSPs and reconciles those instructions against actual delivery confirmations.
-- Digital cash transfers flow through a Sponsor Bank (which holds program funds), then to the National Switch/Clearing network.
-- In-kind disbursements are handled by issuing instructions to relevant agencies, who return status updates for reconciliation.
-- A single nationwide G2P Bridge instance can serve multiple government departments and benefit programs simultaneously.
-- The system deliberately avoids real-time payment processing in favour of asynchronous, batch-oriented processing to reduce cost.
-- Reconciliation and auditing are explicitly cited as core capabilities, not afterthoughts.
+- G2P Bridge is architecturally independent (standalone DPI component), not embedded in any specific social protection system.
+- It supports two transfer modalities: digital cash (bank/mobile wallet) and in-kind (goods and services).
+- For digital cash, the payment path is: G2P Bridge → Sponsor Bank → National Switch/Clearing network.
+- For in-kind, G2P Bridge issues instructions to agencies; agencies are expected to send disbursement status back for reconciliation.
+- A single G2P Bridge deployment can serve multiple government departments and benefit programs simultaneously.
+- The system provides a centralised, consolidated view of all G2P transactions and reconciliations from various upstream systems.
+- Asynchronous, batch-oriented processing is an explicit design decision to reduce cost versus real-time payment rails.
+- The bridge is designed for extensibility to ease onboarding of new banks and service providers.
 
 ## Terminology introduced
 
-- **G2P Bridge** — the standalone DPI middleware between social protection systems and disbursement providers.
-- **Disbursement Service Provider (DSP)** — any downstream entity that executes benefit delivery: banks, mobile wallet providers, health centres, food-aid agencies.
-- **Sponsor Bank** — the bank that manages program funding and initiates transfers into the National Switch/Clearing network on behalf of the Bridge.
-- **National Switch/Clearing** — the payment network through which the Sponsor Bank routes digital cash transfers to beneficiary accounts.
-- **In-kind benefits** — non-cash benefits (vaccines, food, services) dispatched via disbursement instructions to delivery agencies.
+- **G2P Bridge** — the standalone DPI middleware component described throughout.
+- **Disbursement Service Provider (DSP)** — any downstream entity that executes or delivers benefits; examples given include a commercial bank, a health centre, and a food-aid provider.
+- **Sponsor Bank** — the bank that holds program funding and initiates transfers on behalf of the bridge for digital cash disbursements.
+- **National Switch/Clearing** — the national interbank network through which the Sponsor Bank routes payments to beneficiary accounts.
+- **Disbursement instruction** — the standardised message G2P Bridge sends to a DSP specifying what to disburse to whom.
+- **Reconciliation** — the process of matching disbursement instructions sent by the bridge against delivery status reports received from DSPs.
 
 ## Cross-references
 
-- Upstream Social Protection Systems (unspecified; OpenG2P's own social registry and beneficiary management systems are implied upstream sources)
-- Sponsor Bank (external financial institution)
-- National Switch / Clearing network (national payment infrastructure)
-- Disbursement Service Providers: commercial banks, mobile wallet providers, health centres, food-aid agencies
+- Upstream Social Protection Systems (generic; no specific OpenG2P module named here)
+- Sponsor Bank (external financial institution; not an OpenG2P module)
+- National Switch / Clearing network (external payment infrastructure)
+- OpenG2P platform (implied broader context but not explicitly named in this document)
 
 ## Notes for synthesis
 
-- The README references architecture diagrams (`g2p-bridge-overview.png`, `g2p-bridge-landscape.jpg`, `g2p-bridge-tech-architecture.jpg`) that are image assets — their content is not captured in this text source; a synthesis pass cannot derive architectural detail from them.
-- No mention of which OpenG2P repositories implement the Bridge; entity synthesis should cross-reference the repos ingest to locate the codebase.
-- "Standalone, independent" framing is notable — the Bridge is positioned as a reusable DPI component usable outside the full OpenG2P stack.
-- The document does not specify API contracts, data formats, or integration protocols; those will need to come from deeper technical sources.
+- The source contains figures (G2P Bridge Overview diagram, Dashboard screenshot, landscape diagram, technical architecture diagram) that are image assets and not readable as text; the technical architecture detail in those diagrams is not captured here.
+- No specific API surface, data model, or deployment configuration is described in this README — those would need to be sourced from deeper technical documents under `gitbook/g2p-bridge/`.
+- The document positions G2P Bridge as usable independently of OpenG2P's other modules, which may be architecturally significant for entity synthesis.
+- "Sponsor Bank" is a key domain concept not defined elsewhere in this document; synthesis should look for a dedicated page that elaborates its role and integration pattern.

@@ -6,7 +6,7 @@ sources:
   - gitbook/operations/deployment/backups/configuration.md
 related: []
 tags:
-  - backup
+  - backups
   - operations
   - deployment
   - configuration
@@ -14,71 +14,80 @@ tags:
   - pgbackrest
   - etcd
   - rancher
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - nfs
+  - objectstore
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: affd20dfeba084790a6ee945b9edb752c35a8098da0657aea6842a485b185bda
+source_hash: 53ea0d255e2be9964186d8c724fd07f0cec0c189683e0a425581eeb55e51da86
 source_urls:
   - 'https://docs.openg2p.org/latest/operations/deployment/backups/configuration'
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/backups/configuration.md` — a reference for every key in `backup-config.yaml`, the operator-supplied configuration file read by the OpenG2P backup orchestrator.
+GitBook page at `gitbook/operations/deployment/backups/configuration.md` — the reference for every key in `backup-config.yaml`, the orchestrator's primary configuration file for OpenG2P backup operations.
 
 ## Summary
 
-The backup orchestrator reads two YAML files: `backup-config.yaml` (operator preferences) and the cluster's `prod-config.yaml` (SSH details for the three production nodes). The configuration is organised into top-level sections covering host connectivity, encryption passphrase file paths, per-group enable/disable toggles (pg, etcd, rancher, nfs, configs, objectstore), retention counts, cron schedules, PostgreSQL-specific tuning, NFS path selection, Rancher backup operator storage, etcd encryption-at-rest, tool version pins, Prometheus monitoring, SMTP alerting, and optional MinIO/S3 object-store backup via rclone + restic. The example file `automation/backups/backup-config.example.yaml` is the schema source of truth. Most groups default to enabled; `objectstore` is explicitly opt-in and defaults to `false`.
+The backup orchestrator reads two YAML files: `backup-config.yaml` (operator preferences) and `prod-config.yaml` (cluster SSH details for the three production nodes). The configuration is organised into top-level sections covering host connectivity, encryption passphrase file paths, group toggles (pg, etcd, rancher, nfs, configs, objectstore), retention counts, cron schedules, per-component settings (PostgreSQL, NFS, Rancher, etcd encryption), monitoring, alerting, and optional object-store (MinIO/S3) backup. Most groups default to enabled; `objectstore` defaults to disabled and must be explicitly opted into. Schedules are staggered by design to avoid resource contention on the backup host, and the orchestrator renders them into `/etc/cron.d/openg2p-backup` at install time.
 
 ## Key claims
 
-- The orchestrator resolves `prod_config:` relative to `automation/backups/`; default is `../production/prod-config.yaml`.
-- Encryption passphrase files default to `~/.openg2p/keystore/`; if a file is empty or missing at install time the orchestrator generates a random passphrase and prints a reminder to move it into a p12 keystore.
-- Six backup groups exist: `pg`, `etcd`, `rancher`, `nfs`, `configs`, `objectstore`; disabling a group skips its install steps, comments out its cron entries, and causes `run`/`verify`/`drill` to skip it.
-- `objectstore` defaults to `false` when the key is absent, unlike all other groups which default to on.
-- Default retention gives roughly 6 months of granular history; government data-retention policies may require increasing `keep_monthly`.
-- Cron schedules are staggered: PG full/diff at 02:00, etcd every 6h offset by 15 min, rancher and NFS at 03:00–03:30 (order matters — rancher writes a tarball that NFS then captures), objectstore at 04:00, drill on Sunday 05:00, daily email at 07:00, WAL health probe every 5 minutes.
-- `schedules.rancher` is informational only; actual nightly rancher backups are driven by the in-cluster `Schedule` CR (`manifests/rancher-backup-schedule.yaml`), not a cron entry on the backup host.
-- The `pg.canary_table` option lets the weekly drill run a `SELECT count(*)` against the temporarily-restored Postgres to confirm application-readable recovery, not just byte-level integrity.
-- `pg.archive_timeout_seconds` (default 60) bounds the RPO; below 30s wastes WAL space.
-- The NFS section's bash YAML parser does not natively handle nested arrays — multiple paths require flat keys `nfs.path1`, `nfs.path2`, etc.
-- The live `ResourceSet` CR is `automation/backups/manifests/rancher-backup-resourceset.yaml`; the `resource_set:` block in `backup-config.example.yaml` documents intended policy but is **not** rendered into the CR at install time.
-- The rancher-backup operator v8.x CRD uses strict decoding: no top-level `namespaceRegexp` or boolean `controllerReferences` field; namespace scoping is per `resourceSelector` entry using Go RE2 only.
-- The chart install uses a static NFS PersistentVolume (`openg2p-rancher-backup-store`) to avoid stranded volumes from dynamic provisioning on `helm upgrade`.
-- Etcd encryption-at-rest is disabled by default; enabling requires passing `--enable-secret-encryption` CLI flag during a maintenance window — flipping `etcd_encryption.enabled: true` in config alone does **not** activate it.
-- `rancher_backup_chart` pins the Helm chart version (not the operator app version); `107.1.5+up8.1.5` targets Rancher 2.12.x / Kubernetes 1.31–1.33.
-- When `monitoring.enabled: true`, each `run` writes Prometheus textfile metrics under `$backup_repo_root/metrics/`; if the PrometheusRule CRD or namespace is missing, install warns and continues.
-- SMTP alerting uses Python `smtplib` on the backup host; the in-cluster OpenG2P `mail` chart is ClusterIP:25 and typically requires a NodePort plus `RELAY_NETWORKS` covering the VPC subnet.
+- The canonical schema example is `automation/backups/backup-config.example.yaml`; all configuration changes should be committed there so the next `install` re-applies them.
+- Passphrase files (`restic.pass`, `pgbackrest.pass`, `etcd-aescbc.key`) are auto-generated by the orchestrator if missing at install time; operators must then move them into a p12 keystore — the automation prints a reminder.
+- The `objectstore` group is the only one that defaults to **false** when the key is absent; all other groups default to on.
+- Disabling a group via `groups.<name>: false` causes `install` to skip install steps, comment out cron entries, and make `run`/`verify`/`drill` skip and report it as `disabled` — a re-run of `install` is required to apply a group toggle.
+- Default retention is roughly 6 months of granular history; `keep_monthly` should be increased for government data-retention policies.
+- Schedules are staggered: PG at 02:00, etcd every 6h offset by 15 minutes, rancher+NFS at 03:00–03:30 (rancher before NFS because rancher writes a tarball that NFS then captures), objectstore at 04:00, Sunday drill at 05:00, daily email at 07:00, WAL probe every 5 minutes.
+- `schedules.rancher` is **informational only** — nightly rancher backups are driven by the in-cluster `Schedule` CR (`manifests/rancher-backup-schedule.yaml`), not by a cron entry on the backup host.
+- The `pg.canary_table` key, if set, causes the weekly drill to run a `SELECT count(*)` query against the temporarily-restored Postgres to confirm application-readability beyond byte-level integrity.
+- `archive_timeout_seconds` (default 60) bounds the PostgreSQL RPO by forcing a WAL switch; values below 30 s waste space.
+- The NFS bash YAML parser does not natively handle nested arrays; multiple paths must be expressed as flat `path1`, `path2` keys.
+- The live Rancher ResourceSet CR is `automation/backups/manifests/rancher-backup-resourceset.yaml`; the orchestrator validates each `apiVersion` against the live cluster at install time and warns (but does not fail) for unknown API groups.
+- The Rancher backup-restore operator v8.x uses strict decoding: no top-level `namespaceRegexp` or boolean `controllerReferences` field; namespace scoping is per `resourceSelector` entry using Go RE2 only.
+- The static NFS PV pattern for rancher storage (`openg2p-rancher-backup-store`) avoids the default dynamic-provisioning behaviour that would strand backups on every `helm upgrade`.
+- Etcd encryption-at-rest is disabled by default; enabling it requires passing `--enable-secret-encryption` as a CLI flag during a maintenance window (which restarts the apiserver); flipping the config key to `true` alone does **not** enable encryption.
+- `versions.rancher_backup_chart` is the Helm chart version, not the operator app version; the example value `107.1.5+up8.1.5` targets Rancher 2.12.x and Kubernetes 1.31–1.33.
+- When monitoring is enabled, each backup run writes Prometheus textfile metrics under `$backup_repo_root/metrics/`; the PrometheusRule template is applied at install but requires node_exporter or Pushgateway scraping the backup host to actually fire alerts.
+- Email alerting uses Python `smtplib` on the backup host; the in-cluster OpenG2P `mail` chart is ClusterIP:25 and typically requires a NodePort plus `RELAY_NETWORKS` configuration to reach the backup host on the VPC.
+- The object-store backup mounts `remote:bucket` read-only via rclone and takes a restic snapshot into `$backup_repo_root/objectstore-restic`.
 
 ## Terminology introduced
 
-- **backup-config.yaml** — operator-supplied preferences file read by the orchestrator.
-- **prod-config.yaml** — cluster-level file providing SSH details for the three production nodes.
-- **backup group** — independently toggleable backup target (pg, etcd, rancher, nfs, configs, objectstore).
-- **canary_table** — optional Postgres table queried during the weekly drill to confirm application-readable restore.
-- **archive_timeout_seconds** — Postgres WAL switch timeout; controls RPO granularity.
-- **ResourceSet CR** — Rancher backup-restore-operator custom resource defining what cluster objects to capture.
-- **openg2p-rancher-backup-store** — name of the static NFS PersistentVolume created at install to avoid dynamic-provisioning churn.
-- **stanza_name** — pgBackRest stanza identifier (default `openg2p`).
-- **objectstore group** — opt-in backup of MinIO/S3 via rclone mount + restic snapshot.
-- **pushgateway_url** — optional Prometheus Pushgateway endpoint for environments where node_exporter cannot scrape the backup host directly.
+- **backup-config.yaml** — the operator-facing preference file read by the backup orchestrator.
+- **prod-config.yaml** — cluster-level SSH details for the three production nodes, referenced by the `prod_config:` key.
+- **groups** — independently toggleable backup categories: `pg`, `etcd`, `rancher`, `nfs`, `configs`, `objectstore`.
+- **stanza** (pgbackrest context) — pgBackRest's named repository configuration; `stanza_name` defaults to `"openg2p"`.
+- **canary_table** — optional Postgres table whose row count is verified during the weekly drill to confirm application-readability.
+- **ResourceSet CR** — Rancher backup-restore operator custom resource that defines which Kubernetes resources are captured.
+- **static NFS PV** — a manually pre-created `PersistentVolume` (`openg2p-rancher-backup-store`) that avoids Helm's dynamic-provisioning naming, which would strand backups across upgrades.
+- **WAL archive** — PostgreSQL write-ahead log stream; retention controlled by `pg_wal_days` (PITR window).
+- **drill** — the weekly automated restore-and-verify subcommand; does not affect retention.
+- **textfile metrics** — Prometheus node_exporter textfile collector files written by each backup run.
+- **smtp.env** — environment file holding SMTP credentials, copied to `/etc/openg2p-backup/smtp.env` (mode 0600) on the backup host at install.
+- **rclone** — remote cloud storage sync tool used for the optional object-store backup group.
 
 ## Cross-references
 
-- OpenG2P backup orchestrator (`openg2p-backup.sh`)
+- OpenG2P backup orchestrator and its subcommands (`install`, `run`, `verify`, `drill`, `status`)
 - pgBackRest (PostgreSQL backup tool)
-- restic (content-addressed backup tool used for NFS, configs, and object store groups)
-- rclone (used for object store remote mount)
-- Rancher backup-restore-operator (v8.x)
-- Rancher Monitoring / Prometheus (`cattle-monitoring-system` namespace)
-- RKE2 / etcd (Kubernetes control-plane backup)
-- MinIO / S3 (object store targets)
-- OpenG2P `mail` chart (`openg2p/smtp`)
-- NFS CSI StorageClass (`nfs-csi`)
-- Alerting reference page (`alerting.md`)
+- Restic (content-addressed backup tool used for NFS, configs, and object-store groups)
+- Rancher backup-restore operator (v8.x)
+- Rancher Monitoring (`cattle-monitoring-system` namespace, PrometheusRule CRD)
+- MinIO / S3 (object-store backup target)
+- rclone (object-store mount tool)
+- etcd (Kubernetes control-plane datastore; encryption-at-rest handled separately)
+- NFS CSI driver (`nfs-csi` StorageClass)
+- OpenG2P `mail` chart (`openg2p/smtp`) for in-cluster SMTP relay
+- Alerting page (`alerting.md`) for Prometheus scrape setup and email configuration details
+- `manifests/rancher-backup-schedule.yaml` (Schedule CR that drives nightly rancher backups)
+- `manifests/rancher-backup-resourceset.yaml` (ResourceSet CR defining captured Kubernetes resources)
+- `manifests/prometheusrule-backup.yaml.template` (PrometheusRule applied at install)
 
 ## Notes for synthesis
 
-- The distinction between `schedules.rancher` (informational) and the in-cluster `Schedule` CR (actual driver) is a potential source of operator confusion and worth surfacing in any entity page covering Rancher backup.
-- The flat-key workaround for NFS multi-path (`nfs.path1`, `nfs.path2`) is a parser limitation, not a design choice — worth flagging as a known rough edge.
-- Etcd encryption-at-rest requires a CLI flag, not just a config change; this asymmetry between config keys and actual behavior should be noted in any operational runbook.
-- The `resource_set:` block in the example config being non-functional (not rendered into the CR) is a documentation ambiguity that could mislead operators who edit that block expecting it to take effect.
+- The distinction between `schedules.rancher` being informational vs the Schedule CR being authoritative is easy to miss and could confuse operators; the entity page for the backup system should surface this explicitly.
+- The NFS bash YAML parser limitation (no native nested array support, requiring flat `path1`/`path2` keys) is a known rough edge that synthesis passes covering the NFS backup group should flag.
+- The etcd encryption flag behaviour (config key `true` does not auto-enable; CLI flag required) is a non-obvious footgun worth noting in any operator-facing playbook.
+- The static NFS PV rationale (avoiding Helm dynamic-provisioning churn) is a cross-cutting deployment pattern worth capturing in a comparison or concept page about persistent storage in OpenG2P deployments.
+- Monitoring integration is conditional on external scrape configuration that lives outside this config file; the source is silent on how to verify the scrape is working — the alerting page is the forward reference.

@@ -1,58 +1,59 @@
 ---
-title: Registry Gen2 — Theme Management Design
+title: Registry Themes — Gen2 Theme Management Design
 type: source
 slug: source-gitbook-products-registry-registry-design-registry-themes
 sources:
   - gitbook/products/registry/registry/design/registry-themes.md
-related:
-  - entity-openg2p-staff-portal-ui
+related: []
 tags:
   - registry
-  - gen2
-  - themes
-  - ui
-  - configuration
+  - theming
   - design
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - gen2
+  - configuration
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: 370314274e3b9943e002e9fa308bb575556050c2e846e861d17a09cad7f5b88b
+source_hash: 8e4f3344e81b2b8aed40622b9fa84c20bb2488aad3396b960ef01a352ee409a1
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/design/registry-themes
 ---
 ## Origin
 
-GitBook page at `products/registry/registry/design/registry-themes.md` in the OpenG2P documentation repo, describing the Theme Management design for OpenG2P Registry Gen2.
+GitBook design document at `gitbook/products/registry/registry/design/registry-themes.md`, covering the Gen2 theme management feature for the OpenG2P Registry.
 
 ## Summary
 
-This design document specifies how visual theming is added to Registry Gen2. Two new database models are introduced — `registry_themes` (theme identity and a factory-shipped flag) and `registry_theme_values` (a key-value store for up to ten named colour, font, and image attributes per theme) — and the existing `g2p_registry_configuration` model gains a `registry_theme_id` foreign key. A new `/registry-theme` controller exposes five RPC-style POST endpoints for listing, creating, updating, and deleting themes. Factory-shipped themes are protected from deletion. The design spans two repositories: `openg2p-registry-gen2-core` (models) and `registry-gen2-apis` (controller).
+This document specifies the data model and API surface for registry theme management introduced in Registry Gen2. Two new tables (`registry_themes` and `registry_theme_values`) store named themes and their attribute values (colours, fonts, dashboard image); an existing configuration table gains a foreign-key reference to the active theme. A new `/registry-theme` controller exposes CRUD operations for themes, while the existing `/registry-configuration` controller is extended to return and update the theme reference. Factory-shipped themes are protected from deletion; custom themes can be created, updated, and removed freely.
 
 ## Key claims
 
-- `registry_themes` stores a `theme_mnemonic` (unique, max 50 chars) and an `is_factory_shipped` boolean; the `remove_theme` endpoint refuses deletion when `is_factory_shipped` is true.
-- `registry_theme_values` is a flat key-value table keyed by `theme_id` + `attribute_name` ENUM; all ten attributes must be supplied together on update (`update_theme_values` takes the full attribute list).
-- The ten theme attribute names are: `primary_color_1`, `primary_color_2`, `secondary_color_1`, `secondary_color_2`, `secondary_color_3`, `neutral_color_1`, `neutral_color_2`, `font_family`, `font_url`, `dashboard_image` (document mentions "10/12 attributes" in the update endpoint description, suggesting the attribute set may expand).
-- `g2p_registry_configuration` is extended with a `registry_theme_id` column linking a registry instance to its active theme.
-- All `/registry-theme` endpoints follow the same RPC-style POST convention used elsewhere in the Registry Gen2 API surface.
-- The existing `/registry-configuration` controller (`get_registry_configuration`, `update_registry_configuration`) is unchanged except that its response now includes the theme reference.
+- `g2p_registry_configuration` gains a `registry_theme_id` attribute linking it to the active theme.
+- `registry_themes` stores a unique mnemonic and a boolean `is_factory_shipped` flag per theme.
+- `registry_theme_values` stores up to 10+ named attributes per theme via an ENUM column (`attribute_name`), with values as LONGTEXT — supporting colours, font family, font URL, and a dashboard image.
+- Theme attribute ENUM has 10 defined values: `primary_color_1`, `primary_color_2`, `secondary_color_1/2/3`, `neutral_color_1/2`, `font_family`, `font_url`, `dashboard_image`.
+- All API endpoints (both existing and new) use POST, consistent with the registry's RPC-style surface.
+- Factory-shipped themes cannot be deleted via `remove_theme`; custom themes can.
+- `update_theme_values` expects all 10/12 attributes together — no partial patch.
+- Affected repositories are `registry-platform/core/openg2p-registry-core` and `registry-gen2-apis`.
 
 ## Terminology introduced
 
-- **factory-shipped** — a theme bundled with the product at ship time; cannot be deleted via the API, only custom themes can be removed.
-- **theme\_mnemonic** — a short human-readable identifier for a theme (unique string, max 50 characters).
-- **theme attribute** — one of the ten named visual properties (colours, font family, font URL, dashboard image) stored as a LONGTEXT value in `registry_theme_values`.
+- **registry theme** — a named visual skin for the registry UI, identified by a mnemonic and composed of a fixed set of attribute values.
+- **factory-shipped theme** — a theme bundled with the product that cannot be deleted by operators.
+- **theme mnemonic** — a short unique string identifier for a theme (max 50 chars).
+- **theme attribute** — one of a fixed ENUM of visual properties (colours, fonts, dashboard image) that together define a theme's appearance.
 
 ## Cross-references
 
-- openg2p-registry-gen2-core (model changes)
-- registry-gen2-apis (new `/registry-theme` controller)
-- Registry Gen2 configuration system (`g2p_registry_configuration` model)
-- Registry Gen2 Staff Portal UI (consumer of theme attributes for rendering)
+- OpenG2P Registry (core module) — `registry-platform/core/openg2p-registry-core`
+- Registry Gen2 APIs — `registry-gen2-apis`
+- Registry configuration controller — existing `/registry-configuration` endpoint extended by this design
 
 ## Notes for synthesis
 
-- The document mentions "10/12 attributes" in the `update_theme_values` description but the ENUM only lists 10 entries; the discrepancy suggests the attribute set may have been partially updated in this doc — flag when synthesising the entity page for the UI or APIs module.
-- No migration file is referenced; the synthesis pass should locate the actual Alembic migration in `openg2p-registry-gen2-core` to confirm column types and constraints.
-- The design does not specify how the active theme is resolved at render time (is it per-registry-instance, per-tenant, or global?) — this is a gap worth tracking.
+- The document uses `UUID/Integer` as the PK type without resolving which is actually used — a synthesis pass should check the migration files in `openg2p-registry-core` to confirm.
+- The comment "all 10/12 attributes together" on `update_theme_values` is ambiguous — the ENUM lists exactly 10 values, but "12" is mentioned without explanation; worth flagging as a potential gap or future extension.
+- No authentication or permission details are specified for the new `/registry-theme` endpoints; entity synthesis should cross-check against the registry's IAM permission pattern.
+- This is a design doc (not a merged implementation record); confidence that it reflects shipped behaviour depends on corroborating migration files or OpenAPI specs.

@@ -4,56 +4,58 @@ type: source
 slug: source-gitbook-platform-platform-services-approval-workflow-engine-versions
 sources:
   - gitbook/platform/platform-services/approval-workflow-engine/versions.md
-related:
-  - entity-awe
+related: []
 tags:
   - awe
   - versions
   - approval-workflow-engine
-  - release-history
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - helm
+  - docker
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: e8fe4588e8b1f2e103ea0c52f37551d2ebd09981a094ed617e503e8368316299
+source_hash: 7844462b8fc25460bffa5cc06df6533dcb182acf2f4bb94e271a48d58747d781
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/versions
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/versions.md` — the version history for the OpenG2P Approval Workflow Engine (AWE).
+GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/versions.md`, documenting the version history of the OpenG2P Approval Workflow Engine (AWE).
 
 ## Summary
 
-AWE source code, Docker images, and Helm chart all reside in a single GitLab repository (`gitlab.com/openg2p/awe`). The project has migrated from GitHub/Docker Hub to GitLab: images now publish to the GitLab Container Registry and the chart to the shared `openg2p/charts` catalogue. Two versions exist: `v1.0.0` (first tagged release, June 2026, artefacts still on Docker Hub and GitHub Helm repo) and `0.0.0-develop` (active development branch, artefacts on GitLab). AWE is deployed per caller module — each integration (e.g., Registry, PBMS) gets its own database, Keycloak clients, and Helm release.
+The AWE codebase, Docker images, and Helm chart all live in a single repository (`awe`) which has moved to GitLab. The develop branch carries chart version `0.0.0-develop` and images tagged with the branch name; tagged releases use semantic versions on both git tags and published artefacts. Since the migration to GitLab, images publish to the GitLab Container Registry and the chart to the shared `openg2p-helm` catalogue. The sole tagged release, `v1.0.0` (19 Jun 2026), predates the GitLab move — its artefacts remain on Docker Hub and the GitHub Helm repo. AWE is deployed per caller module (e.g., `registry-awe`, `pbms-awe`), each with its own database, Keycloak clients, and Helm release name.
 
 ## Key claims
 
-- AWE lives in a single monorepo at `gitlab.com/openg2p/awe`, covering source, Docker images, and Helm chart.
-- `v1.0.0` is the first tagged release (tagged 19 Jun 2026); its artefacts remain on Docker Hub (`openg2p/openg2p-awe:v1.0.0`, `openg2p/openg2p-awe-ui:v1.0.0`) and the GitHub Helm repo.
-- `v1.0.0` features include multi-stage approval engine, versioned policies, Keycloak-native approver resolution, signed webhook callbacks, admin UI, and Helm chart; Registry is cited as the first caller integration.
-- The `develop` branch carries chart version `0.0.0-develop`; images are tagged `develop` and publish to `registry.gitlab.com/openg2p/awe/`.
-- AWE is deployed per caller module (e.g., `registry-awe`, `pbms-awe`), each with its own database, Keycloak clients, and Helm release name.
-- The shared Helm chart catalogue is at `gitlab.com/openg2p/charts`.
+- All AWE artefacts (source, Docker images, Helm chart) live in a single repository named `awe`, now hosted on GitLab.
+- The develop branch publishes chart version `0.0.0-develop` and Docker images tagged `develop` to the GitLab Container Registry.
+- `v1.0.0` is the first and only tagged release as of the document date (19 Jun 2026); its artefacts are on Docker Hub and the GitHub Helm repo, not GitLab.
+- `v1.0.0` includes: multi-stage approval engine with versioned policies, Keycloak-native approver resolution, signed webhook callbacks, an admin UI, and a Helm chart. Registry is the first documented caller integration.
+- The shared Helm catalogue is `openg2p-helm` at `openg2p.github.io/openg2p-helm`.
+- AWE is deployed per-caller: each calling module (Registry, PBMS, etc.) gets a dedicated AWE deployment with its own database and Keycloak clients.
 
 ## Terminology introduced
 
-- **AWE** — Approval Workflow Engine; the OpenG2P multi-stage approval service.
-- **Caller module** — an OpenG2P module that integrates AWE (e.g., Registry, PBMS); each gets its own isolated AWE deployment.
-- **`0.0.0-develop`** — the in-progress Helm chart version tracking the `develop` branch.
+- **AWE** — Approval Workflow Engine; the OpenG2P platform service for multi-stage approval flows.
+- **Caller module** — the OpenG2P module that integrates with and owns a dedicated AWE deployment (e.g., Registry, PBMS).
+- **Versioned policies** — AWE's mechanism for managing approval rules across versions (introduced in v1.0.0).
+- **Keycloak-native approver resolution** — AWE resolves approvers directly from Keycloak rather than maintaining its own user store.
+- **Signed webhook callbacks** — AWE's mechanism for notifying caller modules of approval decisions.
 
 ## Cross-references
 
-- Approval Workflow Engine (AWE) entity
-- Registry module (first documented AWE caller integration)
-- PBMS (cited as a second AWE caller)
-- Keycloak (used for approver resolution and per-deployment Keycloak clients)
-- `openg2p/charts` shared Helm catalogue
-- AWE v1.0.0 release notes page (`releases/v1.0.0.md`)
-- AWE Registry integration design page (`integration-with-registry.md`)
+- Approval Workflow Engine (AWE) platform service
+- OpenG2P Registry (first caller integration)
+- PBMS (cited as another caller)
+- Keycloak (IdP used for approver resolution)
+- `openg2p-helm` shared Helm catalogue
+- AWE v1.0.0 release notes (`releases/v1.0.0.md`)
+- AWE Integration with Registry (`integration-with-registry.md`)
 
 ## Notes for synthesis
 
-- The migration from GitHub/Docker Hub to GitLab is complete for `develop`-branch work; `v1.0.0` artefacts intentionally remain on the old registries. Entity pages for AWE should reflect both registries depending on the version being referenced.
-- The per-caller deployment model (separate DB, Keycloak clients, Helm release per module) is architecturally significant and should be captured in the AWE entity page under Deployment shape.
-- No version between `v1.0.0` and `develop` is listed; the table may be sparse at this early stage of the project's release history.
+- The document confirms AWE follows a single-repo, per-caller-deployment model — a non-obvious operational pattern worth surfacing in any AWE entity page.
+- The artefact split (v1.0.0 on Docker Hub / GitHub; develop onward on GitLab) is a migration artefact that may confuse operators looking for images; worth flagging in the entity page under deployment shape.
+- No version beyond v1.0.0 is released as of the document date; the develop branch is in active development.

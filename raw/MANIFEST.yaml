@@ -38,6 +38,7 @@ sources:
       - platform/roadmap.md
       - platform/architecture/README.md
       - platform-services/README.md
+      - platform/country-data-architecture.md
       - portals-and-apps/README.md
       - deployment/README.md
       - use-cases/README.md

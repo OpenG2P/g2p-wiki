@@ -7,59 +7,65 @@ sources:
 related: []
 tags:
   - master-data
-  - reference-data
-  - geo
-  - partner
-  - pbms
-  - registry
-  - bridge
-  - spar
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - platform-services
+  - geography
+  - code-lists
+  - partners
+  - country-pack
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: e04865e7f91f8a162f34e667e4beaf3f6329316dcee89f80fabd867d9efd3545
+source_hash: 4f8946d7808c291a611e28740f35900e0df6ad02676f6b7b64fe764f8332a77d
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/master-data-service
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/master-data-service/README.md`, part of the OpenG2P platform-services documentation.
+GitBook page at `gitbook/platform/platform-services/master-data-service/README.md`, the top-level overview of the Master Data Service within the OpenG2P platform documentation.
 
 ## Summary
 
-The Master Data Service is OpenG2P's shared reference data service, providing geographic (administrative-area hierarchy) data and partner organisation data (mnemonics, key-manager reference IDs, active status) to PBMS, Registry, Bridge, and SPAR via simple read/lookup REST APIs. It is implemented as a FastAPI application and was recently consolidated from three separate repositories (code, Docker image, Helm chart) into a single `master-data-service` repo. The current recommended version is `0.0.0-develop.8` (July 2026), which added registry-DB integration, IAM auth for geo data-policy resolution, and new geo-level APIs. Version 1.0.0 (April 2026) is explicitly flagged as having known bugs and should not be used.
+The Master Data Service (MDS) is the shared reference-data store for the OpenG2P platform, holding geography (administrative hierarchy with P-codes), country-specific code lists (genders, education levels, crop types, etc.), sample people for demos and smoke tests, and a partner register for inter-service trust and routing. It is single-tenant with respect to country: one deployment serves exactly one country pack declared via `geoSeed.countryPack`. Registries consume MDS at install time by copying what they need into their own tables; MDS unavailability after seeding does not block registrations. Runtime consumers (staff portal, PBMS, Bridge, SPAR) query MDS APIs for geo and partner lookups. MDS ships as part of the `commons-services` Helm chart, not as a standalone install, and version bumps must be picked up there to have any effect on running deployments. The codebase has migrated from GitHub to GitLab; the GitHub repository is frozen.
 
 ## Key claims
 
-- The two primary data domains are **geographic data** (location/administrative-area hierarchy used to qualify addresses and target programs) and **partner data** (registry of partner organisations with mnemonics, key-manager reference IDs, and active status).
-- Consumed by PBMS, Registry, Bridge, and SPAR — master data is defined once and reused consistently everywhere.
-- Exposes **Geo** and **Partner** lookup APIs only (read/lookup, not write).
-- The service was consolidated from three separate repositories (one each for code, Docker, and Helm) into a single `master-data-service` repository as of the `0.0.0-develop` release (June 2026).
-- Docker image tag always matches the repository ref (branch name or git tag); on `develop` the image is tagged `develop`.
-- Helm chart versioning on `develop` appends the CI run number (`0.0.0-develop.<N>`) to prevent stale cached charts on Rancher/GH-Pages CDN; release branches publish `N.N.0-develop.<N>`; frozen releases carry a plain `N.N.N` semantic version.
-- Version `0.0.0-develop.8` (10-Jul-2026) introduced registry-DB integration and IAM auth for geo data-policy resolution, plus new geo-level APIs.
-- Version `1.0.0` (April 2026) is explicitly marked as having bugs; the `develop` version should be used instead.
+- MDS holds four categories of reference data: geography (admin hierarchy + P-codes), code lists (country vocabularies), sample people, and partner register.
+- Geography, code lists, and sample people originate from a **country pack**; partner data is separate.
+- MDS is single-tenant per country — serving a second country requires a second deployment.
+- Registries copy MDS data into their own tables at install time; they do not query MDS at runtime per-write.
+- The staff portal queries the Geo API at runtime to populate cascading address dropdowns.
+- Map shapes come from the country pack at build time, not from MDS at runtime.
+- MDS is deployed via the `commons-services` Helm chart (`github.com/OpenG2P/commons`); it is not installed standalone.
+- A new MDS chart or image version is inert unless picked up in the `commons-services` version pin.
+- Country pack selection is configured through `commons-services` (`geoSeed.countryPack`).
+- The source repository is `github.com/OpenG2P/master-data-service` (frozen; active development moved to GitLab).
+- One repository holds the FastAPI application, Docker image build, Helm chart, and country-pack seeder.
+- Version 1.0.0 (initial release) is documented as having known bugs; `develop` is recommended.
+- On `develop`, chart version is `0.0.0-develop.<CI-run-number>` to prevent CDN cache staleness.
 
 ## Terminology introduced
 
-- **Master Data Service** — the OpenG2P service for shared reference/lookup data used across the platform.
-- **Geographic data** — the location/administrative-area hierarchy used to qualify addresses and target programs.
-- **Partner data** — the registry of partner organisations, holding mnemonics, key-manager reference IDs, and active status for inter-service trust and routing.
-- **Geo API** — the read/lookup API surface for geographic data.
-- **Partner API** — the read/lookup API surface for partner organisation data.
+- **MDS** — Master Data Service; the shared platform reference-data service.
+- **Country pack** — a bundle of geography, code lists, and sample data for one country, used to seed MDS and registry installs.
+- **P-code** — administrative unit code used to identify geographic units in the hierarchy.
+- **`geoSeed.countryPack`** — Helm values key that declares which country pack a deployment uses.
+- **`commons-services`** — the Helm umbrella chart that ships MDS alongside other shared platform services.
+- **Geo API** — the runtime API MDS exposes for geographic unit lookups (used by staff portal dropdowns).
+- **Partner register** — MDS-held list of partner organisations with mnemonics, key-manager reference IDs, and active status, used for inter-service trust and routing.
 
 ## Cross-references
 
-- PBMS
-- Registry
-- G2P Bridge
-- SPAR
-- IAM / Keycloak (implied by IAM auth for geo data-policy resolution added in `0.0.0-develop.8`)
+- Country Data Architecture (`../../country-data-architecture.md`) — covers what a country pack is, where packs live, and end-to-end country configuration.
+- API Reference (`api-reference.md`) — MDS endpoint documentation.
+- National Social Registry (NSR) and Farmer Registry — consume MDS at install time.
+- PBMS, G2P Bridge, SPAR — consume MDS partner and geo APIs at runtime.
+- `commons` repository (`github.com/OpenG2P/commons`) — houses the `commons-services` Helm chart.
 
 ## Notes for synthesis
 
-- Version `1.0.0` carrying an explicit "HAS BUGS" warning in official docs is unusual and should be surfaced prominently in any entity page — operators who pinned to `1.0.0` are on a broken version.
-- The repo consolidation (three repos → one) is a recent structural change (June 2026); any entity or comparison pages that reference the old split repos (`openg2p-gen2-master-data-deployment` etc.) should be updated.
-- The introduction of IAM auth for geo data-policy resolution in `0.0.0-develop.8` suggests the service is evolving from an open shared lookup toward policy-gated access; the implications for consumers (PBMS, Registry, etc.) are not detailed in this source.
-- This source does not describe the internal data model or the API endpoint surface in detail; the entity page should consult the repository directly (`raw/repos/master-data-service/`) for specifics.
+- The entity page for MDS should capture the single-tenant-per-country constraint prominently — it has architectural implications for multi-country deployments.
+- The distinction between install-time consumers (registries copy data locally) and runtime consumers (staff portal, PBMS, Bridge, SPAR query APIs) is a non-obvious design decision worth surfacing in the entity rationale.
+- The GitHub repository is frozen; the active repository is on GitLab but the URL is not provided in this source. The entity page should flag this and link to wherever the GitLab location is documented.
+- The version bump indirection (MDS version must be picked up in `commons-services` to take effect) is an operationally important gotcha worth calling out in the entity deployment section.
+- The map shapes note (served from country pack at build time, not from MDS at runtime) prevents a common misunderstanding and should be preserved in synthesis.

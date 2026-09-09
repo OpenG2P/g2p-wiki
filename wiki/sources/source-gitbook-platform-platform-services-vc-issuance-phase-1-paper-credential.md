@@ -4,75 +4,99 @@ type: source
 slug: source-gitbook-platform-platform-services-vc-issuance-phase-1-paper-credential
 sources:
   - gitbook/platform/platform-services/vc-issuance/phase-1-paper-credential.md
-related:
-  - entity-openg2p-deployment
+related: []
 tags:
   - vc-issuance
-  - paper-credential
+  - credential
+  - agent-portal
   - inji-certify
-  - registry
-  - offline-verification
-  - phase-1
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - eSignet
+  - qr
+  - claim-169
+  - registry-platform
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: b6ce6e328c8d1dcf90ed04d296045be4cecbd38bd7b435acdb697932a5b10874
+source_hash: 05aaad030bf07aada5d28aed420672b212ebb5c7bfd39f20251d486ceb733f2f
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/phase-1-paper-credential
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/vc-issuance/phase-1-paper-credential.md`, describing the assisted, paper-credential issuance path of the OpenG2P VC issuance system.
+GitBook page at `raw/gitbook/platform/platform-services/vc-issuance/phase-1-paper-credential.md`, describing agent-assisted issuance of a signed printable PDF credential with an offline-verifiable QR from OpenG2P Registry data.
 
 ## Summary
 
-Phase 1 is the "lowest-common-denominator" issuance path: a citizen with no device receives a printed credential with an offline-verifiable QR code, issued on their behalf by an authenticated agent at a kiosk. The Agent Portal API (`agent-portal-api`, FastAPI) is the sole Registry-connected component — it reads citizen claims from a read-only `beneficiary_vc_view`, fetches and compresses any photograph from MINIO, and pushes everything to Inji Certify via the OpenID4VCI pre-authorized-code grant (server-to-server, no interactive redirect). Certify builds the VC from a Velocity template, signs it with an Ed25519 key from a PKCS12 `.p12` keystore, and returns it; the Agent Portal API then renders a printable PDF. Verification is offline: a relying party scans the QR with Inji Verify, which validates the COSE/CWT signature against the issuer's pre-distributed key or DID — no call back to OpenG2P at scan time. The flow is proven end-to-end as of the document date, but the compact signed QR encoding (claim-169/CWT) has not yet been switched from the current full-VC-in-QR format.
+Phase 1 is the lowest-common-denominator VC issuance path: a citizen with no device receives a printed credential bearing a COSE/CWT-signed claim-169 QR that a verifier can validate offline. The Agent Portal API orchestrates the entire flow — it resolves the citizen in the Registry by `foundational_id`, initiates eSignet authentication for the beneficiary (biometric at the counter or OTP), binds the eSignet response to the registry record, pushes claims to Inji Certify via an OpenID4VCI pre-authorized-code grant, and renders the PDF server-side. Certify never connects to the Registry. Verification uses Inji Verify, which is a web portal (not a phone app) deployed by the relying party. The page is authoritatively proven end-to-end but several components — the mandatory eSignet gate, issuance event log, and reference agent portal — were still in progress at time of writing.
 
 ## Key claims
 
-- The Agent Portal API is the **only** component that reads the OpenG2P Registry; Inji Certify has no Registry access.
-- Registry citizen data is accessed through a read-only database view named `beneficiary_vc_view` (fields include `functionalRecordId`, `fullName`, `dateOfBirth`).
-- Citizen photographs are stored in MINIO; the Agent Portal API fetches them, downscales and compresses to a ~1–2 KB WEBP/AVIF/JPEG thumbnail, base64-encodes the bytes, and pushes them as the `face` claim — Certify does not pull from MINIO.
-- Issuance uses the OpenID4VCI **pre-authorized-code** grant as a trusted machine-to-machine call; there is no interactive citizen redirect and no device holder key, making the credential a bearer document whose trust comes entirely from the issuer's signature.
-- Inji Certify's built-in `PreAuthDataProviderPlugin` maps the pushed claims directly to the credential subject; no custom pull connector is needed for Phase 1.
-- The VC is signed with an Ed25519 key stored in a PKCS12 `.p12` keystore (no HSM); the `.p12` must be persisted and backed up, and the issuer's public key/DID must be published at a stable, resolvable URL.
-- The compact QR payload uses MOSIP's **claim-169** encoding: CBOR with integer keys, signed as a COSE_Sign1/CWT, Base45-encoded — the same family as mDL and COVID certificates.
-- The QR hard-cap is approximately 2.9 KB, which constrains photo resolution and embedded trust material (cert chain vs. trust-list reference).
-- Offline verification relies on COSE header mechanisms (`x5chain`, `x5t`, or `x5u`) or a pre-distributed trust list; no network call is made to OpenG2P at scan time.
-- Compact QR rendering is controlled by Certify `credential_config` columns `qr_settings` (Velocity template) and `qr_signature_algo`; the pixel-pass library and `CoseSignatureService.cwtSign` are used internally.
-- Lost or stale credentials are re-issued by re-running the same flow; Certify holds no credential storage state.
-- As of the document: the flow produces an Ed25519-signed `OpenG2PBeneficiaryCredential` and a printable PDF with a QR, but the QR currently embeds the **full signed VC** rather than the compact claim-169/CWT form — that switch is pending.
+- Issuance always requires beneficiary eSignet authentication (biometric or OTP); holding the credential requires no device.
+- The agent logs in under Keycloak's `agent` realm, which is distinct from the staff realm, a different API, and a different portal.
+- Lookup is by `foundational_id`; only records with `record_status == ACTIVE` can be issued a credential; records ingested without a `foundational_id` cannot be issued at all.
+- The eSignet `individual_id` is checked against the record's `foundational_id` before claims are read, preventing an agent from pairing one person's authentication with another person's record.
+- A configurable VC window (default 5 minutes, measured from `completed_at`) governs how long after authentication issuance may proceed; this is a VC-layer control independent of any eSignet-side expiry.
+- Issuance is keyed on `internal_record_id`, not on the national ID the agent typed; the national ID only locates the record.
+- Claims are pushed from the Agent Portal API to Certify; Certify holds no database credentials and never reads the Registry.
+- Every issuance is recorded as an event log entry (record, credential id, authentication, agent, timestamp); the log stores a reference, never a copy of claims.
+- The PDF is rendered server-side by the Agent Portal API using `cairosvg` from an SVG ConfigMap; it is streamed directly to the agent's browser and never written to the pod.
+- The QR carries a compact claim-169 payload (CBOR/COSE/CWT, ES256), not the full JSON-LD VC; the QR payload is too small to carry most identifiers.
+- The `CLAIM_169_KEY_MAPPER` in `pixelpass-jar-0.8.0` is a compiled-in Kotlin constant; it covers name, date of birth, gender, address, contact, biometrics, and a `Data`/`Data format`/`Data sub format`/`Data issuer` group, but **no ID or UIN field**. The registry ID must travel in `Data` and in `Data` alone.
+- Writing `Data issuer` at the top level of `qrSettings` silently replaces Language (both map to integer key 3 in claim-169), corrupting every credential issued; this was observed on a real issued QR.
+- The `Data` field lands on key 0 in claim-169, outside the standard top-level attribute numbering but safe from collision; the Agent Portal relabels it for display using the `qr_data_label` in the credential definition.
+- Claim-169 QR verification does not use JWKS discovery or DID resolution at scan time; the verifier must pre-load the issuer's ES256 key from `https://<certify-host>/.well-known/jwks.json` as a trust anchor.
+- Two separately signed documents are produced per issuance: the JSON-LD credential (Ed25519) and the embedded claim-169 QR (COSE_Sign1/CWT, ES256). On paper, only the QR signature is checked.
+- Registry manifestations supply four things: the VC view, VC definitions (type, template, fields, scope), the SVG card design, and the issuer DID. The platform owns everything else.
+- The VC view must flatten joins and expose only claimable columns keyed on `internal_record_id`; five column names are reserved (`internal_record_id`, `foundational_id`, `record_status`, `record_name`, `register_id`).
+- When `claim_columns` is set in the VC definition, only those named columns become claims; widening the view for reporting cannot silently widen the issued credential.
+- Template variables use `${...}` notation; view column aliases must match exactly (camelCase aliases must be double-quoted in Postgres or they fold to lowercase). An unresolved `${...}` placeholder causes the Agent Portal API to reject the credential rather than print it.
+- MDS is not used at issuance runtime; it is consulted only at seed time (populating attribute tables) and in reporting.
+- Certify signs with an embedded keymanager backed by a `.p12` keystore (no HSM); this is the issuer identity and must be persisted, backed up, and published at a stable URL for offline verification.
+- Photograph in the QR, revocation, the Android agent app, and non-digital fallback are explicitly deferred to Phase 2.
 
 ## Terminology introduced
 
-- **`agent-portal-api`** — the dedicated FastAPI issuance backend; mediates between the authenticated agent, the OpenG2P Registry, MINIO, and Inji Certify.
-- **`beneficiary_vc_view`** — read-only Registry database view that exposes citizen claims for VC issuance; the only Registry surface the agent-portal-api reads.
-- **Push model** — issuance pattern in which the Agent Portal API pushes claims into Certify rather than Certify pulling from the Registry; keeps the issuer decoupled from registry credentials.
-- **`PreAuthDataProviderPlugin`** — Inji Certify built-in plugin that treats pushed claims as the credential subject in the pre-authorized-code flow.
-- **Claim-169** — MOSIP's compact identity QR encoding: CBOR-serialised, COSE_Sign1/CWT-signed, Base45-encoded; the QR format targeted for Phase 1 offline verification.
-- **`OpenG2PBeneficiaryCredential`** — the credential type name produced by Certify for this use case.
-- **`qr_settings` / `qr_signature_algo`** — Certify `credential_config` columns controlling compact QR Velocity template rendering and CWT signing.
-- **pixel-pass** — the library Certify uses internally to encode the compact QR payload.
-- **`CoseSignatureService.cwtSign`** — Certify's internal method that produces the COSE_Sign1/CWT signed QR bytes.
+- **claim-169 / claim169** — MOSIP's compact identity QR format: CBOR-encoded, COSE/CWT-signed, base45-packaged, carried as a field in the JSON-LD credential.
+- **PixelPass** — library (`pixelpass-jar-0.8.0`) that encodes and signs claim-169 QR payloads; the key mapper is a compiled-in Kotlin constant.
+- **CLAIM_169_KEY_MAPPER** — compiled-in Kotlin constant in PixelPass mapping claim-169 attribute names to integer CBOR keys; not configurable via a property file.
+- **pre-authorized-code grant** — OpenID4VCI grant type used for server-side (machine-to-machine) claim push to Certify; no device holder key; credential is a bearer document.
+- **foundational_id** — the national (foundational) ID; the entry point for registry lookup and the field the eSignet subject is checked against; required for VC issuance.
+- **internal_record_id** — the registry's internal primary key for a record; what claims are fetched by and what the issuance event log records.
+- **record_status** — lifecycle field on a registry record; only `ACTIVE` records may be issued a credential.
+- **VC view** — a database view exposing claim columns for one registry manifestation, keyed on `internal_record_id`; the contract between the registry manifestation and the Agent Portal API.
+- **claim_columns** — optional VC definition field listing the exact view columns to issue as claims; restricts credential scope independent of view width.
+- **qr_data_label** — per-credential-definition string controlling how the `Data` field (key 0) is labelled in the verification UI; defaults to `ID`.
+- **qr_settings + qr_signature_algo** — Certify `credential_config` columns that control QR template rendering and signing; the mechanism for enabling claim-169 output.
+- **credential-config-register** — Helm Job that registers VC definitions with Certify via POST on install and upgrade; a type unknown to Certify fails at first issuance.
+- **PreAuthDataProviderPlugin** — Certify built-in plugin that treats pushed claims as the credential subject, enabling zero-Registry-access issuance.
+- **cairosvg** — Python library used by the Agent Portal API to render SVG card designs to a printable PDF.
+- **agent realm** — Keycloak realm for field/kiosk agents; separate from the staff realm, with a different API and portal.
+- **VC window** — configurable time window (default 5 minutes from `completed_at`) within which issuance must complete after eSignet authentication; a VC-layer control, not an eSignet-layer one.
+- **COSE_Sign1 / CWT** — signing envelope for claim-169 QR payloads; uses ES256 in the OpenG2P implementation.
+- **pixel-pass** — alternate name / NPM package name for the PixelPass library used to encode QR payloads.
 
 ## Cross-references
 
-- OpenG2P Registry — source of citizen claim data; accessed read-only via `beneficiary_vc_view`.
-- Inji Certify — credential issuer and signer; used stock (no custom plugin for Phase 1).
-- Inji Verify — verifier app that scans and validates the QR offline against the issuer's key/DID.
-- MINIO — object storage for citizen photographs; accessed by the Agent Portal API to fetch and compress the `face` claim bytes.
-- OpenID4VCI pre-authorized-code grant — the issuance protocol used for server-to-server (push) credential issuance.
-- Registry Data Connector — custom Certify pull connector described in an adjacent gitbook page (`registry-data-connector.md`), used in the wallet flow (Phase 2+); explicitly out of scope for Phase 1.
-- Logto / eSignet / Mimoto — wallet/IdP components explicitly out of scope for Phase 1.
-- DID / did:web — used for the JSON-LD VC `proof.verificationMethod`; distinct from the COSE/CWT mechanism used for the compact QR.
-- Aadhaar Secure QR — referenced as a prior art example for the recognition-grade face thumbnail in QR approach.
+- Inji Certify (issuer service; signs credentials and produces claim-169 QR)
+- OpenG2P Registry (source of claim data; read by Agent Portal API only)
+- eSignet (beneficiary authentication via biometric or OTP)
+- Inji Verify (verifier — a web portal deployed by relying parties; also available as React/NPM SDK)
+- Inji Wallet (phone holder app — stores owner's own credentials; explicitly out of scope for Phase 1 verification)
+- Keycloak (authentication for agents via `agent` realm)
+- Agent Portal API (issuance backend; part of the Registry Platform)
+- Registry Platform (the platform that owns Agent Portal API and serves all registry manifestations)
+- Master Data Service (MDS; used at seed time and reporting, not at issuance runtime)
+- Phase 2 — Device Wallet (next phase; deferred scope including photo in QR)
+- Signatures, Keys and the QR (companion document explaining two-signature architecture and key publishing)
+- Registry Data Connector (wallet-oriented Certify path using a pull plugin; contrast with Phase 1 push)
+- Agent Portal (portal documentation covering Keycloak `agent` realm and agent UX)
 
 ## Notes for synthesis
 
-- The document describes a **hybrid completion state**: the full issuance-to-PDF pipeline is working, but the compact QR format (claim-169/CWT via `qr_settings`) has not yet been switched over. Entity pages for Inji Certify and the Agent Portal API should reflect this distinction — the offline-verifiable QR at production quality is aspirational as of this document.
-- The **revocation/validity strategy for paper credentials is explicitly unsettled**: the source lists three options (short validity period, optional online status-list check, or no revocation) without deciding. This is a genuine open question for the entity and concept synthesis passes.
-- The `agent-portal-api` is described as a "dedicated FastAPI service" but no repository URL or raw/ path is given — the entity synthesis pass should locate the repo under `raw/repos/` (or flag as not yet ingested).
-- Three adjacent gitbook pages are referenced in-document and should be ingested: `registry-data-connector.md`, `deployment.md`, and `local-setup.md` — all under the same `vc-issuance/` path.
-- The QR size budget discussion (2.9 KB cap, photo quality vs. trust-material tradeoff) is the most technically precise content in this source and should be surfaced in any entity page for Inji Certify's QR issuance capability.
-- The source is silent on how the `agent-portal-api` authenticates to Certify (mTLS? service account token?) — a gap for the entity page.
+- The document is authoritative but partially describes in-progress work: eSignet as a mandatory gate, the issuance event log, and the reference agent portal were still being completed at time of writing. Claims about these should carry `medium` confidence until confirmed shipped.
+- The `Data issuer` / Language key-3 collision is a real, observed production bug. Entity and playbook pages covering VC issuance should surface this as a known sharp edge in `qrSettings` authoring.
+- The distinction between Inji Verify (web portal / SDK, deployed by relying party) and Inji Wallet (phone holder app) is repeatedly emphasised; synthesis should ensure no entity page conflates them.
+- The two-signature architecture (Ed25519 on JSON-LD, ES256 on QR) is architecturally non-obvious and load-bearing; it is the reason verifier trust-anchor setup is ES256-specific, not the credential's Ed25519 key.
+- The VC view contract (five reserved columns, `claim_columns` gating, camelCase Postgres alias rule) is an integration contract between registry manifestations and the platform; it should be captured on an entity page for the Registry Platform or Agent Portal API.
+- MDS not being involved at issuance runtime is counterintuitive given MDS appears in other registry flows; worth a note on the MDS entity page.

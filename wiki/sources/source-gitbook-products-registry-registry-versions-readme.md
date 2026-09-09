@@ -1,68 +1,56 @@
 ---
-title: Registry Platform and Helm Chart Versions
+title: 'Registry Platform: Versions README'
 type: source
 slug: source-gitbook-products-registry-registry-versions-readme
 sources:
   - gitbook/products/registry/registry/versions/README.md
-related:
-  - entity-registry-platform
-  - entity-farmer-registry
-  - entity-openg2p-helm
+related: []
 tags:
   - registry
   - versioning
   - helm
-  - release-history
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - docker
+  - changelog
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: b708ed052e740177d5fe69491564b53da83e0348a54fd236e184adea0b1dc82a
+source_hash: e508956b6f03d3d2bc2c7ec7c1b6ee9b8a5a35ded261c311c403b31dd5e7a88b
 source_urls:
   - 'https://docs.openg2p.org/latest/products/registry/registry/versions'
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/versions/README.md`, tracking platform source and Helm chart release history for the OpenG2P Registry Gen 2 product line.
+GitBook page at `gitbook/products/registry/registry/versions/README.md`, part of the Registry Platform product documentation.
 
 ## Summary
 
-The source documents two parallel version tracks for the OpenG2P Registry: the `registry-platform` source repository and the `openg2p-registry` Helm chart. The platform's versioning is defined by tagged refs on the `registry-platform` repository; manifestations (Docker images, Helm charts) build on top of those tagged platform refs. As of July 2026, the `develop` branch (last modified 08-Jul-2026) is the latest running version, with `v1.1.0` (06-Jul-2026) and `v1.0.0` (19-Jun-2026) as tagged releases. On the Helm chart side, three versions are tracked: `4.0.0` (first Gen 2 release, stable, manifesting the Farmer Registry), `4.1.0`, and `4.2.0-develop` (in progress, adds AWE components). The source also records a governance convention: `develop` is always the first row in the version table; new tagged rows are added only when a three-part `N.N.N` version is cut.
+The Registry Platform publishes a Helm chart (`openg2p-registry`) and Docker images (`openg2p/openg2p-registry-<name>` on Docker Hub) that share a single version string derived from git by the CI pipeline, so the chart version unambiguously identifies the images it deploys. The canonical changelog and version list live at `openg2p.github.io/versions/registry-platform/CHANGELOG.html`; versions are not enumerated in the GitBook docs themselves. An org-wide versioning strategy document covers how versions are derived, frozen, and promoted. Two earlier catalogues (GitLab-period and a previous GitHub catalogue) exist for development builds and release candidates that predate the current GitHub publishing location; only stable released versions were migrated forward.
 
 ## Key claims
 
-- The version of the `registry-platform` repository IS the platform version; Docker images and Helm charts are built on top of tagged platform refs.
-- `develop` branch was last modified 08-Jul-2026 and is the latest running version.
-- `v1.1.0` (06-Jul-2026) is the latest tagged release; key additions over v1.0.0 include AWE integration, document handling refactor, Staff Portal CSRF/CSP security hardening, Partner Management repointing to commons-services, reference data / data policy work, intake form enhancements, and a `BaseRepository` generics approach for record-level access.
-- `v1.0.0` (19-Jun-2026) is the first tagged release of the consolidated platform repository, replacing the deprecated `openg2p-registry-gen2` split repos.
-- Helm chart `4.0.0` is the first Gen 2 release (21-Apr-2026), manifesting the Farmer Registry via extension-supplied domain models; it is stable.
-- Helm chart `4.2.0-develop` adds `openg2p-awe:develop` and `openg2p-awe-ui:develop` components to the 4.1.0 component set.
-- The `openg2p-registry-gen2-deployment` repository hosts the Helm chart; component Docker images are published to Docker Hub under the `openg2p/` org.
-- Governance rule: running rows (`develop`, active support line) have their Last Modified date updated continuously; tagged rows carry the date of their tag.
+- Every Docker image and Helm chart built from the same commit carry the same version, derived from git by the central CI pipeline.
+- The Helm chart is named `openg2p-registry` and is hosted on `openg2p-helm` (GitHub Pages).
+- Docker images follow the naming pattern `openg2p/openg2p-registry-<name>` on Docker Hub.
+- The single source of truth for released versions is `openg2p.github.io/versions/registry-platform/CHANGELOG.html`; versions are not listed on the GitBook site.
+- All OpenG2P components' changelogs are indexed at `openg2p.github.io/versions`.
+- Development builds (`0.0.0-develop.N`) and release candidates from earlier periods were not migrated and remain in the GitLab catalogue or the previous GitHub catalogue.
+- The org-wide versioning strategy is documented separately in a "Helm & Docker Versioning Strategy and CI" document at `docs.openg2p.org`.
 
 ## Terminology introduced
 
-- **registry-platform** — the consolidated monorepo that defines the platform version; replaces the deprecated `openg2p-registry-gen2` split repos.
-- **manifestation** — a deployment-specific build (Docker image + Helm chart) that pins to a tagged `registry-platform` ref and supplies domain models via an extensions repository.
-- **AWE** — a component added in v1.1.0 / Helm 4.2.0-develop; provides task list UI, assignee tracking, and pre-approve hook functionality (Automated Workflow Engine, implied by context).
-- **openg2p-registry** — the name of the Helm chart for Registry Gen 2.
-- **openg2p-registry-gen2-deployment** — the repository hosting the Helm chart releases.
-- **`@openg2p/registry-widgets`** — an NPM package versioned alongside the platform (at `1.1.4-dev.2` in v1.1.0).
+- **Registry Platform** — the OpenG2P registry product, which publishes a versioned Helm chart and Docker images as a unit.
+- `openg2p-registry` — the Helm chart name for the Registry Platform.
+- `0.0.0-develop.N` — the naming convention for development/pre-release builds that are not promoted to stable releases.
 
 ## Cross-references
 
-- registry-platform repository (GitHub: OpenG2P/registry-platform)
-- openg2p-registry-gen2-deployment repository (GitHub: OpenG2P/openg2p-registry-gen2-deployment)
-- Farmer Registry (the first domain manifested by Gen 2, supplied via extensions repository)
-- AWE (Automated Workflow Engine) — separate component added to Helm 4.2.0-develop
-- Staff Portal (staff-portal-api, registry-staff-portal-ui Docker images)
-- Partner Management (repointed to commons-services in v1.1.0)
-- G2P Bridge (Partner Management seed auth aligned to its pattern in v1.1.0)
-- MinIO (abstract client introduced in document handling refactor)
-- Keycloak / IAM (cookie/permission refactor in v1.1.0 Staff Portal security work)
+- Registry Platform Deployment and Extension documentation (referenced for how a domain registry extends the base artifacts)
+- OpenG2P Helm & Docker Versioning Strategy and CI (org-wide versioning policy)
+- `openg2p-helm` Helm chart repository
+- Docker Hub under `openg2p` organisation
 
 ## Notes for synthesis
 
-- The source confirms that `registry-platform` is the canonical version authority; entity pages for the registry should reflect this single-repo consolidation and note the deprecation of the prior split-repo structure.
-- The Helm chart version table references deployment details for the current line at `_archive/deployment/helm-chart-4.x.md`, implying that detailed Helm values are archived rather than live — entity and source pages should not treat archive paths as canonical current references.
-- The component list for Helm 4.1.0 is listed as "Same as 4.0.0" with a "Changes vs 4.0.0:" note but the change detail is absent in the source (empty cell) — this is a gap in the source itself, not an invention.
-- AWE appears in both the platform v1.1.0 notes and the Helm 4.2.0-develop component list, suggesting it is a distinct service with its own images; the entity page for AWE should note this versioning relationship.
+- The page explicitly defers all version enumeration to the external changelog URL rather than listing versions inline; synthesis passes should not expect version numbers here.
+- Two historical catalogues exist with partial coverage (develop builds and RCs only); this distinction matters if an operator is looking for a pre-release artifact that predates the GitHub migration.
+- The relationship between the Registry Platform base chart/images and "domain registry" extensions is referenced but not explained here — that detail lives in the Deployment and Extension page.

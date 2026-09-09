@@ -1,61 +1,65 @@
 ---
-title: Single PVC Restore from NFS Restic Repo
+title: Single PVC Restore from NFS Restic Backup
 type: source
 slug: source-gitbook-operations-deployment-backups-restoration-single-pvc
 sources:
   - gitbook/operations/deployment/backups/restoration/single-pvc.md
 related: []
 tags:
-  - operations
   - backup
   - restore
+  - kubernetes
   - pvc
   - nfs
   - restic
-  - kubernetes
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - disaster-recovery
+created: 2026-09-08T00:00:00.000Z
+updated: 2026-09-08T00:00:00.000Z
 confidence: high
-source_hash: f03d38cfd14cbe36c19f507f335931690a74a8c5467ee25162248af786aad617
+source_hash: 6f01f064f0a01a858c9c2f6681e6ba5c02959e6fecde4057191d34dceb15d9ed
 source_urls:
   - >-
     https://docs.openg2p.org/latest/operations/deployment/backups/restoration/single-pvc
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/backups/restoration/single-pvc.md`, documenting how to restore a single Kubernetes PersistentVolumeClaim from the NFS restic backup repository.
+GitBook page at `gitbook/operations/deployment/backups/restoration/single-pvc.md`, part of the OpenG2P operations/deployment/backups/restoration section.
 
 ## Summary
 
-This source covers the procedure for restoring one application's PVC data when the cluster and other apps are healthy but a specific PVC's data is corrupt or wiped. Restoration relies on a sidecar-maintained mapping file (`.pvc-mapping.yaml`) that joins opaque NFS directory names to PVC identities via `kubectl get pv`. The process has five steps: locate the PVC in the mapping file, dry-run the restore, stage data onto the backup host via `restic restore`, push data to the live NFS export node using `rsync`/`tar` over SSH, then verify the application. A separate sub-procedure handles the case where the PVC Kubernetes object itself was deleted, requiring either rancher-backup object restoration or manual PV manifest edits.
+This source documents the procedure for restoring a single Kubernetes PersistentVolumeClaim's data from the NFS restic backup repository without touching the broader cluster. The workflow relies on a `.pvc-mapping.yaml` sidecar file (regenerated each NFS backup run) that maps opaque restic directory names to PVC namespace/name/size metadata. The normal path uses `openg2p-backup.sh restore --component nfs --target <namespace>/<pvc>`, which resolves the currently-Bound PV subDir, runs `restic restore`, and SSH-pushes the tree to the live NFS export (moving existing contents aside to `.precrash`). A manual fallback via `tar` over SSH is provided for when the orchestrator's SSH push fails. Post-full-rebuild restores must pin a pre-disaster snapshot by ID because a new empty snapshot may already exist with the same tag.
 
 ## Key claims
 
-- The mapping file `/var/lib/openg2p-backup/nfs/.pvc-mapping.yaml` is regenerated on every NFS backup run and maps NFS subdirectory names to PVC namespace, PVC name, size, storage class, app label, and last backup timestamp.
-- `./openg2p-backup.sh restore --component nfs --target <namespace>/<pvc-name>` stages restored data into `/tmp/openg2p-nfs-restore/<ns>-<pvc>-<timestamp>/` on the backup host; it does not push data to live storage automatically.
-- The NFS export is mounted read-only on the backup host; data must be pushed from the backup host to the storage node via SSH + `tar` or `rsync`.
-- The consuming Deployment or StatefulSet must be scaled to zero before replacing live PVC data to prevent mid-restore corruption.
-- After a full PVC object deletion, restored PVCs bind to freshly-provisioned PVs whose NFS paths differ from the original; operators can either move restic-restored data into the new path or pre-edit the PV manifest to point at the original NFS path before applying.
-- NFS `root_squash` settings commonly cause restored files to land as `nobody:nogroup`; permissions must be matched to the original directory before bringing the app back.
-- Any writes after the last NFS backup snapshot are unrecoverable; the `backed_up_at` field in `.pvc-mapping.yaml` shows the latest safe restore point.
+- Each PVC's data lives in a per-volume subdirectory under the NFS export; the backup host's `.pvc-mapping.yaml` at `/var/lib/openg2p-backup/nfs/.pvc-mapping.yaml` maps those opaque paths to PVC identities by joining against `kubectl get pv`.
+- The restore orchestrator targets the **currently-Bound** PV's `subDir` (not the UUID captured in restic), so the procedure works correctly after a full cluster rebuild where PVs are reprovisioned with new UUIDs.
+- The consuming Deployment/StatefulSet must be scaled to zero before restore begins to prevent mid-restore corruption.
+- Bitnami MinIO volumes require `chown -R 1001:1001` on the PVC directory after restore; failing to do so causes `Permission denied` on `.root_user`.
+- After a full rebuild, NFS cron may have already written a new empty snapshot under the same `--tag nfs`; the operator must explicitly pass `--point-in-time <snapshot-id>` to target a pre-disaster snapshot.
+- If the PVC object itself was deleted (not just its data), cluster objects must first be restored via a rancher-backup `Restore` CR; the new PV will have a different NFS path, requiring either moving restored data into the new path or editing the PV manifest before application.
+- `spec.csi.volumeAttributes.subDir` and `spec.csi.volumeAttributes.server` are immutable on a CSI PV — patching is not possible; the PV must be recreated or data must be copied into the Bound path.
+- Post-restore CrashLoops in Keycloak/Superset on a storage rebuild are often caused by stale Postgres IP references in ConfigMaps/Secrets pointing at the old storage host's private IP.
 
 ## Terminology introduced
 
-- **`.pvc-mapping.yaml`** — sidecar-maintained mapping file on the backup host that joins NFS export subdirectory names to Kubernetes PVC/PV metadata; regenerated every NFS backup run.
-- **`nfs-csi` StorageClass** — the CSI-based NFS storage class used in the cluster; subdirectory names under the NFS export correspond to PV UUIDs via `volumeAttributes.subdir`.
-- **Plan A / Plan B restore** — operator shorthand for whole-PVC replacement (Plan A) versus selective file restore (Plan B).
-- **`.precrash` aside** — convention of renaming the current live NFS directory with a `.precrash` suffix before overwriting, preserving a fallback copy during the restore window.
+- **`.pvc-mapping.yaml`** — sidecar manifest regenerated each NFS backup run; maps restic subdirectory names to PVC namespace, name, size, storage class, and app label.
+- **Bound subDir** — the `volumeAttributes.subDir` of the currently-Bound PV, which may differ from the UUID stored in the restic snapshot after a full cluster rebuild.
+- **`.precrash`** — naming convention for the aside directory the orchestrator creates when moving existing PVC contents out of the way before writing restored data.
+- **`--point-in-time <snapshot-id>`** — flag on `openg2p-backup.sh restore` to pin a specific restic snapshot by ID rather than using the latest tagged snapshot.
+- **Plan A / Plan B restore** — terminology used in the manual fallback section: Plan A replaces the whole PVC directory; Plan B restores individual files selectively.
 
 ## Cross-references
 
-- `openg2p-backup.sh` restore command — the CLI tool that drives NFS restic restores
-- rancher-backup `Restore` CR — used to restore deleted Kubernetes PVC/PV objects (referenced as `full-rebuild.md`)
-- Keycloak — cited as the primary example application for single-PVC restore scenarios
-- MinIO — mentioned as another example application whose bucket data might need single-PVC restore
-- restic — the underlying backup tool used for snapshot management and data retrieval
+- `openg2p-backup.sh` — the backup/restore orchestration script referenced throughout
+- rancher-backup `Restore` CR — used when PVC objects are fully deleted and must be re-created before data restore
+- full-rebuild procedure (`full-rebuild.md`) — referenced for the cluster-object restoration step and for post-rebuild Postgres IP update steps
+- Keycloak, MinIO, Superset — named as concrete workload examples with app-specific restore considerations
+- NFS CSI StorageClass (`nfs-csi`) — the storage class underpinning PVC provisioning
+- restic — the underlying backup tool used for NFS volume snapshots
 
 ## Notes for synthesis
 
-- The procedure assumes SSH access to both a dedicated backup host and a separate storage host (NFS server); the deployment topology distinguishing these two roles is not documented in this source and may need cross-referencing with infrastructure entity pages.
-- The `full-rebuild.md` page referenced for deleted-PVC object restoration is a sibling document not yet confirmed as ingested; the synthesis pass should check for a corresponding source page.
-- The `chown` step notes its correct value depends on the NFS export's `no_root_squash` settings — the source leaves this as operator-determined rather than prescribing a value, which is an intentional gap.
+- The "Bound UUID ≠ restored UUID after full rebuild" gotcha is architecturally significant and should be surfaced in any entity page covering the backup/restore system — it means the restore target is always derived from live cluster state, not from the backup archive.
+- The immutability of CSI PV volume attributes is a Kubernetes constraint worth noting in any entity or concept page covering PVC lifecycle.
+- The `.pvc-mapping.yaml` regeneration-on-every-run pattern means the file is authoritative only for the most recent backup run; historical mapping for a given snapshot must be inferred from snapshot metadata or prior backup logs.
+- No explicit mention of how many NFS snapshots are retained or the backup schedule frequency — gap for synthesis if coverage is needed.
