@@ -10,6 +10,16 @@ import { sourceUrlsFor } from "../util/sourceUrls.js";
 import { rebuildIndex } from "../rebuildIndex.js";
 import { detectContradictions } from "./contradictions.js";
 
+/**
+ * Guards against cross synthesis deleting pages it merely failed to regenerate.
+ * Cross is a single monolithic LLM call whose output set varies between runs, so
+ * "not produced this run" is NOT reliable evidence a page is obsolete. We only
+ * auto-remove when the stale set is small: at most CROSS_STALE_MIN_AUTO pages,
+ * or CROSS_STALE_MAX_RATIO of everything on disk, whichever is larger.
+ */
+const CROSS_STALE_MIN_AUTO = Number(process.env.CROSS_STALE_MIN_AUTO ?? 2);
+const CROSS_STALE_MAX_RATIO = Number(process.env.CROSS_STALE_MAX_RATIO ?? 0.25);
+
 const CROSS_STATE_PATH = resolve(WIKI_DIR, ".cross-state.json");
 
 interface CrossState {
@@ -369,6 +379,9 @@ export async function synthesiseCross(): Promise<void> {
   // skipped run never deletes anything.
   const staleRemoved: string[] = [];
   if (written > 0) {
+    // Collect candidates first; apply a safety threshold BEFORE deleting.
+    const staleCandidates: string[] = [];
+    let existingTotal = 0;
     for (const dir of ["concepts", "comparisons"] as const) {
       const dirPath = resolve(WIKI_DIR, dir);
       let entries: string[];
@@ -379,16 +392,35 @@ export async function synthesiseCross(): Promise<void> {
       }
       for (const name of entries) {
         if (!name.endsWith(".md")) continue;
+        existingTotal++;
         const fp = join(dirPath, name);
-        if (!expectedFiles.has(fp)) {
-          await rm(fp);
-          info(`stale ${dir} page removed: ${name}`);
-          staleRemoved.push(`${dir}/${name}`);
-        }
+        if (!expectedFiles.has(fp)) staleCandidates.push(fp);
       }
     }
-    if (staleRemoved.length > 0) {
-      info(`Cross synthesis: ${staleRemoved.length} stale page(s) removed.`);
+
+    // Cross is ONE monolithic LLM call, so its page set varies run to run. A
+    // short response would otherwise delete every page it merely failed to
+    // regenerate — this has wiped 10+ established concept pages in practice.
+    // Treat a large "stale" set as LLM under-production, not intentional
+    // removal: report it and keep the pages. Small cleanups (a renamed slug)
+    // still auto-remove.
+    const maxAuto = Math.max(CROSS_STALE_MIN_AUTO, Math.floor(existingTotal * CROSS_STALE_MAX_RATIO));
+    if (staleCandidates.length > maxAuto) {
+      warn(
+        `Cross synthesis wrote ${written} page(s), leaving ${staleCandidates.length} existing page(s) ` +
+          `unregenerated (auto-remove limit ${maxAuto} of ${existingTotal}). This looks like LLM ` +
+          `under-production, not intentional removal — KEEPING them. Review and delete by hand if truly stale:`,
+      );
+      for (const fp of staleCandidates) warn(`  kept (would have removed): ${relative(WIKI_DIR, fp)}`);
+    } else {
+      for (const fp of staleCandidates) {
+        await rm(fp);
+        info(`stale page removed: ${relative(WIKI_DIR, fp)}`);
+        staleRemoved.push(relative(WIKI_DIR, fp));
+      }
+      if (staleRemoved.length > 0) {
+        info(`Cross synthesis: ${staleRemoved.length} stale page(s) removed.`);
+      }
     }
   }
 
