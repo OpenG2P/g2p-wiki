@@ -1,14 +1,14 @@
 ---
-title: Unique ID Generation
+title: ID Generation in OpenG2P
 type: concept
 slug: concept-id-generation
 sources:
   - raw/repos/id-generator/docs/functional-specs.md
-  - raw/repos/id-generator/docs/technical-architecture.md
   - raw/repos/id-generator/docs/api.md
+  - raw/repos/id-generator/docs/technical-architecture.md
   - raw/repos/id-generator/docs/openapi.json
-  - raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml
-  - raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml
+  - raw/repos/farmer-registry/README.md
+  - raw/repos/national-social-registry/README.md
 related:
   - entity-id-generator
   - entity-farmer-registry
@@ -16,52 +16,47 @@ related:
   - concept-openg2p-modules
 tags:
   - id-generation
-  - uniqueness
+  - unique-id
   - verhoeff
   - pool
-  - postgresql
   - registry
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - postgresql
+created: 2026-09-13T00:00:00.000Z
+updated: 2026-09-13T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
     https://github.com/OpenG2P/id-generator/blob/da86c41d00c48db6030005548ef6c1d31d4b6e48/docs/functional-specs.md
   - >-
-    https://github.com/OpenG2P/id-generator/blob/da86c41d00c48db6030005548ef6c1d31d4b6e48/docs/technical-architecture.md
-  - >-
     https://github.com/OpenG2P/id-generator/blob/da86c41d00c48db6030005548ef6c1d31d4b6e48/docs/api.md
+  - >-
+    https://github.com/OpenG2P/id-generator/blob/da86c41d00c48db6030005548ef6c1d31d4b6e48/docs/technical-architecture.md
   - >-
     https://github.com/OpenG2P/id-generator/blob/da86c41d00c48db6030005548ef6c1d31d4b6e48/docs/openapi.json
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/helm/openg2p-nsr/Chart.yaml
+    https://github.com/OpenG2P/farmer-registry/blob/03eb3cad247750a8f7881beefb88105ebde0c9bd/README.md
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/03eb3cad247750a8f7881beefb88105ebde0c9bd/helm/openg2p-farmer-registry/Chart.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/README.md
 ---
 ## Definition
 
-OpenG2P generates unique numeric identifiers for beneficiaries and households through a dedicated ID Generator service ([[entity-id-generator]]). The service pre-generates pools of IDs per type, stores them in PostgreSQL, and dispenses one atomically per call. Each ID passes a Verhoeff checksum and ten filter rules (inspired by the MOSIP UIN generator) that eliminate patterns such as repeating digits, palindromes, and sequences. Generation happens in the background so the hot path — the atomic issue call — pays only a database read cost. Multiple pods compete for the same pool using `FOR UPDATE SKIP LOCKED` with no application-level lock. Consumers include the Farmer Registry (farmer IDs), NSR (12-digit individual IDs, 10-digit household IDs), and any other OpenG2P module that needs stable, opaque, checksum-valid numeric identifiers.
+OpenG2P provides a centralised ID Generator service that pre-generates and dispenses unique, random numeric IDs for consuming registry modules. Each ID passes a Verhoeff checksum computation and 10 filter rules (inspired by the MOSIP UIN generator) before entering an available pool stored in PostgreSQL. Callers claim the next available ID with a single atomic POST; the service uses `FOR UPDATE SKIP LOCKED` for contention-free concurrent issuing across multiple pods. Pools are replenished in the background on a configurable interval (default 30 seconds), decoupling generation cost from issuing latency entirely. IDs are one-way and permanent — once TAKEN, never re-issued. Each consuming module gets an independent pool and table.
 
 ## Where it appears
 
-- **[[entity-id-generator]]** — the service; owns the pool tables and the issue/validate API.
-- **[[entity-farmer-registry]]** — consumes the ID Generator for farmer IDs embedded at record creation.
-- **[[entity-national-social-registry]]** — registers `openg2p-id-generator` as a Helm sub-dependency; configures two ID types: individuals (12-digit) and households (10-digit). Both pools are provisioned by the NSR chart at install time.
+- [[entity-id-generator]] — the standalone service; table-per-ID-type design, background replenishment, HTTP 410 on pool exhaustion, `/validate/{id}` endpoint for offline checksum checking
+- [[entity-farmer-registry]] — consumes the ID Generator for farmer IDs; deployed as a sub-chart of the farmer registry Helm chart
+- [[entity-national-social-registry]] — consumes the ID Generator for individual (12-digit) and household (10-digit) IDs; declares `openg2p-id-generator v0.0.0-develop.42+` as a chart dependency
 
 ## Variants and decisions
 
-**Table-per-ID-type over a single table**: At up to 50 million IDs per type, a per-type table keeps each B-tree index small, speeds VACUUM, and makes dropping a retired ID type instantaneous. The tradeoff is dynamic table names at runtime, managed via a table-factory pattern.
-
-**Pre-generated pool, not on-demand generation**: The Verhoeff + 10-filter pipeline adds non-trivial latency; decoupling generation from issuing keeps the issue endpoint response time predictable regardless of generation complexity or pool refill state.
-
-**Effective space is ~15–60% of the raw numeric range**: Filter rules eliminate a significant fraction of possible values (no sequences, no repeats, etc.). The effective pool size by digit length is tabulated in the functional spec. Pool exhaustion is a terminal, abrupt state — there is no warning threshold, and the service returns HTTP 410 once exhausted. See [[entity-id-generator]] State and lifecycle.
-
-**No consumer callback required**: Once issued, an ID is permanently TAKEN regardless of whether the consumer successfully uses it. There is no undo, no reservation TTL, and no callback path. This simplifies the service at the cost of potentially wasting IDs if consumers error after calling the issue endpoint.
-
-**Structural validation is offline**: `GET /v1/idgenerator/{id_type}/id/validate/{id}` checks Verhoeff checksum and filter rules without any database lookup. This lets downstream systems reject typos or fabricated IDs cheaply at the edge.
+- **Table-per-ID-type**: At up to 50 million IDs per type, a separate table per type keeps each B-tree index small, speeds VACUUM, and makes retiring a type instantaneous (`DROP TABLE`). Removing a type from config orphans the table as a safety measure against config typos; manual DBA action is required for permanent cleanup.
+- **Pre-generated pool, not on-demand generation**: The Verhoeff + 10-filter-pass computation is expensive at high throughput. Running it in the background and issuing from a pre-built pool removes this cost from the caller's critical path. HTTP 503 is returned if the pool is momentarily empty between replenishment cycles.
+- **Pool exhaustion is terminal with no warning**: When the post-filter effective ID space is consumed (roughly 15–60% of the raw numeric range depending on digit length), the service returns HTTP 410 (`IDG-002`). There is no warning threshold before exhaustion. Operators should estimate effective space at deployment time using the tabulated ranges in the functional spec.
+- **Offline structural validation**: The `GET /validate/{id}` endpoint checks the Verhoeff checksum and all filter rules locally without touching the pool table. Downstream systems use this to reject typos or fabricated IDs cheaply before making any registry query.
+- **No auth layer**: The service runs behind Istio VirtualService (routing on `/v1/idgenerator/` prefix); authentication is expected at the network layer, not the application layer.
 
 ## Related concepts
 
-- [[entity-id-generator]]
 - [[concept-openg2p-modules]]
-- [[entity-national-social-registry]]
+- [[comparison-registry-variants]]

@@ -10,79 +10,87 @@ related: []
 tags:
   - registry
   - ui
+  - widget-library
   - frontend
   - react
-  - widgets
   - forms
   - schema-driven
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-09-13T00:00:00.000Z
+updated: 2026-09-13T00:00:00.000Z
 confidence: high
-source_hash: 5fb7970c456bebd60c73f57e4390e4583e54f7888f6c6ad4b1b47bb038c4387c
+source_hash: 210d95c24546e87b70c4527dd38e01b3f3dd6b4b4fd46e786482c431ac3d1747
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/design/ui-engineering-design/registry-ui-widget-library
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/ui-engineering-design/registry-ui-widget-library.md`, part of the OpenG2P Registry product documentation under UI engineering design.
+GitBook page at `gitbook/products/registry/registry/design/ui-engineering-design/registry-ui-widget-library.md`, documenting the `@openg2p/registry-widgets` React component library for the OpenG2P registry.
 
 ## Summary
 
-The Registry UI Widget Library (`@openg2p/registry-widgets`) is a TypeScript/React 19/Redux Toolkit package that transforms JSON UI schemas into fully functional registry forms. It provides a three-layer Section → Panel → Widget layout model with three render modes: `RegistryView` (per-section edit with old/new change sets), `CRView` (read-only change-request review with audit trail), and `IntakeForm` (multi-section accordion intake with draft/locked state). The library ships 22 built-in widgets covering standard inputs, geo hierarchy, document slots, register lookup, ID authentication, scores, and header display, with a plugin registry for custom additions. Host applications supply their own API handler, translation function, and theme; the library manages Redux state, event-bus cascade, conditional logic, and validation internally.
+`@openg2p/registry-widgets` is a TypeScript/React 19/Redux Toolkit library that transforms JSON-based UI schemas into fully functional form UIs for the OpenG2P registry ecosystem. It is structured around a three-level layout hierarchy (Section → Panel → Widget) and supports three distinct render modes: `RegistryView` (editable record view with auditable change sets), `CRView` (read-only change-request review with old/new comparison), and `IntakeForm` (accordion multi-section intake with draft/locked state). The library ships 22 built-in widgets across input, selection/lookup, display, table, and domain categories, and exposes a plugin registry for custom widgets. Host applications remain in control of auth and backend access via a `dataSourceRequestHandler` callback and optional `hostContext` map, which lookup widgets merge into API requests. Conditional logic (show/hide/enable/disable/require), multi-path data binding, section-level supporting documents, geo-hierarchy cascades, and integrated change-set capture (`records` + `section_files`) are first-class features designed around registry governance requirements.
 
 ## Key claims
 
-- Package name is `@openg2p/registry-widgets`; built with TypeScript, React 19, and Redux Toolkit.
-- Schema layout hierarchy is Section → Panel → Widget; sections are independently editable containers with optional supporting documents and column span.
-- Three render modes exist on `SectionsContainer` / `SectionRenderer`: `RegistryView`, `CRView`, and `IntakeForm`.
-- `widget-data-path` supports both a single dot-notation path and a map of logical keys to store paths (multi-path binding); widgets like `geo-hierarchy`, `profile`, `header-section`, and `id-authentication` use multi-path.
-- The geo-hierarchy widget separates write path (`value` → deepest level ID) from read path (`hierarchy` → hydration JSON) via multi-path binding.
-- Option widgets load data from static schema options, host API via `dataSourceRequestHandler`, or internal `schemaData` references; dependent loading uses `dependsOn` and `widget-cascade` event bus.
-- Internationalization is host-owned: a `t` function is passed to `WidgetProvider`; `translateUISchema` / `translateWidgetConfig` / `translatePanelConfig` resolve label and option keys before render.
-- Conditional logic (`widget-data-options`) supports `show`, `hide`, `enable`, `disable`, and `require` actions with operators including `equals`, `notEquals`, `notEmpty`, `empty`, `greaterThan`, `lessThan`, `contains`, `notContains`.
-- 22 default widgets across input, selection/lookup, display/identity, table, and domain categories.
-- Validation supports built-in rules (required, pattern, min/max), `validationType` (email, phone, url), and Zod schemas via `widget-data-validation.zodSchema`.
-- Section save callbacks receive structured old/new value snapshots; dirty tracking and cancel/revert are built in.
-- `SectionBuilder`, `VisualBuilderPanel`, `JSONEditorPanel`, `SectionTree`, and `PropertyEditor` are provided for schema authoring during development.
-- Redux store is the single source of truth for form values, errors, touched state, loading, and data-source options.
-- Architecture Miro board is referenced for visual overview (not reproduced here).
+- The package name is `@openg2p/registry-widgets` and is built with TypeScript, React 19, and Redux Toolkit.
+- Layout follows a strict **Section → Panel → Widget** hierarchy; sections are independently editable containers.
+- Three render modes exist: `RegistryView`, `CRView`, and `IntakeForm`, each with distinct edit/save and validation semantics.
+- `widget-data-path` supports both single dot-notation paths and a map of logical keys to store paths (multi-path binding).
+- Host applications supply a `dataSourceRequestHandler` and optional `hostContext`; the library never manages auth or CORS itself.
+- 22 default widgets are registered at import time; custom widgets register through `widgetRegistry` without modifying core code.
+- Conditional logic supports `show`, `hide`, `enable`, `disable`, and `require` actions with operators including `equals`, `notEquals`, `notEmpty`, `empty`, `greaterThan`, `lessThan`, `contains`, `notContains`.
+- Section saves produce structured `SectionChanges` objects containing `records` (old/new field values) and optional `section_files` (tagged uploads).
+- Supporting documents are defined at the section config level (`section-supporting-documents`) and are skipped during `IntakeForm` validation and file collection.
+- A `WidgetEventBus` + `useWidgetCascade` hook enables cross-widget reload/clear without direct component coupling.
+- `SectionBuilder`, `VisualBuilderPanel`, `JSONEditorPanel`, `SectionTree`, and `PropertyEditor` are provided as authoring/dev tooling for UI schemas.
+- Internationalization is host-owned: the host passes a `t` function; `translateUISchema` / `translateWidgetConfig` / `translatePanelConfig` utilities resolve label/placeholder/help-text keys before render.
+- Zod is a peer dependency used for schema validation via `widget-data-validation.zodSchema`.
+- The `geo-hierarchy` widget uses a split multi-path: `value` (write path for deepest selected level id) and `hierarchy` (read path for hydrating cascading selects).
+- The `id-authentication` widget initiates OIDC/provider auth and displays status, expiry, and foundational ID.
 
 ## Terminology introduced
 
 - **`@openg2p/registry-widgets`** — the npm package name for the Registry UI Widget Library.
-- **Section → Panel → Widget** — the three-level layout hierarchy used by the library.
-- **`RegistryView`** — render mode for viewing registry records with per-section edit and save producing old/new change sets.
-- **`CRView`** — render mode for read-only change-request review with audit trail (createdBy, approvedBy, dates).
-- **`IntakeForm`** — render mode for multi-section accordion intake with draft/locked state and structured submit payloads.
-- **`widget-data-path`** — schema field that binds a widget to one or more Redux store paths; supports single dot-notation or a logical-key map.
-- **multi-path binding** — a binding mode where a widget maps multiple logical keys to distinct store paths, used by `profile`, `geo-hierarchy`, `header-section`, and `id-authentication`.
-- **`widget-cascade`** — event bus mechanism that clears or reloads child option widgets when a parent widget value changes.
-- **`widget-data-options`** — schema field that encodes conditional show/hide/enable/disable/require logic.
-- **`dataSourceRequestHandler`** — host-provided callback that the library calls for all API-backed option loading; keeps auth and CORS in the host app.
-- **`widgetRegistry`** — plugin map from widget name strings to React components; extensible without changing core code.
-- **`useBaseWidget`** — core hook encapsulating state, validation, conditions, data sources, and formatting for all widgets.
-- **`SectionBuilder`** — development-time tooling for visually authoring UI schemas.
-- **`scores-display`** — widget showing sorted computed scores (type, value, time, triggering CR) for a registry record.
-- **`id-authentication`** — widget that initiates OIDC/provider authentication and displays status, expiry, and foundational ID.
-- **`register-lookup`** — widget for paginated search of another register to store a linked record ID.
-- **`geo-hierarchy`** — widget providing cascading geographic-level selects with optional multi-column layout.
+- **`RegistryView`** — render mode for viewing and section-level editing of a registry record, producing auditable old/new change sets.
+- **`CRView`** — render mode for read-only review of a change request, with old/new value comparison and audit trail.
+- **`IntakeForm`** — render mode for multi-section accordion intake of a new registrant, with draft/locked state and structured submit payloads.
+- **`SectionsContainer` / `SectionRenderer`** — top-level React components that accept a UI schema and render in one of the three modes.
+- **`widget-data-path`** — schema field specifying either a single dot-notation store path or a map of logical keys to store paths (multi-path binding).
+- **`widget-cascade`** — event-bus mechanism for clearing/reloading child option widgets when a parent widget value changes.
+- **`dataSourceRequestHandler`** — host-supplied callback that the library calls for all API-backed option/lookup fetches; host controls auth and CORS.
+- **`hostContext`** — string key/value map passed on `WidgetProvider`; lookup widgets merge it into request params.
+- **`SectionChanges`** — structured payload from section save: `records` (old/new field values) and optional `section_files` (tagged document uploads).
+- **`section_files`** — tagged upload container within `SectionChanges`; tagged as `_profile`, `_supporting_docs`, or `_direct_file`.
+- **`section-supporting-documents`** — section-level config slot defining document upload fields rendered as synthetic `file` widgets.
+- **`StoredDocumentRef`** — reference type used by the `file` widget to hydrate already-stored documents.
+- **`widgetRegistry`** — plugin registry mapping widget name strings to React components; custom widgets register here without modifying core.
+- **`WidgetEventBus` / `useWidgetCascade`** — event bus and hook for cross-widget cascade (reload/clear).
+- **`WidgetProvider`** — React context provider wrapping a form; accepts `dataSourceRequestHandler`, `schemaData`, `t`, `theme`, `hostContext`.
+- **`WidgetTheme`** — TypeScript type for CSS-variable-based theming passed through `WidgetProvider`.
+- **`translateUISchema` / `translateWidgetConfig` / `translatePanelConfig`** — utilities that resolve i18n keys in a schema before render using the host-supplied `t` function.
+- **`SectionBuilder` / `VisualBuilderPanel` / `JSONEditorPanel` / `SectionTree` / `PropertyEditor`** — dev tooling components for authoring UI schemas visually or as JSON.
+- **`parent-lookup`** — widget for paginated parent-record selection in a section hierarchy; merges `hostContext` into API params.
+- **`register-lookup`** — widget for paginated search of a linked register; stores the linked record id.
+- **`geo-hierarchy`** — widget providing cascading geographic level selects; uses split multi-path for write (`value`) vs read (`hierarchy`).
+- **`id-authentication`** — widget that initiates foundational ID authentication (OIDC/provider) and displays status and expiry.
+- **`header-section`** — display widget composing record image, name, functional ID, status, scores, and audit stamps via multi-path binding.
+- **`scores-display`** — display widget listing computed scores sorted by type, value, time, and triggering change request.
+- **`useBaseWidget`** — core hook encapsulating state, validation, conditions, data sources, and formatting for any widget.
 
 ## Cross-references
 
-- OpenG2P Registry staff portal (consumer of the widget library for intake, change-request, and register-view flows)
-- OpenG2P Registry change-request and approval flows (CRView integrates with these backend workflows)
-- Redux Toolkit (state management dependency)
-- React 19 (UI framework dependency)
-- Zod (peer dependency for schema-based validation)
-- react-i18next (example i18n provider compatible with the host `t` pattern)
-- MOSIP / foundational ID provider (referenced implicitly via `id-authentication` widget's OIDC auth flow)
-- Geo hierarchy / administrative division data API (consumed by the `geo-hierarchy` widget via host `dataSourceRequestHandler`)
+- OpenG2P Registry staff portal (consumer of the widget library for registry, change-request, and intake flows)
+- Registry change-request and approval workflows (integrated with `CRView` and section-save CR pipeline)
+- OpenG2P geo hierarchy / location services (consumed by `geo-hierarchy` widget via `levelsEndpoint` + `valuesEndpoint`)
+- Foundational ID / MOSIP or other OIDC providers (consumed by `id-authentication` widget)
+- Registry intake forms and beneficiary data capture (powered by `IntakeForm` mode)
+- Miro architecture diagram referenced for visual architecture overview
 
 ## Notes for synthesis
 
-- The library is described entirely in documentation prose; no package.json, source files, or OpenAPI spec is present in this source. Confidence in specific widget names and schema fields is high (directly stated), but internal implementation details are only visible from the code itself.
-- The Miro board URL is embedded but not accessible from `raw/`; the architecture section summarises the diagram textually, so no information is lost.
-- The source references "register-specific beneficiary data" and "program-specific schemas" without specifying which programs or registers — the entity synthesis pass should note this as an open area.
-- `id-authentication` uses "OIDC/provider auth" — the specific OIDC provider (MOSIP e-Signet or similar) is not named here; cross-referencing with MOSIP integration docs would clarify.
-- The distinction between `RegistryView` section-level saves (producing old/new change sets) and the backend CR pipeline is noted as an "integration point" but not fully specified — a flow page would be needed to document the full path.
+- The source references a Miro board URL for the architecture diagram but the diagram content is not reproduced in the text; the synthesis pass cannot extract structural detail from it.
+- The source does not identify which npm registry or repository hosts `@openg2p/registry-widgets`, nor does it cite a version number or release status; these should be resolved from the repos source.
+- The source is entirely self-contained documentation of the widget library; it does not describe the backend APIs that the host `dataSourceRequestHandler` must call — those contracts live elsewhere in the registry spec.
+- `widget-cascade` and `useWidgetCascade` are described functionally but the exact event schema (event names, payload shape) is not specified in this source.
+- The source states React 19 is used, which is an unusually recent version; worth flagging for the entity page in case this has compatibility implications for host applications.

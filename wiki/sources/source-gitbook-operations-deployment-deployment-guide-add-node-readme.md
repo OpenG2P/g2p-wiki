@@ -1,66 +1,62 @@
 ---
-title: Add Node to OpenG2P RKE2 Cluster
+title: Add Node to RKE2 Cluster
 type: source
 slug: source-gitbook-operations-deployment-deployment-guide-add-node-readme
 sources:
   - gitbook/operations/deployment/deployment-guide/add-node/README.md
 related: []
 tags:
+  - operations
   - deployment
   - kubernetes
   - rke2
-  - operations
   - infrastructure
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-09-13T00:00:00.000Z
+updated: 2026-09-13T00:00:00.000Z
 confidence: high
-source_hash: 9b61347b2480706434a503e24c05a4c2aaac35411009f26befb0afffddaf8613
+source_hash: 3946e8f11a962df366e6d6da82f144694e82d6625c11bd0610b19e3905dc29f3
 source_urls:
   - >-
     https://docs.openg2p.org/latest/operations/deployment/deployment-guide/add-node
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/deployment-guide/add-node/README.md` — part of the OpenG2P operations deployment guide, sourced from the `openg2p-deployment` repository's `automation/add-node/` directory.
+GitBook page at `gitbook/operations/deployment/deployment-guide/add-node/README.md`, part of the OpenG2P operations/deployment documentation.
 
 ## Summary
 
-This guide covers adding a new Ubuntu 24.04 node to an existing OpenG2P RKE2 cluster using a laptop-side orchestrator script (`openg2p-add-node.sh`). The operator runs the script without sudo from their admin laptop; the script SSHes into the new node, stages join scripts, and installs RKE2 as either a worker or server (control-plane) node. The process has five phases: optionally provision a VM on AWS, configure `add-node-config.yaml` with SSH and cluster join parameters, optionally probe SSH connectivity, execute the join, and verify with `kubectl get nodes`. A companion script (`openg2p-remove-node.sh`) handles graceful removal — cordon, drain, delete — with a confirmation prompt unless `--yes` is passed.
+This guide describes the laptop-orchestrated process for adding a new Ubuntu 24.04 node to an existing OpenG2P RKE2 Kubernetes cluster. The operator runs a shell script (`openg2p-add-node.sh`) from their admin laptop without `sudo`; the script SSHes into the target node and executes the join steps remotely under passwordless sudo. The new node can join as either a worker (most common) or a server (HA control-plane expansion). Configuration is supplied via `add-node-config.yaml`, which can be automatically populated from an optional AWS provisioning step. A companion `openg2p-remove-node.sh` handles graceful removal with cordon/drain/delete and an explicit confirmation prompt.
 
 ## Key claims
 
-- The orchestrator script runs on the **admin laptop without sudo**; passwordless sudo is required only on the **remote node**.
-- Running the old on-node script with `sudo` on an Ubuntu 22.04 laptop incorrectly fails the OS check — the Ubuntu 24.04 check now executes on the remote node only.
-- New nodes must run Ubuntu Server 24.04 LTS amd64 with at least 16 vCPU, 64 GB RAM, and 128 GB disk (matching cluster compute minimums).
-- The new node must be on the same VPC as the cluster and must have TCP port 9345 open to a control-plane private IP.
-- `server_url` must be formatted exactly as `https://<private-ip>:9345` with no trailing slashes.
-- The join flow stages files to `/tmp/openg2p-add-node` on the remote node, then runs: validate → apt tools → ufw → RKE2 install → cluster join → verify.
-- `--dry-run` probes SSH and prints what would be staged/run without making any changes; `--force` re-runs remote steps by clearing idempotency markers.
-- Laptop-side logs are written to `automation/add-node/logs/add-node-*.log`.
-- AWS provisioning (optional) writes `aws/provision-output.yaml` which is automatically overlaid onto `add-node-config.yaml` to supply SSH and IP fields.
-- Node removal requires `primary_ssh_*` config fields pointing to a control-plane; after script completion, manual RKE2 cleanup commands are printed for the removed machine.
+- The orchestration runs entirely from the admin laptop over SSH; the operator must NOT use `sudo` on the laptop — the Ubuntu 24.04 OS check runs on the remote node, not locally.
+- New nodes must run Ubuntu Server 24.04 LTS amd64, meet minimum compute specs (16 vCPU / 64 GB RAM / 128 GB disk), be in the same VPC as the cluster, and have TCP 9345 open to a control-plane private IP.
+- The join script stages files to `/tmp/openg2p-add-node` on the new node, then executes: validate → apt tools → ufw → RKE2 install/join → verify.
+- `server_url` must be formatted exactly as `https://<private-ip>:9345` with no trailing slash.
+- Source code lives in `automation/add-node/` within the `openg2p-deployment` GitHub repository.
+- An optional AWS provisioning sub-flow (`openg2p-aws-provision.sh`) creates the EC2 instance and writes `aws/provision-output.yaml`, which the join script automatically overlays to supply SSH and IP fields.
+- The remove-node script requires `primary_ssh_*` fields in config, asks for confirmation before cordoning/draining/deleting, and accepts `--yes` / `-y` to skip the prompt for CI use.
+- `--dry-run` probes SSH and prints what would be staged/run without making changes; `--force` re-runs remote steps by clearing markers on the node.
+- Laptop logs are written to `automation/add-node/logs/add-node-*.log`.
 
 ## Terminology introduced
 
-- **RKE2** — Rancher's Kubernetes distribution used as the OpenG2P cluster engine; nodes join via token at `https://<control-plane>:9345`.
-- **`rke2-server`** — the RKE2 role for a control-plane node; `rke2-agent` is implied for workers.
-- **`node_role`** — config field accepting `worker` (most common) or `server` (HA control-plane expansion).
-- **`rke2_token`** — the cluster join secret retrieved from `/var/lib/rancher/rke2/server/node-token` on an existing control-plane.
-- **`--probe`** — script flag that only tests SSH connectivity and passwordless sudo without joining.
-- **`--force`** — script flag that clears remote idempotency markers to allow re-running join steps.
-- **`aws/provision-output.yaml`** — auto-generated file from the AWS provisioning sub-step; overlaid as config input for the join script.
+- **RKE2** — Rancher's Kubernetes Engine 2; the Kubernetes distribution used by OpenG2P clusters.
+- **worker node** — a Kubernetes node that runs workloads but does not participate in control-plane management.
+- **server node** — an RKE2 control-plane node; adding one expands the HA control-plane.
+- **node-token** — the RKE2 cluster join secret, retrieved from `/var/lib/rancher/rke2/server/node-token` on a control-plane.
+- **provision-output.yaml** — AWS provisioning output file that auto-supplies SSH host, user, key, private IP, and instance name to the join script.
+- **passwordless sudo** — required on the remote node for the laptop orchestrator to execute privileged steps without a password prompt.
 
 ## Cross-references
 
 - `openg2p-deployment` repository, `automation/add-node/` directory
-- AWS add-node provisioning sub-guide (`aws-provisioning.md`)
-- OpenG2P prerequisites and procurement guide (compute minimums for the four VMs)
+- AWS add-node provisioning sub-guide (sibling page `aws-provisioning.md`)
+- Prerequisites & Procurement page (referenced for compute minimums)
 - Legacy manual guide: "Adding and Removing Nodes in Cluster"
-- Nginx upstream and Istio ingress (post-install optional steps)
 
 ## Notes for synthesis
 
-- The hardware minimums reference "the four VMs" from the prerequisites/procurement page — synthesis should link to that entity or concept page when available.
-- The guide is explicitly laptop-orchestrated; this is a deliberate design decision (run from admin laptop, not from within the cluster) worth capturing in any entity page for the deployment automation tooling.
-- Port 9345 is the RKE2 supervisor API port — distinct from the Kubernetes API (6443); this distinction matters for firewall/SG configuration and may be worth a note in any networking concept page.
-- The `--yes` / `-y` flag for remove-node is called out specifically for CI/automation contexts, suggesting this script is intended for both human-operated and pipeline-driven removal workflows.
+- This guide is tightly scoped to the operational procedure; it does not describe the overall cluster topology or how many nodes a standard deployment uses — that context lives in the prerequisites/procurement docs.
+- The `--force` flag clears "markers" on the remote node to allow re-running steps, but the guide does not define what those markers are or where they are stored; this is a gap worth noting for the entity page on `openg2p-deployment`.
+- The guide references a `vpc_subnet` and `wireguard_subnet` in the config YAML but does not explain their purpose in the join flow; synthesis of the broader deployment entity should clarify whether WireGuard is a mandatory dependency.

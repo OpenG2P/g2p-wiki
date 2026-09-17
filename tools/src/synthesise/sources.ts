@@ -226,12 +226,33 @@ export async function synthesiseSources(): Promise<void> {
   let skipped = 0;
   let failed = 0;
 
-  for (const job of jobs) {
-    const r = await synthesiseOne(job, system);
-    if (r === "written") written++;
-    else if (r === "skipped") skipped++;
-    else failed++;
+  // Each job is independent: it reads one input, spawns its own `claude`
+  // subprocess, and writes its own file — no shared state, no ordering
+  // dependency. Running them one at a time made wall time (changed pages) ×
+  // (5-20s), which dominates a run after a docs pull touches many files. A
+  // bounded worker pool cuts that by roughly the pool size.
+  //
+  // Kept deliberately small by default: every worker is a concurrent `claude`
+  // CLI invocation, and the subscription rate-limits before the machine does.
+  // Raise SYNTH_CONCURRENCY if your limits allow; set it to 1 for the old
+  // strictly-sequential behaviour.
+  const poolSize = Math.max(1, Math.min(Number(process.env.SYNTH_CONCURRENCY ?? 4) || 4, jobs.length || 1));
+  if (poolSize > 1) info(`Running ${poolSize} synthesis workers in parallel (SYNTH_CONCURRENCY).`);
+
+  let next = 0;
+  async function worker(): Promise<void> {
+    // `next++` is atomic here — JS is single-threaded and there is no await
+    // between the read and the increment, so no two workers claim the same job.
+    for (;;) {
+      const i = next++;
+      if (i >= jobs.length) return;
+      const r = await synthesiseOne(jobs[i], system);
+      if (r === "written") written++;
+      else if (r === "skipped") skipped++;
+      else failed++;
+    }
   }
+  await Promise.all(Array.from({ length: poolSize }, () => worker()));
 
   const stale = await deleteStalePages(jobs);
 

@@ -1,5 +1,5 @@
 ---
-title: 'Infrastructure Automation: Production Deployment README'
+title: Production Infrastructure Automation (README)
 type: source
 slug: >-
   source-gitbook-operations-deployment-infrastructure-setup-production-automation-readme
@@ -11,89 +11,90 @@ tags:
   - deployment
   - infrastructure
   - automation
-  - production
   - kubernetes
+  - production
   - rke2
   - wireguard
   - nginx
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-09-13T00:00:00.000Z
+updated: 2026-09-13T00:00:00.000Z
 confidence: high
-source_hash: 77ff2a74726aeb201393a58bbc32c574dfc41d633e0bc4d693b8ebc39dde3242
+source_hash: 7e75c46f7e9a71d1e9a8ec5c4fbdc6566278ba51e6057a8e06988040d7ee21b7
 source_urls:
   - >-
     https://docs.openg2p.org/latest/operations/deployment/infrastructure-setup/production-automation
 ---
 ## Origin
 
-GitBook page at `operations/deployment/infrastructure-setup/production-automation/README.md` in the OpenG2P documentation repository, describing the production infrastructure automation script and its operating model.
+GitBook page at `gitbook/operations/deployment/infrastructure-setup/production-automation/README.md`, part of the OpenG2P operations/deployment documentation.
 
 ## Summary
 
-The production automation provisions the OpenG2P platform across three role-specialised Ubuntu 24.04 VMs — Reverse Proxy, Compute, and Storage — from an admin laptop using a single orchestrator script (`openg2p-prod.sh`). The Compute node runs RKE2 Kubernetes with Istio, Rancher (local auth), Prometheus/Grafana, and OpenTelemetry/Loki; the Reverse Proxy runs Nginx and Wireguard; the Storage node runs NFS and host PostgreSQL 16. The script is idempotent and resumable, tracking completed phases via state markers on both the laptop and each node. After infrastructure is up, the script optionally scaffolds one OpenG2P environment (namespace, Rancher Project, Istio Gateway, external-PG secret, Helm repos) via an SSH tunnel — but Commons charts must be installed separately from the Rancher UI. A fourth Backup node is required for production but is set up by separate backup automation.
+This document describes the production deployment automation for the OpenG2P platform, which provisions three role-specialised Ubuntu 24.04 VMs — Reverse Proxy, Compute (Kubernetes), and Storage — from an admin's laptop using a single orchestrator script (`openg2p-prod.sh`). The automation is idempotent and resumable, with completed steps tracked via state markers on each node (`/var/lib/openg2p/deploy-state/`) and laptop-side markers under `automation/production/.state/`. Installation runs in 25–40 minutes and ends with one OpenG2P environment scaffolded (namespace, Rancher Project, Istio Gateway, external-PG secret, Helm repos); Commons (`openg2p-commons-base` + `openg2p-commons-services`) is explicitly out of scope and must be installed from the Rancher UI separately. A fourth Backup node is required for production but is set up by a separate backup automation tool.
 
 ## Key claims
 
-- The orchestrator runs entirely from the admin's laptop via bash + ssh + rsync — no extra agent is deployed to the nodes.
-- Three VMs are provisioned: **Reverse Proxy** (Nginx + Wireguard), **Compute** (RKE2 + Istio + Rancher + monitoring + logging), **Storage** (NFS + host PostgreSQL 16). A fourth **Backup** node is required for production but handled by separate automation.
-- Channel separation: admin tools (Rancher) are reachable only over Wireguard VPN (private channel); citizen-facing services use the public channel.
-- Rancher uses **local authentication** — no external SSO. Additional admin users are created directly in Rancher. The apps' Keycloak is a separate per-environment identity provider.
-- Idempotency is implemented at two levels: laptop-side orchestrator markers in `automation/production/.state/orchestrator/*.done`, and node-side markers in `/var/lib/openg2p/deploy-state/*.done`. Re-running skips completed phases; `--force` re-runs all.
-- Stale laptop-side markers from a re-provisioned VM set cause the orchestrator to silently skip all phases and print "SETUP COMPLETE" in seconds. Cleared with `--reset-laptop`. From v1.x, the orchestrator announces pre-existing markers at startup.
-- Two config files: `prod-config.yaml` (operator-authored, flat YAML with `[USER]`, `[CUSTOMER]`, `[AWS]` tags) and `provision-output.yaml` (auto-written by the AWS provisioner as an overlay whose keys win).
-- The environment scaffolding stage runs over an SSH tunnel to compute — Wireguard is **not** required for this stage. It prepares namespace, Rancher Project, Istio Gateway, external-PG secret, and two Helm ClusterRepos (`openg2p`, `openg2p-gitlab`). It does **not** install Commons.
-- Commons (`openg2p-commons-base` + `openg2p-commons-services`) must be installed from the **Rancher UI only**, after scaffolding.
-- TLS certs are customer-supplied and uploaded from the admin's laptop at install time; no local CA is generated.
-- Optional AWS provisioning (`automation/production/aws/`) creates the three VMs and writes `provision-output.yaml` with IPs and SSH paths.
-- Total runtime: 25–40 minutes for infrastructure, plus a few minutes for environment scaffolding.
-- Wireguard PostUp rules must be inserted at the top of the `FORWARD` chain (`-I FORWARD 1`) — appending them (`-A FORWARD`) causes them to fall after ufw's drop policy, silently blocking forwarded traffic (laptop → private subnet) while INPUT traffic continues working.
-- The PostgreSQL superuser password is auto-generated at install time, saved to `/etc/openg2p/secrets/postgres-superuser.env` on the storage node (root-owned, mode `0600`), and also printed in the orchestrator's completion summary. The environment stage reads it automatically over SSH.
-- Uninstall is two-scoped: `openg2p-prod-env-uninstall.sh` resets environment scaffolding only (platform intact); `openg2p-prod-uninstall.sh` wipes the full platform off the VMs. Neither touches Postgres data unless `--purge-data` is passed.
-- Preflight (`--preflight`) runs resource and network checks in parallel on all three nodes before installation; `--validate-certs` checks TLS cert files locally on the laptop.
-- Technology stack: RKE2 v1.33.6, Istio 1.24.1 (via `istioctl`), Helm v3.17.3, Helmfile v1.1.0, Rancher 2.12.3, Rancher monitoring 105.0.0 (Prometheus + Grafana), OpenTelemetry + Grafana Loki, NFS-CSI driver v4.7.0, Wireguard, PostgreSQL 16. OS: Ubuntu Server 24.04 LTS on all nodes.
-- On macOS, `dig` bypasses the system resolver; use `dscacheutil -q host -a name <hostname>` to verify DNS resolution through Wireguard.
+- The production automation provisions exactly three VMs: **Reverse Proxy** (Nginx + Wireguard), **Compute** (RKE2 Kubernetes, Istio, Rancher, Prometheus/Grafana, OpenTelemetry/Loki), and **Storage** (NFS + host PostgreSQL 16). The Backup node is a fourth, required production VM set up by separate automation.
+- The orchestrator (`openg2p-prod.sh`) runs entirely from the admin's laptop using bash, ssh, and rsync — no server-side agent or separate control-plane machine required.
+- Idempotency is dual-layer: laptop-side `.state/orchestrator/*.done` markers track which phases were issued; per-node `/var/lib/openg2p/deploy-state/*.done` markers skip already-complete sub-steps when a role script is re-invoked.
+- Stale laptop-side markers (e.g., after re-provisioning VMs while reusing the same `prod-config.yaml`) will silently cause the orchestrator to skip all phases and print "SETUP COMPLETE" on bare machines. `--reset-laptop` clears them.
+- The RP uses a **single-NIC topology**; channel separation (public citizen-facing vs. private admin) is enforced by firewall and Nginx allowlist, not by physical interfaces.
+- Rancher uses **local authentication only** — no SSO. Keycloak is a per-environment, per-application identity provider installed separately with Commons, not a Rancher login mechanism.
+- The environment scaffolding stage (phase 5) reaches the Kubernetes API via an SSH tunnel to the compute node; Wireguard is not required for scaffolding but is required for subsequent Rancher UI access and day-2 `kubectl`.
+- Commons is explicitly **not** installed by the orchestrator. It must be installed from the Rancher UI (`openg2p-commons-base` then `openg2p-commons-services`) after scaffolding.
+- The external-PostgreSQL secret (`commons-postgresql`) is prepared automatically during environment scaffolding by reading the auto-generated password from the Storage node over SSH; no manual copy is needed.
+- Wireguard `PostUp` forwarding rules must use `-I FORWARD 1` (insert at top) rather than `-A FORWARD` (append), or ufw's default drop policy silently blocks forwarded traffic while INPUT traffic to the RP's private IP continues to work (causing a confusing partial failure mode).
+- On macOS, `dig` bypasses the system resolver; `dscacheutil -q host` must be used to verify DNS resolution through Wireguard.
+- Two config files govern the install: operator-authored `prod-config.yaml` (keys tagged `[USER]`, `[CUSTOMER]`, `[AWS]`) and auto-generated `provision-output.yaml` (written by the AWS provisioner as an overlay; keys in it take precedence).
+- The orchestrator publishes a completion summary to `automation/production/setup-output/SETUP-SUMMARY.txt` including the Rancher admin password and Wireguard peer config paths.
+- TLS certificates are customer-supplied (real CA); no local CA is generated. Wildcard certs (`*.<domain>`) are recommended so they also cover per-environment service hostnames.
+- Phase sequence (5 phases, run in order): Storage phase 1 → Compute phase 1 → Reverse Proxy phase 1 → Compute phase 2 (helmfile sync) → Environment scaffolding (SSH tunnel, laptop-side).
+- OpenTelemetry + Grafana Loki replaces the older Fluentd/OpenSearch log pipeline for cluster-wide logging.
+- The uninstall script (`openg2p-prod-uninstall.sh`) wipes the OpenG2P installation off the VMs but preserves the VMs themselves and, by default, PostgreSQL data and NFS export contents on the Storage node (`--purge-data` required to delete those).
+- Citizen-facing public domains and public 80/443 are explicitly out of scope for this automation; they are a separate step.
 
 ## Terminology introduced
 
-- **Reverse Proxy (RP)** — the VM running Nginx (admin TLS termination) and Wireguard (VPN server); the entry point for the private channel.
-- **Compute node** — the VM running RKE2 Kubernetes, Istio, Rancher, monitoring, and logging.
-- **Storage node** — the VM running NFS and host PostgreSQL 16.
-- **Backup node** — a fourth required-for-production VM set up by separate backup automation; not provisioned by this orchestrator.
-- **Private channel** — admin access path through Wireguard VPN to Rancher and other management tooling.
-- **Public channel** — citizen-facing service path; opening public 80/443 is a separate step not covered by this automation.
-- **Environment scaffolding** — the automated preparation of a Kubernetes namespace, Rancher Project, Istio Gateway, external-PG secret, and Helm ClusterRepos for one OpenG2P environment. Does not install Commons.
-- **Commons** — `openg2p-commons-base` + `openg2p-commons-services` Helm charts; the shared service layer installed from the Rancher UI on top of scaffolded environments.
-- **`prod-config.yaml`** — the single flat YAML config file the operator authors, with keys tagged `[USER]`, `[CUSTOMER]`, or `[AWS]`.
-- **`provision-output.yaml`** — auto-written by the AWS provisioner, loaded as an overlay over `prod-config.yaml` with higher precedence.
-- **State markers** — files in `/var/lib/openg2p/deploy-state/*.done` (nodes) and `automation/production/.state/orchestrator/*.done` (laptop) that record completed phases for idempotency.
-- **Local authentication (Rancher)** — Rancher's built-in user store; the production automation configures Rancher with local auth only, not external SSO.
-- **`install_environment`** — config toggle (`true`/`false`) that controls whether the orchestrator runs environment scaffolding after infrastructure. Defaults to `true`.
-- **`wg_peer_dns`** — optional config key to push a DNS resolver into all Wireguard peer configs, useful for split-horizon DNS environments.
-- **`admin_cidr`** — config key for the firewall allowlist restricting access to the Wireguard and admin ports; defaults to `0.0.0.0/0`.
+- **Reverse Proxy (RP)** — the VM role running Nginx + Wireguard; the entry point for both public and admin traffic.
+- **Compute** — the VM role running RKE2 Kubernetes + Istio + Rancher + monitoring + logging.
+- **Storage** — the VM role running host PostgreSQL 16 + NFS server.
+- **Backup** — the fourth VM role (required for production), provisioned by separate backup automation, not this script.
+- **Private channel** — admin-only traffic path through Wireguard VPN to the RP's private IP, used for Rancher and day-2 `kubectl`.
+- **Public channel** — citizen-facing traffic; not opened by this automation (out of scope).
+- **Environment scaffolding** — the set of Kubernetes/Rancher objects (namespace, Rancher Project, Istio Gateway, external-PG secret, Helm ClusterRepo) installed by phase 5 of the orchestrator; does not include Commons or product modules.
+- **Commons** — `openg2p-commons-base` + `openg2p-commons-services` Helm charts; installed from Rancher UI only, not by the orchestrator.
+- **Local authentication (Rancher)** — Rancher's built-in user store; admin users created directly in Rancher, no external SSO.
+- **`--reset-laptop`** — orchestrator flag that clears laptop-side `.state/` markers without touching the nodes.
+- **`--purge-data`** — uninstall flag that deletes PostgreSQL data dir and NFS export contents on the Storage node (irreversible).
+- **`prod-config.yaml`** / **`provision-output.yaml`** — the two config files; the latter is an overlay from the AWS provisioner whose keys win on conflict.
+- **`wg_peer_dns`** — optional config key to push a DNS resolver IP to Wireguard peers; must reside inside `wg_subnet` or `private_subnet`.
+- **`install_environment`** — boolean config switch; `true` (default) runs environment scaffolding after infrastructure; `false` stops after infra.
 
 ## Cross-references
 
-- OpenG2P Deployment Architecture (production-minimum and channel-separation model)
-- Single-Node Automation (simpler counterpart for sandboxes)
-- Prerequisites & Procurement page (compute, DNS, TLS, access, firewall checklist)
-- Environment Setup (multi-node) — for Commons install, multi-environment, and uninstallation details
-- AWS Provisioning (optional VM creation step)
-- Backups automation (Backup node setup, separate from this orchestrator)
-- openg2p-deployment GitHub repository (`automation/production/`)
-- Rancher cluster manager
-- RKE2 (Rancher Kubernetes Engine 2)
-- Istio service mesh
-- Wireguard VPN
-- Grafana Loki (logging backend)
-- OpenTelemetry (log pipeline agent)
-- NFS-CSI driver
-- Helmfile
+- OpenG2P Deployment Architecture (`openg2p-deployment-model.md`) — covers deployment models (Sandbox, Production Minimum, Production High-Availability) and channel separation.
+- Single-Node Automation — simpler counterpart for sandboxes; shares code patterns with the production orchestrator.
+- Backup Automation (`../../backups/`) — separate tooling for the fourth (Backup) node, required for production.
+- Environment Setup multi-node (`environment-setup-multi-node.md`) — the stage after infrastructure; covers Commons install, multi-environment setups, and uninstall of environment scaffolding.
+- Prerequisites & Procurement (`prerequisites-procurement.md`) — compute sizing, DNS records, TLS certificate requirements, firewall rules.
+- AWS Provisioning (`aws-provisioning.md`) — optional step to provision the three VMs on AWS before running the orchestrator.
+- DNS & TLS Certificates (`deployment-guide/dns-and-certificates.md`) — wildcard vs. per-FQDN trade-offs.
+- `openg2p-deployment` GitHub repository — source code under `automation/production/`.
+- RKE2 (Rancher Kubernetes Engine 2) — the Kubernetes distribution installed on the Compute node.
+- Istio — service mesh installed on Compute via `istioctl` + helmfile.
+- Rancher — cluster manager installed on Compute with embedded Postgres, local authentication.
+- Wireguard — VPN server installed on the Reverse Proxy node for private-channel access.
+- NFS-CSI driver — default StorageClass (`nfs-csi`) on the cluster, backed by the Storage node's NFS export.
+- Helmfile — drives platform component installs (Istio, Rancher, monitoring, logging) on Compute phase 2.
+- OpenTelemetry + Grafana Loki — cluster-wide log pipeline (replaces Fluentd/OpenSearch).
+- Prometheus + Grafana — monitoring stack (Rancher monitoring 105.0.0).
+- Keycloak — per-environment identity provider for OpenG2P applications (not Rancher's login; installed separately with Commons).
 
 ## Notes for synthesis
 
-- The document explicitly defers several items as "out of scope" for the current automation: Commons install (Rancher UI only), product modules (Registry, PBMS, SPAR, G2P Bridge), citizen-facing public channel setup, local Docker registry, local Git, air-gap operation, and backup automation. These represent deliberate phasing decisions, not gaps.
-- The Wireguard `PostUp` `-I FORWARD 1` vs `-A FORWARD` distinction is a documented known-problem with a hot-fix procedure — worth capturing in any entity page for the Reverse Proxy or Wireguard component.
-- The macOS `dig`-bypasses-resolver behaviour is called out twice in the document (DNS verification and Wireguard troubleshooting), suggesting it is a recurring operator pain point.
-- The stale `.state/` markers footgun (orchestrator skips everything on re-provisioned VMs) is documented with both a detection signal ("finishes in seconds", announces pre-existing markers from v1.x) and a recovery command (`--reset-laptop`). This is a significant operator UX concern worth surfacing in a playbook or concept page on idempotency.
-- The source does not specify which version of the `openg2p-deployment` repo or commit SHA this documentation corresponds to; version numbers in the tech stack table (RKE2 v1.33.6, Rancher 2.12.3, etc.) are the most specific version anchors available.
-- The separation of Rancher's local auth from the apps' Keycloak is emphasised repeatedly — this is a common source of confusion for operators expecting SSO everywhere.
+- The document makes a clear and repeated distinction between infrastructure (this automation) and application layers (Commons, product modules) — useful for any entity page on the deployment pipeline to capture this layered responsibility model.
+- The dual-layer idempotency design (laptop markers + node markers) is architecturally non-obvious and worth capturing in any entity page on the production orchestrator; the "silent skip on stale markers" failure mode is a known sharp edge explicitly called out.
+- The Wireguard `PostUp` `-I FORWARD 1` vs. `-A FORWARD` gotcha is a specific operational footgun with a non-obvious symptom (partial connectivity — INPUT works, forwarding silently drops); worth noting in any operational entity page.
+- The document is self-consistent; no internal contradictions detected.
+- The technology stack table provides specific version numbers (RKE2 v1.35.8+rke2r1, Istio 1.24.1, Helm v3.17.3, Helmfile v1.1.0, Rancher 2.15.1, NFS-CSI v4.7.0, PostgreSQL 16) that should be treated as point-in-time and not hardcoded in entity pages — point at this source instead.
+- The explicit "Out of scope" list (Commons, product modules, public channel, local Docker registry, local Git, air-gap, backup) is valuable for synthesis: it defines the boundary of what production scaffolding covers.

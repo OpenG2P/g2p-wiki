@@ -1,36 +1,29 @@
 ---
-title: G2P Bridge Architecture — Core and Connectors
+title: G2P Bridge Architecture — Core vs Connectors
 type: comparison
 slug: comparison-g2p-bridge-architecture
 sources:
   - raw/repos/g2p-bridge/README.md
   - raw/repos/g2p-bridge/core/api-docs/generated/openapi.json
-  - >-
-    raw/repos/g2p-bridge/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/__init__.py
-  - >-
-    raw/repos/g2p-bridge/core/bene-portal-api/src/openg2p_g2p_bridge_bene_portal_api/controllers/__init__.py
-  - >-
-    raw/repos/g2p-bridge/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/__init__.py
   - raw/repos/g2p-bridge-connectors/README.md
 related:
-  - concept-disbursement-lifecycle
-  - concept-openg2p-modules
-  - concept-openg2p-stack
   - entity-g2p-bridge
   - entity-g2p-bridge-connectors
-  - source-gitbook-g2p-bridge-readme
-  - source-gitbook-g2p-bridge-versions
-  - source-gitbook-g2p-bridge-deployment-helm-charts
-  - source-gitbook-g2p-bridge-deployment-onboarding-partners
+  - concept-openg2p-modules
+  - concept-partner-signing
+  - concept-openg2p-deployment
+  - concept-openg2p-stack
 tags:
-  - g2p-bridge
-  - architecture
-  - comparison
+  - bridge
   - connectors
-  - monorepo
+  - architecture
   - disbursement
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - spar
+  - bank
+  - payment
+  - monorepo
+created: 2026-09-13T00:00:00.000Z
+updated: 2026-09-13T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
@@ -38,57 +31,52 @@ source_urls:
   - >-
     https://github.com/OpenG2P/g2p-bridge/blob/4bcae93fcd9b7c82f280f189c8f52441ff07e36b/core/api-docs/generated/openapi.json
   - >-
-    https://github.com/OpenG2P/g2p-bridge/blob/4bcae93fcd9b7c82f280f189c8f52441ff07e36b/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/__init__.py
-  - >-
-    https://github.com/OpenG2P/g2p-bridge/blob/4bcae93fcd9b7c82f280f189c8f52441ff07e36b/core/bene-portal-api/src/openg2p_g2p_bridge_bene_portal_api/controllers/__init__.py
-  - >-
-    https://github.com/OpenG2P/g2p-bridge/blob/4bcae93fcd9b7c82f280f189c8f52441ff07e36b/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/__init__.py
-  - >-
     https://github.com/OpenG2P/g2p-bridge-connectors/blob/811d31fd753afb59d7125905aac05e7b8188f3dc/README.md
 ---
 ## Purpose
 
-This page answers: how do the G2P Bridge core (`g2p-bridge` monorepo) and the connector layer (`g2p-bridge-connectors` sister repo) divide responsibilities, and what is the intended extension mechanism for deployment-specific customisation?
+This page answers: how do G2P Bridge core and G2P Bridge Connectors divide responsibilities, and how does a deployer customise a Bridge deployment for a national bank or local SPAR without forking the versioned platform?
 
 ## Cluster
 
-- [[entity-g2p-bridge]] — the versioned, stable Bridge core: Partner API (envelope/disbursement lifecycle, MT940 upload), Bene Portal API (beneficiary self-service), Celery workers (async bank processing), Example Bank (reference bank simulator), Docker images, and Helm chart — all in one consolidated monorepo.
-- [[entity-g2p-bridge-connectors]] — the pluggable adapter layer: six connector types (bank, mapper/SPAR, notification, geo-resolver, agency-allocator, warehouse-allocator), each as an independent Python package with an abstract interface and a reference implementation.
-- **Example Bank** — a third component within the core monorepo: a reference simulator of a compliant sponsor bank API. Not a connector — it IS the bank-side endpoint that bank connectors call against. Used for development, testing, and demonstrations without a real bank.
+- [[entity-g2p-bridge]] — the versioned, stable core platform: disbursement envelope and disbursement lifecycle management, async Celery processing, MT940 reconciliation, and three API surfaces (Partner API for PBMS callers, Bene Portal API for beneficiaries, Example Bank API as a bank-contract reference). Adopters do not fork this repo.
+- [[entity-g2p-bridge-connectors]] — the deployment-variant layer: Python abstract base classes (interfaces) and reference implementations for bank integration, SPAR/mapper ID resolution, notifications, geo resolution, agency allocation, and warehouse allocation. Adopters extend or replace these without touching core.
 
 ## How they fit together
 
-The Bridge core defines abstract connector interfaces and dispatches to them at runtime via config-driven dotted-class-path resolution in env vars. [[entity-g2p-bridge-connectors]] ships reference implementations of those interfaces; a deployment operator chooses to use the reference implementations as-is or replace them with country-specific custom implementations.
+The Bridge core defines connector interfaces as abstract Python base classes. The `g2p-bridge-connectors` repo ships reference implementations. The Celery worker image is the integration point: the standard Bridge Celery image is extended per deployment with chosen connector packages installed via pip. Active implementations are selected by environment variable (dotted class path, e.g. `BANK_CONNECTOR_IMPLS={"EXAMPLE_BANK": "openg2p_g2p_bridge_connectors.bank.ExampleBankConnector"}`), not by code. Custom connectors depend only on the interface package from this repo, not on Bridge core.
 
-The extension mechanism is an image-layer pattern:
-1. The Bridge publishes a versioned Celery Docker image.
-2. An operator writes a custom connector class implementing the relevant abstract interface.
-3. The operator packages it and builds a derived image: `FROM g2p-bridge/celery:<version>` + `pip install <custom-connector>`.
-4. The Helm values file for the Celery deployment selects the active implementation via env vars.
+```
+PBMS  →  Bridge Partner API  (programme JWT auth)
+                ↓
+        Bridge Celery Beat   (scheduler)
+                ↓
+        Bridge Celery Worker (payment orchestration)
+          ↙          ↓              ↘
+BankConnector   SPARMapper    NotificationConnector
+     ↓               ↓                  ↓
+Sponsor Bank   SPAR (ID→Account)       Novu
+```
 
-The Bridge core code never changes for a connector change. No forking. No PR to the core repo. The active connector set is visible from env vars in the Helm release — auditable by operators.
+Bridge also signs its own outbound SPAR resolve requests using a PKCS#12 keypair loaded by the `SPARMapper` connector — see [[concept-partner-signing]]. Reconciliation closes the loop: after the bank processes a batch, the PBMS uploads an MT940 bank statement to Bridge via `POST /upload_mt940`, which triggers async reconciliation via a Celery task.
 
-The connector packages also export their DTOs (request/response types), so a custom connector package can depend on `g2p-bridge-connectors` for the interface contract without depending on the core. This makes interface versioning explicit.
+Keyed connectors (bank, geo) dispatch by a config-supplied key (sponsor bank code, target registry name); single-impl connectors read a single dotted class path. Registering a new implementation is purely additive — no code changes to core or the connectors repo.
 
 ## Distinctions
 
-| Dimension | G2P Bridge Core (`g2p-bridge`) | G2P Bridge Connectors (`g2p-bridge-connectors`) |
+| Dimension | G2P Bridge Core | G2P Bridge Connectors |
 |---|---|---|
-| Role | Stable platform; defines interfaces; orchestrates disbursement lifecycle | Extension layer; implements interfaces; handles country/bank-specific logic |
-| Structure | Consolidated monorepo (API, Celery, Docker, Helm, Example Bank, functional tests) | Sister repo; one Python package per connector type |
-| HTTP API | Partner API (~9 POST endpoints) + Bene Portal API (2 POST endpoints) | No HTTP API — Python abstract base classes only |
-| Deployment | Full Helm chart (all Bridge services in one chart) | Installed into Celery image at build time; no standalone chart |
-| Extension mechanism | Defines connector interfaces | Implements and ships reference implementations |
-| PyPI | Not published (local pip install via Docker build context) | Not published |
-| Versioning | Semantic versions (e.g., `1.0.0`); develop builds `0.0.0-develop.<n>` | Consumed via git ref pinned in the Celery image build |
-| Auth model | Partner API: JWTSignatureValidator (machine-to-machine); Bene Portal: AuthFactory (user) | N/A — library code; no auth surface |
-
-**Example Bank position**: The Example Bank API lives in the core monorepo but represents the opposite side of the bank connector interface — it is the bank endpoint that connectors call, not a connector itself. It exposes 5 POST endpoints (`check_funds`, `block_funds`, `initiate_payment`, `generate_account_statement`, USSD). It is enabled or disabled via the Helm chart flag; it should never be used in production.
-
-**Monorepo consolidation rationale**: Seven previously separate repos (models, API, celery, docker, helm, example bank, functional tests) were merged into one because they were always released together but had separate CI pipelines and version strings, creating coordination overhead. The connector layer was deliberately kept separate so adopters never need to touch the core repo.
+| **Versioning** | Stable, tagged releases; adopters consume by Docker tag | Reference implementations; adopters fork or write derived packages |
+| **Extension model** | Not forked | Derived Docker image: `pip install <custom-connector>` atop the standard Celery image |
+| **Source location** | `g2p-bridge` monorepo (7 previously separate repos consolidated) | `g2p-bridge-connectors` sister repo |
+| **PyPI publication** | Not published (Docker image extension model) | Not published |
+| **Deployment unit** | Three processes: Bridge API, Celery Beat, Celery Worker | Installed into Celery Worker image only |
+| **Config surface** | `values.yaml`: envelope/disbursement config, auth, DB, Redis | Environment variables: dotted class paths per connector type |
+| **Auth model** | Partner API: `JWTSignatureValidator`; Bene Portal: `AuthFactory` user auth | No auth — internal Celery task calls only |
 
 ## Open questions
 
-- The exact interface signatures (method names, parameter types, return types) for each connector abstract base class are in `g2p-bridge-connectors` source but were not included in the ingested structural files. Point at `raw/repos/g2p-bridge-connectors/README.md` for the current interface table.
-- How connector package versioning aligns with Bridge core releases is not documented in ingested sources. If a Bridge core release changes an interface signature, custom connectors must be updated — the migration story is not described.
-- The dispatch mechanism for keyed connectors (bank connectors dispatch by sponsor bank code; geo-resolvers dispatch by target registry) uses a `{key: dotted-class-path}` env var map. What happens when a key is not found in the map is not visible from the README summary.
+- The `SPARMapper` connector is the reference SPAR integration. Could a deployer swap in a custom mapper that calls a national ID registry instead of SPAR? The interface contract (`MapperInterface`) suggests yes, but the implications for the Bridge → SPAR signing keypair are not documented.
+- The `GeoResolver` dispatches by target registry (e.g., `FarmerGeoResolverImpl` for Farmer Registry). How is geo resolution used downstream in the disbursement flow — does it affect bank routing logic, or is it informational metadata carried in the disbursement record?
+- The Example Bank API surface (5 POST endpoints) represents the API a compliant sponsor bank must expose. Is there a formal versioned API contract that banks use for certification, or is the example bank the de-facto specification?
+- The monorepo consolidation note says seven repos were merged. Are there still any external consumers depending on the old individual repo URLs, and has the old GitHub location been deprecated in favour of GitLab?

@@ -4,79 +4,71 @@ type: source
 slug: source-gitbook-platform-architecture-openg2p-fastapi-common-readme
 sources:
   - gitbook/platform/architecture/openg2p-fastapi-common/README.md
-related:
-  - entity-g2p-bridge
-  - entity-partner-management
+related: []
 tags:
   - fastapi
-  - python
   - framework
+  - python
+  - auth
   - jws
   - crypto
-  - auth
-  - oidc
+  - microservices
   - partner-management
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-09-13T00:00:00.000Z
+updated: 2026-09-13T00:00:00.000Z
 confidence: high
-source_hash: b08a60535e088926f20c739198416ed096af51f4a7e1573016e30d082ef1f58f
+source_hash: 734b3cf779d9f4e8455823df1c44f0d052aff56cebd876f0ffb7d12e9bba220f
 source_urls:
   - 'https://docs.openg2p.org/latest/platform/architecture/openg2p-fastapi-common'
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/architecture/openg2p-fastapi-common/README.md`, documenting the shared FastAPI base framework used by OpenG2P Python microservices.
+GitBook page at `gitbook/platform/architecture/openg2p-fastapi-common/README.md`, documenting the `openg2p-fastapi-common` repository published at `https://github.com/OpenG2P/openg2p-fastapi-common`.
 
 ## Summary
 
-`openg2p-fastapi-common` is the foundational Python framework on which nearly every OpenG2P microservice is built, including g2p-bridge, consent-manager, Partner Management, registry APIs, and the IAM staff-portal API. It publishes four installable packages covering app bootstrap, OIDC/JWT auth, shared auth schemas, and partner-request JWS signature validation. The core package provides a standardised `Initializer` (app lifecycle, CORS, DB, logging), `BaseController`/`BaseService` (singleton component registry), `Settings` (Pydantic-settings with per-service env prefix), async SQLAlchemy 2.0 base models, and a `{code, message}` error envelope. JWS crypto for signing and verifying inter-service traffic is a first-class concern, with three pluggable backends: `keymanager` (MOSIP HSM, legacy default), `local` (Helm-seeded partner certs, in-process), and `partner-mgmt` (partner keys fetched and cached from Partner Management, recommended). The `partner-mgmt` backend implements a layered JWKS caching policy with soft TTL, hard TTL (serve-stale during PM outage), negative cache, refresh-on-unknown-kid, and single-flight semantics.
+`openg2p-fastapi-common` is the shared FastAPI base framework on which nearly every OpenG2P Python microservice is built (g2p-bridge, consent-manager, Partner Management, registry APIs, IAM staff-portal API, and others). It publishes four installable packages covering app bootstrap, OIDC/JWT auth, shared auth schemas, and partner-request JWS signature validation. The framework standardises app lifecycle, config conventions, async data access, error envelopes, and — critically for signed inter-service traffic — a JWS crypto implementation with three selectable backends. The `partner-mgmt` backend is the recommended path for partner key resolution, fetching and caching public keys from the Partner Management service rather than seeding them locally per consumer.
 
 ## Key claims
 
-- Nearly every OpenG2P Python microservice subclasses `Initializer` from `openg2p-fastapi-common`.
-- The repository publishes four packages: `openg2p-fastapi-common`, `openg2p-fastapi-auth`, `openg2p-fastapi-auth-models`, and `openg2p-fastapi-partner-auth`.
-- Three `crypto_backend` options exist: `keymanager` (default, uses MOSIP Keymanager remotely), `local` (in-process, Helm-seeded partner certs), and `partner-mgmt` (fetches partner keys from Partner Management, recommended).
-- Only asymmetric algorithms are accepted (RS256 by default); `none` and HMAC (`HS*`) are always rejected.
-- Signing keys for `local` and `partner-mgmt` backends are loaded from a password-protected PKCS#12 (`.p12`) keystore; the `kid` defaults to the signing certificate's SHA-256 thumbprint.
-- Partner public keys are retrieved via `PartnerKeyStore.get_keys(reference_id)`, which returns `{kid, algorithm, public_key_pem}` dicts.
-- The `partner-mgmt` cache uses a soft TTL (default min(300s, PM Cache-Control), floor 30s), hard TTL (6h serve-stale on PM outage), 30s negative cache, 10s refresh cooldown, and single-flight for concurrent misses.
-- Refresh-on-unknown-kid makes partner key rotation near-instant; the soft TTL's primary role is bounding revocation latency.
-- `crypto_*` settings use each service's own env prefix (e.g. `G2P_BRIDGE_CRYPTO_BACKEND`), not a shared `COMMON_` prefix; `openg2p-fastapi-auth` settings use `COMMON_AUTH_*`.
-- Partner Management partner IDs are expected to follow the pattern `PARTNER_<MNEMONIC>` for the commons partner-auth path to resolve correctly.
-- Services install packages from the `develop` git ref, pinnable to a tag via a `FASTAPI_COMMON_REF` build-arg.
+- Nearly every OpenG2P Python microservice is built on `openg2p-fastapi-common`; the repository is the single source of shared app infrastructure.
+- Four packages are published: `openg2p-fastapi-common` (core), `openg2p-fastapi-auth` (OIDC/JWT), `openg2p-fastapi-auth-models` (shared auth schemas), `openg2p-fastapi-partner-auth` (partner JWS validation dependency).
+- The `Initializer` class is the app bootstrap entry point; services subclass it and register their own controllers/services.
+- Three JWS crypto backends exist, selected by the `crypto_backend` setting: `keymanager` (default, remote MOSIP Keymanager), `local` (local PKCS#12 keystore + seeded `partner_keys` table), and `partner-mgmt` (recommended; fetches and caches keys from Partner Management).
+- Only asymmetric algorithms are accepted (RS256 by default); `none` and all HMAC (`HS*`) algorithms are always rejected.
+- For the `partner-mgmt` backend, the caching policy is: soft TTL 300 s (refresh), hard TTL 6 h (serve-stale during PM outage), negative cache 30 s, refresh cooldown 10 s per partner, single-flight on concurrent misses.
+- Unknown-kid on inbound JWS triggers a rate-limited immediate key refresh, making partner key rotation near-instant without waiting for the soft TTL.
+- The `reference_id` used for key lookup is derived as `PARTNER_<MNEMONIC>` from the JWS `sender_app_mnemonic`; for lookups to resolve, Partner Management must onboard the partner under a matching `partner_id`.
+- Services install these packages from a git ref — `develop` by default — pinnable per service via the `FASTAPI_COMMON_REF` build-arg.
+- The `openg2p-fastapi-auth` settings use the `COMMON_AUTH_*` env prefix, while the `crypto_*` settings live under each consuming service's own prefix (e.g. `G2P_BRIDGE_CRYPTO_BACKEND`).
 
 ## Terminology introduced
 
-- **`Initializer`** — the base class services subclass to bootstrap their FastAPI app, DB, logging, and CORS.
-- **`BaseController` / `BaseService`** — APIRouter-backed controller and singleton component-registry service bases.
-- **`Settings`** — Pydantic-settings config class with a per-service env prefix.
-- **`BaseORMModelWithId` / `BaseORMModelWithTimes`** — async SQLAlchemy 2.0 base models for idempotent migrations.
-- **`BaseAppException`** — exception hierarchy producing a platform-standard `{code, message}` error envelope.
-- **`crypto_backend`** — setting selecting between `keymanager`, `local`, and `partner-mgmt` JWS crypto modes.
-- **Detached JWS** — `header..signature` form (empty payload slot) used for signing inter-service requests.
-- **`PartnerKeyStore`** — interface (with `local` and `partner-mgmt` implementations) for resolving a partner's public keys by `reference_id`.
-- **`PartnerMgmtKeyStore`** — the `partner-mgmt` implementation; fetches from PM's `/keys/{reference_id}` endpoint and caches in-process.
-- **Soft TTL / Hard TTL** — the two-tier TTL policy in `PartnerMgmtKeyStore`: soft governs normal refresh, hard governs serve-stale during PM outage.
-- **Refresh-on-unknown-kid** — cache behaviour that triggers an immediate PM fetch when a JWS arrives with an unrecognised `kid`.
-- **`reference_id`** — the identifier used by a verifier to look up a partner's public keys; for the commons path, `PARTNER_<MNEMONIC>`.
-- **`JwtBearerAuth` / `StaffKeycloakAuth`** — FastAPI dependency classes in `openg2p-fastapi-auth` for Keycloak JWT and staff-realm role validation.
-- **`FASTAPI_COMMON_REF`** — Docker build-arg controlling which git ref of the common packages a service installs.
+- **`Initializer`** — the FastAPI app bootstrap base class; services subclass it.
+- **`BaseController` / `BaseService`** — APIRouter-backed controller base and component-registry service base; components discover each other as singletons through the service base.
+- **`Settings`** — Pydantic-settings config class, subclassed per service with an env prefix.
+- **`crypto_backend`** — setting that selects JWS crypto behaviour (`keymanager`, `local`, or `partner-mgmt`).
+- **detached JWS** — signature format used for inter-service signing: `header..signature` (empty payload segment).
+- **`reference_id`** — the identifier used to look up a partner's public keys, derived as `PARTNER_<MNEMONIC>` from the inbound JWS `sender_app_mnemonic`.
+- **`partner_id`** — the identifier under which a partner is onboarded in Partner Management; must match `reference_id` for key resolution to work.
+- **`PartnerKeyStore`** — the contract (interface) for partner public key retrieval, returning `{kid, algorithm, public_key_pem}` dicts; implemented by both the local and partner-mgmt backends.
+- **soft TTL / hard TTL** — two-tier cache TTL: soft controls routine refresh; hard controls serve-stale-on-PM-outage behaviour.
+- **`FASTAPI_COMMON_REF`** — build-arg for pinning which git ref of the common packages a service installs.
+- **`StaffKeycloakAuth`** — FastAPI dependency from `openg2p-fastapi-auth` that adds staff-realm role checks on top of `JwtBearerAuth`.
 
 ## Cross-references
 
-- Partner Management service (provides the `/keys/{reference_id}` endpoint consumed by `PartnerMgmtKeyStore`)
-- MOSIP Keymanager (remote key-management/HSM service used by the `keymanager` backend)
-- Keycloak (OIDC issuer against which `JwtBearerAuth` validates JWTs)
-- g2p-bridge (named as a consumer of the framework)
-- Consent Manager (named as a consumer of the framework)
-- Registry APIs (named as consumers of the framework)
-- IAM staff-portal API (named as a consumer of the framework)
-- Helm chart configuration (`crypto_partner_certs`, `FASTAPI_COMMON_REF` build-arg)
+- Partner Management service — provides the `/keys/{reference_id}` endpoint consumed by the `partner-mgmt` backend.
+- MOSIP Keymanager — remote HSM/key service used by the `keymanager` (default) backend.
+- g2p-bridge — named as a consumer of the framework.
+- consent-manager — named as a consumer; noted as using `audience` rather than `sender_app_mnemonic` for keying, which requires special onboarding or a future PM alias.
+- IAM staff-portal API — named as a consumer.
+- Keycloak — referenced as the OIDC issuer for `JwtBearerAuth` / `StaffKeycloakAuth`.
 
 ## Notes for synthesis
 
-- The `keymanager` backend is described as "legacy/HSM path" and `partner-mgmt` as "recommended", but no deprecation timeline is given; entity synthesis should note this as a live migration path, not a completed one.
-- The caching policy for `PartnerMgmtKeyStore` is specified in detail but the source does not identify which service owns or implements the cache — it lives inside each consuming service's in-process memory. This per-service cache topology (rather than a shared sidecar) is an architectural decision worth capturing in a concept or entity page.
-- `reference_id` vs `partner_id` alignment (`PARTNER_<MNEMONIC>`) is flagged as a convention that services must follow; consent-manager's use of `audience` as the key is called out as an exception needing a future PM alias — flag this as a gap for the consent-manager entity page.
-- The source says services use `develop` git ref for package installation, implying the framework is not yet publishing stable versioned releases to PyPI; this is a dependency-hygiene concern worth noting in entity synthesis.
-- Four packages are listed but only three have clear semantics described; `openg2p-fastapi-auth-models` is only briefly mentioned as "shared auth schemas". Entity synthesis may want to read the package source for more detail.
+- Entity pages for any OpenG2P Python service should note which `crypto_backend` they configure; the choice materially affects their dependency on Partner Management and/or MOSIP Keymanager.
+- The `reference_id == PARTNER_<MNEMONIC>` convention is load-bearing for inter-service trust: any service that signs outbound requests must ensure its mnemonic matches its Partner Management `partner_id`.
+- The consent-manager `audience`-keying exception is flagged but not resolved in this source — worth tracking as a research gap once a consent-manager source is ingested.
+- The versioning note (`FASTAPI_COMMON_REF` build-arg, `develop` default) is worth surfacing in entity pages that bundle these packages, as it means production services can inadvertently track a moving branch unless explicitly pinned.
+- The `local` backend keeps a per-service copy of all partner certs (seeded at migrate-time from Helm); this makes it operationally heavier to rotate keys compared to `partner-mgmt`, and the source explicitly recommends `partner-mgmt` as the preferred path.

@@ -6,74 +6,75 @@ sources:
   - gitbook/platform/platform-services/approval-workflow-engine/README.md
 related: []
 tags:
-  - awe
   - approval-workflow
   - platform-services
-  - keycloak
-  - webhooks
+  - awe
   - registry
   - pbms
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - keycloak
+  - webhooks
+created: 2026-09-13T00:00:00.000Z
+updated: 2026-09-13T00:00:00.000Z
 confidence: high
-source_hash: 64ca6f6fb456b46597fdb67a7c385ca407f7305ff44baf2ccba59dec6bd9c502
+source_hash: 9dd4e3d287e9d731ae9521404b31dd378913ea95155a4dae8abe2a2f653d1203
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/platform/platform-services/approval-workflow-engine/README.md`, the top-level README for the Approval Workflow Engine (AWE) platform service.
+GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/README.md`, the top-level README for the Approval Workflow Engine (AWE) platform service.
 
 ## Summary
 
-AWE is a shared, caller-agnostic, multi-stage approval workflow engine for OpenG2P, built with FastAPI, async SQLAlchemy, and PostgreSQL, deployed as a single instance per environment on Kubernetes. Callers (Registry, PBMS, others) post an artifact identifier plus a context snapshot and a callback URL; AWE resolves the chain of approvers from a versioned policy, gates the artifact on their decisions, and notifies callers via signed HMAC webhooks with exponential-backoff retries. It is not a BPMN engine — it does exactly one thing: resolve approvers, track decisions, and signal outcomes. Approvers never interact with AWE directly; caller services proxy AWE task and decision endpoints on their behalf. The source repository has moved from GitHub to GitLab; images now publish to GitLab Container Registry.
+AWE is a shared, caller-agnostic, multi-stage approval workflow engine built on FastAPI + async SQLAlchemy + PostgreSQL and deployed as one shared instance per environment serving all OpenG2P caller modules (Registry, PBMS, and others). It does exactly one thing: resolve a chain of approvers for a caller-submitted artifact, gate the artifact on their decisions, and signal the caller via signed HMAC webhooks when the outcome is known. It is explicitly not a BPMN engine or general-purpose orchestrator. Policies are versioned so in-flight requests are never affected by policy edits. Approvers interact only with the caller's own UI; the caller proxies AWE's task and decision endpoints on their behalf — AWE never surfaces directly to end users. The source code lives at `github.com/OpenG2P/awe`.
 
 ## Key claims
 
-- AWE is a **platform-level shared service**, not embedded in any single module; one instance serves Registry, PBMS, and any future caller.
-- **Caller-agnostic design**: AWE stores only `(artifact_type, artifact_id, context_snapshot)` — it has no knowledge of the artifact's internal shape.
-- **Versioned policies**: editing an active policy creates a new draft version; in-flight requests stay pinned to the version they started with, so policy changes never affect mid-flight approvals.
-- **Five approver rule types per stage**: `user` (literal), `role` (Keycloak role), `group` (Keycloak group), `expression` (JSONLogic over request context), `http` (escape hatch to caller-side resolver). Rules within a stage are unioned.
-- **Four decision modes**: `all`, `any-N`, `quorum:N`, `percentage:P`.
-- **Skip rules** (`skip_if` JSONLogic, `on_empty`) support conditional bypass and zero-approver stages.
-- **Push notifications via signed webhooks** with HMAC signature + timestamp; retry schedule: 1m → 5m → 15m → 1h → 6h, abandons after ~24 hours.
-- **Idempotent request creation** via `Idempotency-Key` header prevents duplicate approval flows on caller retries.
-- **Immutable audit log**: every state transition emits an `approval_event` row; full timeline exposed via API.
-- **Keycloak-native auth**: inbound bearer tokens verified against JWKS; approver/group resolution uses the Keycloak admin API.
-- Caller UI never talks to AWE directly — the caller service proxies `/v1/awe/tasks` and decision calls, keeping auth and CORS simple.
-- A **dedicated per-module deployment** is an option where isolated administration is needed, but shared-per-environment is the default topology.
-- Technology stack: Python 3.11+, FastAPI, Uvicorn, asyncpg, SQLAlchemy 2.x (async), Pydantic Settings, JSONLogic, React + Vite + TS admin UI, PostgreSQL; all licenses permissive (no GPL).
-- Current release: Helm chart `0.0.0-develop`, Docker image `openg2p/openg2p-awe-openg2p-awe:develop` — active development.
-- Source has **moved to GitLab** (`https://github.com/OpenG2P/awe` redirects); artefacts before `v1.0.0` remain on Docker Hub and GitHub Helm repo.
+- AWE is a **platform-level shared service** — one deployment per environment serves all caller modules; per-module isolated deployments are a supported but non-default option.
+- Callers pass `(artifact_type, artifact_id, context)` plus a callback URL; AWE stores only an identifier and a context snapshot — it never inspects or owns the artifact itself.
+- **Five approver rule types** per stage: `user` (literal), `role` (Keycloak), `group` (Keycloak), `expression` (JSONLogic over request context), `http` (escape hatch to caller's resolver endpoint). Rules union within a stage.
+- **Four decision modes**: `all`, `any-N`, `quorum:N`, `percentage:P`. Conditional bypass via `skip_if` (JSONLogic) and `on_empty` rules.
+- **Versioned policies**: every edit to an active policy creates a new draft version; in-flight requests remain pinned to the version they started on.
+- **Push notifications via signed HMAC webhooks**: retries with exponential backoff (1m → 5m → 15m → 1h → 6h) over ~24 hours before giving up.
+- **Idempotent request creation** via `Idempotency-Key` header — retried `POST /v1/awe/requests` calls never create duplicate approval flows.
+- **Immutable audit log**: every state transition emits an `approval_event` row; a full timeline is exposed per request via API.
+- **Keycloak-native auth**: inbound bearer tokens verified against JWKS; approver and group lookups use the Keycloak admin API.
+- Approvers **never talk to AWE directly** — the caller service proxies `/v1/awe/tasks` and decision endpoints; approvers interact with the caller's own UI only.
+- Technology stack: Python 3.11+, FastAPI, Uvicorn, asyncpg, SQLAlchemy 2.x (async), Pydantic Settings, Keycloak OIDC, JSONLogic, React+Vite admin UI, PostgreSQL, Kubernetes+Helm. All licenses permissive (no GPL).
+- Detailed sub-pages exist for: Functional Specifications, API Reference, Technical Architecture, Deployment, Testing, and Versions.
 
 ## Terminology introduced
 
-- **AWE** — Approval Workflow Engine; the shared platform service name.
-- **Policy** — a versioned configuration object defining stages, approver rules, and decision modes for a class of artifacts.
-- **Stage** — one step in a multi-stage approval chain; has its own approver rules and decision mode.
-- **Decision mode** — how many approvers must act for a stage to complete: `all`, `any-N`, `quorum:N`, `percentage:P`.
-- **Task** — an AWE record representing one approver's pending action for a specific request stage.
-- **approval_event** — immutable audit row emitted on every state transition.
-- **Skip rule** (`skip_if`, `on_empty`) — JSONLogic-based conditions that allow a stage to be bypassed.
-- **`http` rule type** — escape hatch approver-resolution rule that calls a caller-supplied resolver endpoint.
-- **Idempotency-Key** — HTTP header used to dedup retried `POST /v1/awe/requests` calls.
-- **Scenarios catalog** — linked page (`scenarios.md`) indexing every approval pattern AWE handles mapped to the config knob that produces it.
+- **AWE** — Approval Workflow Engine; the name used throughout OpenG2P for this service.
+- **artifact** — the caller-owned object being gated on approval (e.g., a Registry change request or a PBMS disbursement); AWE only holds its identifier.
+- **policy** — a versioned configuration object that defines the stages, approver rules, and decision modes for a given approval flow type (identified by `policy_key`).
+- **stage** — one step in a multi-stage approval chain, with its own approver rule set and decision mode.
+- **task** — an AWE record representing a pending approval action assigned to a specific approver for a specific stage.
+- **decision mode** — how many approver actions are required to satisfy a stage (`all`, `any-N`, `quorum:N`, `percentage:P`).
+- **skip rule** (`skip_if`, `on_empty`) — JSONLogic-based conditions that allow a stage to be bypassed conditionally.
+- **`http` resolver** — an escape-hatch approver rule type that delegates approver resolution to a caller-side HTTP endpoint.
+- **`approval_event`** — the immutable audit-log row written for every AWE state transition.
+- **`Idempotency-Key`** — HTTP header used on `POST /v1/awe/requests` to prevent duplicate approval flows on caller retry.
 
 ## Cross-references
 
-- Registry (Social Registry) — primary caller; change requests route through AWE for approval.
-- PBMS (Payments and Benefits Management System) — second named caller; disbursements pass through AWE.
-- Keycloak — identity provider used for JWT verification, role/group resolution, and admin API calls.
-- OpenAPI 3.1 spec — API Reference page (`api-reference.md`) renders the live spec.
-- Helm chart in `openg2p-helm` repository — shared chart repository for deployment.
-- Linked sub-pages: Functional Specifications, API Reference, Technical Architecture, Deployment, Testing, Scenarios catalog.
+- Registry (change requests are a primary use case for AWE)
+- PBMS (disbursements are a second named use case)
+- Keycloak (used for JWT/JWKS auth and for role/group-based approver resolution via the Keycloak admin API)
+- OpenG2P FastAPI Common (AWE is built on the shared FastAPI platform pattern used across OpenG2P services)
+- AWE Functional Specifications sub-page (policy model, state machine, webhook contract, PII/security posture)
+- AWE API Reference sub-page (OpenAPI 3.1 REST surface)
+- AWE Technical Architecture sub-page (design rationale, alternatives considered, scalability model)
+- AWE Deployment sub-page (Helm chart, Docker Compose, Keycloak prerequisites, operational runbook)
+- AWE Testing sub-page (pytest smoke tests, in-memory SQLite strategy)
+- AWE Versions sub-page (chart and image versions)
+- AWE Scenarios catalog sub-page (index of every approval pattern AWE can model)
 
 ## Notes for synthesis
 
-- AWE is a **new platform service** not previously covered in the wiki; an entity page (`entity-awe`) should be created.
-- The proxy pattern (caller service mediates all approver interactions with AWE) is architecturally significant and worth capturing in a flow page for Registry change-request approval.
-- The `http` rule type (caller-side resolver endpoint) is an extensibility escape hatch — worth flagging in the entity page as it implies a runtime dependency back on the caller.
-- The move to GitLab is noted but the source URL still points to `github.com/OpenG2P/awe` — synthesis should note this may be a documentation lag.
-- Webhook retry schedule (`1m → 5m → 15m → 1h → 6h`, ~24h total) is a concrete operational fact worth surfacing in the entity page's deployment/operations section.
-- No version beyond `0.0.0-develop` has shipped; confidence in production readiness claims should be flagged as `medium` in the entity page until a stable release exists.
+- The README is explicitly opinionated: AWE is **not** a BPMN engine or general-purpose orchestrator. This scoping decision should be captured in any entity page's Rationale section.
+- The "caller proxies AWE" architecture pattern (approvers never hit AWE directly) is a non-obvious design choice with auth and UX implications — worth calling out in an entity page.
+- The shared-per-environment default vs. per-module isolated deployment option is documented in the Technical Architecture sub-page; the entity page should reference that rather than resolve it here.
+- The five rule types and four decision modes together define AWE's configuration space; the Scenarios catalog page maps these to concrete patterns — both should be referenced from any entity page.
+- No contradiction with other known sources detected; AWE appears to be a new service not previously documented in the wiki.
