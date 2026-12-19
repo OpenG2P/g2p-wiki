@@ -1,69 +1,67 @@
 ---
-title: Registry Database Contract (PBMS ↔ Source Registry)
+title: Registry Database Contract
 type: source
 slug: source-gitbook-pbms-developer-zone-tech-guides-registry-database-contract
 sources:
   - gitbook/pbms/developer-zone/tech-guides/registry-database-contract.md
-related:
-  - entity-openg2p-deployment
-  - entity-pbms
+related: []
 tags:
   - pbms
   - registry
   - database
+  - connector
   - contract
-  - eligibility
   - sql
-  - integration
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: db94dc6b3c419a09cabe4ad4856220cb827d7a9fa5a9c9eb7c1b276513b9232a
+source_hash: 09d19eddf84839e441640b736152c37ab99c61b49f9b94ea4ef8f8871f2ed0e9
 source_urls:
   - >-
     https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides/registry-database-contract
 ---
 ## Origin
 
-GitBook page at `gitbook/pbms/developer-zone/tech-guides/registry-database-contract.md`, part of the PBMS developer tech-guides section.
+GitBook page at `gitbook/pbms/developer-zone/tech-guides/registry-database-contract.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-This document specifies the exact database-level contract that a source registry (e.g. OpenG2P Social Registry / NSR) must satisfy for PBMS to function. PBMS bypasses any registry API for eligibility, entitlement, priority, and beneficiary-search queries — instead it connects directly to the source-registry database via a dedicated `sr_session` connection and runs SQL against a table or view following a strict naming convention: `g2p_register_<target_registry>`. Every such table/view must expose an `internal_record_id` primary column, and must include all columns that the corresponding adapter model selects. Two registry types ship out of the box (`farmer` and `households`), with column sets documented in the source. New country-specific registry types follow the same pattern and are registered in PBMS via `MODEL_MAPPING`, a `G2PRegistryType` enum entry, and the `RegistryFactory`.
+This document defines the database contract that a source registry (e.g., Farmer Registry or Social Registry) must satisfy for PBMS to read it via the `db` connector. When the `db` connector is used, PBMS executes SQL directly against a named table or view in the registry's database whose schema is fixed by a SQLAlchemy model in the `pbms-connectors` repo. The contract is not used for the `dci` connector, which calls the registry's Partner API instead. Three built-in register types are defined (`farmer`, `household`, `disability`), each mapping to a specific model and table/view name. Every register table or view must expose a mandatory `internal_record_id` primary column plus all columns declared in its SQLAlchemy model, including any fields used by eligibility, entitlement, or priority rules. Deployment requires a per-register connection string in the PBMS Helm chart, and a database view is recommended over a table so countries can map their own schema to the contract without copying data.
 
 ## Key claims
 
-- PBMS never calls a registry API for eligibility/entitlement/search queries; it connects directly to the registry database and runs SQL.
-- The registry database connection is the `sr_session`, configured separately from the PBMS core (Odoo) database; controlled by `global.registryDB` in the Helm chart.
-- Table/view names are hard-coded by the formula `g2p_register_{target_registry}` — no configuration override is possible.
-- `internal_record_id` is the mandatory primary column on every `g2p_register_*` table/view; it is the identifier PBMS stores in beneficiary lists and filters on in every subsequent query.
-- Default sort order for beneficiary search is `internal_record_id asc`; a missing or unselectable column causes search and pagination to fail with a `KeyError`.
-- The two out-of-the-box registry types are `farmer` (`g2p_register_farmer`) and `households` (`g2p_register_households`), each with a documented required column set.
-- The recommended implementation pattern for a new country is a SQL **view** that maps the country's native schema onto the `g2p_register_<type>` contract, allowing column renaming and computation without data copying.
-- The `registryDBUser` must hold `SELECT` privileges on the `g2p_register_*` table/view.
-- Gender comparison in entitlement statistics lowercases the stored value, so `MALE`/`FEMALE` (Odoo style) and `male`/`female` both match.
+- The `db` connector causes PBMS to run SQL directly against a registry table or view; the `dci` connector calls the Partner API instead — the two paths are mutually exclusive per register.
+- Three built-in register types exist: `farmer` (table `g2p_register_farmers`), `household` (table `g2p_register_households`), and `disability` (table `g2p_register_persons_with_disability`), defined by models in `pbms-connectors` under `extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/models/`.
+- Every register table or view MUST include a column named `internal_record_id` — the primary key declared on the base `G2PRegistry` model in `openg2p_pbms_models` — which is what PBMS stores in beneficiary lists and filters on for all subsequent lookups.
+- PBMS reads whole rows (SELECT *), so every column declared on the SQLAlchemy model must exist in the table or view with a compatible type; a missing column fails the query.
+- Eligibility, entitlement, and priority rules are Odoo domains compiled to SQL against the model's fields, so any field referenced in a rule must be a model column.
+- Each register has its own connection string configured in the PBMS Helm chart under `global.registers.<type>.connectionString`; registers can reside in different databases.
+- A database view is recommended (over a plain table) for country implementations because it maps the country's native schema onto the contract without data duplication and can compute derived columns such as `overcrowding_indicator` or `estimated_age`.
+- Gender comparison in entitlement statistics lowercases the `gender` field before matching, so registries storing `MALE`/`FEMALE` are compatible with the contract's `male`/`female` values.
+- A new register type requires declaring a new SQLAlchemy model, registering the type in both `G2PRegistryType` enums, the Odoo `MODEL_MAPPING`, `registers.py`, and the Helm chart.
 
 ## Terminology introduced
 
-- **`sr_session`** — the dedicated SQLAlchemy database session PBMS uses to connect to the source-registry database, distinct from the Odoo and bg-task databases.
-- **`target_registry`** — a short string identifier for a registry type (e.g. `farmer`, `households`) that determines the table/view name PBMS queries.
-- **`internal_record_id`** — the mandatory primary column on every `g2p_register_*` table/view; the canonical registrant identifier within PBMS.
-- **`g2p_register_<type>`** — the naming convention for source-registry tables or views that PBMS reads directly via SQL.
-- **`RegistryInterface`** — the base adapter class in `openg2p_bg_task_registry_adapters/interface/registry_interface.py` that builds all SQL queries against the registry.
-- **`RegistryFactory`** — the factory component in PBMS that instantiates the correct adapter for a given `target_registry` type.
+- **`db` connector** — PBMS connector mode that reads a registry by running SQL directly against its database table or view.
+- **`dci` connector** — PBMS connector mode that reads a registry via the Partner API (DCI protocol); does not use this database contract.
+- **`target_registry`** — short string identifier for a register type (e.g., `farmer`, `household`, `disability`) used in PBMS configuration and model mapping.
+- **`internal_record_id`** — the mandatory primary column in every register table or view; the registrant identifier PBMS stores and filters on throughout the beneficiary lifecycle.
+- **`G2PRegistry`** — base SQLAlchemy model in `openg2p_pbms_models` that declares `internal_record_id` and is inherited by all register-specific models.
+- **Register model** — a SQLAlchemy model in `pbms-connectors` that defines the table/view name (`__tablename__`) and all columns PBMS expects to SELECT.
 
 ## Cross-references
 
-- PBMS (OpenG2P Programme and Beneficiary Management System)
-- OpenG2P Social Registry / NSR (as the canonical source registry)
-- Country Implementation Guide (`gitbook/pbms/developer-zone/tech-guides/country-implementation-guide.md`)
-- `openg2p_bg_task_registry_adapters` package (adapter models and SQL constructors)
-- `openg2p_pbms_models` package (base `G2PRegistry` SQLAlchemy model)
-- OpenG2P PBMS Helm chart (`deployment/charts/openg2p-pbms/values.yaml`)
+- PBMS (OpenG2P Programme and Beneficiary Management System) — the system consuming this contract.
+- Source registry — any external registry (Farmer Registry, Social Registry, Disability Registry) that exposes data via this contract.
+- pbms-connectors — the GitHub repository (`github.com/OpenG2P/pbms-connectors`) hosting the registry adapter models.
+- OpenG2P Farmer Registry, Household Registry, Disability Registry — the three built-in register types with predefined models.
+- Odoo — the domain language and ORM used for eligibility, entitlement, and priority rule compilation.
+- Country Implementation Guide — referenced for the full end-to-end sequence and register-type registration steps.
+- Registry Connector README — referenced for the `dci` connector alternative path.
 
 ## Notes for synthesis
 
-- The hard-coded table-name formula (no config override) is a significant integration constraint worth surfacing in entity pages for both PBMS and the Social Registry.
-- The `sr_session` as a third separate database connection (alongside Odoo DB and bg-task DB) is architecturally notable — entity pages for PBMS should document this three-connection topology.
-- The column tables in this source enumerate exact column names and types; entity/comparison pages should characterise the contract shape rather than reproduce these tables verbatim.
-- The gender lowercase-normalisation note is a subtle cross-system compatibility detail worth capturing in any PBMS ↔ Social Registry integration comparison page.
+- The document is unambiguous and self-contained. No contradictions detected.
+- The checklist at the end (five items) is worth surfacing in a playbook or entity page for PBMS registry integration, as it is the operational acceptance test for a country implementation.
+- The SQL view example is a good illustration but should not be reproduced verbatim in entity or concept pages — point at this source instead.
+- The `db` vs `dci` connector distinction is architecturally significant and should be captured in any entity page for PBMS or the registry connector concept.

@@ -1,5 +1,5 @@
 ---
-title: VC Issuance Phase 2 — Device Wallet (future)
+title: 'VC Issuance: Phase 2 — Device Wallet (future)'
 type: source
 slug: source-gitbook-platform-platform-services-vc-issuance-phase-2-device-wallet
 sources:
@@ -8,69 +8,64 @@ related: []
 tags:
   - vc-issuance
   - inji
-  - wallet
   - openid4vci
+  - wallet
+  - self-sovereign
   - certify
-  - phase-2
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 70a604d5fa0a804da084600b36b3eb7384602cde2e767dff048ce81649ba19b3
+source_hash: c792c3858303da06ab9bd354d15b9386f0e4fd379f1a4303cbe83fe25620c2ee
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/phase-2-device-wallet
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/vc-issuance/phase-2-device-wallet.md`, part of the OpenG2P platform services VC issuance documentation.
+GitBook page at `gitbook/platform/platform-services/vc-issuance/phase-2-device-wallet.md`, part of the OpenG2P platform services documentation for VC issuance.
 
 ## Summary
 
-Phase 2 extends the VC issuance chain to self-owned smartphone wallets using Inji Mobile (MOSIP's OpenID4VCI-compliant wallet), positioned as the self-sovereign upgrade to the Phase 1 paper credential. The core issuer (Inji Certify) is reused unchanged; only the delivery mechanism changes — from an agent-portal push to an interactive OpenID4VCI pull initiated by the wallet itself. Phase 2 also absorbs three capabilities deliberately deferred from Phase 1: embedding a photograph in the QR claim, enabling revocation/status lists (now viable because a device wallet can be online at presentation), and a native Android agent app. The hosted/custodial wallet (Inji Web + Mimoto) was considered but explicitly not chosen.
+Phase 2 of VC issuance is a forward-looking, unscheduled extension that replaces paper credentials with self-owned smartphone wallets for citizens who have a device. It reuses the same Inji Certify issuer as Phase 1 but flips the delivery model from agent-pushed to wallet-pulled via the OpenID4VCI protocol, requiring an OAuth2/OIDC authorization server and the Registry connector (`RegistryDataProviderPlugin`). The document also formally picks up three capabilities consciously deferred from Phase 1: photograph embedding in the QR, revocation/status lists, and a native Android agent app. A counter-based wallet handover path (Phase 1.5) already exists and is explicitly distinguished from Phase 2's defining property of fully self-service, unaided citizen download.
 
 ## Key claims
 
-- Phase 2 is forward-looking; Phase 1 (paper) is the current implementation focus and Phase 2 activates as smartphone adoption in the target population grows.
-- The same Inji Certify issuer instance is reused for Phase 2; only the holder/delivery mechanism changes.
-- Phase 1 uses a **push** model (Agent Portal reads Registry, pushes claims to Certify); Phase 2 flips to a **pull** model where Certify fetches citizen claims via the `RegistryDataProviderPlugin` (Registry Data Connector), keyed by the citizen's authenticated token claim.
-- Phase 2 requires an OAuth2/OIDC authorization server; Phase 1 deliberately avoids this integration complexity.
-- A photograph can be embedded in the QR as the `face` claim by requesting it from the eSignet KYC response and downscaling to a ~1–2 KB WEBP/AVIF thumbnail; the whole QR is capped at ~2.9 KB (shared with signature and embedded certificate), and Certify never fetches images — bytes must be pushed.
-- Certify already ships the status-list database tables (`status_list_credential`, `credential_status_transaction`, `status_list_available_indices`) and `allowed-status-purposes={'revocation'}`; revocation is deferred to Phase 2 because a paper credential is verified offline and a status list cannot be consulted at scan time.
-- A native Android agent app (deferred from Phase 1) would add field-grade capability including Bluetooth printing, which a browser-based portal cannot do; eSignet redirect is handled via Custom Tab plus polling.
-- Holder-bound presentation via device key prevents simple photocopying/reuse of credentials, unlike bearer paper.
-- Phase 2 enables OpenID4VP for online/remote presentation, offline QR/BLE presentation, selective disclosure, and self-service credential management.
-- Any OpenID4VCI-compliant wallet interoperates with Certify because it is standards-based.
-- Hosted/custodial wallet (Inji Web + Mimoto, Option B) was considered and explicitly not chosen; it should be adopted only as a deliberate custodial-locker policy decision.
-- Consent-based data sharing (department-to-department or third-party pull) is out of scope for Phase 2 — it is a registry partner-API and consent concern, not a wallet feature.
+- Phase 2 is explicitly a future / forward-looking section; Phase 1 (paper) is the current implementation focus.
+- Inji Mobile (MOSIP's OpenID4VCI Android/iOS wallet) is the named Phase 2 component; any OpenID4VCI-compliant wallet also interoperates because Certify is standards-based.
+- Phase 2 reuses the same Inji Certify issuer as Phase 1; only the holder/delivery side changes.
+- The data path inverts: Phase 1 uses an agent-portal **push** (Agent Portal reads Registry, pushes claims); Phase 2 uses a wallet **pull** (Certify pulls claims via `RegistryDataProviderPlugin`, keyed by the citizen's authenticated token).
+- Phase 2 requires an OAuth2/OIDC authorization server and the associated integration considerations (`c_nonce`, token type, AS choice) that Phase 1 deliberately avoids.
+- Three capabilities deferred from Phase 1 and picked up in Phase 2: (1) photograph embedded in the claim-169 QR as a `face` claim (~1–2 KB WEBP/AVIF thumbnail; whole QR capped at ~2.9 KB); (2) revocation/status lists (Certify already ships the status-list tables; device wallet can be online at presentation); (3) native Android agent app for Bluetooth printing.
+- Phase 1.5 (wallet handover at the counter via OpenID4VCI credential offer) reuses Phase 1 entirely and does not eliminate the need for Phase 2; Phase 2's distinguishing property is **self-service** unaided download.
+- Hosted/custodial wallet (Inji Web + Mimoto, "Option B") was considered and not chosen; see the Custody Options & Strategy page.
+- Consent-based data sharing (department-to-department or third-party pull) is explicitly out of scope for Phase 2 — it is a registry partner-API and consent concern, not a wallet feature.
 
 ## Terminology introduced
 
-- **Phase 2** — the device wallet stage of VC issuance, following Phase 1 (paper); activated when smartphone adoption in the beneficiary population warrants it.
-- **Inji Mobile** — MOSIP's OpenID4VCI-compliant device wallet (Android/iOS); the reference wallet for Phase 2.
-- **Holder-bound presentation** — a credential bound to a key on the holder's device, preventing simple copy-and-reuse.
-- **OpenID4VP** — OpenID for Verifiable Presentations; the protocol enabling remote/online presentation of credentials.
-- **RegistryDataProviderPlugin** (Registry Data Connector) — Certify's custom plugin that pulls citizen claims from the OpenG2P Registry in the Phase 2 pull model.
-- **`face` claim** — the photograph field embedded in the signed QR credential; must be pushed as bytes (Certify does not fetch images).
-- **`c_nonce`** — OAuth2/OIDC authorization server nonce used in the OpenID4VCI flow; an integration concern introduced in Phase 2.
-- **Android agent app** — a deferred native client for roaming enrollment agents, primarily enabling Bluetooth printing.
-- **Inji Web + Mimoto (Option B)** — the hosted/custodial wallet alternative that was considered but not chosen.
+- **Inji Mobile** — MOSIP's OpenID4VCI-compliant device wallet for Android/iOS; the named Phase 2 delivery component.
+- **OpenID4VCI** — the protocol by which the wallet pulls credentials from Certify in Phase 2; also used in Phase 1.5 (credential offer at counter).
+- **OpenID4VP** — online/remote presentation protocol enabled by Phase 2 device wallets.
+- **RegistryDataProviderPlugin** — Certify's custom Registry connector that pulls citizen claims by authenticated token; the key new integration point in Phase 2.
+- **Phase 1.5 (Wallet Handover)** — counter-based delivery of a credential into a citizen's wallet at an agent touchpoint; explicitly not Phase 2.
+- **`face` claim** — the QR-embedded photograph claim; a `~1–2 KB` WEBP/AVIF thumbnail pushed into the signed QR by Certify.
+- **Holder-bound presentation** — credential bound to a device key so it cannot simply be photocopied and reused (Phase 2 adds this; Phase 1 paper is bearer).
+- **Selective disclosure** — ability to reveal only a subset of claims to a verifier; enabled by Phase 2 wallets.
 
 ## Cross-references
 
-- Inji Certify (the shared issuer used across Phase 1 and Phase 2)
-- Inji Mobile (MOSIP's device wallet)
-- eSignet (KYC and OAuth2/OIDC authorization server)
-- OpenG2P Registry (source of citizen claims, accessed via Registry Data Connector)
+- Inji Certify (VC issuer component, shared between Phase 1 and Phase 2)
+- Inji Mobile (MOSIP smartphone wallet)
+- eSignet (authorization server / KYC provider; token-based authentication feeds the Phase 2 pull connector)
+- OpenG2P Social Registry (source of citizen claim data, accessed via Registry connector)
 - Registry Data Connector (`RegistryDataProviderPlugin`)
-- Agent Portal (the Phase 1 push interface, contrasted with Phase 2 pull)
-- Custody Options & Strategy (sibling document where the hosted/custodial wallet decision is documented)
-- OpenID4VCI (the credential issuance protocol Certify implements)
-- OpenID4VP (the presentation protocol enabled in Phase 2)
+- Wallet Handover / Phase 1.5 page (`wallet-handover.md`)
+- Custody Options & Strategy page (`custody-options-and-strategy.md`)
+- Inji Web + Mimoto (hosted/custodial wallet option, considered and rejected for this track)
 
 ## Notes for synthesis
 
-- The ~2.9 KB QR size cap is a hard constraint worth capturing in any entity page for Inji Certify or the QR issuance flow — it gates photograph inclusion and affects claim design.
-- The status-list tables are already present in Certify's schema even though the feature is not yet active; entity synthesis for Certify should note this as intentional forward-provisioning rather than dead code.
-- The explicit decision not to adopt the custodial wallet (Inji Web + Mimoto) belongs in a rationale or comparison page alongside the Custody Options & Strategy source when that is ingested.
-- The OAuth2/OIDC authorization server choice is described as an open integration consideration for Phase 2 scheduling — the specific AS (whether eSignet or another) is not decided in this source.
-- The `c_nonce` mention and the AS choice are flagged as open items, not yet resolved in this document.
+- Phase 2 is explicitly unscheduled/future; entity pages for Inji Certify and VC issuance should note that the pull-based flow and OAuth2/OIDC AS integration are not yet implemented.
+- The ~2.9 KB QR size budget is a hard technical constraint worth surfacing in any entity or concept page covering credential format or QR encoding.
+- The status-list tables (`status_list_credential`, `credential_status_transaction`, `status_list_available_indices`) are described as already shipped in Certify even though the revocation feature is deferred; this is worth flagging in a Certify entity page — schema exists, feature is not active in Phase 1.
+- The push-vs-pull distinction between Phase 1 and Phase 2 is architecturally significant and should be captured in any comparison or concept page covering VC issuance delivery modes.
+- The explicit exclusion of consent-based data sharing from wallet scope is a useful boundary claim for the concept page on consent management.

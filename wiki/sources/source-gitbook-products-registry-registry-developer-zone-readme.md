@@ -1,5 +1,5 @@
 ---
-title: Registry Developer Zone README
+title: 'Source: Registry Developer Zone README'
 type: source
 slug: source-gitbook-products-registry-registry-developer-zone-readme
 sources:
@@ -7,42 +7,40 @@ sources:
 related: []
 tags:
   - registry
-  - developer
-  - codebase
-  - api
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - developer-zone
+  - gitbook
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 25e78bd4607508fbd755388d340ecc7aba86bce817ca87177499b687142a93f8
+source_hash: 395c79f8e55dbf820a67747caff8c4cc77b630a71a83d3206a68567b47cd8793
 source_urls:
   - 'https://docs.openg2p.org/latest/products/registry/registry/developer-zone'
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/README.md` — the landing page for the OpenG2P Registry Developer Zone.
+GitBook page at `gitbook/products/registry/registry/developer-zone/README.md` — the landing page for the Registry Developer Zone section of OpenG2P documentation.
 
 ## Summary
 
-This is the index page for the Registry Developer Zone, a documentation section aimed at developers building on or extending OpenG2P Registry. It signals that the registry codebase spans multiple repositories and points to four sub-sections: an organisation-of-codebase overview, a three-phase end-to-end guide for building a registry, a developer install guide, and API documentation. The page is purely navigational with no technical content of its own.
+This is a brief orientation page for developers building on or extending OpenG2P Registry. It serves as a navigation hub pointing to two resources: a "Building a Registry" guide (described as an end-to-end path covering three phases from an empty repository through sandbox to production) and an "Organization of Codebase" page that maps the multi-repository structure of the registry codebase. The page itself carries no technical detail — its sole function is to direct developers to the appropriate deeper pages.
 
 ## Key claims
 
-- The registry codebase is organised across multiple repositories.
-- There is an end-to-end guide called "Building a Registry" structured in three phases: empty repository → sandbox → production.
-- Developer-facing sub-sections cover codebase organisation, registry building, developer install, and API documentation.
+- The registry codebase is organized across multiple repositories.
+- A "Building a Registry" guide exists and covers three phases: empty repository, sandbox, and production.
+- The "Organization of Codebase" page provides the full breakdown of the multi-repository structure.
 
 ## Terminology introduced
 
-- **Developer Zone** — the umbrella documentation section for developers working with or extending OpenG2P Registry.
-- **Building a Registry** — the name of the three-phase end-to-end implementation guide for registry developers.
+- **Developer Zone** — the section of OpenG2P Registry documentation specifically targeting developers building on or extending the registry.
+- **Building a Registry** — a named, phased guide (three phases) for implementing a registry from scratch to production.
 
 ## Cross-references
 
-- OpenG2P Registry (the product being documented)
-- Organization of Codebase page (codebase structure breakdown)
-- Developer Install section
-- API Documentation section
+- OpenG2P Registry (the product this developer zone belongs to)
+- Organization of Codebase (sibling page, `organization-of-codebase.md`)
+- Building a Registry guide (child section, `building-a-registry/README.md`)
 
 ## Notes for synthesis
 
-This page is a pure navigation stub; all substantive content lives in the linked sub-pages. Synthesis should defer claims about codebase structure, developer install steps, and API surface to the child pages rather than citing this one.
+The page is a pure navigation stub with no substantive technical content. The existence of a "three phase" implementation guide ("Building a Registry") may warrant a playbook page; synthesis should check whether `gitbook/products/registry/registry/developer-zone/building-a-registry/` has been ingested and whether a corresponding playbook page exists. Similarly, the "Organization of Codebase" page is likely a richer source for the registry entity page's codebase structure section.

@@ -1,8 +1,8 @@
 ---
-title: SPAR — Social Payments Address Repository
+title: SPAR — Social Protection Account Registry
 type: entity
 slug: entity-spar
-commit_sha: 1a7155798e6de6f6abe6bfe109aa5902cc0e660d
+commit_sha: d47e6af33b6560e5c44d2234ab92192956b75cd3
 sources:
   - >-
     raw/repos/spar/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/__init__.py
@@ -14,103 +14,104 @@ sources:
     raw/repos/spar/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/__init__.py
   - >-
     raw/repos/spar/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/mapper_controller.py
-related:
-  - entity-g2p-bridge
-  - entity-pbms
-  - flow-bridge-spar-resolution
+  - raw/repos/spar/LICENSE
+related: []
 tags:
   - spar
-  - mapper
   - financial-address
+  - mapper
+  - beneficiary
+  - payment
   - g2p-connect
-  - dci
-  - payments
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/spar/blob/1a7155798e6de6f6abe6bfe109aa5902cc0e660d/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/__init__.py
+    https://github.com/OpenG2P/spar/blob/d47e6af33b6560e5c44d2234ab92192956b75cd3/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/__init__.py
   - >-
-    https://github.com/OpenG2P/spar/blob/1a7155798e6de6f6abe6bfe109aa5902cc0e660d/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/dfsp_controller.py
+    https://github.com/OpenG2P/spar/blob/d47e6af33b6560e5c44d2234ab92192956b75cd3/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/dfsp_controller.py
   - >-
-    https://github.com/OpenG2P/spar/blob/1a7155798e6de6f6abe6bfe109aa5902cc0e660d/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/mapper_controller.py
+    https://github.com/OpenG2P/spar/blob/d47e6af33b6560e5c44d2234ab92192956b75cd3/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/mapper_controller.py
   - >-
-    https://github.com/OpenG2P/spar/blob/1a7155798e6de6f6abe6bfe109aa5902cc0e660d/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/__init__.py
+    https://github.com/OpenG2P/spar/blob/d47e6af33b6560e5c44d2234ab92192956b75cd3/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/__init__.py
   - >-
-    https://github.com/OpenG2P/spar/blob/1a7155798e6de6f6abe6bfe109aa5902cc0e660d/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/mapper_controller.py
+    https://github.com/OpenG2P/spar/blob/d47e6af33b6560e5c44d2234ab92192956b75cd3/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/mapper_controller.py
+  - >-
+    https://github.com/OpenG2P/spar/blob/d47e6af33b6560e5c44d2234ab92192956b75cd3/LICENSE
 ---
 ## Purpose
 
-SPAR (Social Payments Address Repository) is OpenG2P's implementation of the G2P Connect / DCI mapper protocol. It maintains a registry that maps beneficiary identities (IDs — typically a national ID or programme-assigned identifier) to financial addresses (FAs — bank accounts, mobile wallets, or other payment rail identifiers). Its role in the stack is to decouple the payment-initiation layer from the address-book layer: payment systems such as G2P Bridge call SPAR to resolve where to send funds without ever storing financial addresses themselves. Beneficiaries manage their own FA registrations through a self-service portal backed by the bene-portal-api.
+SPAR (Social Protection Account Registry) is OpenG2P's registry that maps beneficiary IDs to Financial Addresses (FA) — the canonical destination for disbursements. It answers the question "given this beneficiary's identity token, which bank account or mobile wallet should receive payment?" SPAR sits between the identity layer (who is this person) and the payment layer (where do we send money), decoupling disbursement logic from beneficiary-held financial details. It is consumed both by beneficiaries managing their own payment details (via a self-service portal) and by partner systems initiating or resolving links programmatically.
 
 ## Public surface
 
-SPAR exposes two distinct FastAPI services, each presenting the four core mapper operations (link, resolve, unlink, update) plus DFSP reference lookups:
+SPAR deploys two separate FastAPI services, each exposing the same four core mapper operations but with different authentication models:
 
-**Bene-portal-api** (`/mapper/*` and `/dfsp/*`) — beneficiary self-service surface. The four mapper endpoints are gated by OIDC bearer auth via `AuthFactory`. A critical design point: the ID used for link/resolve is extracted from `auth_credentials.sub`, not from the request body, so an authenticated beneficiary cannot register or query addresses for an ID other than their own. The `/dfsp/*` group provides three POST lookup endpoints that return the directory of banks, branches, and wallet service providers available for FA construction; these appear to be unauthenticated reference lookups.
+**bene-portal-api** — beneficiary self-service. The mapper endpoints (`/mapper/link`, `/mapper/resolve`, `/mapper/unlink`, `/mapper/update`) are protected by standard OIDC/JWT auth via `AuthFactory`. The authenticated user's `sub` claim is injected as the beneficiary ID, so a beneficiary can only manage their own mapping. Additionally exposes three DFSP reference endpoints under `/dfsp/` (fetch-banks, fetch-branches, fetch-wallet-service-providers) to populate UI dropdowns when a beneficiary selects their financial institution.
 
-**Mapper-partner-api** (`/mapper/*`) — machine-to-machine surface for trusted callers such as G2P Bridge. The same four mapper operations are gated by `JWTSignatureValidator` (partner JWT signature), not a user bearer token. The caller supplies the ID in the request body; signature validation replaces identity-from-token as the trust anchor.
+**mapper-partner-api** — system-to-system surface. Exposes the same four mapper endpoints under `/mapper/`. Auth here is JWT signature validation via `JWTSignatureValidator` — callers supply the beneficiary ID themselves (not injected from the token). No DFSP reference endpoints; partners are assumed to know the FA already.
 
-Both services share `openg2p_spar_mapper_core` for business logic, so the wire shape of requests and responses is identical across both surfaces. Full path list in the controller `__init__.py` files listed under "Where to read deeper".
-
-Notable:
-- `POST /mapper/link` (bene-portal) — the entry point for a beneficiary registering a financial address. The FA is passed as a structured object and constructed into a canonical string via `StrategyHelper.construct_fa()` before storage. The `strategy_id` is preserved in `additional_info` alongside the stored FA string.
-- `POST /mapper/resolve` (partner) — the endpoint G2P Bridge calls to look up a beneficiary's FA before routing a payment. See [[flow-bridge-spar-resolution]].
+Both surfaces use an RPC/POST-only convention following G2P Connect envelope schemas, not REST. Full route definitions in the controller `__init__.py` files listed in `Where to read deeper`.
 
 ## Data model
 
-SPAR owns two conceptual domains in its store:
+SPAR's core record is the **ID → FA mapping**: a beneficiary ID string bound to a Financial Address string. Key structural details worth noting:
 
-**FA-ID links** — the core mapping records. Each link associates a beneficiary ID with a financial address string, and carries `additional_info` (a JSON array) that at minimum records the `strategy_id` — which payment rail / FA construction strategy the address belongs to. The strategy_id is the key that lets SPAR support heterogeneous FA formats (bank accounts vs mobile wallets) in a single registry without the core needing to understand each format's internal structure.
+- **Financial Address (FA)**: not a raw string in the request — the beneficiary submits a structured FA object (with fields for bank code, branch, account number, or wallet provider and MSISDN). The `StrategyHelper` constructs the canonical FA string from this object using a registered strategy. The `strategy_id` is persisted in `additional_info` on the mapping record so SPAR knows how to interpret the FA string on future resolves.
+- **DFSP reference data**: banks, branches, and wallet service providers are stored separately and served as lookup tables. These are the institution directories a beneficiary selects from.
+- **Additional info bag**: each link record carries a freeform `additional_info` list used to store the `strategy_id` and potentially other per-link metadata.
 
-**DFSP reference data** — the directory of banks, branches, and wallet service providers that beneficiaries can select when constructing an FA. This data is read-only from the mapper's perspective and exists to support the bene-portal UI.
-
-The underlying schema and migration files are not present in the ingested structural files. See "Where to read deeper" for where to locate them.
+For column-level detail, see the migration files in `openg2p-spar-mapper-core` (not included in this ingest batch).
 
 ## Rationale
 
-**Two API surfaces, two trust models.** The bene-portal-api and mapper-partner-api are not convenience aliases — they reflect fundamentally different caller trust levels. Beneficiaries are authenticated humans; their ID is authoritatively derived from the OIDC `sub` claim so they cannot tamper with whose address they register. Partners (like G2P Bridge) are trusted services that need to supply arbitrary IDs for resolution; they are authenticated by JWT signature rather than user identity. Collapsing the two surfaces into one would either expose partner resolution to unauthenticated users or require beneficiaries to possess machine-level credentials.
+The dual-deployment split (bene-portal vs mapper-partner) reflects a deliberate auth boundary. In the portal path, the system must guarantee a beneficiary can only write their own mapping — so the ID is authoritative from the OIDC token (`sub`), not from the caller. In the partner path, the partner system is trusted to supply the ID (after signature validation), enabling batch or proxy operations on behalf of beneficiaries. Merging these into one service would either require complex auth branching or weaken the portal's self-sovereign guarantee.
 
-**FA Strategy pattern.** Financial addresses are not uniform strings — a bank account, a mobile wallet, and a payment token have different formats. `StrategyHelper.construct_fa()` abstracts the format construction behind a pluggable strategy identified by `strategy_id`. Storing the `strategy_id` in `additional_info` alongside the constructed string means resolvers can later reconstruct the structured FA or route to the right payment rail without re-parsing the string.
+The FA-as-object + strategy pattern allows SPAR to support heterogeneous financial service types (bank account, mobile wallet, etc.) without the mapper core needing to understand FA encoding details. Each strategy encodes/decodes a specific FA format; SPAR stores the canonical string and the strategy reference, deferring interpretation to the strategy layer.
 
-**Shared core library.** `openg2p_spar_mapper_core` carries the MapperService, RequestValidation, StrategyHelper, and ResponseHelper shared by both API surfaces. This is a deliberate lens — the two services differ only in their auth middleware and ID-sourcing logic, not in their business rules. Sources are silent on why this is a library rather than a third deployable service; `confidence: medium` applies here.
+Sources do not explain why DFSP reference data is bundled into `bene-portal-api` rather than a separate service — this may be a packaging convenience; confidence is medium on this point.
 
 ## State and lifecycle
 
-A beneficiary's FA registration moves through states implied by the four core operations:
+Each ID → FA mapping follows a simple lifecycle:
 
-`(no link)` → **LINKED** (via `/link`) → **UPDATED** (via `/update`) → `(no link)` (via `/unlink`)
+`LINKED` → (via `/unlink`) → `UNLINKED`
 
-Resolve is a read-only operation on a LINKED record. Validation failures are surfaced as typed rejection codes — `rjct.request.validation` for malformed requests, `rjct.internal.error` for unexpected failures, and domain-specific codes (e.g. `LinkValidationException.validation_error_type`) for business rule violations. The `rjct.*` naming convention matches the G2P Connect protocol's acknowledgement/rejection envelope pattern.
+`UNLINKED` or absent → (via `/link`) → `LINKED`
+
+`LINKED` → (via `/update`) → `LINKED` (FA changed)
+
+`/resolve` is a read-only operation and does not change state. The portal enforces that a beneficiary can only link to one FA at a time per ID (the link operation replaces rather than appends, based on the single-link-per-ID semantic in the request structure), though the envelope supports batch requests.
+
+Error responses use a typed rejection pattern (`rjct.request.validation`, `rjct.internal.error`, per-operation validation error types) rather than HTTP error codes.
 
 ## Dependencies
 
-**Internal OpenG2P:**
-- `openg2p_spar_mapper_core` — shared business logic (MapperService, RequestValidation, StrategyHelper, ResponseHelper, exceptions)
-- `openg2p_spar_models` — shared Pydantic schemas and constants (LinkRequest/Response, ResolveRequest/Response, STRATEGY_ID_KEY, etc.)
-- `openg2p_fastapi_common` — BaseController and FastAPI application scaffolding
-- `openg2p_fastapi_auth` — `AuthFactory` for OIDC/bearer token validation (bene-portal)
-- `openg2p_fastapi_partner_auth` — `JWTSignatureValidator` for partner JWT signature validation (partner-api)
+**Internal (OpenG2P)**:
+- `openg2p-spar-mapper-core` — shared service layer (`MapperService`, `DfspService`, `RequestValidation`, `StrategyHelper`, `ResponseHelper`)
+- `openg2p-spar-models` — shared schema definitions (`LinkRequest/Response`, `ResolveRequest/Response`, `UnlinkRequest/Response`, `UpdateRequest/Response`, DFSP schemas)
+- `openg2p-fastapi-common` — base controller and app framework
+- `openg2p-fastapi-auth` — OIDC/JWT auth for the bene-portal surface
+- `openg2p-fastapi-partner-auth` — JWT signature validation for the partner surface
 
-**External:**
-- PostgreSQL — expected backing store for FA-ID links and DFSP reference data (not confirmed in ingested files)
-- OIDC / Keycloak — identity provider for beneficiary authentication
-- G2P Bridge or other resolution callers — consumers of the partner-api resolve endpoint
+**External**:
+- PostgreSQL — primary data store for ID→FA mappings and DFSP reference data (inferred from FastAPI/SQLAlchemy patterns in the broader OpenG2P stack; migration files not in this ingest)
 
 ## Cross-layer flows
 
-- [[flow-bridge-spar-resolution]] — G2P Bridge calls the SPAR partner-api to resolve a beneficiary ID to a financial address before routing a disbursement payment.
-- Beneficiary FA self-registration flow — a beneficiary authenticates to the bene portal, selects a bank/wallet from DFSP lookups, and links their FA to their OIDC identity — no flow page exists yet.
+- [[flow-bridge-spar-resolution]] — G2P Bridge calls SPAR's resolve endpoint to translate a beneficiary ID to a Financial Address before initiating a disbursement transfer.
+- Beneficiary self-service link flow (beneficiary authenticates, selects financial institution from DFSP list, submits FA object; bene-portal-api constructs FA string and stores mapping) — no flow page exists yet.
+- Partner-initiated bulk link flow (partner system submits batched link requests with pre-known IDs and FAs; mapper-partner-api validates signature and stores mappings) — no flow page exists yet.
 
 ## Deployment shape
 
-SPAR is a monorepo under `openg2p/spar/spar` containing at least two separately deployable FastAPI services (`bene-portal-api`, `mapper-partner-api`) and a shared `mapper-core` library. Each service is a Python package under `core/`. Deployment artefacts (Dockerfile, helm charts, docker-compose) are not present in the ingested structural files; check `raw/repos/spar` for Dockerfiles and any `helm/` directory.
+The monorepo contains at minimum two deployable FastAPI services (`bene-portal-api`, `mapper-partner-api`) plus shared library packages (`mapper-core`, `models`). Each service is a separate Python package. Helm charts and Dockerfiles are not included in this ingest batch; see `raw/repos/spar/` for deployment configuration once ingested. Config surface includes OIDC issuer URLs, database credentials, and strategy plugin registration.
 
 ## Where to read deeper
 
-- `raw/repos/spar/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/mapper_controller.py` — bene-portal link/resolve flow with ID-from-auth and FA construction detail
-- `raw/repos/spar/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/mapper_controller.py` — partner-api link/resolve flow with JWTSignatureValidator pattern
-- `raw/repos/spar/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/dfsp_controller.py` — DFSP reference lookup surface
-- `openg2p_spar_mapper_core` package (not yet ingested) — MapperService, StrategyHelper, ResponseHelper; source of truth for business rules
-- `openg2p_spar_models` package (not yet ingested) — canonical schema definitions for all request/response envelopes
+- `raw/repos/spar/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/mapper_controller.py` — bene-portal link/resolve/unlink/update with ID injection from auth
+- `raw/repos/spar/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/dfsp_controller.py` — DFSP reference endpoints
+- `raw/repos/spar/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/mapper_controller.py` — partner-API link/resolve/unlink/update with JWT signature validation
+- `raw/repos/spar/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/__init__.py` — bene-portal controller registration
+- `raw/repos/spar/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/__init__.py` — partner-API controller registration

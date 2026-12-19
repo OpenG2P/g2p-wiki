@@ -1,62 +1,79 @@
 ---
-title: Platform Services Overview (GitBook README)
+title: Platform Services — README
 type: source
 slug: source-gitbook-platform-services-readme
 sources:
   - gitbook/platform-services/README.md
-related:
-  - concept-consent-management
-  - entity-openg2p-deployment
-  - entity-pbms
-  - entity-spar
+related: []
 tags:
   - platform-services
-  - iam
-  - consent-management
-  - data-sharing
-  - interoperability
-  - monitoring
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - overview
+  - services
+  - libraries
+  - third-party
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 8b7a5272b4e1cd432a3e59adde487194faeff37c3d0b5276c95d737443a1dfe4
+source_hash: cedebd0d4b39b79906642396ca356a4c79109e965e6f5dbfd9ec576415e17666
 source_urls:
   - 'https://docs.openg2p.org/latest/platform-services'
 ---
 ## Origin
 
-GitBook page at `gitbook/platform-services/README.md` — the top-level overview of the OpenG2P Platform Services section.
+GitBook page at `gitbook/platform-services/README.md` — the top-level index of OpenG2P platform services, libraries, and third-party dependencies.
 
 ## Summary
 
-This source introduces the OpenG2P platform services layer as a set of shared, cross-cutting capabilities deployed once and consumed by all product modules (Registry, PBMS, SPAR, and others). It enumerates six service categories: Identity & Access Management (authentication, authorisation, and RBAC via Keycloak), Consent Management (consent capture, storage, and verification for data sharing), Data Sharing (controlled and auditable exchange of registrant data with external systems), Privacy & Security (encryption key management, security controls, and audit reports), Monitoring & Reporting (dashboards, system health, and logging infrastructure), and Interoperability (standards-based integration with national ID, payment, and other systems). The source is a high-level index page; each service is named but not detailed here.
+This page catalogues the shared, cross-cutting capabilities that underpin every OpenG2P product (Registry, PBMS, G2P Bridge, SPAR, OpenAgriStack). It enumerates thirteen first-party services with their GitHub repositories, eleven shared libraries with technical package names and consumers, and fourteen third-party services installed via Commons Helm charts. The source draws a clear distinction between services OpenG2P runs (IAM, Consent Management, Staff Portal, etc.) and libraries it ships as reusable packages (FastAPI Common, IAM Core, Notification Connector, etc.). It points to `https://openg2p.github.io/versions/index.html` as the authoritative source for published versions and change logs.
 
 ## Key claims
 
-- Platform services are shared infrastructure consumed by all OpenG2P product modules — Registry, PBMS, SPAR, and others.
-- Identity & Access Management is implemented via Keycloak and covers authentication, authorisation, and RBAC.
-- Consent Management handles consent capture, storage, and verification specifically in the context of data sharing.
-- Data Sharing is described as controlled and auditable exchange of registrant data with external systems.
-- Privacy & Security covers encryption key management, security controls, and audit reports.
-- Monitoring & Reporting provides dashboards, system health, and logging infrastructure.
-- Interoperability provides standards-based integration with national ID systems, payment systems, and other external systems.
+- OpenG2P platform services provide shared capabilities consumed by Registry, PBMS, G2P Bridge, SPAR, and OpenAgriStack.
+- Identity & Access Management (IAM) is built on Keycloak and covers users, roles, and logins for staff, agents, and partners; repository `OpenG2P/iam`.
+- Consent Management records consents and enforces them on every data request; includes the Partner Consent Portal; repository `OpenG2P/consent-manager`.
+- `openg2p-fastapi-common` is the foundational Python library used by most services: IAM, Consent Manager, Partner Management, Master Data, G2P Insights, Registry Platform, PBMS, G2P Bridge, SPAR, and the OAS Composite.
+- `iam-core` (from `OpenG2P/iam`) is the auth library consumed by Registry Platform, Master Data, G2P Bridge, and the OAS Composite.
+- PostgreSQL, Keycloak, Redis, Kafka, Garage (S3-compatible), Novu, Superset, ODK Central, eSignet, Keymanager, Inji Certify/Verify, WebSub, and Artifactory are the third-party services; most are installed via Commons Helm charts.
+- `postgres-init` and `keycloak-init` are infrastructure bootstrap libraries used by almost every service.
+- G2P Bridge Models (`openg2p-g2p-bridge-models`) are consumed by PBMS; SPAR Models (`openg2p-spar-models`) are consumed by G2P Bridge.
+- Keymanager (MOSIP) is used for signing keys in PBMS's G2P Bridge disbursement requests and optionally by registries; it is off by default for registries.
 
 ## Terminology introduced
 
-- **Platform services** — the shared, cross-cutting service layer that every OpenG2P product module builds on, deployed once per environment.
-- **Consent Management** — a distinct platform service responsible for consent capture, storage, and verification for data sharing (not a product-level feature).
-- **Data Sharing** — a named platform service for controlled, auditable exchange of registrant data with external systems, distinct from the Interoperability service.
-- **Interoperability** — a platform service providing standards-based integration with national ID, payment, and other systems.
+- **Platform Services** — the set of shared, cross-cutting OpenG2P services and libraries that every product builds on.
+- **IAM Core** (`iam-core`) — the Python auth/permission library extracted from the IAM service.
+- **FastAPI Common** (`openg2p-fastapi-common`) — the shared Python base library for OpenG2P's FastAPI services.
+- **Commons Helm charts** — the umbrella Helm chart that installs most third-party dependencies.
+- **G2P Insights** — OpenG2P's reporting and analytics service (dashboards and map drill-down), repository `OpenG2P/g2p-insights`.
+- **Garage** — the S3-compatible object storage used by OpenG2P (from Deuxfleurs).
+- **eSignet** — MOSIP's OpenID Connect national-ID login integration.
+- **Approval Workflow Engine (AWE)** — multi-stage approval service for registrations and changes.
+- **Master Data Service (Catalogue)** — reference data service covering lists, geography, and country packs.
 
 ## Cross-references
 
-- Registry (product module consuming platform services)
-- PBMS (product module consuming platform services)
-- SPAR (product module consuming platform services)
-- Keycloak (external IAM system underpinning the Identity & Access Management service)
+- Identity & Access Management (IAM) — Keycloak-based service for users, roles, and logins
+- Staff Portal — per-operator start page linking to available applications
+- Consent Management — consent recording and enforcement, Partner Consent Portal
+- Partner Management — partner onboarding, keys, and data-sharing policies
+- Audit Manager — audit trail for all platform actions
+- Master Data Service — reference data and geography
+- Approval Workflow Engine (AWE) — multi-stage approval flows
+- ID Generator — unique ID generation for records
+- Connector — batch import of records from external systems
+- Verifiable Credentials — Inji Certify/Verify integration
+- Reporting & Analytics (G2P Insights) — dashboards and map drill-down
+- Registry Platform — primary consumer of FastAPI Common, IAM Core, Notification Connector, Registry Widgets, OpenG2P Data
+- PBMS — consumes G2P Bridge Models
+- G2P Bridge — consumes SPAR Models, IAM Core, FastAPI Common
+- SPAR — consumes FastAPI Common
+- OpenAgriStack (OAS) Composite — consumes FastAPI Common, IAM Core
+- Commons Helm Chart — installs most third-party dependencies
 
 ## Notes for synthesis
 
-- This page is a navigation index only; it names six services but provides no architectural detail on any of them. Synthesis of entity or concept pages for each service should draw from the child pages under `gitbook/platform-services/`.
-- The distinction between "Data Sharing" and "Interoperability" as two separate services is worth clarifying in a concept or entity page — both appear to involve external system integration, but at different layers (registrant-data exchange vs. protocol-level standards compliance).
-- No versioning or deployment topology information is present; confidence on those dimensions is low until child pages are ingested.
+- The page is a directory/index; it does not describe any single service in depth. Entity pages for each service must draw on their own dedicated GitBook pages and repos.
+- Library consumer lists (which services use `openg2p-fastapi-common`, `iam-core`, etc.) are explicitly enumerated here and are authoritative for dependency mapping.
+- Keymanager's "off by default" flag for registries is a notable conditional dependency that entity pages for Registry and G2P Bridge should capture.
+- No versioning information is provided inline; versions are deferred to `https://openg2p.github.io/versions/index.html`.
+- The Notification service has two distinct artefacts: `openg2p-notification` (server-side connector) and `@openg2p/notification` (front-end client) — synthesis passes should not conflate them.

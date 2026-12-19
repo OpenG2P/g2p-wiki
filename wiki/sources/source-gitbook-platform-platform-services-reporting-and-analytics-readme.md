@@ -1,5 +1,5 @@
 ---
-title: Reporting & Analytics — Platform Services README
+title: Reporting & Analytics README (Platform Services)
 type: source
 slug: source-gitbook-platform-platform-services-reporting-and-analytics-readme
 sources:
@@ -12,54 +12,52 @@ tags:
   - dashboards
   - registry
   - platform-services
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 0cecf2a408a6b2b14999218186ab67c34979727dff59a25878fe9a09ba6bb2d5
+source_hash: 2f29410bc9dcaa0ec5b38fb87599a60038bb2f1280b2ea2522194226a4f04c2c
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/reporting-and-analytics
 ---
 ## Origin
 
-GitBook page at `platform/platform-services/reporting-and-analytics/README.md` in the OpenG2P documentation repository.
+GitBook page at `platform/platform-services/reporting-and-analytics/README.md` — the top-level overview of the Reporting & Analytics platform service.
 
 ## Summary
 
-The Reporting & Analytics section describes the layer that sits between a normalised registry and what users see in dashboards and maps. A registry stores personal, opaque, keyed records; reporting asks aggregate questions of the same data, so a separate reporting layer is generated — one view per registry entity — that carries geography and workflow state while withholding personal detail. On top of those views sit Apache Superset dashboards (each registry ships its own bundle) and a choropleth map drill-down that steps through administrative levels by P-code. Row-level security filters each dataset to the viewer's own region or department, letting one dashboard serve every office. The page is an orientation; its sub-pages cover each piece in detail.
+The Reporting & Analytics service sits between a registry's normalised relational tables and the dashboards and maps that programme staff use. Because a register is keyed by opaque IDs and contains personal detail no report should carry, an intermediate reporting layer of one view per entity mediates the two. The views are mostly auto-generated at install time from the registry's own schema; country-specific semantics (age bands, definitions of "modern inputs") are declared in a small file the registry ships. Apache Superset reads these views and each registry ships its own dashboard bundle imported during install. A choropleth map drill-down works from region to ward by joining the same views to boundary shapes on P-code. Row-level security restricts what each Superset viewer sees by filtering on attributes (region, district, department) carried in their login token.
 
 ## Key claims
 
-- A reporting layer is generated automatically at install from the registry's own schema, so no hand-written SQL is needed for the standard case.
-- The reporting layer exposes one view per entity in the registry at record grain, carrying geography and workflow state, with personal data withheld.
-- Apache Superset is the dashboard tool; each registry ships its own dashboard bundle and imports it during install, so dashboards arrive pre-connected to data.
-- A map drill-down (choropleth) is provided, stepping through administrative levels (region → district → ward), joining views to boundary shapes on P-code.
-- Row-level security filters datasets by attributes on the viewer's login (region, district, department) so one dashboard serves all offices without creating a role per office.
-- What cannot be inferred from the schema — country-specific concepts like "uses modern inputs" or age bands — is declared in a small configuration file the registry ships.
+- A reporting layer of views sits between the raw registry tables and the dashboards; personal data is withheld at this layer.
+- Reporting views are one-per-entity, generated at install from the registry's own schema — no hand-written SQL required for the standard case.
+- Country-specific semantics that cannot be inferred (age bands, field definitions) are declared in a small file the registry ships.
+- Apache Superset is the dashboard tool; each registry ships its own Superset bundle and imports it during install.
+- Map drill-down is a choropleth per administrative level, driven by SQL files the registry supplies, joined to boundary shapes via P-code.
+- Row-level security filters Superset datasets by attributes on the viewer's login, so one dashboard serves every regional office without a role per office.
+- The example schema shows ~31 registry tables feeding one view each in the reporting layer.
 
 ## Terminology introduced
 
-- **Reporting views** — generated SQL views (one per registry entity) that form the reporting layer; named with the `fr_rpt_` prefix in the diagram example.
-- **Map drill-down** — a choropleth visualisation navigable by administrative level, driven by SQL files the registry supplies.
-- **Row-level security (RLS)** — Superset feature filtering a dataset by attributes carried on the viewer's login, scoping access without per-office roles.
-- **Country pack** — a registry-level configuration artefact that carries country-specific declarations (age bands, custom field meanings) used by the reporting layer.
-- **P-code** — administrative boundary code used to join reporting views to geographic boundary shapes.
+- **Reporting views** — generated SQL views, one per registry entity, carrying geography and workflow but withholding personal data.
+- **P-code** — administrative boundary codes used to join reporting views to geographic boundary shapes for the map drill-down.
+- **Row-level security (RLS)** — Superset feature that filters a dataset by attributes on the viewer's login (region, district, department).
+- **Country pack** — a registry-shipped bundle that includes country-specific semantic declarations, dashboard definitions, and P-codes/boundary shapes.
 
 ## Cross-references
 
-- Apache Superset (dashboard tool consuming reporting views)
-- MinIO (stores boundary shapes used by map drill-down)
-- Master Data / geographic hierarchy (source of P-code and administrative level data)
-- Country Data Architecture page (`platform/country-data-architecture.md`) — covers where country data, P-codes, and boundary shapes come from
-- Setting up reporting sub-page — practical guide for registry bring-up
-- Reporting views sub-page (`reporting-views.md`)
-- Dashboards sub-page (`dashboards.md`)
-- Map drill-down sub-page (`map-drill-down.md`)
-- Row-level security sub-page (`row-level-security.md`)
+- Apache Superset (dashboard visualisation tool)
+- Master Data Service / Country Packs (source of P-codes, geographic hierarchy, boundary shapes)
+- Registry deployment (bulk sample data generation and country data seeding)
+- Reporting views sub-page
+- Dashboards sub-page
+- Map drill-down sub-page
+- Row-level security sub-page
+- Setting up reporting guide sub-page
 
 ## Notes for synthesis
 
-- This page is an overview/index; the substantive detail lives in its four sub-pages. Synthesis of entity or concept pages for reporting should read those sub-pages as well.
-- The `fr_rpt_` view naming convention appears only in the diagram; it may or may not be the actual prefix used — worth verifying against the views sub-page or schema files.
-- The claim that views are "mostly generated" implies some views require manual SQL; the boundary between auto-generated and hand-declared is not fully specified here.
-- The page explicitly defers all discussion of data origin (country packs, P-codes, boundary shapes, sample data) to the Country Data Architecture page — synthesis should not conflate the two sections.
+- The reporting layer architecture (registry tables → generated views → Superset) is a cross-cutting pattern worth capturing in a concept page on reporting separation-of-concerns.
+- The claim that views are "mostly generated" implies some are not — the boundary between generated and hand-written views is not fully specified in this README alone; the `reporting-views.md` sub-page likely clarifies.
+- Row-level security is described only at the Superset layer; it is unclear whether the views themselves enforce any access control independently.

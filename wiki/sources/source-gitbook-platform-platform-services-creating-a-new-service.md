@@ -6,88 +6,90 @@ sources:
   - gitbook/platform/platform-services/creating-a-new-service.md
 related: []
 tags:
-  - platform
-  - services
+  - platform-services
   - build-guide
   - conventions
-  - fastapi
+  - fastapi-common
   - helm
   - keycloak
+  - iam
+  - ci-cd
   - partner-management
   - awe
   - audit-manager
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: d1a6e6e83019a801a5eeabca47916d5410d8bdbb0d492fac96a2de18838a0d2b
+source_hash: 5f9b353211d7f02d0c038f44abd2bb066fa802fd7d969677d029fe434031028d
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/creating-a-new-service
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/creating-a-new-service.md` — a prescriptive build guide for creating new OpenG2P platform/backend services following the same conventions as Consent Manager, Partner Management, AWE, G2P Bridge, and Audit Manager.
+GitBook page at `platform/platform-services/creating-a-new-service.md` — a prescriptive build guide for creating new OpenG2P platform/backend services following the same conventions as Consent Manager, Partner Management, AWE, G2P Bridge, Audit Manager, Master Data Service, and the OpenAgriStack Composite.
 
 ## Summary
 
-This page is both a build guide and a prompt intended to be handed to a developer or AI agent creating a new OpenG2P backend service. It prescribes 18 requirements covering naming conventions, the `openg2p-fastapi-common` framework, API-audience separation (staff/partner/beneficiary/agent), Keycloak client provisioning, partner key caching from Partner Management, AWE integration, Audit Manager forwarding, artifact signing, UI construction, Helm chart structure, CI/versioning via the central reusable pipeline, Rancher catalog registration, scalability patterns, in-cluster sanity tests, uninstall scripts, GitBook documentation, and hostname/VirtualService conventions. Each section cites a reference implementation (primarily Consent Manager) rather than re-deriving patterns. A final nuance checklist consolidates the most commonly violated requirements.
+This document is a requirements-level build guide (and AI prompt) for new OpenG2P platform services. It specifies naming conventions derived from a hyphenated service slug, mandates building on `openg2p-fastapi-common` with async Postgres and idempotent migrations, and defines a four-audience API split (staff, beneficiary, agent, partner) each with its own Keycloak realm or partner-key trust model. The guide covers integration patterns for Keycloak client provisioning, Partner Management key/policy caching, the Approval Workflow Engine, and Audit Manager, plus deployment requirements including a single Helm chart with per-audience Deployments, non-root container images, CPU-only HPAs, CronJob-based scheduling, and an in-cluster sanity test job. It enforces a central CI pipeline for versioning Docker images and Helm charts in lockstep, and requires all documentation to live in GitBook rather than local READMEs. The newest services (MDS, OpenAgriStack Composite) are the authoritative exemplars for current practice; older services (CM, PM, AWE) predate some rules and should not be used as the sole reference.
 
 ## Key claims
 
-- The short **service slug** is the canonical anchor from which all other identifiers are derived: repo name, Python package name (`openg2p_<slug_underscored>`, Hatchling, src layout), config env prefix (`<SLUG_UPPER>_`), Docker image names (`openg2p/openg2p-<slug>`), Helm chart name (`openg2p-<slug>`), Postgres DB name (`<slug_underscored>_db`), and Keycloak client names (`<slug>` / `<slug>-ui`).
-- All services are built on **`openg2p-fastapi-common`**: `Settings(BaseSettings)`, `Initializer(BaseInitializer)`, `BaseController` (self-mounting router with versioned prefix `/<domain>/v1/...`), `BaseService` (singletons via `get_component()`), async Postgres engine, and `/ping` via `PingInitializer`.
-- Migrations use `model.create_migrate()` (create-if-not-exists) and must be supplemented with idempotent `ALTER TABLE … ADD COLUMN IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS` for schema changes; migrations must be safe to run concurrently from multiple replicas (run at container startup: `migrate && gunicorn …`).
-- The container image must run as **non-root uid/gid 1001** (`adduser -u 1001`, `chown -R 1001:1001 /app`, bind port >1024); the Helm chart must enable a restricted pod `securityContext` (`runAsNonRoot`, drop `ALL` caps, `allowPrivilegeEscalation: false`, `seccompProfile: RuntimeDefault`).
-- Services expose up to **four API audiences** (staff/Keycloak-staff-realm, beneficiary/Keycloak-beneficiary-realm, agent/Keycloak-agent-realm, partner/no-Keycloak). One codebase/image; a config field `<PREFIX>_API_AUDIENCE` gates which audience's controllers are mounted. Each audience is its own Deployment + Service + VirtualService inside one chart.
-- The **partner API has no Keycloak**; its trust is the partner-signed payload verified against keys fetched from Partner Management, plus a replay guard (e.g. `jti`); the caller→service hop is secured via Istio mTLS/NetworkPolicy.
-- **Partner keys must be fetched from PM** (`GET {partner_mgmt_api_url}/keys/{partner_id}`); 404 is fail-closed. The fetch must follow a full caching discipline: soft TTL (respect `Cache-Control: max-age`), hard TTL (serve last-known-good during PM outage then fail closed), negative cache, unknown-kid refresh (rate-limited), single-flight. An algorithm-confusion guard is required.
-- Keycloak clients/roles are provisioned via the chart's **`keycloak-init`** dependency. A confidential service client `<slug>` defines client roles; a public client `<slug>-ui` handles browser login. Cross-service role grants target the other service's client (not the caller's), which creates install-ordering dependencies.
-- AWE integration must be **opt-in** (`<PREFIX>_AWE_ENABLED`, default false). The service creates the artifact in `pending` state and POSTs to AWE; AWE's callback webhook is HMAC-signed (`X-Approval-Signature: sha256=` HMAC over raw bytes). Approvers act in the service's own UI via proxied AWE task/decision endpoints forwarding the approver's JWT. The AWE approval policy for the service's `policy_key` is **not auto-provisioned** — an operator creates it out of band.
-- **Audit Manager** integration is additive: keep an in-house append-only audit trail as the authoritative hot-path record and forward CloudEvents over HTTP to Audit Manager for centralised long-term retention.
-- Artifact signing uses an asymmetric **PKCS#12 (.p12)** key with the public key published at `/.well-known/jwks.json`. A demo key must be loudly flagged (distinctive `kid`, boot warning) and replaceable.
-- The UI is built with **React 18 + Vite + TypeScript + @tanstack/react-query + react-router + keycloak-js**, served behind `nginx-unprivileged`. Runtime config is read from `/config.json` at boot (injected via ConfigMap subPath). The UI is served on the staff hostname behind a single combined VirtualService (`/<domain>/` → staff API, `/` → UI) to avoid CORS; the staff API must suppress its standalone VirtualService when the UI owns the host.
-- There is **one Helm chart per service** with multiple Deployments. Dependencies: `common`, `postgres-init`, `keycloak-init`. A base values block plus an `extraApis` merge list avoids duplication across audiences. HPA is CPU-only (not memory); scheduled work runs as a **CronJob**, not an in-process timer.
-- Docker images and the Helm chart are versioned and published by the **central reusable CI pipeline**; the new repo contributes only a ~40-line caller stub. Chart version placeholder is `0.0.0-develop`; CI injects the real version. Changelog is auto-generated from `G2P-#### <subject>` commit messages.
-- An **in-cluster sanity Job** (pytest, `post-install,post-upgrade` hook) runs smoke+contract tests always and opt-in e2e. All test data is prefixed `TEST_`. `failOnError: true` by default gates the install/upgrade.
-- A **full clean uninstall script** (`deployment/scripts/uninstall-<slug>.sh`) must drop the Postgres DB/role, sweep leftover Jobs/Secrets/PVCs/ConfigMaps, and support `--dry-run`/`--yes`.
-- All documentation belongs in **GitBook**, not local READMEs. Every service must have a `versions.md` page kept current as the operator compatibility record.
+- All naming (repo, Python package, env prefix, Docker image, Helm chart, Postgres DB, Keycloak clients/roles, REST prefix) must be derived consistently from one hyphenated **service slug**.
+- New services must NOT use existing naming exceptions: CM/PM/MDS publish images without `openg2p-` prefix; PM's chart is named `partner-management`; charts sit in non-standard folders — do not copy these.
+- The backend must be built on `openg2p-fastapi-common`: `BaseSettings`, `BaseInitializer`, `BaseController`, `BaseService`, async Postgres engine, `model.create_migrate()` for initial schema, idempotent `ALTER TABLE … ADD COLUMN IF NOT EXISTS` for subsequent migrations.
+- Migrations must be idempotent and safe to run concurrently from multiple replicas; Dockerfile `CMD` must be `migrate && exec gunicorn …` so a failed migration stops the pod.
+- The API image must run as non-root, uid/gid **1001**, bind on port >1024, with a restricted pod `securityContext` (`runAsNonRoot`, drop ALL caps, no priv-esc, `seccompProfile: RuntimeDefault`); `readOnlyRootFilesystem: true` is added last with `emptyDir` mounts. Existing CM/PM/MDS images still run as root — do not copy them.
+- Worker count must be read from `<PREFIX>_NO_OF_WORKERS` set by the chart, not hardcoded.
+- Up to four API audiences (staff/beneficiary/agent/partner) are supported; partner API carries **no Keycloak** — trust is partner-signed payload verified against PM keys with replay guard; each audience is a separate Deployment+Service+VirtualService inside **one chart**.
+- Keycloak provisioning uses the chart's `keycloak-init` dependency with **released** versions (e.g. `1.2.0`), never `0.0.0-develop.N` builds.
+- New staff consoles log in through the IAM staff portal API (not `keycloak-js`), require an IAM registration Job (`iamRegister`) shipping `files/iam-registration/payload.json`, with `runAsHook` defaulting to `true` but set `false` in umbrella charts.
+- Cross-service role grants must target the **correct Keycloak client** (the target service's client, not the caller's); wrong client name silently 403s.
+- Partner key fetch from PM must be **fail-closed on 404**, cached with soft TTL (respect `Cache-Control: max-age`), hard TTL (serve last-known-good during PM outage then fail closed), negative cache, unknown-kid refresh (rate-limited), and single-flight. Use `PartnerMgmtKeyStore` from `openg2p_fastapi_common.crypto` (1.2.x) or `openg2p_fastapi_common.utils.crypto` (develop).
+- AWE integration must be **opt-in** (`<PREFIX>_AWE_ENABLED`, default false); approval policies are registered out-of-band by an operator; the sanity e2e must be AWE-aware (gated action stays `pending`).
+- Audit Manager integration must be non-blocking (background send, no request failure on Audit Manager errors); configured via `<PREFIX>_AUDIT_MANAGER_URL`.
+- Signing artifacts uses asymmetric **PKCS#12 (.p12)** key with JWKS published at `/.well-known/jwks.json`; a demo key must be loudly flagged and replaceable.
+- **One Helm chart** per service (`openg2p-<slug>`, at `deployment/charts/openg2p-<slug>/`) with `global.baseDomain` defaulting to `'{{ .Values.global.namespace | default .Release.Namespace }}.openg2p.org'`; every hostname, cookie domain, and CORS origin derives from it.
+- Images and chart are versioned by the **central reusable CI workflow**; the new repo supplies only a ~40-line caller stub. `Chart.yaml` holds placeholder `version: 0.0.0-develop`; `values.yaml` image tags are placeholders — CI injects real versions. No per-artifact path filters.
+- A `.pre-commit-config.yaml` (pre-commit-hooks, pyupgrade, black at 110 chars, ruff linter only) and a separate `pre-commit.yml` CI workflow are required.
+- HPA must be **CPU-only** (memory HPA causes runaway scale-up in Python); scheduled work runs as a **CronJob**, not an in-process timer.
+- An in-cluster **sanity test job** (separate pytest image, Helm hook) with smoke+contract tests always enabled and opt-in e2e (`runE2e`); test data tagged `TEST_` throughout; `failOnError: true` by default.
+- A full **uninstall script** (`deployment/scripts/uninstall-<slug>.sh`) covering Helm uninstall, DB/role drop, and leftover resource sweep is required.
+- All documentation goes in **GitBook only** (no content in local READMEs); the OpenAPI spec is generated by `scripts/generate_openapi.py` into `docs/openapi/` and embedded in GitBook via `openapi-operation` blocks pointing at raw GitHub URLs.
+- For Vite-based consoles, a single combined VirtualService serves both the staff API and UI on one host (no CORS); Next.js consoles get their own hostname and proxy API calls server-side.
 
 ## Terminology introduced
 
-- **service slug** — short hyphenated identifier from which all naming is derived (repo, package, env prefix, Helm chart, Keycloak clients, Postgres DB)
-- **API audience** — one of `staff`, `beneficiary`, `agent`, `partner`; controls which controllers are mounted via `<PREFIX>_API_AUDIENCE`
-- **`keycloak-init` dependency** — Helm sub-chart that provisions Keycloak clients, roles, users, and role-mappings in the shared commons Keycloak
-- **confidential service client** — Keycloak client `<slug>` with `serviceAccountsEnabled`; defines admin/approver client roles
-- **public browser client** — Keycloak client `<slug>-ui` (`publicClient`, `standardFlow`) for UI login
-- **fail-closed** — on a 404 from PM key fetch, reject the request rather than falling back
-- **soft TTL / hard TTL / negative cache / unknown-kid refresh / single-flight** — five disciplines of the partner key caching contract
-- **algorithm-confusion guard** — assert that the declared JWT alg matches the PM key's alg before verifying
-- **opt-in AWE** — `<PREFIX>_AWE_ENABLED` flag; service works fully without AWE (gated action proceeds immediately when disabled)
-- **AWE approval policy** — the operator-created workflow policy (stages/approvers) keyed by `policy_key`; distinct from the service's own domain policy
-- **demo key** — a bundled PKCS#12 signing key for turnkey testing, flagged with a distinctive `kid` and boot warning; must be replaced for production
-- **combined VirtualService** — single Istio VirtualService routing `/<domain>/` to the staff API and `/` to the UI on the same hostname, avoiding CORS
-- **central reusable CI pipeline** — shared GitHub Actions workflow that versions and publishes all service images and charts; new repos contribute only a caller stub
-- **`TEST_` tagging** — prefix convention for all sanity-test-created data entities
+- **Service slug** — the hyphenated short name from which all identifiers (repo, package, image, chart, DB, Keycloak clients, route prefix) are derived.
+- **Base Domain** — the Helm value `global.baseDomain` from which every hostname, cookie domain, and CORS origin is derived; defaults to `<namespace>.openg2p.org`.
+- **API audience** — one of four groups (staff, beneficiary, agent, partner) each with its own auth model and Kubernetes Deployment.
+- **`runAsHook`** — chart values flag controlling whether the IAM registration Job runs as a Helm hook (`post-install,post-upgrade`) or as a regular resource; set `false` in umbrella charts.
+- **Nuance checklist** — the final section of this guide enumerating ~20 binary checks that must pass before shipping a new service.
+- **`PartnerMgmtKeyStore`** — framework utility in `openg2p_fastapi_common.crypto` (1.2.x) or `openg2p_fastapi_common.utils.crypto` (develop) implementing the full partner key fetch-and-cache discipline.
+- **Demo key** — a shipped-for-testing PKCS#12 signing key that must be loudly flagged (distinctive `kid`, boot warning) and replaced for production.
+- **`TEST_` tag** — naming prefix convention for all data created by the sanity suite, making it unmistakable and easy to purge.
+- **Central reusable CI workflow** — the shared GitHub Actions workflow that versions and publishes Docker images and Helm charts in lockstep; new repos supply only a ~40-line caller stub.
+- **IAM registration Job (`iamRegister`)** — Helm Job that pushes `files/iam-registration/payload.json` to the IAM staff portal API to register the application, its tile, permissions, and roles.
 
 ## Cross-references
 
-- Consent Manager (`consent-manager` repo) — most complete worked example of all patterns
-- Partner Management — canonical store of partner identity and signing keys; all services fetch keys from PM, never store locally
-- Approval Workflow Engine (AWE) — shared human-approval service; integrated opt-in
-- Audit Manager — centralised CloudEvents-based compliance log; integrated as an additive forwarder
-- IAM / Keycloak — identity platform; staff/beneficiary/agent audiences authenticate via Keycloak bearer tokens
-- `openg2p-fastapi-common` — framework all services build on
-- `keycloak-init` — shared Helm sub-chart for Keycloak provisioning
-- `postgres-init` — shared Helm sub-chart for DB provisioning
-- `common` — Helm template helper sub-chart
-- Central Helm/CI pipeline — shared versioning and publishing infrastructure
-- Rancher catalog — operator-facing app store populated from annotated charts
-- GitBook (`SUMMARY.md`) — documentation home; all service docs must be added under Platform Services
+- Consent Manager — most complete worked example of every pattern; reference exemplar for the audience split, AWE integration, Helm chart structure
+- Partner Management — exemplar for partner key/policy integration; source of `PartnerMgmtKeyStore`; holds partner signing keys and access policies
+- Approval Workflow Engine (AWE) — shared approval service; integrated opt-in via callback webhook with HMAC-signed decisions
+- Audit Manager — centralized tamper-evident compliance log; integrated as a non-blocking CloudEvents forwarder
+- Master Data Service (MDS) — newer exemplar showing IAM staff login, Base Domain, non-root image, pre-commit, OpenAPI generation
+- OpenAgriStack Composite — newest exemplar; authoritative reference for non-root image, restricted securityContext, IAM login pattern
+- G2P Bridge — reference service (no dedicated docs cited)
+- Identity & Access Management (IAM) — Keycloak-based platform IAM; defines staff/beneficiary/agent realms and the staff portal API
+- openg2p-fastapi-common — the mandatory backend framework (`BaseSettings`, `BaseController`, `BaseService`, `BaseInitializer`, async ORM)
+- Helm & Docker Versioning Strategy and CI — the central CI pipeline and versioning contract
+- Staff Portal Application Registration — IAM registration endpoint used by `iamRegister` Job
+- OpenG2P branding repo — holds brand assets and design tokens (yellow `#F5BB1A`, black `#061327`, orange `#F07B1A`; Roboto/Roboto Slab fonts)
 
 ## Notes for synthesis
 
-- This page is normative across all platform services; it should be treated as a cross-cutting constraint for every entity page covering a platform service (Consent Manager, Partner Management, AWE, G2P Bridge, Audit Manager, and any future service).
-- The partner-API-has-no-Keycloak rule and the fail-closed PM key caching discipline are the most commonly violated; entity pages for partner-facing services should call these out explicitly.
-- The install-ordering dependency created by cross-service `clientRoleMappings` is a known operational nuance with no automated resolution; entity pages should document the escape hatch when relevant.
-- The guide explicitly states the AWE approval policy is not auto-provisioned — this gap between what Helm installs and what an operator must do manually is worth surfacing in a concept or playbook page on AWE onboarding.
-- The `0.0.0-develop` placeholder convention and the central CI pipeline are referenced but not detailed here; the authoritative detail lives in the linked versioning pages.
+- The guide explicitly calls out that **older services (CM, PM, AWE) predate several rules** (non-root images, IAM staff login, `keycloak-init` released versions, naming conventions) and should not be used as sole exemplars — the entity pages for those services should not inherit rules from this guide retroactively without verification.
+- The guide references a broken GitBook link for Staff Portal Application Registration (`/broken/pages/5CcBdQgnXlNM2WnBYXnZ`) — that page is missing or the link is stale; flag as a gap.
+- The guide says `PartnerMgmtKeyStore` moved between `openg2p_fastapi_common.crypto` (1.2.x) and `openg2p_fastapi_common.utils.crypto` (develop) — the import path is version-dependent and may need tracking in the entity page for openg2p-fastapi-common.
+- The guide references `CM and the Composite follow [the Base Domain] pattern` but does not confirm that PM or AWE do — synthesis of the Partner Management and AWE entity pages should verify Base Domain adoption.
+- The nuance checklist at the end is a machine-readable contract; it may be worth extracting as a standalone reference or linking from playbook pages for new service development.

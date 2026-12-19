@@ -6,61 +6,54 @@ sources:
   - gitbook/platform/platform-services/approval-workflow-engine/versions.md
 related: []
 tags:
-  - awe
   - approval-workflow-engine
-  - versions
+  - versioning
   - releases
   - helm
   - docker
-created: 2026-09-13T00:00:00.000Z
-updated: 2026-09-13T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: f2945046136a361d5d9089381f2c01386d30ea90095dd4fbc2bcbc799885e849
+source_hash: 8634bf4f36ed0c71a32de9e2149b30dde295af22cf8e7086648e958e7bd971b1
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/versions
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/versions.md`, part of the OpenG2P platform documentation for the Approval Workflow Engine.
+GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/versions.md`, part of the OpenG2P platform services documentation for the Approval Workflow Engine (AWE).
 
 ## Summary
 
-This page is the authoritative version table for the Approval Workflow Engine (AWE). All artefacts — source code, Docker images, and Helm chart — are co-located in the single `awe` repository on GitHub. Images publish to Docker Hub under `openg2p/openg2p-awe` and `openg2p/openg2p-awe-ui`; the Helm chart publishes to `openg2p-helm`. The stable release line progressed from v1.0.0 (June 2026, first tagged release) through 1.1.0, 1.2.0, 1.2.1, and 1.2.2, with a `develop` branch (`0.0.0-develop.N`) tracking in-progress work. AWE is deployed per caller module — each integration (e.g., Registry, PBMS) gets its own database, Keycloak clients, and Helm release.
+This page documents the version history of the OpenG2P Approval Workflow Engine. AWE source code, Docker images, and Helm chart all live in the single repository `awe` on GitHub, with the `openg2p-awe` chart and images carrying the same version. Images publish to Docker Hub (`openg2p/openg2p-awe`, `openg2p/openg2p-awe-ui`) and the chart to `openg2p-helm`. The changelog begins at v1.1.0 (17-Jul-2026); v1.0.0 (19-Jun-2026) was the first tagged release, delivering a multi-stage approval engine with versioned policies, Keycloak-native approver resolution, signed webhook callbacks, an admin UI, and a Helm chart. AWE is deployed per caller module — for example, `registry-awe` for the Registry and `pbms-awe` for PBMS — each with its own database, Keycloak clients, and Helm release name.
 
 ## Key claims
 
-- All AWE artefacts (source, Docker images, Helm chart) live in the single repository `OpenG2P/awe`; the chart publishes to `openg2p-helm`.
-- The `develop` branch uses chart version `0.0.0-develop.<run-number>` and Docker tag `develop`; tagged releases carry semantic versions across all artefacts.
-- v1.0.0 (19 Jun 2026) was the first tagged release: multi-stage approval engine with versioned policies, Keycloak-native approver resolution, signed webhook callbacks, admin UI, and Helm chart; Registry was the first caller integration.
-- 1.1.0 (17 Jul 2026) added Keycloak user-management endpoints and UI, and `assignee_name` on ApprovalTask.
-- 1.2.0 (01 Sep 2026) added multiple Keycloak issuer support (`issuer` + `additional_issuers`), configurable SSL verify, a policy view in the UI, an IAM registration Job for the admin SPA, indexing on ApprovalTask and ApprovalDecision, and pinned `keycloak-init` to `1.2.0`.
-- 1.2.1 pinned chart image tags to `1.2.1`; 1.2.2 added PostgreSQL `pg_trgm` extension for trigram text search on approval tasks.
-- The in-progress `develop` build (0.0.0-develop.90, last modified 03 Sep 2026) replaces Uvicorn with Gunicorn, adds DB pool/query-cache tuning, and bumps `openg2p-fastapi-common` to `1.2.0`.
-- AWE is deployed per caller module — e.g., `registry-awe` for the Registry, `pbms-awe` for PBMS — each with its own database, Keycloak clients, and Helm release name.
-- The versions table in this document is declared the single source of truth; the README must not duplicate it.
+- AWE source code, Docker images, and Helm chart all live in a single repository named `awe` at `github.com/OpenG2P/awe`.
+- The `openg2p-awe` Helm chart and its Docker images share the same version number.
+- Docker images publish to Docker Hub under `openg2p/openg2p-awe` (backend) and `openg2p/openg2p-awe-ui` (frontend).
+- The Helm chart publishes to `openg2p.github.io/openg2p-helm`.
+- The full changelog starts at v1.1.0 (17-Jul-2026); v1.0.0 (19-Jun-2026) was the first tagged release.
+- v1.0.0 introduced: multi-stage approval engine, versioned policies, Keycloak-native approver resolution, signed webhook callbacks, admin UI, and Helm chart; the Registry was the first caller integration.
+- AWE is deployed per caller module (e.g., `registry-awe` for Registry, `pbms-awe` for PBMS), each deployment receiving its own database, Keycloak clients, and Helm release name.
+- All OpenG2P component versions are indexed at `openg2p.github.io/versions`; the AWE-specific changelog is at `openg2p.github.io/versions/awe/CHANGELOG.html`.
 
 ## Terminology introduced
 
-- **AWE** — Approval Workflow Engine; the OpenG2P service for multi-stage approval flows.
-- **`0.0.0-develop.<run-number>`** — the Helm chart versioning scheme used on the `develop` branch, where `<run-number>` is the CI pipeline run number.
-- **caller module** — the OpenG2P module (e.g., Registry, PBMS) that integrates with AWE; each gets its own isolated deployment.
-- **`openg2p-fastapi-common`** — shared FastAPI library used by AWE; version `1.2.0` is targeted in the develop build.
-- **`keycloak-init`** — a Helm sub-chart or job used to bootstrap Keycloak configuration for AWE; versioned separately (pinned to `1.2.0` in AWE 1.2.0).
-- **`pg_trgm`** — PostgreSQL trigram extension added in 1.2.2 to support text search on approval tasks.
+- **AWE** — Approval Workflow Engine; the OpenG2P platform service for multi-stage approvals.
+- **per-caller deployment** — the pattern of deploying a separate AWE instance (with its own database and Keycloak clients) for each module that uses it (Registry, PBMS, etc.).
+- **openg2p-awe chart** — the Helm chart co-versioned with AWE's Docker images, published to `openg2p-helm`.
 
 ## Cross-references
 
-- Approval Workflow Engine (AWE) — the service this version history describes
-- OpenG2P Registry — first caller integration for AWE, referenced via `integration-with-registry.md`
-- PBMS (Programme and Beneficiary Management System) — second named caller deployment (`pbms-awe`)
-- Keycloak — identity provider used for approver resolution and user management
-- `openg2p-fastapi-common` — shared FastAPI library dependency
-- `openg2p-helm` — the Helm chart repository where AWE charts are published
+- Approval Workflow Engine (AWE) platform service
+- Helm & Docker Versioning Strategy and CI (referenced at `releases/helm-docker-versioning-and-ci/README.md`)
+- Registry integration with AWE (`integration-with-registry.md`)
+- PBMS (mentioned as a caller module)
+- Keycloak (used for approver resolution)
 
 ## Notes for synthesis
 
-- The version table is self-declared as the single source of truth; README should not duplicate it — worth flagging to entity synthesis so the entity page points here rather than summarising the table independently.
-- The shift from Uvicorn to Gunicorn in develop is a notable runtime change that may affect deployment and performance characteristics; entity synthesis should note this transition is in progress, not yet released.
-- Per-caller deployment topology (isolated database, Keycloak clients, Helm release per integration) is a key architectural claim that should be captured in the AWE entity page.
-- The v1.0.0 release notes are referenced at `releases/v1.0.0.md` — that page has not been ingested; synthesis may want to flag it for ingestion to capture detailed first-release semantics.
+- The changelog URL (`openg2p.github.io/versions/awe/CHANGELOG.html`) and Docker Hub tags are external live URLs — content not captured here; entity synthesis should point at these rather than duplicating release notes.
+- The per-caller-deployment pattern (each module gets its own AWE instance with isolated database and Keycloak clients) is architecturally significant and should be surfaced in the AWE entity page's Deployment shape section.
+- v1.0.0 release notes are described as living at `releases/v1.0.0.md` relative to the AWE gitbook section — a separate source page may be warranted if that page is ingested.

@@ -12,64 +12,62 @@ tags:
   - intake
   - attachments
   - data-model
-created: 2026-09-13T00:00:00.000Z
-updated: 2026-09-13T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 777aa645267d6af54803afa6f53295781e7c6c42dbfae8ca135cf5454abdd02e
+source_hash: 72e69664646d857da8a6c739461dddd2849836536f9e4158584023812971e2e7
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/design/document-attachments
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/document-attachments.md`, part of the OpenG2P Registry design documentation.
+GitBook page at `gitbook/products/registry/registry/design/document-attachments.md` — part of the OpenG2P Registry design documentation.
 
 ## Summary
 
-This page describes the full lifecycle of document attachments in the Registry: how uploaded S3 files (referenced by catalog id) are bound to change requests, intake submissions, and live register records. Files are always uploaded first to a central catalog (`g2p_registry_documents`), then attached via junction tables to one of four surfaces: CR header, CR nested payload, intake section, or live section. The page defines the wire format for attachment references, the exact reconcile semantics at CR approval and intake ingest, and the invariants that govern when live section documents are mutated. A separate document history table (`g2p_register_document_history`) tracks only link ADD/REMOVE events, not field snapshots.
+This source describes how uploaded files (stored in S3 and catalogued in `g2p_registry_documents`) are bound to registry records across four distinct binding contexts: change request headers, change request payload rows, intake submissions, and live section records. The binding model uses a uniform `{document_id, label}` wire object, with `section_id` carried on the junction row rather than repeated in the payload. Documents flow from intake and change requests onto live section records only at ingest or CR approval time — never during draft save, pending state, or rejection. A separate document history table (`g2p_register_document_history`) tracks link ADD/REMOVE events independently of the field-level register history. One invariant governs the entire model: a single catalog id can appear at most once as a live link on a given record.
 
 ## Key claims
 
-- Uploaded files live in S3 and are referenced by `document_id` (catalog primary key); upload and attach are always two separate API calls.
-- Four binding surfaces exist: CR supporting/header (`g2p_change_request_documents`), CR nested section set (JSON inside `g2p_register_change_request_payloads`), intake section set (`g2p_intake_section_documents`), and live section set (`g2p_register_section_documents`).
-- The attachment wire object carries only `document_id` and `label`; `section_id` comes from the CR/intake/live section context, not from the client payload.
-- Live PK on `g2p_register_section_documents` is `(internal_record_id, document_id)` — the same catalog id cannot be linked to two sections of one record.
-- Nested CR documents semantics at approval: omitted/null = leave live unchanged; `[]` = unlink all; list = make live exactly that set (reconciled via advisory lock).
-- Header CR files (`g2p_change_request_documents`) are never copied to live section documents on approval.
-- Intake section documents are per-section (shared across all rows in a section); CR nested documents are per payload row (each row can have its own file set).
-- Reject and pending CR operations do not mutate live section files.
-- Catalog delete removes S3 object plus all junction rows without emitting REMOVE history events.
-- `section_ui_schema` file widgets define slots; `widget-data-path` is not an ORM column and is stripped before the change payload is stored.
-- `documents_required` on `g2p_register_sections` blocks submission of an empty document list for that section.
-- Intake ingest copies section documents to each live row created from that section; it never emits REMOVE events.
-- Document history records link changes only (ADD/REMOVE at CR reconcile or intake ingest), not uploads or header attachments.
+- Uploaded files are stored in S3 and referenced via a catalog table (`g2p_registry_documents`); upload and attachment are always separate API calls.
+- Five binding targets exist: CR header (`g2p_change_request_documents`), CR nested payload JSON, intake section junction (`g2p_intake_section_documents`), live section junction (`g2p_register_section_documents`), and the register row's `record_image_document_id` column.
+- CR header documents never become live section documents; only nested CR payload documents are reconciled onto `g2p_register_section_documents` at approval.
+- Nested documents on a CR payload row follow three-state semantics: omitted/null = leave live as-is; `[]` = unlink all; list = exact desired set.
+- Intake section documents are shared across all rows in that section (not per-row); on ingest they are copied onto every live row created from that section.
+- Live document reconciliation (`G2PSectionDocumentReconcileService`) holds an advisory lock on `(internal_record_id, section_id)` and diffs in/out by `document_id`.
+- Document history (`g2p_register_document_history`) records ADD/REMOVE events when live links change; it is not written at upload or when header files are attached to a CR.
+- `catalog delete` cascades to remove all junction rows and the S3 object, with no REMOVE history event emitted.
+- Section UI schema file widgets use `widget-label` (in snake_case) matched against the last segment of `widget-data-path`; mismatch means the file is saved but never displayed.
+- The live PK is `(internal_record_id, document_id)` — the same catalog id cannot link to two sections of one record simultaneously.
+- Existing databases missing the `event_type` column on `g2p_register_document_history` require a migration to backfill `ADD` and add the `NOT NULL` constraint; `create_all()` does not alter existing tables.
 
 ## Terminology introduced
 
-- **Catalog** — the central `g2p_registry_documents` table; every uploaded file has exactly one catalog row.
-- **Header documents** — top-level CR evidence files (`g2p_change_request_documents`); not section-scoped, never become live section docs.
-- **Nested documents** — per-payload-row document list embedded in `g2p_register_change_request_payloads`; the only CR path onto live section docs.
-- **Intake section documents** — per-section (not per-row) file list stored in `g2p_intake_section_documents` during draft/submitted lifecycle.
-- **Live section documents** — current authoritative links in `g2p_register_section_documents`.
-- **Document history** — `g2p_register_document_history`; ADD/REMOVE audit of live link changes, distinct from field-snapshot register history.
-- **Reconcile** — the exact-set diff applied at CR approval by `G2PSectionDocumentReconcileService`; uses advisory lock on `(internal_record_id, section_id)`.
-- **Record image** — `record_image_document_id` column on the register row; a profile-picture binding, not a section junction.
-- **section-supporting-documents** — schema key for the CR header document list, not a live section slot.
-- **document-only section** — a section whose `section_ui_schema` contains only file widgets, requiring an explicit document list on ADD/UPDATE.
+- **Attachment reference** — the `{document_id, label}` wire object used in all binding contexts; `section_id` is on the junction row, not in this object.
+- **CR supporting / header documents** — files attached at the CR level (covering letters, certificates) stored in `g2p_change_request_documents`; never promoted to live section docs.
+- **Nested CR documents** — per-payload-row document list in `g2p_register_change_request_payloads.change_payload`; the only CR path onto live section docs.
+- **Live section set** — the current document links in `g2p_register_section_documents` for a given `(internal_record_id, section_id)`.
+- **Document history** — `g2p_register_document_history`; ADD/REMOVE audit of live link changes, separate from field-level register history.
+- **Record image** — `record_image_document_id` on the register row; a profile-picture binding, not a section junction.
+- **`section-supporting-documents`** — the UI schema key for the CR header document list; not a live slot.
+- **`documents_required`** — flag on `g2p_register_sections` enforcing non-empty document lists on nested/intake saves.
+- **`G2PSectionDocumentReconcileService`** — the service that performs exact-set reconciliation of live document links at CR approval.
 
 ## Cross-references
 
-- Registry Platform (openg2p-registry-platform / openg2p-registry-core) — source of all service implementations listed
-- Change Request service — CR create, validate, approve flows
-- Intake Form service — draft save, finalize, ingest flows
-- Approval Workflow Engine (AWE) — CR constructors receive domain fields only (nested documents stripped before AWE sees payload)
-- S3 / object storage — backing store for catalog files
-- Staff Portal — UI channel for CR section saves
-- Partner API / Celery worker — programmatic CR creation channel
+- Registry platform (registry-platform repository, `openg2p-registry-core` package)
+- Change request lifecycle and approval workflow
+- Intake form submission and ingest pipeline
+- Section UI schema and widget system
+- S3 / object storage (document catalog storage backend)
+- Staff Portal (document upload and section save UI)
+- Partner API (CR creation via worker/Celery path)
 
 ## Notes for synthesis
 
-- The constraint that one catalog id cannot link to two sections of the same live record is enforced by PK design, not by application logic — worth flagging in any entity page covering the data model.
-- The migration SQL block (adding `event_type`, the NOT NULL default, and the `(internal_record_id, section_id)` index) indicates this feature was added after initial schema creation; existing deployments require manual migration since `create_all()` does not alter existing tables.
-- The behavioral asymmetry between intake (no REMOVE events, no unlinking of pre-existing live docs) and CR approval (full reconcile with REMOVE events) is a significant semantic distinction that synthesis passes covering data integrity or audit trails should capture.
-- The "as-of" read for approved CR detail reconstructs the old document set from history events before `approved_at`, grouping same-CR events to avoid label-change gaps — this is non-obvious read-time logic worth noting in any entity page.
+- The three-state semantics for nested CR documents (null/omit vs `[]` vs list) is a subtle but load-bearing design decision; entity synthesis should capture this explicitly in any change-request lifecycle description.
+- The live PK constraint `(internal_record_id, document_id)` — not `(internal_record_id, section_id, document_id)` — means a catalog id cannot appear in two sections of the same record simultaneously; this is a non-obvious constraint worth flagging in entity data model notes.
+- The label matching convention (snake_case of `widget-data-path` last segment) is an implicit contract between the UI schema and the document storage layer with no schema enforcement; a mismatch is silent data loss (file saved, never shown).
+- The migration note for `event_type` indicates this feature was added after initial deployment; synthesis should flag that existing registry deployments may need this migration applied.
+- Intake ingest never emits REMOVE; files dropped from a draft before ingest are silently excluded from the live set, which may surprise operators expecting a full audit trail.

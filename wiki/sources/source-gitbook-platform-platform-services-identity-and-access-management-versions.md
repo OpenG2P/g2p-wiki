@@ -10,60 +10,57 @@ related: []
 tags:
   - iam
   - versioning
+  - changelog
   - helm
   - docker
-  - keycloak
-  - fastapi
-created: 2026-09-13T00:00:00.000Z
-updated: 2026-09-13T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: d4261993029dc4d7383f942c01c61dc589836ac8200f9190f3d8f3ccdfa65a69
+source_hash: 55789953f1a30f06b5c4965261f727c059aecebefe7317b7543d662c32d45f3c
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/identity-and-access-management/versions
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/identity-and-access-management/versions.md`, documenting release history for the IAM service (formerly `iam-service`, now `iam` repository).
+GitBook page at `gitbook/platform/platform-services/identity-and-access-management/versions.md`, documenting IAM service release history and versioning.
 
 ## Summary
 
-This page is a version matrix for the OpenG2P IAM service, covering Helm chart versions from 1.0.0 through the current develop build (0.0.0-develop.98). The IAM service ships three Docker images — `iam-staff-portal-api`, `iam-agent-portal-api`, and `iam-staff-ui` — all versioned together. The changelog reveals a rapid evolution from a simple staff-portal auth gateway (1.0.0) to a full admin console with data policies, agent portal support, CSRF protection, Redis-backed token refresh, and a UI for managing roles, permissions, and login providers (1.4.0+). The develop branch publishes chart versions as `0.0.0-develop.<run-number>` with Docker images tagged `develop`.
+This page catalogues IAM service releases from v1.0.0 (17-Apr-2026) through v1.3.0 (17-Jul-2026), with a live changelog starting at v1.4.0 hosted at `openg2p.github.io/versions/iam/CHANGELOG.html`. The source repository migrated from the archived `iam-service` repo to the current `iam` repo on GitHub. The `openg2p-iam-service` Helm chart and its three Docker images (`iam-staff-portal-api`, `iam-agent-portal-api`, `iam-staff-ui`) are co-versioned. Notable evolution across releases includes CSRF protection, Redis-persisted refresh tokens, `DataPolicyMiddleware`, removal of `user_type` business logic, and fixes to `AuthMiddleware` for FastAPI 0.137+ nested route resolution.
 
 ## Key claims
 
-- The canonical source repository is `github.com/OpenG2P/iam`; the former `iam-service` repository is archived.
-- Helm chart and Docker images follow matched semantic versions for tagged releases; develop branch uses `0.0.0-develop.N` chart and `develop` image tags.
-- As of 1.4.0 (01-Sep-2026), the IAM service includes: IAM Staff UI (admin console for applications, roles, permissions, login providers, data policies), data policies with ALLOW/DISALLOW filters published to Keycloak, an evaluate API for PEPs, and the agent portal API enabled in Helm by default.
-- As of 1.4.1, staff and agent auth cookies are separated; agent API auth capabilities match staff (logout, logged-in user endpoint); a `401` is returned when a token cannot be verified.
-- As of 1.4.2, `openg2p-fastapi-common` was bumped to `1.2.1` and DB sessions use a shared `get_async_session_maker` across services.
-- As of 1.3.0, refresh tokens are persisted in Redis with auto-refresh middleware, configurable refresh TTL, logout support, and CSRF protection for authenticated requests.
-- As of 1.2.1, `AuthMiddleware` correctly resolves nested FastAPI routes (required for FastAPI 0.137+).
-- As of 1.1.0, `user_type` and all dependent business logic were removed; OIDC specification was refined.
-- The 1.0.0 release established the IAM Staff Portal API as a gateway for staff login, interfacing with ID providers for token issuance and validation.
-- Partner JWT verification via `CryptoFactory` was introduced in `openg2p-fastapi-common` 1.2.0, consumed by IAM 1.4.0.
+- The IAM source repository is `github.com/OpenG2P/iam`; the former `iam-service` repository is archived.
+- Three Docker images are published under the same version: `iam-staff-portal-api`, `iam-agent-portal-api`, `iam-staff-ui`.
+- All versions from 1.0.0 to 1.3.0 are documented inline; v1.4.0+ is tracked in a separate hosted changelog.
+- v1.3.0 (17-Jul-2026): added Redis-persisted refresh tokens with auto-refresh middleware, configurable refresh TTL, CSRF protection for authenticated requests, and `DataPolicyMiddleware` with data-policy role helpers.
+- v1.2.1 (19-Jun-2026): fixed `AuthMiddleware` nested-route resolution regression introduced with FastAPI 0.137+; bumped `openg2p-fastapi-common` from v1.1.6 to v1.1.7.
+- v1.2.0 (15-Jun-2026): made Auth verify an optional parameter; restructured codebase and deployment layout.
+- v1.1.0 (08-May-2026): removed `user_type` field and all business logic depending on it; improved middleware handling; refined OIDC specification compliance.
+- v1.0.0 / v1.0.1 (17-Apr-2026): initial release — Staff Portal API as gateway for staff login, interfacing with ID providers for token issuance and validation.
+- Versioning strategy is shared with other components and documented at `gitbook/releases/helm-docker-versioning-and-ci/README.md`.
+- All OpenG2P component versions are indexed at `openg2p.github.io/versions`.
 
 ## Terminology introduced
 
-- **IAM Staff Portal API** — backend service handling staff authentication, permission checks, and token management via Keycloak.
-- **IAM Agent Portal API** — parallel backend for agent-facing authentication, introduced as a separate image in 1.4.0.
-- **IAM Staff UI** — admin web console (introduced 1.4.0) for managing applications, roles, permissions, login providers, and data policies.
-- **Data policies** — ALLOW/DISALLOW filters defined in IAM, published to Keycloak, and evaluated by a dedicated API for Policy Enforcement Points (PEPs).
-- **DataPolicyMiddleware** — middleware introduced in 1.3.0 that enforces data policies on requests.
-- **`get_async_session_maker`** — shared DB session factory from `openg2p-fastapi-common`, adopted across IAM services in 1.4.2.
-- **`CryptoFactory`** — utility in `openg2p-fastapi-common` for partner JWT verification, consumed since IAM 1.4.0.
+- **`iam-staff-portal-api`** — Docker image name for the IAM staff portal backend API.
+- **`iam-agent-portal-api`** — Docker image name for the IAM agent portal backend API.
+- **`iam-staff-ui`** — Docker image name for the IAM staff portal frontend.
+- **`openg2p-iam-service`** — Helm chart name for the IAM service deployment.
+- **`DataPolicyMiddleware`** — middleware component introduced in v1.3.0 for enforcing data-policy roles.
+- **`AuthMiddleware`** — authentication middleware that resolves permission checks to endpoint handlers; had a nested-route bug fixed in v1.2.1.
 
 ## Cross-references
 
-- `openg2p-fastapi-common` (shared FastAPI library, dependency for IAM; versions 1.1.6, 1.1.7, 1.2.0, 1.2.1 cited)
-- Keycloak (identity provider that IAM publishes data policies to and interfaces with for token issuance)
-- Redis (used for refresh token persistence since 1.3.0)
-- IAM Helm chart at `github.com/OpenG2P/iam/deployments/charts/openg2p-iam-service`
-- Docker Hub images: `openg2p/iam-staff-portal-api`, `openg2p/iam-agent-portal-api`, `openg2p/iam-staff-ui`
+- IAM Helm chart in the `iam` GitHub repository
+- `openg2p-fastapi-common` library (dependency of IAM service)
+- Helm and Docker versioning strategy documentation
+- OpenG2P versions index at `openg2p.github.io/versions`
+- IAM changelog at `openg2p.github.io/versions/iam/CHANGELOG.html`
 
 ## Notes for synthesis
 
-- The version history shows a significant architectural expansion: IAM grew from a single staff-portal auth proxy to a multi-service system with a dedicated UI, agent portal, and data-policy enforcement. Entity pages for IAM should reflect the current multi-image deployment, not the simpler 1.0.x shape.
-- The separation of staff and agent auth cookies in 1.4.1 implies two independent auth flows; synthesis of any IAM entity page should model both paths.
-- `user_type` removal in 1.1.0 is a potentially breaking simplification — worth flagging if any downstream documentation still references it.
-- The develop row's "Last modified" date (02-Sep-2026) is intended to be kept current manually; it is not a reliable proxy for actual code change dates.
+- The repository rename from `iam-service` to `iam` is a breaking provenance change — any entity page referencing the old repo name should be updated.
+- The removal of `user_type` in v1.1.0 is a potentially significant schema/API break; entity pages covering IAM data model or integrations should note this if they predate v1.1.0.
+- The FastAPI 0.137+ `AuthMiddleware` fix in v1.2.1 implies a minimum FastAPI version dependency that may affect other OpenG2P services using the same middleware pattern.

@@ -1,5 +1,5 @@
 ---
-title: Helm Charts — OpenG2P Release Reference
+title: Helm Charts
 type: source
 slug: source-gitbook-releases-helm-charts
 sources:
@@ -9,39 +9,42 @@ tags:
   - helm
   - kubernetes
   - deployment
-  - charts
-  - rancher
+  - releases
   - versioning
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - rancher
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 13c68c88b4ef31738a9bfa781901405a05d9da89c90f0f7f1976196d1c0960fc
+source_hash: 4ca66bd30775f731540509b13f694573f6dcfe0b9e26be743637ba9f00a4064f
 source_urls:
   - 'https://docs.openg2p.org/latest/releases/helm-charts'
 ---
 ## Origin
 
-GitBook page at `gitbook/releases/helm-charts.md` in the OpenG2P documentation repo, under the Releases section.
+GitBook page at `gitbook/releases/helm-charts.md` in the OpenG2P documentation repo, covering Helm chart distribution and versioning for all OpenG2P modules.
 
 ## Summary
 
-OpenG2P provides Helm charts for all its components to support Kubernetes deployments. Chart source code is maintained per-module in dedicated deployment repositories (Social Registry, PBMS, SPAR, G2P Bridge). All published charts land on a shared public Helm repository at `openg2p.github.io/openg2p-helm`, driven by a GitHub Actions workflow on the `openg2p-deployment` repo; manual publishing is also documented. Charts can additionally be made available as Rancher Apps via a `Chart.yaml` annotation (`openg2p.org/add-to-rancher: ""`). A 3-digit version number (e.g. `1.4.2`) means the chart is frozen; a `-develop` suffix means it is not frozen. Chart versions do not necessarily match Docker image versions inside the chart. A known 1 MB Kubernetes ETCD secret size limit has forced some large charts to be split into parts.
+OpenG2P provides Helm charts for Kubernetes deployment of all its components, with per-module source code hosted in dedicated deployment repositories (Social Registry, PBMS, SPAR, G2P Bridge). All charts are published to a public Helm repository at `https://openg2p.github.io/openg2p-helm`, maintained via the `gh-pages` branch of the `openg2p-helm` repo and updated automatically through a GitHub Actions workflow. Charts can also be surfaced in Rancher Apps by adding a specific annotation to `Chart.yaml` for automatic publishing, or via a manual indexing procedure for the Rancher catalogue. Chart versions follow a 3-digit scheme and may diverge from the Docker image version inside the chart; a chart is considered "frozen" at a 3-digit version, while non-frozen charts carry a `-develop` suffix. Large charts are split into parts to work around a 1 MB Kubernetes ETCD secrets limit.
 
 ## Key claims
 
-- Helm charts for all OpenG2P components are published to `https://openg2p.github.io/openg2p-helm` from the `gh-pages` branch of the `openg2p-helm` GitHub repository.
-- Chart source repositories are per-module: Social Registry → `openg2p-social-registry-deployment`, PBMS → `openg2p-pbms-deployment`, SPAR → `openg2p-spar-deployment`, G2P Bridge → `openg2p-g2p-bridge-deployment`.
-- Automatic publishing is triggered via a GitHub Actions workflow in `openg2p-deployment/.github/workflows/push_trigger.yml`.
-- A chart is considered "frozen" when it carries a 3-digit version (e.g. `1.4.0`); non-frozen charts carry a `-develop` suffix (e.g. `1.4.0-develop` or `0.0.0-develop`).
-- The Helm chart version MAY NOT match the Docker image version bundled inside the chart; major and minor versions are generally aligned, but the chart version may advance ahead due to dependency or fix changes.
-- Charts can be integrated into Rancher Apps by adding the annotation `openg2p.org/add-to-rancher: ""` to `Chart.yaml`; manual Rancher publishing uses a `/rancher` folder with a separate `index.yaml`.
-- Some charts are intentionally split into parts to work around the 1 MB Kubernetes ETCD secret size limit on Helm releases.
+- Helm chart source code for each major module lives in its own deployment repository: Social Registry → `openg2p-social-registry-deployment`, PBMS → `openg2p-pbms-deployment`, SPAR → `openg2p-spar-deployment`, G2P Bridge → `openg2p-g2p-bridge-deployment`.
+- All published charts are hosted at `https://openg2p.github.io/openg2p-helm` via the `gh-pages` branch of the `openg2p-helm` repository.
+- Automatic publishing is triggered via a GitHub Action in `openg2p-deployment/.github/workflows/push_trigger.yml`.
+- Manual publishing requires running `./publish.sh` in the cloned `openg2p-helm` repo after copying packaged `.tgz` files.
+- Charts are made available in Rancher Apps by adding the annotation `openg2p.org/add-to-rancher: ""` to `Chart.yaml`; manual Rancher publishing uses `helm repo index` to update `index.yaml` in the `/rancher` folder.
+- If Rancher chart annotations specify a fixed name and namespace, only one instance of the application can be installed; further installs become updates (e.g., the Monitoring app pattern).
+- Helm chart version is defined in the `version` field of `Chart.yaml` and may differ from the Docker image version inside the chart; major and minor versions are generally aligned.
+- A 3-digit chart version (e.g., `1.4.2`) is considered frozen per the versioning policy; `-develop` suffix (e.g., `1.4.0-develop`, `0.0.0-develop`) indicates a non-frozen chart on a branch.
+- Large charts are split into multiple sub-charts purely to work around the 1 MB Kubernetes ETCD secrets limit.
 
 ## Terminology introduced
 
-- **Frozen chart** — a Helm chart with a 3-digit version (no `-develop` suffix), treated as immutable/released.
-- **`openg2p.org/add-to-rancher` annotation** — a `Chart.yaml` annotation that triggers automatic inclusion of the chart in the Rancher Apps catalogue.
+- **Frozen chart** — a Helm chart at a 3-digit version with no `-develop` suffix; stable and release-ready per the OpenG2P versioning policy.
+- **`openg2p.org/add-to-rancher`** — a `Chart.yaml` annotation that flags a chart for automatic inclusion in the Rancher Apps catalogue.
 - **`gh-pages` branch** — the branch of `openg2p-helm` that serves as the published Helm repository index.
+- **`publish.sh`** — the script used to manually regenerate and publish the Helm repo index.
 
 ## Cross-references
 
@@ -49,13 +52,12 @@ OpenG2P provides Helm charts for all its components to support Kubernetes deploy
 - PBMS deployment repository
 - SPAR deployment repository
 - G2P Bridge deployment repository
-- `openg2p-helm` GitHub repository (chart publishing host)
-- `openg2p-deployment` GitHub repository (GitHub Actions publishing workflow)
-- Rancher UI / Rancher Apps catalogue integration
-- OpenG2P versioning documentation (`operations/deployment/_archive/versioning.md`)
+- OpenG2P versioning policy (referenced as `versioning-policy.md`)
+- Rancher UI installation guide for SPAR
+- `openg2p-helm` GitHub repository
 
 ## Notes for synthesis
 
-- The source cross-references Social Registry under `_archive/social-registry/`, suggesting the Social Registry module may be archived or reorganised; entity pages for Social Registry should note this.
-- The Helm chart size split is driven purely by an infrastructure constraint (1 MB ETCD secret limit), not by architectural intent — entity pages covering PBMS or Social Registry deployment should flag this if their charts are affected.
-- No specific list of which charts are split is provided; that detail would need to be found in the individual deployment repos.
+- The versioning relationship between Helm chart versions and Docker image versions is explicitly documented here: same major/minor but patch may drift. Entity pages for deployment repositories should capture this nuance rather than implying 1:1 version parity.
+- The chart-splitting pattern (due to ETCD 1 MB limit) is an infrastructure constraint worth surfacing in any entity page that covers large multi-component charts, as it affects how charts are structured and consumed.
+- The source references `versioning-policy.md` for the full frozen/non-frozen definition; that page should be ingested to complete the versioning picture.

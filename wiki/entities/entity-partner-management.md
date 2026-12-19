@@ -1,8 +1,8 @@
 ---
-title: OpenG2P Partner Management
+title: Partner Management
 type: entity
 slug: entity-partner-management
-commit_sha: 2085c3d1c815126e7e0e5b153a29513962f71506
+commit_sha: 59ed0264b6eb71c654c79d054b23e8ac01a9b3a3
 sources:
   - raw/repos/partner-management/README.md
   - >-
@@ -13,100 +13,118 @@ sources:
     raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/admin_request_controller.py
   - >-
     raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/key_fetch_controller.py
+  - >-
+    raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/policy_fetch_controller.py
 related: []
 tags:
-  - partner
-  - keys
+  - partner-management
+  - cryptographic-keys
   - jwks
-  - onboarding
-  - auth
-  - fastapi
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - policy
+  - consent
+  - request-review
+  - authentication
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/partner-management/blob/2085c3d1c815126e7e0e5b153a29513962f71506/README.md
+    https://github.com/OpenG2P/partner-management/blob/59ed0264b6eb71c654c79d054b23e8ac01a9b3a3/README.md
   - >-
-    https://github.com/OpenG2P/partner-management/blob/2085c3d1c815126e7e0e5b153a29513962f71506/core/api/src/openg2p_partner_management_api/controllers/__init__.py
+    https://github.com/OpenG2P/partner-management/blob/59ed0264b6eb71c654c79d054b23e8ac01a9b3a3/core/api/src/openg2p_partner_management_api/controllers/__init__.py
   - >-
-    https://github.com/OpenG2P/partner-management/blob/2085c3d1c815126e7e0e5b153a29513962f71506/core/api/src/openg2p_partner_management_api/controllers/admin_partner_controller.py
+    https://github.com/OpenG2P/partner-management/blob/59ed0264b6eb71c654c79d054b23e8ac01a9b3a3/core/api/src/openg2p_partner_management_api/controllers/admin_partner_controller.py
   - >-
-    https://github.com/OpenG2P/partner-management/blob/2085c3d1c815126e7e0e5b153a29513962f71506/core/api/src/openg2p_partner_management_api/controllers/admin_request_controller.py
+    https://github.com/OpenG2P/partner-management/blob/59ed0264b6eb71c654c79d054b23e8ac01a9b3a3/core/api/src/openg2p_partner_management_api/controllers/admin_request_controller.py
   - >-
-    https://github.com/OpenG2P/partner-management/blob/2085c3d1c815126e7e0e5b153a29513962f71506/core/api/src/openg2p_partner_management_api/controllers/key_fetch_controller.py
+    https://github.com/OpenG2P/partner-management/blob/59ed0264b6eb71c654c79d054b23e8ac01a9b3a3/core/api/src/openg2p_partner_management_api/controllers/key_fetch_controller.py
+  - >-
+    https://github.com/OpenG2P/partner-management/blob/59ed0264b6eb71c654c79d054b23e8ac01a9b3a3/core/api/src/openg2p_partner_management_api/controllers/policy_fetch_controller.py
 ---
 ## Purpose
 
-OpenG2P Partner Management is a FastAPI service that governs trusted external partners — integrators, data consumers, or other systems — that interact with the OpenG2P platform under a cryptographic trust model. It handles the full partner lifecycle: onboarding via a staff-reviewed request workflow, key registration and rotation, active/disabled status toggling, and an audit trail per partner. It also exposes a cluster-internal, unauthenticated key-fetch API that other OpenG2P services call to retrieve the public keys needed to verify partner-signed payloads.
+Partner Management is the trust-anchor registry for external systems that integrate with OpenG2P. It governs who may participate in data exchanges by: registering partner identities and their public cryptographic keys; recording what data access each partner is authorised to request (policies); and enforcing a human-in-the-loop approval workflow for all lifecycle changes (onboarding, key rotation, policy updates). Other OpenG2P modules — primarily the Consent Manager and Composite — call its unauthenticated cluster-internal endpoints at runtime to verify that a given partner is active, retrieve their public keys for signature verification, and check what data scopes they are permitted to request.
 
 ## Public surface
 
-Two distinct surfaces with different security postures:
+The API exposes two structurally distinct surfaces from four controllers:
 
-**Admin surface (~10 endpoints, 2 controller groups, staff-realm auth):** `AdminPartnerController` exposes REST-style GET endpoints to list, retrieve, and audit partners and their keys, plus POST endpoints for `enable` and `disable` lifecycle actions. `AdminRequestController` handles the request workflow — creating onboarding or key-rotation requests (POST), listing and fetching them (GET), and approving or rejecting them (POST). All admin routes are gated by `PartnerManagerAuth`, a staff-realm credential check.
+**Admin surface** (authenticated via `PartnerManagerAuth` staff-realm token): covers partner browsing and status toggling (`AdminPartnerController`) and the full request lifecycle (`AdminRequestController`). All admin routes are GET/POST — no PUT or PATCH; state changes go through the request-review workflow rather than direct mutation. The metadata endpoint (`GET /metadata`) advertises the full set of allowed algorithms, status values, request types, and signing algorithms — it is the discovery contract for the UI.
 
-**Key-fetch surface (3 GET endpoints, unauthenticated, cluster-internal):** `KeyFetchController` serves public key material at `/keys/{partner_id}`, `/keys/{partner_id}/{kid}`, and `/keys/{partner_id}/jwks.json`. No caller credentials are required — responses contain only public key material and the routes are intended for the cluster-internal gateway, not the public internet. The API sets `Cache-Control` headers to allow downstream caching of key responses.
+**Public/cluster-internal surface** (no authentication; network-gated): two controllers serve public key material and partner policies to other OpenG2P services. Both are **fail-closed**: an unknown partner, a non-active partner, and a partner with no valid keys/policies all return the same 404 "not available" — callers cannot distinguish these states or enumerate partners. Both surfaces set `Cache-Control` headers keyed off configurable `max_age` values, so downstream services can cache without stampeding.
 
-Notable design in key-fetch: it is **fail-closed and deliberately opaque** — an unknown partner, a disabled partner, and a partner with no currently-valid keys all return the same `404 not available`. Callers cannot distinguish these states, which prevents partner enumeration.
+The catalogue endpoint (`GET /catalogue`) deserves special mention: it dynamically reads data scopes from configured registries and use cases from exchanges to populate policy forms in the UI. Sources that cannot be read return an `error` field rather than failing the whole response.
+
+Full route signatures in `raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/`.
 
 ## Data model
 
-Four conceptual entities, with no migration files available in the ingested source to enumerate columns:
+The sources expose service and schema names but no migration files. The domain objects visible from the controllers and their roles are:
 
-- **Partners** — the core registry record; holds identity, status (`active` or `disabled`), and metadata. The unit of trust.
-- **Keys** — public cryptographic keys attached to a partner, identified by `kid`. A partner may hold multiple keys; only keys for `active` partners are served by the key-fetch surface.
-- **Requests** — pending onboarding or key-rotation intents that require staff approval before taking effect. Requests carry `notes` from the reviewing actor.
-- **AuditEvents** — append-only per-partner log of lifecycle actions (status changes, request decisions) with actor attribution.
+- **Partner** — the core identity record. Carries a `partner_id`, status (`active` / `disabled`), and an attached key list and policy list.
+- **Key** — a public cryptographic key record owned by a partner. Has a `kid` (key ID) and a status lifecycle. Served in both native format and JWKS format.
+- **Policy** — a scoped data-access authorisation record for a partner. Versioned (`name@major` addressing). Links a partner to specific data scopes (from a registry `data_controller`) or use cases (from an exchange). Active policy version is what is served externally; version history is preserved.
+- **Request** — the pending-approval record for a lifecycle change. Three types: `onboarding` (new partner), `key-update` (key rotation), `policy` (new or changed policy). Carries submitter, reviewer, notes, and resolution status.
+- **Audit event** — an append-only record of all state changes to a partner, queryable per partner.
+- **Catalogue** — not a persisted table; a live aggregation of available data scopes and use cases pulled from configured external sources at request time.
 
-The non-obvious relationship: a partner's keys are not live until the partner is `active` AND the key-fetch service finds at least one currently-valid key. Disabling a partner is effectively a key revocation without deleting key records.
+Point at migration files (not present in structural input) for column-level detail.
 
 ## Rationale
 
-The fail-closed, opaque key-fetch design is a deliberate security choice: callers that cannot distinguish "partner unknown" from "partner disabled" from "no valid keys" cannot probe the partner registry. This is documented inline in `KeyFetchController`.
+The dual-surface design — authenticated admin vs. unauthenticated cluster-internal — reflects two different trust models operating simultaneously. Staff need to manage the registry with accountability; other services need to verify keys and policies at runtime with minimal latency and without coupling to auth infrastructure. The fail-closed, state-indistinguishable 404 on the public surface is an explicit security property: it prevents partner enumeration by indirect probing, which matters because knowing whether a given partner ID is active is itself sensitive.
 
-The two-step request-then-approve pattern for onboarding and key rotation places a human gate before any new partner or rotated key becomes active. This is appropriate for a trust boundary — adding a new signing identity is a privileged operation even within the staff realm.
+The request-review workflow (rather than direct CRUD for lifecycle changes) reflects that partner onboarding and key rotation are consequential, audited events in a system that may carry beneficiary data. Requests create an audit trail and require a second actor to approve, which satisfies separation-of-duties requirements common in social protection deployments.
 
-Exposing the key-fetch surface without authentication is standard practice for JWKS endpoints (analogous to `/.well-known/jwks.json` in OIDC), since the material served is public by design; restricting to the cluster-internal gateway enforces that only co-located services can call it.
+Policy versioning with `name@major` addressing suggests the system is designed for long-lived integrations where policies evolve but consuming services need to pin to a compatible version rather than silently receiving breaking changes.
 
-The rationale for specific technology choices (FastAPI, monorepo layout) is not captured in the available sources.
+Sources are silent on why a separate microservice was chosen over embedding partner management in the Consent Manager or Social Registry. Set confidence to `medium`.
 
 ## State and lifecycle
 
 **Partner status:**
-```
-active ←→ disabled
-```
-Toggled by staff via `POST /partners/{partner_id}/enable` and `POST /partners/{partner_id}/disable`. Disabling is immediately effective — key-fetch returns `not available` from that point.
+`active` → `disabled` (via admin disable endpoint, actor-logged)
+`disabled` → `active` (via admin enable endpoint, actor-logged)
+Disabling is immediately visible to key-fetch and policy-fetch callers (they receive 404). Re-enabling restores active key serving.
 
-**Request lifecycle:**
-```
-PENDING → approved | rejected
-```
-Requests are created by staff (`create_onboarding` or `create_key_update`) and remain pending until another staff actor calls `approve` or `reject` with optional review notes. Approval of an onboarding request activates a new partner; approval of a key-update request registers new keys.
+**Request status:**
+`PENDING` (created by any admin) → `approved` (second admin approves, with optional notes) → effect materialised (partner created, key added, policy activated)
+`PENDING` → `rejected` (second admin rejects, with optional notes) → no effect
+
+**Key status:**
+Enumerated in `KeyStatus` model; exact values not in structural files. The concept of "currently-valid keys" (used in `get_servable_keys`) implies at minimum `active` and some form of expired or revoked state.
+
+**Policy status:**
+Enumerated in `PolicyStatus`. `all_versions` flag on list endpoint implies older versions are retained and distinguishable from current active version.
 
 ## Dependencies
 
-**Internal (OpenG2P framework):**
-- `openg2p_fastapi_common` — base controller and service component framework
-- `openg2p_fastapi_auth_models` — `AuthCredentials` schema used by `PartnerManagerAuth`
+**Internal (OpenG2P):**
+- Consent Manager — consumes `GET /policies/{partner_id}` and `GET /policies` to check what a given partner is authorised to request.
+- Composite service — also consumes public policy and key fetch endpoints (mentioned in `PolicyFetchController` docstring).
 
 **External:**
-- A relational database (implied by `PartnerService`, `KeyService`, `RequestService`, `AuditService` — specific engine not visible in ingested files)
-- An identity provider / staff realm for `PartnerManagerAuth` token validation (provider not named in available sources)
+- Keycloak (or compatible OIDC IdP) — provides the staff realm tokens validated by `PartnerManagerAuth`.
+- PostgreSQL (inferred from async service layer pattern) — primary data store for partners, keys, policies, requests, audit events.
+- Configured data-scope catalogue sources (registries and exchanges) — polled at catalogue request time; no persistent coupling.
+
+**Framework:**
+- `openg2p_fastapi_common` — shared FastAPI base, `BaseController`, component registry pattern.
 
 ## Cross-layer flows
 
-- Partner key-fetch used by modules verifying incoming partner-signed payloads — no flow page exists yet.
-- Partner onboarding request → staff approval → partner activation — no flow page exists yet.
+- Partner onboarding and key/policy activation flow (admin creates request → second admin approves → partner becomes active, keys become servable) — no flow page exists yet.
+- Consent Manager policy check flow (Consent Manager calls `GET /policies/{partner_id}` before issuing or validating a consent token) — no flow page exists yet.
 
 ## Deployment shape
 
-A single FastAPI application (`core/api/`) with three mounted controllers. Admin and key-fetch surfaces likely sit behind different ingress points — staff-facing gateway for admin routes, cluster-internal gateway for key-fetch. No helm chart or Dockerfile was available in the ingested structural files to confirm topology.
+The structural files do not include a Dockerfile, helm chart, or docker-compose. From the monorepo layout (`core/api/`), this is a FastAPI service (`openg2p_partner_management_api`) likely packaged as a single container. The public key-fetch and policy-fetch routes are described as exposed on the "cluster-internal gateway", implying a network-layer split between the admin routes (external) and the public routes (internal mesh only).
+
+Point at helm charts and Dockerfile (not present in structural input) for deployment values.
 
 ## Where to read deeper
 
-- `raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/admin_partner_controller.py` — partner lifecycle and audit endpoints
-- `raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/admin_request_controller.py` — onboarding and key-rotation request workflow
-- `raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/key_fetch_controller.py` — key-fetch design, fail-closed rationale, caching behaviour
-- Migration files and OpenAPI spec were not present in the ingested source; check the live repository for schema and full endpoint definitions.
+- `raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/key_fetch_controller.py` — fail-closed design, JWKS serving, cache-control strategy.
+- `raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/policy_fetch_controller.py` — policy versioning filter syntax, catalogue-driven policy forms.
+- `raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/admin_partner_controller.py` — catalogue endpoint and metadata discovery contract.
+- `raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/admin_request_controller.py` — request-review workflow, three request types.

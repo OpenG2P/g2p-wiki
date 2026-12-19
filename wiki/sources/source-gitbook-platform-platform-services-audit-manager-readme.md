@@ -9,57 +9,54 @@ tags:
   - audit
   - kafka
   - postgresql
-  - fastapi
   - cloudevents
   - platform-services
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 6a70d73029f37d7b8d8982810ab6b5cda32b1867037fcc6a497c17af527591ff
+source_hash: 6ac2aa5fa4c4bb42ddf516880b1a97ad21d6a2ad60db730c175d8d74f4e4ba37
 source_urls:
   - 'https://docs.openg2p.org/latest/platform/platform-services/audit-manager'
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/audit-manager/README.md` — the top-level README for the OpenG2P Audit Manager service.
+GitBook page at `platform/platform-services/audit-manager/README.md` in the OpenG2P documentation repo, covering the Audit Manager service overview, architecture, technology stack, and documentation index.
 
 ## Summary
 
-The Audit Manager is a centralised, structured audit-event service for the OpenG2P platform. It accepts CloudEvents 1.0-compliant HTTP POST requests from any OpenG2P service, buffers them through a Kafka topic (`openg2p.audit.events`, 12 partitions), and persists them via batched, idempotent inserts into a monthly-partitioned PostgreSQL table (`audit_events`) with a seven-year retention target. The ingest path returns HTTP 202 immediately, decoupling callers from Kafka and Postgres latency. Each replica runs both the ingest (FastAPI + asyncio.Queue + aiokafka producer) and the consumer side within the same process, coordinated via Kafka consumer groups. Bad messages are routed to a dead-letter queue (`openg2p.audit.dlq`). The service is built for horizontal scaling on Kubernetes and carries a stable 1.0.0 Helm chart release (2026-07-13); version 1.0.1 is explicitly marked stale.
+The Audit Manager is OpenG2P's centralised audit-event service — the authoritative record of who did what, when, and with what result across the entire platform. It is intentionally distinct from application logs: its events are few, structured, long-lived, and forensic-grade. Callers POST events to a FastAPI ingest layer that returns `202 Accepted` immediately; events are buffered through an in-process asyncio queue, forwarded to a Kafka topic (`openg2p.audit.events`, 12 partitions), consumed by the same process, and persisted to a range-partitioned PostgreSQL table (`audit_events`, monthly partitions, 7-year retention). The design guarantees at-least-once delivery with idempotent inserts (ON CONFLICT DO NOTHING), so replays are safe. All components use permissive open-source licences; no copyleft dependencies.
 
 ## Key claims
 
-- HTTP `202 Accepted` is returned as soon as an event lands in an in-process asyncio.Queue; Kafka and Postgres latency are hidden from callers.
-- Every event follows the CNCF CloudEvents 1.0 envelope, allowing any language/service to emit by POSTing JSON.
-- The Kafka topic is `openg2p.audit.events` with 12 partitions; events are keyed by subject.
-- PostgreSQL `audit_events` table is range-partitioned by month; dropping a partition is near-instant, making long retention cheap.
-- Stated retention target is seven years.
-- At-least-once delivery with idempotent inserts (`ON CONFLICT DO NOTHING`) makes replays safe.
-- The asyncio.Queue is bounded; overflow returns 503 — events are never silently dropped.
-- Bad messages route to dead-letter topic `openg2p.audit.dlq`.
-- Helm chart 1.0.0 (Docker image `openg2p/openg2p-audit-manager:1.0.0`, 2026-07-13) is the stable release; 1.0.1 is explicitly marked stale and must not be used.
-- All dependencies use permissive open-source licenses (no GPL).
-- Technology stack: Python 3.11+, FastAPI, Uvicorn, aiokafka, asyncpg, SQLAlchemy 2.x (async), Pydantic Settings, CloudEvents 1.0, Apache Kafka, PostgreSQL, Kubernetes + Helm.
+- Returns HTTP `202 Accepted` immediately; Kafka and Postgres latency are fully hidden from callers.
+- Every event follows the CNCF CloudEvents 1.0 envelope, allowing any language to emit by POSTing JSON.
+- Each replica runs both ingest and consumer; horizontal scaling is coordinated via Kafka consumer groups — no separate worker tier.
+- If Kafka or Postgres is unavailable, callers still get `202`; events pile up in Kafka's durable log and drain when downstream recovers.
+- On pod shutdown (scale-down, upgrade, node drain), the pod refuses new events, flushes its in-process queue to Kafka, and commits consumed offsets before exiting — no in-flight events are lost.
+- `audit_events` is range-partitioned by month; retiring old data is instant (drop partition).
+- Bad messages that cannot be processed are routed to a dead-letter queue (`openg2p.audit.dlq`), not silently dropped.
+- In-process asyncio queue is bounded — overflow returns `503`, never a silent drop.
+- Version 1.0.1 is explicitly stale and should not be used.
+- Source code is at https://github.com/OpenG2P/audit-manager.
 
 ## Terminology introduced
 
-- **Audit Manager** — the OpenG2P service that is the authoritative record of who did what, when, and whether it succeeded across the stack; explicitly not a replacement for application logs.
-- **`openg2p.audit.events`** — the Kafka topic used as durable buffer between ingest and persistence.
-- **`openg2p.audit.dlq`** — the Kafka dead-letter queue for messages that fail processing.
-- **`audit_events`** — the PostgreSQL table, range-partitioned by month, where events are persisted.
-- **CloudEvents 1.0** — the CNCF event envelope standard used for every audit event.
+- **Audit Manager** — the OpenG2P service that is the authoritative record of platform-wide actions; distinct from application/operational logs.
+- **CloudEvents 1.0** — CNCF envelope standard used for every audit event emitted to or stored by the service.
+- **openg2p.audit.events** — the Kafka topic (12 partitions) used as the durable ingest buffer.
+- **openg2p.audit.dlq** — the Kafka dead-letter queue for messages that cannot be processed.
+- **audit_events** — the PostgreSQL table that holds persisted audit events, range-partitioned by month.
+- **at-least-once delivery** — the delivery guarantee: events may be replayed; idempotent inserts prevent duplicates.
 
 ## Cross-references
 
-- OpenG2P Registry Staff Portal API (referenced as a concrete integration example, with a dedicated sub-section "Integration with Registry")
-- Apache Kafka (message bus)
+- Registry Staff Portal API (referenced as the reference integration for Audit Manager emitters)
+- OpenG2P Helm & Docker Versioning Strategy and CI (governs chart and image versioning)
+- Kafka (Apache Kafka as message bus)
 - PostgreSQL (persistence layer)
 - FastAPI / Uvicorn (web framework and ASGI server)
 - Kubernetes + Helm (deployment platform)
-- CNCF CloudEvents 1.0 standard
 
 ## Notes for synthesis
 
-- Sub-pages exist for Functional Specifications, API Reference, Technical Architecture, Deployment, Testing, and Registry integration — each carries significant additional detail not summarised here; synthesis should treat this README as an overview and pull from those pages for specifics.
-- Version 1.0.1 is explicitly flagged stale ("do not use") while 1.0.0 is stable — worth surfacing if an entity page is written for Audit Manager to prevent operators from deploying the wrong image.
-- The design choice to run both producer and consumer in the same process is architecturally notable; the Technical Architecture sub-page is cited as the place where alternative designs are explained.
+The README explicitly states this service is not a replacement for application logs — synthesis passes should capture that distinction when writing concept or entity pages about observability or audit. The seven-year retention figure is stated without citing a legal or regulatory source; flag as medium confidence if surfaced in an entity page. Sub-pages (Functional Specifications, API Reference, Technical Architecture, Deployment, Testing, Integration with Registry) each have a dedicated GitBook page and should be ingested as separate sources for deeper coverage.

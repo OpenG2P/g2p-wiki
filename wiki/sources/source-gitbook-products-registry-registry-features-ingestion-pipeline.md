@@ -4,71 +4,77 @@ type: source
 slug: source-gitbook-products-registry-registry-features-ingestion-pipeline
 sources:
   - gitbook/products/registry/registry/features/ingestion-pipeline.md
-related:
-  - entity-openg2p-deployment
+related: []
 tags:
   - registry
   - ingestion
   - pipeline
   - partner-api
+  - classification
+  - transformation
   - celery
-  - dci
-  - websub
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 3f5eca3dd599c67942824f9ae4d615742fd1b1020bbb23c622d8bf9fc390e188
+source_hash: 10de6fb443ba52ac74090b46c8cfdca3121bbc87d6a7c8009247fd8fdb78e905
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/features/ingestion-pipeline
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/features/ingestion-pipeline.md`, documenting the operational capabilities of the Registry Gen2 ingestion pipeline.
+GitBook page at `gitbook/products/registry/registry/features/ingestion-pipeline.md`, part of the OpenG2P Registry product documentation under Features.
 
 ## Summary
 
-The Registry Gen2 ingestion pipeline accepts data from two entry points: an external partner API (`POST /partner/ingest_data`) and an internal staff portal endpoint (`POST /input-mechanism-data/ingest-data`). Submitted payloads pass through classification, optional enrichment, and transformation stages before becoming intake form submissions (ADD) or change requests (UPDATE). Classification can be bypassed by supplying both `register_id` and `intake_form_id` upfront. A `correlation_id` ties all records from a single API call together, including bulk list fan-outs where each list element gets its own `ingest_id`. Failed pipeline stages retry up to `worker_max_attempts` (default 5) with no separate dead-letter queue; failed rows are inspectable and manually retriable via the staff portal.
+This source documents the operational surface of the Registry ingestion pipeline: two ingestion entry points (partner API and staff portal), a multi-stage async pipeline (classification → transformation → ingestion), and a configuration management API for key paths, semantic patterns, and Jinja templates. Partner submissions require JWS signature validation against a registered partner key; staff submissions use IAM authentication instead. Classification can be bypassed when the caller supplies both `register_id` and `intake_form_id`. The pipeline distinguishes ADD from UPDATE actions via register-semantic-pattern lookups, fans out list payloads into per-record `ingest_id` rows sharing a single `correlation_id`, and retries failed records up to a configurable maximum before marking them FAILED with no dead-letter queue.
 
 ## Key claims
 
-- Partner API response bodies are rendered from per-data-model Jinja templates stored in MinIO (`data_models.response_template_file_id`), not from a fixed JSON schema; this allows each interoperability standard (DCI, custom) to return its own response envelope.
-- When both `register_id` and `intake_form_id` are supplied on ingest, the classification worker is skipped: `incoming_raw_data.classification_status` is set to `PROCESSED` immediately and the row is inserted directly into `incoming_classified_data` with `transformation_status = PENDING`.
-- Classification determines pipeline action: payload whose external record identifier is not found in the registry triggers ADD (creates an intake form submission with `draft_status = FINAL`); a match triggers UPDATE (creates a change request via `G2PChangeRequestWorkerService.create_change_request()`).
-- The ingestion beat producer routes to `ingest_data_worker` (ADD) or `change_request_ingest_worker` (UPDATE) based on `pipeline_action` on the classified row.
-- UPDATE-triggered change requests enter the standard verification and approval workflow; auto-approval applies when configured for the target section and source channel.
-- Bulk list ingestion (`incoming_model_key_paths.is_list = true`) fans out a single API call into multiple `ingest_id` rows, all sharing one `correlation_id`.
-- Payload enrichment (for notification-then-search standards such as DCI) is configured via `raw_payload_enricher_class` on `incoming_model_semantic_patterns`, resolved through `G2PPayloadEnricherFactory`, and runs in the transformation worker after business payload extraction and before Jinja rendering.
-- The full traceability chain is: `correlation_id` → `ingest_id` → classified data → enriched/transformed data → `intake_form_submission_id` (ADD) or `change_request_id` (UPDATE).
-- Worker retry configuration is driven by the `REGISTRY_CELERY_WORKERS_` env prefix; `worker_max_attempts` defaults to 5; there is no broker dead-letter queue.
-- The `/ingestion-config` API group covers four configuration surfaces: key paths, semantic patterns, register semantic patterns, and Jinja transformation template references.
-- WebSub subscription activity logging is part of the ingestion-config API group under `ingestSubscription:*` permissions.
-- Staff ingestion uses permission `intakeSubmission:edit`; observability endpoints use `incomingMessage:view`.
+- Partner data enters via `POST /partner/ingest_data`; the request body is arbitrary JSON validated only by configured key paths and patterns, not by the API layer itself.
+- Signature validation is on by default (`REGISTRY_PARTNER_API_SIGNATURE_VALIDATION_ENABLED`); the sender identity is resolved at `key_path_for_sender` and must be an active partner in Partner Management.
+- Staff data enters via `POST /input-mechanism-data/ingest-data` (permission `intakeSubmission:edit`); same pipeline, plain JSON response (no Jinja template rendering).
+- Supplying both `register_id` and `intake_form_id` skips classification: `classification_status` is set to `PROCESSED` immediately and the row enters transformation as `PENDING`.
+- ADD vs UPDATE is determined by looking up the external record identifier (first `functional_record_id`, then `foundational_id` if the register model has it); no matching register pattern defaults to ADD only when the data model has no register-pattern rows.
+- Activity registers are explicitly excluded from the ADD/UPDATE lookup and cannot be ingested as records.
+- List payloads (`is_list = true` on the key path) fan out into one `ingest_id` per element; all share one `correlation_id`.
+- Payload enrichment is an optional extension point configured per semantic pattern via `raw_payload_enricher_class`; it runs in the transformation worker before Jinja rendering.
+- Partner response envelopes are rendered from a per-data-model Jinja template stored in `g2p_registry_documents` (TEMPLATES bucket), referenced by `data_models.response_template_document_id`.
+- Worker retry cap is `worker_max_attempts` (default 5); after exhaustion the row is marked FAILED; there is no broker dead-letter queue.
+- Failed records can be manually retried by resetting the relevant status field to `PENDING`.
+- Traceability chain runs: `correlation_id` → `ingest_id` → classified data → enriched/transformed data → `intake_form_submission_id` (ADD) or `change_request_id` (UPDATE).
+- The ingestion-config API covers four resource groups: key paths (`ingestKeyPath:*`), semantic patterns (`ingestExpression:*`), templates (`ingestTemplate:*`), and WebSub subscription activity logs (`ingestSubscription:*`).
 
 ## Terminology introduced
 
-- **correlation_id** — identifier shared by all `ingest_id` records produced from a single API call (including list fan-outs); used for end-to-end traceability.
-- **ingest_id** — per-record identifier assigned to each individual payload (or list element) as it enters the pipeline.
-- **pipeline_action** — field on the classified row (ADD or UPDATE) that determines which downstream worker handles the record.
-- **classification bypass** — skipping the classification worker by supplying both `register_id` and `intake_form_id` on the ingest request.
-- **incoming_model_key_paths** — configuration object that defines signature/message key paths and the `is_list` flag for a data model.
-- **incoming_model_semantic_patterns** — configuration object that holds the `raw_payload_enricher_class` and other pattern matching config for a data model.
-- **G2PPayloadEnricherFactory** — factory that instantiates the correct enricher implementation from extension packages.
-- **response_template_file_id** — reference to a Jinja template in MinIO used to render the partner API response envelope.
-- **worker_max_attempts** — maximum retry count for a failing pipeline stage before the row is marked FAILED.
+- **correlation_id** — identifier shared by all records produced from a single API call; enables end-to-end traceability across a bulk/list ingest.
+- **ingest_id** — per-record identifier assigned during fan-out; a single correlation_id maps to N ingest_ids for list payloads.
+- **pipeline_action** — ADD or UPDATE flag assigned during classification based on register-semantic-pattern lookup results.
+- **classification bypass** — behaviour when both `register_id` and `intake_form_id` are supplied; skips the classification worker.
+- **key_path** — a configured pointer into the JSON payload identifying the sender, signature, signature payload, or other structural fields.
+- **semantic pattern** — a configured rule that matches incoming payload fields to route and classify records.
+- **register semantic pattern** — a semantic pattern variant that also drives the ADD/UPDATE lookup against a specific register.
+- **raw_payload_enricher_class** — extension-point class that resolves a reference-only payload (e.g. DCI notification) into a full business record before Jinja rendering.
+- **REGISTRY_PARTNER_API_SIGNATURE_VALIDATION_ENABLED** — environment switch controlling JWS validation on the partner API.
+- **worker_max_attempts** — retry limit per pipeline row before the row is marked FAILED.
+- **TEMPLATES bucket** — the MinIO bucket in `g2p_registry_documents` that holds Jinja response and transformation templates.
 
 ## Cross-references
 
-- Registry Gen2 Core (staff portal, ingestion service, Celery workers)
-- Registry Gen2 Change Request workflow (UPDATE path enters verification and approval)
-- MinIO (stores Jinja response templates)
-- DCI sync-search standard (uses the notification-then-search enrichment pattern)
-- NSR extension package (`openg2p_registry_nsr_extension`, provides enricher implementations)
-- WebSub (subscription activity logging surfaces in ingestion-config API)
+- Partner Management (partner registry, partner key storage, active-partner checks)
+- IAM / `iam_core` (staff authentication and permission enforcement)
+- G2PChangeRequestWorkerService (UPDATE path: change-request creation and verification workflow)
+- MinIO / `g2p_registry_documents` (TEMPLATES bucket for Jinja response templates)
+- DCI sync-search / NSR extension (`openg2p_registry_nsr_extension`, notification-then-search enricher pattern)
+- Celery beat and worker queues (async pipeline scheduling, retry logic)
+- Staff portal (`/input-mechanism-data/ingest-data` entry point)
+- Intake form submissions (ADD pipeline terminal artefact: `intake_form_submission_id`)
+- Change requests (UPDATE pipeline terminal artefact: `change_request_id`)
 
 ## Notes for synthesis
 
-- The document enumerates every endpoint in the `/ingestion-config` group; the entity page for Registry Gen2 Core should characterise this surface (not mirror it) and point here for the full list.
-- Auto-approval behaviour for UPDATE change requests is mentioned but the specific configuration mechanism (which field, which model) is not detailed here — the change-request feature doc is the better source for that detail.
-- There is an explicit statement that there is no broker dead-letter queue; this is a notable operational constraint worth surfacing in the entity page's deployment/operations section.
-- The enricher extension pattern (`G2PPayloadEnricherFactory` + extension packages) indicates a plugin architecture for payload enrichment that is not fully documented in this source alone.
+- The source states there is no dead-letter queue; failed records rely entirely on manual status resets. This is a notable operational gap worth surfacing in an entity page on the Registry.
+- The document references `Partner APIs — Authentication` (design/partner-apis.md) for signature verification details but does not reproduce that content here; synthesis should cross-link to the corresponding source page when available.
+- The enricher extension point (`raw_payload_enricher_class`) is described as running in the transformation worker but the factory (`G2PPayloadEnricherFactory`) lives in an extension package — the boundary between core and extension is not fully specified here.
+- Activity registers being explicitly refused by the ADD/UPDATE lookup is a non-obvious constraint that entity pages for the Registry should capture.
+- The distinction between `incoming_model_semantic_patterns` (no register patterns → always ADD) and register-semantic-pattern rows (drives ADD/UPDATE lookup) is subtle and could be a source of implementer confusion; worth flagging in concept or entity pages.

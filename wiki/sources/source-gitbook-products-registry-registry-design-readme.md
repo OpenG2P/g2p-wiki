@@ -1,5 +1,5 @@
 ---
-title: 'Registry Design: Technical Architecture Overview'
+title: Registry Design README
 type: source
 slug: source-gitbook-products-registry-registry-design-readme
 sources:
@@ -11,57 +11,51 @@ tags:
   - design
   - fastapi
   - celery
+  - postgresql
   - encryption
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 1d979f6bdd86ca9b853ede3db5cdd2cab2f02f836215b48c3e449067af110ac1
+source_hash: 275f033eb2cd450da208b729b1e66e0e23d3e8899e60b37566d62c6e048dc7a9
 source_urls:
   - 'https://docs.openg2p.org/latest/products/registry/registry/design'
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/README.md`, the index page for the OpenG2P Registry technical design section.
+GitBook page at `gitbook/products/registry/registry/design/README.md` — the index page for the OpenG2P Registry technical design section.
 
 ## Summary
 
-This page introduces the technical architecture and design principles of the OpenG2P Registry platform. The registry is built as a set of FastAPI-based microservices with Celery workers for asynchronous processing, PostgreSQL as the primary data store, Redis for caching and brokering, MinIO for object storage, and Keycloak for identity and access management. Five core design principles govern the platform: metadata-driven configuration (domain-agnostic core), change-request-centric mutations (all data changes flow through an approval workflow), asynchronous processing via Celery, schema-driven UI rendering from JSON metadata, and envelope encryption for sensitive fields using AES with a DEK protected by an asymmetric KMS key. The page serves as a navigation hub pointing to sub-pages covering data model, change management, file attachments, ingestion/outgestion pipelines, version history, encryption at rest, partner APIs, deduplication, VC issuance, registrant authentication (OIDC widget), and UI engineering design.
+This page introduces the technical architecture of OpenG2P Registry. The registry is built as a set of FastAPI-based microservices backed by PostgreSQL, Celery workers, Redis, MinIO, and Keycloak. Five key design principles govern its construction: metadata-driven configuration (domain-agnostic core), change-request-centric mutation (every record change goes through an approval workflow), asynchronous processing via Celery, schema-driven UI rendering from JSON metadata, and envelope encryption for sensitive columns using AES with a DEK protected by an asymmetric KMS key. The page serves primarily as a navigation index pointing to detailed sub-pages covering data model, ingestion/outgestion pipelines, change management, deduplication, encryption, partner APIs, VC issuance, and registrant authentication.
 
 ## Key claims
 
-- OpenG2P Registry is implemented as FastAPI-based microservices.
-- Celery workers handle all asynchronous tasks: ingestion, outgestion, deduplication, and computation.
+- OpenG2P Registry is implemented as FastAPI-based microservices with a REST API layer serving both staff-portal and partner-facing endpoints.
+- Celery workers handle all asynchronous processing: ingestion, outgestion, deduplication, and computation tasks.
 - PostgreSQL is the primary data store with column-level encryption for sensitive fields.
-- Redis serves dual duty as cache/session store and Celery message broker.
-- MinIO is used for object storage of documents, attachments, and raw ingestion payloads.
+- Redis serves as cache, session store, and Celery message broker.
+- MinIO provides object storage for documents, attachments, and raw ingestion payloads.
 - Keycloak manages identity and access for staff users, partner systems, and registrant authentication.
-- The platform is metadata-driven: register structure, sections, tabs, and UI forms are configured rather than hard-coded.
-- Every mutation to registry data flows through an approval workflow (change-request-centric design); no record is created or modified without a corresponding change request.
-- Sensitive columns use envelope encryption: AES encryption with a DEK that is itself protected by an asymmetric KMS key; read/write operations do not call the KMS directly, avoiding latency overhead.
+- The core platform is metadata-driven and domain-agnostic — register structure, sections, tabs, and UI forms are all driven by metadata configuration, not hard-coded logic.
+- Every mutation to registry data flows through an approval workflow (change-request-centric); no record is created or modified without a corresponding change request.
 - JSON schemas stored in register metadata drive staff-portal form rendering, eliminating per-register frontend code.
+- Envelope encryption uses AES with a DEK protected by an asymmetric KMS key; read/write operations do not call the KMS directly, avoiding latency overhead.
 
 ## Terminology introduced
 
-- **Metadata-driven** — the core platform is domain-agnostic; register structure and UI forms are driven by metadata configuration.
-- **Change-request-centric** — the design pattern where every data mutation requires a corresponding change request and approval workflow.
-- **Envelope encryption** — the encryption scheme used for sensitive columns: AES encryption of data with a DEK, which is itself encrypted by an asymmetric KMS key.
-- **DEK (Data Encryption Key)** — the per-column or per-record symmetric key used for AES encryption of sensitive data, protected by a KMS key.
-- **Staff portal** — the internal web interface for registry staff, whose forms are rendered from JSON schemas.
-- **Partner-facing endpoints** — API surface exposed to external partner systems distinct from the staff-portal endpoints.
+- **Change-request-centric** — design principle requiring every registry data mutation to pass through an approval workflow.
+- **Metadata-driven** — design principle where register structure, tabs, sections, and UI forms are configured via metadata rather than code.
+- **Schema-driven UI** — JSON schemas in register metadata drive staff-portal form rendering without per-register frontend code.
+- **Envelope encryption** — encryption scheme where data is encrypted with a DEK that is itself protected by an asymmetric KMS key; production read/write paths never call the KMS directly.
+- **DEK (Data Encryption Key)** — the per-column or per-record symmetric key used for AES encryption, itself wrapped by the KMS key.
 
 ## Cross-references
 
-- FastAPI — the REST API framework used for both staff-portal and partner-facing endpoints.
-- Celery — asynchronous task queue for ingestion, outgestion, deduplication, and computation.
-- PostgreSQL — primary data store.
-- Redis — caching, session management, and Celery message broker.
-- MinIO — object storage for documents and ingestion payloads.
-- Keycloak — IAM for staff users, partner systems, and registrant authentication.
-- Consent Management — referenced via sub-pages covering architecture and registry integration.
-- Registry data model, change management, ingestion pipeline, outgestion pipeline, encryption at rest, partner APIs, deduplication, VC issuance, registrant authentication (OIDC widget), and UI engineering design — all covered in sibling sub-pages under this design section.
+- Registry staff portal (staff-portal endpoints)
+- Partner-facing APIs
+- Consent Management (architecture and registry-integration sub-pages are cross-linked)
+- Data model, change management, file attachments, ingestion pipeline, outgestion pipeline, version history, encryption at rest, partner APIs, partner register search, activity register, verification and correction, deduplication, VC issuance, registrant authentication (OIDC widget), UI engineering design — all as sibling design sub-pages
 
 ## Notes for synthesis
 
-- This page is a navigation index; the substantive design detail lives in the sub-pages (data-model.md, change-management.md, ingestion-pipeline.md, etc.). Entity synthesis for the Registry should draw heavily from those sub-pages rather than this overview.
-- One broken GitBook link is present (`/broken/pages/nOAbiWS0autyWLUUyxO4`), indicating a referenced sub-page that no longer exists — worth flagging as a potential documentation gap.
-- The envelope encryption description is unusually precise (DEK + asymmetric KMS, no KMS call at read/write time) and is a strong design rationale claim suitable for the entity-level Rationale section.
+The page contains a broken GitBook link (`/broken/pages/nOAbiWS0autyWLUUyxO4`) indicating a removed or orphaned sub-page — a gap in the design documentation that the entity synthesis pass should flag. The functional architecture diagram is referenced as existing on the Registry landing page but is not reproduced here; entity pages should point at the landing page for the diagram rather than describing it from this source alone.

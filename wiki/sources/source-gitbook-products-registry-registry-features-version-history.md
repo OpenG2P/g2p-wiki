@@ -1,5 +1,5 @@
 ---
-title: Version History — Registry Features
+title: 'Registry Features: Version History'
 type: source
 slug: source-gitbook-products-registry-registry-features-version-history
 sources:
@@ -10,52 +10,52 @@ tags:
   - version-history
   - audit
   - change-management
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - staff-portal
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 721d7b3ef03aae1f0b08d91ebd65bebf44fdd1be8154754827f5ef576fb27ce2
+source_hash: 56d782ac8cf5157b9ed1597020e76811c070f8a8ef288ca2d936c0884b1b9661
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/features/version-history
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/features/version-history.md`, part of the OpenG2P Registry product documentation.
+GitBook documentation page at `gitbook/products/registry/registry/features/version-history.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-OpenG2P Registry maintains an append-only version history of every approved change to primary and child register records, stored as snapshot rows in per-register history tables (`g2p_register_history_*`). Version history is written only after a change request is approved (or on first intake ingest), not at the proposal stage. Supporting document promotions and computed score changes are tracked in separate history tables. Staff can browse a record's full ledger of approved states by date and change request via the Staff Portal, with each version retaining initiator and approver metadata. Program application registers are explicitly excluded from this mechanism. Viewing version history requires the `registerHistory:view` permission.
+OpenG2P Registry maintains an append-only version history of every approved change to primary and child register records, storing snapshots in per-register history tables (`g2p_register_history_*`). Version history is distinct from workflow audit (who verified or approved a change request) — it records post-approval record state, not the approval trail itself. Each snapshot is linked to its originating change request or, for intake-path creates, to the submission id. Supporting document promotions and computed score changes are tracked in separate dedicated history tables. Staff can browse version history by date in the Staff Portal, subject to the `registerHistory:view` permission; program application registers are explicitly excluded from this mechanism.
 
 ## Key claims
 
-- Version history is append-only and records every approved change to primary and child register records.
-- History rows are written to per-register tables named with the pattern `g2p_register_history_*`.
-- Document promotions are stored in `g2p_register_document_history`, separate from binary object catalog records.
-- Score history is kept in its own dedicated table, written when a score compute job completes.
-- Intake-created records also write history rows, keyed by submission id rather than change request id.
+- Version history is append-only and stores record snapshots in per-register tables named `g2p_register_history_*`.
+- Supporting document promotions are recorded in `g2p_register_document_history`, separately from the binary object catalog.
+- Computed scores have their own score history table, written when a score compute job completes.
 - Program application registers do not participate in register version history.
-- Version history is the post-approval ledger only; proposed state lives in the shadow/change-request stage and is not recorded until approval.
-- Access is gated by the `registerHistory:view` permission.
-- Version history is explicitly distinct from workflow audit (who verified or approved a CR) and platform write-operation audit — the latter is covered by a separate Audit-ability & Trace-ability feature.
+- A history snapshot is written only after change request approval (or intake approval); the shadow/change-request stage holds the proposed state and is not itself a history record.
+- First creates via the intake path write history keyed by submission id when there is no change request.
+- Viewing version history requires the `registerHistory:view` permission.
+- Version history supports grievance redressal, audit, and point-in-time investigation use cases.
 
 ## Terminology introduced
 
 - **Version history** — the append-only ledger of approved record states in the Registry; distinct from workflow audit.
-- **Register history tables** (`g2p_register_history_*`) — per-register snapshot tables holding approved record versions.
-- `g2p_register_document_history` — table recording document promotion events (pending attachment → live section document).
-- **Document promotion** — the act of moving a pending supporting document attachment into a live section of a register record; each promotion is audited separately.
-- **Intake-aware history** — history rows written on first-create via intake form, keyed by submission id when no change request exists.
-- `registerHistory:view` — the permission required to access the version history view in the Staff Portal.
+- **`g2p_register_history_*`** — per-register snapshot tables that store approved record state.
+- **`g2p_register_document_history`** — table recording document promotion events (when pending attachments become live section documents).
+- **Document promotion** — the event of a supporting document moving from pending/attachment state to a live section document; each promotion is audited separately.
+- **Intake-aware history** — history records created via the intake path, keyed by submission id rather than a change request id.
 
 ## Cross-references
 
-- Change Management & Approval Workflow — the upstream process that gates all registry mutations; version history is written only after approval.
-- Audit-ability & Trace-ability — the separate feature covering workflow audit (who verified/approved a change request) and platform write-operation audit.
-- Staff Portal — the UI surface where staff browse a record's Version History view.
-- Score compute jobs — the process that triggers score history writes.
+- Change Management & Approval Workflow — the upstream process whose approvals trigger history snapshot writes.
+- Staff Portal — the UI surface where staff browse version history by date and change request.
+- Audit-ability & Trace-ability — the separate mechanism for workflow audit (who verified or approved a change request), explicitly distinguished from version history.
+- Registry (primary and child registers) — the data entities whose records are snapshotted.
+- Intake form ingest path — an alternate trigger for history writes when records are created without a change request.
 
 ## Notes for synthesis
 
-- The source explicitly scopes out program application registers from version history without explaining why; the entity synthesis pass should flag this as a design decision worth capturing if rationale appears elsewhere.
-- The distinction between version history, workflow audit, and platform write-operation audit is important for entity pages on registry and on change management — these are three separate audit surfaces.
-- The `g2p_register_history_*` naming pattern implies one history table per register type; the synthesis pass should verify whether migration files confirm this pattern.
+- The source draws a clear architectural boundary: version history is post-approval state ledger; workflow audit is a separate concern. Entity pages for the Registry should preserve this distinction rather than conflating the two.
+- Program application registers are excluded from version history without an explanation of why — this is a notable gap worth flagging if entity synthesis covers the program application register type.
+- The source mentions "subject-scoped discovery" for querying previous versions but does not elaborate on what this means operationally; synthesis passes should note this as potentially underspecified.

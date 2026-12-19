@@ -1,5 +1,5 @@
 ---
-title: 'National Social Registry: Versions README'
+title: 'National Social Registry: Versions'
 type: source
 slug: source-gitbook-products-registry-national-social-registry-versions-readme
 sources:
@@ -11,50 +11,50 @@ tags:
   - versioning
   - helm
   - docker
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - changelog
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 539333cd779bf6ff85e7a016c1031c39e26a030776d5cd598f9e9585b77ab383
+source_hash: f87a7e4836079ce7e2b1a51854072d0f91f26ba3a6b3600f1919f4d8ded10264
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/national-social-registry/versions
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/national-social-registry/versions/README.md`, covering how National Social Registry Docker images and Helm chart versions are tracked and published.
+GitBook page at `gitbook/products/registry/national-social-registry/versions/README.md`, part of the National Social Registry product documentation.
 
 ## Summary
 
-The National Social Registry (NSR) publishes Docker images and a Helm chart (`openg2p-nsr`) where every artifact from a given commit carries the same version, derived from git by the central CI pipeline. The canonical changelog is hosted at `openg2p.github.io/versions/national-social-registry/CHANGELOG.html` and is generated on every publish — versions are not listed in the GitBook site itself. The NSR maintains two independent version lines: its own wrapper chart and images (locked together), and the underlying Registry Platform version (pinned via `RP_VERSION` in each Dockerfile and the chart dependency). Historical develop builds and release candidates from earlier GitLab and GitHub periods remain in their original catalogues and were not migrated.
+This page documents where to find version information for the National Social Registry (NSR) and explains its two independent version lines. The NSR publishes a Helm chart (`openg2p-nsr`) to `openg2p-helm` and Docker images to Docker Hub under the `openg2p/openg2p-nsr-<name>` namespace, with chart and image versions locked together per commit. NSR versioning is independent from the underlying Registry Platform versioning: the platform version is pinned deliberately via `RP_VERSION` in each Dockerfile and the chart dependency, while the NSR wrapper chart is stamped by CI on every commit. Historical changelogs exist in three catalogues spanning a GitLab period, an earlier GitHub period, and the current GitHub catalogue.
 
 ## Key claims
 
-- Every NSR Docker image and the Helm chart built from the same commit share an identical version string, stamped by CI.
-- The authoritative changelog is `openg2p.github.io/versions/national-social-registry/CHANGELOG.html`; all OpenG2P component changelogs are indexed at `openg2p.github.io/versions/`.
-- The Helm chart is named `openg2p-nsr` and is published to `openg2p.github.io/openg2p-helm`.
-- Docker images are published to Docker Hub under the `openg2p/openg2p-nsr-<name>` namespace.
-- NSR version and Registry Platform version move independently; the platform version is pinned deliberately via `RP_VERSION` in each Dockerfile and the chart dependency.
-- Org-wide versioning strategy is documented in the "Helm & Docker Versioning Strategy and CI" page at `docs.openg2p.org`.
-- Only released versions (`N.N.N`) were migrated to the current GitHub catalogue; develop builds and release candidates from the GitLab period remain in the GitLab catalogue (`openg2p.gitlab.io/versions/registry-national-social-registry/CHANGELOG.html`).
-- Pre-GitLab develop builds and release candidates remain in the previous GitHub catalogue at `openg2p.github.io/openg2p-packaging/national-social-registry/CHANGELOG`.
+- The NSR Helm chart is named `openg2p-nsr` and is hosted at `openg2p-helm` (GitHub Pages).
+- Docker images are published to Docker Hub under the prefix `openg2p/openg2p-nsr-<name>`.
+- Chart version and image versions are locked together — a single chart version identifies exactly which images it deploys.
+- There are two independent version lines: the NSR wrapper chart/images versioned per CI commit, and the Registry Platform (`openg2p-registry`) versioned separately and pinned in `RP_VERSION` env var and chart dependency.
+- The Registry Platform version must be changed as a coordinated pair (Dockerfile `RP_VERSION` + chart dependency).
+- Three historical changelogs exist: current GitHub, an older GitHub catalogue (`openg2p-packaging`), and a GitLab catalogue.
+- Full versioning strategy (derivation, freezing, promotion) is documented in `../../../../releases/helm-docker-versioning-and-ci/README.md`.
 
 ## Terminology introduced
 
-- **NSR** — National Social Registry; the specific registry deployment this versioning page covers.
-- **Registry Platform version** — the version of the upstream `openg2p-registry` chart and images that NSR extends, tracked separately from the NSR's own version.
-- **`RP_VERSION`** — the environment variable / Dockerfile argument used to pin the Registry Platform dependency version inside NSR images.
-- **`openg2p-nsr`** — the Helm chart name for the National Social Registry.
-- **GitLab period** — a historical phase when NSR artifacts were published via GitLab CI; develop builds from that era remain in the GitLab catalogue and were not migrated.
+- **NSR** — National Social Registry, the specific registry product built on top of the Registry Platform.
+- **openg2p-nsr** — the Helm chart name for the National Social Registry deployment artifact.
+- **RP_VERSION** — environment variable used in NSR Dockerfiles to pin the Registry Platform version.
+- **Registry Platform** — the underlying `openg2p-registry` chart and images that NSR extends; versioned independently from NSR itself.
 
 ## Cross-references
 
-- Registry Platform (the upstream chart and images NSR extends)
-- `openg2p-helm` chart repository (hosts the `openg2p-nsr` chart)
-- Helm & Docker Versioning Strategy and CI (org-wide versioning documentation)
-- OpenG2P versions index at `openg2p.github.io/versions/`
+- Registry Platform (the base chart NSR extends)
+- OpenG2P Helm repository (`openg2p-helm`)
+- Helm and Docker versioning strategy and CI documentation
+- National Social Registry changelog (external URL)
+- OpenG2P versions index (`openg2p.github.io/versions`)
 
 ## Notes for synthesis
 
-- This page contains no version numbers itself — it explicitly defers to the generated changelog. Entity pages for NSR should not embed version numbers but should point at the changelog URL.
-- The two-version-line design (NSR wrapper vs. Registry Platform) is architecturally significant: NSR is a composition layer on top of a shared registry platform, not a standalone product. This distinction should be captured in any entity page for NSR.
-- The migration history (GitLab → GitHub) means older develop/RC builds exist in two separate external catalogues and are intentionally not consolidated. Any tooling that needs to enumerate all historical builds must query all three catalogues.
+- The two-version-line pattern (product wrapper vs platform base) is architecturally significant and should be surfaced in any entity page for the NSR — it explains why a consumer must track two separate changelogs.
+- The `RP_VERSION` pinning mechanism in Dockerfiles is a load-bearing detail for anyone doing upgrades; the entity synthesis pass should note it exists and point here.
+- No semver policy or release cadence is stated in this source; the linked changelog and versioning strategy doc are the authoritative sources for that detail.

@@ -27,7 +27,7 @@ related:
   - entity-master-data-service
   - entity-consent-manager
   - entity-awe
-  - entity-iam-service
+  - entity-iam
   - comparison-registry-cluster
   - >-
     source-gitbook-blogs-dynamic-registry-a-foundation-for-effective-g2p-delivery
@@ -76,14 +76,14 @@ The OpenG2P Registry pattern is a repeatable deployment and data-management arch
 ## Variants and decisions
 
 **Three API surfaces per instance:**
-1. **Staff Portal API** — back-office management (record CRUD, search, change-request initiation, AWE approval tracking). Gated by Keycloak OIDC; self-registers its roles/permissions into [[entity-iam-service]] at install time.
+1. **Staff Portal API** — back-office management (record CRUD, search, change-request initiation, AWE approval tracking). Gated by Keycloak OIDC; self-registers its roles/permissions into [[entity-iam]] at install time.
 2. **Partner API** — external programme access under DCI envelope conventions. Signature-verified against Partner Management public keys; field-clamped to consented scope via [[entity-consent-manager]]. Both controls default to fail-closed.
 3. **Beneficiary Portal API** — beneficiary self-service (read own record). Gated by Keycloak; scoped to the authenticated individual's identity.
 
 **Four hook jobs at install time:**
 1. `postgres-init` — creates the registry DB and user in commons-postgresql
 2. `db-seed` — waits for all application pods to pass `/ping`, then loads reference data, sample records (optional), profile images to MinIO, and Jinja templates to MinIO
-3. `iam-register` — pushes application tile, permission mnemonic list, and role-to-permission mappings to [[entity-iam-service]]
+3. `iam-register` — pushes application tile, permission mnemonic list, and role-to-permission mappings to [[entity-iam]]
 4. AWE HMAC secret hook — pre-install Kubernetes Secret with `resource-policy: keep`; seeds the AWE callback signing secret into the shared AWE DB
 
 **ID generator integration**: Each registry instance is assigned one or more ID types in [[entity-id-generator]] (e.g., `individual`, `household` for NSR; `farmer` for Farmer Registry). IDs are claimed atomically at enrollment via `POST /v1/idgenerator/{id_type}/id`.

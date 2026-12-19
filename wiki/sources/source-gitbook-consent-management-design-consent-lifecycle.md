@@ -1,69 +1,74 @@
 ---
-title: 'Consent Lifecycle — Secondary Flow, Revocation, and Expiry'
+title: Consent Lifecycle (Consent Manager Design)
 type: source
 slug: source-gitbook-consent-management-design-consent-lifecycle
 sources:
   - gitbook/consent-management/design/consent-lifecycle.md
-related:
-  - concept-consent-management
+related: []
 tags:
   - consent-management
   - lifecycle
+  - origination
   - revocation
   - expiry
   - state-machine
-  - oidc
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: c8babd03f89e01b831bb7f1ce315a77f4093f2c8e6bf1ee0f09eec7356f2bba7
+source_hash: d276131c83a38b5024c95da6dea2fbde8d88aea7c54741892644cc1694019b23
 source_urls:
   - 'https://docs.openg2p.org/latest/consent-management/design/consent-lifecycle'
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/consent-management/design/consent-lifecycle.md`, part of the Consent Management design section.
+GitBook page at `gitbook/consent-management/design/consent-lifecycle.md` in the OpenG2P documentation repo, covering the secondary (origination API) flow for consent collection and the revocation and expiry rules that apply to all consents.
 
 ## Summary
 
-This source describes the "secondary" consent origination flow — the path where OpenG2P itself collects consent directly from a subject rather than receiving a pre-signed object from a partner. The flow proceeds through four steps: a consent request is created naming the subject, partner, scopes, and purpose; the subject authenticates with a configured OIDC provider and the ID token is validated and hashed into an AuthContext; the subject approves (or denies) the requested scopes; and on approval the CM computes effective scopes as the intersection of granted and policy-allowed scopes, issues a ConsentArtefact, and signs a ConsentReceipt. The source also specifies revocation (append-only, propagated via a live status endpoint and webhooks) and expiry (batch job plus lazy check at validation time), and presents a unified state machine covering both the origination and permit-embedding paths.
+The consent lifecycle document describes the two consent origination paths — the Partner Consent Portal (assisted, in-person) and the origination API (subject self-serves via OIDC) — and the revocation and expiry mechanisms shared by all consents. The origination API flow proceeds through four steps: create request, authenticate (ID token validated against OIDC JWKS), approve (scopes narrowed to partner policy), or deny. Active consents can be revoked by staff on behalf of subjects today, with self-service revocation partially built but not yet enabled by default; revocation is per artefact, so a multi-registry partner-signed consent is not fully revoked when only one artefact is revoked. A CronJob runs every 15 minutes to expire artefacts past `valid_until`, though the `/validate` endpoint also enforces expiry independently of the job. The full state machine spans `pending → approved/denied/cancelled`, `pending_verification → approved/rejected/cancelled`, and `active → revoked/expired`.
 
 ## Key claims
 
-- The origination flow has four steps: create request (status `pending`), authenticate (OIDC ID token validated against IdP JWKS; only hash stored), approve/deny, and artefact issuance.
-- A ConsentArtefact is **only ever created on approval**, never on request creation or denial; a ConsentReceipt is only created after an artefact exists.
-- Effective scopes are computed as `granted ∩ policy.allowed_data_scopes` — the subject cannot grant more than policy allows.
-- Approval requires a valid AuthContext; authentication must precede approval.
-- The CM validates the ID token's `iss`, `aud`, `exp`, `auth_time`, and `amr` claims against the IdP's JWKS and stores only the token hash.
-- On denial, the request status becomes `denied` and no artefact or receipt is created.
-- Revocation is append-only: the artefact moves to `revoked`, a RevocationRecord is written, and original timestamps are preserved.
-- Revocation propagates in two ways: a live OCSP-like status endpoint (`GET /consents/{id}/status`) and webhook/notification to the partner and subject.
-- A background job handles expiry by selecting active artefacts past `valid_until`, setting `status = expired`, and enqueuing a notification; validation also performs a lazy expiry check independent of the batch job.
-- The full state machine covers: `pending → approved → active` (origination) and `[*] → active` (permit embedding); then `active → revoked` or `active → expired`.
-- Every state transition is recorded immutably in a decision/audit log for non-repudiation.
+- The origination API runs on the beneficiary API, which is **off by default**.
+- A consent request names the subject, partner (audience), purpose, and either scopes for one registry or a grant per registry; impossible requests are refused immediately against the partner's policy.
+- A Consent Manager in the Exchange role accepts requests **by consent template** only — the template must be offered to the partner by the template source.
+- Subject authentication stores only the token **hash** and claims as an `AuthContext`; the raw ID token is not retained.
+- An artefact is created only on approval; the signed receipt is created at the same time.
+- Granted scopes can never exceed the partner's current policy; the CM takes the intersection.
+- Approval requires a prior `AuthContext` — authenticate must succeed before approve is callable.
+- Revocation today is staff-only: a subject asks the operating organisation, and an approver or admin revokes via the console (`POST /consents/{id}/revocations`).
+- Self-service revocation endpoints exist in the beneficiary API (`/my/consents/{id}/revoke`) and for controller/partner (`/consents/{id}/revoke`) but are off by default.
+- Revocation writes a `RevocationRecord` with who asked, the reason, and (for staff) who executed it; earlier timestamps are preserved.
+- An enforcement point that caches decisions must poll `GET /consent/v1/consents/{id}/status` to detect revocation.
+- Revocation is per artefact; a partner-signed consent validated against two registries produces one artefact per registry.
+- An Exchange stops issuing new consent tokens for a revoked consent; already-issued tokens lapse within their own lifetime.
+- The expiry CronJob runs every 15 minutes and marks artefacts past `valid_until` as `expired`, stamping `expired_at`.
+- `/validate` checks validity itself, so expiry is enforced even before the CronJob runs.
 
 ## Terminology introduced
 
-- **ConsentRequest** — the pending intent to collect consent, created before authentication or approval.
-- **AuthContext** — record built from a validated ID token, storing only the token hash and verified claims; links an artefact to a specific authentication event.
-- **ConsentArtefact** — the issued consent object (`source = originated`, status `active`) created on approval.
-- **ConsentReceipt** — a signed document (signed with the CM's private key) issued after artefact creation, given to the subject.
-- **RevocationRecord** — the append-only audit record written when a consent is revoked.
-- **Secondary flow** — consent origination path where OpenG2P collects consent directly, as opposed to receiving a pre-signed object from a partner.
-- **Lazy expiry check** — validation-time check that treats artefacts past `valid_until` as expired even before the background batch job runs.
+- **Origination API** — the OIDC-driven API path where the subject authenticates and approves their own consent (as opposed to the Partner Consent Portal where staff assist).
+- **Secondary flow** — term for consent that the Consent Manager collects itself, distinguishing it from partner-signed consent.
+- **AuthContext** — the stored record of a subject's authentication event; contains the token hash and claims, not the raw ID token.
+- **Artefact** — the stored consent record created on approval; has `source` (`originated` or `partner-signed`) and a status (`active`, `revoked`, `expired`).
+- **RevocationRecord** — the audit record written when a consent artefact is revoked, capturing requestor, reason, and revoking staff member.
+- **Consent template** — a pre-defined consent specification that Exchange-role CMs must use instead of freeform scope requests.
+- **Grant** — a per-registry scope set, used when a request covers multiple registries.
 
 ## Cross-references
 
-- Consent Manager (the service implementing this lifecycle)
-- OIDC Provider (external IdP used for subject authentication)
-- Security & trust design page (referenced for ID token validation details)
-- Partner and policy API (policy defines `allowed_data_scopes` intersected at approval time)
-- Subject app and staff portal (initiators of consent requests in the origination flow)
-- Enforcement points / partners (consumers of the live revocation status endpoint and webhook notifications)
+- Consent collection (Partner Consent Portal / scenario 3 self-service portal)
+- Consent Lifecycle API (`consent-lifecycle-api.md`)
+- Partner Management (policy lookup at request-creation time)
+- Security & trust (ID token validation detail)
+- Verification & enforcement (how originated consents are looked up at `/validate`)
+- Exchange consent tokens (why issued tokens have a finite lifetime after revocation)
+- Data model (consent receipt Kantara/ISO 27560 structure, withdrawal method field)
+- Staff API (console consent page endpoints)
 
 ## Notes for synthesis
 
-- The source distinguishes two entry points into the `active` state: via origination (request → authenticate → approve → artefact) and via permit embedding (a pre-signed object validated directly). The state machine diagram captures both but the prose focuses on origination; the permit path is described elsewhere.
-- The "security-and-trust.md" page is referenced for JWKS validation details but is not included here — synthesis of an entity page should note that ID token validation logic lives in a separate design doc.
-- Revocation propagation via webhook implies the CM has an outbound notification/event subsystem; this is not elaborated in this source and warrants deeper investigation.
-- The background expiry job's schedule and the exact lazy-check mechanism (where in the validation call chain it occurs) are not specified in this source.
+- The state machine merges two origination paths (`pending → approved` via origination API; `pending → pending_verification → approved` via Partner Consent Portal) — entity and concept pages should reflect that `pending_verification` is specific to the portal path.
+- Self-service revocation is architecturally present but deliberately disabled; this is a "planned but not built" flag worth carrying in entity pages to avoid overstating current capability.
+- Revocation being per-artefact (not per-consent-request) is a subtle but important invariant for the verification/enforcement entity pages.
+- The 15-minute CronJob interval is a default, implying it is configurable — synthesis should not treat it as a fixed contract.

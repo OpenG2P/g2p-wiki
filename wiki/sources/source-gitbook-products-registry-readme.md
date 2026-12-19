@@ -1,5 +1,5 @@
 ---
-title: Registry Product README (GitBook)
+title: Registry — Product README
 type: source
 slug: source-gitbook-products-registry-readme
 sources:
@@ -8,51 +8,51 @@ related: []
 tags:
   - registry
   - platform
-  - farmer-registry
-  - national-social-registry
   - functional-registry
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - extension
+  - social-registry
+  - farmer-registry
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 8a5d617449e2a0837a8d5da42780dfe05775bda758c42bfaa1c84955df9b9f5c
+source_hash: 2f19e55264384d1382aa0e422d1184160feaf07eb4d2561ae6ff564837ead7ff
 source_urls:
   - 'https://docs.openg2p.org/latest/products/registry'
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/products/registry/README.md` — the top-level landing page for the OpenG2P Registry product family.
+GitBook page at `gitbook/products/registry/README.md` — the top-level README for the OpenG2P Registry product section.
 
 ## Summary
 
-OpenG2P Registry is an open-source platform for building functional registries (not mere databases) of individuals, non-human entities, and groups, designed as digital public infrastructure. A single deployment can host multiple named Registers (Individual, Household, Farmer, etc.), each governed by change-management workflows, version history, consent-aware data sharing, and a metadata-driven UI. The platform ships a runnable reference registry and is itself installable. Domain-specific registries — Social, Farmer, Disability, etc. — are thin extensions on top of the platform rather than forks, so all share one codebase, one Helm chart, and one set of images. The repositories are now developed on GitLab.
+OpenG2P Registry is an open-source platform for building **functional registries** — governed, versioned, consent-aware data stores — covering individuals, non-human entities, and groups, designed to slot into a country's digital public infrastructure. A single deployment hosts one or more typed **Registers** (Individual, Household, Farmer, etc.), each with change-management workflows, version history, consent-aware data sharing, and a metadata-driven UI. The platform ships as a runnable reference registry, and domain registries (national social, farmer, disability) are thin **extensions** on top of it rather than forks, meaning all share one codebase, one Helm chart, and one image set. The active repositories are `registry-platform`, `national-social-registry`, and `farmer-registry`.
 
 ## Key claims
 
-- OpenG2P Registry is described as a platform for building functional registries, not just databases.
-- A single deployment hosts one or more Registers (Individual, Household, Farmer, and others).
-- Registers are governed by change-management workflows, version history, consent-aware data sharing, and a metadata-driven UI.
-- Domain registries (Social, Farmer, etc.) are thin extensions on the platform — not forks — and share one codebase, one Helm chart, and one image set.
-- The three main repositories are `registry-platform`, `national-social-registry`, and `farmer-registry`, all now on GitLab.
-- The Farmer Registry adds agricultural domain model data: farm, land, crop, livestock, and cooperative data.
-- The National Social Registry targets social protection with socio-economic data used to target and enrol programmes.
+- OpenG2P Registry is explicitly described as a platform for functional registries, not mere databases.
+- A single deployment hosts one or more named Registers; each Register type (Individual, Household, Farmer, …) is a configuration of the same platform, not a separate product.
+- Each Register is governed by change-management workflows, version history, consent-aware data sharing, and a metadata-driven UI — these are platform-level capabilities, not add-ons.
+- The platform is itself installable and ships a runnable reference registry out of the box.
+- Domain registries (social, farmer, disability) extend the platform by adding only domain model, seed data, tests, and a thin values overlay — they do not fork the codebase.
+- All domain registries share one codebase, one Helm chart, and one set of container images with the platform.
+- The active repositories are `registry-platform`, `national-social-registry`, and `farmer-registry`, flagged as now living on GitLab (though the links in the source point to github.com/OpenG2P).
 
 ## Terminology introduced
 
-- **Functional registry** — a registry designed as digital public infrastructure, distinct from a plain database; implies governance, versioning, and interoperability features.
-- **Register** — a named dataset within a Registry deployment (e.g., Individual, Household, Farmer); a deployment may host multiple Registers.
-- **Extension** — the pattern by which a domain registry adds only its domain model, seed data, tests, and a thin values overlay on top of the platform, without forking.
-- **Registry Platform** (`registry-platform`) — the base installable platform all domain registries extend.
+- **Functional registry** — a registry with governance workflows, version history, and consent-aware data sharing, as opposed to a plain database or list.
+- **Register** — a named, typed registry instance hosted within a single platform deployment (e.g., Individual Register, Household Register, Farmer Register).
+- **Extension** — the pattern by which a domain registry (farmer, social, disability) is built: a thin overlay on the platform adding only domain-specific model, seed data, and configuration, with no fork of the core codebase.
 
 ## Cross-references
 
-- OpenG2P Registry Platform (`registry-platform` repository)
-- National Social Registry (`national-social-registry` repository)
-- Farmer Registry (`farmer-registry` repository)
-- Registry Deployment and Extension (sub-section referenced for how the platform/extension model works)
-- Registry Use Case Implementation (referenced for building a custom registry on the platform)
+- registry-platform repository
+- national-social-registry repository
+- farmer-registry repository
+- Extension documentation (registry/extension/README.md)
+- Building a registry documentation (registry/developer-zone/building-a-registry/README.md)
 
 ## Notes for synthesis
 
-- The note that repositories have moved to GitLab is significant for any entity page tracking source locations; GitHub URLs mentioned in the hint may be stale redirects or mirrors.
-- The distinction between "platform" and "extension" is the core architectural claim; entity pages for Social Registry and Farmer Registry should reflect that they carry only a thin domain layer, not a full independent codebase.
-- The source is an overview/landing page with minimal technical depth; deeper content is in child pages (`registry/README.md`, `farmer-registry/README.md`, `national-social-registry/README.md`).
+- The source contains a hint labelled "New home: GitLab" but the three repository links all resolve to `github.com/OpenG2P` — this is likely a documentation error (label says GitLab, URLs say GitHub). Entity synthesis should verify the actual hosting location before recording it authoritatively.
+- The source is a brief orientation page; the Extension and Building a registry sub-documents will carry the structural and procedural detail needed for entity and playbook pages.
+- No version or release numbers are mentioned; the platform is described generically.

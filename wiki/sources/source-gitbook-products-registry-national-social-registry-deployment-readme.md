@@ -1,68 +1,69 @@
 ---
-title: National Social Registry — Deployment README
+title: National Social Registry Deployment README
 type: source
 slug: source-gitbook-products-registry-national-social-registry-deployment-readme
 sources:
   - gitbook/products/registry/national-social-registry/deployment/README.md
 related: []
 tags:
-  - national-social-registry
   - registry
+  - nsr
   - deployment
-  - helm
   - kubernetes
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - helm
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 89133c7cc30a628f28b6f95c0f7dc4fb30a2889c6148b2eed6948cb951f29b73
+source_hash: d6de50ac8276386d9f6e668e62e0f4c9387af2e95f667ceca456142b1c15a489
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/national-social-registry/deployment
 ---
 ## Origin
 
-GitBook page at `products/registry/national-social-registry/deployment/README.md`, part of the OpenG2P documentation for the National Social Registry product.
+GitBook page at `gitbook/products/registry/national-social-registry/deployment/README.md`, the top-level deployment guide for the National Social Registry (NSR).
 
 ## Summary
 
-The National Social Registry (NSR) is a thin domain extension of the OpenG2P Registry Platform rather than a standalone registry. It follows a three-layer packaging model — code, deployment, and tests — where the platform supplies the reusable base and the NSR repository contributes only domain-specific additions (Individual and Household registers, schemas, seed metadata, a wrapper Helm chart, and field-specific sanity tests). The platform version is pinned in exactly two places — `RP_VERSION` in the Dockerfiles and the `openg2p-registry` dependency version in `Chart.yaml` — so they move together without duplication. Deployment is via a wrapper chart (`openg2p-nsr`) installable through Rancher or Helm CLI; prerequisites include commons-services being healthy, especially the Approval Workflow Engine (AWE), since the `db-seed` hook Job blocks on AWE before the install can proceed. Post-install verification involves checking ordered hook Jobs and reviewing sanity Job logs.
+The National Social Registry is not a standalone registry; it is a thin extension of the OpenG2P Registry Platform, which publishes the Docker images and the `openg2p-registry` Helm chart. The NSR repository contributes only domain-specific additions — the `nsr-extension` module for Individual and Household registers, a wrapper Helm chart (`openg2p-nsr`) that pins the platform chart as a dependency and overlays NSR values, and field-specific sanity tests. The platform version is pinned in two coordinated locations: `RP_VERSION` in the Dockerfiles and the dependency version in `Chart.yaml`. Deployment is via Rancher UI (recommended) or Helm CLI, with commons-services (Keycloak, Consent Manager, Partner Management, AWE, Audit Manager) as a hard prerequisite since the registry bundles none of the shared services. A db-seed Job depends on AWE being healthy; if AWE is down, the Helm install will time out and fail before the sanity Job runs.
 
 ## Key claims
 
-- The NSR is explicitly **not** built from scratch; it extends `openg2p-registry` via a wrapper chart and a thin `FROM`-image module (`nsr-extension`) selected at runtime via the `REGISTRY_EXTENSION_MODULE` env var.
-- Platform version is pinned in two places that must move together: `RP_VERSION` in each Dockerfile and the `openg2p-registry` dependency version in the wrapper chart's `Chart.yaml`.
-- The `openg2p-nsr` Helm chart is a wrapper: a pinned dependency plus a values overlay, with templates only for the analytics/reporting layer.
-- Commons-services (Keycloak, master-data, Consent Manager, Partner Management, AWE, Audit Manager) are not bundled; they are prerequisites reached through `global.*` URLs.
-- The `db-seed` hook Job waits for AWE to be healthy; if AWE is down, `db-seed` blocks, Helm's install timeout expires, and the release is marked failed before the sanity Job is ever created.
-- Hook Jobs run in a defined order: `db-seed` → sanity seeds → `iam-register` → `sanity` → (optional) `bulk-sample` → `reporting-views` → `dashboards`. Helm stops at the first failure.
-- The configuration form in Rancher inherits platform-level settings from the pinned dependency — they appear under the `registry` key and never drift because they are not duplicated.
-- For production: `global.partnerSignatureValidationEnabled` and `global.consentEnforcementEnabled` must remain on (default); sample-data loaders must be turned off.
-- Teardown requires a dedicated script (`scripts/uninstall-registry.sh`) because `helm uninstall` alone leaves behind hook Jobs, PVCs, and secrets marked `resource-policy: keep`.
-- Source repository is at `github.com/OpenG2P/national-social-registry`; Helm chart published to the `openg2p/charts` GitLab Helm registry.
+- The NSR is a wrapper/extension of the Registry Platform, not an independent registry; source code lives at `github.com/OpenG2P/national-social-registry`.
+- Three packaging layers exist: Code (thin `FROM`-image Dockerfiles loading `nsr-extension`), Deployment (wrapper `openg2p-nsr` chart with pinned dependency), and Tests (only NSR field-specific tests added).
+- The platform version is pinned in exactly two places that must move together: `RP_VERSION` in each Dockerfile and the `openg2p-registry` dependency version in `Chart.yaml`.
+- The `openg2p-nsr` Helm chart is published to the `openg2p/charts` GitLab Helm registry; Docker images are named `openg2p/openg2p-nsr-<name>`.
+- commons-services must be fully healthy before NSR installation; the AWE dependency is a hard blocking prerequisite for the db-seed Job.
+- The Rancher installation inherits platform-chart configuration values via the pinned dependency — they are not duplicated, so they cannot drift.
+- Three-digit chart versions are frozen; `-develop` versions are moving and require `--show-pre-release` / `--devel` flags.
+- For production, `global.partnerSignatureValidationEnabled` and `global.consentEnforcementEnabled` must remain on (the chart fails closed by default); sample-data loaders must be turned off.
+- `helm uninstall` does not clean up hook Jobs, PVCs, or secrets; the repo ships `scripts/uninstall-registry.sh` to handle full teardown including registry databases.
 
 ## Terminology introduced
 
-- **nsr-extension** — the NSR domain module loaded into the platform's runtime images via `REGISTRY_EXTENSION_MODULE`; contributes Individual and Household registers, sub-registers, schemas, services, and seed metadata.
-- **openg2p-nsr** — the NSR wrapper Helm chart; a pinned `openg2p-registry` dependency plus a values overlay plus analytics/reporting templates.
-- **RP_VERSION** — the environment variable in the NSR Dockerfiles that pins the platform base-image tag.
-- **commons-services** — the shared service layer (Keycloak, master-data, Consent Manager, Partner Management, AWE, Audit Manager) that the NSR depends on but does not bundle.
-- **db-seed Job** — the first hook Job in the install sequence; waits for AWE before running and seeds the registry database.
+- **NSR extension** (`nsr-extension`) — the Python module added by the NSR repo; loaded at runtime via the `REGISTRY_EXTENSION_MODULE` environment variable.
+- **openg2p-nsr** — the NSR's wrapper Helm chart; a pinned dependency on `openg2p-registry` plus an overlay and analytics/reporting templates.
+- **RP_VERSION** — the Dockerfile environment variable that pins the base Registry Platform image tag for NSR builds.
+- **commons-services** — the shared services bundle (Keycloak, master-data, Consent Manager, Partner Management, AWE, Audit Manager) that all registries depend on; deployed separately and referenced via `global.*` URLs.
+- **db-seed Job** — a Kubernetes Job that seeds the database; depends on AWE health before running.
+- **sanity Job** — a Kubernetes Job that runs post-install sanity tests; never created if an earlier Job in the fixed-order sequence fails.
 
 ## Cross-references
 
-- OpenG2P Registry Platform (the base being extended)
-- Registry Platform Deployment and Extension documentation
-- Approval Workflow Engine (AWE) — a commons-service that db-seed blocks on
-- Consent Manager — commons-service governing PII egress
-- Partner Management — commons-service
-- Keycloak — IAM, part of commons-services
-- Sanity testing page for NSR
-- Helm chart detail page for NSR
-- Data seeding detail page for NSR
+- OpenG2P Registry Platform — the base platform the NSR extends
+- Registry Platform Extension documentation — described as the canonical place for the packaging model rationale
+- OpenG2P National Social Registry repository (`github.com/OpenG2P/national-social-registry`)
+- Helm chart sub-page (`helm-chart.md`)
+- Data seeding sub-page (`data-seeding.md`)
+- Sanity testing sub-page (`sanity-testing.md`)
+- Versions / CHANGELOG sub-page
+- commons-services (Keycloak, Consent Manager, Partner Management, Approval Workflow Engine, Audit Manager)
+- Rancher UI (deployment tooling)
+- Kubernetes Jobs (referenced via platform deployment docs)
 
 ## Notes for synthesis
 
-- The two-place version pinning rule (Dockerfile + Chart.yaml) is a key operational constraint for maintainers; worth surfacing in the entity page for NSR.
-- The AWE health dependency causing install failure is a non-obvious failure mode — not obvious from reading either the NSR or AWE documentation in isolation.
-- The source explicitly defers detail on Helm chart configuration, data seeding, and sanity testing to sibling pages; the entity page should link to those source pages once ingested.
-- Production safety flags (`partnerSignatureValidationEnabled`, `consentEnforcementEnabled`) failing closed is a security-relevant default; worth preserving in any entity or playbook page.
+- The source deliberately defers the rationale for the extension/wrapper packaging model to the platform's Extension docs rather than repeating it here; synthesis of an NSR entity page should follow that pointer rather than re-deriving the rationale from this page alone.
+- The fixed order of Kubernetes Jobs is referenced but not enumerated here — the source points to `registry/deployment/README.md#kubernetes-jobs` for the full list with NSR-specific column annotations.
+- The production-safety flags (`partnerSignatureValidationEnabled`, `consentEnforcementEnabled`) are described as governing "real PII egress" and "failing closed" — this is a meaningful security design claim worth surfacing in an NSR entity page under rationale or state/lifecycle.
+- No version numbers are given for the platform or chart; synthesis should not assert a specific version.

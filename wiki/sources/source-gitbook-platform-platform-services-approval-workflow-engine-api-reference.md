@@ -1,5 +1,5 @@
 ---
-title: Approval Workflow Engine — API Reference
+title: AWE API Reference
 type: source
 slug: >-
   source-gitbook-platform-platform-services-approval-workflow-engine-api-reference
@@ -7,14 +7,14 @@ sources:
   - gitbook/platform/platform-services/approval-workflow-engine/api-reference.md
 related: []
 tags:
-  - approval-workflow-engine
-  - api-reference
+  - approval-workflow
+  - api
+  - awe
   - platform-services
-  - openapi
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 7bf772b371f1ec12c7a1fbcf537c9448dff9f76772ab3b4ca747196dfc7f2228
+source_hash: 09780c4ec8aff76d603e4b5eff17502d02b08a5f70cf776b776d925fa8e0dbe0
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/api-reference
@@ -25,45 +25,45 @@ GitBook page at `gitbook/platform/platform-services/approval-workflow-engine/api
 
 ## Summary
 
-The Approval Workflow Engine (AWE) exposes a REST API under base path `/v1/awe/`. The OpenAPI spec is committed to the AWE repo and CI regenerates it from the FastAPI application on every push touching `src/`, keeping endpoint signatures, response shapes, status codes, and error codes in lockstep with the implementation. The page draws a hard distinction between the five endpoints a Caller service uses (plus one inbound webhook it must implement) and the admin/operator surface that powers AWE's own portal. A running instance exposes the live spec at `/v1/awe/openapi.json` with interactive UIs at `/v1/awe/docs` (Swagger) and `/v1/awe/redoc`. Error responses across all endpoints follow a standard envelope with `AWE-NNN` error codes in `errors[0].errorCode`.
+This page is the REST API reference for the Approval Workflow Engine (AWE), base path `/v1/awe/`. The spec is CI-generated from the FastAPI app on every `src/`-touching push, so the page defers entirely to the live `docs/openapi.json` rather than duplicating endpoint details in prose. The document draws a sharp distinction between the **Caller API surface** — the five outbound endpoints plus one inbound webhook that integrating services actually implement — and the full admin/operator surface (policy CRUD, simulate, delegations, audit log, delivery retry) that powers AWE's own portal. Caller integrations forward the approver's JWT to AWE on task-related endpoints; AWE resolves `?assignee=me` to the token's `sub` claim. All non-2xx responses return a standard error envelope with an `AWE-NNN` code; the full catalog is on a companion `error-codes.md` page. Webhook events are declared under the OpenAPI 3.1 `webhooks:` field, keeping the outbound contract discoverable from the same artifact as the inbound API.
 
 ## Key claims
 
-- AWE's base path is `/v1/awe/`; the canonical machine-readable spec is `docs/openapi.json` in the `OpenG2P/awe` repo on the `develop` branch.
-- CI regenerates the OpenAPI spec from the FastAPI app on every `src/`-touching push — the spec is always in sync with the running code.
-- A Caller integration requires exactly five outbound calls to AWE: `POST /v1/awe/requests` (submit artifact for approval), `POST /v1/awe/requests/{id}/cancel` (abort), `GET /v1/awe/tasks?assignee=me` (fetch open tasks for an approver), `POST /v1/awe/tasks/{task_id}/decision` (record approve/reject/abstain), and optionally `GET /v1/awe/requests/{id}` (per-request state for UI rendering).
-- Callers must implement one inbound webhook handler at the `callback_url` they supply on request creation; AWE POSTs signed events there on every status-changing transition.
-- The webhook contract (body schema and three signed headers) is declared under the OpenAPI 3.1 top-level `webhooks:` field in the same spec file.
-- Webhook security: Callers must validate the `X-Approval-Signature` HMAC and deduplicate on `X-Approval-Event-Id`, returning 2xx within a configured timeout.
-- The `GET /v1/awe/tasks?assignee=me` endpoint expands `me` to the token's `sub` claim from the forwarded approver JWT, returning open tasks across all requests and policies for that user.
-- The `GET /v1/awe/requests/{id}` endpoint is optional — callers can rely solely on webhooks to drive UI state rather than polling.
-- All non-2xx responses carry a standard error envelope with `errors[0].errorCode` set to an `AWE-NNN` code; the full catalog is on a separate error-codes page.
-- The full endpoint set beyond the Caller surface covers policy CRUD, version management, simulate, delegations, audit log, and delivery retry — these are admin/operator endpoints serving AWE's bundled portal.
-- The spec includes 24 named schemas: `ApproverRuleIn`, `ApproverRuleOut`, `CancelRequest`, `CreateRequestIn`, `CreateRequestOut`, `DecisionIn`, `DecisionOut`, `ErrorDetail`, `EventOut`, `HTTPValidationError`, `HealthPayload`, `HealthResponse`, `PolicyCreate`, `PolicyOut`, `PolicyVersionOut`, `RequestOut`, `SimulateRequest`, `SimulateResponse`, `SimulateStageOut`, `StageIn`, `StageOut`, `TaskOut`, `ValidationError`, `VersionPayload`, `VersionResponse`, `WebhookEvent`.
+- Base path is `/v1/awe/`; a running instance also exposes the live spec at `/v1/awe/openapi.json`, Swagger UI at `/v1/awe/docs`, and ReDoc at `/v1/awe/redoc`.
+- The OpenAPI spec (`docs/openapi.json`) is the authoritative source; CI regenerates it from the FastAPI app on every `src/`-touching push.
+- Caller integration requires exactly five outbound calls to AWE: `POST /v1/awe/requests` (submit for approval), `POST /v1/awe/requests/{id}/cancel` (withdraw), `GET /v1/awe/tasks?assignee=me` (fetch open tasks for an approver), `POST /v1/awe/tasks/{task_id}/decision` (record approve/reject/abstain), and optionally `GET /v1/awe/requests/{id}` (render an inline approval-state panel).
+- The Caller also implements one inbound endpoint (`POST {callback_url}`) to receive signed AWE webhooks; this endpoint is not served by AWE but is called by it.
+- `?assignee=me` on the tasks list endpoint expands to the JWT `sub` claim; Callers filter to their own policies by passing `?policy_key=` once per policy.
+- Webhook payloads include `X-Approval-Signature` (HMAC) and `X-Approval-Event-Id` (dedup) headers; Callers must validate the signature and dedup on the event id.
+- Webhook event types are `request_approved`, `request_rejected`, and `request_cancelled`.
+- All non-2xx responses carry an `AWE-NNN` code at `errors[0].errorCode`; the full catalog is on a separate error-codes page.
+- The admin surface (policy CRUD, simulate, delegations, audit log, delivery retry) is served from AWE's bundled portal; Caller services do not call it.
+- One AWE instance serves multiple Callers; one approver can hold tasks across all of them, so Callers must filter by `policy_key` to scope task lists to their own artifacts.
+- Webhook outbound contract is declared under the OpenAPI 3.1 `webhooks:` top-level field, co-located with the rest of the API spec.
 
 ## Terminology introduced
 
-- **Caller** — a service that integrates with AWE to submit artifacts for approval and forward approver actions; distinct from the AWE admin/operator surface.
-- **policy_key** — identifier for an AWE approval policy that a Caller references when submitting a request.
-- **artifact_type / artifact_id** — Caller-side identifiers for the object being approved; AWE treats these as opaque references.
-- **`assignee=me`** — a special value on `GET /v1/awe/tasks` that expands to the `sub` claim of the forwarded JWT, scoping the task list to the current approver.
-- **`X-Approval-Signature`** — HMAC header on outbound AWE webhooks that Callers must validate.
-- **`X-Approval-Event-Id`** — idempotency key on outbound webhooks; Callers must deduplicate on it.
-- **`AWE-NNN`** — error code format for AWE's standard error envelope.
-- **`callback_url`** — URL registered by the Caller at request creation time; AWE POSTs signed webhook events there.
+- **Caller** — a service that integrates with AWE to request approval for its own artifacts; it owns the callback URL and the approver-facing UI.
+- **policy_key** — a string identifier for an approval policy; Callers pass it when submitting requests and use it to filter task queries.
+- **artifact_type / artifact_id** — Caller-supplied identifiers for the thing being approved; AWE is agnostic to their meaning.
+- **callback_url** — the Caller-implemented HTTPS endpoint that AWE POSTs webhook events to.
+- **AWE-NNN error code** — structured error code returned in `errors[0].errorCode` on all non-2xx responses.
+- **X-Approval-Signature** — HMAC header AWE adds to every outbound webhook so the Caller can verify authenticity.
+- **X-Approval-Event-Id** — idempotency header on outbound webhooks; Callers should dedup on this value.
+- **request_approved / request_rejected / request_cancelled** — the three webhook event types AWE emits on status-changing transitions.
+- **abstain** — a valid decision value alongside `approve` and `reject`; semantics are policy-defined.
 
 ## Cross-references
 
-- Approval Workflow Engine (AWE) — the service this API belongs to
-- AWE error codes catalog (separate `error-codes.md` page in the same GitBook section)
-- AWE OpenAPI spec at `docs/openapi.json` in the `OpenG2P/awe` GitHub repo
-- FastAPI — the framework AWE is built on (inferred from CI regeneration pattern)
-- OpenG2P platform services
+- Approval Workflow Engine (AWE) service
+- AWE error codes catalog (`error-codes.md` sibling page)
+- AWE OpenAPI spec (`docs/openapi.json` in the `OpenG2P/awe` GitHub repo)
+- AWE bundled admin portal (policy CRUD, simulate, delegations, audit log, delivery retry)
 
 ## Notes for synthesis
 
-- The Caller vs. admin surface distinction is architecturally significant and should be carried into any entity page for AWE: integrators touch only 5 endpoints, not the full surface.
-- The optional nature of `GET /v1/awe/requests/{id}` is a design choice worth capturing — AWE is designed so webhooks alone can drive Caller UI state.
-- The OpenAPI 3.1 `webhooks:` field usage is notable — it means the outbound contract is machine-readable from the same spec artifact as the REST endpoints.
-- This page deliberately contains no duplicated endpoint prose — it points at the live spec. An entity page for AWE should follow the same pattern and point at `docs/openapi.json` rather than enumerating paths.
-- The schema list (24 types) gives a useful signal about data model complexity but should not be reproduced in an entity page; point at the spec instead.
+- The page deliberately contains no prose duplication of the OpenAPI spec; entity synthesis for AWE should point at `docs/openapi.json` rather than re-enumerating endpoints from this page.
+- The Caller/admin surface split is architecturally significant: entity synthesis should distinguish the narrow caller-facing surface (~5 endpoints + 1 webhook) from the broader admin surface when characterising AWE's public API.
+- JWT forwarding pattern is notable: AWE does not hold its own user sessions; the Caller forwards the approver's JWT and AWE resolves identity from the token. This has security and multi-tenancy implications worth capturing in the entity page.
+- The `abstain` decision value is mentioned without detailed semantics — the entity or concept page should flag this as potentially policy-dependent and check the OpenAPI spec for the full enum.
+- Delivery retry is listed as an admin surface capability but not elaborated; the entity page should note this gap and check the OpenAPI spec.

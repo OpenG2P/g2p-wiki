@@ -4,59 +4,61 @@ type: source
 slug: source-gitbook-platform-platform-services-partner-management-testing
 sources:
   - gitbook/platform/platform-services/partner-management/testing.md
-related:
-  - entity-partner-management
+related: []
 tags:
   - partner-management
   - testing
   - pytest
-  - api
-  - keys
-  - jwks
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - smoke-test
+  - ui
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 579d49c3579d0933bf3419a9296e0b27ecbbbefcaa47402d8145553d9d03b72a
+source_hash: 2f554e6bd747634bfdd476a59cf1581850c6447442e2db785b194cd869d7aa50
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/partner-management/testing
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/partner-management/testing.md`, documenting the test suite and manual smoke-test procedure for the OpenG2P Partner Management API.
+GitBook page at `gitbook/platform/platform-services/partner-management/testing.md`, part of the Partner Management service documentation.
 
 ## Summary
 
-The Partner Management API ships a pytest suite under `core/api/tests` that runs against SQLite (no Postgres dependency) and is triggered by a GitHub Actions `test` workflow. Tests cover key algorithm inference, partner lifecycle transitions (onboarding → approved → active), key rotation, disable/enable toggling, and rejection rules. A manual smoke-test procedure is documented for running the API locally with auth disabled, exercising the full onboarding-to-key-fetch flow via raw HTTP calls. The UI can also be built and run locally given IAM and API URL environment variables.
+This source describes the three testing surfaces for the Partner Management service: an automated pytest suite, a manual smoke test, and a UI build check. The pytest suite runs against SQLite (no Postgres required), is executed by the `test` GitHub workflow, and covers key-service cryptography, the full partner lifecycle, key rotation, disable/enable, rejection, policy management, and input validation. A manual smoke test procedure walks the core onboarding-to-approval flow with auth disabled via `COMMON_AUTH_ENABLED=false`. The UI can be verified with `npm run build` for a type-check and compile pass, or `npm run dev` for a full runtime check requiring live IAM and Partner Management API URLs.
 
 ## Key claims
 
-- The pytest suite requires `aiosqlite` and `greenlet` in addition to the API package and `openg2p-fastapi-common` packages; SQLite is used as the test database (no Postgres needed).
-- Key service tests cover algorithm inference for RS256, ES256, and EdDSA; `kid` defaulting to key fingerprint; and rejection of private keys, weak RSA, algorithm mismatches, and malformed input, plus JWKS rendering.
-- Lifecycle tests assert that a newly onboarded partner enters `created` state with keys not yet served, and transitions to `active` (keys served) only after approval.
-- Rotation tests verify that a revoked key is retained in the store but no longer included in JWKS responses.
-- Disable/enable tests assert that a disabled partner fails closed on both direct key fetch and JWKS endpoints (returns `404`).
-- Rejection tests assert that a rejected onboarding request is never served, and a decided request cannot subsequently be approved.
-- The manual smoke test runs the API with `COMMON_AUTH_ENABLED=false` and a SQLite datasource, exercising onboarding → `404` key fetch → approval → `200` key fetch + JWKS → disable → `404` key fetch again.
-- The UI build (`npm run build`) type-checks and compiles all routes; `npm run dev` requires `IAM_URL` and `PARTNER_MANAGEMENT_API_URL` environment variables.
+- The pytest suite lives at `core/api/tests` and uses SQLite via `aiosqlite` — no Postgres dependency for test runs.
+- The `test` GitHub Actions workflow executes the suite.
+- Key service tests cover algorithm inference (RS256, ES256, EdDSA), kid defaulting to fingerprint, and rejection of private keys, weak RSA, algorithm mismatch, and malformed input, plus JWKS rendering.
+- Lifecycle tests assert the state machine: onboarding → `created` (keys not served) → approve → `active` (keys served); duplicate onboarding is rejected.
+- Rotation tests verify that a revoked key is retained in storage but no longer served via fetch or JWKS.
+- Disable/enable tests assert fail-closed behaviour: disabled partners return `404` on both key fetch and JWKS.
+- Rejection tests assert that a decided (rejected) onboarding request cannot be subsequently approved.
+- Policy tests cover version sequencing (approval activates version 1; rejection marks policies `rejected`), one-pending-change-per-policy-key enforcement (error code `PM-POLICY-409`), audit events, and field validation (scopes vs use cases, `name@major` format, algorithm allow-list, fetch type, ISO-8601 durations).
+- Validation tests assert that `GET /metadata` lists allowed values, and that unsupported/wrong-case algorithms, malformed `partner_id`/`kid`, non-http(s) `jwks_url`, unknown/already-revoked `revoke_kids`, and unknown status/request-type filters are all rejected.
+- The manual smoke test requires setting `COMMON_AUTH_ENABLED=false` and `PARTNER_MANAGER_DB_DATASOURCE=sqlite+aiosqlite:///./pm.db` in `.env`.
+- The UI build (`npm run build`) type-checks and compiles all routes without needing a live backend; `npm run dev` requires `IAM_URL` and `PARTNER_MANAGEMENT_API_URL`.
 
 ## Terminology introduced
 
-- **kid** — key identifier, defaults to the key fingerprint in the Partner Management API.
-- **JWKS** — JSON Web Key Set endpoint served per partner at `/keys/<partner_id>/jwks.json`.
-- `created` state — partner onboarded but not yet approved; keys are not served.
-- `active` state — partner approved; keys are served via fetch and JWKS endpoints.
-- **fail-closed** — disabled partners return `404` on all key endpoints rather than returning stale data.
+- **kid** — key identifier; defaults to the key's fingerprint when not supplied explicitly.
+- **JWKS** — JSON Web Key Set endpoint serving active public keys for a partner.
+- **PM-POLICY-409** — error code for a duplicate pending policy change request (one pending change per policy key enforced).
+- **`name@major`** — policy naming convention enforced by field validation.
+- **`created` / `active` / `rejected`** — partner lifecycle states visible in test assertions.
 
 ## Cross-references
 
-- Partner Management API (`openg2p-partner-management`)
-- `openg2p-fastapi-common` packages (shared FastAPI base for OpenG2P services)
-- GitHub Actions `test` workflow for the partner management repository
-- Keycloak (referenced as the IAM dependency required for `npm run dev`)
+- Partner Management API (`core/api`)
+- Partner Management UI (`ui/`)
+- GitHub Actions `test` workflow
+- `openg2p-fastapi-common` packages (three packages required as test dependencies)
+- OpenG2P IAM service (required at runtime for `npm run dev`, bypassed via `COMMON_AUTH_ENABLED=false` for smoke testing)
 
 ## Notes for synthesis
 
-- The `created` → `active` lifecycle state transition is confirmed here with test-level precision; entity synthesis for partner management should capture this state machine.
-- The fail-closed behaviour on disable (returning `404` rather than an error code like `403`) is a non-obvious design choice worth capturing in the entity page.
-- The fact that revoked keys are retained (not deleted) is a notable data model decision — the store is append-only for audit purposes even for revoked entries.
+- The test suite doubles as a behavioural specification: the coverage list is the most precise description of Partner Management's intended state machine and validation rules available in the sources. Entity synthesis should treat it as authoritative for lifecycle states and error codes.
+- The `PM-POLICY-409` error code is defined behaviourally here but may also appear in API error-response schemas; synthesis should cross-check against any OpenAPI spec source for Partner Management.
+- The smoke test omits the Keycloak/IAM layer entirely — synthesis should note that auth enforcement is a runtime concern separate from the core business logic tested here.

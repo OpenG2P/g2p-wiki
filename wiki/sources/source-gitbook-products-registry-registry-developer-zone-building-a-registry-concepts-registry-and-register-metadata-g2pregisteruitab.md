@@ -11,51 +11,54 @@ tags:
   - registry
   - ui-configuration
   - metadata
-  - intake-form
+  - intake-forms
   - tabs
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 82c07db2206d9d1f186ffb306545fbc2cbae2af52bae564762e5791c0465814a
+source_hash: cbd77958e99e5fb038ce3ea2d507e4abffbf1a53f77aaceaee0434467c0d98c5
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisteruitab
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisteruitab.md`, documenting the `g2p_register_tabs` metadata table in the OpenG2P Registry platform.
+GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisteruitab.md`, part of the OpenG2P Registry developer zone documentation on register metadata.
 
 ## Summary
 
-The `g2p_register_tabs` table stores tab definitions that drive the tabbed interface rendered by the Registry Staff UI when viewing or managing records within a register. It applies only to datasets classified as `REGISTER` or `PROGRAM_REGISTER`. Beyond UI layout, the same table is used (in legacy deployments) to configure Intake Forms — input channels for creating new records — which can serve different operational portals (Staff, Agent, Beneficiary). Each tab is ordered, labelled, and can be soft-retired via an `is_active` flag without deleting its configuration. Sections within a tab are linked through a separate `g2p_register_ui_tab_sections` table.
+This document describes the `g2p_register_tabs` table, which stores tab definitions for datasets classified as REGISTER or PROGRAM_REGISTER within the OpenG2P Registry platform. The Registry Staff UI reads this metadata at runtime to dynamically render the tabbed interface when viewing or managing records. Each tab entry carries a translation key label (not display text), a display order, and an active flag that allows retirement without deletion. The table also carries legacy fields for configuring Intake Forms — input channels for creating new records across Staff, Agent, and Beneficiary portals — though newer deployments should prefer the dedicated G2PIntakeFormDefinition tables. Tab sections are linked to tabs through a separate G2PRegisterUITabSection table.
 
 ## Key claims
 
-- The `g2p_register_tabs` table is applicable only to `REGISTER` and `PROGRAM_REGISTER` dataset types; other dataset types do not use it.
-- The Registry Staff UI reads this metadata to dynamically render tabbed interfaces; tab order is controlled by a numeric `tab_order` column (lower values appear first).
-- Tab labels support translation when a language configuration is present.
-- The table carries legacy intake-form flags (`used_for_new_intake_form`, `intake_form_name`, `intake_form_auto_approve`, etc.); newer deployments should use dedicated `g2p_intake_form_*` metadata tables instead.
-- A single register or program register can have multiple intake forms, each targeting a different portal channel.
-- Tabs can be retired by setting `is_active = FALSE` without deleting the row.
-- A reference SQL seed for a Farmer Registry is available in the `farmer-registry` GitHub repo under `farmer-extension/src/openg2p_registry_farmer_extension/db_scripts/register-metadata/g2p_register_ui_tabs.sql`.
+- `g2p_register_tabs` applies only to datasets classified as REGISTER or PROGRAM_REGISTER; other dataset types do not use tabbed UI.
+- `tab_label` must be a translation key (lowercase letters, digits, and underscores only) — submitting display text such as "Profile" is silently refused; the reason is documented in a separate "contracts-that-fail-silently" page.
+- The Staff UI resolves `tab_label` to display text via the registry's `domain_translation` language table at render time.
+- A single register may have multiple intake forms, one per operational channel: Staff Portal, Agent Portal, and Beneficiary Portal.
+- Setting `is_active = FALSE` retires a tab without deleting its configuration row.
+- Legacy intake-form fields (`used_for_new_intake_form`, `intake_form_name`, `intake_form_description`, `no_of_verifications_required`, `intake_form_auto_approve`) exist on the tab table but new deployments should seed `g2p_intake_form_*` metadata via G2PIntakeFormDefinition instead.
+- Sections within a tab are linked through the G2PRegisterUITabSection join table, not stored directly on the tab row.
+- A reference implementation for the Farmer Registry is available in the farmer-registry repository under `farmer-extension/src/openg2p_registry_farmer_extension/db_scripts/register-metadata/g2p_register_ui_tabs.sql`.
 
 ## Terminology introduced
 
-- **G2PRegisterUITab** — the model/table (`g2p_register_tabs`) that defines UI tabs for registers and program registers.
-- **G2PRegisterUITabSection** — a related table (`g2p_register_ui_tab_sections`) that links sections to tabs.
-- **G2PRegisterSection** — the table describing individual sections within a tab.
-- **G2PIntakeFormDefinition** — the newer, preferred table for intake-form configuration, superseding the legacy flags on `g2p_register_tabs`.
-- **Intake Form** — an input channel for creating new records in a register, distinguished by portal (Staff Portal, Agent Portal, Beneficiary Portal).
+- **G2PRegisterUITab** — the model and backing table (`g2p_register_tabs`) representing a UI tab configuration entry for a register or program register.
+- **tab_label** — a translation key identifying the tab; resolved to human-readable text by the staff portal via `domain_translation`; must not be a display string.
+- **Intake Form** — an input channel for creating new records in a register; bound to a tab and scoped to a specific portal type.
+- **REGISTER / PROGRAM_REGISTER** — the two dataset classifications that support tabbed UI configuration; datasets of other types are not affected by this table.
 
 ## Cross-references
 
-- OpenG2P Registry platform (`openg2p-registry-core`), specifically the `g2p_register_metadata.py` models file.
-- Farmer Registry (`farmer-registry`) as a concrete reference implementation of this metadata table.
-- G2PRegisterUITabSection — companion table linking sections to tabs.
-- G2PRegisterSection — sections referenced from tab-section linkage.
-- G2PIntakeFormDefinition — the preferred replacement for legacy intake-form fields stored on this table.
+- Registry platform core (`openg2p-registry-core`, `g2p_register_metadata.py`)
+- G2PRegisterUITabSection (links sections to tabs)
+- G2PRegisterSection
+- G2PIntakeFormDefinition (preferred replacement for legacy intake-form fields on tabs)
+- Farmer Registry (reference implementation of tab metadata seeding)
+- Staff Portal, Agent Portal, Beneficiary Portal (operational channels for intake forms)
+- Contracts-that-fail-silently documentation (explains why display-text labels are refused)
 
 ## Notes for synthesis
 
-- The source explicitly marks the intake-form fields on this table as **legacy** and recommends `g2p_intake_form_*` tables for new deployments. Any entity or concept page covering intake forms should note this migration path.
-- The split between tab definitions (`g2p_register_tabs`) and section definitions (`g2p_register_ui_tab_sections`, `g2p_register_sections`) implies a two-level hierarchy (tab → section) for UI layout; this pattern is not explained in detail here and may warrant a concept page on registry UI metadata composition.
+- The `tab_label` silent contract (translation key only, display text refused) is a non-obvious runtime trap documented separately; any entity page covering the Registry UI configuration layer should surface this.
+- The legacy/migration split between intake-form fields on the tab row vs. G2PIntakeFormDefinition tables creates two code paths in existing deployments; synthesis of the registry entity should flag which path is current and which is deprecated.
+- The `is_active` soft-delete pattern (retire without deletion) recurs across registry metadata tables — worth capturing as a cross-cutting pattern in a concept page if confirmed elsewhere.

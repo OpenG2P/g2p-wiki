@@ -1,5 +1,5 @@
 ---
-title: Registry UI Engineering Design — Staff Portal and Widget System Overview
+title: UI Engineering Design — Registry Staff Portal
 type: source
 slug: source-gitbook-products-registry-registry-design-ui-engineering-design-readme
 sources:
@@ -8,87 +8,87 @@ related: []
 tags:
   - registry
   - ui
-  - frontend
   - staff-portal
   - widget-library
   - schema-driven
-  - next-js
+  - nextjs
   - react
-  - change-request
-created: 2026-09-13T00:00:00.000Z
-updated: 2026-09-13T00:00:00.000Z
+  - bff
+  - rbac
+  - theming
+  - i18n
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 0bc4ffe64bebfbd241be7dedb064b87c73bea21ebb0704330632cc7f83142eca
+source_hash: 9073fab2be58f362aef1536f8e0ab2552f162c5f9f3ec68b614bd130eb5a921f
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/design/ui-engineering-design
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/ui-engineering-design/README.md`, part of the OpenG2P Registry design documentation.
+GitBook page at `products/registry/registry/design/ui-engineering-design/README.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-The OpenG2P Registry staff portal is a single shared Next.js 16 / React 19 application (`openg2p-registry-staff-ui`) that serves all domain registries — Farmer Registry, National Social Registry, and others — through configuration and metadata rather than separate frontend codebases. A companion npm package, `@openg2p/registry-widgets`, implements the schema-driven widget engine that renders register detail screens, change-request review, and intake forms from a `Section → Panel → Widget` JSON hierarchy returned by the backend per section (`section_ui_schema`). Section saves never patch master data directly; instead the library computes `SectionChanges` that the portal submits as a change request. Browser code never holds bearer tokens in application JS: a Next.js BFF layer (route handlers) proxies all backend calls and stores tokens in HTTP-only cookies. Runtime branding, languages, and feature behaviour come from backend configuration, so domain registries differ only in data and metadata, not in code.
+The OpenG2P Registry staff portal UI is a single, config-driven Next.js 16 application (`openg2p-registry-staff-ui`) that serves all domain registries (Farmer Registry, Social Registry, etc.) through the same codebase, differentiated only by register metadata, UI schemas, themes, and language configuration. It is composed of two packages: the Staff Portal itself (application shell, routing, auth, RBAC, BFF proxies, branding) and `@openg2p/registry-widgets` (a schema renderer that maps a JSON hierarchy of Section → Panel → Widget into React UI). All backend calls from the browser go through a Next.js Backend-For-Frontend (BFF) layer, keeping bearer tokens in HTTP-only cookies. Section edits are never written directly to master data; they produce change-request payloads that enter the registry change management workflow.
 
 ## Key claims
 
-- All domain registry deployments share one Staff Portal Docker image (`openg2p/openg2p-registry-staff-ui`); customization is done through register metadata, `section_ui_schema`, themes, language packs, and environment variables — no forking.
-- The UI schema hierarchy is **Section → Panel → Widget**; the backend returns `section_ui_schema` per section, and the widget library renders it without hard-coded field layouts.
-- Section edits produce `SectionChanges` (old/new `records` + optional `section_files`) submitted as change requests; master data is never silently patched from the UI.
-- The Next.js BFF (`proxyToBackend` + `requireAuth` route handlers) proxies all authenticated calls; access and ID tokens live in HTTP-only cookies (`X-Access-Token`, `X-ID-Token`), not in client-side JS.
-- `@openg2p/registry-widgets` ships 22 built-in widget types keyed by string (`text`, `textarea`, `number`, `boolean`, `date`, `datetime`, `select`, `multi-select`, `radio`, `checkbox`, `file`, `phone`, `display`, `profile`, `table`, `dialog-table`, `header-section`, `scores-display`, `id-authentication`, `register-lookup`, `parent-lookup`, `geo-hierarchy`).
-- `SectionsContainer` supports three render modes from the same library: **RegistryView** (live record + change-request save), **CRView** (read-only old/new comparison), and **IntakeForm** (multi-section registration accordion).
-- Widgets do not call backend services directly; the host supplies a `dataSourceRequestHandler` that maps `(service, endpoint, method, params)` to authenticated BFF routes — keeping auth and CORS out of the widget library.
-- RBAC uses `feature:action` permission strings (e.g., `changeRequest:approve`) loaded from IAM via `get_application_permissions_for_user` for the `APPLICATION_MNEMONIC` (typically `registry-staff-portal`); UI checks are convenience only — backend APIs are authoritative.
-- Runtime branding is applied as CSS variables from registry configuration; `brandingToWidgetTheme` propagates the same theme to the widget library so widget chrome matches the active registry theme.
-- Custom widgets can be added via `widgetRegistry.register({ widget: 'key', component: MyWidget })` without forking the portal; they participate in full binding/validation/conditional logic by calling `useBaseWidget`.
-- A **Section Builder** (visual + JSONC editor) is included in the widget library for authoring `section_ui_schema` without hand-writing JSON.
-- React Compiler is enabled in the Staff Portal Next.js config.
+- One Staff Portal Docker image (`openg2p/openg2p-registry-staff-ui`) serves all domain registries; customization is through metadata and UI schemas, not forks.
+- The widget library renders a three-level JSON schema (`Section → Panel → Widget`) returned by the backend per register section (`section_ui_schema`).
+- Three render modes share the same widget library: RegistryView (live record + change-request save), CRView (read-only OLD/NEW comparison), and IntakeForm (multi-section registration accordion).
+- All browser-to-backend calls are relative `/api/…` routes handled by Next.js BFF route handlers; bearer tokens are stored in HTTP-only cookies and never exposed to client JS.
+- RBAC uses `feature:action` permission strings loaded from IAM at session start; `useRbac()` / `<RequireAction>` provide declarative and imperative checks in the UI; backend APIs remain authoritative for enforcement.
+- Branding (colours, theme tokens) and language catalogues are loaded at runtime from registry configuration — no image rebuild required for theme or language changes.
+- 22 built-in widget types are registered via a string-keyed `widgetRegistry`; custom widgets extend the registry with `widgetRegistry.register(...)` and should call `useBaseWidget` to participate in binding, validation, and conditional logic.
+- Domain registries that need page-level customization pin the Staff Portal image and overlay replacement files (`overrides/`) — Farmer Registry is the reference implementation; this is not a fork.
+- Section saves compute a `SectionChanges` payload (old vs new `records` + optional `section_files`) passed to the host, which creates a change request rather than patching the master record.
+- The `WidgetEventBus` provides loosely coupled cross-widget communication (change, blur, focus, reload, clear events), enabling dependent-field patterns such as geo-hierarchy cascades.
+- React Compiler is enabled in the Next.js config for the Staff Portal build.
+- Widget data sources are resolved by a host-supplied `dataSourceRequestHandler`, keeping widgets portable and CORS/auth in the BFF.
+- `section_ui_schema` authoring is supported by a Section Builder (visual + JSONC editor) shipped inside the widget library package.
 
 ## Terminology introduced
 
-- **Staff Portal** — the single shared UI Docker image and Next.js application for all OpenG2P Registry deployments.
-- **`@openg2p/registry-widgets`** — the npm widget library package containing the schema renderer and all built-in widgets.
-- **`section_ui_schema`** — backend-returned JSON schema describing a section's UI layout as a `Section → Panel → Widget` hierarchy.
-- **Section / Panel / Widget** — the three-level nesting model for UI schema: Section is the save-and-edit unit; Panel is a layout container; Widget is a leaf field or composite control.
-- **`SectionsContainer`** — widget library component that orchestrates multi-section rendering and selects the active mode.
-- **RegistryView / CRView / IntakeForm** — the three render modes of `SectionsContainer`.
-- **`RegistryWidgetProvider`** — Staff Portal host wrapper that maps branding and next-intl `t` into the widget library.
-- **`WidgetProvider`** — widget library root: Redux store, theme CSS variables, data-source handler, `hostContext`, event bus.
-- **`useBaseWidget`** — shared React hook providing value binding, validation, visibility conditions, and data-source loading for all widgets.
-- **`widgetRegistry`** — plugin map from string type keys to React widget components; registers default widgets on package import.
-- **`SectionChanges`** — the computed diff (old vs new `records` + `section_files`) produced when a section is saved, submitted to the change-request workflow.
-- **`dataSourceRequestHandler`** — host-supplied adapter function that widgets call to fetch option lists via the BFF; keeps backend auth out of the widget library.
-- **`hostContext`** — optional context object injected into `WidgetProvider` to supply host values (register id, record id) for lookup widgets.
-- **`WidgetEventBus`** — cross-widget event system supporting `change`, `blur`, `focus`, `reload`, `clear` events for dependent-field cascades.
-- **BFF (Backend for Frontend)** — Next.js route handler layer that proxies API calls and holds session tokens in HTTP-only cookies.
-- **`APPLICATION_MNEMONIC`** — environment variable scoping RBAC permissions to a named portal instance (default: `registry-staff-portal`).
-- **Section Builder** — dual visual/JSONC schema authoring tool included in the widget library.
+- **Staff Portal** — the Next.js application shell that serves as the browser UI for all domain registries.
+- **`@openg2p/registry-widgets`** — the npm package containing the schema renderer, widget registry, and built-in widgets.
+- **Section / Panel / Widget** — the three-level JSON UI schema hierarchy returned by the backend and rendered by the widget library.
+- **BFF (Backend-For-Frontend)** — the Next.js route handlers layer that proxies browser requests to backend APIs while managing auth tokens in HTTP-only cookies.
+- **RegistryView / CRView / IntakeForm** — the three host render modes of `SectionsContainer`.
+- **`widgetRegistry`** — the string-keyed plugin map that resolves `config.widget` type keys to React components.
+- **`useBaseWidget`** — the hook that provides shared value binding, validation, visibility, data-source loading, and formatting for all widget components.
+- **`SectionChanges`** — the structured payload (old/new records + files) computed at section save and passed to the host for change-request creation.
+- **`WidgetEventBus`** — the cross-widget event bus for loosely coupled field communication.
+- **`RegistryWidgetProvider`** — the Staff Portal wrapper that maps registry branding to `WidgetTheme` and wires next-intl translations into `WidgetProvider`.
+- **`brandingToWidgetTheme`** — utility that converts registry brand config into the widget library's `WidgetTheme` shape.
+- **File overlay** — the domain customization mechanism where a domain image pins Staff Portal and replaces individual pages or components without forking.
+- **`APPLICATION_MNEMONIC`** — the runtime env key that identifies which IAM application's permissions to load (typically `registry-staff-portal`).
+- **Section Builder** — the visual + JSONC authoring tool for `section_ui_schema`, shipped in the widget library.
 
 ## Cross-references
 
-- OpenG2P Registry (product — the system this UI belongs to)
-- registry-platform repository (monorepo containing `ui/staff-ui` and `ui/ui-widgets`)
-- Registry Staff Portal API (backend target at `BACKEND_API_URL`)
-- Masterdata API (secondary backend at `MASTERDATA_BACKEND_API_URL`)
-- OpenG2P IAM / Keycloak (OIDC authentication provider)
-- Change management / change-request workflow (the downstream consumer of `SectionChanges`)
-- Dynamic UI rendering (feature page covering the same Section/Panel/Widget model)
-- Registry themes (admin configuration of branding tokens)
-- Dynamic languages (admin configuration of i18n message catalogues)
-- Registrant Auth — OIDC widget (separate authentication widget for intake flows, not the staff session auth)
-- Intake forms (feature using the IntakeForm render mode)
-- Farmer Registry (example domain registry deployment)
-- National Social Registry (example domain registry deployment)
-- Novu (notification service integrated via `@novu/js`)
-- Inji SDK (verifiable credentials / SD-JWT integration)
+- Registry staff portal UI Docker image (`openg2p-registry-staff-ui`)
+- Registry widgets npm package (`@openg2p/registry-widgets`)
+- `registry-platform` repository (`ui/staff-ui`, `ui/ui-widgets`)
+- OpenG2P IAM / Keycloak (authentication and permission provider)
+- Farmer Registry (reference domain overlay implementation)
+- Social Registry (domain registry sharing the same Staff Portal)
+- Dynamic UI rendering feature (overlapping schema-driven rendering concept)
+- Registry Themes (backend-driven CSS variable branding)
+- Dynamic Languages (backend-driven i18n catalogues)
+- Change management (the workflow that receives `SectionChanges` payloads)
+- Registrant Authentication OIDC widget (separate intake-time auth flow)
+- Intake Forms (multi-section registration flow using IntakeForm mode)
+- Novu (`@novu/js`) — in-app notification service
+- Inji SDK / SD-JWT — verifiable credentials support
+- next-intl — i18n routing and message loading library
 
 ## Notes for synthesis
 
-- This page is the parent overview for two child GitBook pages — `registry-ui-widget-library.md` and `widget-reference.md` — which cover widget-library internals and per-widget configuration in more detail. Those source pages should be synthesized separately and cross-linked.
-- The 22 built-in widget type keys are enumerated here; the widget reference child page likely provides per-widget configuration detail that should be captured in its own source page.
-- The BFF pattern (tokens in cookies, relative `/api/*` routes, `proxyToBackend`) is an architectural decision worth surfacing in an entity page for the registry-platform UI.
-- Technology stack versions are explicit (Next.js 16, React 19, Tailwind CSS 4, Redux Toolkit) — useful for an entity page but may age quickly.
-- The source confirms that UI-layer RBAC checks are for UX only; backend enforcement is authoritative — this is a security-relevant claim worth noting in any entity or concept page on authorization.
-- No contradictions with other known sources detected; all claims are internally consistent with the Change management and Dynamic UI rendering pages referenced.
+- The document lists exact Next.js route paths, env variable names, and source file paths. The entity page should characterise the routing and config surface and point at `.env.example` rather than enumerating every route or variable.
+- The 22 built-in widget type keys are enumerated here; the entity page may list them briefly as a count-and-characterisation rather than a full table, unless the widget-reference child page warrants its own source page with the full detail.
+- The BFF pattern (browser → relative `/api/…` → backend) is a cross-cutting security design decision worth capturing prominently in an entity page.
+- The file-overlay customization mechanism (pin + `overrides/`) is distinct from the more common metadata/schema customization path and should be flagged as the escape hatch for page-level changes.
+- The document references child pages (`registry-ui-widget-library.md`, `widget-reference.md`, `ui-extendability.md`, `role-based-screen.md`) that likely warrant separate source pages once ingested.
+- React Compiler enablement is a notable build-time decision that affects how the portal handles re-renders; worth noting in a rationale section.

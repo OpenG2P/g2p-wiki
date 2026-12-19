@@ -7,8 +7,8 @@ sources:
   - >-
     gitbook/products/registry/registry/design/audit-trail-for-write-operations.md
 related:
-  - entity-iam-service
-  - entity-iam-service
+  - entity-iam
+  - entity-iam
 tags:
   - registry
   - audit-trail

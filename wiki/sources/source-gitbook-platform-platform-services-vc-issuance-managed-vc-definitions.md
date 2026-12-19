@@ -7,67 +7,61 @@ sources:
 related: []
 tags:
   - vc-issuance
-  - credential
-  - proposal
+  - credential-management
+  - design-proposal
   - registry
   - certify
-  - approval-workflow
-created: 2026-09-13T00:00:00.000Z
-updated: 2026-09-13T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 4a759ec09d731e1e6ebd4fe8e5292ac3170646b5492a7974083289859bc6bae8
+source_hash: f9329b64566c0df6d1041eded39a3f546fce092a9d9ff2850a4e27ec7b698a2e
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/managed-vc-definitions
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/vc-issuance/managed-vc-definitions.md` — a design proposal (explicitly not built) for moving VC credential configuration out of Helm values into versioned, approvable registry metadata.
+GitBook page at `gitbook/platform/platform-services/vc-issuance/managed-vc-definitions.md`, explicitly marked **Status: proposal — nothing here is built**.
 
 ## Summary
 
-Today, adding a single claim to a credential requires coordinated changes in four places across three Helm chart releases, with three names that must agree silently (view column, `claim_columns`, template `${var}`). The proposal replaces this with two new database tables — `g2p_registry_vc_configurations` (credential type) and `g2p_registry_vc_template_versions` (versioned, approvable payload) — and routes all credential content changes through an Approval Workflow Engine (AWE) policy. Approval is the sole publish trigger: on approval, the version is automatically registered with Certify, a digest is stored, and the previous version is superseded but retained forever. The VC view itself is deliberately preserved as a schema-decoupling layer; only its role as field allow-list moves into the database. Helm retains only environment-level issuer config (DID, keys, Certify URL).
+This document proposes moving VC (Verifiable Credential) credential definitions out of Helm values and into a versioned, database-backed registry-metadata model with an approval workflow and admin UI. The core problem is that adding one claim to a credential today requires coordinated changes across four locations (a SQL view, two Helm value keys, and an SVG ConfigMap), with no compile-time check that the three symbolic names agree. The proposal introduces two new tables — a credential type record (`g2p_registry_vc_configurations`) and a versioned, approvable payload record (`g2p_registry_vc_template_versions`) — governed by a dedicated AWE approval policy. Approval is the only act that publishes to Certify; superseded versions are retained forever for audit traceability. The proposal deliberately keeps hand-authored VC views and limits Helm to environment-level configuration only (issuer DID, signing keys, Certify URL, feature switches).
 
 ## Key claims
 
-- Adding a claim today touches four places: the VC view SQL, `claim_columns` in Helm, `vcTemplateJson` in Helm, and the SVG ConfigMap — three of the four require a chart release.
-- Three names must agree manually (view column ↔ `claim_columns` ↔ template `${var}`) and no runtime check catches mismatches until a citizen presents at a counter.
-- `vc_definitions` is read from an environment variable at startup, so even a Helm values change needs a pod restart.
-- The farmer extension already ships a `g2p_registry_vc_configurations` table with only a comment placeholder — the slot was anticipated but no model was written.
-- The proposal moves `claim_columns` and the SVG template onto the versioned record so both sit inside the approval boundary; adding a claim must always be a deliberate approved act.
-- Lifecycle: `Draft → Pending (AWE) → Approved → Active`; superseded versions are retained forever so any issued credential can be traced to its exact template.
-- Rollback is not a special path — re-approving a superseded version is an ordinary approval.
-- At submit time (before approver review), validation should check: every `claim_column` exists in the view, every `${var}` resolves, and the SVG parses — converting three silent runtime mismatches into one deterministic authoring-time failure.
-- A sample PDF render from a real or dummy record is proposed as part of the draft screen, so approvers can evaluate the visual artefact not just JSON.
-- In-flight issuances finish on the version they started with; the version is resolved once at issuance start, not re-read at signing time.
-- Multiple credential types are already structurally supported via `vcDefinitions` list; the `vc_type` is locked once a beneficiary record is found because each type names a specific registry view.
-- After migration, Helm retains only: issuer DID and signing keys, Certify base URL and credentials, and `vcIssuance.enabled` feature switch.
-- Generating or managing the VC view from the UI, and driving claims from attribute metadata instead of a view, are explicitly out of scope for this proposal.
+- Today a single claim addition touches four places — a SQL view, `claim_columns` Helm value, `vcTemplateJson` Helm value, and an SVG ConfigMap — and three separate symbolic names must agree with nothing checking them until runtime.
+- `vc_definitions` is read from an environment variable at startup, so even a Helm values change requires a pod restart.
+- The existing `G2PRegistryVcConfiguration` model and `g2p_registry_vc_configurations` table already exist but serve VC-based **intake** (a credential accepted as input to a form), not issuance; the proposal reuses the name for a new purpose and must disambiguate.
+- The proposed `g2p_registry_vc_template_versions` table carries `claim_columns`, `vc_template_json`, `svg_template`, a `status` state machine (`draft → pending → approved → superseded / rejected`), and audit fields plus `certify_pushed_at` / `certify_digest` for drift detection.
+- Approval is the sole publishing trigger; after approval, registration with Certify is automatic with no separate manual step.
+- Superseded versions are never deleted so any issued credential can be traced to the exact template that produced it; rollback is re-approving a superseded version.
+- Validation at submit time — checking every `claim_column` exists in the view, every `${var}` resolves, and the SVG parses — is described as "the highest-value single item in the proposal."
+- An in-flight issuance resolves its version once at start and carries it through; it does not re-read the version at signing time.
+- Multiple credential types are already architecturally supported; `vc_type` is locked before the beneficiary lookup because each definition names the view the lookup runs against.
+- What stays in Helm: issuer DID, signing keys, Certify URL/credentials, feature switches — no per-credential content.
 
 ## Terminology introduced
 
-- **Managed VC Definitions** — the proposed pattern of storing credential type and template configuration as versioned, approvable database rows rather than Helm values.
-- **`g2p_registry_vc_configurations`** — proposed table representing a credential type (e.g. `OpenG2PFarmerCredential`), with a pointer to the currently active version.
-- **`g2p_registry_vc_template_versions`** — proposed table holding one versioned, approvable snapshot of a credential type's template JSON, claim columns, SVG, and Certify publish digest.
-- **`claim_columns`** — the explicit list of view columns permitted to appear as claims in a credential; acts as the field allow-list.
-- **`vcTemplateJson` / `vc_template_json`** — the JSON-LD credential template body, currently in Helm, proposed to move to the versioned table.
-- **`certify_digest`** — a stored hash of what was last pushed to Certify, used to detect silent drift between the registry database and Certify's credential config.
-- **VC view** — a database view that flattens a registry's schema into one row of claims per beneficiary; retained by the proposal as a schema-decoupling layer.
-- **Superseded** — lifecycle state for a version that was once active but has been replaced by a newer approved version; retained permanently for audit and reprint traceability.
+- **Managed VC Definitions** — the proposed pattern of storing credential type configuration as versioned, approvable database rows rather than Helm values.
+- **`g2p_registry_vc_configurations`** (proposed new meaning) — the credential *type* record; distinct from the existing table of the same name that serves intake.
+- **`g2p_registry_vc_template_versions`** — the versioned, approvable payload: template JSON, claim columns, SVG, and Certify-push audit fields.
+- **`certify_digest`** — a digest of the payload last pushed to Certify, used to detect silent out-of-sync divergence.
+- **`claim_columns`** — the explicit allow-list of view columns that may appear in the credential; must live inside the approval boundary.
+- **VC view** (`<registry>_vc_view.sql`) — the SQL view that flattens a registry's schema into a flat row of credential claims; deliberately kept hand-authored in this proposal.
+- **AWE (Approval Workflow Engine)** — the platform's existing approval mechanism; the proposal adds a separate AWE policy for credential content distinct from record-change policies.
 
 ## Cross-references
 
-- Certify — the credential issuance service that receives pushed credential config and signs credentials
-- Agent Portal — the field-facing portal that exposes `get_vc_types` and presents vc_type choice to agents
-- Approval Workflow Engine (AWE) — the platform service that gates version transitions from Pending to Approved or Rejected
-- Staff Portal — the configuration UI; all other registry metadata (schemas, attributes, intake forms) already lives here as database rows
-- `G2PRegister` — the abstract registry model; manifestations declare their own tables, hence the need for a VC view to flatten them
-- Farmer extension — ships the placeholder `g2p_registry_vc_configurations.sql` that anticipated this table
+- Certify — the external/platform VC issuance service that holds `credential_config`; the registry pushes approved definitions to it.
+- Agent Portal API — platform code that calls `get_vc_types`, `lookup_beneficiary`, `start_authentication`, `issue_vc`, and `create_wallet_offer`; all take `vc_type`.
+- OpenID4VCI / JSON-LD — the credential identity standards (`credential_types`, `scope`, `context_urls`) referenced in the type record.
+- Staff Portal — the existing admin UI pattern used as the model for the proposed VC Definitions configuration screen.
+- AWE (Approval Workflow Engine) — platform approval infrastructure this proposal extends with a new policy type.
+- Farmer extension / farmer registry — cited as a concrete manifestation that would benefit from the proposal.
 
 ## Notes for synthesis
 
-- This entire document is a **proposal, not an implementation**. Any entity or concept page derived from it must clearly mark the described behaviour as proposed/unbuilt.
-- The document's most actionable insight for synthesis is the gap it names: VC configuration is the only piece of registry metadata that still lives in Helm, while everything comparable (register definitions, schemas, attributes, intake forms) is already a database row with a Staff Portal screen.
-- The three open questions at the end (reprint behaviour, who can create a `config_id`, headless registries) are genuine unresolved design decisions worth tracking in the research queue.
-- The existing `g2p_registry_vc_configurations` placeholder in the farmer extension is a concrete breadcrumb for entity synthesis — the table exists in migrations but has no ORM model or business logic.
-- The `certify_digest` drift-detection mechanism implies that Certify is a separate service with its own state, and the two can fall out of sync today with no detection — a notable operational gap even without the proposal being built.
+- **Nothing is built.** Every claim in this document describes intended future behaviour. Entity pages for VC issuance or the registry must not treat this as implemented behaviour; they should note the proposal exists and link here.
+- The name collision on `g2p_registry_vc_configurations` is a real ambiguity: the existing table serves intake, the proposal reuses the name for issuance type configuration. Any entity or concept page touching this model must distinguish the two.
+- The document cites three open questions (reprint semantics, whether `config_id` is UI-creatable, and interaction with registries that have no agent portal) that remain unresolved — worth filing in the research queue if VC issuance entity pages are written.
+- The proposal's `active_version_id` FK pattern (a type row pointing at its current approved version) implies a circular or delayed FK; synthesis of a data-model entity page should flag this as a schema implementation detail to verify once built.

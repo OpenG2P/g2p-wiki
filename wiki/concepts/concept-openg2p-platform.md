@@ -49,7 +49,7 @@ OpenG2P is an open-source Digital Public Infrastructure (DPI) platform designed 
 - **PBMS** — Programme and Benefits Management System; manages programme definitions, eligibility computation, and disbursement cycles; hands off payment orders to G2P Bridge.
 - **SPAR** — Social Payments Account Registry; maps beneficiary IDs to financial account addresses (bank accounts, mobile wallets); consumed by G2P Bridge for ID resolution.
 - **G2P Bridge** — [[entity-g2p-bridge]]; middleware between PBMS and financial institutions; manages disbursement envelopes, async bank processing, and MT940 reconciliation.
-- **Supporting services**: [[entity-audit-manager]] (centralised audit sink), [[entity-awe]] (approval workflow engine), [[entity-consent-manager]] (data-sharing PDP), [[entity-iam-service]] (auth backbone), [[entity-id-generator]] (unique ID pools), [[entity-master-data-service]] (geo and partner reference data), [[entity-keycloak-init]] (IAM bootstrap).
+- **Supporting services**: [[entity-audit-manager]] (centralised audit sink), [[entity-awe]] (approval workflow engine), [[entity-consent-manager]] (data-sharing PDP), [[entity-iam]] (auth backbone), [[entity-id-generator]] (unique ID pools), [[entity-master-data-service]] (geo and partner reference data), [[entity-keycloak-init]] (IAM bootstrap).
 
 ## Variants and decisions
 

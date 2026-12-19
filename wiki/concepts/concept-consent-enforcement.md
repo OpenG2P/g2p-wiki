@@ -64,7 +64,7 @@ OpenG2P enforces data-sharing consent through a Policy Decision Point / Policy E
 
 **Fail-closed defaults**: Both signature validation and consent enforcement default to fail-closed at the registry's Partner API. Disabling either is an explicit operator act (`global.partnerSignatureValidationEnabled: false`, `global.consentEnforcementEnabled: false`). The registry rejects partner requests rather than permitting them when enforcement is unavailable.
 
-**AWE-gated policy widening**: Any expansion of a partner's allowed data scopes requires human approval via [[entity-awe]]. The pending policy version is stored but not activated; the prior version remains in force during review. An admin cannot unilaterally expand partner scope. See [[source-gitbook-consent-management-design-approval-workflow-integration]].
+**AWE-gated policy widening**: Any expansion of a partner's allowed data scopes requires human approval via [[entity-awe]]. The pending policy version is stored but not activated; the prior version remains in force during review. An admin cannot unilaterally expand partner scope. See consent approval-workflow integration doc (removed upstream).
 
 **Partner as policy binding, not identity**: CM stores only `partner_mgmt_id` — a reference to the Partner Management service — not the partner's identity or keys. Keys are fetched from Partner Management at verify-time. This keeps CM's data model minimal and avoids key-rotation logic duplication. The tradeoff: every validate call has a runtime dependency on Partner Management.
 

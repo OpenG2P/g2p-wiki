@@ -1,76 +1,77 @@
 ---
-title: 'Consent Management: Security & Trust'
+title: 'Consent Management Design: Security & Trust'
 type: source
 slug: source-gitbook-consent-management-design-security-and-trust
 sources:
   - gitbook/consent-management/design/security-and-trust.md
-related:
-  - concept-consent-management
-  - entity-partner-management
+related: []
 tags:
   - consent-management
   - security
   - cryptography
   - trust-model
   - signing
-  - key-management
   - replay-protection
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 051ec1b89b5994f8675fdcd09bf8e2dcbba68bb2a25bd9aa0081ea3b5c27e320
+source_hash: dc9d36830ad514e5d52134de128dbd480e01c6c14a8eb6faf9c7d7b047f4a2c1
 source_urls:
   - 'https://docs.openg2p.org/latest/consent-management/design/security-and-trust'
 ---
 ## Origin
 
-GitBook page at `gitbook/consent-management/design/security-and-trust.md`, part of the Consent Management design documentation.
+GitBook page at `gitbook/consent-management/design/security-and-trust.md`, part of the Consent Management design section.
 
 ## Summary
 
-This page defines the cryptographic trust model and security boundaries of the Consent Manager (CM). Authentication (who the partner is) is delegated entirely to Partner Management (PM), which holds partner signing keys; authorisation (what a partner may receive) lives entirely in the CM via data-share policies. All signatures use asymmetric keys only (RS256/ES256/EdDSA). Partner public keys are never stored in CM — they are fetched from PM on demand and cached per pod, so a PM `404` for an unknown or disabled partner causes the CM to fail closed. The CM signs receipts using its own `.p12`-loaded private key and publishes the public half at `/.well-known/jwks.json`, making receipts independently verifiable without PM. Replay protection uses `jti` uniqueness plus a configurable freshness window.
+This source defines the Consent Manager's (CM) cryptographic trust model and security controls. Three keyholders exist: partners (keys managed in Partner Management), the CM itself (a `.p12` PKCS#12 keystore), and the OIDC Provider. The CM stores only its own private key; partner public keys are always fetched live from PM's key API and never persisted in the CM database. All signatures use asymmetric algorithms (RS256/ES256/EdDSA); symmetric signing is explicitly excluded. Replay protection combines a `jti` claim with a freshness window, and the PDP `/validate` endpoint is never exposed through ingress — it is in-cluster only, protected by Istio mTLS or Kubernetes network policy rather than Keycloak. The source enumerates a threat model covering forged consents, algorithm confusion, PM outage, over-scoped requests, replay, audience mismatch, and tampered artefacts.
 
 ## Key claims
 
-- The CM is a verifier/PDP, not a PM partner — it is not onboarded in PM and does not store partner public keys.
-- Partner public keys are fetched from PM's key API (`GET {pm}/keys/{reference_id}`) and cached per pod; the CM never polls a partner `jwks_url`.
-- All signing is asymmetric only (RS256, ES256, or EdDSA); symmetric/shared-secret signing is explicitly not used.
-- Algorithm safety is enforced: the declared `alg` in the JWS header must match the algorithm PM registered for that `kid`, and must be in the partner's `allowed_signing_algs`; mismatches are rejected to prevent alg-confusion/downgrade attacks.
-- The CM's own signing private key is loaded from a PKCS#12 (`.p12`) keystore mounted from a Kubernetes Secret; the private key never leaves the pod.
-- CM receipts sign the hash of the canonical artefact (detached proof), binding the receipt to exact content; any tampering invalidates the signature.
-- The partner-facing PDP API (`/validate`) does not use Keycloak; trust is the partner-signed consent object itself, and the Registry↔CM channel is secured by Istio mTLS and/or Kubernetes network policy.
-- Replay protection: CM rejects any `jti` already processed within the validity window, and rejects objects whose `issued_at` falls outside a configurable freshness window.
-- Re-presenting the same valid consent object is idempotent — the CM returns the existing `consent_id`/`receipt_id` rather than minting duplicates.
-- ID tokens in the origination flow: only `sha256(id_token)` is persisted; the raw token is never stored.
-- Every permit/deny is written to an immutable DecisionLog; permits also yield a CM-signed receipt (Kantara/ISO-27560). A forwarder to OpenG2P Audit Manager (CloudEvents/Kafka) is planned but not yet required.
-- The CM returns only `consent_scope ∩ policy_scope` — field minimisation is enforced at the PDP layer.
-- Decisions are bound to a purpose code; a consent for one purpose cannot authorise another (purpose limitation).
+- The division of authority is strict: "Is this a known party and what may they receive?" is answered by PM; "Did the subject consent and what is released now?" is answered by the CM.
+- Partner public keys are **fetched from PM's key API on each decision** and never stored in the CM database; PM returning `404` causes the CM to fail closed.
+- The CM publishes its own public keys at `GET /.well-known/jwks.json` so verifiers can check receipts without involving PM.
+- All signing is asymmetric only (RS256/ES256/EdDSA); no symmetric/shared-secret signing is used anywhere in the consent flow.
+- Artefacts are serialised as canonical JSON (sorted keys) before hashing to ensure deterministic byte output.
+- CM receipts sign the **hash** of the canonical artefact (detached proof), not the artefact itself, binding the receipt to exact content.
+- The PDP API (`/validate` and status) uses **no Keycloak**; authentication relies on the partner-signed consent object verified against PM keys and `jti` replay guard, with transport-level security (Istio mTLS / network policy) enforcing in-cluster-only access.
+- ID tokens in the origination flow are stored only as `sha256(id_token)`, never in full.
+- A `jti` is recorded per data controller (unique on `(jti, data_controller)`), so re-presenting the same consent object to the same registry returns the existing decision rather than creating a duplicate; a different registry named in the same consent's grants receives its own decision.
+- Policy intersection caps scope: the CM releases only `consent_scope ∩ policy_scope`.
+- Every permit and deny is written to an immutable decision log; each consent has a signed receipt as the authoritative audit record.
+- Partner keys are rotated in PM (register new `kid`, retire old); the CM refetches on encountering an unknown `kid`.
+- An Exchange consent token already issued lapses within its lifetime (default 5 minutes), limiting the exposure window for revoked consents.
+- PM outage is handled by a per-pod cache that serves the last-known keys and policies within a hard TTL; beyond that TTL the CM fails closed (`policy_unavailable`).
 
 ## Terminology introduced
 
-- **CryptoHelper / `openg2p-fastapi-common` `CryptoHelper`** — shared library component (`build_crypto_helper`, `partner-mgmt` backend) used for JWS verification across the platform.
-- **PDP (Policy Decision Point)** — the CM's role when evaluating whether a partner may receive data fields; distinct from authentication.
-- **DecisionLog** — immutable in-house audit record of every permit/deny decision made by the CM.
-- **Detached proof** — receipt signing pattern where the receipt signs a hash of the artefact rather than the artefact itself.
-- **Freshness window** — configurable time bound within which a consent object's `issued_at` must fall; objects outside it are rejected as `replay`.
-- **`allowed_signing_algs`** — per-partner policy field listing the algorithms the CM will accept from that partner's consent objects.
+- **Algorithm guard** — enforcement that the JWS `alg` header must match what PM registered for the `kid` and be in the policy's `allowed_signing_algs`; stops algorithm-confusion and downgrade attacks.
+- **Canonical JSON** — JSON serialised with sorted keys before hashing, ensuring deterministic bytes for signature verification.
+- **Detached proof** — a receipt that signs the hash of the artefact rather than the artefact inline, binding the receipt to exact content.
+- **Freshness window** — configurable time window checked against `issued_at`; consent objects outside it are rejected with reason `replay`.
+- **`jti`** — JWT ID claim; recorded per data controller to enable replay detection without duplicating decisions.
+- **PKCS#12 (`.p12`) keystore** — the file format used to store and mount the CM's private signing key in Kubernetes.
+- **`consent_scope ∩ policy_scope`** — the intersection that the CM enforces; a registry may never receive more data than the policy permits, regardless of what the consent claims.
+- **`token_validated: false`** — flag recorded on an `AuthContext` when no JWKS URL is configured and an ID token is accepted unverified (development-only mode).
+- **`CONSENT_MANAGER_ADMIN`** / **`CONSENT_MANAGER_APPROVER`** — configurable roles checked against the staff realm's JWKS for access to the decision log and assisted-consent verification endpoints respectively.
 
 ## Cross-references
 
-- Partner Management service — owns partner identity, lifecycle, and partner signing keys
-- Consent Manager — owns data-share policy and consent decisions
-- Partner Management Integration page (`partner-management-integration.md`) — describes the per-pod key cache and PM key fetch mechanism
-- Verification & enforcement page — describes the full JWS verification path
-- Registry integration page — describes how the Registry↔CM channel uses mTLS
-- OpenG2P Audit Manager — planned CloudEvents/Kafka forwarder for centralised compliance; not yet implemented
-- OIDC/IdP — provides ID tokens in the origination flow; keys fetched from its JWKS endpoint
-- Kubernetes Secrets — mount point for the CM `.p12` keystore
-- Istio mTLS — transport-level security on the Registry↔CM channel
+- Partner Management (PM) — source of partner public keys and policies; the CM reads from PM's key API and fails closed on `404`.
+- Partner Management integration — caching layer between CM and PM for keys and policies.
+- Verification & enforcement — validation pipeline where the algorithm guard and signature check sit.
+- Consent collection — national-ID authentication path in the Partner Consent Portal, checked separately from the ID-token flow.
+- Deployment (signing key / `.p12`) — where the CM's own key rotation is documented.
+- openg2p-fastapi-common `CryptoHelper` (`partner-mgmt` backend) — shared library used to verify partner-signed JWS objects.
+- DCI sync-search / G2P Bridge — platform contexts where the compact JWS format is also used.
+- Istio — mTLS enforcer for the in-cluster-only `/validate` endpoint.
+- Keycloak — used for staff and subject APIs but explicitly **not** used on the PDP path.
 
 ## Notes for synthesis
 
-- The explicit removal of `jwks_url` polling is a notable design decision worth capturing in any entity page for the Consent Manager — it signals a deliberate trust boundary tightening.
-- The Audit Manager forwarder is described as **planned**, not implemented; entity pages should not present it as a current capability.
-- The idempotency guarantee on re-presented consent objects (same `jti` → same `consent_id`/`receipt_id`) is a non-obvious business rule that belongs in the state/lifecycle section of any CM entity page.
-- The threat model table is comprehensive and maps 1:1 to the mitigation mechanisms described in the body; useful cross-check for entity pages on CM verification logic.
-- The split of `/validate` (no Keycloak, signature-based) vs admin APIs (Keycloak `CONSENT_MANAGER_ADMIN` role) vs subject APIs (bearer token) vs public endpoints is a key architectural decision that should be captured in the CM entity's public surface section.
+- The strict "CM stores no partner keys" claim is load-bearing for the trust model; entity synthesis for the CM should call this out as a deliberate design decision, not an omission.
+- The in-cluster-only constraint on `/validate` (never through ingress) is an operational requirement that should surface in the CM's deployment shape section.
+- The per-pod PM cache with a hard TTL (fail-closed beyond it) is a resilience/consistency tradeoff worth capturing in the CM's rationale section.
+- The threat model table is unusually complete for a design doc; entity synthesis should summarise the shape of the threat model rather than reproducing the table.
+- The `token_validated: false` development-only mode is a gap worth flagging — it means un-verified ID tokens can enter the system if the JWKS URL is left unconfigured, which could be a misconfiguration risk in staging environments.

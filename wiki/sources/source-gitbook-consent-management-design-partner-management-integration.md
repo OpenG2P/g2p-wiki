@@ -1,78 +1,77 @@
 ---
-title: 'Consent Management Design: Partner Management Integration'
+title: Partner Management integration (keys and policies)
 type: source
 slug: source-gitbook-consent-management-design-partner-management-integration
 sources:
   - gitbook/consent-management/design/partner-management-integration.md
-related:
-  - entity-partner-management
+related: []
 tags:
   - consent-management
   - partner-management
-  - keys
+  - integration
   - caching
-  - fail-closed
-  - jws
-  - authentication
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - security
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 8025b627e86d8ae6f5a2ca3971193da2ae601d0552efc22301b4c7d2c0ef50e6
+source_hash: 55f516e198a1b6c77f4c895210a006a2491be4ef47646581e4d740f532f6baf3
 source_urls:
   - >-
     https://docs.openg2p.org/latest/consent-management/design/partner-management-integration
 ---
 ## Origin
 
-GitBook page at `gitbook/consent-management/design/partner-management-integration.md`, part of the Consent Manager design documentation.
+GitBook page at `gitbook/consent-management/design/partner-management-integration.md`, part of the Consent Management design documentation.
 
 ## Summary
 
-The Consent Manager (CM) no longer owns partner identity or signing keys; both were moved to the Partner Management (PM) service. PM acts as the authentication layer (who the partner is, its keys, lifecycle) while the CM acts purely as a verifier and policy decision point (authorization and consent). PM exposes unauthenticated REST endpoints for partner public keys, and the CM caches those keys per-pod using a layered TTL strategy (soft TTL, hard TTL, negative cache, unknown-kid refresh, and single-flight deduplication). The CM's own `Partner` record is now a thin policy binding that maps a PM partner to a CM authorization context. A `404` from PM is always treated as fail-closed reject with no local fallback.
+The Consent Manager (CM) owns no partner records; it defers entirely to Partner Management (PM) for partner identity, signing keys, and access policies. When making decisions at `/validate` or serving the Partner Consent Portal, the CM reads keys and policies from PM's internal in-cluster API on demand, applying a per-pod cache with separate soft and hard TTLs for keys and policies. A partner's PM ID is derived deterministically from its audience (`aud`) string by upper-casing and prefixing with `PARTNER_`. The CM fails closed on every lookup: a `404` from PM, an unreachable PM beyond the hard TTL, or an unknown signing key all result in denial rather than a pass-through. Partners, keys, and policies are managed exclusively in PM's staff UI; the CM console links to PM and has no partner pages of its own.
 
 ## Key claims
 
-- CM no longer owns partner identity or partner signing keys — both live in Partner Management.
-- The split is: PM = authentication material (identity, organisation, lifecycle, public signing keys); CM = authorization + consent (data-share policy, consent decision).
-- PM exposes an **unauthenticated** key read API at three paths: `GET {pm}/keys/{partner_id}`, `GET {pm}/keys/{partner_id}/{kid}`, and `GET {pm}/keys/{partner_id}/jwks.json`.
-- PM key responses include `kid`, `algorithm` (one of `RS256`, `ES256`, `EdDSA`), a PEM-encoded `public_key`, and `not_before`/`not_after` validity bounds.
-- PM sets `Cache-Control: public, max-age=300` on key responses; the CM honours this in its soft TTL.
-- A `404` from PM is **fail-closed**: the CM rejects the consent object with `unknown_partner` and does not fall back to a local key store.
-- The CM caches keys per-pod with five caching behaviours: soft TTL (min of config and response max-age), hard TTL (last-known-good served during PM outage up to a ceiling, then fail-closed), negative TTL (caches 404s to prevent PM hammering), unknown-kid rate-limited refresh (catches key rotation without refresh spam), and single-flight deduplication (concurrent misses collapse to one upstream fetch).
-- All CM caching config keys share the `consent_manager_` prefix; the PM base URL is set via `consent_manager_partner_mgmt_api_url`.
-- The CM's `Partner` record is a thin policy binding with fields: `partner_mgmt_id`, `controller_id`, `audience`, `status`, and optional display name. Identity and lifecycle live in PM, not this record.
-- Signature verification is always **local** to the CM; PM only supplies the verifying key.
-- An algorithm-confusion guard is applied: the JWS `alg` header must match the PM key's stated algorithm and be in the CM's allowed set.
-- The CM is explicitly **not** onboarded as a PM partner — it is a verifier, not a partner.
+- The CM owns only consents, consent requests, the `/validate` decision, receipts, and consent tokens; everything else (partner identity, keys, policies) lives in PM.
+- Partner ID derivation is deterministic: `aud` → upper-case, hyphens to underscores, prefix `PARTNER_` (e.g., `bank-a` → `PARTNER_BANK_A`).
+- PM's internal partner API (`CONSENT_MANAGER_PARTNER_MGMT_API_URL`, in-cluster `http://commons-services-pm-partner-api`) requires no authentication and is reachable only inside the cluster.
+- The CM makes three distinct PM reads: key by `kid`, one scope policy by partner and `data_controller`, and all policies for the Partner Consent Portal's Data Access page.
+- The CM reads **scope policies** only; use-case policies are read exclusively by the Exchange Composite.
+- PM returns only **active** policies for **active** partners; pending changes never affect a decision until approved.
+- Caching is per-pod: keys have a default soft TTL of 300 s, policies 60 s; both respect PM's `Cache-Control: max-age` as a cap.
+- During a PM outage the CM serves from cache up to the hard TTL (default 6 hours), then denies.
+- Negative caching (PM `404` or failed calls) is held for 30 s to avoid retry storms.
+- Unknown `kid` values trigger a rate-limited cache refresh to handle key rotation without stale-key denial.
+- Concurrent cache misses for the same key or policy are coalesced into a single PM call.
+- When a consent template supplies terms (no PM policy look-up for the partner's scopes), `policy_ref` is set to `template:<code>` and `policy_id`/`policy_version` are left empty; for PM-backed consents these three fields are always populated on stored artefacts.
+- The CM signs receipts and consent tokens with its own `.p12` key and is itself not a PM partner.
 
 ## Terminology introduced
 
-- **Partner Management (PM)** — the commons-services component that owns partner identity, organisation, lifecycle, and public signing keys. In-cluster base URL: `http://commons-services-pm-partner-api`.
-- **Consent Manager (CM)** — acts as a pure verifier (PDP); no longer owns partner identity or keys.
-- **Soft TTL** — the interval within which a cached key set is considered fresh; no PM call is made.
-- **Hard TTL** — the maximum time the CM will serve a last-known-good key set during a PM outage before failing closed.
-- **Negative cache** — caching of a `404` response for a configurable duration to limit repeated PM calls for unknown/disabled partners.
-- **Unknown-kid refresh** — a rate-limited mechanism triggered when a consent object presents a `kid` not in cache, used to catch key rotation promptly.
-- **Single-flight** — concurrent cache misses for the same partner collapse into one upstream PM fetch; others wait on its result.
-- **Algorithm-confusion guard** — a check ensuring the JWS `alg` header matches the PM-supplied key's algorithm and is in the CM's allowed set, preventing algorithm substitution attacks.
-- **Fail-closed** — the CM's default stance on any PM error or unknown partner: deny, never permit by default.
-- **Thin policy binding** — the CM's `Partner` record, which maps a PM partner ID to a CM authorization context without duplicating identity or key material.
-- **`partner_mgmt_id`** — the CM field referencing the partner in PM; falls back to `audience` if not set.
-- **`controller_id`** — the module the partner is onboarded under; the consent object's `data_controller` is checked against this.
+- **Partner Management (PM)** — the OpenG2P module that owns partner identity, signing keys, and access policies; the CM reads from it rather than storing copies.
+- **Scope policy** — a PM policy type, one per registry (`data_controller`), read by the CM to enforce what a partner may request or access for a given registry.
+- **Use-case policy** — a PM policy type read by the Exchange Composite only; the CM does not read these directly.
+- **Soft TTL** — the normal cache lifetime before the CM re-calls PM (default 300 s for keys, 60 s for policies).
+- **Hard TTL** — the maximum time stale cache entries are served during a PM outage (default 6 hours); after expiry the CM denies.
+- **Negative TTL** — the hold time for a known-absent answer (PM `404` or failed call), default 30 s.
+- **Fail closed** — the CM's policy of denying any decision rather than allowing it when PM evidence is unavailable or absent.
+- **caller-terms mode** — an operation mode at the Exchange where the Composite supplies terms in `request_context.purpose`; the CM uses those rather than fetching a PM scope policy.
+- **`policy_ref`** — a field on stored CM artefacts identifying which policy governed the consent: `data_controller:<registry>` for PM-backed consents, `template:<code>` when a consent template applied.
 
 ## Cross-references
 
-- Partner Management service (commons-services)
 - Consent Manager
-- Security & trust design page (referenced as `security-and-trust.md`)
-- Partner onboarding & policy design page (referenced as `partner-onboarding-and-policy.md`)
-- Verification & enforcement design page (referenced as `verification-and-enforcement.md`)
-- `CryptoHelper` shared utility (used by CM to verify JWS signatures)
+- Partner Management
+- Exchange Composite
+- Partner Consent Portal
+- OpenAgriStack
+- Security & trust (CM signing keys and JWKS endpoint)
+- Verification & enforcement (how the CM applies a policy at `/validate`)
+- Exchange consent tokens (department-role accepting flow)
+- Consent collection (consent template / Partner Consent Portal flow)
+- Data-sharing policies (OpenAgriStack use-case grants)
+- Access policies (PM functional specification)
 
 ## Notes for synthesis
 
-- The PM key API is explicitly **unauthenticated** — this is an intentional design choice worth capturing in any entity page for Consent Manager or Partner Management, as it may surprise reviewers expecting mutual auth.
-- The hard TTL behaviour (serve stale keys during outage, then fail closed) is a resilience trade-off that should be surfaced in any entity page describing CM's dependency on PM.
-- The `partner_mgmt_id` fallback to `audience` when not set suggests a migration compatibility path — worth flagging as a potential source of confusion during onboarding.
-- The sequence diagram makes clear that `POST /validate` is the PEP→PDP boundary endpoint; if a flow page for consent validation is written, this is the entry point.
-- No versioning of the PM key API is mentioned; future sources should be checked for API version evolution.
+- The hard TTL default of 6 hours means a partner revoked in PM just before an outage can continue to validate for up to 6 hours; synthesis of the entity or concept pages should surface this as a known operational risk/trade-off.
+- The source cross-links to PM's integration page for general caching rules but does not reproduce them here; the entity page for PM should capture those rules authoritatively.
+- The Partner ID derivation rule (`PARTNER_` prefix, upper-case, hyphen-to-underscore) is a convention only — there is "no per-partner override", which is a constraint worth calling out in an entity page for the CM or PM integration concept.
+- The in-cluster API requiring no auth is a security assumption; the entity page should note that the security boundary is network isolation, not token-based auth.

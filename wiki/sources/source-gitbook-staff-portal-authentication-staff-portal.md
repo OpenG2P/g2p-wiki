@@ -4,56 +4,53 @@ type: source
 slug: source-gitbook-staff-portal-authentication-staff-portal
 sources:
   - gitbook/staff-portal/authentication-staff-portal.md
-related:
-  - entity-iam-service
-  - entity-iam-service
-  - entity-pbms
-  - entity-spar
+related: []
 tags:
-  - authentication
   - staff-portal
+  - authentication
   - iam
   - keycloak
   - oauth
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 58fe03795e96850e868fa46bc8470f849a9c4ded5411653d924ff66f4b5f6783
+source_hash: caa111de5feb5f29ce92238c1df3e039f7d7d23cb7202624f129707106c429c0
 source_urls:
   - 'https://docs.openg2p.org/latest/staff-portal/authentication-staff-portal'
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/staff-portal/authentication-staff-portal.md` describing the Staff Portal authentication flow.
+GitBook page at `gitbook/staff-portal/authentication-staff-portal.md`, part of the Staff Portal section of the OpenG2P documentation.
 
 ## Summary
 
-The Staff Portal delegates all authentication to a centralized IAM service rather than handling OAuth flows directly. When a user accesses the portal, it calls an IAM endpoint to initiate an authentication transaction, receives a Keycloak redirect URL from IAM, and sends the user there. Keycloak handles the credential exchange and returns an authorization code to IAM, which completes the token exchange and establishes a session before redirecting the user back to the portal. This design centralizes token exchange, session handling, and login-provider configuration inside IAM, keeping the Staff Portal itself stateless with respect to authentication.
+The Staff Portal does not handle authentication directly; it delegates entirely to the IAM service. When a user visits the portal, the portal calls an IAM endpoint (`POST {IAM_URL}/auth/start_authentication_transaction`) which returns a Keycloak redirect URL. The user is sent to Keycloak to authenticate, after which Keycloak returns an authorization code to IAM. IAM completes the OAuth token exchange (access token and ID token) and redirects the user back to the Staff Portal with a valid session. This design centralises all authentication logic, token exchange, and session handling in IAM rather than duplicating it in the portal.
 
 ## Key claims
 
-- The Staff Portal calls `POST {IAM_URL}/auth/start_authentication_transaction` (via its own `GET /api/auth/login?redirect_uri=<target>`) to begin the login flow, passing a login provider ID and redirect URI.
-- IAM returns a `redirectUrl` (a full Keycloak OIDC authorization URL with PKCE parameters) and a `state` value; the portal redirects the user to that URL.
-- The full OAuth/OIDC code exchange happens inside IAM, not the Staff Portal — Keycloak returns the authorization code to IAM, and IAM exchanges it for access and ID tokens.
-- IAM establishes the session/cookies and redirects the user back to the Staff Portal; the portal detects a valid session and renders the application card grid.
-- After login, users see modules based on their roles: Registry, PBMS, G2PBridge, SPAR, Rancher, Superset Dashboard, Keycloak Admin Console, MinIO, and ODK.
+- The Staff Portal calls `GET /api/auth/login?redirect_uri=<target>` on itself to initiate login, which in turn calls `POST {IAM_URL}/auth/start_authentication_transaction`.
+- IAM responds with a `redirectUrl` pointing to Keycloak's OpenID Connect authorization endpoint, including PKCE parameters (`code_challenge`, `code_challenge_method=S256`).
+- The full OAuth authorization-code-with-PKCE flow is handled inside IAM, not the Staff Portal.
+- After authentication, IAM redirects the user back to `http://staff-portal.openg2p.my` with session/cookies already established.
+- Post-login, users may access Registry, PBMS, G2PBridge, SPAR, Rancher, Superset Dashboard, Keycloak Admin Console, S3 object store, and ODK — subject to their roles.
 
 ## Terminology introduced
 
-- **IAM** — the centralized identity and access management service that owns authentication transactions and token exchange on behalf of the Staff Portal.
-- **Login provider ID** — an identifier passed to IAM that selects which upstream IdP (e.g., Keycloak) handles the actual credential check.
-- **start_authentication_transaction** — the IAM endpoint that initiates an OAuth flow and returns a redirect URL to the caller.
+- **IAM** — Identity and Access Management service; the centralised authentication broker between the Staff Portal and Keycloak.
+- **Login provider ID** — An identifier (e.g., `Keycloak`) passed to IAM to select which identity provider to use.
+- **start_authentication_transaction** — The IAM endpoint that initiates an authentication flow and returns a redirect URL.
 
 ## Cross-references
 
-- Staff Portal — the web application whose authentication this document describes.
-- IAM service — the intermediary that brokers authentication between the Staff Portal and Keycloak.
-- Keycloak — the upstream identity provider; the source uses `keycloak2.openg2p.org` and the `master` realm as a concrete example.
-- Registry, PBMS, G2PBridge, SPAR — OpenG2P modules accessible via the Staff Portal after authentication.
-- Superset Dashboard, MinIO, ODK, Rancher — supporting tools accessible via the portal.
+- Staff Portal (the authenticated application)
+- IAM service (the authentication broker)
+- Keycloak (the underlying identity provider, hosted at `keycloak2.openg2p.org`)
+- Registry, PBMS, G2PBridge, SPAR (modules accessible post-login)
+- Rancher, Superset Dashboard, Keycloak Admin Console, S3, ODK (infrastructure/tooling accessible post-login)
 
 ## Notes for synthesis
 
-- The PKCE parameters (`code_challenge`, `code_challenge_method=S256`) visible in the example `redirectUrl` confirm the flow uses OAuth 2.0 PKCE, but the source does not explicitly call this out — synthesis should note it as an inference.
-- The source does not describe token storage, refresh-token handling, or session expiry behaviour; these are gaps for future ingestion.
-- The `client_id=staff-portal` in the example Keycloak URL implies a dedicated Keycloak client for the portal, but this is not stated explicitly.
+- The source confirms the Staff Portal's authentication is fully delegated to IAM — this is a meaningful architectural constraint worth capturing in the IAM and Staff Portal entity pages.
+- The PKCE flow parameters in the example redirect URL confirm the IAM→Keycloak leg uses PKCE (`S256`), which is security-relevant.
+- The list of post-login accessible modules (Registry, PBMS, G2PBridge, SPAR, etc.) implies IAM enforces role-based access to determine which cards appear — the source does not detail how this role mapping works, leaving a gap for the IAM entity page.
+- No information is given about session expiry, token refresh, or logout flows.

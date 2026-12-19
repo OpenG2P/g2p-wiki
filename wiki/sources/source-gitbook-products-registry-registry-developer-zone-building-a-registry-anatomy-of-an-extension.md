@@ -1,5 +1,5 @@
 ---
-title: Anatomy of a Registry Extension
+title: Anatomy of an Extension (Registry Developer Zone)
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-building-a-registry-anatomy-of-an-extension
@@ -11,74 +11,72 @@ tags:
   - registry
   - extension
   - developer
-  - structure
-  - reference
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - architecture
+  - seed-sql
+  - partner-ingest
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 0799eb935c564ec6eb8e865437ac26b8d4d84ec36343357dbaee550248eb5ae0
+source_hash: aac90558606fc4c25336bee359e3914d1cc992d53b4757cbee39c95d44b85af8
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/anatomy-of-an-extension
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/anatomy-of-an-extension.md`, the folder-by-folder reference for OpenG2P registry extension repositories, validated against the Farmer Registry and National Social Registry implementations.
+GitBook page at `products/registry/registry/developer-zone/building-a-registry/anatomy-of-an-extension.md`, part of the OpenG2P registry developer zone documentation.
 
 ## Summary
 
-A registry extension lives in a single repository whose top-level structure contains five main areas: the Python extension package (the only place domain logic lives), thin Dockerfiles under `docker/`, a Helm values overlay under `helm/openg2p-<domain>/`, field-specific sanity tests under `test/`, and shared scripts. The extension package itself is organised into `register_domain/` (ORM models, Pydantic schemas, services, and factories), `meta_data/` (seed SQL applied at install), `awe_meta_data/` (approval-workflow seed SQL targeting the AWE database), `templates/` (Jinja templates for DCI and message rendering), and optional `score_compute/` and `ingestion_pipeline/` folders. Several artefacts that might seem like extension content — sample data loaders, reporting views, dashboards, analytics jobs, and translations — live in `docker/` or `helm/` rather than inside the package. The source emphasises two silent-failure contracts: outbound DCI templates must emit the correct consent scope keys, and inbound keys that do not match a section mnemonic are silently dropped.
+This reference document maps every folder and file in an OpenG2P registry extension repository, using the Farmer Registry and National Social Registry as the canonical examples. A registry extension is a single Python package that declares domain-specific ORM models, seed SQL, Jinja templates, and optional enrichers, all wired into the platform via the `REGISTRY_EXTENSION_MODULE` environment variable. The document specifies which parts of the repository are owned entirely by the extension author (the Python package), which are thin wrappers around platform conventions (Dockerfiles, Helm chart), and which components must be customised even though they look generic (the sample-data loader). It provides authoritative failure-mode documentation for partner-ingest two-pass classification, the README requirement, and the module-alias contract, all of which are non-obvious from the code alone.
 
 ## Key claims
 
-- The extension Python package is the **only** place domain logic lives; all other repository folders are infrastructure wrappers.
-- `README.md` is mandatory in the extension package: its absence fails the Docker build at metadata-generation time, not at runtime.
-- The package must **not** alias itself onto `openg2p_registry_extensions` in `pyproject.toml`; that was the previous mechanism and prevents coexistence with the platform's reference extension in one image.
-- Factories must still import the `openg2p_registry_extensions` alias because the entrypoint installs it into `sys.modules` before any platform import runs.
-- Register columns must be declared on a shared mixin composed into the live, history, and intake-form tables; a column added only to the live table causes approval to fail when copying records into history.
-- `meta_data/` seed SQL is applied in sorted path order at install time and turns ORM tables into a working registry.
-- `awe_meta_data/` SQL is written to the **AWE database**, not the registry database, and is numbered to enforce dependency order.
-- Outbound Jinja templates: the top-level keys emitted are the consent scopes a partner can be granted; wrong keys cause clamping to return `{}` silently.
-- Outbound templates: child registers arrive under the snake_case of the register mnemonic (e.g., `AssistiveTechnology` → `assistive_technology`).
-- Inbound templates: keys are registry field names for the master register; for other sections, keys must match the `section_mnemonic`; unmatched keys are silently dropped.
-- The sample-data loader in `docker/db-seed/` is always domain-owned; the platform's loader is written against the reference registry's tables and will crash-loop against a custom schema. The entrypoint hard-fails if `LOAD_SAMPLE_DATA=true` and no variant loader is present.
-- Domain translations in `translation/domain.json` are an advisory copy only; nothing reads the file — values reach the database via seed SQL.
-- Helm umbrella chart owns no service templates but does own the analytics layer (analytics jobs, maps ConfigMap, reporting-refresh CronJob).
+- A registry extension repository has six top-level folders: `<domain>-extension/`, `docker/`, `helm/openg2p-<domain>/`, `test/`, `scripts/`, and `.github/workflows/`.
+- `README.md` inside the extension package is **not optional**: its absence causes a Docker build failure (`OSError: Readme file does not exist: README.md`) via Hatchling metadata generation, not a runtime error.
+- The extension package must **not** be aliased onto `openg2p_registry_extensions` in `pyproject.toml`; that was the previous mechanism and prevents coexistence with the platform's reference extension in one image.
+- Factories must still import via the `openg2p_registry_extensions` alias because the entrypoint installs it into `sys.modules` before any platform import runs.
+- Each register requires exactly three ORM tables: the register table, its `history` table, and its `intake_form` table; columns should be declared once on a plain mixin to prevent approval failure when history copies are written.
+- `meta_data/` seed SQL is applied to the registry database at install in sorted path order, covering register definitions, schemas, sections, UI tabs, data models, and partner-ingest classification rules.
+- Rows in `incoming_model_register_semantic_patterns` enable **two-pass classification** for a data model; without them, classification is legacy and the action is always ADD.
+- Two-pass classification failure modes (not inferrable from code): `SECTION_PATTERN_NOT_MATCHED`, `INTAKE_FORM_PATTERN_NOT_MATCHED`, `RECORD_IDENTIFIER_EMPTY` (a register pattern match with empty identifier does **not** fall through to ADD), `REGISTER_PATTERN_NOT_MATCHED`.
+- Once any register-pattern row exists for a data model, every payload for that model must match one — there is no fallback to ADD.
+- The sample-data loader (`docker/db-seed/*.py`) must always be customised; the platform's version is written against reference registry tables and will crash-loop against a custom schema.
+- `translation/domain.json` is an advisory copy only; nothing reads it — values reach the database via `registry_languages.domain_translation` in seed SQL.
+- Outbound templates receive child registers keyed by snake_case of the register mnemonic; inbound templates must key master-register fields by field name and all other fields by `section_mnemonic`.
 
 ## Terminology introduced
 
-- **Extension package** — the Python package (`src/openg2p_registry_<domain>_extension/`) that carries all domain logic for a registry.
-- **Register mnemonic** — the short string by which the platform resolves a register to its domain service class; used as snake_case keys in DCI outbound templates.
-- **`REGISTRY_EXTENSION_MODULE`** — the environment variable the platform uses to select which extension package to load at runtime.
-- **Set 2 field tests** — the domain-specific sanity tests the extension author owns (distinguished from the generic platform-inherited test harness).
-- **Pin guard** — a test in `test/` that enforces lockstep between the platform version pin in Dockerfiles and the Helm chart.
-- **`bump-rp-version.sh`** — the script that moves the platform pin in Dockerfiles and chart together; copied unchanged into every extension repo.
-- **`__variant__`** — a string in `__init__.py` that identifies the extension variant at runtime.
-- **`awe_meta_data/`** — seed SQL targeting the AWE (approval-workflow engine) database, distinct from the registry database.
-- **`section_mnemonic`** — the key used to route inbound DCI payload fields to the correct registry section; mismatches cause silent data loss.
-- **Consent scope** — the access boundary granted to a partner; determined by the top-level keys emitted by the outbound DCI Jinja template.
+- **register mnemonic** — the string key the platform uses to resolve a register to its extension service class (e.g., maps to `G2PRegisterDomainService{Mnemonic}`).
+- **two-pass classification** — partner-ingest mode enabled by rows in `incoming_model_register_semantic_patterns`; pass 1 determines register and ADD vs UPDATE, pass 2 determines section.
+- **key_path_for_record_identifier** — JSONPath stored in `incoming_model_register_semantic_patterns` used to extract the identifier from an inbound payload during two-pass classification.
+- **functional_record_id / foundational_id** — identifier fields looked up in sequence when resolving ADD vs UPDATE in two-pass classification.
+- **REGISTRY_EXTENSION_MODULE** — environment variable that selects which extension package the platform loads at runtime.
+- **data scopes** — field-level consent filters applied to outbound records before they reach the Jinja template; fields outside the partner's consented scopes are nulled.
+- **awe_meta_data/** — seed SQL written to the AWE (approval workflow engine) database rather than the registry database, covering approval policies, stages, approver rules, and callback secrets.
+- **db-seed** — the install-time process that applies `meta_data/` SQL and loads sample data.
 
 ## Cross-references
 
-- Farmer Registry (GitHub: OpenG2P/farmer-registry) — primary worked example for the anatomy described.
-- National Social Registry (GitHub: OpenG2P/national-social-registry) — second worked example confirming the structure.
-- Phase 1 build sequence (`build-your-registry.md`) — the procedural counterpart to this reference.
-- Extensions Contract (`concepts/registry-extensions/extensions-contract.md`) — defines the exact class names and methods the platform resolves by mnemonic, and documents the module-alias two-halves.
-- Base models (`concepts/base-models.md`) — what extension ORM models inherit.
-- Register Metadata concepts (`concepts/registry-and-register-metadata/`) — documents each metadata table touched by `meta_data/` seed SQL.
-- Testing & sanity suite (`deployment-and-extension/testing-and-sanity-suite.md`) — explains the Set 1 / Set 2 test split.
-- Contracts that fail silently (`contracts-that-fail-silently.md`) — elaborates the silent-failure modes for DCI template keys and section mnemonics.
-- AWE integration (`design/awe-integration.md`) — background on approval-workflow engine that `awe_meta_data/` seeds.
-- Partner APIs (`design/partner-apis.md`) — explains consent scope and clamping behaviour.
-- Score computation framework (`design/score-computation-framework.md`) — describes `G2PScoreComputeInterface` that `score_compute/` implements.
-- Ingestion pipeline (`design/ingestion-pipeline.md`) — describes enrichers that `ingestion_pipeline/` provides.
-- Country data & seeding (`deployment-and-extension/country-data-and-seeding.md`) — explains how country packs can override `_defaults` code lists from Master Data.
-- OpenG2P packaging repository — referenced as where CI workflow logic lives (`openg2p/packaging`); extension `.github/workflows/` are ~40-line thin wrappers.
+- Farmer Registry (`github.com/OpenG2P/farmer-registry`) — the canonical extension example referenced throughout.
+- National Social Registry (`github.com/OpenG2P/national-social-registry`) — second canonical example.
+- Build Your Registry (Phase 1) — the procedural companion to this reference page.
+- Extensions Contract (`concepts/registry-extensions/extensions-contract.md`) — defines the module-alias two-halves mechanism and the per-register class naming convention.
+- Base models (`concepts/base-models.md`) — what register ORM models inherit.
+- Register Metadata concepts — documents each `meta_data/` table.
+- Ingestion pipeline design — covers pipeline stages that classification feeds into.
+- AWE integration design — background for `awe_meta_data/`.
+- Data scopes design — scope catalogue referenced by outbound templates.
+- Partner APIs design — context for inbound/outbound template contracts.
+- Score computation framework — interface implemented by `score_compute/`.
+- Country data & seeding — covers datasets (not in the extension), approval policies, and demo staff.
+- Contracts that fail silently — documents the outbound/inbound key-naming rules and repository guard tests.
+- Testing & the sanity suite — context for the `test/` folder.
 
 ## Notes for synthesis
 
-- The module-alias contract (package must not self-alias, but factories must import the alias) is explicitly described as "looking contradictory" and is a common source of confusion. The entity page for the Registry extension system should call this out prominently.
-- The silent-failure modes (consent scope keys, section mnemonic routing, domain translation file ignored) are high-value synthesis targets — they represent unintuitive behaviour not derivable from reading the code alone.
-- The sample-data loader crash-loop failure mode (hard-fail when `LOAD_SAMPLE_DATA=true` and no variant loader present) is a deployment gotcha worth surfacing in any operator-facing entity or playbook page.
-- The mixin column pattern (declare once, compose into three tables) is an architectural invariant the synthesis pass should carry into any entity page describing the registry data model layer.
-- The source cross-references several concept pages that may or may not yet exist as wiki pages; the cross-repo synthesis pass should check for `extensions-contract`, `base-models`, and `register-metadata` entity/concept pages.
+- The module-alias two-halves pattern (don't alias in pyproject, but factories must import the alias) is explicitly called out as contradictory-looking; the entity page for the registry extension mechanism should surface this as a named design constraint rather than leaving it as a code-level detail.
+- The two-pass classification failure modes are authoritative operational specification and should be carried into the entity or concept page for partner ingest — they are not derivable from schema inspection.
+- The sample-data loader customisation requirement is an operational trap that should appear in any playbook covering registry deployment.
+- `translation/domain.json` being advisory-only is a known source of confusion (the document says so explicitly); worth flagging in a concept or entity page on localisation.
+- The document references `Contracts that fail silently` as a separate page covering silent key-drop behaviour in inbound templates — that page likely warrants its own source summary.

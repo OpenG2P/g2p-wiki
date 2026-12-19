@@ -1,5 +1,5 @@
 ---
-title: Partner API — Registry
+title: Registry Partner API
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-api-documentation-partner-api
@@ -9,54 +9,52 @@ sources:
 related: []
 tags:
   - registry
-  - api
-  - partner
+  - partner-api
+  - jws
   - dci
-  - ingest
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
-confidence: medium
-source_hash: c78690a254939350f533c7ea89247b527ca9ae0853437f55a7d8914f70ff6e58
+  - authentication
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
+confidence: high
+source_hash: 6ca049bde697422b01f2d26b06eed00bd2b9f62ec55387116d3bcf5cf97d03ae
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/api-documentation/partner-api
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/api-documentation/partner-api.md`, documenting the APIs available for the Registry Partner ecosystem; the full OpenAPI spec is hosted at `https://raw.githubusercontent.com/OpenG2P/registry-platform/develop/apis/docs/openapi/openapi-partner.json`.
+GitBook page at `products/registry/registry/developer-zone/api-documentation/partner-api.md` documenting the partner-facing API surface of the OpenG2P Registry.
 
 ## Summary
 
-This page is a thin GitBook wrapper that renders the Registry Partner API from an external OpenAPI spec (`openapi-partner.json`). It exposes exactly three endpoints: a data ingestion entry point (`POST /partner/ingest_data`), a DCI-protocol search endpoint (`POST /dci/registry/sync/search`), and a health check (`GET /ping`). The full schema catalogue covers DCI-envelope types (authorize, consent, encrypted message, pagination, query, request/response headers, search request/response hierarchy) alongside G2P-specific pagination and response types, plus ingestion payload and response shapes. The source carries no prose explanation of these endpoints beyond the OpenAPI spec itself.
+The Registry Partner API exposes a small set of endpoints for the partner ecosystem to ingest data, search registries, and manage activity records. Every partner call except `/ping` and the API description endpoint must carry a detached JWS signature made with the partner's private key; the registry verifies this signature against Partner Management. Signature validation is controlled by the `REGISTRY_PARTNER_API_SIGNATURE_VALIDATION_ENABLED` flag (enabled by default) and can be disabled for testing. The DCI-standard sync/search endpoint (`POST /dci/registry/sync/search`) uses a DCI envelope protocol rather than a plain CRUD shape. The OpenAPI spec is published at `openapi-partner.json` in the `registry-platform` repository.
 
 ## Key claims
 
-- The Partner API exposes exactly two functional POST endpoints: `/partner/ingest_data` and `/dci/registry/sync/search`.
-- A `GET /ping` health-check endpoint is also part of the surface.
-- The OpenAPI spec is located at `https://raw.githubusercontent.com/OpenG2P/registry-platform/develop/apis/docs/openapi/openapi-partner.json` (branch: `develop`).
-- The DCI search endpoint uses a multi-layer envelope structure: `DciSearchRequestEnvelope` → `DciSearchRequestItem` → `DciSearchCriteria`, and correspondingly `DciSearchResponseEnvelope` → `DciSearchResponseItem` → `DciSearchResultData`.
-- Consent and authorization are first-class schema types (`DciAuthorize`, `DciConsent`), indicating the search flow is consent-gated.
-- Encrypted messaging is a supported schema type (`DciEncryptedMessage`), suggesting the protocol supports end-to-end encrypted payloads.
-- Ingestion has its own payload and response types (`IngestDataPayload`, `IngestDataResponse`, `IngestDataResponseBody`), separate from the DCI envelope types.
+- All partner API calls must be signed with a detached JWS using the partner's key; the registry validates the signature against Partner Management.
+- Endpoints requiring a signature: `POST /dci/registry/sync/search`, `POST /partner/ingest_data`, `POST /partner/activity/append_activities`, `POST /partner/activity/correct_activities`, `POST /partner/data_scopes`.
+- `GET /partner/data_scopes` is unsigned by default in the Helm chart; the service's own default has it disabled (signature off).
+- Only `/ping` and the API description endpoint are fully open (no authentication required).
+- `REGISTRY_PARTNER_API_SIGNATURE_VALIDATION_ENABLED` defaults to `true`; set it to `false` for testing only.
+- The search interface follows the DCI sync/search protocol with a DCI request/response envelope (`DciSearchRequestEnvelope`, `DciSearchResponseEnvelope`), not a standard REST pattern.
+- The machine-readable spec lives at `https://raw.githubusercontent.com/OpenG2P/registry-platform/develop/apis/docs/openapi/openapi-partner.json`.
 
 ## Terminology introduced
 
-- **Partner API** — the API surface exposed by the Registry to external partner systems (as distinct from the staff portal API).
-- **DCI** — the Digital Convergence Initiative protocol used for registry sync/search; gives the search endpoint its envelope-based structure.
-- **`/partner/ingest_data`** — the Registry's entry point for partner-driven data ingestion.
-- **`/dci/registry/sync/search`** — the DCI-protocol search endpoint; not a standard CRUD call, follows DCI sync-search conventions.
-- **DciSearchRequestEnvelope / DciSearchResponseEnvelope** — outer wrappers for the DCI search protocol, carrying header metadata alongside the search payload.
-- **IngestDataPayload** — the request body schema for partner data ingestion.
+- **Detached JWS** — a JSON Web Signature where the payload is not embedded in the token; partners sign API calls this way.
+- **DCI sync/search** — a DCI-standard search protocol using request/response envelopes (`DciSearchRequestEnvelope` / `DciSearchResponseEnvelope`), distinct from REST CRUD endpoints.
+- **`REGISTRY_PARTNER_API_SIGNATURE_VALIDATION_ENABLED`** — runtime flag governing whether JWS signature checks are enforced on partner API calls.
+- **Partner Management** — the OpenG2P component that holds partner keys and is queried during signature verification.
 
 ## Cross-references
 
-- Registry Platform (the service exposing this API; repo: `openg2p/registry-platform`)
-- DCI (Digital Convergence Initiative) — external protocol standard
-- OpenG2P Registry staff portal API (separate surface on the same platform)
+- Registry Platform (the service exposing these endpoints)
+- Partner Management (key registry used for JWS verification)
+- Registry design page: Authentication and signature verification (`design/partner-apis.md`)
+- DCI (Data and Credential Interoperability) standard, which defines the sync/search envelope schema
 
 ## Notes for synthesis
 
-- This GitBook page is purely a spec renderer; all semantic content lives in `openapi-partner.json`. Any entity page for the Registry should point at that spec file rather than this GitBook page.
-- The presence of `DciConsent` and `DciAuthorize` as schema types implies a consent/authorization flow upstream of the search call — the source does not elaborate on the flow, which is a gap worth investigating.
-- The `DciEncryptedMessage` schema suggests optional or required payload encryption; the source does not clarify when it applies.
-- The spec is pinned to the `develop` branch, so the URL may diverge from released versions — a synthesis pass should note this when referencing specific schema details.
+- The asymmetry between `GET /partner/data_scopes` (unsigned in chart default, disabled in service default) and other partner endpoints is worth flagging in entity pages — it suggests the chart deliberately relaxes one endpoint that the service itself keeps stricter by default.
+- `POST /partner/activity/append_activities` and `POST /partner/activity/correct_activities` are listed as signed endpoints in the hint text but are not rendered as individual OpenAPI operations in this page; they may be covered by the full spec but are absent from the GitBook rendering. Worth verifying against the OpenAPI JSON.
+- The page is primarily a rendered OpenAPI viewer; substantive design content (auth flow, key lookup logic) lives in the linked design page and in the OpenAPI spec itself.

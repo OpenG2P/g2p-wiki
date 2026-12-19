@@ -13,7 +13,7 @@ sources:
   - raw/repos/keycloak-init/helm/templates/job.yaml
   - raw/repos/awe/README.md
 related:
-  - entity-iam-service
+  - entity-iam
   - entity-keycloak-init
   - entity-awe
   - concept-openg2p-security
@@ -53,14 +53,14 @@ OpenG2P uses Keycloak as its Identity Provider (IdP) and a dedicated `iam-servic
 
 ## Where it appears
 
-- [[entity-iam-service]] — IAM monorepo: `iam-core` library + three portal API thin shells; self-registration endpoint `POST /user-access/staff_portal_applications`; server-side refresh token sessions with revocation
+- [[entity-iam]] — IAM monorepo: `iam-core` library + three portal API thin shells; self-registration endpoint `POST /user-access/staff_portal_applications`; server-side refresh token sessions with revocation
 - [[entity-keycloak-init]] — Helm Job that bootstraps Keycloak at install time; confidential client secrets materialised as Kubernetes Secrets with `resource-policy: keep` to survive upgrades; versioned Job name so each `helm upgrade` triggers re-execution
 - [[entity-awe]] — `AWE_VIEWER` / `AWE_ADMIN` Keycloak roles on all AWE endpoints; `awe-admin-resolver` service account holds read-only realm-management roles for group/role enumeration at task-creation time
 - [[source-gitbook-identity-and-access-management-readme]] — decoupled IAM architecture overview: authentication to Keycloak, authorisation in `iam-service`
-- [[source-gitbook-identity-and-access-management-staff-portal-application-registration]] — self-registration mechanism; staff portal home screen tiles populated dynamically by products pushing their catalog at install time
+- staff-portal application-registration doc (removed upstream) — self-registration mechanism; staff portal home screen tiles populated dynamically by products pushing their catalog at install time
 - [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-init-automation]] — `keycloak-init` tool documentation; idempotency behaviour
 - [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security]] — MFA (OTP), brute-force detection, password strength policies
-- [[source-gitbook-identity-and-access-management-security-controls]] — token strategy, cookie configuration, CORS policy, CSRF protection
+- IAM security-controls doc (removed upstream) — token strategy, cookie configuration, CORS policy, CSRF protection
 - [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-custom-docker-image]] — custom Bitnami-based Keycloak image with baked-in OpenG2P branding themes
 - [[source-gitbook-deployment-deployment-guide-keycloak-readme]] — Keycloak installed as part of the Commons layer, not per module
 

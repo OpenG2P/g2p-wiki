@@ -1,5 +1,5 @@
 ---
-title: Phase 3 — Go to Production (Registry)
+title: Go to Production — Registry Phase 3
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-building-a-registry-go-to-production
@@ -12,65 +12,69 @@ tags:
   - deployment
   - production
   - helm
-  - country-pack
-  - versioning
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - go-to-production
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 7b563bece48b7eae853fbc41a809362e465f2a106bdf3137a68226bc4399d016
+source_hash: 6b66a4c4fb45f685bb66e3ce5ee88d28995972e060c1bb9b57143493fa96d992
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/go-to-production
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/go-to-production.md`, describing Phase 3 of the registry build sequence: installing a production registry from the same artefacts as the sandbox but with all demo switches disabled.
+GitBook page at `products/registry/registry/developer-zone/building-a-registry/go-to-production.md` — Phase 3 of the "Building a Registry" developer guide.
 
 ## Summary
 
-A production registry installation uses the identical Helm chart and Docker images as the sandbox but is installed fresh into a clean namespace — a sandbox namespace must never be promoted to production because sanity fixtures (which are deliberately never deleted) cannot be separated from real registrant records. The key differences are: pinning a frozen three-part semantic version rather than a rolling `0.0.0-develop.N` build; loading only the real administrative hierarchy (no sample people) from the country pack; and explicitly disabling every demo data switch. Two seeding switches (`dbSeed.enabled` and `loadTemplates`) must remain on in production: without `dbSeed.enabled` the database has tables but no registers or code lists, and without `loadTemplates` every DCI search silently returns an empty `200`. Two enforcement gates (`partnerSignatureValidationEnabled` and `consentEnforcementEnabled`) must stay on; turning either off silently opens PII egress with no error signal.
+Phase 3 describes the steps to install an OpenG2P registry for production. The core principle is that production uses identical artifacts to a sandbox but installed fresh and empty: no demo records, no sample staff, no bulk-generated data. The guide walks through seven steps: pinning a frozen semantic version, loading the real country pack without sample people, disabling all demo data switches, keeping two enforcement gates on, pointing every shared-service URL at production instances, running the Helm install, and completing a pre-handover checklist covering credential rotation, approval policies, back-up rehearsal, and country-pack ownership.
 
 ## Key claims
 
-- A production registry is the same artefacts as the sandbox, installed empty into a fresh namespace — never promoted from sandbox.
-- Sanity fixtures (`SANITY-*` records) are deliberately never deleted, so promoting a sandbox namespace would leave them in production permanently.
-- Production must pin a frozen three-part Helm/Docker version (`N.N.N`); rolling `0.0.0-develop.N` builds are not acceptable because they carry no release notes.
-- `bump-rp-version.sh` pins both Dockerfiles and the chart together; the platform version shipped on is the first question any later investigation asks.
-- The real country pack loads the administrative hierarchy with `samples: false`; the hierarchy must be loaded before the registry, otherwise existing records reference non-existent administrative units and maps stay empty.
-- `dbSeed.enabled: true` is required in production — it seeds metadata SQL (registers, tabs, sections, code lists) and creates no registrant data.
-- `loadTemplates: true` is required in production — missing DCI templates in MinIO cause every DCI search to return an empty `200` rather than an error, making the failure invisible.
-- `loadSampleData`, `loadImages`, `loadGeoData`, `bulkSample.enabled`, and `sanity.runE2e` must all be `false` in production.
-- `global.partnerSignatureValidationEnabled: false` means the `signature` field is accepted as any string — enforcement is bypassed silently.
-- `global.consentEnforcementEnabled: false` means Consent Manager is never called and records are returned unclamped (all fields) to any caller — the only outward signal is a field in the DCI response header.
-- Upgrading requires commons to be at a compatible version before the registry; a version mismatch causes `CreateContainerConfigError` at pod start.
-- Before handover: rotate all default credentials, configure and rehearse backups (an untested restore is not a backup), record the version pair (registry version + platform version), plan the upgrade path, and assign ownership of country pack updates.
+- A production registry is the same Helm chart and Docker images as the sandbox, installed with every demo switch off and a real country pack.
+- Sandbox namespaces must never be promoted to production — demo records cannot be cleanly separated from real registrants afterwards.
+- Production must use a frozen three-part semantic version (`N.N.N`); `0.0.0-develop.N` moving builds are not acceptable.
+- `geoSeed.samples: false` removes demo people; `geoSeed.codelists: true` must stay on because codelist data is configuration (dropdowns read it), not demo data.
+- The administrative hierarchy and codelists must be loaded **before** the registry chart; records reference those units and codes, so loading them after leaves existing records pointing at nothing.
+- `dbSeed.enabled: true` must remain on in production — it seeds metadata SQL that creates registers and screens, produces no registrant data, and also uploads DCI templates to the object store. There is no separate switch for the DCI template upload.
+- If DCI templates are absent (from `dbSeed.enabled: false`), every record fails to render and a DCI search returns an empty `200` rather than an error.
+- Two enforcement gates default to on and must stay on: `global.partnerSignatureValidationEnabled` (when off, any string passes as a signature) and `global.consentEnforcementEnabled` (when off, the Consent Manager is never called and records return unclamped to any caller).
+- The only outward signal when either enforcement gate is off is a field in the DCI response header.
+- Anyone who can reach the partner API can read the registry's data scope list (field names, never records) without a signature — this is documented as intended behavior.
+- Commons release version must be compatible with the platform pin; a mismatch causes `CreateContainerConfigError` at pod start if a required secret key does not yet exist.
+- Production verification must confirm record search returns nothing — emptiness is the expected result, not a failure.
 
 ## Terminology introduced
 
-- **Frozen version** — a three-part semantic version (`N.N.N`) pinned in both Dockerfiles and the Helm chart simultaneously, as opposed to a rolling `0.0.0-develop.N` develop build.
-- **Country pack** — the administrative hierarchy and optional sample data loaded into the registry at install time via `geoSeed` configuration; the real country pack contains the production administrative hierarchy with no sample people.
-- **Sanity fixtures** (`SANITY-*` records) — test records deliberately created by the sanity suite and deliberately never deleted; their presence is the signal that a namespace is not a clean production install.
-- **`dbSeed.enabled`** — the helm switch that triggers metadata SQL seeding (registers, screens, code lists); distinct from sample data loading.
-- **`loadTemplates`** — the switch that places DCI templates into MinIO; required for DCI search to return meaningful results.
-- **Enforcement gates** — the two global flags (`partnerSignatureValidationEnabled`, `consentEnforcementEnabled`) that control partner signature validation and consent enforcement; both must be `true` in production.
-- **Commons** — the shared platform services (Keycloak, Postgres, MinIO, partner management, consent manager, audit manager) that the registry connects to by URL.
-- **`bump-rp-version.sh`** — the script that previews and pins the platform version across Dockerfiles and Helm chart together.
+- **Country pack** — a bundle of a real administrative hierarchy, codelists, and optionally domain datasets; distinct from the sample pack used in sandboxes.
+- **Platform version** — the OpenG2P platform release the registry chart is built against; recorded alongside the registry version for later investigation.
+- **Frozen version** — a pinned three-part semantic version (`N.N.N`) used for production, as opposed to moving `0.0.0-develop.N` sandbox builds.
+- **dbSeed** — Helm values block controlling metadata SQL seeding and sample-data loading; `enabled: true` seeds registers/screens and uploads DCI templates; `loadSampleData: false` suppresses demo records.
+- **geoSeed** — Helm values block controlling geographic hierarchy and codelist loading; `samples: false` suppresses demo people while keeping codelists.
+- **Enforcement gates** — the two settings `partnerSignatureValidationEnabled` and `consentEnforcementEnabled` that control PII egress; turning either off silently opens real data access.
+- **DCI templates** — templates uploaded to the object store by `dbSeed`; required for record rendering and DCI search to function correctly.
+- **bulkSample** — analytics setting that generates invented records; must be disabled in production.
+- **Reporting views** — database views required by dashboards; must remain enabled in both sandbox and production.
+- **AWE** — Approval Workflow Engine; approval policies for the registry must be configured in AWE post-install.
+- **MDS** — Master Data Service; owns the country pack and administrative hierarchy updates.
 
 ## Cross-references
 
-- Registry Helm chart (`helm/openg2p-<domain>`)
-- Consent Manager (referenced via `consentManagerUrl` and `consentEnforcementEnabled`)
-- Partner Management API (referenced via `partnerManagementApiUrl` and `partnerSignatureValidationEnabled`)
-- MinIO (stores DCI templates; required for DCI search)
-- Keycloak (authentication; default credentials must be rotated)
-- Superset (analytics/dashboards; service account credentials must be rotated)
-- DCI (Digital Convergence Initiative) — search protocol and envelope format
-- MDS (Master Data Service) — implied owner of administrative hierarchy / country pack updates
-- OpenG2P Operations — Backups documentation and Helm & Docker versioning and CI guide
+- Registry (OpenG2P Registry, the product being installed)
+- Consent Manager (enforced via `consentEnforcementEnabled` gate)
+- Partner Management (reads scope list without signature; enforced via `partnerSignatureValidationEnabled` gate)
+- OpenG2P Commons / commons-base (shared services pointed at by production URL config)
+- DCI (Digital Credential Interface; search and record rendering depend on DCI templates)
+- Keycloak (staff authentication; demo users come only with sample data)
+- Superset (analytics service; service account credential must be rotated)
+- AWE (Approval Workflow Engine; approval policies must be set up post-install)
+- Master Data Service (MDS; owns country pack and administrative hierarchy)
+- Helm (chart tooling used for install and versioning)
 
 ## Notes for synthesis
 
-- The comparison table (Sandbox vs Production) is authoritative and worth preserving in any entity or playbook page covering registry deployment lifecycle.
-- The silent-failure modes for `loadTemplates` (empty `200` from DCI search) and `consentEnforcementEnabled: false` (no error, only a header field) are high-value operational knowledge not obvious from code or config alone — they belong in the entity page and any operator runbook.
-- The ordering constraint (commons upgrade before registry upgrade; hierarchy load before registry install) is a non-obvious operational invariant worth capturing in the entity or a flow page.
-- The page references `../../design/partner-apis.md` for enforcement gate detail — that source should be ingested to complete the picture on partner signature validation behaviour.
+- The dual purpose of `dbSeed.enabled` (metadata seeding AND DCI template upload with no separate switch) is a non-obvious operational gotcha that entity or playbook pages should surface explicitly.
+- The enforcement gate behaviour when off (signature field accepted but not inspected; Consent Manager bypassed; records returned unclamped) is security-critical and should be carried by any entity page covering the Partner API or Consent Manager.
+- The load-ordering dependency (geo/codelists before registry) is a known failure mode; deployment playbook pages should call it out as a sequencing constraint.
+- The scope list being readable without a signature is explicitly documented as intentional, not a gap — synthesis should not flag it as a missing security control.
+- This page is paired with a "sandbox" phase (Phase 1 or 2 presumably); a comparison table is embedded in the source and could seed a comparison or playbook page covering the full lifecycle.

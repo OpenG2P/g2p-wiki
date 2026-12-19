@@ -1,5 +1,5 @@
 ---
-title: 'Map Drill-Down: Choropleth Reporting Surface'
+title: 'Map Drill-Down: Choropleth by Administrative Level'
 type: source
 slug: >-
   source-gitbook-platform-platform-services-reporting-and-analytics-map-drill-down
@@ -11,57 +11,59 @@ tags:
   - analytics
   - map
   - choropleth
-  - geography
-  - platform-services
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - country-pack
+  - master-data
+  - registry
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 37fe1a0c15459787cb21dd4811b730c5737047428d5b3614bbf7be62590751f9
+source_hash: f8e1fb339a636bef20d1cdfa81048e5cd4e507b5e5e21837667325dbc15d9e5a
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/reporting-and-analytics/map-drill-down
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/reporting-and-analytics/map-drill-down.md`, describing the choropleth map drill-down surface in OpenG2P's reporting layer.
+GitBook page at `gitbook/platform/platform-services/reporting-and-analytics/map-drill-down.md`, part of the OpenG2P platform services reporting and analytics documentation.
 
 ## Summary
 
-The map drill-down surface renders one choropleth per administrative level and lets a reader click through a geographic hierarchy (region → district → ward), with linked figures re-filtering at each level. It reads the same reporting views as dashboards but distinguishes itself by joining each area's figures to its map shape via P-code. A registry ships a content bundle (published as a ConfigMap) containing level SQL files and an `index.md` page definition; each SQL file must return `pcode`, `parent_pcode`, and `area_name` columns — never a field named `name`, which collides with the map component's callable interface and kills the map silently. Geography is modelled positionally (`geo_1..geo_N`) so that the same query structure works across country packs regardless of local administrative terminology. If the ConfigMap setting is left empty, the build silently falls back to reference content, producing a fully themed but entirely empty site.
+The map drill-down surface renders a choropleth per administrative level and allows a reader to click through a hierarchy (region → district → ward) with linked figures that re-filter as they navigate. It reads the same reporting views as dashboards but joins each area's figures to its boundary shape on P-code rather than on name. A registry ships its map content as a ConfigMap containing one SQL file per level and an `index.md` page definition; each SQL file must return exactly three structural columns (`pcode`, `parent_pcode`, `area_name`) plus whatever measures the implementer adds. Boundary shapes are fetched at build time from Master Data's object store; shapes and figures must originate from the same country pack or the join will silently produce an empty map. The map surface is intentionally aggregate-only and single-registry.
 
 ## Key claims
 
-- The map joins area figures to boundary shapes on P-code, not on name.
-- Each level SQL file must return exactly three structural columns: `pcode`, `parent_pcode`, and `area_name`; a field named `name` crashes the map component without a warning.
-- Level files are named by depth (`level1_summary.sql`, not `region_summary.sql`) because administrative terminology varies by country pack; level labels are read from `<prefix>_rpt_geo_levels` at runtime.
-- Geography is unpacked positionally into `geo_1..geo_N` columns in the reporting views; a source file referencing `geo_5` on a four-level pack returns nothing.
-- Boundary shapes (GeoJSON) come from the country pack — uploaded to MinIO during seeding; a level with no boundary file in the pack has no drawable map regardless of SQL output.
-- `index.md` is the page definition that controls which measure colours each choropleth, which appear as headline figures, and what breakdown panels show — editing it changes the surface without touching SQL.
-- A registry publishes its own ConfigMap and points the build at it; no fork of the registry or platform is needed, and no image is rebuilt.
-- If the ConfigMap setting is empty, the build falls back to reference content and compiles reference queries against the live database — every query fails and the site appears as "no data yet" rather than a misconfiguration error.
-- The map surface is aggregate only: it cannot show more than one registry at once, and cannot drill to individual records.
-- Counts are recommended over rates for actionable officer metrics because rates need a large enough denominator to be meaningful, while counts are exact at any scale.
+- Each area's figures are joined to its boundary shape on **P-code**, never on name.
+- A registry ships a content bundle as a Kubernetes ConfigMap containing `maps/sources/*.sql` and `maps/pages/index.md`; the map build is told which ConfigMap to read.
+- Each SQL source file must return exactly three structural columns: `pcode`, `parent_pcode`, `area_name`. Any remaining columns are treated as measures.
+- A column named `name` will silently collide with JavaScript's `Function.prototype.name` property and kill the map with no warning; implementers must use `area_name`.
+- Level files are named by depth (`level1_summary.sql`, `level2_summary.sql`, ...), not by country-specific administrative names, so the same query pattern works for any country pack.
+- Reporting views expose geography positionally as `geo_1..geo_N`; the deployment-specific level labels are stored in `<prefix>_rpt_geo_levels`.
+- Boundary shapes (one GeoJSON per level) are uploaded to the object store when Master Data is seeded and are fetched at map build time.
+- If the build cannot reach Master Data it falls back to the shapes baked into its image (the default pack) and logs a warning; for any other country this yields an empty map.
+- If the ConfigMap setting is left empty, the build falls back to reference content and compiles reference queries against the deployment's database — every query fails, producing a correctly themed site with every panel empty, which reads as "no data yet" rather than as a misconfiguration.
+- Shapes and figures must come from the same country pack; a pack mismatch produces an empty map with no error because every P-code join misses.
+- The map cannot show more than one registry at once; a combined view across registries is not supported.
+- The map cannot drill below the pack's deepest level or to individual records; it is an aggregate-only surface.
 
 ## Terminology introduced
 
-- **P-code** — the identifier used to join area figures to boundary shapes; the authoritative link between data and geography.
-- **`parent_pcode`** — the required column that enables drill-down by linking a unit to its parent in the administrative hierarchy.
-- **`area_name`** — the required display-only name column; mandated over `name` to avoid colliding with the map component's callable interface.
-- **Country pack** — the country-specific data bundle that defines administrative levels, boundary files (GeoJSON), and level label metadata.
-- **`geo_1..geo_N`** — positional geography columns in reporting views that abstract over country-specific administrative terminology.
-- **`<prefix>_rpt_geo_levels`** — the table/view carrying a deployment's own level labels, used to title columns without hardcoding country-specific names in SQL.
-- **Content bundle** — the registry-specific ConfigMap containing level SQL files and `index.md` that drives the map build.
-- **Reference content** — the fallback content the map build uses when no ConfigMap is configured; compiles against the live database and produces an empty but correctly themed site.
+- **P-code** — the geographic unit code that joins boundary shapes to aggregate figures; the authoritative join key on the map surface.
+- **choropleth** — a map type where administrative areas are shaded by a measure value; the visual primitive the map surface uses.
+- **country pack** — a bundle containing GeoJSON boundary files (one per administrative level) and level-label metadata for a specific country's administrative geography.
+- **ConfigMap** (map content bundle) — a Kubernetes ConfigMap published by the registry's Helm chart containing the SQL source files and `index.md` page definition for that registry's map surface.
+- **map build** — the build process that fetches boundary shapes from Master Data and extracts figures from reporting views to publish the final map site.
+- **`geo_1..geo_N`** — positional geography columns in reporting views; `N` is bounded by the country pack's depth.
+- **`<prefix>_rpt_geo_levels`** — a table carrying this deployment's administrative level labels, used so page titles can name levels correctly without country-specific logic in SQL.
 
 ## Cross-references
 
-- Reporting views (the same views the map SQL files aggregate over)
-- Country Data Architecture (covers P-codes, boundary files, and how country packs are built)
-- MinIO (object storage where GeoJSON boundary files are uploaded during seeding)
-- Registry helm chart (publishes the content bundle as a ConfigMap)
+- Reporting views (the shared aggregate views that both dashboards and the map surface read)
+- Country Packs (Master Data service component that owns boundary files, P-codes, and level metadata)
+- Master Data service (stores and serves boundary GeoJSON files at map build time)
+- Registry (the module that ships the map content ConfigMap and whose database the SQL queries run against)
 
 ## Notes for synthesis
 
-- The silent fallback to reference content when the ConfigMap is unset is a significant operator footgun — the empty-site symptom closely resembles a data problem rather than a configuration problem. Worth surfacing prominently in any operator-facing entity or playbook page.
-- The prohibition on a column named `name` is a non-obvious constraint with a non-obvious failure mode (map crashes, no warning). Any entity page covering the reporting surface should call this out explicitly.
-- The source does not describe what the reporting views themselves look like or how they are defined — that detail lives in the `reporting-views.md` sibling page, which should be ingested separately.
+- Three distinct silent-failure modes are documented and worth surfacing prominently in any entity or playbook page covering the map build: (1) `name` column collision kills the map silently, (2) pack mismatch produces an empty-but-valid-looking site, (3) missing ConfigMap setting also produces an empty-but-valid-looking site. All three share the property of appearing like "no data" rather than a misconfiguration.
+- The positional geography convention (`geo_1..geo_N`) is a cross-cutting pattern shared with other reporting surfaces; worth capturing in a concept or entity page for reporting views.
+- The single-registry limitation is explicitly called out as a current constraint, not a design principle — worth flagging in a research-queue entry if multi-registry map views are a known future requirement.

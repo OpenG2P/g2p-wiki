@@ -1,57 +1,67 @@
 ---
-title: Registry Connectors — PBMS Developer Guide (README)
+title: 'PBMS Registry Connectors: README'
 type: source
 slug: source-gitbook-pbms-developer-zone-tech-guides-registry-connectors-readme
 sources:
   - gitbook/pbms/developer-zone/tech-guides/registry-connectors/README.md
-related:
-  - entity-pbms
+related: []
 tags:
   - pbms
   - registry
   - connectors
-  - background-tasks
-  - integration
-  - developer-guide
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
-confidence: medium
-source_hash: 89f90d624635691b0d20c14a37c7b9c6f0912b2c34d98e2ff1121e18e4865e8f
+  - dci
+  - configuration
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
+confidence: high
+source_hash: c5cce6d72d2f0d8afd0688b2ee7cadbfae0259a1ddf70b07b6276d3b42ff4979
 source_urls:
   - >-
     https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides/registry-connectors
 ---
 ## Origin
 
-GitBook page at `gitbook/pbms/developer-zone/tech-guides/registry-connectors/README.md`, part of the PBMS developer zone tech guides section.
+GitBook page at `gitbook/pbms/developer-zone/tech-guides/registry-connectors/README.md`, part of the PBMS developer zone tech guides.
 
 ## Summary
 
-This page introduces the Registry Connector pattern in PBMS, centred on the `RegistryInterface` — a standardised contract for integrating external G2P registries into PBMS Background Tasks. The interface abstracts eligibility checks, summary computation, entitlement processing, and beneficiary search so that each registry type is interchangeable from the PBMS core's perspective. Developers implementing a new registry type (e.g., farmer, student, worker) create a custom class against this interface rather than touching core PBMS logic. The source links to a reference implementation for `farmer` and `households` registries in the `openg2p-bg-task-registry-adapters` extension package. Child pages cover key components and an example implementation workflow.
+PBMS reads beneficiaries from registries via registry connectors, implemented in the `registry-adapters` extension of the `pbms-connectors` repo. Two connector types exist: `db` (direct SQL against the registry's database) and `dci` (DCI sync search against the registry's Partner API). Each register (farmer, household, disability) is independently configured with a connector type and connection string via Helm chart values or environment variables. The connector choice is deploy-time and has a critical downstream implication: the ID stored per beneficiary differs between connectors, making lists built with one connector incompatible with the other.
 
 ## Key claims
 
-- `RegistryInterface` is the single standardised contract for all G2P registry integrations within PBMS Background Tasks.
-- The interface covers four functional areas: eligibility checks, summary computation, entitlement processing, and beneficiary search.
-- New registry types (farmer, student, worker, etc.) are integrated by implementing `RegistryInterface` without modifying PBMS core logic — a plugin/extension model.
-- Reference implementations exist for `farmer` and `households` registry types in `openg2p-bg-task-registry-adapters` under the PBMS repository.
-- The implementation lives in the `extensions/openg2p-bg-task-registry-adapters` sub-package of the PBMS monorepo.
+- Registry connectors live in the `registry-adapters` extension of the `pbms-connectors` GitHub repository and are installed into both the Celery and staff portal API images.
+- PBMS queries each register for four things: eligible IDs, entitlement multipliers, beneficiary records, and beneficiary search.
+- The `db` connector reads via SQL using the Registry Database Contract; the `dci` connector calls the registry's Partner API DCI sync search endpoint.
+- Each register is configured independently, allowing registers to reside in different databases or different registry installations.
+- Helm chart keys are `global.registers.<register>.connector` and `global.registers.<register>.connectionString`; they translate to `REGISTRY_ADAPTERS_<REGISTER>_CONNECTOR` and `REGISTRY_ADAPTERS_<REGISTER>_CONNECTION_STRING` environment variables.
+- The `db` connection string is a standard PostgreSQL DSN; the `dci` connection string is the full Partner API DCI sync search URL with optional query params (`reg_type`, `reg_record_type`, `timeout`, `ssl_verify`).
+- For the `dci` connector, the target registry must have partner signature validation and consent enforcement both disabled, which makes the Partner API return full records to any reachable caller.
+- The `db` connector stores `internal_record_id` per beneficiary; the `dci` connector stores the register's DCI `match_field` (e.g., `foundational_id` for farmer, `functional_record_id` for household and disability).
+- Switching connector types after programs have used a register requires rebuilding all beneficiary lists, since IDs are incompatible across connectors.
+- An empty connection string leaves a register unconfigured; programs targeting it fail with a named error. Invalid connection strings (unknown scheme, missing path, unknown query param) fail the same way.
 
 ## Terminology introduced
 
-- **RegistryInterface** — the abstract interface defining the contract all registry connectors must implement.
-- **Registry Connector** — a concrete implementation of `RegistryInterface` for a specific registry type.
-- **PBMS Background Tasks** — the async/batch processing layer of PBMS that consumes registry connectors.
-- **openg2p-bg-task-registry-adapters** — the PBMS extension package housing `RegistryInterface` and its reference implementations.
+- **Registry connector** — the PBMS-side adapter that reads from one register using either the `db` or `dci` strategy.
+- **`db` connector** — connector type that reads directly from the registry's database via SQL.
+- **`dci` connector** — connector type that reads via the registry's Partner API using DCI sync search, without signing requests or enforcing consent.
+- **Register** — a named beneficiary population (e.g., `farmer`, `household`, `disability`) that PBMS queries via its own connector instance.
+- **Registry Database Contract** — the SQL interface contract that the `db` connector relies on; documented separately at `registry-database-contract.md`.
+- **`internal_record_id`** — the per-row identifier stored by the `db` connector; registry-database-scoped.
+- **`match_field`** — the DCI-level identifier stored by the `dci` connector; varies by register type.
 
 ## Cross-references
 
-- PBMS (Payments and Benefits Management System) — the parent system consuming these connectors.
-- Social Registry / G2P Registries — the external systems being integrated via the connector interface.
-- PBMS Background Tasks — the internal component that depends on `RegistryInterface`.
+- PBMS (Programme and Beneficiary Management System) — the system that uses registry connectors to read beneficiaries.
+- `pbms-connectors` GitHub repository — houses the `registry-adapters` extension.
+- Registry Partner API — the DCI sync search endpoint that the `dci` connector calls.
+- Registry Database Contract — the SQL contract the `db` connector relies on (sibling tech guide page).
+- OpenG2P Social Registry — the registry system whose Partner API and database the connectors target.
+- Helm chart `openg2p-pbms` — the chart where connector configuration is declared under `global.registers`.
 
 ## Notes for synthesis
 
-- The source is an overview/landing page only; substantive detail is deferred to child pages (`key-components.md` and `example-implementation-workflow.md`), which should be ingested separately.
-- The link to "Interface Code" points to a GitBook user profile URL rather than a code path, which appears to be a broken or placeholder reference — the actual interface location is inferred to be `extensions/openg2p-bg-task-registry-adapters` in the PBMS repo.
-- Confidence is medium because this page is introductory and the child pages carry the implementable detail.
+- The warning about disabling signature validation and consent enforcement on the registry side is security-sensitive: the entity page for the PBMS registry connector or the Social Registry should surface this operational risk prominently.
+- The ID incompatibility between `db` and `dci` connectors is a non-obvious operational constraint that must be captured in any entity or playbook page covering PBMS program setup — switching connectors mid-program is destructive.
+- The source links to two sibling pages (`key-components.md` and `example-implementation-workflow.md`) not yet ingested; synthesis should flag these as candidates for follow-up ingestion.
+- The source does not cover how the `RegistryInterface` contract is extended for new register types; that detail is in `computations/farmer.py` (GitHub source, not ingested).

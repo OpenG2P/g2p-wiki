@@ -10,60 +10,60 @@ related: []
 tags:
   - iam
   - staff-ui
-  - admin-console
   - rbac
+  - admin-console
   - login-providers
-  - requirements
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - keycloak
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: ae8afcd2428549b8e2d66e288f1888f6c0e01ed06b8a4c3c36262b8861c65f82
+source_hash: be2e539088e3f54fa65280608bb43db5945ad24fb0a6c56e96148b631367908c
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/identity-and-access-management/staff-ui/requirements
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/identity-and-access-management/staff-ui/requirements.md`, describing design and UI requirements for the `iam-staff-ui` internal admin console.
+GitBook page at `gitbook/platform/platform-services/identity-and-access-management/staff-ui/requirements.md` — the design and requirements document for the `iam-staff-ui` admin console.
 
 ## Summary
 
-`iam-staff-ui` is the internal admin console for operations staff to manage IAM platform applications and login providers. It consumes REST APIs from `iam-staff-portal-api` with no direct database access. The UI has two primary sections: Applications (with a detail view containing five tabs — Application, Roles, Permissions, Roles-to-Permissions, and Data Policies) and Login Providers. Data Policies are a notable design quirk: they are not a separate model but are `StaffRole` rows whose `role_mnemonic` is prefixed `"DP_"`, presented as a distinct tab with the prefix stripped for display. Several CRUD API endpoints needed by this UI do not yet exist in `iam-staff-portal-api`.
+`iam-staff-ui` is an internal admin console for operations staff to manage IAM platform entities: registered applications, their roles, permissions, role-to-permission mappings, data policies, and login providers (OIDC/OAuth identity providers). It consumes REST APIs from `iam-staff-portal-api` with no direct database access. The UI is a two-section shell (Applications, Login Providers) with a detail view for each application structured as five tabs. Data policies are modelled as `DP_`-prefixed roles within `iam_core` and are exposed via the same tab structure. Several CRUD endpoints on `iam-staff-portal-api` are explicitly flagged as not yet implemented; the existing API covers only auth-side endpoints.
 
 ## Key claims
 
-- `iam-staff-ui` is an internal admin console consuming REST APIs from `iam-staff-portal-api`; no direct DB access from the UI.
-- Left-nav has exactly two items: Applications and Login Providers.
-- Applications are backed by model `StaffPortalApplication`; the `is_self_registered` boolean is system-managed and not editable via the create form.
-- Application Detail View has five tabs: Application, Roles (`StaffRole`), Permissions (`StaffApplicationPermission`), Roles↔Permissions (`StaffRolePermission`), and Data Policies.
-- The Roles↔Permissions tab supports filtering by role or permission to answer "what permissions does a role grant?" and "what roles grant a permission?".
-- Data Policies are implemented as `StaffRole` rows with `role_mnemonic` prefixed `"DP_"` (from `iam_core` / `DataPolicyMiddleware` / `DP_ROLE_PREFIX`); the UI strips the prefix for display and re-applies it on create.
-- Login Providers are backed by model `LoginProvider` (one row per OIDC/OAuth IdP); `client_secret` and `client_private_key` are sensitive and must be masked after save.
-- All models extend `BaseORMModelWithTimes`, providing standard `id` and created/updated timestamp fields.
-- `iam-staff-portal-api` currently exposes only auth-related endpoints; CRUD endpoints for Applications, Roles, Permissions, and mappings must be added to support this UI.
+- The global nav has exactly two sections: **Applications** and **Login Providers**.
+- Each application detail view has five tabs: Application, Roles, Permissions, Roles to Permissions, Data Policies.
+- All screens back directly to named backend models: `StaffPortalApplication`, `StaffRole`, `StaffApplicationPermission`, `StaffRolePermission`, `LoginProvider`.
+- Data policies are represented as `StaffRole` records with `role_mnemonic` prefixed `"DP_"`, managed via `iam_core/data_policy_role_helper`.
+- `is_self_registered` on `StaffPortalApplication` is system-managed and not editable from the UI form.
+- `client_secret` and `client_private_key` on `LoginProvider` are sensitive — the design specifies they must be masked and never redisplayed after save.
+- All models extend `BaseORMModelWithTimes` (platform-standard `id`, `created_at`, `updated_at` fields).
+- CRUD endpoints for Applications, Roles, Permissions, and mappings do not yet exist on `iam-staff-portal-api` and will need to be added.
+- The Roles ↔ Permissions tab supports dual-direction filtering: permissions for a given role, and roles that grant a given permission.
 
 ## Terminology introduced
 
-- `iam-staff-ui` — the internal admin console being specified.
-- `iam-staff-portal-api` — the backend REST API the UI consumes.
-- `StaffPortalApplication` — model representing a registered application in the IAM platform.
-- `StaffRole` — model for roles scoped to an application; also used (with `DP_` prefix) to represent data policies.
-- `StaffApplicationPermission` — model for permissions scoped to an application.
-- `StaffRolePermission` — join-table model mapping roles to permissions.
-- `LoginProvider` — model for an OIDC/OAuth identity provider.
-- `BaseORMModelWithTimes` — platform base model providing `id` and created/updated timestamps.
-- `DP_ROLE_PREFIX` / `DataPolicyMiddleware` — `iam-core` convention for encoding data policies as prefixed role rows.
-- `is_self_registered` — boolean on `StaffPortalApplication` indicating the app registered itself via API rather than being created manually.
+- **iam-staff-ui** — the internal admin console for the IAM platform, consumed by operations staff.
+- **iam-staff-portal-api** — the backend REST API `iam-staff-ui` consumes; currently auth-only endpoints.
+- **StaffPortalApplication** — model for a registered application in the IAM platform.
+- **StaffRole** — model for a role scoped to a specific application.
+- **StaffApplicationPermission** — model for a permission scoped to a specific application.
+- **StaffRolePermission** — join-table model mapping roles to permissions within an application.
+- **LoginProvider** — model for an OIDC/OAuth identity provider staff can authenticate against.
+- **Data Policy** — a special role variant with `DP_`-prefixed `role_mnemonic`, representing a data-access policy in Keycloak; managed via `data_policy_role_helper` in `iam_core`.
+- **BaseORMModelWithTimes** — platform-standard ORM base class adding `id` and timestamp fields to all models.
 
 ## Cross-references
 
-- `iam-staff-portal-api` — the backend API this UI depends on; currently lacks CRUD endpoints for Applications, Roles, Permissions, and mappings.
-- `iam-core` — houses `LoginProvider` model, `DataPolicyMiddleware`, and the `DP_ROLE_PREFIX` convention.
-- IAM platform (Identity & Access Management) — the broader platform this UI administers.
+- `iam-staff-portal-api` — backend API layer this UI exclusively depends on.
+- `iam_core` — provides `LoginProvider` model and `data_policy_role_helper` for data policy management.
+- Keycloak — downstream consumer of data policies and role mappings pushed from this stack.
+- Staff RBAC documentation (referenced internally as a broken link to `/broken/pages/s3m01FOkuQUMPO3z5NVf`) — describes how data policies flow to Keycloak.
 
 ## Notes for synthesis
 
-- The Data Policy implementation (reuse of `StaffRole` with a naming prefix) is explicitly flagged as a temporary design: the document anticipates a future dedicated data-policy model and asks that the tab's data source be swappable without UX changes. This is a known technical debt point worth capturing on the IAM entity page.
-- Several CRUD API endpoints are documented as not yet existing; the requirements document is aspirational/forward-looking, not a description of current system state. Synthesised entity pages should reflect this gap.
-- The `client_secret` / `client_private_key` masking requirement is an open question awaiting confirmation — confidence on that detail is medium.
-- No pagination page size or default sort order is confirmed; that detail needs backend team input.
+- The reference to Staff RBAC is a broken internal GitBook link; the target page may exist under a different path or may not yet be ingested. The synthesis pass for the IAM entity should note this gap.
+- The source explicitly flags that CRUD endpoints for Applications, Roles, Permissions, and mappings are **not yet implemented** on `iam-staff-portal-api` — this is a known gap, not an error. Entity pages for `iam-staff-portal-api` should capture this incompleteness.
+- The masking requirement for `client_secret` / `client_private_key` is stated as a question ("confirm the UI should mask") — the design intent is clear but backend confirmation is pending; confidence on that claim should remain medium.
+- The attachment reference (`iam-staff-ui-requirements.pdf`) is a GitBook asset that is not separately ingested; the PDF may contain wireframes or additional detail not captured in this markdown.

@@ -1,95 +1,103 @@
 ---
-title: Registry Variants — Farmer Registry vs National Social Registry
+title: Domain Registry Variants — Comparison
 type: comparison
 slug: comparison-registry-variants
 sources:
   - raw/repos/farmer-registry/README.md
   - raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml
-  - raw/repos/farmer-registry/helm/openg2p-farmer-registry/questions.yaml
-  - >-
-    raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/_validate.tpl
-  - raw/repos/national-social-registry/README.md
-  - raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml
-  - raw/repos/national-social-registry/helm/openg2p-nsr/questions.yaml
-  - raw/repos/national-social-registry/helm/openg2p-nsr/templates/_validate.tpl
+  - raw/repos/agents-registry/README.md
+  - raw/repos/agents-registry/helm/openg2p-agents-registry/Chart.yaml
+  - raw/repos/crop-sown-registry/README.md
+  - raw/repos/crop-sown-registry/helm/openg2p-crop-sown-registry/Chart.yaml
+  - raw/repos/disability-registry/README.md
+  - raw/repos/disability-registry/helm/openg2p-disability-registry/Chart.yaml
 related:
   - entity-farmer-registry
-  - entity-national-social-registry
-  - entity-id-generator
-  - entity-awe
-  - entity-consent-manager
+  - entity-agents-registry
+  - entity-crop-sown-registry
+  - entity-disability-registry
+  - entity-registry-platform
+  - concept-registry-thin-overlay
   - concept-openg2p-modules
-  - concept-id-generation
-  - concept-approval-workflow
-  - concept-partner-signing
+  - comparison-openagristack-architecture
 tags:
   - registry
-  - farmer
-  - nsr
   - comparison
-  - helm
-  - domain-specific
-created: 2026-09-13T00:00:00.000Z
-updated: 2026-09-13T00:00:00.000Z
+  - farmer
+  - agents
+  - disability
+  - crop-sown
+  - domain-extension
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/03eb3cad247750a8f7881beefb88105ebde0c9bd/README.md
+    https://github.com/OpenG2P/farmer-registry/blob/e5cb02d149b674c073fe4181af9c7ef0a3efcbaa/README.md
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/03eb3cad247750a8f7881beefb88105ebde0c9bd/helm/openg2p-farmer-registry/Chart.yaml
+    https://github.com/OpenG2P/farmer-registry/blob/e5cb02d149b674c073fe4181af9c7ef0a3efcbaa/helm/openg2p-farmer-registry/Chart.yaml
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/03eb3cad247750a8f7881beefb88105ebde0c9bd/helm/openg2p-farmer-registry/questions.yaml
+    https://github.com/OpenG2P/agents-registry/blob/c031adc92e42c8c6f9817185c5bd1d03bc2f2933/README.md
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/03eb3cad247750a8f7881beefb88105ebde0c9bd/helm/openg2p-farmer-registry/templates/_validate.tpl
+    https://github.com/OpenG2P/agents-registry/blob/c031adc92e42c8c6f9817185c5bd1d03bc2f2933/helm/openg2p-agents-registry/Chart.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/README.md
+    https://github.com/OpenG2P/crop-sown-registry/blob/f7059e5512125b09922bb69085e14b6fe6a8f741/README.md
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/helm/openg2p-nsr/Chart.yaml
+    https://github.com/OpenG2P/crop-sown-registry/blob/f7059e5512125b09922bb69085e14b6fe6a8f741/helm/openg2p-crop-sown-registry/Chart.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/helm/openg2p-nsr/questions.yaml
+    https://github.com/OpenG2P/disability-registry/blob/1208a6fed5d2e69fed09636406b76c92339afec5/README.md
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/helm/openg2p-nsr/templates/_validate.tpl
+    https://github.com/OpenG2P/disability-registry/blob/1208a6fed5d2e69fed09636406b76c92339afec5/helm/openg2p-disability-registry/Chart.yaml
 ---
 ## Purpose
 
-This page answers: what structurally differs between the Farmer Registry and the National Social Registry, and what is the shared platform layer underneath both?
+What are the OpenG2P domain registries, how do they differ in subject, purpose, and architecture, and what distinguishes each from the others?
 
 ## Cluster
 
-- [[entity-farmer-registry]] — a domain-specific beneficiary registry for agricultural populations, managing farmer records, households, land holdings, crops, livestock, and farm inputs; issues farmer IDs; operational status
-- [[entity-national-social-registry]] — a national-scale social registry prototype managing individuals and households generically at national scale; issues individual (12-digit) and household (10-digit) IDs; currently marked as a prototype/reference deployment
+- [[entity-farmer-registry]] — individual farmers and their land holdings; includes crop commodity declarations and cooperative membership; most feature-complete domain extension
+- [[entity-agents-registry]] — field agents (extension agents, development agents, animal health workers) and their assignments, qualifications, and training records
+- [[entity-crop-sown-registry]] — crop season activities by farmer cluster; an **activity registry** (not a person registry); tracks plan-prepare-sow-observe-harvest lifecycle per plot per season
+- [[entity-disability-registry]] — persons with disability; individual-subject only; maps to SPDCI DO.DR.01–DO.DR.10 data objects; includes five support sub-registers
+
+All four use the [[concept-registry-thin-overlay]] pattern: zero Helm templates, values overlay over `openg2p-registry` subchart, CI-enforced lockstep versioning.
 
 ## How they fit together
 
-Both sit on the same OpenG2P Registry Platform application codebase — the backend code is shared. What differs is the domain-specific Helm chart that packages it: agricultural extension tables and farmer-specific ID configuration for the Farmer Registry; generic individual/household tables and NSR-specific branding for the NSR. Both charts were refactored from thin wrappers over an `openg2p-registry` base chart to self-contained charts that inline the base chart templates directly, eliminating the inter-chart version coupling.
+All four share the same platform infrastructure via [[concept-registry-thin-overlay]] — same API shape, same IAM model, same AWE integration, same db-seed machinery. Within the OpenAgriStack deployment, Farmer Registry, Crop Sown Registry, and Agents Registry are three co-deployed registries the Exchange/Composite queries together to build a consolidated farmer profile ([[comparison-openagristack-architecture]]).
 
-Both share the same deployment pattern:
-- Three backend APIs (Staff Portal API, Partner API, Beneficiary Portal API) plus a Staff Portal UI
-- AWE integration via the shared-environment AWE instance (not bundled in either chart)
-- IAM self-registration hook job at post-install/post-upgrade
-- db-seed hook job for sample data, MinIO uploads, and AWE HMAC callback secret
-- ID Generator sub-chart for unique ID issuance
-- 18-character Helm release name cap enforced by `_validate.tpl` (same root cause: Kubernetes label value length limit on `postgres-init` Job names)
-- Consent enforcement on the Partner API (fail-closed default; `consentEnforcementEnabled: true`)
-- Partner signature validation with three configurable backends (`partner-mgmt`, `keymanager`, `local`)
+The [[entity-bene-360-api]] response schema treats these as distinct `registries[]` entries in the aggregated response — a Farmer Registry entry and a Crop Sown Registry entry can appear side by side for the same beneficiary.
+
+**Shared dependencies across all four:**
+- Code lists read from Master Data at runtime (no local seeding — see [[concept-master-data-service-pattern]])
+- AWE for change request / approval workflows
+- Keycloak for IAM
+- Superset dashboards backed by materialized PostgreSQL views, refreshed by CronJob
 
 ## Distinctions
 
-| Dimension | Farmer Registry | National Social Registry |
-|---|---|---|
-| **Domain** | Agricultural: farmers, land, crops, livestock, farm inputs | General: individuals, households |
-| **ID types** | Farmer IDs (digit length per config) | Individual (12-digit) + Household (10-digit) |
-| **Status** | Operational | Prototype / reference |
-| **Extension tables** | Agricultural sub-tables (lands, crops, livestock, inputs) | Minimal NSR-specific sub-tables on individual/household |
-| **Geo seeding** | Reads from shared Master Data DB | Reads from Master Data DB; db-seed job also writes NSR geo reference data to Master Data DB |
-| **Sample data** | Farmers + households | 100 households + 500 individuals + NSR sub-tables + Jinja templates + MinIO images |
-| **Profile images** | MinIO (pre-signed S3 URLs) | MinIO (pre-signed S3 URLs; MinIO S3 host must be publicly reachable from browsers) |
+| Dimension | Farmer Registry | Agents Registry | Crop Sown Registry | Disability Registry |
+|---|---|---|---|---|
+| **Subject type** | Individual / household | Individual institutional actor | Cluster (farmer group) | Individual person |
+| **Primary use** | Beneficial ownership, eligibility basis | Staff tracking, credential issuance | Agricultural activity monitoring | Support needs assessment |
+| **DCI alignment** | G2P Connect / DCI search | DCI-style (no SPDCI mapping) | DCI-style ingest | SPDCI DO.DR.01–10 |
+| **Consent enforcement** | On (platform default) | **Off** (institutional records) | On (platform default) | On (platform default) |
+| **VC issuance** | Yes (farmer-card.svg) | Yes (agent-card.svg, off by default) | No | No |
+| **Extra API endpoints** | None | None | None | 3 SPDCI DR partner endpoints |
+| **Reporting complexity** | 4 materialized views, 3 geo levels | Minimal | Minimal | 2 hand-written + generated views |
+| **Activity lifecycle** | Person-level record states | AWE-driven service status | 5 activity stages per plot/season | SPDCI disability + 5 support domains |
 
-The NSR db-seed job is notably more elaborate: it seeds the AWE callback secret, uploads Jinja document templates to MinIO, uploads sample profile images, and optionally loads 100 households and 500 individuals. The Farmer Registry db-seed is simpler, reflecting a less prototype-heavy posture.
+**Farmer Registry** is the most mature domain extension: richest reporting layer (3 geographic levels, commodity maps), clearest lockstep versioning rationale, explicit seeding-vs-configuration analysis document.
+
+**Agents Registry** is unique in disabling consent enforcement — the only domain registry that does so. It also has the most explicit statement of VC issuance infrastructure requirements (Inji Certify, `agent` realm, eSignet) gated behind a flag.
+
+**Crop Sown Registry** is unique in that its registrant is a *Cluster* (a group entity), and its records are timestamped activity events rather than persistent person-level records. It has the most explicit ODK Central integration via the Registry Connector.
+
+**Disability Registry** is unique in adding new API endpoints to the platform (3 SPDCI-specific DCI routes in `partner_api/dr_controller.py`), being the only domain registry explicitly mapped to an international standard (SPDCI), and having the most complex "unmet need" logic maintained in lockstep across four code locations.
 
 ## Open questions
 
-- The NSR is described as a "prototype" — what is the production roadmap and when will it reach operational status?
-- Farmer Registry agricultural extension tables (land, crop, livestock, farm inputs) are referenced in the README but are not present in the ingested Helm chart structural files — are they defined in the Registry Platform application layer rather than the chart?
-- Both repos reference `openg2p-registry` platform application code but neither includes the platform source. What version of the registry platform is the current baseline for each?
-- The NSR seeds geo reference data into the Master Data DB during its db-seed job. Is there a risk of seed-data conflicts if both an NSR instance and a Farmer Registry instance are deployed into the same environment against the same Master Data DB?
+- **National Social Registry**: [[entity-national-social-registry]] appears as a modified entity file but was not included in this synthesis pass. It likely follows the same thin-overlay pattern but with a generalist population scope.
+- **CSR (Community Social Registry)**: Referenced in Agents Registry source but not included as an entity page in this pass.
+- **Credential issuance infrastructure**: The agent-card VC path requires Inji Certify and eSignet. It is unclear from available sources whether this is deployed in any existing production installation or remains a roadmap feature gated behind `agentPortalEnabled`.
+- **Disability Registry vs SPDCI completeness**: The entity page notes that CD.DR.14 "Expired" code appears in search responses only when stored status is explicitly `EXPIRED` — a known gap where the Jinja template renderer cannot compute live expiry. It is unclear whether a remediation path has been agreed beyond the current workaround endpoint.

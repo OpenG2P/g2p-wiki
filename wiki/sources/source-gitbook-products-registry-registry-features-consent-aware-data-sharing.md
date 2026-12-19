@@ -11,57 +11,61 @@ tags:
   - data-sharing
   - dci
   - partner-api
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - pep
+  - pdp
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 56b8658ba8122347a3d825a28f72174de0d960444038c0105b12231b09dbe8f8
+source_hash: db02009dc2d58e0c8f3170246cf58a508a63aebcd6861360d43c7ba265e77aff
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/features/consent-aware-data-sharing
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/features/consent-aware-data-sharing.md`, describing how the OpenG2P Registry implements consent-aware data sharing via a split PEP/PDP architecture.
+GitBook page at `gitbook/products/registry/registry/features/consent-aware-data-sharing.md`, documenting the registry's role as a Policy Enforcement Point in consent-aware data sharing with external partners.
 
 ## Summary
 
-The Registry acts as a Policy Enforcement Point (PEP) for data-sharing decisions but never evaluates consent policy itself — that responsibility belongs entirely to the Consent Manager (CM) microservice, which is the Policy Decision Point (PDP). A partner calling the registry's DCI search API embeds a signed consent object (JWS) in the request; the registry verifies the caller's DCI envelope signature against keys fetched from Partner Management, then forwards the consent JWS to the CM's `/validate` endpoint. The CM returns an authorization decision plus effective data scopes (the intersection of consent scope and policy), and the registry clamps every returned record to those scopes. The design is fail-closed: any non-permit decision rejects the request. Enforcement is governed by two independent opt-in switches (verify partner signature; enforce consent), both off by default to preserve existing behaviour.
+The Registry implements consent-aware data sharing by acting as a Policy Enforcement Point (PEP), delegating all consent decisions to an external Consent Manager (CM) microservice that serves as the Policy Decision Point (PDP); consent logic is deliberately not embedded in the registry. When a partner calls the registry's DCI search API, they embed a JWS-signed consent object in the DCI `authorize` block, or the registry asks the CM to locate existing consent for that partner and subject. The registry verifies the DCI envelope signature against partner public keys from Partner Management (never stored locally), forwards the consent to CM's `/validate` endpoint naming itself as data controller, and filters returned records to only the fields within the effective data scopes (grant ∩ access policy). Two independent Helm switches — `global.partnerSignatureValidationEnabled` and `global.consentEnforcementEnabled` — govern enforcement, both defaulting to enabled (fail-closed); when bypassed, the bypass is stamped into the DCI response header `meta` so it can never be mistaken for an authorised response. The registry retains no consent artefacts, partner keys, or audit evidence.
 
 ## Key claims
 
-- The Registry is the PEP; the Consent Manager is the PDP — consent semantics are never interpreted by the registry.
-- Consent travels with the request: a partner embeds a compact JWS in `search_request[i].search_criteria.authorize.consent_jws` of the DCI envelope.
-- The registry verifies the DCI envelope signature against the partner's public key fetched from Partner Management (looked up as `PARTNER_<sender_id>`, cached in-process); the registry stores no partner keys.
-- The registry forwards the consent JWS verbatim to the CM's `/validate` endpoint; it does not re-verify signatures or interpret policy.
-- The CM returns a decision and effective scopes (consent scope ∩ policy); the registry clamps returned fields to those scopes — a narrower scope can only remove fields, never add them.
-- Non-permit decisions are fail-closed: the request is rejected.
-- CM records the consent artefact and issues a signed consent receipt for audit/non-repudiation; the registry retains none of this.
-- Two independent switches control enforcement: **Verify Partner Signature** and **Enforce Consent**; both default off, making the feature opt-in per deployment.
-- When a switch is OFF, the bypass is logged and stamped into the DCI response `meta` header so bypassed responses are distinguishable from authorised ones.
-- The full contract (consent object format, signatures, key handling, configuration, request flow) is specified on the Consent Manager side, not here.
+- The registry is the PEP; the Consent Manager is the PDP; the registry never interprets consent semantics, holds partner signing keys, or evaluates consent policy.
+- Consent travels with the request as a compact JWS signed by the partner, embedded in `message.search_request[i].search_criteria.authorize.consent_jws`.
+- If a partner omits the consent JWS, the registry requests the CM to locate existing consent for that partner and searched subject.
+- Partner public keys are fetched from Partner Management (keyed as `PARTNER_<sender_id>`) and cached in-process; the registry stores no keys.
+- The registry forwards the consent JWS verbatim to the CM `/validate` endpoint, naming itself as the data controller (`global.consentDataController`).
+- The CM returns a decision, the effective data scopes (grant ∩ scope policy), and the consent's subject.
+- The registry enforces a subject check: the consent's subject must match the person searched; in entity registers every returned record's ID must equal it; in activity registers the subject must equal or be linked to it.
+- Records are filtered to only the fields belonging to the effective data scopes; a narrower consent or policy can only remove fields, never add them.
+- The CM issues a signed consent receipt for audit and non-repudiation; the registry keeps none of it.
+- Two independent switches, both defaulting on: `global.partnerSignatureValidationEnabled` (verify DCI envelope signature) and `global.consentEnforcementEnabled` (call CM and filter records).
+- When either switch is OFF, the bypass is logged and stamped into the DCI response header `meta`, ensuring a bypassed response is distinguishable.
+- A composite service or aggregator calling on behalf of a partner signs the request with its own key, forwards the partner's consent unchanged, and names the partner in `header.meta.on_behalf_of`.
+- Subject ID type mapping is configurable via `global.consentSubjectIdTypes` when the identifier type used in a search differs from that in the consent.
 
 ## Terminology introduced
 
-- **PEP (Policy Enforcement Point)** — the role the Registry plays: enforces the decision but does not make it.
-- **PDP (Policy Decision Point)** — the role the Consent Manager plays: evaluates consent policy and returns the decision.
-- **Consent JWS** — a compact JWS signed with the partner's own key, embedded in the DCI `authorize` block and forwarded verbatim to the CM.
-- **Effective data scopes** — the intersection of the partner's consent scope and the deployment's data-share policy, returned by the CM; fields not in scope are stripped from results.
-- **Fail-closed** — any non-permit decision from CM causes the request to be rejected outright.
-- **Verify Partner Signature** — opt-in switch that enables DCI envelope signature verification against Partner Management keys.
-- **Enforce Consent** — opt-in switch that enables CM delegation and field clamping.
+- **Policy Enforcement Point (PEP)** — the registry's role: enforces the CM's decision but does not evaluate consent policy itself.
+- **Policy Decision Point (PDP)** — the Consent Manager's role: receives the consent JWS, evaluates it against the partner's access policy, and returns a permit/deny decision plus effective scopes.
+- **consent JWS** — a compact JSON Web Signature representing the consent object; signed by the partner with their own key and embedded in the DCI `authorize` block.
+- **effective data scopes** — the intersection of the partner's consent grant and the partner's access policy (held in Partner Management); determines which registry fields are returned.
+- **data controller** — the registry's identity as presented to the CM, configured as `global.consentDataController`; must match the data controller used in partner scope policies.
+- **fail-closed** — the default enforcement posture: any non-permit CM decision, subject mismatch, or missing consent rejects the request outright.
+- **consent receipt** — a signed artefact issued by the CM after a successful authorisation, providing audit and non-repudiation evidence; never retained by the registry.
 
 ## Cross-references
 
-- Consent Manager microservice (the PDP, `/validate` endpoint, consent artefact and receipt)
-- Partner Management service (source of partner public keys, `PARTNER_<sender_id>` lookup)
-- Registry partner-api (the component that performs verification and enforcement)
-- DCI search API (the registry surface where consent-aware data sharing applies)
-- Registry integration design page on the Consent Manager side (full contract: consent format, signatures, key handling, configuration, Helm values)
-- Partner integration guide (partner onboarding, key registration, obtaining consent, signing requests)
+- Consent Manager microservice — the external PDP that evaluates consent; its registry-integration page holds the authoritative contract for the full flow.
+- Partner Management — holds partner public keys and per-partner scope/access policies; queried by both the registry (for signature verification) and the CM (for policy evaluation).
+- DCI search API — the registry endpoint through which partners submit consent-carrying search requests.
+- Registry integration (PEP side) — the full flow specification, located in the consent-management design docs; described as the canonical reference for the request flow, consent format, signatures, and configuration.
+- Activity Register — has distinct consent-subject-linking rules when the register's records belong to a person indirectly (e.g. crops linked to a farmer).
+- Data Scopes — the registry's field-grouping mechanism that the CM's effective scopes reference when filtering records.
 
 ## Notes for synthesis
 
-- This page deliberately describes only the registry side; the full contract lives in the Consent Manager's registry-integration design doc (`gitbook/consent-management/design/registry-integration.md`). Entity synthesis for the registry should cross-link there rather than duplicating the protocol details.
-- The two-switch opt-in design is architecturally significant: deployments can enable signature verification without enabling full consent enforcement (or vice versa), and existing integrations are unaffected until explicitly opted in.
-- The bypass-logging behaviour (stamping the `meta` header when a switch is off) is a non-obvious auditability guarantee worth surfacing in the entity page.
-- No contradiction with other known sources, but the CM side should be ingested to produce a complete picture of the end-to-end flow.
+- This page explicitly defers to `consent-management/design/registry-integration.md` for the authoritative contract; the registry entity page should point there rather than duplicate the flow here.
+- The configuration key `REGISTRY_PARTNER_API_DCI_CONSENT_SUBJECT_FIELDS` governs which columns identify the owner in a non-person-entity register; this is part of the registry's configuration surface worth noting in the entity page.
+- Activity register consent-subject linking rules differ from entity register rules; the activity-register feature page (referenced but not reproduced here) holds the specifics — synthesis should cross-reference both.

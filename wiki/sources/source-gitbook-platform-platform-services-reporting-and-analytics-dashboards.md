@@ -1,5 +1,5 @@
 ---
-title: Dashboards — Reporting and Analytics (GitBook)
+title: Dashboards (Reporting & Analytics)
 type: source
 slug: source-gitbook-platform-platform-services-reporting-and-analytics-dashboards
 sources:
@@ -8,59 +8,70 @@ related: []
 tags:
   - reporting
   - analytics
-  - superset
   - dashboards
+  - superset
   - registry
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - helm
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 84c272d26f87188347c04cf4756e7cda6868710f3e65acd047a3062a2efae567
+source_hash: 6c5d447f362a687337ed96573538dc957dbb01fd21bcdaa8696077786d34836e
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/reporting-and-analytics/dashboards
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/reporting-and-analytics/dashboards.md`, part of the OpenG2P platform documentation covering Apache Superset dashboard delivery and customisation.
+GitBook page at `gitbook/platform/platform-services/reporting-and-analytics/dashboards.md`, part of the OpenG2P platform services documentation for reporting and analytics.
 
 ## Summary
 
-Apache Superset is installed once per environment as part of `commons-services`; the dashboards themselves ship in each registry's own repository and are imported during that registry's install chain. The import runs as step 50, after reporting views (45) and optional bulk data (40), so dashboards have data behind them immediately after install. Dashboards are reference artefacts — correct out of the box but expected to diverge as a country customises them. Edits made directly in Superset do not survive a reinstall; the registry repository is the source of truth and anything to be kept must be exported back to it. Geographic columns in views are depth-variable (`geo_1..geo_N`), which creates portability constraints for dashboards built against deeper-level columns.
+Dashboards in OpenG2P are built in Apache Superset and read from registry-specific reporting views. Superset is installed once per environment as part of `commons-services`, but each registry ships its own dashboard bundle (a Superset export ZIP in a ConfigMap) and imports it via a Helm hook job during the registry's own install. The import runs after reporting views and bulk data are created, ensuring dashboards show figures immediately after install. When multiple installs of the same registry coexist in one namespace, the job rewrites bundle UUIDs and titles to be scoped to the Helm release name, preventing collisions. Dashboards committed to the registry's repository are the source of truth; edits made directly in Superset are overwritten on the next upgrade.
 
 ## Key claims
 
-- Superset is installed once per environment as part of `commons-services`; dashboard bundles belong to individual registries, not to the analytics platform.
-- Dashboard import is the last step (step 50) of the registry install chain, after reporting views (45) and bulk sample data (40); a failure at step 40 prevents steps 45 and 50 from running.
-- A registry can be installed without the analytics platform and still have its dashboards, provided Superset is reachable.
-- The import job is gated by `analytics.dashboards.enabled` and waits for Superset rather than failing immediately on an unready Superset.
-- Embedding is enabled on each dashboard during import, allowing dashboards to appear inside another product's page.
-- Edits made directly in Superset do not survive a reinstall — the import job overwrites from the bundle; the repository is the source of truth.
-- The workflow to persist a changed dashboard is: edit in Superset → export zip (YAML: dashboard, charts, datasets, DB reference) → commit zip to registry repo → rebuild db-seed image.
-- Views for entities not covered by reference dashboards (livestock, farm inputs, memberships, change requests) are immediately queryable in Superset; only the curated dashboards are absent, not the data.
-- Views carry `geo_1..geo_N` where N equals the country's actual geographic depth; a dashboard referencing `geo_4` breaks in a country with only three levels.
-- The view `<prefix>_rpt_geo_levels` carries the deployment's own level names and depths and can be used to build country-portable dashboards.
+- Apache Superset is installed once per namespace as part of `commons-services`; dashboard bundles are owned by and ship inside each registry's repository.
+- The dashboard import runs as a Helm hook job (`<release>-dashboards`) at step 50 in the install chain, after reporting views (45) and bulk sample data (40).
+- A failure in an earlier install hook (e.g., bulk generation at step 40) will prevent the dashboard import from ever running.
+- The import job is switched by `registry.dashboards.enabled` in a registry's Helm chart (enabled by default in Farmer and Livestock Registries).
+- When Superset is unreachable, the import is skipped and the install continues; setting `registry.dashboards.superset.required: true` causes install failure instead.
+- Multiple installs in one namespace are supported by rewriting each bundle's UUIDs and titles to be derived from the Helm release name before import.
+- An upgrade to a chart with per-release names migrates existing fixed-name dashboards in place, preserving embedded links and permissions.
+- Superset roles control dashboard access; row-level security can filter within a connection's datasets.
+- Shipped dashboards cover demographics, coverage, data quality, and registry-specific topics; they are reference dashboards, not the final set a country deploys.
+- Dashboard embedding is enabled on each dashboard during import, allowing them to appear inside other products' pages.
+- Geographic columns in views use `geo_1..geo_N` where N matches the country's Master Data depth; dashboards referencing deep geo columns break in countries with fewer levels.
+- Views generated for entities without reference dashboards (livestock, farm inputs, memberships, change requests) are immediately queryable in Superset; no dashboard exists for them out of the box.
+- To add or change a dashboard: build in Superset → export → run `dashboards-bundle-from-export.py` to strip release-specific rewrites → commit the bundle → release the chart.
+- Disability Registry and National Social Registry still use an older pattern with fixed names (`<release>-dr-dashboards`, `<release>-nsr-dashboards`) switched by `analytics.dashboards.enabled`.
 
 ## Terminology introduced
 
-- **commons-services** — the shared platform layer where Superset is installed (once per environment).
-- **db-seed image** — the registry image that carries the dashboard bundle and runs the import job during install.
-- **`analytics.dashboards.enabled`** — feature flag controlling whether the dashboard import step runs.
-- **`*_rpt_*` dataset** — the Superset dataset naming convention for reporting views; charts must be built against these datasets.
-- **`<prefix>_rpt_geo_levels`** — a small view exposing the deployment's geographic level names and depths, used for building portable dashboards.
-- **`geo_1..geo_N`** — geographic column naming convention in reporting views, where N is the country's actual administrative depth from Master Data.
-- **reference dashboards** — the shipped dashboard set: correct and useful as a starting point, not intended to be the final set a country runs.
+- **Dashboard bundle** — a Superset dashboard export ZIP stored in a ConfigMap and committed in the registry's Helm chart `files/` directory; the source of truth for a registry's dashboards.
+- **`<release>-dashboards` Job** — the Helm hook job that imports a registry's dashboard bundle into Superset during install or upgrade.
+- **Install chain step ordering (40/45/50)** — the numeric ordering of Helm post-install hooks: 40 = bulk sample, 45 = reporting views, 50 = dashboards.
+- **UUID rewriting** — the process by which the import job derives per-release UUIDs from bundle UUIDs and the Helm release name, enabling multiple installs in one Superset.
+- **`dashboards-bundle-from-export.py`** — a script in the registry platform repository that converts a Superset export back into a canonical bundle by stripping release-specific rewrites.
+- **`geo_1..geo_N`** — geography columns in reporting views whose depth (N) matches the country's Master Data configuration; not a fixed schema.
+- **`<prefix>_rpt_geo_levels`** — a small reporting view carrying this deployment's geographic level names and depth, used to build portable dashboards.
+- **`registry.dashboards.superset.required`** — Helm values flag that makes dashboard import failure block the install (default: false, install continues on Superset unavailability).
 
 ## Cross-references
 
-- Reporting views (the layer dashboards read from; a new view needed for a chart is a reporting-views change, not a dashboard change)
-- Setting up reporting (install-time configuration)
-- Row-level security (filtering a dashboard by viewer identity)
-- Master Data (source of geographic depth, which determines geo_N)
-- Apache Superset (the dashboard editor and host)
+- Reporting views (the data layer dashboards read from)
+- Setting up reporting (broader analytics setup guide)
+- Row-level security (filtering dashboard data by viewer)
+- commons-services (the shared platform chart that installs Superset)
+- Farmer Registry (has dashboards enabled by default)
+- Livestock Registry (has dashboards enabled by default)
+- Disability Registry (uses older fixed-name dashboard job pattern)
+- National Social Registry (uses older fixed-name dashboard job pattern)
+- Master Data (determines geo column depth)
+- registry-platform repository (contains `dashboards-bundle-from-export.py`)
 
 ## Notes for synthesis
 
-- The install-chain ordering (40 → 45 → 50) is an important operational fact: Superset showing no dashboards after install is a symptom to look upstream at step 40, not at Superset itself.
-- The "registry owns its bundle" model is counter-intuitive and explicitly called out as surprising in the source; entity and playbook pages covering registry deployment should surface this.
-- The geo portability constraint (`geo_N` columns) is a cross-cutting concern for any multi-country deployment — worth capturing in a concept or comparison page on geographic data modelling if one exists.
-- The source does not specify which registries ship reference dashboards or enumerate their exact dashboard names; those details are implied to live in individual registry repositories.
+- The install chain step ordering (40/45/50) is an important operational detail: a failed bulk-data job silently prevents dashboard import. This is a non-obvious failure mode worth surfacing in any entity page covering reporting or the registry install process.
+- The UUID-rewriting mechanism for multi-install namespaces is a non-trivial design decision; entity pages for Farmer Registry or the platform reporting layer should capture the rationale (Superset's UUID-based deduplication would cause collisions without it).
+- The older fixed-name pattern for Disability Registry and National Social Registry implies those charts lag behind the main registry platform chart; this may be a stale or transitional state worth flagging for review.
+- Geographic portability of dashboards is a cross-country implementation concern that belongs in a concept page about geographic data modelling or reporting variability.

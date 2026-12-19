@@ -5,7 +5,7 @@ slug: source-gitbook-pbms-deployment-deployment-instructions
 sources:
   - gitbook/pbms/deployment/deployment-instructions.md
 related:
-  - entity-openg2p-commons-deployment
+  - entity-commons
   - entity-openg2p-deployment
   - entity-openg2p-helm
   - entity-pbms

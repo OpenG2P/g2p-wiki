@@ -1,5 +1,5 @@
 ---
-title: Outgestion Pipeline — Registry Design
+title: Outgestion Pipeline (Registry Design)
 type: source
 slug: source-gitbook-products-registry-registry-design-outgestion-pipeline
 sources:
@@ -10,60 +10,67 @@ tags:
   - outgestion
   - websub
   - celery
-  - pipeline
+  - jinja2
   - async
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - pipeline
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: b9a24f2d41bdc43012ad7e522a4d85e27500197708f56aa597fd34452176051c
+source_hash: 69ac96d2908f1a8378ac7a9d3dcd888d5b845ebf8725409d9b2d691ba5a6629d
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/design/outgestion-pipeline
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/outgestion-pipeline.md`, part of the OpenG2P Registry product documentation under the Design section.
+GitBook page at `gitbook/products/registry/registry/design/outgestion-pipeline.md`, part of the OpenG2P Registry design documentation.
 
 ## Summary
 
-The outgestion pipeline is the counterpart to the ingestion pipeline: it propagates approved registry changes outward to partner systems and downstream consumers. The pipeline is fully asynchronous, built on Celery workers with Redis as the message broker, and uses the WebSub (W3C) pub-sub protocol for delivery. Data is routed through three sequential stages — topic registration, Jinja2 template-based transformation, and WebSub publication — each driven by an independent beat producer that polls for `PENDING` records and dispatches workers. Templates are stored in MinIO and keyed to `(register_id, data_model_id)` pairs, allowing the same registry data to be delivered in different schemas to different partners. Every stage tracks retry state independently, with configurable `worker_max_attempts` (default 5) before terminal `FAILED` status.
+The outgestion pipeline is the registry's mechanism for pushing approved change data outward to partner systems and downstream consumers. It is fully asynchronous, built on Celery workers with Redis as the message broker, and uses the WebSub protocol for delivery. Data flows through three sequential stages — topic registration, template-based transformation (Jinja2 templates fetched from MinIO), and publishing — each driven by a beat producer polling for `PENDING` records. Two topic types exist: `REGISTER` topics fan out approved register changes through the full three-stage pipeline, while `PARTNER` topics serve asynchronous DCI `on-search` responses directly without using the transformation pipeline. The system is designed for fault tolerance via per-stage retry counters and terminal `FAILED` states after a configurable `worker_max_attempts` threshold.
 
 ## Key claims
 
-- Outgestion is triggered when a change request is approved in the registry; it operates entirely outside the approval workflow to avoid blocking it.
-- Topics are uniquely constrained by `(register_id, data_model_id)`; a topic defines a WebSub delivery channel and must be registered with the WebSub hub before it can publish.
-- Topic lifecycle states: `PENDING → PROCESSING → PROCESSED | FAILED`; topics can be toggled inactive without deletion.
-- Three-stage pipeline: (1) topic registration via `outgest_topic_register_worker`, (2) Jinja2 transformation via `outgest_data_transformation_worker` writing to `outgoing_transformed_data_payloads`, (3) WebSub publication via `outgest_data_publish_worker`.
-- Stage 2 sets `publish_status = PENDING` on success, which is the trigger for Stage 3 — the stages chain through status fields rather than direct invocation.
-- Transformation optionally applies JSON-LD expansion before rendering the Jinja2 template, enabling linked-data interoperability.
-- Each stage has its own attempt counter, last error field, and status reset to `PENDING` on non-terminal failure, allowing the beat producer to re-dispatch.
-- Raw payloads and transformed payloads are stored in separate tables (`outgoing_raw_data_payloads`, `outgoing_transformed_data_payloads`), preserving the original data independently of the transformed output.
-- The staff portal API exposes outgestion configuration under the `/outgestion-config` prefix with RPC-style POST-only endpoints; topic management includes a `re_register_topic` endpoint to re-trigger WebSub registration without deleting and recreating.
+- The outgestion pipeline is the counterpart to the ingestion pipeline: ingestion brings data in, outgestion pushes data out.
+- The pipeline is asynchronous, built on Celery workers with Redis as the message broker.
+- Approved change requests trigger outgestion; a change request approval writes a row to `outgoing_raw_data` with `transformation_status = PENDING`.
+- Two outgestion topic types exist: `REGISTER` (unique per `register_id` + `data_model_id`) and `PARTNER` (unique per `partner_id`).
+- Topic lifecycle has four states: `PENDING → PROCESSING → PROCESSED | FAILED`.
+- Outgestion templates are Jinja2 files stored in MinIO, bound one-per `(register_id, data_model_id)` pair.
+- The transformation worker optionally applies JSON-LD expansion before rendering the Jinja2 template.
+- The three pipeline stages are: (1) topic registration with the WebSub hub, (2) data transformation, (3) data publishing via WebSub `hub.mode=publish`.
+- `PARTNER` topics bypass stages 2 and 3 of the register pipeline; instead a FastAPI background task executes the DCI search and publishes directly to the partner topic.
+- Every stage tracks retries independently; after `worker_max_attempts` (default: 5) the record moves to `FAILED` for manual inspection.
+- The staff portal API exposes outgestion configuration under `/outgestion-config` using RPC-style `POST` endpoints with `outgestTopic:*` and `outgestTemplate:*` permissions.
+- `partner_name` is resolved at display time from Partner Management and is not stored in the topic row; it must not be sent in update requests.
+- Raw and transformed payloads are stored in separate tables (`outgoing_raw_data_payloads` and `outgoing_transformed_data_payloads`) keyed by `change_request_id`.
 
 ## Terminology introduced
 
-- **Outgestion pipeline** — the asynchronous pipeline that pushes approved registry change data to external partner systems; the counterpart to the ingestion pipeline.
-- **Outgestion topic** — a WebSub delivery channel scoped to a `(register_id, data_model_id)` combination; must be registered with a WebSub hub before data can be published.
-- **Beat producer** — a Celery periodic task that polls for `PENDING` records in a given stage and dispatches per-record workers; the scheduling backbone of the pipeline.
-- **Outgoing template** — a Jinja2 template file stored in MinIO, bound to a `(register_id, data_model_id)` pair, used to render registry data into a partner's expected schema.
-- **WebSub** — W3C pub-sub protocol used for topic registration (`hub.mode=register`) and content publication (`hub.mode=publish`); the hub handles fan-out to all subscribers.
-- **JSON-LD expansion** — optional pre-render step during transformation that expands registry data using JSON-LD semantics for linked-data interoperability.
-- **worker_max_attempts** — configurable retry threshold (default 5); once reached, a record's status moves to `FAILED` for manual inspection.
+- **Outgestion pipeline** — the registry subsystem that pushes approved change data to external partner systems, as opposed to the ingestion pipeline that pulls data in.
+- **Outgestion topic** — a WebSub delivery channel; either `REGISTER` type (fan-out of register changes) or `PARTNER` type (async DCI search results).
+- **Outgestion template** — a Jinja2 template stored in MinIO that transforms internal registry data into a partner-specific schema.
+- **Beat producer** — a Celery beat task that polls for `PENDING` records and dispatches workers; one per pipeline stage.
+- **`REGISTER` topic** — outgestion topic type that publishes approved register changes through the full three-stage pipeline.
+- **`PARTNER` topic** — outgestion topic type used exclusively for asynchronous DCI `on-search` delivery; bypasses transformation and uses a FastAPI background task instead.
+- **`worker_max_attempts`** — configurable retry limit per pipeline stage; records that exhaust retries move to `FAILED`.
+- **`on-search`** — DCI protocol action for asynchronous search results pushed back to a partner after an initial ACK.
 
 ## Cross-references
 
-- OpenG2P Registry — the parent system whose approved change requests trigger the pipeline.
-- Celery — distributed task queue used for beat producers and workers across all three stages.
-- Redis — message broker for Celery.
-- MinIO — object storage for Jinja2 template files referenced by `OutgoingTemplate`.
-- WebSub — W3C protocol for topic registration and content delivery to subscribers.
-- Staff portal API — management surface for outgestion topic and template configuration.
-- Change request approval workflow — upstream trigger; outgestion fires after a change request reaches approved state.
-- Ingestion pipeline — architectural counterpart; both use the beat-producer + worker pattern with the same stage-status state machine.
+- Registry (Social Registry / OpenG2P Registry) — the system whose change requests trigger the outgestion pipeline.
+- WebSub protocol (W3C) — the publish-subscribe protocol used for topic registration and content delivery to subscribers.
+- Celery — the distributed task queue framework powering the asynchronous workers.
+- Redis — the message broker backing Celery workers.
+- MinIO — object storage where Jinja2 outgestion templates are stored.
+- Partner Management — the service from which `partner_name` is resolved for display in topic responses.
+- DCI (Data-sharing and Credential Interoperability) — the protocol standard for async search (`on-search`) used by `PARTNER` topics.
+- Ingestion pipeline — the complementary pipeline that brings external data into the registry.
+- Staff portal API — the management interface under `/outgestion-config` for topic and template CRUD.
 
 ## Notes for synthesis
 
-- The `(register_id, data_model_id)` uniqueness constraint appears identically in both `outgoing_topics` and `outgoing_templates` — this pairing is a fundamental architectural invariant of the outgestion subsystem and should be surfaced in the registry entity page.
-- The beat-producer + per-record-worker + status-field-chaining pattern is used identically in ingestion; this is a registry-wide async processing pattern worth capturing in a concept or comparison page.
-- The source is internally consistent and detailed; no ambiguities detected. However, the relationship between outgestion and the ingestion pipeline (whether they share worker infrastructure or are independently deployed) is not stated and warrants investigation in the entity pages.
-- The `re_register_topic` endpoint implies topics can enter a broken registration state post-creation (e.g., hub unreachable); this operational recovery path is worth noting in the registry entity's state-and-lifecycle section.
+- The source contains detailed column-level tables for `outgoing_topics`, `outgoing_templates`, `outgoing_raw_data`, `outgoing_raw_data_payloads`, and `outgoing_transformed_data_payloads`. Entity synthesis should characterise these tables' roles and relationships without mirroring the column lists; migration files are the authoritative schema source.
+- The source does not explicitly describe how the initial `outgoing_raw_data` row is created when a change request is approved — it implies the approval workflow writes this row but does not show the code path. This is a gap worth noting in the registry entity page's state machine section.
+- The asynchronous DCI search path (via FastAPI background task) is architecturally distinct from the three-stage Celery pipeline; this distinction is important for entity pages covering registry-partner interaction and should not be conflated with the main outgestion flow.
+- The source references companion docs (`partner-register-search/dci-search.md` and `platform/platform-services/websub/subscription.md`) that likely contain additional detail on the DCI envelope format and WebSub subscription/callback signature verification.

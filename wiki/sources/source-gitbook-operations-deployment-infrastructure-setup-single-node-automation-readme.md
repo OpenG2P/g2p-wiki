@@ -1,5 +1,5 @@
 ---
-title: Sandbox Single-Node Deployment Automation README
+title: 'Source: Sandbox Single-Node Deployment Automation (README)'
 type: source
 slug: >-
   source-gitbook-operations-deployment-infrastructure-setup-single-node-automation-readme
@@ -9,82 +9,78 @@ sources:
 related: []
 tags:
   - deployment
-  - infrastructure
   - sandbox
   - kubernetes
+  - infrastructure
+  - automation
   - tls
   - wireguard
-  - rke2
   - rancher
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 150419d0da540d062d3dc49fa80c5a610fb762c54a2bc1eca74e10ab89616384
+source_hash: afcd3aeb6826142e3b1087f1e62a80f2347bcc18a348181e3582654021e88075
 source_urls:
   - >-
     https://docs.openg2p.org/latest/operations/deployment/infrastructure-setup/single-node-automation
 ---
 ## Origin
 
-GitBook page at `operations/deployment/infrastructure-setup/single-node-automation/README.md`, sourced from the `openg2p-deployment` repository under `automation/sandbox/`.
+GitBook page at `gitbook/operations/deployment/infrastructure-setup/single-node-automation/README.md`, sourced from the `openg2p-deployment` repository under `automation/sandbox/`.
 
 ## Summary
 
-This document describes a two-layer automation system that brings up a complete OpenG2P sandbox — RKE2, Rancher, Istio, Prometheus/Grafana, Loki, Wireguard, NFS, Nginx, DNS records, and a real Let's Encrypt TLS certificate — on a single Ubuntu 24.04 VM, orchestrated from a laptop over SSH. The two layers (infrastructure and environment) are installed separately: infrastructure is installed once per VM, while environments (namespaces with sub-domains, certificates, Nginx routing, Rancher Projects and Istio Gateways) can be added many times. TLS is always obtained via ACME DNS-01 challenge, making inbound internet access to the VM unnecessary; self-signed certificates are deliberately unsupported. Access to the sandbox is private by default and gated by two independent layers — a host firewall and per-hostname Nginx allow/deny lists — with the Rancher admin hostname never made public regardless of other settings.
+This document describes the automated tooling that brings up a complete OpenG2P sandbox on a single Ubuntu VM from a laptop over SSH. The sandbox runs Kubernetes (RKE2), Rancher, Istio, Prometheus/Grafana monitoring, Loki logging, Wireguard VPN, Nginx reverse proxy, and Let's Encrypt TLS certificates — all in one installation pass. The install is split into two layers: infrastructure (installed once per VM) and environments (many per sandbox, each getting its own namespace, subdomain, wildcard certificate, and Istio Gateway). The entire flow is driven by two YAML config files (`sandbox-config.yaml` and `environment-config.yaml`) and a laptop-side orchestrator script. Certificate issuance uses ACME DNS-01 so no inbound internet access to the VM is required.
 
 ## Key claims
 
-- The sandbox runs on a single VM (Ubuntu 24.04, 16 vCPU / 64 GB RAM / 128 GB SSD); it is intended for evaluation, development, QA, demos and small pilots — not production.
-- Infrastructure installation is a one-time operation per VM; environments are additive and independent of one another.
-- Let's Encrypt certificates are obtained using ACME DNS-01: the VM makes two outbound HTTPS calls; Let's Encrypt never connects inbound to the VM. This enables on-premise and NAT deployments.
-- Reserved TLDs (`.test`, `.local`, `.internal`, `.localhost`) are explicitly rejected; a real registered domain is mandatory.
-- Two DNS options are supported: Option A uses a free deSEC/dedyn.io domain (no purchase required); Option B uses an existing domain on Cloudflare, AWS Route 53, or self-hosted acme-dns.
-- `tls.staging: true` must be used on first runs to avoid hitting Let's Encrypt production rate limits (50 certificates per week per domain, 5 failed validations per hostname per hour).
-- The `--check` flag validates configuration and tests the DNS provider API without SSHing to the VM or making any changes.
-- The installer is idempotent — re-running after a failure skips completed steps.
-- Public internet access is controlled by two independent, complementary layers: the host firewall (`public_access` in `sandbox-config.yaml`) and per-hostname Nginx allowlists (`public` in `environment-config.yaml`); both must be `true` for a given environment to be publicly reachable.
-- The Rancher hostname is always protected by an Nginx source-IP allowlist and is never made public by either setting.
-- Rancher uses local authentication; Keycloak is deployed inside an environment as an OpenG2P application and is unrelated to Rancher login.
-- The installer creates two custom Rancher roles (Project Member No Secrets, Project Read-Only No Secrets) because all built-in Rancher project roles include full Secrets access.
-- Public A records point to the VM's private IP by default; `tls.publish_a_records: false` disables automatic publishing.
-- A deSEC API token must be unrestricted (no token policies) — a policy-restricted token can read a domain but fails to list domains, which is required for ACME zone detection.
-- Expanding to multiple Kubernetes nodes requires the new node to be in the same `/16` subnet as the first, since firewall rules are derived from `node_ip`.
-- Uninstall scripts do not remove DNS records; those must be deleted manually.
+- The sandbox targets evaluation, development, QA, demos, and small pilots — explicitly not production.
+- Infrastructure is installed once per VM; environments (dev, qa, trial, etc.) are installed as many times as needed without touching the infrastructure layer.
+- Real, publicly-trusted Let's Encrypt certificates are required; self-signed certificates are deliberately unsupported because intra-cluster HTTPS calls would fail if the CA is not trusted.
+- ACME DNS-01 is used for certificate issuance, meaning the VM only makes outbound HTTPS calls and Let's Encrypt never connects inbound — the sandbox works on-premise and behind NAT.
+- Two DNS options are supported: a free deSEC/dedyn.io domain (Option A) and an operator-owned domain on Cloudflare, AWS Route 53, or self-hosted acme-dns (Option B).
+- Reserved TLDs (`.test`, `.local`, `.internal`, `.localhost`) are rejected by the installer.
+- Access is private by default: only SSH port 22 and the Wireguard UDP port are exposed publicly; ports 80/443 require the VPN or VPC.
+- Two independent access-control layers exist: a firewall (`public_access` in sandbox config) and per-hostname Nginx allow/deny (`public` in environment config). Both are required for genuine public access; the Rancher hostname always keeps its allowlist regardless.
+- The install is idempotent — re-running after failure skips completed steps.
+- `tls.staging: true` is recommended for first runs to avoid hitting Let's Encrypt production rate limits (50 certs/week per domain, 5 failed validations/hostname/hour).
+- The installer pre-registers the OpenG2P chart repository in Rancher and enables prerelease charts for the `admin` user.
+- Two custom Rancher roles are created: "Project Member (No Secrets)" and "Project Read-Only (No Secrets)" — because Rancher's built-in roles all grant full Secrets access.
+- Cluster expansion (adding worker nodes) is supported; new nodes must share the same `/16` subnet as the first node due to firewall rule derivation from `node_ip`.
+- Environments are empty after creation — applications are deployed separately via Rancher Apps, Helm, or the `automation/environment/` tooling.
+- Pinned default platform versions: RKE2 v1.35.8+rke2r1 (Kubernetes), Rancher 2.15.1.
+- The uninstall scripts do not remove DNS records from the DNS provider — those must be deleted manually.
 
 ## Terminology introduced
 
-- **Infrastructure layer** — the VM and cluster platform: RKE2, Istio, Rancher, monitoring, logging, Wireguard, NFS, Nginx, DNS records, TLS certificate. Installed once per VM.
-- **Environment layer** — a namespace with its own sub-domain, wildcard certificate, Nginx server block, Rancher Project and Istio Gateway. Many per sandbox.
-- **ACME DNS-01 challenge** — the TLS certificate issuance method used; the CA validates domain ownership by reading a DNS TXT record, never by connecting to the VM.
-- **deSEC / dedyn.io** — a free DNS hosting service used as Option A for domains.
-- **`tls.staging`** — flag enabling the Let's Encrypt staging CA for test runs (untrusted certificates, generous rate limits).
-- **`public_access`** — `sandbox-config.yaml` flag that opens ports 80/443 at the host firewall level.
-- **`public`** — `environment-config.yaml` flag that controls per-hostname Nginx allowlisting for one environment.
-- **RKE2** — the Kubernetes distribution used (Rancher Kubernetes Engine 2).
-- **Laptop orchestrator** — `openg2p-sandbox.sh`, which runs from the operator's laptop and drives all installation steps over SSH.
+- **Sandbox** — a single-VM deployment of the full OpenG2P platform stack, intended for non-production use.
+- **Infrastructure layer** — the VM-level platform components (RKE2, Istio, Rancher, monitoring, logging, Wireguard, NFS, Nginx, DNS, TLS); installed once per VM.
+- **Environment layer** — a namespace-scoped tenant unit with its own subdomain, wildcard certificate, Nginx server block, Rancher Project, and Istio Gateway; many can exist per sandbox.
+- **DNS-01 challenge** — ACME certificate validation method that writes a TXT record to the DNS zone rather than serving an HTTP token; allows certificate issuance without inbound internet access.
+- **deSEC / dedyn.io** — a free DNS hosting service with an ACME-compatible API, offered as the zero-cost DNS option for sandboxes.
+- **`public_access`** — sandbox config flag that opens the host firewall on ports 80/443; does not by itself expose any environment to the internet.
+- **`public`** — environment config flag that removes the Nginx source-IP restriction for that environment's hostnames; requires `public_access: true` to be reachable from outside the VPN.
+- **Idempotent** — the install script can be re-run; completed stages are detected via completion markers and skipped.
 
 ## Cross-references
 
-- `openg2p-deployment` repository, `automation/sandbox/` directory
-- Rancher (cluster management UI)
+- `openg2p-deployment` repository (`automation/sandbox/` directory)
+- Rancher (cluster management UI and authentication)
 - RKE2 (Kubernetes distribution)
 - Istio (service mesh and ingress gateway)
+- Let's Encrypt (certificate authority)
+- Wireguard (VPN for private access)
+- Nginx (reverse proxy and per-hostname access control)
 - Prometheus and Grafana (monitoring)
 - Loki and OpenTelemetry (logging)
-- Wireguard (VPN for access)
-- Let's Encrypt / ACME (certificate authority)
-- deSEC / dedyn.io (free DNS provider)
-- Cloudflare, AWS Route 53, acme-dns (alternative DNS providers)
-- NFS (storage for the single-node cluster)
-- MinIO (internal object store for Loki)
-- OpenG2P Deployment Architecture documentation (production vs. sandbox comparison)
 - AWS Provisioning guide (`aws-provisioning.md`)
+- OpenG2P Deployment Architecture (sandbox vs production comparison)
+- Production three-node topology documentation
 
 ## Notes for synthesis
 
-- The document is a comprehensive operational reference; the infrastructure/environment layering distinction is architecturally significant and should be captured in any entity page covering OpenG2P deployment topology.
-- The two-layer access-control model (firewall + Nginx per-hostname allowlist) is a non-obvious design decision worth capturing in a concept or entity page on sandbox access control.
-- The installer's idempotency guarantee and the `--check` pre-flight pattern are noteworthy operational properties.
-- The document explicitly warns that bringing your own certificate file is not currently supported — a notable gap that may be relevant to operators with existing wildcard certificates.
-- `ai_enabled` flag with `ai_openrouter_api_key` / `ai_model` fields suggest an optional AI log-analysis layer exists but is not elaborated on; this is a gap worth tracking.
-- The installer sets prerelease Helm chart visibility only for the `admin` Rancher user; new users must enable it themselves — a known UX friction point worth noting in operator-facing guidance.
+- The document draws a sharp conceptual line between infrastructure and environment layers; this two-layer model is a key design decision worth surfacing in any entity page for `openg2p-deployment`.
+- The two-layer access model (firewall + Nginx per-hostname) is non-obvious and worth capturing as a cross-cutting security pattern — the fact that Rancher is never exposed even when `public_access: true` is set is an important invariant.
+- The deSEC token policy restriction (must be unrestricted) is a known footgun and worth noting in any operational runbook.
+- The document mentions an optional AI log-analysis layer (`ai_enabled`, `ai_openrouter_api_key`, `ai_model`) with no further detail — a gap worth filing in the research queue if the advisor is asked about observability.
+- Pinned versions (RKE2 v1.35.8+rke2r1, Rancher 2.15.1) may drift quickly; entity pages should point at the config file rather than repeating them.

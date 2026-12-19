@@ -1,5 +1,5 @@
 ---
-title: Consent Management — GitBook README
+title: Consent Management — README
 type: source
 slug: source-gitbook-consent-management-readme
 sources:
@@ -8,68 +8,65 @@ related: []
 tags:
   - consent
   - data-sharing
-  - pdp
-  - pep
+  - policy
   - registry
   - partner-management
-  - audit
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 2c8da5a9aab50ebc1f9a686d31755cfcc07e23bd8827fbf8cf171d17b4620fd5
+source_hash: 0220b70f4d18aa1b61cd5ce199ce808e3b2cc73c897b459de41f6eefcd776d99
 source_urls:
   - 'https://docs.openg2p.org/latest/consent-management'
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/consent-management/README.md`, the top-level overview of the OpenG2P Consent Management microservice.
+GitBook page at `gitbook/consent-management/README.md`; source repository is `https://github.com/OpenG2P/consent-manager`.
 
 ## Summary
 
-The Consent Management microservice (CM) is a purpose-built Policy Decision Point (PDP) that governs all outbound data sharing from the OpenG2P registry. The registry and other data-holding services act as Policy Enforcement Points (PEPs): they delegate every consent decision to the CM, which evaluates partner identity, data-share policy, consent validity, and cryptographic proof before returning the effective set of fields that may be released. The CM does not own partner identity or signing keys — those live in Partner Management — but it owns the policy binding, the PDP decision, and the signed receipts. Policy-widening changes are gated by the Approval Workflow Engine (AWE). The CM follows the platform's 4-API audience pattern (staff, partner, beneficiary) and is designed around international standards including Kantara/ISO 27560, GDPR, and DEPA/Account-Aggregator.
+The Consent Manager (CM) is OpenG2P's Policy Decision Point (PDP) for outbound data sharing from registries. It holds subject consent, enforces partner access policies sourced from Partner Management, and returns effective data scopes to the registry (the Policy Enforcement Point). It operates in two modes: verify-and-enforce (a partner queries a registry, the registry asks the CM) and originate (consent is collected through the CM's own portal or API). Decisions are signed with the CM's `.p12` key and verifiable via a public JWKS endpoint. Several capabilities — the beneficiary-facing subject portal, digital consent scenarios 2 and 3, notifications, revocation webhooks, and audit forwarding — are built but not yet deployed or complete.
 
 ## Key claims
 
-- The registry never interprets consent itself; it delegates every consent decision to the Consent Manager.
-- No outbound data is shared from the registry without a positive authorization decision from the CM.
-- Partner identity and signing keys are owned by Partner Management (PM); the CM holds only a thin policy binding per partner and fetches the partner's public key from PM at verification time by `partner_mgmt_id` + `kid`.
-- The CM owns the data-share policy, the PDP decision, and signed receipts; receipts are signed with the CM's own `.p12` key and published at `/.well-known/jwks.json`.
-- A policy-widening change (granting more than the current active policy) sits `pending` until the Approval Workflow Engine (AWE) returns an approved outcome, then becomes `active`.
-- The CM supports two modes: **Verify & Enforce** (primary — partner-signed consent object embedded in a registry API call) and **Originate** (secondary — CM-originated consent request with OIDC subject authentication).
-- In Verify & Enforce mode, the CM: verifies the consent object's signature against PM-fetched public key, evaluates against the partner's data-share policy, checks for revocation/expiry, and returns the effective field set (`consent scope ∩ partner policy`).
-- The CM returns the intersection of consented fields and policy-allowed fields — never more (data minimisation).
-- Every decision and state transition is logged immutably (append-only audit).
-- The partner-facing API (`/validate`) does not use Keycloak — trust is established via the partner-signed object plus `jti` replay guard over mTLS.
-- Source code is at `https://github.com/OpenG2P/consent-manager`.
+- The CM is the sole Policy Decision Point; no registry releases outbound data without a CM permit.
+- Partner access policies (what a partner may ever receive) live in Partner Management, not the CM; the CM reads and caches them.
+- Subject consent records, consent receipts, and consent tokens are owned exclusively by the CM.
+- Consent receipts and tokens are signed with the CM's own `.p12` key; public keys are published at `/.well-known/jwks.json`.
+- The CM applies data minimisation: it returns the intersection of what was consented and what the partner's policy allows.
+- Every decision and state change is append-only logged.
+- The CM targets Kantara / ISO 27560 receipts, GDPR subject rights, the DEPA artefact model, DCI, and OIDC.
+- The subject API (`/my/*`) and origination API are implemented but the chart ships the beneficiary API disabled; subjects currently have no portal.
+- Consent scenarios 2 (digital approval after national-ID login) and 3 (self-service with partner redirect) are not yet implemented.
+- Notifications, revocation webhooks, disputed consents, and Audit Manager forwarding are not yet implemented.
 
 ## Terminology introduced
 
-- **Consent Manager (CM)** — the OpenG2P microservice that acts as the Policy Decision Point for all outbound data sharing.
-- **Policy Decision Point (PDP)** — the role the CM plays: the authority that evaluates and decides on consent requests.
-- **Policy Enforcement Point (PEP)** — the role data-holding services (e.g., the registry) play: they ask the CM and enforce its decision.
-- **Partner binding** — the CM's per-partner record holding the versioned data-share policy (allowed fields, purposes, validity ceiling, fetch semantics).
-- **Data-share policy** — the versioned, partner-bound policy specifying which fields may be shared, for which purposes, and for how long; widening requires AWE approval.
-- **Consent object** — a partner-signed artefact embedded in a data request that encodes the subject's consent; verified by the CM.
-- **Consent receipt** — a CM-signed artefact and immutable decision log persisted after each authorization decision; self-verifiable via the CM's JWKS endpoint.
-- **jti replay guard** — mechanism to prevent replay attacks on the partner API using the JWT ID (`jti`) claim.
-- **Verify & Enforce mode** — primary CM operating mode where the partner provides a pre-signed consent object and the CM validates it.
-- **Originate mode** — secondary CM operating mode where the CM creates the consent request and the subject authenticates via OIDC.
-- **4-API audience pattern** — the platform convention of splitting APIs by audience: staff, partner, and beneficiary (referenced here as the CM's API split).
+- **Consent Manager (CM)** — the OpenG2P service that acts as the Policy Decision Point for outbound data sharing.
+- **Policy Decision Point (PDP)** — the CM's architectural role: it decides whether data may be shared.
+- **Policy Enforcement Point (PEP)** — the registry's architectural role: it enforces the CM's decision.
+- **Partner Management (PM)** — the system that owns partner identities, signing keys, and access policies.
+- **Consent receipt** — a signed, auditable record of a consent decision, aligned to Kantara / ISO 27560.
+- **Consent token** — a signed artefact issued by the CM proving a specific consent is valid.
+- **Effective data scopes** — the intersection of consented fields and the partner's policy, returned to the registry.
+- **Partner Consent Portal** — a CM-hosted UI for in-person consent collection by a Consent Approver.
+- **DEPA artefact model** — a data-empowerment and data-protection architecture standard referenced by the CM design.
 
 ## Cross-references
 
-- Partner Management — owns partner identity and signing keys; CM fetches partner public keys from it by `partner_mgmt_id` + `kid`.
-- Approval Workflow Engine (AWE) — gates policy-widening changes; a pending binding becomes active only after AWE approval.
-- OpenG2P Social Registry / registry — acts as a PEP, forwarding consent objects to the CM and releasing only CM-permitted fields.
-- Keycloak — used for staff and beneficiary API authentication; notably absent from the partner-facing PDP API.
-- Kantara / ISO 27560 — consent receipt standard the CM aligns with.
-- GDPR — data-subject rights framework the design references.
-- DEPA / Account-Aggregator — artefact model the CM's consent object design draws from.
-- DCI + OAuth2/OIDC — interoperability standards referenced in design principles.
+- Partner Management — owns partner access policies consumed by the Consent Manager.
+- Registry — acts as the Policy Enforcement Point; references data scopes defined in registry design.
+- Data scopes — a registry concept defining field-level access granularity.
+- Partner Management integration — described in `design/partner-management-integration.md`.
+- Registry integration — described in `design/registry-integration.md`.
+- Verification and enforcement design — described in `design/verification-and-enforcement.md`.
+- Consent collection design — described in `design/consent-collection.md`.
+- Consent lifecycle design — described in `design/consent-lifecycle.md`.
+- Standards and best practices — described in `design/standards-and-best-practices.md`.
+- Audit Manager — referenced as a future forwarding target for decisions.
 
 ## Notes for synthesis
 
-- The CM is a distinct microservice with its own repository (`OpenG2P/consent-manager`); it warrants its own entity page separate from the registry.
-- The design/README.md and api/README.md sub-pages referenced via `content-ref` blocks contain further detail not present here — those should be ingested separately to fill out the entity page.
-- The distinction between the CM's own `.p12` signing key (for receipts) and the partner's signing key (fetched from PM) is architecturally significant and should be preserved in any entity page — the CM is "not a PM partner" but does publish its own JWKS.
-- The `jti` replay guard on the partner API (no Keycloak) is a non-obvious security design choice worth capturing explicitly in an entity page under Rationale or Public surface.
+- The "not built yet" section is unusually detailed and should be preserved as-is in any entity page — it describes the gap between the CM's intended and actual capability surface, which is non-obvious from the code alone.
+- The beneficiary API being shipped disabled is a significant operational fact; entity synthesis should flag this explicitly.
+- The CM is explicitly stated to not be a Partner Management partner itself, which is a subtle architectural boundary worth capturing.
+- No version or deployment chart reference is given in this README; deeper chart details should be sourced from deployment docs.

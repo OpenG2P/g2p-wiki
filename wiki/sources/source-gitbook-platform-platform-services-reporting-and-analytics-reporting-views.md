@@ -10,75 +10,81 @@ related: []
 tags:
   - reporting
   - analytics
-  - views
-  - pii
-  - materialized-views
   - registry
   - platform-services
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - pii
+  - materialized-views
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: c226f45fe06baa48663445f348524e236c0a2f12fc2043b6f79446edba619db4
+source_hash: c81226136e558a2ef4f86c0edfccd303365472350f00c6b6a1221f19c1b35b76
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/reporting-and-analytics/reporting-views
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/reporting-and-analytics/reporting-views.md`, part of the OpenG2P platform-services reporting and analytics section.
+GitBook page at `gitbook/platform/platform-services/reporting-and-analytics/reporting-views.md`, part of the OpenG2P platform documentation for reporting and analytics.
 
 ## Summary
 
-Every dashboard, map panel, and ad-hoc query in OpenG2P reads a reporting view (`<prefix>_rpt_<entity>`), never the register directly. The reporting layer is split into three parts: views generated automatically by the platform at install time from the registry's schema, a short `reporting.yaml` declaration for things the generator cannot infer (column meanings, tree structure, materialization), and hand-written bespoke SQL. The generator runs after the registry's own SQL, produces one view per entity, and withholds personal data by default; this means a registry that declares nothing still gets a complete, PII-safe reporting layer. Views are a function of schema and declaration only — never of row data — because a production registry is installed empty. An independent post-install pass re-reads each view and fails the install if any withheld column reached it, making the PII boundary structural rather than conventional.
+Reporting views are the sole read surface for all dashboards, map panels, and ad-hoc queries — no tool reads a registry table directly. The platform auto-generates one flat view per entity at install time, drawing from the registry schema and Master Data's country pack; the registry supplements this with a short `reporting.yaml` declaration for tree structure, PII overrides, derived columns, rollups, and materialisation settings. Personal data is withheld by default via a type-aware classifier, and an independent post-generation pass re-reads each view to fail the install if any withheld column leaked through. Generated views carry workflow audit columns (`record_status`, approval timestamps) and geography inherited from the parent entity; two bonus views cover change-request throughput and full record history. Materialised views are opt-in and refreshed on a configurable cron schedule.
 
 ## Key claims
 
-- Reporting views are named `<prefix>_rpt_<entity>` — one per entity, one row per record.
-- The generator runs during install, reads the registry schema, and emits a view for each entity; no declaration is required to get a PII-safe reporting layer.
-- Views depend on schema, Master Data's country pack (`g2p_geo_levels`), and the registry's declaration — never on registered row data — because the registry is empty at install time.
-- Geographic levels (e.g., `geo_1..geo_4`) come from `g2p_geo_levels` in the country pack; no level is hard-coded, and a view never carries a column for a level the country does not have.
-- Each generated view carries: its own non-PII columns, its parent's id, geography inherited from the parent, workflow metadata (`created_at`, `created_by`, `record_status`, `last_approved_at`, `last_approved_by`, `record_status_reason`), and age derived from birth date (birth date is withheld, age is kept).
-- Two additional views come free: `<prefix>_rpt_change_request` (approval throughput and backlog, with `approval_hours` computed) and `<prefix>_rpt_record_history` (every recorded change across all entities).
-- The PII classifier drops names, phone numbers, emails, birth dates, foundational IDs, free-text blobs, and address lines; it is type-aware and won't withhold boolean statistics like `has_personal_phone`.
-- After view creation, an independent pass re-reads each view and fails the install if a withheld column is reachable; the PII boundary is therefore structural, not trust-based.
-- `reporting.yaml` (shipped in the registry's db-seed image) is entirely optional; recognized keys: `prefix`, `tree`, `custom`, `pii.allow`/`pii.deny`, `filter`, `inherit`, `derived`, `rollups`, `materialized`.
-- `tree` can declare multiple parents for a single entity; without this, a child joined to only one parent silently drops rows belonging to the other parent.
-- `derived` expressions are evaluated over the already-filtered (PII-stripped) view, so they cannot reach withheld columns — attempts fail at install, not silently.
-- Views are plain (non-materialized) by default; declaring `materialized` also creates the unique index that `REFRESH CONCURRENTLY` requires.
-- Materialized view refresh schedule is set per-registry in Helm values (`analytics.reportingViews.refreshSchedule`); refresh order is resolved from the catalog, not a declared list.
-- The `--discover` flag on the generator prints a draft `tree:` block by counting how actual link foreign keys resolve; it is a drafting aid only — on an empty register it resolves nothing.
-- The install-time declaration-vs-data check warns (never fails) when the declared parent disagrees with where links actually resolve, because a wrong parent join returns nothing, indistinguishable from an empty table.
-- The rationale for generation over hand-written views: hand-written files cover entities somebody anticipated; generation makes coverage structural and verifiable, closing gaps that would otherwise go unreported (cited example: 132,824 livestock records unreportable by species in the Farmer Registry).
+- Views follow the naming convention `<prefix>_rpt_<entity>` (e.g., `fr_rpt_farmer`, `nsr_rpt_individual`), one row per record.
+- The reporting layer has three tiers: platform-generated (one view per entity), registry-declared (`reporting.yaml`), and hand-written (`reporting_views.sql`).
+- Generation was introduced to replace hand-written per-registry files because hand-written coverage was incomplete — entities nobody anticipated produced no view and no gap report.
+- Views are computed from registry schema + Master Data country pack + declaration only; never from row data, so they are correct on an empty production registry at install.
+- Geographic levels come from Master Data's geo levels API; a four-level country pack yields `geo_1..geo_4`, a six-level pack yields six columns — nothing is hard-coded.
+- Parent-entity geography is inherited by child rows (e.g., livestock inherits the parcel's geography) to avoid a second join that could disagree with the parent.
+- Workflow columns included: `created_at`, `created_by`, `record_status`, `last_approved_at`, `last_approved_by`, `record_status_reason`.
+- Age is substituted for birth date: the identifier is dropped but the analytic value retained.
+- Two free views are always generated: `<prefix>_rpt_change_request` (with `approval_hours` pre-computed) and `<prefix>_rpt_record_history` (all entity changes with `entity` column).
+- PII classifier is type-aware: a boolean like `has_personal_phone` is kept; a raw phone number column is dropped.
+- A second pass after view creation re-reads the views and fails the install if any withheld column is reachable — boundary enforcement is structural.
+- `pii.allow` / `pii.deny` in `reporting.yaml` let the registry correct false-positives and false-negatives.
+- `tree` in `reporting.yaml` is the authority for which entity hangs off which parent; `--discover` on a populated environment prints a draft `tree:` block to review (not an authoritative infer).
+- `tree` supports multiple parents per child; omitting one parent silently drops its geography join.
+- `derived` expressions are evaluated over the already-filtered (PII-withheld) view — referencing a withheld column fails the install rather than leaking data.
+- Materialised views are plain views by default; declaring one materialised also creates the unique index required for `REFRESH ... CONCURRENTLY`.
+- Refresh order is resolved from the Postgres catalog so dependent views are always refreshed after their dependencies.
+- The refresh schedule is configured per-registry in Helm values (`analytics.reportingViews.refreshSchedule`); empty string disables the CronJob.
+- Between refreshes, newly registered records do not appear in any report.
 
 ## Terminology introduced
 
-- **Reporting view** — a wide, flat, PII-stripped SQL view consumed by dashboards and analytics, named `<prefix>_rpt_<entity>`.
-- **Generated view** — a view emitted automatically by the platform generator at install time from the registry schema.
-- **Declared layer** — the `reporting.yaml` file that supplies what the generator cannot infer: entity hierarchy (`tree`), materialization, PII corrections, derived columns, rollups, and row filters.
-- **`reporting.yaml`** — the registry's optional declaration file, shipped in the db-seed image.
-- **`tree`** — the `reporting.yaml` key that declares the parent–child entity hierarchy authoritatively; the generator uses it for join and geography inheritance, not inference from live data.
-- **`pii.allow` / `pii.deny`** — overrides that correct the platform's PII classifier for a specific registry.
+- **Reporting view** — a generated or hand-written SQL view that is the sole read surface for analytics; never the register's raw tables.
+- **`<prefix>_rpt_<entity>`** — naming convention for generated reporting views.
+- **Generated tier** — views auto-emitted by the platform generator at install time, one per entity.
+- **Declared tier** — the registry's `reporting.yaml` file; provides tree structure, PII corrections, derived columns, rollups, materialisation flags.
+- **Hand-written tier** — `reporting_views.sql` for genuinely bespoke SQL the generator cannot express.
+- **`reporting.yaml`** — the registry's declaration file, shipped in the db-seed image; all keys optional.
+- **`tree`** — `reporting.yaml` key declaring parent–child entity relationships; the authoritative source, not inferred from data.
+- **`pii.allow` / `pii.deny`** — `reporting.yaml` corrections to the platform-level PII classifier.
 - **`derived`** — computed columns declared in `reporting.yaml`, evaluated over the already-PII-filtered view.
-- **`rollups`** — figures summarised up from child entities, declared in `reporting.yaml`.
-- **`materialized`** — declaration that a view should hold a snapshot with a concurrent-refresh-safe unique index.
-- **`g2p_geo_levels`** — Master Data table in the country pack that defines the number and names of geographic levels.
-- **`--discover`** — generator CLI flag that prints a draft `tree:` block by analysing how existing FK links resolve.
-- **`<prefix>_rpt_change_request`** — auto-generated view covering approval throughput and backlog.
-- **`<prefix>_rpt_record_history`** — auto-generated view covering every recorded change across all entities.
-- **`refreshSchedule`** — Helm values key (`analytics.reportingViews.refreshSchedule`) that controls the materialized-view refresh CronJob interval.
+- **`rollups`** — `reporting.yaml` key for figures summarised up from a child entity.
+- **`materialized`** — `reporting.yaml` key marking which views hold a snapshot and declaring their indexes.
+- **`filter`** — `reporting.yaml` key for a row-level predicate controlling which records appear in a view.
+- **`inherit`** — `reporting.yaml` key for parent attributes to carry down onto child rows.
+- **`--discover`** — generator flag that, on a populated environment, prints a draft `tree:` block by counting how often child links resolve to each candidate parent.
+- **`<prefix>_rpt_change_request`** — bonus view covering approval throughput and backlog, with `approval_hours` pre-computed.
+- **`<prefix>_rpt_record_history`** — bonus view covering every recorded change across every entity, with an `entity` column for per-type breakdown.
 
 ## Cross-references
 
-- Farmer Registry (`OpenG2P/farmer-registry`) — cited as a worked example with `reporting.yaml` at `docker/db-seed/reporting.yaml`.
-- National Social Registry (`OpenG2P/national-social-registry`) — cited as a second worked example.
-- Master Data / country pack — supplies `g2p_geo_levels` used by the view generator for geographic column structure.
-- Platform registry (the 31-table, FK-free schema that reporting views sit on top of).
-- Dashboards, Map drill-down, Setting up reporting — referenced as next topics in the same GitBook section.
+- Registry (generic) — the register whose schema drives view generation; examples cite Farmer Registry and National Social Registry.
+- Master Data Service (MDS) — provides the country pack and geo levels API used to determine how many geography columns to emit.
+- Platform installer / db-seed — runs the generator immediately after the registry's own SQL.
+- Helm chart — holds `analytics.reportingViews.refreshSchedule` for configuring the refresh CronJob.
+- Farmer Registry (`github.com/OpenG2P/farmer-registry`) — cited as a worked example for `reporting.yaml`.
+- National Social Registry (`github.com/OpenG2P/national-social-registry`) — cited as a worked example for `reporting.yaml`.
+- Dashboards, Map drill-down, Setting up reporting — sibling pages in the same reporting-and-analytics section.
 
 ## Notes for synthesis
 
-- The claim that a production registry is installed empty is architecturally significant: it rules out any ingest-time inference from row data, and this design constraint should be captured in entity or concept pages for the reporting layer and the registry platform.
-- The Farmer Registry livestock example (132,824 records with no species breakdown) is a concrete illustration of why generated coverage beats hand-written coverage; worth surfacing in a concept or comparison page on reporting design.
-- The structural PII boundary (post-install verification pass that fails the install) is stronger than typical access-control conventions and is worth highlighting in any security or privacy concept page.
-- `subject_entity` column (added when `tree` declares multiple parents) is a non-obvious column that analytics consumers need to know about; worth noting in any entity page for registries with complex hierarchies.
-- The warning-not-fail policy on declaration-vs-data mismatch (empty register has nothing to say) may surprise operators who expect hard validation; worth capturing in a pitfalls or operations note.
+- The PII withholding mechanism is two-layered (classifier + independent re-read pass); the distinction matters for entity pages covering the platform installer — it is not just an allow-list but a structural boundary verified post-generation.
+- The `tree` multi-parent behaviour (a child may name more than one parent) is a non-obvious edge case that caused silent data loss (missing geography) in the Farmer Registry example; worth flagging in any entity page covering the Farmer Registry or the reporting layer.
+- `derived` column evaluation over the already-filtered view is a security property, not just an implementation detail — it prevents declared expressions from accidentally re-exposing withheld data.
+- The source does not name specific registry entities (column names, table counts beyond the "31 tables" aside) — synthesis should not infer schema details from this page.
+- No contradiction with other known sources detected; this is the primary documentation for the reporting view architecture.

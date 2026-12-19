@@ -3,114 +3,88 @@ title: OpenG2P Modules and Their Relationships
 type: concept
 slug: concept-openg2p-modules
 sources:
-  - raw/repos/g2p-bridge/README.md
+  - raw/repos/bene-360-api/README.md
   - raw/repos/g2p-bridge-connectors/README.md
-  - raw/repos/farmer-registry/README.md
-  - raw/repos/national-social-registry/README.md
+  - raw/repos/commons/README.md
   - raw/repos/consent-manager/README.md
   - raw/repos/awe/README.md
   - raw/repos/audit-manager/README.md
-  - raw/repos/iam-service/docs/staff-portal-sso-login-flow.md
-  - raw/repos/master-data-service/README.md
-  - raw/repos/id-generator/docs/functional-specs.md
 related:
   - concept-openg2p-platform
   - concept-openg2p-stack
   - concept-openg2p-deployment
-  - entity-g2p-bridge
+  - entity-g2p-bridge-connectors
   - entity-consent-manager
   - entity-awe
-  - entity-iam-service
+  - entity-audit-manager
+  - entity-commons
+  - entity-bene-360-api
 tags:
   - modules
-  - architecture
   - registry
   - pbms
   - spar
   - bridge
-  - portal
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - architecture
+  - delivery-chain
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/g2p-bridge/blob/4bcae93fcd9b7c82f280f189c8f52441ff07e36b/README.md
+    https://github.com/OpenG2P/bene-360-api/blob/08e7e34d2e0139ba148f450f70b9d677ba58a9d8/README.md
   - >-
-    https://github.com/OpenG2P/g2p-bridge-connectors/blob/811d31fd753afb59d7125905aac05e7b8188f3dc/README.md
+    https://github.com/OpenG2P/g2p-bridge-connectors/blob/2ff7e8ba2f3d1f7e15ca37c482383ba2e256d64b/README.md
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/03eb3cad247750a8f7881beefb88105ebde0c9bd/README.md
+    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/README.md
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/README.md
+    https://github.com/OpenG2P/consent-manager/blob/727bbbc29f6a561da26576fb45db5dd6db24a6cb/README.md
   - >-
-    https://github.com/OpenG2P/consent-manager/blob/954ee5f21b87245c3c5dfc2583552881f23d4f77/README.md
+    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/README.md
   - >-
-    https://github.com/OpenG2P/awe/blob/201996b6919f3e74def2b6bac25cf5306c5f2e3c/README.md
-  - >-
-    https://github.com/OpenG2P/audit-manager/blob/b63bc7753efed44a199939a6033c99539d628295/README.md
-  - >-
-    https://github.com/OpenG2P/iam-service/blob/947f58f1b04920854189aa65c8b9c99ff708da39/docs/staff-portal-sso-login-flow.md
-  - >-
-    https://github.com/OpenG2P/master-data-service/blob/6daf634a199e62ecf99338f1e024b1f71474f026/README.md
-  - >-
-    https://github.com/OpenG2P/id-generator/blob/da86c41d00c48db6030005548ef6c1d31d4b6e48/docs/functional-specs.md
+    https://github.com/OpenG2P/audit-manager/blob/21106840eb0f60ed7e9abb6c2eac30bcf8965172/README.md
 ---
 ## Definition
 
-OpenG2P is composed of four primary product modules — Registry, PBMS, SPAR, and G2P Bridge — plus a layer of shared platform services that all modules depend on. The modules form a sequential delivery chain: the Registry identifies and enrolls beneficiaries; PBMS determines eligibility and authorises payments; SPAR maps beneficiary IDs to financial accounts; G2P Bridge executes and reconciles the actual payments through financial institutions. Each module is independently deployable and can integrate with national systems that already fulfil part of this chain. The shared services (IAM, Audit, Consent, AWE, Master Data, ID Generator) provide cross-cutting capabilities that product modules invoke rather than reimplement.
+OpenG2P is composed of five primary functional modules plus several shared platform services. The delivery chain flows: **Registry** (who is eligible, with verified identity) → **PBMS** (what benefit, under which programme) → **G2P Bridge** (disbursement to payment provider). **SPAR** provides the ID-to-financial-account resolution the Bridge needs to route payments. The **Beneficiary Portal** gives beneficiaries self-service access. Shared services — Consent Manager, Audit Manager, AWE, Master Data — operate across all primary modules.
+
+[[entity-bene-360-api]] defines a future cross-module aggregation contract — a single response view spanning Registry, PBMS, and G2P Bridge for one beneficiary identified by foundational ID.
 
 ## Where it appears
 
-**Registry** — the authoritative record of beneficiaries and their attributes.
-- Domain-specific variants: [[entity-farmer-registry]] (agricultural population), [[entity-national-social-registry]] (general population). Both are built on the OpenG2P Registry Platform.
-- Three audience surfaces per registry: Staff Portal API (operators), Partner API (external programs, DCI-envelope), Beneficiary Portal API (self-service for individuals).
-- Consent enforcement at the Partner API boundary: requests from partners include a signed consent object; the registry forwards it to [[entity-consent-manager]] for a PDP decision before releasing any data.
-- Change-request workflow for data edits: registry modules submit artifacts to [[entity-awe]] for multi-stage human approval before records are updated.
-- See [[source-gitbook-blogs-dynamic-registry-a-foundation-for-effective-g2p-delivery]].
+**Primary modules:**
 
-**PBMS** (Programme and Benefits Management System) — programme lifecycle, eligibility, and disbursement authorisation.
-- Built on Odoo; manages programme definitions, eligibility rules, enrolment cycles, and disbursement cycles.
-- Once a disbursement cycle is approved, PBMS hands off a payment list to [[entity-g2p-bridge]] via the Partner API.
-- Celery pipeline runs alongside Odoo for eligibility computation and disbursement batch preparation.
-- See [[source-gitbook-pbms-design-architecture]] and [[source-gitbook-pbms-design-disbursement-workflow]].
+- **Registry Platform** (`openg2p-registry`) — manages registrant records, issues functional IDs, routes change requests through AWE, enforces consent via the Consent Manager on outbound data sharing, and supports plug-in domain extensions (Farmer, Agents, Disability, Crop Sown, National Social). Provides staff, partner, beneficiary, and agent portal APIs. See [[entity-farmer-registry]], [[entity-agents-registry]], [[entity-disability-registry]], [[entity-crop-sown-registry]].
 
-**SPAR** (Social Payments Account Registry) — ID-to-financial-account mapping.
-- Maps beneficiary IDs (national IDs, programme IDs) to financial account addresses (bank account, mobile wallet) via the G2P Connect Account Mapper API.
-- Consumed by [[entity-g2p-bridge]] via [[entity-g2p-bridge-connectors]] (`SPARMapper`) during payment preparation.
-- Offers synchronous and asynchronous resolve paths; tested across 48–92 functional scenarios. See [[source-gdrive-sheet-1iw33x00sefw1eij5mcb9w0ran627fwv5ejmrv6mwo2u]].
-- Performance benchmarks exist for the Mapper resolve API under varying pod counts. See [[source-gdrive-sheet-1obbcjhrd7clkqm5uptc-5lqfzabgin0o3w-tmijmzig]].
+- **PBMS** (Program Benefit Management System) — manages program definitions, beneficiary enrolment, eligibility determination, and disbursement envelopes. Built on Apache Odoo. Calls AWE for approval workflows and feeds disbursement instructions to G2P Bridge. [[entity-awe]] README explicitly names PBMS as a primary caller. See [[entity-pbms]].
 
-**G2P Bridge** — disbursement execution and reconciliation middleware.
-- [[entity-g2p-bridge]] receives payment orders from PBMS as disbursement envelopes and individual disbursement lines.
-- Orchestrates async bank processing via Celery; reconciles via MT940 bank statement upload.
-- [[entity-g2p-bridge-connectors]] provides pluggable adapters for bank, mapper (SPAR), notification (Novu), geo-resolution, agency allocation, and warehouse allocation — country-specific implementations go here.
-- Supports cash (digital and physical), goods, services, and combinations. See [[source-gitbook-g2p-bridge-features-cash-goods-and-services]].
+- **SPAR** (Social Payments Account Registry) — maintains the mapping between foundational/functional IDs and financial account identifiers (DFS account, mobile money wallet). The G2P Bridge calls SPAR's Address Resolution service via the [[entity-g2p-bridge-connectors]] `SPARMapper` to resolve beneficiary IDs to payment destinations. See [[entity-spar]].
+
+- **G2P Bridge** — a standalone DPI component between upstream benefit systems (PBMS, any external MIS) and downstream Disbursement Service Providers (banks, mobile money operators, goods/services distributors). Manages the disbursement lifecycle: envelope creation, ID-to-account resolution, funds check/block, dispatch, and MT940 reconciliation. Supports cash, goods, and services. Connector extension model: [[entity-g2p-bridge-connectors]].
+
+- **Beneficiary Portal** — self-service web interface for beneficiaries to view programme enrolments, download consent receipts, self-revoke consents, and manage SPAR account links. Beneficiaries authenticate via eSignet rather than the Keycloak staff realm. The portal discovers registries and services at runtime via IAM configuration ([[source-gitbook-identity-and-access-management-authentication-flow-bene-portal-users]]).
 
 **Shared platform services:**
-- [[entity-iam-service]]: auth backbone for Staff, Agent, and Beneficiary portals; self-registration pattern means modules declare their permission catalogs at install time.
-- [[entity-audit-manager]]: all modules emit CloudEvents here; provides the platform-level audit trail.
-- [[entity-consent-manager]]: PDP for all outbound data sharing from registries; no data leaves a registry without a positive CM decision.
-- [[entity-awe]]: approval workflow engine; deployed once per environment (in commons), shared by all registry instances and consent-manager for policy widening.
-- [[entity-master-data-service]]: shared geo hierarchy and partner reference data consumed by PBMS, Registry, G2P Bridge, and SPAR.
-- [[entity-id-generator]]: pre-generated unique ID pools; consumed by registries for farmer IDs, household IDs, individual IDs.
-- [[entity-keycloak-init]]: bootstraps IAM configuration at deploy time; not a runtime service.
+- **Consent Manager** — PDP for outbound data sharing from registries. See [[entity-consent-manager]] and [[concept-consent-data-sharing]].
+- **AWE** (Approval Workflow Engine) — multi-stage approval service used by Registry (change requests) and PBMS (programme approvals). One AWE instance per module. See [[entity-awe]] and [[concept-approval-workflow-engine]].
+- **Audit Manager** — centralised CloudEvent ingest for platform-wide audit trails. See [[entity-audit-manager]].
+- **Master Data Service** — shared code-list / catalogue service. All domain registries read code lists at runtime; none seed local copies. See [[entity-master-data-service]] and [[concept-master-data-service-pattern]].
+- **IAM Service** — builds the application tile landing page for staff and agent users, manages IAM registration, and surfaces portal APIs. See [[source-gitbook-identity-and-access-management-readme]].
 
-**Portal types (shared pattern across modules):**
-- Staff Portal: operator-facing; gated by Keycloak OIDC; tiles registered dynamically with [[entity-iam-service]].
-- Beneficiary Portal: end-user-facing; beneficiaries authenticate and access their own records or disbursement history.
-- Agent Portal: field agent-facing; for mobile data collection and assisted enrollment.
+**OpenAgriStack specialisation:**
+OpenAgriStack adds the Farmer Registry, Crop Sown Registry, Agents Registry, and an Exchange/Composite layer for multi-registry federated queries under consent. See [[comparison-openagristack-architecture]].
 
 ## Variants and decisions
 
-**Delivery chain completeness**: A full deployment contains all four product modules and all shared services. A partial deployment (e.g., only Registry + PBMS without G2P Bridge) is supported if the country has its own payment infrastructure; Bridge can be added later. SPAR can be replaced by a country's existing financial address registry if it exposes a compatible mapper API.
-
-**Module isolation**: Each module is deployed in its own Kubernetes namespace or sub-namespace with its own Helm release. Shared services (commons-base, commons) are in a separate namespace and are referenced by connection credentials, not by Kubernetes service discovery.
-
-**Consent as a module-level concern, not a platform-level gate**: The Consent Manager is deployed once per environment and shared across all registries. However, enforcement happens at the registry's Partner API boundary — the registry checks with CM, not the other way around. This is the PEP/PDP split. See [[concept-consent-enforcement]].
+- **Module independence**: Each primary module has its own database schema, Keycloak realm, and AWE instance. This prevents a credential or policy compromise in one module from affecting another, at the cost of duplicated infrastructure per module.
+- **Odoo isolation**: PBMS runs Odoo while all other backend services run FastAPI. These are separate processes with separate databases; they communicate through API calls, not shared schema.
+- **bene-360-api is schema-only**: The [[entity-bene-360-api]] package defines the aggregation API contract but no runtime implementation exists. It is a schema-first definition waiting for an implementation.
 
 ## Related concepts
 
 - [[concept-openg2p-platform]]
-- [[concept-consent-enforcement]]
-- [[concept-approval-workflow]]
-- [[concept-partner-signing]]
-- [[concept-id-generation]]
+- [[concept-openg2p-stack]]
+- [[concept-consent-data-sharing]]
+- [[concept-approval-workflow-engine]]
+- [[entity-bene-360-api]]
+- [[entity-g2p-bridge-connectors]]

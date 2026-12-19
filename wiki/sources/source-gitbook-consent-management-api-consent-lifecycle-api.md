@@ -1,62 +1,69 @@
 ---
-title: Consent Lifecycle API (GitBook)
+title: Consent Lifecycle API
 type: source
 slug: source-gitbook-consent-management-api-consent-lifecycle-api
 sources:
   - gitbook/consent-management/api/consent-lifecycle-api.md
-related:
-  - concept-consent-management
+related: []
 tags:
   - consent-management
   - api
-  - consent-lifecycle
-  - oidc
   - origination
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - beneficiary-api
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 8e54f7a4d8cdfdb0bcddf88062318df4ccf0052a5cf8ed8baba9c77ca01c2364
+source_hash: d11795ba6a7b9f4feca034dc94bc1927a29174cc3e3bbb25e264ebe28c3e2fd1
 source_urls:
   - 'https://docs.openg2p.org/latest/consent-management/api/consent-lifecycle-api'
 ---
 ## Origin
 
-GitBook page at `gitbook/consent-management/api/consent-lifecycle-api.md`, part of the Consent Management API reference section.
+GitBook page at `gitbook/consent-management/api/consent-lifecycle-api.md`, part of the Consent Management API section of the OpenG2P documentation.
 
 ## Summary
 
-This source documents the Consent Lifecycle API — the origination flow through which OpenG2P collects consent directly from subjects. It covers five lifecycle endpoints under base path `/consent/v1`: creating a pending consent request, binding an OIDC authentication context, approving (granting scopes), denying, and revoking consent. Authentication uses origination client credentials for most steps, with the subject's OIDC ID token required for the authenticate and approve steps. Expiry is handled automatically by a scheduled job, not via an API endpoint.
+This source documents the Consent Lifecycle API — the origination-flow endpoints that allow the Consent Management (CM) module to collect consent directly from beneficiaries. These endpoints run on the **beneficiary API**, which is off by default, and cover the full lifecycle from creating a consent request through authentication binding, approval or denial, revocation, and expiry. All endpoints are under base path `/consent/v1`, secured with a Keycloak bearer token. A parallel assisted-consent path exists via the Partner Consent Portal and uses a different endpoint set. The source includes detailed request/response shapes, error semantics, and special rules governing template-based consent requests on exchange-role CM deployments.
 
 ## Key claims
 
-- The API follows a secondary **origination** flow, distinct from a delegation or federation flow.
-- A consent request is created as `pending` and validated against partner policy at creation time; requests that can never be satisfied (scope or validity violations) are rejected immediately with `422`.
-- The `authenticate` step binds an OIDC ID token to the request; the CM validates the token signature against the IdP JWKS and stores only the token hash, not the raw token.
-- The `approve` step requires an existing auth context; the subject may grant a subset of `requested_scopes`, and the CM further intersects with partner policy to produce `effective_data_scopes`.
-- Approval produces both a signed consent artefact and a receipt; denial produces neither.
-- Revocation is append-only — a revocation record is written and notifications are enqueued; it returns `409` if the consent is already revoked or expired.
-- Consent status values are: `pending`, `approved`, `denied`, `expired`, `active`, `revoked`.
-- Expiry is automatic (scheduled job) and also lazily enforced at validation time; there is no explicit expiry endpoint.
+- Origination endpoints live on the **beneficiary API**, which is **off by default**; the Partner Consent Portal uses separate endpoints.
+- `POST /consent-requests` accepts either a single `data_controller` + `requested_scopes` or a `grants` array (one entry per registry); a `data_controller` field may not appear alongside `grants`.
+- Each consent request is validated up front against the partner's active policy in Partner Management for each controller; `422` is returned if any requested scope exceeds policy, or if no active policy exists for a requested controller; `503` if Partner Management is unreachable.
+- Authentication is bound to a pending request via `POST /consent-requests/{request_id}/authenticate` by submitting an OIDC ID token; the CM validates the token against the IdP JWKS and stores only the token hash.
+- Approval (`POST /consent-requests/{request_id}/approve`) requires an auth context and returns the consent artefact with `effective_data_scopes` computed as the intersection of granted scopes and the partner's current policy; a grants-request approval is per-controller and a controller left out (or with no scopes left) is declined.
+- Denial (`POST /consent-requests/{request_id}/deny`) produces no artefact or receipt; the request moves to `denied` status.
+- Revocation (`POST /consent/v1/consents/{consent_id}/revoke`) writes a revocation record and accepts an `originated_by` field (`controller` by default); subjects use a separate Subject API for self-revocation.
+- Expiry is handled out-of-band: a CronJob marks consents past `valid_until` as `expired`; there is no expiry endpoint.
+- Exchange-role CM deployments enforce additional rules: a consent request **must** name a `template`; scopes outside the template are rejected; required scopes cannot be omitted; the template must still be offered at approval time.
+- Error responses follow a consistent `{"error": "<message>"}` envelope; notable codes include `scope_exceeds_policy`, `template_not_offered`.
 
 ## Terminology introduced
 
-- **Origination flow** — the flow where OpenG2P collects consent directly from a subject (as opposed to federation or delegation).
-- **Auth context / `auth_context_id`** — a stored record binding a validated OIDC ID token to a consent request; only the token hash is persisted.
-- **Consent artefact** — the signed artefact issued upon approval, identified by `consent_id`.
-- **Receipt / `receipt_id`** — a receipt issued alongside the consent artefact at approval.
-- **`effective_data_scopes`** — the scopes actually granted, computed as the intersection of the subject's `granted_scopes` and the partner's policy.
-- **`scope_exceeds_policy` / `validity_exceeds_policy`** — error codes returned when a consent request cannot be satisfied under the partner's policy.
+- **Origination flow** — the path where the CM itself collects consent from the beneficiary, as opposed to assisted consent via the Partner Consent Portal.
+- **Beneficiary API** — the CM API surface exposed to beneficiaries/subjects; runs the lifecycle endpoints and is disabled by default.
+- **Exchange role** — a CM deployment mode where consent requests must be linked to a pre-defined consent template offered by a template source.
+- **Consent template** — a named, versioned template (e.g. `loan-profile@1`) that constrains the scopes and purpose a partner may request; templates are offered per partner by the template source.
+- **Auth context** — the authentication binding for a pending consent request, produced by validating an OIDC ID token; stored as a token hash, referenced by `auth_context_id`.
+- **effective_data_scopes** — the scopes actually granted on a consent artefact, computed as the intersection of the subject's approved scopes and the partner's current policy at approval time.
+- **grants** — a list of per-controller scope grants used when a single consent request spans multiple data controllers (registries).
+- **originated_by** — revocation source field distinguishing controller-originated from partner-originated revocations.
 
 ## Cross-references
 
-- Consent Management module (the service implementing this API)
-- Subject API (separate API surface for subjects to revoke their own consents)
+- Consent Management module (CM)
+- Partner Management service (holds active partner policies)
+- Partner Consent Portal (alternative assisted-consent flow)
+- Subject API (subject self-service endpoint set, including self-revocation and receipt retrieval)
+- Verification API (receipt retrieval endpoint `GET /consent/v1/receipts/{receipt_id}`)
 - Consent lifecycle design page (`consent-management/design/consent-lifecycle.md`)
-- Partner policy (referenced as the upstream constraint applied at request creation and scope intersection)
-- OIDC Identity Provider / JWKS (external dependency for token validation)
+- Exchange consent tokens design page (`consent-management/design/exchange-consent-tokens.md`)
+- Keycloak (IdP used for bearer-token auth and OIDC ID token validation via JWKS)
 
 ## Notes for synthesis
 
-- The revocation endpoint path uses the full prefix `POST /consent/v1/consents/{consent_id}/revoke`, which differs structurally from the other endpoints under `/consent-requests/`; this asymmetry is worth flagging when building an entity page for the Consent Management service.
-- The source does not describe who the "origination client" is or how those credentials are provisioned — a gap for the entity synthesis pass.
-- The distinction between `status: active` (returned at approval) and `status: approved` (listed in the GET response statuses) may represent a naming inconsistency in the source; synthesis should verify against other CM sources.
+- The source documents request/response JSON shapes in full; entity pages should characterise the surface rather than reproduce these shapes — point back to this source.
+- The "off by default" status of the beneficiary API is a significant operational detail for deployment guides.
+- The exchange-role rules (template required, template-source reachability giving `503`) introduce a second mode of operation that is architecturally distinct from the standard origination flow; a concept or comparison page may be warranted.
+- Expiry being CronJob-driven rather than endpoint-driven is a notable design choice worth capturing in a concept or entity page on the CM data lifecycle.
+- The distinction between `data_controller` / `requested_scopes` (single-controller) vs `grants` (multi-controller) is a structural branching point that affects approval payload shape, receipt structure, and error handling; synthesis passes should represent this clearly.

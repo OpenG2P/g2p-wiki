@@ -1,5 +1,5 @@
 ---
-title: Master Data Service — README (GitBook)
+title: Master Data Service (Catalogue) — README
 type: source
 slug: source-gitbook-platform-platform-services-master-data-service-readme
 sources:
@@ -7,58 +7,74 @@ sources:
 related: []
 tags:
   - master-data
-  - geography
-  - code-lists
-  - country-pack
+  - catalogue
+  - reference-data
   - platform-services
-created: 2026-09-13T00:00:00.000Z
-updated: 2026-09-13T00:00:00.000Z
+  - versioning
+  - change-control
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: c24f638d2a32c5f12d47b37f8a8657963403094aa0add517595e55bf7baafcbe
+source_hash: a9dca608cdb06e36398e01456907d085531582629760c7f326db4c46e3be169d
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/master-data-service
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/master-data-service/README.md`, describing the Master Data Service (MDS) as part of the OpenG2P platform services documentation.
+GitBook page at `gitbook/platform/platform-services/master-data-service/README.md` — the top-level README for the Master Data Service (MDS), OpenG2P's platform-level catalogue of reference data.
 
 ## Summary
 
-The Master Data Service (MDS) is a shared reference-data store that holds geography (administrative hierarchy with P-codes and map-shape links), country-specific code lists (genders, education levels, crops, etc.), sample people for demos and smoke tests, and a partner register. All of this data originates from a country pack. MDS is single-tenant with respect to country — exactly one country pack is seeded per deployment, declared via a single `geoSeed.countryPack` config key. Registries copy what they need from MDS at install time and validate against their own copy thereafter, so MDS unavailability does not block registrations. The service is not deployed standalone; it ships inside the `commons-services` Helm chart, and version bumps must be pinned there to take effect in any running deployment.
+The Master Data Service (MDS) is OpenG2P's single governed home for country-level reference data: datasets (genders, education levels, benefit types, crops, etc.) and administrative geography. It enforces maker-checker change control so every edit is approved before publication, retains every published version so consumers can pin or audit which version they used, and broadcasts changes via a change feed. MDS is sector-generic and deployed once per country; a second country requires a second deployment so that registry images remain country-neutral. An opt-in public catalogue exposes marked datasets anonymously with DCAT and SKOS representations.
 
 ## Key claims
 
-- MDS holds four categories of reference data: administrative geography (with P-codes), country code lists, sample people, and a partner register.
-- Geography, code lists, and sample people all come from a **country pack**; what a pack is and how country configuration works end-to-end is documented in Country Data Architecture, not this page.
-- Registries (NSR, Farmer Registry, etc.) consume MDS **at install time** by copying data into their own tables; MDS availability is not required during normal operation.
-- Staff portal cascading address dropdowns consume the Geo API **at runtime**.
-- PBMS, Bridge, and SPAR use partner and geo lookups at runtime via the APIs.
-- Map shapes are consumed from the country pack at build time, not from MDS at runtime.
-- MDS is single-tenant per country: one deployment = one country pack; serving a second country requires a second deployment.
-- The same registry build (image) is made country-agnostic by pairing it with a MDS seeded with the appropriate pack.
-- The service ships inside the `commons-services` Helm chart alongside other shared platform services; publishing a new MDS chart or image alone does not update any deployment — the version must be picked up in `commons-services`.
-- Source repository: `github.com/OpenG2P/master-data-service` (holds FastAPI app, admin UI, Docker image builds, Helm chart, and country-pack seeder together).
+- MDS is the single authoritative home for a country's reference data; no other service owns this data.
+- Every dataset and geography object carries numbered versions; consumers can read the latest, pin a specific version, or read as of a date.
+- Changes follow a draft → submit → approve (maker-checker) workflow, optionally routed through the Approval Workflow Engine (AWE).
+- Entry codes and P-codes are immutable once published; a recode is modelled as a retire-plus-add, never an update.
+- Entries are retired, never deleted.
+- Effective dates allow a version to be approved now and activated on a future date.
+- Geography supports splits, merges, and renames as first-class change events, with a crosswalk mapping old P-codes to new units.
+- Every change and every API call is sent to the Audit Manager.
+- Staff-member access rules (e.g., which geography units a person sees) are enforced via IAM per-staff-member rules.
+- MDS exposes a Staff API (for registries and internal services) and an opt-in Public API (for open-data portals); public datasets carry an explicit data licence.
+- All data originates from a country pack; MDS holds no partner records and no registry records.
+- MDS ships inside the `commons-services` Helm chart.
+- One deployment per country is a hard architectural constraint — registry images are designed to stay country-neutral.
 
 ## Terminology introduced
 
-- **Master Data Service (MDS)** — the shared reference-data service for geography, code lists, sample people, and partners.
-- **Country pack** — the bundle of geography, code lists, and sample-people data for a specific country, used to seed MDS.
-- **P-code** — the identifier assigned to each administrative unit within the geography hierarchy.
-- **`geoSeed.countryPack`** — the single configuration key that declares which country pack a deployment uses.
-- **`commons-services`** — the Helm chart umbrella through which MDS (and other shared platform services) is deployed.
+- **Master Data Service (MDS)** — OpenG2P's platform-level catalogue of reference data; also called "the catalogue."
+- **Catalogue** — the governed, versioned home of a country's reference data.
+- **Country pack** — the seed dataset that bootstraps a deployment of MDS with one country's reference data.
+- **Entry code** — an immutable identifier for a catalogue entry, fixed at the time of first publication.
+- **P-code** — an immutable geographic identifier, fixed at first publication; equivalent to entry code for geography.
+- **Maker-checker** — the two-person approval pattern enforced by MDS change control.
+- **Change feed** — an ordered log of every MDS change; new and effective versions are pushed to subscribers.
+- **Effective date** — a future activation date that can be attached to an approved version.
+- **Recode** — the operation of changing an entry code, expressed as a retire of the old code and an add of the new one.
+- **Crosswalk** — a mapping from retired geographic P-codes to their successor units, generated when geography boundaries change.
+- **Public catalogue** — the opt-in, anonymous-read surface of MDS, with DCAT and SKOS representations and per-dataset data licences.
+- **Release** — a named snapshot that pins a set of dataset/geography versions together.
 
 ## Cross-references
 
-- Country Data Architecture page (covers country packs, where they live, and end-to-end country configuration)
-- National Social Registry (NSR) and Farmer Registry — consume MDS at install time
-- Staff portal — consumes Geo API at runtime for address dropdowns
-- PBMS, Bridge, SPAR — consume partner and geo lookups at runtime
-- API Reference page for MDS (`api-reference.md`) — endpoint details
-- Versions page for chart and image version history
+- Partner Management (MDS explicitly holds no partner records; Partner Management is a separate service)
+- Approval Workflow Engine (AWE) — optional integration for change-control routing
+- Audit Manager — receives every change event and API call log from MDS
+- IAM — enforces per-staff-member access rules and authentication
+- PostgreSQL — backing data store
+- Object store — optional, referenced in the deployment diagram
+- `commons-services` Helm chart — the deployment vehicle for MDS
+- Country Packs — the data seeding mechanism for a fresh MDS deployment
+- Registries — primary internal consumers of MDS reference data
 
 ## Notes for synthesis
 
-- The README explicitly delegates country-pack details to a separate Country Data Architecture page; any entity page for MDS should link there rather than restating pack mechanics.
-- The install-time vs runtime dependency distinction for registries is load-bearing for understanding resilience: registries do not need MDS online to process registrations after initial seeding.
-- The `commons-services` packaging constraint is an important operational gotcha — a new MDS release is invisible to deployments until `commons-services` picks it up.
+- The "one deployment per country" constraint is architecturally significant for multi-country deployments and should be surfaced in any entity page for MDS.
+- The immutability of entry codes and P-codes is a strong invariant that entity and concept pages about data governance should capture.
+- The relationship between MDS and Country Packs (packs are the only data-entry path) is a non-obvious constraint that synthesis should propagate.
+- The Staff API vs Public API split, and the per-staff-member IAM access rules, suggest a nuanced permission model worth capturing in an entity page.
+- MDS is described as sector-generic (social protection, agriculture, health); synthesis should avoid framing it as social-protection-only.

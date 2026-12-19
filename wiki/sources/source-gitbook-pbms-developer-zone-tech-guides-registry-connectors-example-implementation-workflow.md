@@ -1,25 +1,21 @@
 ---
-title: 'PBMS Registry Connector: Example Implementation Workflow'
+title: 'PBMS Registry Connectors: Example Implementation Workflow'
 type: source
 slug: >-
   source-gitbook-pbms-developer-zone-tech-guides-registry-connectors-example-implementation-workflow
 sources:
   - >-
     gitbook/pbms/developer-zone/tech-guides/registry-connectors/example-implementation-workflow.md
-related:
-  - entity-farmer-registry
-  - entity-openg2p-deployment
-  - entity-pbms
+related: []
 tags:
   - pbms
-  - registry-connector
-  - background-tasks
+  - registry-connectors
   - developer-guide
-  - extensibility
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - implementation
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 933f7bc64b6872e49c195dc35ce37ac3ec2f8ee1118089e6258b9e593006f9ef
+source_hash: b152e4fa36487a9535ca3f0d3da07dc45e40e69a6164e4424c311eeedbb98655
 source_urls:
   - >-
     https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides/registry-connectors/example-implementation-workflow
@@ -30,48 +26,46 @@ GitBook page at `gitbook/pbms/developer-zone/tech-guides/registry-connectors/exa
 
 ## Summary
 
-This source documents the step-by-step workflow for implementing a custom registry connector in PBMS, using `RegistryFarmer` as a concrete reference implementation. The pattern requires subclassing `RegistryInterface`, registering the new class in `RegistryFactory`, defining registry-specific Pydantic schemas and SQLAlchemy models, and updating the migration script. The interface contract exposes eleven methods covering summary retrieval (sync and async), eligibility/entitlement statistics computation, registrant lookup, search, and SQL utility builders. After implementation, the custom adapter is packaged as a Docker image following the PBMS Background Tasks deployment standard.
+This document is a prescriptive seven-step walkthrough for adding a new register type to the `pbms-connectors` repo, using a `student` register as the running example. The shipped `farmer`, `household`, and `disability` registers follow the same pattern. Each step touches a distinct layer: enum declaration, SQLAlchemy model and Pydantic schema, summary statistics model and computation mixin, DB and DCI connector classes, the central register registry dict, Helm chart values and Rancher questions, and finally the build/deploy pipeline. A CI test (`test_register_config.py`) enforces that the enum, `registers.py`, `values.yaml`, and `questions.own.yaml` all agree, preventing partial implementations from reaching CI.
 
 ## Key claims
 
-- Custom registry connectors subclass `RegistryInterface` and must implement all abstract methods including summaries, searches, and entitlement computations.
-- `RegistryFactory.get_registry_class()` dispatches to the correct connector class by `G2PRegistryType` enum value; adding a new registry type requires an `elif` branch in this factory.
-- Registry-specific summary schemas extend `BeneficiaryListSummaryPayload`; registry-specific summary models extend the `BeneficiaryListSummary` SQLAlchemy base, inheriting common fields automatically.
-- All new models must be registered in `migrate.py` to ensure database migration coverage.
-- Registry view models (`G2PFarmerRegistry` extending `G2PRegistry`) map to actual table names in the registry database via `__tablename__`.
-- `registry_type.py` is the canonical location for all target model mappings.
-- The interface provides SQL utility methods (`construct_*_sql_query`) that return `TextClause` objects; connectors call these rather than writing raw SQL inline.
-- `get_registrants_by_ids` uses `yield_per(500)` chunked loading for performance on large datasets.
-- `get_is_registant_entitled` validates that the caller-supplied SQL starts with `SELECT` before executing it dynamically.
-- `search_beneficiaries` builds dynamic SQL with pagination and applies caching.
-- `compute_eligibility_statistics` uses NumPy for percentile and mean computations.
-- Deployment of a custom adapter requires building a custom Docker image following the PBMS Background Tasks Docker creation guide.
+- A new register requires additions in two enum files (`models/enum.py` and `odoo/g2p_registry_type_addon/models/registry_type.py`); the string values must match exactly.
+- The Odoo-side enum also requires a mapping entry in `G2PTargetModelMapping.MODEL_MAPPING` linking the type string to an Odoo model name (e.g. `"student": "g2p.register.students"`).
+- The SQLAlchemy model extends `G2PRegistry` and defines the table/view columns; the `db` connector selects every column declared on the model.
+- Each register has two connector classes: `RegistryDB` (backed by SQLAlchemy model) and `RegistryDCI` (backed by a `flat()` mapper from DCI record to column names); both are mixed with a register-specific `Summaries` mixin.
+- The `flat()` static method on the DCI class maps incoming DCI record fields onto the same column names used by the DB model, ensuring eligibility domains work identically across both connector types.
+- Summary statistics extend `BeneficiaryListSummary`; the summary model must be registered in `migrate.py`'s `get_models()` so its table is created in the bg-task database.
+- Helm chart integration requires two environment variables per register (`REGISTRY_ADAPTERS_<TYPE>_CONNECTOR` and `REGISTRY_ADAPTERS_<TYPE>_CONNECTION_STRING`) added to the shared `registryAdapterEnv` block used by Celery workers and the staff portal API.
+- Merging to `develop` automatically builds and publishes `openg2p-pbms-odoo`, `openg2p-pbms-celery`, and `openg2p-pbms-staff-api` images plus the `openg2p-pbms` chart as `0.0.0-develop.<n>`.
+- `test/test_register_config.py` fails CI if the two enums, `registers.py`, `values.yaml`, and `questions.own.yaml` are inconsistent.
 
 ## Terminology introduced
 
-- **RegistryInterface** — the abstract base class all registry connectors must implement in PBMS.
-- **RegistryFarmer** — the reference custom implementation of `RegistryInterface` for a Farmer Registry data source.
-- **RegistryFactory** — factory class that maps `G2PRegistryType` enum values to concrete `RegistryInterface` implementations.
-- **G2PRegistryType** — enum whose values identify registry types (e.g., `FARMER`) used as dispatch keys in `RegistryFactory`.
-- **BeneficiaryListSummaryPayload** — base Pydantic schema that registry-specific summary payloads extend.
-- **BeneficiaryListSummary** — base SQLAlchemy model for persisting beneficiary list summary statistics; extended per registry type.
-- **G2PRegistry** — base SQLAlchemy model for registry view records; extended per registry type with registry-specific fields.
-- **registry_type.py** — module housing all target model mappings for registry connectors.
-- **BGTaskException / BGTaskErrorCodes** — exception and error-code types used when an invalid registry type is requested.
-- **TextClause** — SQLAlchemy type returned by the interface's SQL utility methods.
+- **G2PRegistryType** — Python enum that lists all supported register types; must be kept in sync between the connector package and the Odoo add-on.
+- **G2PTargetModelMapping.MODEL_MAPPING** — Odoo-side dict mapping registry type string to Odoo model dotted name.
+- **RegistryDB / RegistryDCI** — base classes for the two connector flavours (direct database vs. DCI API); each register subclasses both.
+- **`flat()` method** — static method on a `RegistryDCI` subclass that maps a DCI record dict to the register's column-name dict, normalising field access across connector types.
+- **`Summaries` mixin** — per-register mixin class (e.g. `StudentSummaries`) that provides `get_summary`, `get_summary_sync`, `compute_eligibility_statistics`, and `compute_entitlement_statistics`.
+- **BeneficiaryListSummary** — base SQLAlchemy model for per-register summary statistics stored in the bg-task database.
+- **registryAdapterEnv** — Helm values block shared by Celery workers and the staff portal API, holding per-register connector and connection-string env vars.
+- **`test_register_config.py`** — CI guard that asserts the register is consistently declared across all four config artefacts.
 
 ## Cross-references
 
-- PBMS (Programme and Beneficiary Management System) — the parent system this connector framework belongs to.
-- PBMS Background Tasks — the deployment component that runs registry connector logic; custom adapters are packaged as extensions to this component.
-- Farmer Registry — the external registry data source used as the reference example.
-- PBMS Docker creation guide — referenced for packaging a custom adapter as a Docker image.
-- `openg2p-bg-task-registry-adapters` — the PBMS extension package where registry connector implementations live.
-- `openg2p-bg-task-models` — upstream package providing the `BeneficiaryListSummary` and related base models.
+- pbms-connectors repository (`github.com/OpenG2P/pbms-connectors`)
+- PBMS Registry Adapters extension (`extensions/registry-adapters/`)
+- Registry Database Contract (referenced as `../registry-database-contract.md`)
+- Key Components guide (referenced as `key-components.md`)
+- Registry Add-ons (referenced as `../registry-addons/README.md`)
+- Odoo g2p_registry_type add-on (`odoo/g2p_registry_type_addon/`)
+- Helm chart `openg2p-pbms` (`helm/openg2p-pbms/`)
+- Farmer, Household, and Disability registers as reference implementations
+- Celery workers, staff portal API, and `openg2p-pbms-odoo` images as deployment targets
 
 ## Notes for synthesis
 
-- The source is a developer how-to; it does not describe the production deployment topology or how connectors are selected at runtime beyond the factory pattern.
-- The `get_is_registant_entitled` method accepts a caller-supplied SQL string and validates only that it starts with `SELECT` — synthesis passes covering security or SQL injection risk should note this as a potential surface.
-- The source uses `get_is_registant_entitled` (missing second 't' in "registrant") — this appears to be a typo in the codebase itself, not the source document; worth flagging if an entity page for PBMS Background Tasks is written.
-- No mention of how the registry database connection (`sr_session`) is provisioned or what credentials/config drives it — a gap for any entity page covering PBMS Background Tasks deployment.
+- The document cross-references two other pages in the same tech-guide tree (`registry-database-contract.md` and `key-components.md`) that should be ingested to complete the picture of the connector contract.
+- The Odoo integration step is explicitly deferred to the Registry Add-ons page; entity pages for the Odoo add-on layer should reference that doc.
+- The pattern described here (enum + model + schema + summary + DB class + DCI class + registers dict + Helm) is a fixed six-layer contract — any entity page for the registry-adapters component should capture this layered structure as its extension pattern.
+- The `flat()` method is architecturally significant: it is the seam that makes eligibility logic connector-agnostic; worth surfacing in any concept page on registry integration or eligibility computation.

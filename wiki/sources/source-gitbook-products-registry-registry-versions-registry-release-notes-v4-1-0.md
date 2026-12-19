@@ -7,7 +7,7 @@ sources:
   - gitbook/products/registry/registry/versions/registry-release-notes-v4.1.0.md
 related:
   - entity-farmer-registry
-  - entity-iam-service
+  - entity-iam
   - entity-registry-platform
 tags:
   - registry

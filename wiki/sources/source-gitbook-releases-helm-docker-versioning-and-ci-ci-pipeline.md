@@ -1,66 +1,69 @@
 ---
-title: CI Pipeline — OpenG2P Centralised Build/Publish Workflow
+title: CI Pipeline — Helm/Docker Versioning and CI
 type: source
 slug: source-gitbook-releases-helm-docker-versioning-and-ci-ci-pipeline
 sources:
   - gitbook/releases/helm-docker-versioning-and-ci/ci-pipeline.md
 related: []
 tags:
-  - ci
+  - ci-cd
   - github-actions
   - docker
   - helm
   - versioning
   - openg2p-packaging
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: d0af77b4f7e96eaccb88ae3676ca8b0fb18ad1df2b6f82638d7cc0073b09d384
+source_hash: d18b4df288fc48cc4ae127171ea1e3a244db6c2d3833f90adbc4bd4852ec5dbc
 source_urls:
   - >-
     https://docs.openg2p.org/latest/releases/helm-docker-versioning-and-ci/ci-pipeline
 ---
 ## Origin
 
-GitBook page at `gitbook/releases/helm-docker-versioning-and-ci/ci-pipeline.md`, part of the OpenG2P releases / CI-versioning documentation section.
+GitBook page at `releases/helm-docker-versioning-and-ci/ci-pipeline.md` in the openg2p-documentation repository.
 
 ## Summary
 
-All build, versioning, promotion, and publish logic for OpenG2P services is centralised in a single reusable GitHub Actions workflow inside the `openg2p-packaging` repository. Each service repo carries only a thin (~40-line) caller stub that declares the images and chart it owns; the stub contains no versioning logic. The pipeline runs four jobs in sequence: `version` (derive one version from the git ref), `images` (build-or-promote per image in a matrix), `chart` (inject version and tags, package and publish the Helm chart), and `changelog` (AI-summarised release notes). On a release tag, images are promoted by digest retag rather than rebuilt, guaranteeing the shipped artefact is bit-for-bit identical to the tested one. Policy changes are distributed to every repo and every branch by moving the `@v1` moving tag in `openg2p-packaging`, with no PRs required in service repos.
+All CI/CD logic for building, versioning, and publishing OpenG2P services lives in a single reusable GitHub Actions workflow in the `openg2p-packaging` repository. Individual service repos carry only a thin ~40-line caller stub that declares what images and charts the repo contains, with no versioning logic. The pipeline runs four jobs — version derivation, image build/promote (matrix), chart packaging and publication, and changelog generation — all using one version for a given commit. Three core guarantees are enforced: immutable versions are never overwritten, releases are retagged (not rebuilt) from already-tested images, and build inputs (git-ref build-args) are resolved to SHA pins before the build, making re-runs on the same commit a no-op.
 
 ## Key claims
 
-- All CI logic lives once in `openg2p-packaging` as a reusable GitHub Actions workflow; service repos hold only a stub that `uses: openg2p/openg2p-packaging/.github/workflows/build-publish.yml@v1`.
-- The `version` job runs `derive-version.sh` and emits a single version string consumed by all subsequent jobs.
-- The `images` job is a matrix (one job per declared Docker image); on develop/RC/feature it builds and pushes with an immutable tag plus a moving alias (e.g. `develop`); on a release tag it promotes the existing digest via `docker buildx imagetools create` without rebuilding.
-- The `chart` job injects the version via `helm package --version/--app-version` and image tags via `yq`, stamps the commit into chart annotations, and publishes to `openg2p-helm` gh-pages.
-- Immutable version artefacts (image or chart) are never overwritten — both jobs check for an existing artefact and fail rather than clobber.
-- Build-args that are git refs are resolved to commit SHAs before the build and recorded as OCI labels (`org.openg2p.pin.<arg>`), making builds reproducible from the same commit.
-- The workflow has no per-artifact path filters — every push produces the full set (images + chart + changelog) at one version, preventing image/chart drift.
-- `v1` is a moving major tag; advancing it in `openg2p-packaging` rolls new policy to every repo and branch on their next push without PRs.
-- Immutable pegs (`v1.x.y`) are kept forever to allow rollback or selective pinning.
-- The caller stub exists per-branch but is effectively static; structural changes (new image, moved chart) are the only reason to update it.
+- All pipeline logic is centralised in `openg2p-packaging`; service repos hold only a stub caller that rarely changes.
+- The `version` job runs `derive-version.sh` and produces a single version string all other jobs consume.
+- The `images` job builds on develop/RC/feature pushes with two tags (immutable version + moving alias), and on release tags it **promotes** an existing digest via `docker buildx imagetools create` rather than rebuilding.
+- The `chart` job injects the version and image tags via `yq`, packages with `helm package`, and publishes to the `openg2p-helm` gh-pages index.
+- Immutability is enforced: both image and chart steps check for an existing artifact and fail rather than overwrite.
+- Build-arg git refs are resolved to SHAs before the build, so two builds of the same commit produce the same image; the SHA is recorded as an OCI label (`org.openg2p.pin.<arg>`).
+- The pipeline has no path filters — any push builds the complete set (images + chart + changelog); splitting image vs chart triggers is explicitly forbidden.
+- The reusable workflow is pinned via `@v1`, a moving major tag; moving `v1` in `openg2p-packaging` rolls the new policy to every repo and every branch on its next push with no PR required.
+- Immutable `v1.x.y` pegs are kept forever for rollback or pinning purposes.
+- The caller stub lives per-branch but contains no logic; policy changes go through `@v1`, not the stub.
 
 ## Terminology introduced
 
-- **Reusable workflow** — a GitHub Actions workflow in `openg2p-packaging` that is called by stubs in service repos via `uses:`.
-- **Caller stub** — the thin per-service-repo workflow file that declares images, chart, and pins but contains no logic.
-- **Promote (image)** — a retag of an existing digest via `docker buildx imagetools create`, used on release tags to ship exactly what was tested.
-- **Moving major tag (`@v1`)** — a mutable git tag in `openg2p-packaging` that points to the latest compatible pipeline version; advancing it propagates policy to all callers.
-- **Immutable peg (`v1.x.y`)** — a permanent point-in-time tag for rollback or selective pinning.
-- **`org.openg2p.pin.<arg>` label** — OCI image label recording the resolved SHA of a build-arg that was a git ref.
+- **openg2p-packaging** — the central repository that holds the reusable GitHub Actions workflow, versioning scripts, and changelog tooling.
+- **caller stub** — the ~40-line `.github/workflows/build-publish.yml` in each service repo that invokes the reusable workflow and declares that repo's images and chart; carries no versioning logic.
+- **reusable workflow** — the GitHub Actions `workflow_call` workflow in `openg2p-packaging` that all service repos reference.
+- **promote (image)** — retag an existing tested image digest to a release tag using `docker buildx imagetools create`, without rebuilding; guarantees the released image is bit-for-bit the tested one.
+- **`@v1` tag** — a moving major tag in `openg2p-packaging`; advancing it instantly rolls updated pipeline policy to all repos and branches.
+- **`v1.x.y` peg** — an immutable point release of the reusable workflow used for rollback or stable pinning.
+- **`org.openg2p.pin.<arg>` label** — OCI image label recording the SHA a git-ref build-arg was resolved to at build time.
+- **derive-version.sh** — the versioning policy script in `openg2p-packaging`; called by the `version` job.
 
 ## Cross-references
 
-- `openg2p-packaging` repository (GitHub) — hosts the reusable workflow, `derive-version.sh`, changelog scripts, and `ci/changelog/config.yml`.
-- `openg2p-helm` gh-pages — Helm chart repository receiving packaged `.tgz` files.
-- Docker Hub (`openg2p/*`) — image registry receiving built and promoted images.
-- Versioning strategy page (`README.md` in the same GitBook section) — describes how `derive-version.sh` maps git refs to version strings.
-- Changelogs page (`changelogs.md` in the same section) — details the AI changelog job.
-- Onboarding page (`onboarding-a-new-repo.md`) — covers the procedure for moving the `v1` tag and the compatibility rule.
+- openg2p-packaging repository (GitHub: openg2p/openg2p-packaging)
+- openg2p-helm Helm chart repository (gh-pages)
+- Docker Hub (openg2p/* organisation)
+- Changelogs page (`releases/helm-docker-versioning-and-ci/changelogs.md`)
+- Versioning strategy README (`releases/helm-docker-versioning-and-ci/README.md`)
+- Onboarding a new repo guide (`releases/helm-docker-versioning-and-ci/onboarding-a-new-repo.md`)
 
 ## Notes for synthesis
 
-- The "release is a retag, not a rebuild" guarantee is architecturally significant: it means tagging an un-built commit is a hard failure, not a silent risk. Entity or concept pages covering the release process should surface this constraint prominently.
-- The deliberate absence of path filters is a design decision worth capturing in any CI/CD concept page — it trades build speed for artefact coherence.
-- The `@v1` rolling-policy mechanism is an unusual pattern (policy changes without PRs to callers); any comparison or concept page on OpenG2P's CI should flag it as a key operational lever and risk point.
+- The "release is a retag, not a rebuild" guarantee has an important corollary: tagging an unbuilt commit fails with an error — synthesis of entity CI/release pages should capture this constraint.
+- The no-path-filter policy is a deliberate architectural choice explained here (prevents image/chart version drift); entity pages covering CI should reference this rationale.
+- The `@v1` moving-tag mechanism means pipeline policy changes are fleet-wide and instant — relevant to any entity page discussing deployment or release cadence.
+- The re-run idempotency property (same commit → no-op) and its boundary condition (picking up a moved branch requires a new commit, even an empty one) are operationally important and not obvious from the code.

@@ -4,56 +4,50 @@ type: source
 slug: source-gitbook-platform-platform-services-partner-management-versions
 sources:
   - gitbook/platform/platform-services/partner-management/versions.md
-related:
-  - entity-g2p-bridge
-  - entity-partner-management
+related: []
 tags:
   - partner-management
   - versioning
-  - releases
-  - helm
-  - docker
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - platform-services
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: f6febcd41136fe707129f5073f35a76a1d6c35071f2adf580b6ab04badf604f9
+source_hash: bdcda537ee8eb492a366837ab0f91e878cffe2a20cce7a0cf4e1f946def71e8d
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/partner-management/versions
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/partner-management/versions.md` — the version history for the OpenG2P Partner Management service.
+GitBook page at `gitbook/platform/platform-services/partner-management/versions.md` — the version history and release index for the OpenG2P Partner Management service.
 
 ## Summary
 
-The Partner Management service is a single repository (`OpenG2P/partner-management`) that co-locates source code, Docker images, and the Helm chart. As of July 2026 only a `develop` pre-release exists (`0.0.0-develop.N`), with three runtime images: `partner-management-staff-portal-api`, `partner-management-partner-api`, and `partner-management-staff-portal-ui`. Tagged semantic-version releases are anticipated but none have been cut yet. The service is described as a shared platform service consumed by all OpenG2P modules, which fetch partner public keys from the single `partner-api` and use the single staff portal for partner onboarding and key rotation.
+Partner Management ships all its artefacts — source code, Docker images, and Helm chart — from a single repository (`partner-management`). Three Docker images are produced (`partner-management-staff-portal-api`, `partner-management-partner-api`, `partner-management-staff-portal-ui`) and all carry the same version as the chart. The page points to a live changelog at `openg2p.github.io/versions/partner-management/CHANGELOG.html` and to a cross-component version index at `openg2p.github.io/versions`. It also asserts the platform-service model: Partner Management is one shared instance across all OpenG2P modules (g2p-bridge, consent-manager, and others), with every module fetching partner public keys and access policies from the single `partner-api` and admins managing onboarding, key rotation, and policy changes through the single staff-portal.
 
 ## Key claims
 
 - All Partner Management artefacts (source, Docker images, Helm chart) live in one repository: `github.com/OpenG2P/partner-management`.
-- The `develop` branch carries Helm chart version `0.0.0-develop.<run-number>`; Docker images on that branch are tagged with the branch name.
-- Tagged releases will carry semantic versions on both the git tag and published artefacts.
-- As of 03-Jul-2026 there is only one version row: `0.0.0-develop.N`, marked "Initial version. WIP."
-- The three runtime components are `partner-management-staff-portal-api`, `partner-management-partner-api`, and `partner-management-staff-portal-ui`.
-- Partner Management is a single shared platform service: all OpenG2P modules (e.g. g2p-bridge, consent-manager) fetch partner public keys from the one `partner-api`.
-- Admins onboard partners and rotate keys through the single staff portal.
+- Three Docker images are versioned together: `partner-management-staff-portal-api`, `partner-management-partner-api`, `partner-management-staff-portal-ui`.
+- Versioning follows the shared Helm & Docker Versioning Strategy and CI described at `releases/helm-docker-versioning-and-ci/README.md`.
+- Partner Management is a single, shared platform service — not deployed per module.
+- All OpenG2P modules fetch partner public keys and access policies from the one `partner-api`.
+- Admins onboard partners, rotate keys, and change policies through the one staff-portal.
+- The full component breakdown is documented in the Technical Architecture page (`technical-architecture.md` sibling page).
 
 ## Terminology introduced
 
-- **partner-api** — the shared API endpoint from which all OpenG2P modules fetch partner public keys.
-- **staff-portal** — the admin interface for onboarding partners and rotating keys.
-- `0.0.0-develop.N` — the Helm chart versioning convention for in-progress develop-branch builds, where `N` is the CI run number.
+- **partner-api** — the single shared API endpoint from which all OpenG2P modules retrieve partner public keys and access policies.
+- **staff-portal** — the single shared admin interface for partner onboarding, key rotation, and policy changes.
 
 ## Cross-references
 
-- Partner Management repository (`OpenG2P/partner-management`)
-- Technical Architecture page for Partner Management (referenced as `technical-architecture.md`)
-- g2p-bridge (referenced as a consumer of partner-api)
-- Consent Manager (referenced as a consumer of partner-api)
+- Partner Management repository (`github.com/OpenG2P/partner-management`)
+- Helm & Docker Versioning Strategy and CI (releases section of OpenG2P documentation)
+- Technical Architecture page for Partner Management (sibling gitbook page)
+- g2p-bridge (module that consumes Partner Management)
+- consent-manager (module that consumes Partner Management)
 
 ## Notes for synthesis
 
-- The service is explicitly still WIP with no stable release; entity pages should note this is pre-release as of July 2026.
-- The "single shared service" framing is architecturally significant — partner key management is not replicated per-module but centralised. Worth capturing in an entity page for Partner Management.
-- The Technical Architecture page (`technical-architecture.md`) is the canonical source for component breakdown and should be ingested alongside this page.
+The page explicitly states Partner Management is a single shared platform service, which is architecturally significant — entity pages for modules like g2p-bridge and consent-manager should reflect that they depend on a shared Partner Management instance rather than deploying their own. The three-image, single-version model is a useful signal for the entity page's deployment shape section.

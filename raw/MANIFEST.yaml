@@ -44,6 +44,7 @@ sources:
       - use-cases/README.md
       - blogs/README.md
       - license.md
+      - open-agri-stack/README.md
 
   # ---------------------------------------------------------------------------
   # OpenG2P repositories (GitHub)
@@ -55,24 +56,67 @@ sources:
     # Repos to skip (in addition to archived/private which are auto-skipped).
     deny:
       - .github
-      # Superseded by `iam-service` (the current IAM repo). Denied so a broadened
+      # Superseded IAM repos (the current one is `iam`). Denied so a broadened
       # allow-list can never re-ingest these stale duplicates.
       - openg2p-iam-service
       - openg2p-iam-service-deployment
     # Only repos to include. Empty list means "include all that pass deny + auto filters".
-    allow: 
+    # Scanned 2026-12-19: every live, public, non-fork repo that carries
+    # product/platform knowledge. All OpenG2P repos are on GitHub now (the
+    # GitLab source was removed). Private repos are auto-skipped by the
+    # ingester — they are country deployments and must not surface in the
+    # public advisor. Deliberately excluded public repos: .github,
+    # openg2p-documentation (ingested via the gitbook source), g2p-wiki and
+    # g2p-advisor (this tooling), openg2p-data (data dumps), and the gen-1
+    # Odoo repos openg2p-registry / openg2p-program (legacy).
+    allow:
+      # Registry platform and registries
       - registry-platform
       - farmer-registry
       - national-social-registry
-      - openg2p-deployment
-      - openg2p-commons-deployment
-      - openg2p-helm
-      - openg2p-odoo-commons
-      - openg2p-fastapi-commons
-      - postgres-init
-      - openg2p-staff-portal-ui
+      - disability-registry
+      - spa-registry
+      - registry-connector
+      # Agri Stack
+      - open-agri-stack
+      - agents-registry
+      - live-stock-registry
+      - crop-sown-registry
+      # Programme management and payments
+      - pbms
+      - pbms-connectors
+      - g2p-bridge
+      - g2p-bridge-connectors
+      - spar
+      # Platform services
+      - iam
+      - consent-manager
+      - audit-manager
+      - awe
+      - partner-management
+      - master-data-service
+      - id-generator
+      - notifications
+      - verifiable-credentials
+      - g2p-insights
+      - bene-360-api
+      - janai-grm
+      - mock-id-system
+      # UI, identity and shared libraries
+      - staff-portal
+      - catalogue-customisations
       - keycloak-init
-      - iam-service
+      - keycloak-themes
+      - openg2p-fastapi-common
+      - openg2p-odoo-commons
+      # Deployment, packaging and releases
+      - commons
+      - openg2p-helm
+      - openg2p-deployment
+      - openg2p-developer
+      - openg2p-packaging
+      - postgres-init
+      - versions
 
     # Files to extract per repo (glob patterns, anchored at repo root).
     extract_globs: &repo_globs
@@ -106,36 +150,6 @@ sources:
       - "**/controllers/**/*.{ts,js,java,py,go}"
       - "**/routes/**/*.{ts,js,java,py,go}"
       - "**/handlers/**/*.{ts,js,java,py,go}"
-
-  # ---------------------------------------------------------------------------
-  # OpenG2P repositories (GitLab)
-  # ---------------------------------------------------------------------------
-  - id: gitlab_repos
-    kind: gitlab_group
-    description: OpenG2P repositories hosted on GitLab (gitlab.com/openg2p and its subgroups). Same structural-file extraction as the GitHub source; ingested into the same raw/repos/ tree so synthesis treats both hosts identically. Public repos need no auth; set GITLAB_TOKEN for private ones.
-    # Top-level GitLab group path. Subgroups are included automatically.
-    group: openg2p
-    # Repos to skip, by project path (the last path segment).
-    deny: []
-    # Repos to include, by project path. Empty list = all public, non-archived
-    # projects in the group (incl. subgroups).
-    # IMPORTANT: a repo must NOT appear in both this list and the GitHub `repos`
-    # allow-list above — GitLab ingests second and would overwrite the GitHub
-    # copy in raw/repos/<name>/. Put each repo under exactly one host.
-    allow:
-      - consent-manager
-      - g2p-bridge-connectors
-      - g2p-bridge
-      - pbms
-      - spar
-      - partner-management
-      - audit-manager
-      - charts
-      - master-data-service
-      - awe
-      - id-generator
-    # Same structural globs as the GitHub source (shared via YAML anchor).
-    extract_globs: *repo_globs
 
   # ---------------------------------------------------------------------------
   # Google Drive — auto-discovered from gitbook content

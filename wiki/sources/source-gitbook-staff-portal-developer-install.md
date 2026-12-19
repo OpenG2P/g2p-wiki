@@ -5,8 +5,8 @@ slug: source-gitbook-staff-portal-developer-install
 sources:
   - gitbook/staff-portal/developer-install.md
 related:
-  - entity-iam-service
-  - entity-iam-service
+  - entity-iam
+  - entity-iam
   - entity-openg2p-staff-portal-ui
 tags:
   - staff-portal

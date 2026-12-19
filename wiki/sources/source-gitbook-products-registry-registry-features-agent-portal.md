@@ -1,5 +1,5 @@
 ---
-title: Agent Portal — Registry Feature
+title: Agent Portal (Registry Feature)
 type: source
 slug: source-gitbook-products-registry-registry-features-agent-portal
 sources:
@@ -9,73 +9,75 @@ tags:
   - registry
   - agent-portal
   - verifiable-credentials
-  - vc-issuance
   - iam
   - keycloak
-  - bff
-created: 2026-09-13T00:00:00.000Z
-updated: 2026-09-13T00:00:00.000Z
+  - vc-issuance
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: f80dfbb2fac6758a897e81c05384bff2e3e159ccbb635059c46a3b019a8d7d95
+source_hash: 9e9a8097978aff82aa940418b804357d03c4ab6fac3415bc43bc36b4b325579f
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/features/agent-portal
 ---
 ## Origin
 
-GitBook page at `products/registry/registry/features/agent-portal.md` in the OpenG2P documentation repository.
+GitBook page at `gitbook/products/registry/registry/features/agent-portal.md` in the OpenG2P documentation repo, describing the Agent Portal as a Registry Platform feature for field agents.
 
 ## Summary
 
-The Agent Portal is a second staffed surface on the Registry Platform, distinct from the Staff Portal, designed for field agents who serve citizens at a counter. It authenticates against a separate Keycloak `agent` realm, keeping agent and staff accounts completely isolated. The portal is off by default (`agentPortalApi.enabled` / `agentPortalUi.enabled`) and ships two initial capabilities: Verifiable Credential issuance (a three-step flow: beneficiary ID look-up, beneficiary eSignet authentication, and credential issue via Inji Certify) and VC verification (client-side QR decoding, server-side signature check, verdict display). Its landing page is a task-card list so new capabilities can be added without restructuring the application. Authentication follows the same Backend-For-Frontend pattern as the Staff Portal, with httpOnly cookies prefixed (`agent-X-*`) to avoid collision with staff cookies on the shared parent domain.
+The Agent Portal is a second staffed surface on the Registry Platform, distinct from the Staff Portal, designed for field agents issuing or verifying Verifiable Credentials to citizens at a counter. It is disabled by default in the platform helm chart (`agentPortalApi.enabled`, `agentPortalUi.enabled`) and must be explicitly enabled per deployment. Agents authenticate against a dedicated Keycloak `agent` realm, isolated from the `staff` realm to enforce a strict permission boundary. Authentication follows the same Backend-For-Frontend (BFF) pattern as the Staff Portal, with the browser holding only httpOnly cookies and an IAM service (`iam-agent-portal-api`) owning the OIDC client and token lifecycle. The portal currently ships three capabilities — Issue Verifiable Credentials (printed), Issue to a Mobile Wallet, and Verify Verifiable Credentials — but is designed as a generic task-card launcher so new capabilities can be added without restructuring the application.
 
 ## Key claims
 
-- The Agent Portal is off by default; both API and UI are gated by `agentPortalApi.enabled` and `agentPortalUi.enabled` helm values.
-- Agents authenticate against Keycloak realm `agent`, using confidential client `agent-portal`; staff use realm `staff` and client `staff-portal`. Neither account grants access to the other portal.
-- The `agent` realm and its confidential client are created by `commons-services`' `keycloak-init`; `keycloak-init` does not reset passwords or reconcile roles onto existing clients — roles added after realm creation must be added directly in Keycloak.
-- The portal uses a Next.js BFF: the browser holds no token; httpOnly cookies are set by `iam-agent-portal-api` after completing the PKCE code exchange with Keycloak.
-- Agent portal cookies are prefixed `agent-X-*` (controlled by `IAM_AGENT_AUTH_COOKIE_PREFIX`) to prevent silent token overwrite when both portals share a parent cookie domain; both IAM and Agent Portal API must use the same prefix.
-- Sign-out is RP-initiated OIDC logout; if `global.agentPortalHostname` does not match the registry's actual agent UI host, logout breaks silently (login still works because it routes through the IAM callback).
-- Permissions are resolved by the staff IAM API's `/user-access/*` endpoint, not a separate agent-specific service; two things must align: `resource_access['agent-portal']` roles in the token and an IAM application registered with mnemonic `agent-portal`.
-- The two credential-related permissions are deliberately separate: `register:issue_credential` and `register:verify_credential` represent different risk levels.
-- VC issuance is a three-step atomic screen: beneficiary ID look-up, beneficiary eSignet authentication (the subject returned is checked against `foundational_id`), and claim push to Inji Certify + PDF render.
-- A registry can define multiple credential types via `vcDefinitions`; the agent picks the type before the look-up because the definition names the view used to resolve the beneficiary.
-- VC verification decodes the QR entirely in the browser (pdf.js + JS QR reader + PixelPass: Base45 → zlib → hex CWT); only the signed hex payload is sent to the server — the image is never uploaded.
-- Verification results are audited with their verdict (SUCCESS vs. forged/invalid).
-- The portal has three components: `agent-portal-ui` (Next.js + BFF), `agent-portal-api` (registry-domain service), and `iam-agent-portal-api` (IAM OIDC client for the agent realm). Variant registries rebuild `agent-portal-api` from the platform image with their own extension.
-- Adding a new agent capability requires: a permission on the `agent-portal` Keycloak client, API routes guarded by that permission, corresponding BFF proxy routes in the UI, and a landing-page card enabled by that permission — no change to the authentication model.
+- The Agent Portal ships with the Registry Platform and is inherited by all registry variants (Farmer Registry, National Social Registry, etc.); the Farmer Registry chart enables it.
+- It is disabled by default: `agentPortalApi.enabled` and `agentPortalUi.enabled` both default to false in the platform chart.
+- Agents authenticate in a Keycloak realm named `agent`, separate from the `staff` realm; an agent account grants nothing in the staff portal and vice versa.
+- The IAM confidential client for the agent portal is `agent-portal`, created by `commons-services` keycloak-init alongside the `staff` client; the registry chart adds only the demo agent user.
+- Cookie names are prefixed (`agent-X-Access-Token`, etc.) via `IAM_AGENT_AUTH_COOKIE_PREFIX` to prevent collision with the staff portal's cookies on the shared parent domain.
+- `global.agentPortalHostname` on the commons-services install must match the actual agent UI hostname in the registry chart (e.g. `fr-agent.<baseDomain>`); a mismatch does not break login but silently breaks sign-out only.
+- Verifiable Credential issuance is a three-step flow: (1) ID look-up to confirm an ACTIVE, eligible record; (2) beneficiary authentication via eSignet with the authenticated subject checked against the record's `foundational_id`; (3) claims push to Inji Certify, which builds and signs the credential and returns a printable PDF with a signed QR.
+- Multiple credential types (`vcDefinitions` list) are supported without code changes; the agent selects the type before look-up because the definition names the registry view used for resolution.
+- VC verification is performed client-side for QR decoding (pdf.js → JS QR reader → PixelPass Base45/zlib/hex CWT); only the signed hex payload is sent to the server — the image is never uploaded.
+- The Agent Portal API calls `verify-service` in-cluster to check the COSE signature against the issuer's ES256 key from Certify's JWKS endpoint.
+- Every verification is audited with its verdict.
+- Roles on the `agent-portal` Keycloak client are resolved into permissions by the staff IAM API's `/user-access/*` endpoint, requiring both the role in the token and an IAM application registered with mnemonic `agent-portal`.
+- `keycloak-init` does not reconcile roles onto an existing Keycloak client; a role added after initial setup must be added directly to the client in Keycloak.
+- Extending the portal requires: a new permission declared in `iam-register`, API routes on `agent-portal-api`, BFF proxy routes in the UI, and a landing-page card — no changes to the authentication model.
 
 ## Terminology introduced
 
-- **Agent Portal** — the field-agent-facing Registry Platform surface, distinct from the Staff Portal
-- **`agent` realm** — Keycloak realm exclusively for field agent accounts; separate from the `staff` realm
-- **`agent-portal` (Keycloak client)** — confidential OIDC client in the `agent` realm, owned by `iam-agent-portal-api`
-- **`iam-agent-portal-api`** — the IAM service component that acts as the OIDC confidential client for agent authentication
-- **`agentPortalApi.enabled` / `agentPortalUi.enabled`** — helm feature flags controlling whether the agent surface is deployed
-- **`IAM_AGENT_AUTH_COOKIE_PREFIX`** — configuration value that prefixes agent cookies (`agent-X-*`) to avoid collision with staff portal cookies
-- **`global.agentPortalHostname`** — helm value that must match the registry's real agent UI hostname; controls OIDC redirect URIs, CORS, and logout redirect
-- **`register:issue_credential` / `register:verify_credential`** — the two permissions for the portal's current capabilities, intentionally separate
-- **`vcDefinitions`** — list of credential type definitions (view, claim columns, Certify config, card SVG, QR label) that drive the VC issuance selector
-- **PixelPass** — client-side library used for Base45 → zlib → hex CWT decoding of VC QR codes during verification
-- **`iam-register` Job** — registry helm job that registers the `agent-portal` IAM application and declares its permissions
+- **Agent Portal** — the second staffed surface of the Registry Platform, for field agents performing counter-based tasks on behalf of citizens.
+- **BFF (Backend-For-Frontend)** — Next.js `/api/*` routes that proxy authenticated requests so the browser never holds a bearer token.
+- **`agent` realm** — the dedicated Keycloak realm for agent identities, separate from the `staff` realm.
+- **`iam-agent-portal-api`** — the IAM service that acts as OIDC confidential client for the `agent` realm.
+- **`agent-portal` client** — the Keycloak confidential client within the `agent` realm; also the mnemonic used when registering the IAM application.
+- **`IAM_AGENT_AUTH_COOKIE_PREFIX`** — environment variable that prefixes agent portal cookies to prevent collision with staff portal cookies on a shared domain.
+- **`vcDefinitions`** — the helm/config list of credential type definitions; each entry carries its own registry view, claim columns, Certify config, card SVG, and QR data label.
+- **`register:issue_credential`** — permission required to issue a Verifiable Credential (printed or wallet).
+- **`register:verify_credential`** — permission required to verify a presented Verifiable Credential.
+- **PixelPass** — client-side library that unwraps a QR's Base45-encoded, zlib-compressed, hex-encoded CWT payload during VC verification.
+- **`global.agentPortalHostname`** — commons-services helm value that must match the registry chart's actual agent portal hostname to ensure sign-out functions correctly.
 
 ## Cross-references
 
-- Registry Platform (product housing both Staff Portal and Agent Portal)
-- Staff Portal (the parallel back-office surface, same authentication design)
-- Keycloak (identity provider managing the `agent` realm)
-- commons-services / `keycloak-init` (creates the `agent` realm and client)
-- IAM module (provides `/user-access/*` permission resolution and `iam-agent-portal-api`)
-- Inji Certify (signs and builds the Verifiable Credential in the issuance flow)
-- eSignet (authenticates the beneficiary in step 2 of the VC issuance flow)
-- Verifiable Credential Issuance platform service (full design referenced)
-- VC Verification service (`verify-service`, resolves JWKS and checks COSE signature)
+- Registry Platform (the monorepo containing `agent-portal-ui`, `agent-portal-api`)
+- Staff Portal (the parallel staffed surface; same BFF authentication pattern)
+- IAM service (`iam-agent-portal-api`; also the staff IAM API whose `/user-access/*` resolves agent permissions)
+- Keycloak (`agent` realm, `staff` realm, `keycloak-init`)
+- commons-services (`keycloak-init` creates the realm and client)
+- Inji Certify (signs and builds Verifiable Credentials)
+- eSignet (beneficiary authentication in the VC issuance flow)
+- verify-service (in-cluster service that validates COSE signatures against Certify's JWKS)
+- Farmer Registry (the variant that enables the Agent Portal in its chart)
+- National Social Registry (another variant that inherits the Agent Portal)
+- VC Issuance platform service (linked design documentation)
+- Agent Portal API reference (linked developer-zone docs)
 
 ## Notes for synthesis
 
-- The `global.agentPortalHostname` misconfiguration footgun is worth surfacing in an operator-facing entity page or playbook: login succeeds but logout silently breaks, which will appear as a session management bug rather than a config error.
-- `keycloak-init` idempotency behaviour (no role reconciliation on existing clients, no password reset for existing users) is a recurring operational trap across multiple registry features — worth tracking as a cross-cutting pattern.
-- The claim that permissions are resolved via the staff IAM API (`/user-access/*` exists only there) is architecturally non-obvious and should be noted in any entity page for the IAM module or the Agent Portal API.
-- The VC type selector ordering constraint (type must be chosen before look-up, because the definition determines which view is queried) is a domain invariant worth preserving in any entity or flow page about VC issuance.
-- The image-never-uploaded invariant in VC verification is both a privacy guarantee and an audit trail property — worth noting in any security or privacy section of entity pages.
+- The sign-out misconfiguration hazard (`global.agentPortalHostname` mismatch) is non-obvious and high-impact — it fails silently at login time and only surfaces on logout. Entity synthesis for the Agent Portal or the commons-services chart should call this out explicitly.
+- The source states that `/user-access/*` exists only on the **staff** IAM API, not on `iam-agent-portal-api`. This cross-service dependency (agent portal using staff IAM's permission resolution) is architecturally notable and may not be obvious from component boundaries alone.
+- `keycloak-init` idempotency caveats (no password reset on existing users, no role reconciliation on existing clients) affect Day-2 operations and should surface in deployment/operations entity pages.
+- The ordering constraint in multi-VC-type issuance (type selected before look-up, not after) encodes a business rule that belongs in the VC Issuance concept or flow page, not just here.
+- The source cross-links to `platform/platform-services/vc-issuance/` pages for the full design; synthesis of a VC Issuance concept or flow page should draw from those sources as well.

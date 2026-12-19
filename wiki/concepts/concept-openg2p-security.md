@@ -9,7 +9,7 @@ related:
   - concept-audit-trail
   - concept-consent-enforcement
   - entity-audit-manager
-  - entity-iam-service
+  - entity-iam
   - entity-consent-manager
 tags:
   - security
@@ -36,7 +36,7 @@ OpenG2P's security posture rests on four pillars: third-party penetration testin
 - G2P Bridge API: 7 initial findings (1 high, 6 medium); all remediated and verified. See [[source-gdrive-pdf-1szuivgsq2bpnqk69al8r5h7vdwqri3nf]].
 - Assurance letter: [[source-gdrive-pdf-1iwgumdbj-rkff5o1u5f9kre1wgpiwy-6]].
 
-**IAM layer:** OIDC tokens from Keycloak with HttpOnly+Secure cookies, SameSite CSRF protection, strict CORS policies, and server-side refresh-token storage enabling explicit session revocation. Keycloak deployments can enforce brute-force lockout, MFA (OTP), and password complexity policies. See [[source-gitbook-identity-and-access-management-security-controls]] and [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security]].
+**IAM layer:** OIDC tokens from Keycloak with HttpOnly+Secure cookies, SameSite CSRF protection, strict CORS policies, and server-side refresh-token storage enabling explicit session revocation. Keycloak deployments can enforce brute-force lockout, MFA (OTP), and password complexity policies. See IAM security-controls doc (removed upstream) and [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security]].
 
 **Cryptographic data integrity:** The Consent Manager signs all consent receipts as JWS documents, making them self-verifying without a round-trip to the server. Partners are authenticated via signed JWS objects; the CM verifies against public keys held in Partner Management at validate-time. See [[source-gitbook-consent-management-design-security-and-trust]] and [[entity-consent-manager]].
 

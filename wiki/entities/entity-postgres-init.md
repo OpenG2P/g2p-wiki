@@ -11,14 +11,12 @@ related: []
 tags:
   - infrastructure
   - postgresql
-  - database
-  - init
-  - docker
-  - helm
   - kubernetes
-  - utility
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - helm
+  - bootstrapping
+  - devops
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
@@ -30,63 +28,60 @@ source_urls:
 ---
 ## Purpose
 
-`postgres-init` is a shared infrastructure utility that bootstraps a PostgreSQL database before any OpenG2P application module starts. It runs as a short-lived Docker container or Kubernetes Job: given connection credentials and a target DB/user name, it creates the database and user, grants full privileges, and exits. Because the script is idempotent, it can be re-run safely across environments and upgrades. Every OpenG2P module that needs its own PostgreSQL database is expected to invoke this initializer as a prerequisite step rather than bundling equivalent DB setup logic itself.
+`postgres-init` is a run-to-completion bootstrapping utility that provisions a PostgreSQL database and a scoped database user before any OpenG2P module starts up. Rather than embedding database-creation logic (which requires superuser credentials) inside application containers, every module delegates this one-time setup to this shared initializer. It runs as a Docker container or Kubernetes Job, connects to an existing PostgreSQL server with superuser credentials, creates the target database and user if they do not already exist, grants full privileges, and exits. The script is idempotent: re-running it against an already-provisioned server is a no-op.
 
 ## Public surface
 
-There is no HTTP surface. The entire interface is the container's environment variables — seven of them, split between the PostgreSQL superuser connection (`POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`) and the new database/user pair (`DB_NAME`, `DB_USER`, `DB_PASSWORD`). An eighth variable, `DB_EXTENSIONS`, is baked into the Dockerfile default as an empty string and allows optional PostgreSQL extensions to be installed during init — this is not documented in the README and is therefore a non-obvious capability.
-
-The Helm chart surface wraps the same variables under `postgresql.*` and `database.*` keys in `values.yaml`, deployed as a Kubernetes Job named `<release>-postgres-initializer`.
-
-See `raw/repos/postgres-init/.env.example` for the canonical variable list.
+No HTTP endpoints. The tool's entire interface is its environment variable contract (see `raw/repos/postgres-init/.env.example`) and its Docker/Helm invocation pattern. Seven environment variables cover two concerns: server connection (`POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`) and target provisioning (`DB_NAME`, `DB_USER`, `DB_PASSWORD`). An optional `DB_EXTENSIONS` variable (defaulted to empty in the Dockerfile) allows extension installation to be passed in at run time without rebuilding the image.
 
 ## Data model
 
-This repository owns no data model. It creates databases and users in an external PostgreSQL server but does not define any tables or schemas. There are no migrations.
+None. This is a provisioning tool — it writes to a PostgreSQL server it was pointed at and owns no persistent state of its own.
 
 ## Rationale
 
-Centralising DB initialisation in a shared utility avoids duplicating this logic across every OpenG2P module's startup code. The idempotent design (check-before-create) means deployments can re-run the job on upgrades without error. Using Alpine 3.18 with only the `psql` client keeps the image minimal — the container needs no application runtime, just the PostgreSQL client tools to execute `psql` commands against a remote host.
-
-The choice of a Kubernetes Job (rather than an init-container or a migration hook inside the application) lets platform operators control DB provisioning separately from application rollout, which matters in environments where database permissions are managed by a separate team or automated by a separate pipeline.
+The design separates the concern of *who can create databases* (superuser) from the concern of *who runs the application* (scoped user). OpenG2P modules should not hold or receive superuser credentials at runtime; they need only a pre-existing database and a least-privilege user. By externalising this into a short-lived Job, the modules stay credential-minimal and the provisioning step is auditable and repeatable. Idempotency (`CREATE DATABASE IF NOT EXISTS`, `CREATE USER IF NOT EXISTS`) means the Job can be re-run safely during redeployments without manual cleanup.
 
 ## State and lifecycle
 
-The container is stateless and run-to-completion. The `init-db.sh` execution sequence is:
+The init script follows a strict linear sequence before exiting:
 
-1. Validate required environment variables are present.
-2. Poll the target PostgreSQL host until it accepts connections.
-3. Create the target database if it does not exist.
-4. Create the target user if it does not exist.
-5. Grant all privileges on the database to the user.
-6. (If `DB_EXTENSIONS` is set) install requested extensions.
-7. Exit 0.
+1. **Validate** — asserts all required env vars are set; exits with error if any are missing.
+2. **Wait** — polls the PostgreSQL server until it accepts connections (startup race guard).
+3. **Create database** — `CREATE DATABASE` guarded by an existence check.
+4. **Create user** — `CREATE USER` guarded by an existence check.
+5. **Grant privileges** — `GRANT ALL PRIVILEGES ON DATABASE … TO …`.
+6. **Exit 0** — container terminates; Kubernetes Job records completion.
 
-The Helm chart deploys this as a Kubernetes Job with `--rm` semantics; the pod is cleaned up after successful completion. There is no ongoing lifecycle after exit.
+This is a Kubernetes Job lifecycle (run-to-completion), not a long-running service.
 
 ## Dependencies
 
 **External:**
-- PostgreSQL server — must be running and network-accessible before the container starts; the script polls until reachable.
-- Docker (for direct container use) or Kubernetes + Helm 3 (for cluster deployment).
+- PostgreSQL server — must be reachable from the container at startup; version not constrained in source.
+- Alpine 3.18 base image + `postgresql-client` package (psql CLI only — no server installed in the image).
 
-**Internal OpenG2P:** None — this is a leaf utility with no dependency on other OpenG2P services. All OpenG2P modules that provision their own databases depend on it indirectly.
+**Deployment tooling (not runtime):**
+- Helm 3 — for Kubernetes Job deployment via `postgres-initializer-chart/`.
+- Docker — for local or CI use.
+
+No dependencies on other OpenG2P modules.
 
 ## Cross-layer flows
 
-- PostgreSQL database provisioning during OpenG2P module deployment — no flow page exists yet.
+This entity participates in the database provisioning step that precedes OpenG2P module deployment — no flow page exists yet for the OpenG2P module bootstrap sequence.
 
 ## Deployment shape
 
-Single ephemeral container, no persistent state, no sidecar. Config surface is exactly 7–8 environment variables. Deployed either as:
+Two deployment modes:
 
-- `docker run --rm --env-file .env postgres-initializer` (direct use)
-- Kubernetes Job via the bundled Helm chart (`postgres-initializer-chart/`)
+- **Docker (local/CI):** single container run with `--rm` and `--env-file`; exits after provisioning. No persistent storage.
+- **Kubernetes Job:** Helm chart (`postgres-initializer-chart/`) deploys a one-shot Job. The chart exposes `postgresql.*` and `database.*` values groups. After the Job completes, `kubectl get job` and pod logs confirm success.
 
-The container exits after the init script completes; it does not stay running. See `Dockerfile` for the image build and `postgres-initializer-chart/values.yaml` (referenced in README, not captured in structural files) for the Helm config surface.
+Config surface is exactly the seven environment variables listed in `.env.example`; there is no config file or secrets mount beyond what is passed via env.
 
 ## Where to read deeper
 
-- `raw/repos/postgres-init/README.md` — usage instructions for Docker and Helm paths
-- `raw/repos/postgres-init/Dockerfile` — image definition; note `ENV DB_EXTENSIONS=""` for extension support
-- `raw/repos/postgres-init/.env.example` — canonical environment variable reference
+- `raw/repos/postgres-init/README.md` — complete usage guide for both Docker and Helm paths.
+- `raw/repos/postgres-init/Dockerfile` — base image, psql client install, `DB_EXTENSIONS` default.
+- `raw/repos/postgres-init/.env.example` — canonical env var surface.

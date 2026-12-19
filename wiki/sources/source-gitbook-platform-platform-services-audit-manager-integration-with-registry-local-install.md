@@ -1,73 +1,70 @@
 ---
-title: Local Install — Staff Portal API (Audit Manager Integration)
+title: Local Install — Staff Portal API (Audit-Registry Integration)
 type: source
 slug: >-
   source-gitbook-platform-platform-services-audit-manager-integration-with-registry-local-install
 sources:
   - >-
     gitbook/platform/platform-services/audit-manager/integration-with-registry/local-install.md
-related:
-  - entity-iam-service
-  - entity-openg2p-deployment
-  - entity-iam-service
+related: []
 tags:
+  - audit-manager
+  - staff-portal
   - local-dev
-  - staff-portal-api
   - registry
-  - audit
-  - setup
-  - macos
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - setup-guide
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: eb7cb6c50ad3e4c3081948eb58c8cb4a8fdf85b5202f38139d9c1645280a4602
+source_hash: 190df809f3065ea5a3aa703663770b1fb5a1c7f6005453ee8e431c1c7a9f790a
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/audit-manager/integration-with-registry/local-install
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/audit-manager/integration-with-registry/local-install.md` — a developer runbook for running `openg2p-registry-staff-portal-api` locally as part of audit manager integration work.
+GitBook page at `gitbook/platform/platform-services/audit-manager/integration-with-registry/local-install.md`, scoped to the Audit Manager → Integration with Registry section of the platform-services documentation.
 
 ## Summary
 
-This page is a step-by-step local developer setup guide for `openg2p-registry-staff-portal-api`, written because the upstream repo README is minimal. It covers a six-phase process: creating a Python 3.11 virtualenv and installing a chain of five dependent repos in order; standing up a local Postgres container with two databases and three required extensions; port-forwarding Keycloak and IAM services from a live cluster; configuring a `.env` file; running migrations and starting the server; and verifying the `/ping` and `/docs` endpoints. The guide explicitly excludes MinIO and `master-data-service` as out of scope for the audit smoke test. Several macOS/Apple Silicon quirks are documented, most notably that the `openg2p-registry-farmer-extension` must be installed as a wheel (not editable) due to a hatchling source-rename trick that only activates on wheel builds.
+This page is a practitioner-authored local-setup guide for running `openg2p-registry-staff-portal-api` on a developer laptop, filling gaps left by the upstream repo's minimal README. It documents a six-phase setup process: Python venv + repo chain installation, local Postgres with required extensions, kubectl port-forwarding of cluster Keycloak and IAM services, `.env` configuration, database migration, and smoke-test verification. The guide explicitly scopes itself to the audit integration smoke test and excludes S3, the master-data service, and local Keycloak/IAM installations. It includes macOS / Apple Silicon–specific workarounds and a detailed troubleshooting table covering the most common failure modes.
 
 ## Key claims
 
-- The repo dependency install order is: `openg2p-fastapi-common` → `openg2p-fastapi-auth` → `iam-core` → `openg2p-registry-core` → `openg2p-registry-farmer-extension` → `openg2p-registry-staff-portal-api`.
-- `openg2p-registry-farmer-extension` must be installed non-editable (`pip install <path>`, no `-e`) because its `pyproject.toml` uses a hatchling `sources` rename (`openg2p_registry_farmer_extension` → `openg2p_registry_extensions`) that only applies during wheel builds; editable install leaves the original directory name and causes `ModuleNotFoundError: No module named 'openg2p_registry_extensions'` at migrate time.
-- Three Postgres extensions must be enabled on `registry_db` before running migrations: `pg_trgm`, `unaccent`, and `uuid-ossp`. Omitting `pg_trgm` causes the error `operator class "gin_trgm_ops" does not exist for access method "gin"`.
-- The Staff Portal API requires two databases: `registry_db` (primary registry data) and `openg2p_gen2_master_data_db` (master/reference data seeded by a separate service).
-- Two cluster services must be port-forwarded to the developer's machine: Keycloak (token issuer, typically port 8080) and the IAM service (role-permission resolution, typically port 9090).
-- The API operates as a resource server only — it validates incoming JWTs against realm public keys via OIDC discovery. A `client_secret` is not required in `.env`.
-- On macOS/zsh, `uvicorn[standard]` must be single-quoted to prevent glob expansion; `greenlet` must be installed explicitly as it is not reliably pulled in transitively from SQLAlchemy.
-- The `set -a; source .env; set +a` pattern is required for loading `.env` in zsh when values contain shell-special characters; the common `export $(grep -v '^#' .env | xargs)` pattern breaks on values containing `&`.
-- MinIO env vars in `.env` are placeholders; the server starts without a real MinIO instance; only document/template endpoints actually fail.
-- The server runs on `http://localhost:8001`; health check is `GET /ping` (returns `pong`); Swagger UI is at `/docs`.
+- The dependency install order is bottom-up: `openg2p-fastapi-common` → `openg2p-fastapi-auth` → `iam-core` → `openg2p-registry-core` → `openg2p-registry-farmer-extension` → `openg2p-registry-staff-portal-api`.
+- `openg2p-registry-farmer-extension` must be installed **without** `-e` (non-editable) because its `pyproject.toml` uses a hatchling source-rename trick (`src/openg2p_registry_farmer_extension` → `openg2p_registry_extensions`) that only activates in wheel builds, not editable installs; installing editable causes `ModuleNotFoundError: No module named 'openg2p_registry_extensions'` at migrate time.
+- Two Postgres databases are required locally: `registry_db` and `openg2p_gen2_master_data_db`.
+- Three Postgres extensions must be enabled on `registry_db` before migration: `pg_trgm` (required for a GIN trigram index on intake form sections), `unaccent`, and `uuid-ossp`; skipping `pg_trgm` produces the error `operator class "gin_trgm_ops" does not exist for access method "gin"`.
+- Two cluster services must be port-forwarded: Keycloak (token issuer, typically `commons-keycloak`) and the IAM service (exposes `/user-access/get_permissions_for_roles`).
+- The Staff Portal API acts as a **resource server** — it only validates incoming JWTs against the realm's public keys via the OIDC discovery URL; `client_secret` is not needed in `.env`.
+- Pydantic-settings reads `.env` from the current working directory automatically; the `export $(grep -v '^#' .env | xargs)` pattern is broken for `.env` files containing shell-special characters (`&`, `=`, `!`, `#`) — use `set -a; source .env; set +a` instead.
+- `gunicorn`, `uvicorn[standard]`, and `greenlet` must be installed explicitly; `greenlet` is a missing transitive dependency from SQLAlchemy's async extra on Apple Silicon + Python 3.11.
+- zsh treats `[...]` in pip install specs as a glob; specs with extras must be single-quoted or `noglob pip` aliased.
+- The `master_data_db` can remain empty for the audit smoke test — endpoints that depend on it fail gracefully while all other endpoints (register-data, change-requests, registry-config) work.
+- The service starts on `http://localhost:8001`; `/ping` returns `pong` and Swagger UI is at `/docs`.
 
 ## Terminology introduced
 
-- **farmer-extension source-rename trick** — the hatchling `[tool.hatch.build.targets.wheel.sources]` mapping that exposes any concrete registry extension under the generic module name `openg2p_registry_extensions`, enabling the core to import extensions without knowing the concrete extension type.
-- **audit smoke test** — the scoped local-install goal: verifying the Staff Portal API boots and responds, as a prerequisite to adding AuditMiddleware; explicitly excludes document endpoints and master-data seeding.
-- **`openg2p_gen2_master_data_db`** — the second database required by the Staff Portal API, seeded by `master-data-service` (not installed in this guide).
+- **farmer-extension source-rename trick** — a hatchling `[tool.hatch.build.targets.wheel.sources]` entry that renames the farmer extension's package directory to the generic `openg2p_registry_extensions` name during wheel build, allowing concrete extension types to be swapped while keeping import paths stable.
+- **audit integration smoke test** — the specific testing scope this guide targets: verifying the Staff Portal API runs and is reachable, without full infrastructure (S3, master-data-service, local Keycloak/IAM).
+- **resource server** — the guide's characterisation of the Staff Portal API's auth posture: it validates JWTs but does not issue them, so it needs the OIDC discovery URL but not the client secret.
+- **`auth_provider_api_url`** — the env-var name for the IAM service endpoint that returns role-to-permission mappings (`/user-access/get_permissions_for_roles`).
 
 ## Cross-references
 
-- `openg2p-registry-staff-portal-api` — the primary service being installed.
-- `openg2p-fastapi-common` and `openg2p-fastapi-auth` — shared FastAPI framework libraries that must be installed first.
-- `iam-core` — IAM permission decorator library installed as a local dependency.
-- `openg2p-registry-gen2-core` (`openg2p-registry-core`) — registry core library.
-- `openg2p-registry-gen2-extensions` (`openg2p-registry-farmer-extension`) — concrete registry extension with the wheel-only rename.
-- Keycloak — cluster identity provider, port-forwarded for token issuance and JWT key discovery.
-- IAM service — cluster service exposing `/user-access/get_permissions_for_roles`, port-forwarded for role-permission resolution.
-- MinIO — object storage for document endpoints; deliberately excluded from this install.
-- `master-data-service` — seeds `openg2p_gen2_master_data_db`; deliberately excluded.
-- AuditMiddleware — the integration artefact this local setup is a prerequisite for (covered in subsequent sub-pages per the guide).
+- `openg2p-registry-staff-portal-api` — the service being installed.
+- `openg2p-fastapi-common` / `openg2p-fastapi-auth` — base framework packages that must be installed first.
+- `iam-service` / `iam-core` — IAM package installed as part of the dependency chain; cluster service also port-forwarded.
+- `openg2p-registry-gen2-core` / `openg2p-registry-core` — registry core package.
+- `openg2p-registry-gen2-extensions` / `openg2p-registry-farmer-extension` — registry farmer extension (concrete registry type).
+- `openg2p-registry-gen2-apis` — parent repo containing the Staff Portal API.
+- Keycloak (`commons-keycloak`) — cluster identity provider, port-forwarded for local dev.
+- `master-data-service` — explicitly out of scope; seeds `openg2p_gen2_master_data_db`.
+- Audit Manager — the broader platform feature this local-install guide serves (parent section in GitBook).
 
 ## Notes for synthesis
 
-- This page is scoped to a developer workflow, not production deployment — claims about ports, passwords (`password`), and placeholder credentials are intentional developer defaults, not production config.
-- The guide references "upcoming sub-pages" for AuditMiddleware addition; those pages may not yet be ingested and would be the next logical source to synthesise.
-- The hatchling source-rename pattern for `openg2p_registry_extensions` is a cross-cutting architectural decision that affects any concrete registry extension (farmer, family, NSR are mentioned); entity pages for those extension repos should note the non-editable install requirement.
-- No contradiction with other known sources, but the install order and extension-rename mechanism are not documented in any other ingested source — this page is the sole authority on these constraints.
+- The guide sits under the Audit Manager section of the docs, but its content is a general Staff Portal API local-setup procedure — it is scoped to audit smoke testing but most of the material applies to any local Staff Portal API development. Future synthesis of an entity page for `openg2p-registry-staff-portal-api` or for the Audit Manager should note this dual applicability.
+- The `openg2p_registry_extensions` generic-name pattern (allowing farmer / family / NSR extensions to be swapped) is a non-obvious architectural choice not documented elsewhere in this source; it warrants a note in any entity page covering the registry extension model.
+- The guide implies that `master-data-service` is a separate service with its own deployment footprint, but provides no further detail on what it seeds or which endpoints require it — a gap for the entity page covering master data.
+- Python 3.12 compatibility is explicitly noted as untested; this may become stale quickly and should not be asserted as a permanent constraint in any entity page.

@@ -62,8 +62,8 @@ OpenG2P implements a PDP/PEP (Policy Decision Point / Policy Enforcement Point) 
 - [[source-gitbook-consent-management-api-verification-api]] — the machine-to-machine PDP hot path: `POST /consent/v1/validate`; deliberately Keycloak-free
 - [[source-gitbook-consent-management-design-data-model]] — stored entities (partners, policies, artefacts, receipts, logs) and exchanged JSON-LD documents
 - [[source-gitbook-consent-management-design-security-and-trust]] — cryptographic trust model; key ownership separation between CM and Partner Management
-- [[source-gitbook-consent-management-design-partner-onboarding-and-policy]] — partner as a policy binding, not a full identity record; versioned DataSharePolicy
-- [[source-gitbook-consent-management-design-approval-workflow-integration]] — AWE integration for policy widening
+- [[source-gitbook-consent-management-design-partner-management-integration]] — partner as a policy binding, not a full identity record; versioned DataSharePolicy
+- consent approval-workflow integration doc (removed upstream) — AWE integration for policy widening
 - [[source-gitbook-consent-management-api-subject-api]] — GDPR data-subject rights: right of access, right to be informed, right to withdraw via `/consent/v1/my/`
 - [[source-gitbook-consent-management-design-consent-lifecycle]] — secondary flow: CM-initiated consent collection directly from subjects
 - [[source-gitbook-consent-management-design-standards-and-best-practices]] — alignment with Kantara/ISO 29184 & 27560, GDPR, DEPA/Account Aggregator, DCI+OIDC

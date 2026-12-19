@@ -1,24 +1,23 @@
 ---
-title: 'Registry Connectors: Key Components of RegistryInterface'
+title: 'PBMS Registry Connectors: Key Components'
 type: source
 slug: >-
   source-gitbook-pbms-developer-zone-tech-guides-registry-connectors-key-components
 sources:
   - >-
     gitbook/pbms/developer-zone/tech-guides/registry-connectors/key-components.md
-related:
-  - entity-pbms
+related: []
 tags:
   - pbms
-  - registry-connector
-  - interface
-  - developer-zone
-  - eligibility
-  - entitlement
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - registry
+  - connectors
+  - dci
+  - sql
+  - architecture
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 72d91f16ba41adf379a982937631add4935e9ecd0e0e84cd38c97359b83628d7
+source_hash: 53d80b700ae46a4fbb04796de0d1c49f06e9b3f3cda11edff27136ce97b8087f
 source_urls:
   - >-
     https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides/registry-connectors/key-components
@@ -29,41 +28,47 @@ GitBook page at `gitbook/pbms/developer-zone/tech-guides/registry-connectors/key
 
 ## Summary
 
-This source documents the `RegistryInterface` abstract contract that registry connector implementations must satisfy in PBMS. The interface is organised into three groups: computation methods (summary and statistics), registry access methods (fetch and entitlement checks), and SQL query constructor utilities. Computations cover both async and sync variants for summary retrieval, plus eligibility and entitlement statistics updates. Registry methods fetch registrant records, check entitlement for a single registrant via dynamic SQL, and support paginated beneficiary search. SQL constructors produce SQLAlchemy `TextClause` objects for parameterized queries, following a table naming convention keyed on `target_registry`. Data models and schemas are imported from the PBMS and PBMS Background Task packages; custom implementations are expected to inherit from these parent models.
+Registry connectors in PBMS are built on a small set of base classes that allow callers to query registries using Odoo domain expressions (e.g. `[('gender', '=', 'FEMALE')]`) rather than raw SQL. The base classes compile these domains to either SQL (`RegistryDB`) or DCI sync-search expressions (`RegistryDCI`), hiding the backend differences from callers. Each concrete register provides two small classes (one DB, one DCI) built on these bases, plus a `<Register>Summaries` mixin for statistics. A `RegistryFactory` and a `REGISTERS` map decouple callers from instantiation. `RegistryConnection` handles parsing the per-register connector type and connection string from environment variables, raising `RegistryConnectionError` on invalid input.
 
 ## Key claims
 
-- `RegistryInterface` defines methods across four concerns: summary computation, eligibility/entitlement statistics, registry record access, and SQL query construction.
-- Both async (`get_summary`) and sync (`get_summary_sync`) variants exist for summary retrieval, accepting different SQLAlchemy session types accordingly.
-- `compute_eligibility_statistics` and `compute_entitlement_statistics` update database tables in place and return `None`.
-- `get_is_registant_entitled` accepts a pre-formed `sql_query` string representing eligibility rules and returns a boolean.
-- `get_entitlement_multiplier` returns an integer multiplier derived from a field or SQL expression on the registrant record.
-- `search_beneficiaries` is async and returns a paginated `BeneficiarySearchResponsePayload`; default sort is `internal_record_id asc`.
-- SQL constructor methods (`construct_multiplier_sql_query`, `construct_beneficiary_search_sql_query`, `construct_beneficiary_search_count_sql_query`, `construct_get_is_registrant_entitled_sql_query`) return `TextClause` or `Tuple[TextClause, Dict]` objects and rely on consistent `target_registry` table naming conventions.
-- Core data models are `G2PRegistry`, `BeneficiaryListDetails`, `BeneficiaryListSummaryPayload`, `BeneficiarySearchResponsePayload`, and `Disbursement`, sourced from `openg2p-pbms-models` and `openg2p-bg-task-models`.
-- Custom connector implementations must inherit from the corresponding parent model/schema classes.
+- Callers pass Odoo domain expressions (`pbms_domain`) and beneficiary-list IDs; the base classes compile them to SQL or DCI expressions — no raw SQL in callers.
+- Two parallel base implementations exist: `RegistryDB` (SQLAlchemy on a local/remote DB) and `RegistryDCI` (DCI sync-search via the Partner API).
+- Each register provides only: a `model` (SQLAlchemy), a `payload` (Pydantic schema), and DCI-specific attributes (`reg_type`, `reg_record_type`, `match_field`, `fields`, `flat()`); all registry methods are inherited.
+- `RegistryInterface` defines five summary methods (async/sync) and five registry-query methods; `RegistryDB`/`RegistryDCI` implement the query methods; `<Register>Summaries` implements the summary methods.
+- `RegistryConnection` is built from two env vars: `REGISTRY_ADAPTERS_<REGISTER>_CONNECTOR` and `REGISTRY_ADAPTERS_<REGISTER>_CONNECTION_STRING`. An invalid string raises `RegistryConnectionError`, which `RegistryFactory` converts into a `BGTaskException` scoped to that register.
+- `computations/_dci_records.py` provides helpers (`text`, `code`, `as_bool`, `as_int`, `identifier_of_type`, `age_from_birth_date`) for implementing `flat()` in DCI connectors.
+- Base SQLAlchemy models are `G2PRegistry` (register table, supplies `internal_record_id`) and `BeneficiaryListSummary` (summary table), both from `openg2p_pbms_models` / `openg2p_bg_task_models`.
+- Registrant IDs in the DB connector are the model's `internal_record_id`; in the DCI connector, `match_field` is the field the Partner API filters on whose value is the PBMS-stored registrant ID.
+- `flat()` on `RegistryDCI` must return `match_field` and use names that match the DB model's column names so that domains work identically on both connectors.
 
 ## Terminology introduced
 
-- `RegistryInterface` — abstract base class defining the contract for PBMS registry connectors.
-- `target_registry` — string identifier for the registry, used as a table naming key in SQL constructors.
-- `BeneficiaryListSummaryPayload` — schema returned by summary computation methods.
-- `BeneficiarySearchResponsePayload` — paginated schema returned by beneficiary search.
-- `G2PRegistry` — core ORM model for a registry entry.
-- `BeneficiaryListDetails` — ORM/schema model for beneficiaries linked to a list.
-- `bg_task_session` — SQLAlchemy session connected to the PBMS background task database (distinct from the source registry session).
-- `sr_session` — SQLAlchemy session connected to the source registry database.
+- **pbms_domain** — an Odoo-style domain expression (list of `(field, operator, value)` triples) used as the query language for registry filters in PBMS.
+- **RegistryInterface** — the abstract contract every register must implement, covering both summary statistics and eligibility/entitlement query methods.
+- **RegistryDB** — base class implementing `RegistryInterface` methods via SQLAlchemy SQL queries against a register's table or view.
+- **RegistryDCI** — base class implementing `RegistryInterface` methods via DCI sync-search calls to the Partner API.
+- **`<Register>Summaries`** — per-register mixin providing summary statistics methods, shared by both DB and DCI classes of that register.
+- **RegistryConnection** — parses the connector type and connection string into typed `db` or `dci` configuration objects; exposes `sync_url()` / `async_url()` for SQLAlchemy.
+- **REGISTERS** — module-level map from each register name to its `(DB, DCI)` class pair.
+- **RegistryFactory** — returns the correct instantiated class for a given register and connection, converting `RegistryConnectionError` into `BGTaskException`.
+- **RegistryConnectionError** — raised when a connection string is empty or invalid; scoped per register.
+- **`flat(record)`** — static method on `RegistryDCI` subclasses that maps a DCI `reg_record` to the register's column-name schema.
 
 ## Cross-references
 
-- PBMS (OpenG2P PBMS module, `openg2p-pbms-models`)
-- PBMS Background Task package (`openg2p-bg-task-models`)
-- Registry connectors tech guide (parent section in PBMS developer zone)
-- SQLAlchemy (external dependency: `sqlalchemy`, `sqlalchemy.ext.asyncio`)
+- PBMS (Payments and Benefits Management System) — the parent system these connectors serve
+- Partner API — external DCI sync-search endpoint used by `RegistryDCI`
+- DCI (Data and Credential Infrastructure) — the protocol standard for `RegistryDCI` sync-search
+- Registry Database Contract — sibling tech guide defining the SQLAlchemy model contract for `RegistryDB`
+- Registry Connector README — sibling doc defining configuration format for connection strings
+- `openg2p_pbms_models` — package supplying `G2PRegistry` base model
+- `openg2p_bg_task_models` — package supplying `BeneficiaryListSummary`, `BeneficiaryListDetails`, `BeneficiarySearchResponsePayload`
+- Staff Portal API — referenced in `get_summary()` for reading beneficiary list summaries
 
 ## Notes for synthesis
 
-- The source documents method signatures and purposes but does not show a concrete implementation example; the interface is abstract (`abc`-based).
-- `search_beneficiaries` has a placeholder note for the `search_query` argument type ("Expected structure or type, e.g., dict or SQL clause"), indicating the source itself is incomplete on this point — synthesis should flag this gap.
-- The typo `get_is_registant_entitled` (missing 'r' in "registrant") appears in the source; flag if cross-referencing with code to confirm whether the actual method name carries the typo.
-- `Disbursement` is listed as a dependency but no method in the documented interface directly references it — its role in connector implementations is unclear from this source alone.
+- The dual DB/DCI architecture is a key design pattern in PBMS registry connectors; entity synthesis should capture that this abstraction is what allows PBMS to query both local databases and remote DCI-compliant registries through the same interface.
+- The constraint that `flat()` must use column names matching the DB model is a subtle cross-connector invariant — domains must work identically on both backends.
+- The source references the "Registry Database Contract" and "Registry Connector README" as sibling documents; those should be ingested to complete the picture of the connector contract.
+- `internal_record_id` is the canonical registrant ID within PBMS; its relationship to external IDs (DCI `match_field`) is load-bearing and worth surfacing in a concept page on identity resolution.

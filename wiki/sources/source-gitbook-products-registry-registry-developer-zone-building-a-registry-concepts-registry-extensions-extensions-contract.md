@@ -1,5 +1,5 @@
 ---
-title: Extensions Contract — Registry Developer Zone
+title: Extensions Contract
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-registry-extensions-extensions-contract
@@ -10,62 +10,65 @@ related: []
 tags:
   - registry
   - extensions
-  - developer
+  - developer-zone
   - domain-service
   - orm
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 30fe067c7d17dd838a6e22e333064e05f1e66be1faa8ce58fd92ce6e3bea611d
+source_hash: 474a1bf97f42ca3d632c8dd989f20fdb52b13e8fa57d0d384a776bed5b68c5f7
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-extensions/extensions-contract
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-extensions/extensions-contract.md`, describing everything a domain extension must and may implement for the OpenG2P registry platform to load it.
+GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-extensions/extensions-contract.md` — part of the OpenG2P Registry developer documentation under Building a Registry → Concepts → Registry Extensions.
 
 ## Summary
 
-A registry domain extension is structured around a mnemonic identifier and must expose seven artefacts per register type (`REGISTER`, `TABLE`, or `PROGRAM_REGISTER`): a live ORM, a history ORM, an intake ORM, and matching Marshmallow schemas for each, plus a domain service class. `CORE_TABLE` registers (such as `Score`) are an exception — they reuse the core ORM and only require metadata seeding. The domain service has three required methods (`validate_domain_attributes`, `construct_record_name`, `construct_search_text`) and several optional lifecycle hooks (`pre_approve`, `post_approve`, `post_ingest`). Deduplication logic is inherited from platform configuration rather than coded in the service. A critical module-alias mechanism means extension code installs under its own package name but the platform resolves it via `sys.modules` aliased to `openg2p_registry_extensions`; the factory classes must be copied unchanged. Optional components — ID generators, score compute services, enrichers, and Jinja templates — are registered via factory or config keys.
+This page defines the full contract that a domain extension package must satisfy for the registry platform to load and execute it correctly. For each register defined in `g2p_register_definitions` (of type `REGISTER`, `TABLE`, or `PROGRAM_REGISTER`), an extension must supply seven named artefacts: a live ORM, a history ORM, an intake ORM, and three matching Marshmallow schemas, plus a domain service class. The domain service has three required methods (`validate_domain_attributes`, `construct_record_name`, `construct_search_text`) and four optional lifecycle hooks (`pre_approve`, `post_approve`, `post_ingest`, `validate_intake_parent_link`). The package must also provide a `G2PRegisterDomainFactory` that resolves service classes via `importlib`, an `app.py` initialiser, a `migrate_database()` function that covers all domain ORM classes, and a valid `pyproject.toml`. A critical module-alias rule governs co-existence: the package installs under its own import name but all factories must import the alias `openg2p_registry_extensions`, which the container entrypoint maps into `sys.modules` at startup.
 
 ## Key claims
 
-- Every `REGISTER`/`TABLE`/`PROGRAM_REGISTER` entry in `g2p_register_definitions` requires seven named artefacts: `G2PRegister{Mnemonic}`, `G2PRegisterHistory{Mnemonic}`, `G2PIntakeForm{Mnemonic}`, and three matching schema classes, plus `G2PRegisterDomainService{Mnemonic}`.
-- All classes must be exported from package `__init__.py` files.
-- `CORE_TABLE` registers (e.g. `Score`) use core ORM classes; extensions only seed metadata and optionally supply a `G2PScoreComputeService{Type}`.
-- `validate_domain_attributes`, `construct_record_name`, and `construct_search_text` are required domain service methods.
+- Each `REGISTER`, `TABLE`, or `PROGRAM_REGISTER` in `g2p_register_definitions` requires exactly seven artefacts: `G2PRegister{Mnemonic}` (live ORM), `G2PRegisterHistory{Mnemonic}` (history ORM), `G2PIntakeForm{Mnemonic}` (intake ORM), `G2PRegisterSchema{Mnemonic}` (live schema), `G2PRegisterHistorySchema{Mnemonic}` (history schema), `G2PIntakeFormSchema{Mnemonic}` (intake schema), `G2PRegisterDomainService{Mnemonic}` (domain service).
+- `CORE_TABLE` registers (e.g., `Score`) use the core ORM and require only metadata seeding; a `G2PScoreComputeService{Type}` is optional.
+- Three domain service methods are required: `validate_domain_attributes`, `construct_record_name`, `construct_search_text`.
 - `construct_record_name`, `construct_intake_record_name`, and `construct_search_text` are synchronous and cannot query related registers.
-- Deduplication logic is configured via `g2p_register_schemas.deduplicate_schema` JSON, not implemented in the domain service.
-- The container entrypoint installs the extension module into `sys.modules` as `openg2p_registry_extensions` (keyed by `REGISTRY_EXTENSION_MODULE` env var), so factories always import via the alias — not the extension's own package name.
-- Extensions must not add a `[tool.hatch.build.targets.wheel.sources]` map onto `openg2p_registry_extensions`; that was a pre-1.0 mechanism that breaks coexistence in a shared image.
-- `migrate_database()` must call `create_migrate()` on every domain ORM class; Celery workers do not run migrations — the API container must start first.
-- Optional components: `G2PIdGeneratorService` (keys match Helm `idTypes`, lowercase), `G2PScoreComputeService{Type}` (factory-resolved by `score_type` metadata), enrichers (resolved by exact class name in semantic pattern config), and Jinja templates (uploaded to MinIO, attached to `g2p_registry_documents`).
+- Deduplication logic is inherited from the platform; it is configured via `g2p_register_schemas.deduplicate_schema` JSON, not in domain services.
+- `G2PRegisterDomainFactory` resolves domain services via `importlib` using the alias `openg2p_registry_extensions`, not the extension's own package name.
+- The container entrypoint installs the module named by the `REGISTRY_EXTENSION_MODULE` environment variable into `sys.modules` as `openg2p_registry_extensions` before any platform import runs.
+- Using a `[tool.hatch.build.targets.wheel.sources]` map onto `openg2p_registry_extensions` was the pre-1.0 mechanism and must not be used; it prevents co-existence with the reference extension in a single image.
+- Celery workers do not run `migrate_database()`; API containers must start first to run migrations.
+- A `readme = "README.md"` line in `pyproject.toml` requires the file to exist or the build fails.
+- Optional components include `G2PIdGeneratorService` (ID generation, resolved via factory with keys matching Helm `idTypes`), `G2PScoreComputeService{Type}` (score computation), custom enrichers (registered by exact class name in semantic pattern config), and Jinja templates for ingest/outgest (uploaded to S3 and attached to `g2p_registry_documents`).
 
 ## Terminology introduced
 
-- **Mnemonic** — the short identifier suffix appended to all class names for a given register definition.
-- **`REGISTER` / `TABLE` / `PROGRAM_REGISTER`** — the three register definition types that require the full seven-artefact contract.
-- **`CORE_TABLE`** — a register type (e.g. `Score`) that reuses core ORM and only needs metadata seeding.
-- **`G2PRegisterDomainFactory`** — standard boilerplate class that resolves domain services via `importlib` using the module alias.
-- **`REGISTRY_EXTENSION_MODULE`** — environment variable that names the extension package the entrypoint aliases into `sys.modules`.
-- **`openg2p_registry_extensions`** — the import alias the platform always uses internally; extensions install under a different name but are mounted here at startup.
-- **`deduplicate_schema`** — JSON configuration field on `g2p_register_schemas` that controls inherited deduplication behaviour.
-- **`G2PIdGeneratorService`** — optional ID generator service; factory-resolved, keys match Helm `idTypes` in lowercase.
-- **`G2PScoreComputeService{Type}`** — optional score compute service resolved by `score_type` in register metadata.
+- **Mnemonic** — the per-register identifier appended to all artefact class names (e.g., `G2PRegisterDomainServicePerson`).
+- **`REGISTER` / `TABLE` / `PROGRAM_REGISTER`** — register definition types in `g2p_register_definitions`; each requires the full seven-artefact extension contract.
+- **`CORE_TABLE`** — a register type (e.g., `Score`) that reuses core platform ORM; extensions seed metadata only.
+- **`G2PRegisterDomainFactory`** — package-level boilerplate class that resolves domain services at runtime via `importlib`.
+- **`REGISTRY_EXTENSION_MODULE`** — environment variable naming the installed package; the entrypoint maps it to the `openg2p_registry_extensions` alias in `sys.modules`.
+- **Module alias rule** — the convention that factory code always imports `openg2p_registry_extensions` while the package itself installs under its own name.
+- **`G2PIdGeneratorService`** — optional extension component for custom ID generation; keys match Helm `idTypes` (lowercase).
+- **`G2PScoreComputeService{Type}`** — optional extension component for score computation; type is derived from metadata.
+- **Enrichers** — optional ingestion pipeline components registered by exact class name in semantic pattern configuration.
 
 ## Cross-references
 
-- OpenG2P Registry platform (staff API container, `openg2p_registry_staff_api/main.py`)
-- `g2p_register_definitions` configuration table
-- `g2p_register_schemas` configuration table (hosts `deduplicate_schema` JSON)
-- `g2p_registry_documents` (Jinja template attachment target)
-- MinIO (Jinja template storage)
-- Helm chart (`idTypes` config driving ID generator factory keys)
-- Celery workers (excluded from migration runs)
+- Registry platform (registry staff API — `openg2p_registry_staff_api`)
+- `g2p_register_definitions` — platform-level register definition table
+- `g2p_register_schemas` — platform table holding deduplication schema JSON
+- `g2p_registry_documents` — platform table that Jinja templates attach to
+- Helm chart (`idTypes` configuration for ID generator)
+- Celery workers (mentioned in migration ordering constraint)
+- S3 object storage (Jinja template upload target)
+- Reference extension (`openg2p_registry_extensions` package — the platform's own extension used as the co-existence counterpart)
 
 ## Notes for synthesis
 
-- The module-alias mechanism is a non-obvious invariant: the rule "package name → yours, import target inside factories → `openg2p_registry_extensions`" is load-bearing and easy to get wrong. Entity and concept pages on registry extensions should call this out explicitly.
-- The synchronous constraint on `construct_record_name` / `construct_search_text` (no cross-register queries) is a hidden limitation that will affect implementations attempting to join related register data in display names.
-- No version number is stated for when the `[tool.hatch.build.targets.wheel.sources]` approach was deprecated; labelled "pre-1.0". Synthesis should flag if other sources clarify the version boundary.
+- The module alias rule is a subtle but critical constraint: entity pages for the registry extension mechanism should prominently flag that factories must import `openg2p_registry_extensions` even when the installed package has a different name.
+- The pre-1.0 source-map mechanism (`[tool.hatch.build.targets.wheel.sources]`) is deprecated; synthesis should mark this as a known migration pitfall.
+- The migration ordering constraint (API container must run `migrate_database()` before Celery workers start) is a deployment-time invariant worth capturing in any playbook covering registry extension deployment.
+- The source does not describe how `g2p_register_definitions` entries are created or seeded — a gap worth tracking.

@@ -127,9 +127,12 @@ async function extractResolvedSection(): Promise<string> {
   } catch {
     return "";
   }
-  const idx = existing.indexOf("## Resolved");
-  if (idx < 0) return "";
-  return existing.slice(idx).trimEnd();
+  // Match only a real `## Resolved` heading line, and take the LAST one. A
+  // plain indexOf matched the phrase inside the intro paragraph's backticks,
+  // so every run nested the previous Open list into "Resolved".
+  const headings = [...existing.matchAll(/^## Resolved[ \t]*$/gm)];
+  if (headings.length === 0) return "";
+  return existing.slice(headings[headings.length - 1].index!).trimEnd();
 }
 
 function buildContradictionsMarkdown(open: ContradictionEntry[], resolvedBlock: string): string {

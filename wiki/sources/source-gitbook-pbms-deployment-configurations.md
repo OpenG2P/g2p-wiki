@@ -4,77 +4,79 @@ type: source
 slug: source-gitbook-pbms-deployment-configurations
 sources:
   - gitbook/pbms/deployment/configurations.md
-related:
-  - entity-g2p-bridge
-  - entity-openg2p-deployment
-  - entity-pbms
-  - entity-postgres-init
+related: []
 tags:
   - pbms
   - deployment
   - configuration
-  - helm
-  - keycloak
-  - minio
-  - postgresql
   - odoo
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - keycloak
+  - s3
+  - helm
+  - background-task
+  - portal-api
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: fb799439cb41e43d826e0c5478e9151103ed6cbb5ab038586ed85b816fdbfc9a
+source_hash: 009f6dde354838bb13ae346971ceb62ac27f5a6fd6b062f4feb0c1304cf8f41e
 source_urls:
   - 'https://docs.openg2p.org/latest/pbms/deployment/configurations'
 ---
 ## Origin
 
-GitBook page at `gitbook/pbms/deployment/configurations.md` — base configuration instructions for PBMS post-installation via the Odoo UI and Helm `values.yaml`.
+GitBook page at `gitbook/pbms/deployment/configurations.md` — the post-install configuration guide for PBMS base settings via the Odoo UI.
 
 ## Summary
 
-This document covers all post-install configuration steps required to bring a PBMS instance into an operational state. It describes how to configure Minio as the S3 document store, wire Keycloak for staff authentication, and set PBMS base settings (background-task and bridge API URLs, document store selection, Keymanager toggle). A detailed reference table documents every `global.*` Helm key governing external dependencies (PostgreSQL, Keycloak, MinIO, Keymanager, Mail, Social Registry), namespace-derived hostnames, the two-database model (PBMS/Odoo database and background-task database), and background-task throughput tuning. The two optional Portal API components (Staff Portal, Bene Portal) and the mechanism to pull extra Odoo addons at startup are also covered.
+This source is the operator-facing configuration reference for PBMS after pods reach Running state. It documents how to wire PBMS to its external dependencies — an S3 object store (`commons-garage:3900`), Keycloak (`staff` realm), PostgreSQL, Keymanager, and the Social Registry — all assumed to be pre-installed as part of the OpenG2P commons layer. The chart bundles only three dependencies of its own (`postgres-init`, `odoo`, `redis`) and derives the remaining connection strings from `global.*` Helm values, most of which default to convention-based in-cluster names. PBMS uses a two-database model: a main Odoo database and a separate background-task (`_bgtask`) database, each with its own user and secret. Registry connectivity is configurable per register (farmer, household, disability) with either a direct database connector (`db`) or a DCI Partner API connector (`dci`). Two optional portal APIs — a staff-facing one (enabled by default) and a beneficiary self-service one (disabled by default, authenticated via eSignet) — can be toggled independently.
 
 ## Key claims
 
-- Prerequisites are: a running Keycloak instance, a running Minio object store, admin access to PBMS.
-- Minio is configured by creating a bucket, then registering a **Storage Backend** of type **Amazon S3** in the Odoo UI under *Settings → Technical → Storage Backend*; the recommended in-cluster URL is `http://minio-pbms:9000`.
-- PBMS delegates all staff authentication to Keycloak using the `staff` realm; the connection is governed by `global.keycloakBaseUrl` (default `https://keycloak.<namespace>.openg2p.org`) and `global.keycloakRealm` (default `staff`).
-- The `openg2p-pbms` Helm chart does **not** deploy commons infrastructure; it requires PostgreSQL, Keycloak, MinIO, Keymanager, Mail, and Social Registry (NSR) to be pre-installed in the namespace.
-- Install order: commons layer and NSR release **before** `openg2p-pbms`, because `postgres-init` needs the `commons-postgresql` secret and the portal components need the NSR database.
-- All ingress hostnames derive from a single `global.namespace` segment (falls back to `Release.Namespace` when empty).
-- PBMS uses **two** PostgreSQL databases on the same server: the main Odoo database and a separate background-task database (`<release>_bgtask`), each with its own user and Kubernetes secret.
-- The NSR connection defaults assume the Social Registry was installed with release name `registry`; override all four `global.registry*` keys if a different release name was used.
-- The Staff Portal API is enabled by default; the Bene Portal API is disabled by default and authenticates beneficiaries via eSignet OIDC.
-- Background-task throughput is tuned via `BG_TASK_CELERY_BEAT_PRODUCER_FREQUENCY` (default 20 s), `BG_TASK_CELERY_BEAT_BATCH_SIZE` (default 500), and `BG_TASK_CELERY_WORKERS_BATCH_SIZE` (default 500).
-- Celery workers reach the G2P Bridge at `http://g2p-bridge-api` in-cluster by default; override `BG_TASK_CELERY_WORKERS_G2P_BRIDGE_BASE_URL` when the bridge service name or namespace differs.
-- Keymanager authentication is disabled by default (`global.keymanagerAuthEnabled: 'false'`); set to `'true'` and supply auth credentials for secured environments.
-- Extra Odoo addons can be pulled at container startup via `odoo.extraAddonsUrlsToPull` (comma-separated git URLs), avoiding image rebuilds for site-specific modules.
+- The `openg2p-pbms` chart does **not** deploy shared commons infrastructure; PostgreSQL, Keycloak, S3, Keymanager, and Mail must be pre-installed before PBMS is deployed.
+- S3 object store is reached in-cluster at `http://commons-garage:3900`; credentials come from the Kubernetes Secret `commons-s3` (`root-user` / `root-password`); buckets are created by a commons init job and should not be created manually.
+- All staff authentication delegates to Keycloak using the `staff` realm; the chart derives the connection from `global.keycloakBaseUrl` (default `keycloak.<namespace>.openg2p.org`) and `global.keycloakRealm` (default `staff`).
+- PBMS uses two PostgreSQL databases: the PBMS/Odoo database (name defaults to `<release>`) and the background-task database (name defaults to `<release>_bgtask`), each with separate user credentials and Kubernetes secrets.
+- Registry data (beneficiaries) is read by Celery workers and the Staff Portal API; each of the three registers (farmer, household, disability) has an independently configured connector — `db` (direct SQL) or `dci` (DCI Partner API search URL).
+- The `staffPortalApi` is enabled by default; the `benePortalApi` is disabled by default and uses eSignet OIDC for beneficiary authentication.
+- All ingress hostnames derive from a single `global.namespace` segment, falling back to the Helm release namespace when left empty.
+- Celery beat producers and workers connect to the G2P Bridge in-cluster at `http://g2p-bridge-api` by default; this URL must be overridden if the Bridge is not installed under the default release name.
+- Keymanager auth is disabled by default (`global.keymanagerAuthEnabled: 'false'`); workers sign disbursements under the application ID `OPENG2P_G2P_PBMS_BG_TASK`.
+- Extra Odoo addons can be layered at container startup via `odoo.extraAddonsUrlsToPull` without rebuilding the base `openg2p-pbms-core` image.
+- Install order: deploy commons (PostgreSQL, Keycloak, S3, Keymanager, Mail) and Social Registry **before** `openg2p-pbms`; the `postgres-init` step and background-task components expect those services to exist.
 
 ## Terminology introduced
 
-- **Storage Backend** — Odoo configuration record (type Amazon S3) pointing at Minio; selected in PBMS base settings to become the active document store.
-- **Background-task database** — second PostgreSQL database (`<release>_bgtask`) used exclusively by Celery beat producers, workers, and portal APIs.
-- **Beat producers** (`beatProducers`) — Celery component that scans for work on a fixed interval and enqueues disbursement tasks.
-- **Celery workers** (`celeryWorkers`) — workers that consume enqueued tasks and call the G2P Bridge to create disbursement envelopes.
-- **Staff Portal API** — optional PBMS API component serving operators; enabled by default.
-- **Bene Portal API** — optional self-service API for beneficiaries; disabled by default, authenticated via eSignet OIDC.
-- **`global.namespace`** — single Helm key controlling the hostname segment shared across all PBMS ingress routes.
-- **`postgres-init`** — bundled Helm sub-chart that provisions PBMS and background-task databases and users on the pre-existing PostgreSQL server.
+- **openg2p-pbms chart** — the Helm chart that installs PBMS; bundles only `postgres-init`, `odoo`, and `redis`.
+- **commons layer** — the shared infrastructure deployed before PBMS: PostgreSQL, Keycloak, S3 (commons-garage), Keymanager, Mail.
+- **commons-garage** — the in-cluster S3-compatible object store service, reachable at `http://commons-garage:3900`.
+- **staff realm** — the Keycloak realm used for PBMS operator/staff authentication (default name: `staff`).
+- **background-task database** — the separate PostgreSQL database (`<release>_bgtask`) used by Celery beat producers, workers, and portal APIs.
+- **beat producers (`beatProducers`)** — Celery beat scheduler components that scan for and enqueue disbursement work.
+- **celery workers (`celeryWorkers`)** — background task workers that process disbursement batches and call the G2P Bridge.
+- **registry connector** — per-register configuration choosing between `db` (direct database) and `dci` (DCI Partner API) access modes for beneficiary data.
+- **benePortalApi** — the beneficiary self-service portal API component, authenticated via eSignet OIDC; disabled by default.
+- **staffPortalApi** — the staff-facing portal API component; enabled by default.
+- **`global.namespace`** — the hostname segment Helm uses to derive all PBMS ingress hostnames; defaults to the Kubernetes namespace.
+- **Odoo Extra Addons** (`odoo.extraAddonsUrlsToPull`) — git URLs of additional Odoo modules fetched at container startup.
 
 ## Cross-references
 
-- Keycloak (commons layer)
-- Minio (commons object store)
-- PostgreSQL / `commons-postgresql`
-- Keymanager / `commons-keymanager`
-- Social Registry (NSR) — read by background-task workers and Staff Portal API
-- G2P Bridge — called by Celery workers to create disbursement envelopes
-- eSignet — OIDC provider for the Bene Portal API
-- Odoo — underlying application server for PBMS
-- Rancher — operations UI used to locate secrets, virtual services, and hostnames
+- G2P Bridge — the disbursement API called by Celery workers; assumed installed as release `g2p-bridge` in the same namespace.
+- Keymanager (commons-keymanager) — signs disbursement requests; part of the commons layer.
+- Keycloak — staff authentication; part of the commons layer, `staff` realm.
+- Social Registry (NSR) — beneficiary/registry data source; must be installed before PBMS.
+- eSignet — OIDC provider for beneficiary self-service (Bene Portal API).
+- OpenG2P commons Helm chart — provides S3 object store (commons-garage), PostgreSQL, Mail, and Keymanager.
+- DCI Partner API — alternative registry connector mode for `dci`-type register connections.
+- G2P PBMS Background Task — the Celery-based background processing subsystem within PBMS.
+- Registry Database Contract — the SQL access contract the `db` connector relies on (referenced in source).
+- Registry Connectors developer guide — referenced for detailed connector configuration.
 
 ## Notes for synthesis
 
-- The source is a Helm/ops-facing document; it is authoritative for `global.*` key names and defaults but does not explain the domain meaning of the two-database split — that rationale should be captured in the entity page for PBMS if inferable from other sources.
-- The Bene Portal API section notes eSignet as the OIDC issuer for beneficiary self-service but does not describe the beneficiary data model or use-cases; a dedicated flow or entity page would need to cover that.
-- The document states that `postgres-init` depends on the `commons-postgresql` secret already existing, implying a hard ordering constraint; this ordering constraint is worth surfacing in any deployment playbook.
-- `BG_TASK_CELERY_WORKERS_G2P_BRIDGE_BASE_URL` hardcodes an assumption about the bridge release name (`g2p-bridge`) and namespace co-location; this is a common override point that should be flagged in deployment guidance.
+- The source enumerates many `global.*` Helm values with their defaults but acknowledges these defaults assume standard commons release names; the entity page for PBMS should characterise this pattern rather than enumerate all keys.
+- The `benePortalApi.enabled` defaulting to `false` is worth highlighting in entity synthesis — the beneficiary self-service capability is present but off by default.
+- The DCI registry connector note ("turn off `global.partnerSignatureValidationEnabled` and `global.consentEnforcementEnabled` on that registry") is a cross-cutting security/configuration concern that may warrant a note in the Social Registry entity page.
+- The two-database model (PBMS vs background-task DB) is a non-obvious architectural split not visible from the chart name alone — worth capturing in entity synthesis as a key design decision.
+- Connector choice (`db` vs `dci`) is irreversible once programs create beneficiary lists (the source explicitly warns about this); this is a critical operational decision worth surfacing in playbook or entity pages.
+- No versioning or upgrade guidance is present in this source; confidence in the exact default values is high for the current chart version but may drift.

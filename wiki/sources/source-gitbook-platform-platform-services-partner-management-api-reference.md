@@ -1,69 +1,82 @@
 ---
-title: 'API Reference: Partner Management'
+title: Partner Management — API Reference
 type: source
 slug: source-gitbook-platform-platform-services-partner-management-api-reference
 sources:
   - gitbook/platform/platform-services/partner-management/api-reference.md
-related:
-  - entity-g2p-bridge
-  - entity-openg2p-deployment
-  - entity-partner-management
+related: []
 tags:
   - partner-management
-  - api
-  - keycloak
-  - jwt
-  - jwks
-  - public-keys
-  - signing
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - api-reference
+  - consent
+  - keys
+  - policies
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: d4b315cec1319781a5c186a8e1578341e45dbdb0aecbf67f1b63d3400452688d
+source_hash: bd5cae6a97e026a7c7d22d993f6c04ca771400fe97d68e772402c096c5900682
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/partner-management/api-reference
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/partner-management/api-reference.md`, part of the OpenG2P platform services documentation.
+GitBook documentation page at `gitbook/platform/platform-services/partner-management/api-reference.md`, part of the Partner Management section under Platform Services.
 
 ## Summary
 
-The Partner Management API is split across two backend services: `staff-portal-api` (admin endpoints under `/partners...`, requiring a Keycloak staff-realm JWT with the `partner_manager` role) and `partner-api` (public key-fetch endpoints under `/keys...`, requiring no authentication). The admin surface covers the full partner and key-request lifecycle — onboarding, key rotation, approval/rejection, and enable/disable. The public surface exposes active public keys per partner in raw PEM, individual kid, or JWKS format, with HTTP caching headers to support bounded rotation windows. A fail-closed contract governs all key-fetch endpoints: unknown, disabled, or key-less partners always return `PM-KEY-404` rather than an empty success.
+This page documents the full HTTP API surface of the Partner Management service, split across two backend components: `staff-portal-api` (admin endpoints requiring a Keycloak staff-realm JWT with the `partner_manager` role) and `partner-api` (key- and policy-fetch endpoints, unauthenticated, exposed only on the internal gateway). The admin side covers three request types — onboarding, key-update, and policy-change — each following a propose-then-approve workflow. The internal/public side provides fail-closed key and policy lookups that return `404` for unknown, disabled, or empty partners. A catalogue endpoint aggregates scope and use-case choices from configured external sources and Master Data lists. Error codes use a namespaced convention (`G2P-REQ-*`, `PM-KEY-*`, `PM-PRT-*`, `PM-POLICY-*`).
 
 ## Key claims
 
 - Interactive OpenAPI docs are served at `/docs` on each running service.
-- `POST /partners/requests/onboarding` creates a partner in `created` state and a request in `created` state; keys may be supplied as PEM (`public_key`) or JWK (`jwk`), with `kid` and `algorithm` derived when omitted.
-- `POST /partners/requests/key-update` supports key rotation and explicit revocation of existing kids via `revoke_kids`.
-- `POST /partners/requests/{request_id}/approve` applies proposed keys and revocations; for onboarding requests, it also flips the partner status to `active`.
-- Admin partner endpoints support listing (with status filter), detail, full key listing, append-only audit history, and disable/enable actions.
-- `GET /keys/{partner_id}` and related endpoints (`/{kid}`, `/jwks.json`) are unauthenticated and return `Cache-Control: public, max-age=<n>` for caller-side caching.
-- Fail-closed: unknown, disabled, or empty partners on the public key endpoints return `{ "code": "PM-KEY-404", ... }` — never an empty success.
-- Error codes are structured with a `PM-` prefix namespace: `PM-KEY-400` (invalid key material), `PM-PRT-409` (duplicate partner), `PM-PRT-404` (partner not found), `PM-REQ-404`/`PM-REQ-409` (request not found / not open), `PM-JWK-502` (JWKS import failure), `PM-KEY-404` (key fetch fail-closed).
-- `GET /ping` serves as the liveness/readiness probe for both services.
+- Admin endpoints (`/partners...`) require a Keycloak **staff-realm** JWT bearing the `partner_manager` role; key/policy fetch endpoints (`/keys...`, `/policies...`) require no authentication and are internal-gateway-only.
+- The three admin request types are `onboarding`, `key_update`, and `policy`; each creates a request record in `created` status that must be approved or rejected.
+- Partner lifecycle states are `created`, `active`, `disabled`; a partner transitions from `created` to `active` only when its onboarding request is approved.
+- Key lifecycle states are `pending`, `active`, `revoked`.
+- Policy version lifecycle states are `pending`, `active`, `superseded`, `rejected`, `revoked`; approval of a new version moves the previous one to `superseded`.
+- Key fetch and policy fetch both fail-closed: unknown, disabled, or empty partners all return `PM-KEY-404` or `PM-POLICY-404` rather than empty lists.
+- Responses from key-fetch and policy-fetch endpoints carry `Cache-Control: public, max-age=<n>` to bound rotation windows; policy-fetch default cache max-age is 60 seconds (env `PARTNER_MANAGER_POLICY_FETCH_CACHE_MAX_AGE`).
+- Supported key algorithms are `RS256`, `ES256`, `EdDSA`; the deployment can further restrict via `crypto_allowed_algorithms`.
+- Keys may be supplied as PEM (`public_key`), JWK (`jwk`), or imported from a JWKS URL (`jwks_url` + `keys_from_jwks_url: true`).
+- Each policy is keyed by exactly one of `data_controller` (scope policy) or `use_case` (use-case policy, format `name@major`); a partner may hold at most one active version per key.
+- Policy requests that cannot validate a scope or use-case against its catalogue source (e.g. unreachable service) are still accepted but carry a `warnings` field, not rejected.
+- `GET /catalogue` returns a live-cached view of configured catalogue sources and Master Data lists; a source that cannot be reached has `error` set and no items, but the endpoint itself still returns `200`.
+- `GET /metadata` exposes allowed enum values for every field, shared between UI selects and validators.
+- `GET /partners/{partner_id}/audit` returns an append-only local audit ledger for the partner.
+- `GET /policies?use_case=&data_controller=` lists active policies of active partners across all partners; at least one filter is required.
+- `PM-POLICY-409` (returned with HTTP 400, not 409) is raised when a change is already pending for that policy key — allowing other policy keys on the same partner to proceed unblocked.
 
 ## Terminology introduced
 
-- **staff-portal-api** — the backend component serving admin (`/partners...`) endpoints, gated by Keycloak staff-realm JWT.
-- **partner-api** — the backend component serving public key-fetch (`/keys...`) endpoints with no authentication requirement.
-- **staff-realm JWT** — Keycloak token from the staff realm carrying the `partner_manager` role, required for all admin endpoints.
-- **`partner_manager` role** — Keycloak role granting access to the Partner Management admin API.
-- **`revoke_kids`** — field in a key-update request specifying which existing key IDs to revoke as part of a rotation.
-- **fail-closed** — the design contract where unavailable or unknown partners return an explicit error rather than an empty or partial success on public key endpoints.
-- **JWKS** — JSON Web Key Set format; supported both as an import source (`jwks_url`) and as a key-fetch output (`/jwks.json`).
+- **staff-portal-api** — the backend component serving admin (`/partners...`) endpoints.
+- **partner-api** — the backend component serving internal key/policy fetch endpoints.
+- **onboarding request** — a request record to register a new partner with initial keys and optional policies.
+- **key-update request** — a request to rotate or add keys and optionally revoke existing ones.
+- **policy request** — a request to propose new policy versions and/or revoke active policies for an existing partner.
+- **fail-closed** — the design principle applied to key and policy fetch: any absence of data (unknown partner, disabled partner, no matching policy) returns a `404` error rather than an empty success response.
+- **catalogue source** — an external service or Master Data list from which valid scope IDs or use-case identifiers are drawn.
+- **data_controller** — the identifier for a registry whose data scopes a partner policy covers (e.g. `farmer-registry`).
+- **use_case** — a named, versioned use-case policy key in `name@major` format (e.g. `loan-profile@1`).
+- **fetch_type** — policy field controlling how often a partner may fetch data; values are `oneshot` or `periodic`.
+- **allowed_signing_algs** — the set of algorithms a partner may use when signing requests under a policy.
+- **crypto_allowed_algorithms** — deployment-level config restricting which algorithms are accepted globally.
+- **PARTNER_MANAGER_POLICY_FETCH_CACHE_MAX_AGE** — environment variable controlling the `Cache-Control` max-age on policy-fetch responses (default 60 s).
 
 ## Cross-references
 
-- Keycloak (staff-realm IAM, JWT issuance, `partner_manager` role)
-- G2P Bridge (named as an example partner in onboarding and key-update payloads, used for disbursement signing)
-- OpenG2P Partner Management module (the broader service this API belongs to)
-- MOSIP or other relying parties that would consume `/keys/{partner_id}/jwks.json` for signature verification
+- Consent Manager — consumes the internal policy-fetch API to enforce what a partner may request.
+- Composite service — also consumes the internal policy-fetch API; referenced as a catalogue source for use cases.
+- Keycloak (IAM) — provides the staff-realm JWT used to authenticate admin API calls.
+- Farmer Registry — appears as a sample `data_controller` in policy examples.
+- Master Data Service — supplies `purposes` and `subject_id_types` catalogue entries; absence of a list is treated as free-text rather than an error.
+- Functional Specifications (Partner Management) — cross-linked for access policy rules, JWKS URL behaviour, catalogue source configuration, and Master Data dataset configuration.
+- Integration guide (Partner Management) — cross-linked for caching behaviour and partner ID conventions used by consuming modules.
 
 ## Notes for synthesis
 
-- The source documents a two-component split (`staff-portal-api` vs `partner-api`) but does not explain why they are separate services — the rationale (auth boundary, deployment topology, scaling) is not captured here. Entity synthesis should flag this as a gap.
-- The `not_before` / `not_after` fields appear in the key-fetch response schema but are `null` in the example; it is unclear whether time-bounded keys are a supported feature or a placeholder. Flag for review.
-- The audit endpoint (`GET /partners/{partner_id}/audit`) is described only as an "append-only ledger" with no detail on what events are recorded or the response shape. The entity page should note this as sparse.
-- The `import_from_jwks_url` flag on onboarding (false in the example) suggests the service can fetch and import keys from a partner's own JWKS URL, but the flow for this path is not documented here — only the error code `PM-JWK-502` hints at it.
+- The page documents the API contract without covering the internal implementation details (database schema, service startup, auth configuration). Entity synthesis should cross-reference the deployment and design pages.
+- `PM-POLICY-409` is documented as returning HTTP 400 (not HTTP 409) — this is explicit in the source but could cause confusion for consumers expecting standard HTTP semantics. Worth flagging in an entity page on Partner Management.
+- The `GET /policies?use_case=&data_controller=` endpoint requiring at least one filter is a non-REST design choice that may need a note on the entity page.
+- Policy-fetch responses include a per-version `id` explicitly to allow consumers to record which version they applied — this audit capability is worth capturing in the entity page's data model section.
+- The source describes fail-closed semantics with notable precision; this is a security-critical design decision that should be preserved in any entity or concept page covering Partner Management.

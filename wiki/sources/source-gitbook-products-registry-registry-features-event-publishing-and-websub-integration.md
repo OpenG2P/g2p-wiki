@@ -11,46 +11,46 @@ tags:
   - registry
   - websub
   - event-publishing
-  - interoperability
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
-confidence: medium
-source_hash: 578d256f5f7d905f9bea9ec7fbdac32c7c58ab0d0fa71808754fa54663da172f
+  - outgestion
+  - partner-search
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
+confidence: high
+source_hash: 80fcef2bbe74fa83e866145d7d08df10fcefbd47d3b33f629d5c8ca920233073
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/features/event-publishing-and-websub-integration
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/features/event-publishing-and-websub-integration.md`, part of the OpenG2P Registry product documentation under Features.
+GitBook page at `gitbook/products/registry/registry/features/event-publishing-and-websub-integration.md`, part of the OpenG2P Registry product documentation.
 
 ## Summary
 
-The Base Registry supports event publishing via a WebSub-compatible mechanism that fires notifications to subscribers whenever a registry record changes state. Topics can be aligned with interoperability standards so that external systems receive updates in standardised payload formats. Outgoing messages are produced by a template-driven mapping engine using Jinja templates stored as metadata configurations, which convert internal registry records into standard payload structures. Multiple topic namespaces allow the same event to be published simultaneously in different formats, enabling compatibility with heterogeneous consumers.
+When an approved registry change is ready for external consumption, the outgestion pipeline renders it using a Jinja template and publishes it to a shared WebSub hub. Subscribers receive the rendered payload on the topic they registered for. A single change can be published in multiple external formats by configuring separate topics and templates for each shape. A second, distinct use case also uses the same WebSub hub: asynchronous partner search, which publishes search results per partner rather than register-change events. Topic registration, callback challenges, and delivery signature verification are owned by the WebSub hub, not by either registry feature.
 
 ## Key claims
 
-- The Base Registry includes a built-in WebSub-compatible event publishing mechanism.
-- Notifications are triggered by registry state changes and delivered to registered subscribers.
-- Topics can be aligned with interoperability standards to enable standardised payloads.
-- Outgoing message transformation is template-driven, using Jinja templates stored as metadata configurations.
-- The same registry event can be published in multiple formats by using separate topic namespaces.
+- Approved registry changes are published through the shared WebSub hub after Jinja-template rendering.
+- Multiple external formats of the same change are achievable by using distinct topics and templates per format.
+- The outgestion pipeline is the specified path for register-change event publishing.
+- Asynchronous partner search uses the same WebSub hub but publishes partner-scoped search results, not register-change events.
+- Subscription mechanics (topic registration, callback challenge, delivery signatures) are responsibilities of the WebSub hub, not of the registry features.
 
 ## Terminology introduced
 
-- **WebSub** — a W3C protocol for hub-based publish/subscribe used here for registry change notifications.
-- **Topic namespace** — a logical channel under which events are published; separate namespaces allow divergent payload formats for the same underlying event.
-- **Jinja templates (as metadata configurations)** — template files stored as registry metadata used to map internal records to outgoing standard payload structures.
+- **WebSub hub** — the shared publish-subscribe infrastructure used by both registry outgestion and asynchronous partner search to deliver events to subscribers.
+- **outgestion pipeline** — the registry component responsible for rendering and publishing approved register changes to external consumers.
+- **Jinja template** — the rendering mechanism applied to a registry change before it is published to a WebSub topic, controlling the external payload shape.
+- **topic** — a WebSub channel identifier; a subscriber joins a topic to receive its published payloads.
 
 ## Cross-references
 
-- Base Registry (the component that owns event publishing)
-- Registry engine (executes the Jinja template transformations)
-- WebSub hub (external or embedded; receives and fans out notifications)
-- Interoperability standards / DCI (implied consumers of standardised topic payloads)
+- WebSub platform service (shared hub)
+- Outgestion Pipeline (registry feature)
+- Partner Register Search (registry feature)
+- WebSub subscription and delivery documentation
 
 ## Notes for synthesis
 
-- The source does not name the specific interoperability standards the topics can be aligned with; the DCI sync-search protocol seen elsewhere in the registry documentation is a likely candidate but is not confirmed here.
-- It is not stated whether the WebSub hub is embedded within the registry service or is an external dependency — this gap is worth flagging for the entity synthesis pass.
-- No mention of retry behaviour, delivery guarantees, or subscription management mechanics; the source is high-level feature documentation only.
+The page is a brief orientation page that explicitly defers detail to three other documents: the Outgestion Pipeline page, the Partner Register Search page, and the WebSub subscription page. It draws a clear ownership boundary: hub mechanics belong to the platform WebSub service, while template/topic configuration belongs to the registry outgestion and partner-search features respectively. No contradictions observed; source is sparse by design — it is a signpost, not a spec.

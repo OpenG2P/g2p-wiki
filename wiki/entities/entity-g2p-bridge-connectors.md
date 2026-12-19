@@ -2,85 +2,82 @@
 title: G2P Bridge Connectors
 type: entity
 slug: entity-g2p-bridge-connectors
-commit_sha: 811d31fd753afb59d7125905aac05e7b8188f3dc
+commit_sha: 2ff7e8ba2f3d1f7e15ca37c482383ba2e256d64b
 sources:
   - raw/repos/g2p-bridge-connectors/README.md
-related:
-  - entity-g2p-bridge
+related: []
 tags:
   - bridge
   - connectors
-  - payments
-  - extensibility
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
-confidence: high
+  - disbursement
+  - python
+  - pluggable
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
+confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/g2p-bridge-connectors/blob/811d31fd753afb59d7125905aac05e7b8188f3dc/README.md
+    https://github.com/OpenG2P/g2p-bridge-connectors/blob/2ff7e8ba2f3d1f7e15ca37c482383ba2e256d64b/README.md
 ---
 ## Purpose
 
-`g2p-bridge-connectors` is the deployment-variant layer for the G2P Bridge platform. Where the Bridge core handles disbursement orchestration, cycle management, and Celery job scheduling, the connector layer handles the parts that differ per country or deployment: which bank to call, how to resolve a beneficiary ID to a payment account (via a mapper/SPAR), how to send notifications, how to geolocate a beneficiary, and how to route cash-in-kind through an agency or warehouse. Each connector type is a separate Python package exposing an abstract interface; this repo ships the reference implementations that any adopter can use as-is or replace without touching core.
+`g2p-bridge-connectors` is the reference connector library for the OpenG2P G2P Bridge — a collection of six independently-packaged Python connectors that implement the Bridge's extension points for bank integration, ID-to-account mapping, beneficiary notification, geographic resolution, agency allocation, and warehouse allocation. Its defining characteristic is that it is **the place deployment variation lives**: the Bridge core product is static and versioned, while everything that differs from one country or institution to another is expressed as a connector implementation here, selected entirely by configuration at deploy time.
 
 ## Public surface
 
-No HTTP API. The public surface is a set of Python abstract base classes (interfaces) and their reference implementations, one package per connector type:
+This repo does not expose HTTP endpoints. Its public surface is six Python abstract interfaces that adopters implement, and six reference implementations the Bridge ships with by default:
 
-- **bank-connectors** — `BankConnectorInterface`, dispatched by sponsor bank code (keyed map). Reference impl: `ExampleBankConnector`.
-- **mapper-connectors** — `MapperInterface`, single configured implementation. Reference impl: `SPARMapper` (calls SPAR for ID→account resolution).
-- **notification-connectors** — `NotificationInterface`, single configured implementation. Reference impl: `NovuNotifier`.
-- **geo-resolver** — `GeoResolver`, dispatched by target registry (keyed map). Reference impl: `FarmerGeoResolverImpl`.
-- **agency-allocator** — `AgencyAllocator`, single configured implementation. Reference impl: `AgencyAllocatorRefImpl`.
-- **warehouse-allocator** — `WarehouseAllocator`, single configured implementation. Reference impl: `WarehouseAllocatorRefImpl`.
+| Package | Interface | Reference impl | Dispatch key |
+|---|---|---|---|
+| `bank-connectors` | `BankConnectorInterface` | `ExampleBankConnector` | sponsor bank code |
+| `mapper-connectors` | `MapperInterface` | `SPARMapper` | config (single) |
+| `notification-connectors` | `NotificationInterface` | `NovuNotifier` | config (single) |
+| `geo-resolver` | `GeoResolver` | `FarmerGeoResolverImpl` | target registry |
+| `agency-allocator` | `AgencyAllocator` | `AgencyAllocatorRefImpl` | config (single) |
+| `warehouse-allocator` | `WarehouseAllocator` | `WarehouseAllocatorRefImpl` | config (single) |
 
-Each package also exports the DTOs (request/response types) that callers and implementors share, so custom connector packages can depend on this repo for the interface contract without depending on core.
-
-The dispatch mechanism is config-driven: keyed connectors (`bank`, `geo`) read a `{key: dotted-class-path}` env var (`…_IMPLS`) and dispatch by bank code or target registry; single-impl connectors read a single dotted class path (`…_IMPL`). Registering a new implementation is purely additive — no code changes to core or this repo.
+Connectors fall into two dispatch patterns: **keyed** (bank, geo) where a `{key: dotted-class-path}` map lets one deployment support multiple banks or registries simultaneously, and **single-impl** (mapper, notification, agency, warehouse) where one configured class handles all calls. Adopters writing custom connectors depend on these packages for the interface ABCs and their DTOs; they never need to touch the Bridge core or this repo's factory code. Full interface signatures are in the per-package source under `raw/repos/g2p-bridge-connectors/`.
 
 ## Data model
 
-No owned database schema. Connectors are stateless adapters that translate Bridge-internal DTOs into calls to external systems (bank APIs, SPAR, Novu) and return typed responses. All persistent state lives in the Bridge core's data store.
+These packages own no database tables. Their shared data contracts are DTO classes (e.g. `CheckFundsResponse`, `BlockFundsResponse`) defined alongside the interface ABCs in each package. These DTOs are the wire format between the Bridge Celery tasks and whatever external system the connector wraps. The absence of a data model is intentional: connectors are stateless translators; state lives in the Bridge core's tables.
 
 ## Rationale
 
-The Bridge core is designed as a standard, versioned, open-source product that program operators are expected to consume unmodified. The connector split exists precisely so adopters never need to fork core to integrate a national bank, a country-specific registry, or an alternative notification service. The three-layer extension model (interface in core → reference impl here → custom impl as a derived image layer) makes the extension surface explicit and auditable: the only thing an adopter needs to write is the class implementing the abstract interface, packaged and pip-installed atop the standard Celery image.
+The README states the design rationale explicitly: the G2P Bridge core is a **standard, versioned, open-source product** and must not be forked by adopters. At the same time, every real deployment requires at minimum a different bank integration, and often a different notification provider, ID mapper, or geo resolver. The solution is to isolate all variation into connector packages that live outside core and are layered onto the published Bridge image at build time.
 
-The choice of config-driven dispatch (dotted class paths resolved at startup) rather than a plugin registry or entry-point mechanism keeps the factory logic simple and makes the active connector set visible from env vars alone — important for auditability in G2P deployments.
+Three properties make this work in practice:
+- **Core consumed as a library** — the Bridge Celery image pulls connector packages from this repo by git ref (`G2P_BRIDGE_CONNECTORS_REF`), so core is never modified.
+- **Config-driven selection** — factories resolve the active implementation from env vars (`…_IMPL` / `…_IMPLS`), so swapping a connector is an env var change, not a code change.
+- **Additive extension** — a custom connector is a separate package layered onto the published image via a two-line `FROM` Dockerfile; it does not require editing core or this repo.
 
 ## State and lifecycle
 
-Not applicable — connectors carry no lifecycle state.
+No state machine. Connectors are instantiated at Celery worker startup and remain live for the worker's lifetime. The factory pattern means that if `…_IMPL` / `…_IMPLS` env vars change, the new implementation takes effect on next worker restart. There is no hot-reload or dynamic connector switching within a running process.
 
 ## Dependencies
 
 **Internal (OpenG2P):**
-- G2P Bridge core — the core defines the connector interfaces; this repo implements them. The Celery image pulls connectors at build time via `G2P_BRIDGE_CONNECTORS_REF`.
-- SPAR — consumed by `SPARMapper` to resolve beneficiary IDs to payment accounts.
-- Farmer Registry — consumed by `FarmerGeoResolverImpl` to resolve geo data for farmer-targeted disbursements.
+- G2P Bridge core (`g2p-bridge`) — defines the Celery tasks that call into these connectors; this repo's packages are dependencies of the Bridge Celery image
+- SPAR — the `SPARMapper` reference implementation resolves ID-to-account mappings via the SPAR Address Resolution service
 
 **External:**
-- Novu — notification delivery platform, consumed by `NovuNotifier`.
-- Sponsor bank APIs — consumed by bank connector implementations (each bank's API differs; `ExampleBankConnector` is a stub/reference).
+- **Novu** — notification delivery platform; `NovuNotifier` wraps the Novu API
+- **Sponsor banks** — `ExampleBankConnector` illustrates the interface; production deployments replace it with bank-specific implementations
+- **Python / pip** — packages are standard Python wheels; no special runtime beyond CPython
 
 ## Cross-layer flows
 
-- [[flow-bridge-spar-resolution]] — the `SPARMapper` connector is the component that performs ID-to-account lookup in this flow; Bridge core calls it during payment preparation.
-- Bridge disbursement → bank connector → sponsor bank — no flow page exists yet.
-- Bridge notification dispatch → notification connector → Novu — no flow page exists yet.
+- [[flow-bridge-spar-resolution]] — Bridge → SPAR Address Resolution Flow; the `SPARMapper` connector in this repo is the component that calls SPAR during ID-to-account lookup
+- Bank funds check and block flow — Bridge Celery tasks call `BankConnectorInterface.check_funds` / `block_funds` / `disburse_funds` for each payment batch — no flow page exists yet
+- Beneficiary notification flow — `NotificationInterface` is called post-disbursement to alert beneficiaries — no flow page exists yet
 
 ## Deployment shape
 
-Not deployed as a standalone service. Connector packages are installed into the Bridge's Celery worker image. The recommended pattern is a thin derived image:
-
-```
-FROM registry.gitlab.com/openg2p/g2p-bridge/g2p-bridge/celery:<version>
-COPY <connector-package> /conn
-RUN pip install /conn
-```
-
-Active implementations are selected via env vars in the Helm values file for the Celery deployment; all other Bridge images (API, scheduler, etc.) remain the standard unmodified builds. This means a connector upgrade is a Celery image tag bump, not a platform release.
+The connectors ship as Python packages, not as independent services. At build time, the Bridge Celery image installs them from this repo at the git ref pinned in `G2P_BRIDGE_CONNECTORS_REF`. Adopters who need a custom connector build a **derived image**: a minimal `FROM openg2p/openg2p-bridge-celery:<version>` Dockerfile that installs only their connector package and sets the relevant `…_IMPL` env var. All other Bridge services (API, scheduler, DB migrations) continue using the standard, unmodified images. The standard Bridge Helm chart is used as-is, with only the Celery `image.tag` overridden.
 
 ## Where to read deeper
 
-- `raw/repos/g2p-bridge-connectors/README.md` — full interface table, config env vars with defaults, step-by-step guide to writing and deploying a custom connector.
+- `raw/repos/g2p-bridge-connectors/README.md` — connector table, config env vars, step-by-step custom connector guide, and design rationale; the most complete structural document available
+- G2P Bridge core repo (`g2p-bridge`) — defines the Celery task signatures that invoke these interfaces and owns the `Initializer` / factory infrastructure
+- Per-package source under `raw/repos/g2p-bridge-connectors/<package>/` — interface ABCs and DTO definitions (not present in current ingest; worth pulling for the full method signatures)

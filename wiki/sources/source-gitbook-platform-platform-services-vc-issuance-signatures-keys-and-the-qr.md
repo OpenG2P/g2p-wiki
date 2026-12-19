@@ -1,5 +1,5 @@
 ---
-title: 'Signatures, Keys and the QR — VC Issuance'
+title: 'Signatures, Keys and the QR (VC Issuance)'
 type: source
 slug: >-
   source-gitbook-platform-platform-services-vc-issuance-signatures-keys-and-the-qr
@@ -8,75 +8,83 @@ sources:
 related: []
 tags:
   - vc-issuance
+  - inji
+  - certify
   - signatures
   - qr
+  - claim-169
   - cose
-  - cwt
   - ed25519
   - es256
-  - inji-certify
-  - claim-169
-created: 2026-09-13T00:00:00.000Z
-updated: 2026-09-13T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: a52ea93b9b44053f8736ffa13b7bdb15db5c958a4fe61869fdf66e6de7d1c3f2
+source_hash: f7a52db108e08df2bb8572284e16e1d9b3a8613ad29e8a8c5c9dac1f2b17c763
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/signatures-keys-and-the-qr
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/vc-issuance/signatures-keys-and-the-qr.md`, part of the OpenG2P VC Issuance platform-services documentation.
+GitBook page at `gitbook/platform/platform-services/vc-issuance/signatures-keys-and-the-qr.md`, part of the OpenG2P platform documentation for VC issuance.
 
 ## Summary
 
-A single issuance from Inji Certify produces two separately signed documents: a full JSON-LD Verifiable Credential signed with an Ed25519 Linked-Data proof, and a compact claim-169 CBOR payload signed as a COSE_Sign1/CWT using ES256 (ECDSA P-256), encoded as a Base45 string embedded in the credential's `credentialSubject.claim169.qrCode` field. The QR string is later extracted and presented independently (printed on paper or shown in a wallet), and because a signature only covers the exact bytes it was made over, the credential's Ed25519 proof cannot authenticate the detached QR — hence two distinct keys and two distinct signatures. The Agent Portal API holds no encoding logic; it only reads the finished Base45 string out of the credential and renders it as a PNG/PDF using Python's `qrcode` library. Key discovery for QR verification goes through `/.well-known/jwks.json` (which carries the ES256 key), not `/.well-known/did.json` (which carries only Ed25519); without the VirtualService rewrite in the Certify Helm chart the JWKS endpoint returns 404 and QR verification cannot proceed.
+One VC issuance produces two separately signed documents: a full W3C JSON-LD Verifiable Credential signed with Ed25519 (`CERTIFY_VC_SIGN_ED25519`), and a compact claim-169 CBOR payload signed with ES256 (`CERTIFY_VC_SIGN_EC_R1`) that becomes the QR code. Inji Certify builds both signatures; the Agent Portal API only rasterises the already-signed Base45 string into pixels. The two keys are intentionally separate for compatibility (ES256 is widely supported by mDL/EU-DCC verifiers), key rotation independence, and HSM hardware constraints. In Phase 1 (paper only) the Ed25519 credential signature is never checked because the JSON-LD document is never handed to the citizen; the QR's ES256 signature is the sole trust anchor. The Ed25519 signature becomes load-bearing in Phase 2 when wallets receive and store the full credential. Verification is performed by Inji Verify (a web portal or embeddable SDK); Inji Wallet is a holder app, not a verifier.
 
 ## Key claims
 
-- One issuance produces two signed documents: a JSON-LD VC (~1.5 KB, Ed25519Signature2020) and a compact CBOR claim-169 QR payload (~470 B, COSE_Sign1/CWT, ES256).
-- The QR's COSE/CWT signature is created inside Certify by `CoseSignatureService.cwtSign` before the credential-level proof is applied, so the QR bytes are covered by the credential signature.
-- The QR is encoded via CBOR → hex → zlib → Base45 (the `NCF…` prefix) using MOSIP's `pixelpass` library.
-- Attribute names in the QR are mapped to claim-169 integer keys by Certify/pixelpass (`Full Name`→4, `Gender`→9, `MALE`→1, etc.); the attribute vocabulary is fixed by the MOSIP pixelpass mapper.
-- The Agent Portal API (Python) contains no CBOR, COSE, CWT or Base45 code; it only turns the finished string into pixels.
-- When `claim169.qrCode` is absent the Agent Portal falls back to gzip+base64url of the whole credential (the `H4sIA…` form), which is ~4× larger and not a shape claim-169 verifiers recognise — treat as a defect.
-- Two separate key aliases are used: `CERTIFY_VC_SIGN_ED25519`/`ED25519_SIGN` for credential signing, and `CERTIFY_VC_SIGN_EC_R1`/`EC_SECP256R1_SIGN` for QR signing; both are configured in `credentialConfig` (`signatureAlgo` and `qrSignatureAlgo` respectively).
-- ES256 is used for the QR (rather than EdDSA) for three reasons: compatibility with the mDL/EU-DCC/claim-169 verifier ecosystem, hardware secure-element ubiquity of P-256, and independent key rotation without affecting credential signing.
-- In Phase 1 (paper-only), the Ed25519 credential signature is never checked by any verifier; only the QR's ES256 signature is verified. The credential signature becomes load-bearing in Phase 2 (wallet OpenID4VP).
-- The QR key is published at `/.well-known/jwks.json` only, not in `/.well-known/did.json`; Certify's DID document is built from `signatureAlgo` and never consults `qrSignatureAlgo`.
-- Claim-169 verification resolves the key by `kid` from the issuer's JWKS endpoint; there is no trusted-issuer allow-list in the current implementation, so a `SUCCESS` verdict means only "authentic for the issuer the credential names."
-- A photo in the QR is optional; the claim-169 spec permits QRs with only name, date of birth and gender. OpenG2P defers the photo to Phase 2 for size reasons, not validity ones.
-- There is no slot in claim-169 for a programme-specific identifier (e.g., Farmer Registry's `functionalRecordId`); that stays in the JSON-LD credential only.
-- Inji Verify (web portal + SDK) is the verifier; Inji Wallet (phone app) is the holder — only the verifier side runs verification software; the citizen installs nothing in Phase 1.
+- One issuance produces two separately signed documents: a JSON-LD VC (~1.5 KB, Ed25519/EdDSA proof) and a CBOR claim-169 payload (~470 B, COSE_Sign1/ES256 CWT).
+- The QR's COSE signature is embedded inside the bytes covered by the credential's Ed25519 proof; the QR string is stored at `credentialSubject.claim169.qrCode`.
+- Inji Certify performs all cryptographic operations (CBOR encoding, COSE signing, Base45 compaction, Ed25519 signing). The Agent Portal API only reads the finished Base45 string and converts it to a PNG/PDF via Python `qrcode`.
+- Changing QR content requires editing Certify's `credential_config` (`qrSettings`), never the Agent Portal API Python code.
+- The fallback when `claim169.qrCode` is absent is a gzip+base64url of the full credential (`H4sIA…`), which is ~4× larger and unrecognised by claim-169 verifiers; this indicates misconfigured `qrSettings` and should be treated as a defect.
+- Two keys are used (Ed25519 for credential, ES256 for QR) for compatibility with mDL/EU-DCC verifier stacks, independent key rotation, and HSM hardware support.
+- In Phase 1 (paper credential), the Ed25519 signature is never verified because the JSON-LD is not distributed; the ES256 QR signature is the only thing checked.
+- In Phase 2 wallet flows, Ed25519 is verified on credential receipt; ES256 is verified when the wallet displays the QR at a counter.
+- In OpenID4VP relying-party exchanges, Ed25519 is what the verifier checks; the QR signature is not used in that exchange path.
+- The Ed25519 public key is published only in `GET /.well-known/did.json` (DID document). The ES256 QR key appears only in `GET /.well-known/jwks.json`; Certify builds the DID document from `signatureAlgo` and never includes `qrSignatureAlgo`.
+- Without the VirtualService path rewrite in the Certify Helm chart, `/.well-known/jwks.json` returns a 404 and the QR key cannot be obtained at all.
+- Inji Verify's `verify-service` fetches the issuer's JWKS automatically by `kid`; there is no trusted-issuer allow-list, so a `SUCCESS` verdict means only "authentic for the named issuer".
+- Claim-169 has a fixed vocabulary (defined by MOSIP pixelpass); a programme-specific identifier (e.g., Farmer Registry `functionalRecordId`) must travel in claim-169's generic `Data` key (key 0 on the wire) to be checkable by an offline verifier.
+- A photo (`Binary Image`) is optional in claim-169; OpenG2P defers it to Phase 2 for QR size reasons, not validity reasons.
+- Inji Verify is the verifier (web portal + React/NPM SDK); Inji Wallet is the holder (phone app). The citizen installs nothing in Phase 1.
 
 ## Terminology introduced
 
-- **claim-169** — MOSIP's compact CBOR identity-payload format with a fixed attribute vocabulary mapped to integer keys; the shape carried inside the QR.
-- **COSE_Sign1 / CWT** — CBOR Object Signing and Encryption / CBOR Web Token; the signing envelope wrapping the QR payload (CBOR tag 61 → 18).
-- **Ed25519Signature2020** — W3C Linked-Data proof type used for the JSON-LD credential signature.
-- **pixelpass** — MOSIP library used by Certify for claim-169 integer-key mapping and Base45/CBOR encoding.
-- **Base45** — the compact encoding scheme (CBOR → hex → zlib → Base45) producing the `NCF…` QR string.
-- **CERTIFY_VC_SIGN_ED25519 / ED25519_SIGN** — key alias for the Ed25519 credential-signing key.
-- **CERTIFY_VC_SIGN_EC_R1 / EC_SECP256R1_SIGN** — key alias for the ES256 QR-signing key.
-- **qrSettings** — `credentialConfig` block that defines which attributes are rendered into the claim-169 QR payload.
-- **Inji Verify** — the verifier web portal and SDK used to scan and validate QR credentials.
-- **Inji Wallet** — the holder phone app; stores credentials but does not verify third-party paper.
-- **VirtualService rewrite** — Certify Helm chart routing rule that maps `/.well-known/jwks.json` to Certify's internal endpoint; without it the QR key is unreachable.
+- **claim-169** — MOSIP's compact identity payload standard; a fixed-vocabulary CBOR map with integer keys, carried as a COSE_Sign1 / CWT and Base45-encoded in the QR.
+- **COSE_Sign1 / CWT** — CBOR Object Signing and Encryption single-signer structure (CBOR tag 18) wrapped as a CBOR Web Token (tag 61); the container for the QR signature.
+- **Base45** — the encoding used to compact the CBOR → hex → zlib → Base45 pipeline into the `NCF…` QR string.
+- **pixelpass** — MOSIP library used by Certify to map attribute names to claim-169 integer keys and to perform CBOR/Base45 encoding.
+- **`CERTIFY_VC_SIGN_ED25519` / `ED25519_SIGN`** — key alias for the credential Ed25519 signing key.
+- **`CERTIFY_VC_SIGN_EC_R1` / `EC_SECP256R1_SIGN`** — key alias for the QR ES256 (ECDSA P-256) signing key.
+- **Ed25519Signature2020** — the W3C Linked-Data proof type used for the full JSON-LD credential.
+- **DID document (`did.json`)** — well-known endpoint resolving `did:web:<certify-host>`; carries the Ed25519 key only.
+- **JWKS (`jwks.json`)** — well-known endpoint serving all Certify public keys, including the ES256 QR key.
+- **Inji Certify** — the OpenG2P VC issuance service; performs all signing and encoding.
+- **Inji Verify** — the relying-party verification product (web portal + embeddable React/NPM SDK).
+- **Inji Wallet** — the citizen holder app; not a verifier.
+- **`VelocityTemplatingEngineImpl`** — Certify component that renders `qrSettings` templates into the claim-169 payload.
+- **`CoseSignatureService.cwtSign`** — Certify method responsible for COSE/CWT signing of the QR payload.
+- **Phase 1 / Phase 2** — deployment phases referenced in the VC issuance docs; Phase 1 is paper-only (no wallets), Phase 2 introduces wallet distribution via OpenID4VP.
 
 ## Cross-references
 
-- Inji Certify — the service that builds, signs, and encodes both the credential and the QR payload.
-- MOSIP pixelpass — library used by Certify for claim-169 key mapping and Base45 encoding.
-- Agent Portal API — Python service that renders the Base45 string into a PNG/PDF QR image.
-- Inji Verify — the verification web portal and React/NPM SDK used to validate claim-169 QRs.
-- Inji Wallet — the holder app that stores credentials and validates the Ed25519 proof on receipt.
-- OpenID4VP — the exchange protocol used in Phase 2 wallet-to-relying-party flows, where Ed25519 verification applies.
-- EU DCC / mDL — external credential ecosystems whose verifier stacks informed the choice of ES256 for QR signing.
+- Inji Certify (VC issuance service)
+- Inji Verify (verification portal and SDK)
+- Inji Wallet (citizen holder app)
+- MOSIP pixelpass library
+- Agent Portal API (Python service that rasterises the QR string)
+- OpenID4VP (used in Phase 2 relying-party flows)
+- W3C VC Data Model 1.1
+- EU DCC / mDL claim-169 ecosystem
+- Certify Helm chart / VirtualService (required for JWKS rewrite)
+- Farmer Registry (`functionalRecordId` as example of programme identifier in claim-169 `Data` key)
 
 ## Notes for synthesis
 
-- The Phase 1 / Phase 2 distinction is crucial: in Phase 1 only ES256 QR signatures are ever checked; Ed25519 becomes load-bearing only in Phase 2 wallet flows. Entity/concept pages covering VC issuance must not conflate these.
-- The `H4sIA…` fallback is explicitly characterised as a defect indicator, not a supported code path — synthesis should not present it as an alternative option.
-- The absence of a trusted-issuer allow-list is called out as a security scope limitation: `SUCCESS` is not "we trust this issuer," only "the signature is authentic."
-- The VirtualService JWKS rewrite is a deployment prerequisite for verification; without it QR verification silently fails. This is a likely operator pain point worth surfacing in a deployment or operations entity/concept page.
-- No DID is embedded in the COSE header (`kid` only, no `x5chain`); synthesis passes covering trust infrastructure should note claim-169 uses JWKS-based key discovery, not DID resolution.
+- The asymmetry between which signature is verified in which phase (Ed25519 is "not checked in Phase 1" but is architecturally load-bearing for Phase 2) is easy to misstate; entity pages for Inji Certify and the VC issuance flow should capture this explicitly.
+- The VirtualService JWKS rewrite is a silent operational dependency: without it, QR verification silently breaks with a 404 and no claim-169 verifier can obtain the ES256 key. Worth flagging as a deployment pitfall in any entity or playbook covering Certify deployment.
+- The fallback `H4sIA…` QR (gzip of full credential) is documented here as a defect indicator, not a supported path; synthesis should not describe it as an alternative encoding.
+- The `Data` key (key 0) in claim-169 as the carrier for programme-specific identifiers is a non-obvious constraint; it should surface in any concept page about credential design or in a playbook for configuring `qrSettings`.
+- Source references `phase-1-paper-credential.md` and `deployment.md` as sibling pages; those should be ingested and cross-linked.

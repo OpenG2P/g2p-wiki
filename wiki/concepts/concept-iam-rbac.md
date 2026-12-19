@@ -22,13 +22,12 @@ related:
   - concept-openg2p-security
   - concept-openg2p-platform
   - concept-registry-pattern
-  - entity-iam-service
+  - entity-iam
   - entity-keycloak-init
   - entity-awe
   - entity-farmer-registry
   - entity-national-social-registry
   - source-gitbook-identity-and-access-management-readme
-  - source-gitbook-identity-and-access-management-security-controls
   - >-
     source-gitbook-identity-and-access-management-staff-portal-application-registration
   - >-
@@ -71,15 +70,15 @@ OpenG2P uses a decoupled IAM pattern: authentication is fully delegated to Keycl
 
 ## Where it appears
 
-- [[entity-iam-service]] — monorepo containing `iam-core` shared library plus three portal API applications; owns OIDC provider config, session storage, and the staff portal application catalog
+- [[entity-iam]] — monorepo containing `iam-core` shared library plus three portal API applications; owns OIDC provider config, session storage, and the staff portal application catalog
 - [[entity-keycloak-init]] — bootstraps Keycloak realms, clients, roles, and initial users at environment setup; produces confidential client K8s Secrets preserved across upgrades
 - [[entity-awe]] — uses Bearer JWT validated against Keycloak; strict two-role model (AWE_VIEWER, AWE_ADMIN)
 - [[entity-farmer-registry]] — self-registers roles and permissions into IAM via iam-register post-install hook job
 - [[entity-national-social-registry]] — same self-registration pattern; `application_mnemonic` must match the Keycloak `client_id`
 - [[entity-consent-manager]] — staff API gated by Keycloak Bearer JWT; partner API plane explicitly has no Keycloak gating
 - [[source-gitbook-identity-and-access-management-readme]] — three-channel IAM overview
-- [[source-gitbook-identity-and-access-management-security-controls]] — token strategy, cookie config, CORS, CSRF, HTTP security headers
-- [[source-gitbook-identity-and-access-management-staff-portal-application-registration]] — self-registration design rationale
+- IAM security-controls doc (removed upstream) — token strategy, cookie config, CORS, CSRF, HTTP security headers
+- staff-portal application-registration doc (removed upstream) — self-registration design rationale
 
 ## Variants and decisions
 

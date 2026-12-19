@@ -23,7 +23,7 @@ import { error } from "./util/log.js";
 
 const USAGE = `
 Usage:
-  wiki ingest <gitbook|repos|github-repos|gitlab-repos|sites|gdrive>   (repos = GitHub + GitLab)
+  wiki ingest <gitbook|repos|github-repos|gitlab-repos|sites|gdrive>   (repos = GitHub only)
   wiki synthesise <sources|entities|cross>
   wiki mirror <playbooks>
   wiki discover <gdrive>
@@ -57,19 +57,10 @@ async function main(): Promise<void> {
   if (cmd === "ingest") {
     if (sub === "gitbook") return await ingestGitbook();
     if (sub === "repos") {
-      // Ingest from both hosts into raw/repos/. Each is independent — a failure
-      // on one host is logged but does not block the other.
-      try {
-        await ingestRepos();
-      } catch (e) {
-        error(`GitHub repos ingest failed: ${(e as Error).message}`);
-      }
-      try {
-        await ingestGitlabRepos();
-      } catch (e) {
-        error(`GitLab repos ingest failed: ${(e as Error).message}`);
-      }
-      return;
+      // All OpenG2P repos now live on GitHub (Dec 2026); the GitLab source was
+      // removed from MANIFEST. `ingest gitlab-repos` still exists for ad-hoc
+      // use but is no longer part of the default repos ingest.
+      return await ingestRepos();
     }
     if (sub === "github-repos") return await ingestRepos();
     if (sub === "gitlab-repos") return await ingestGitlabRepos();

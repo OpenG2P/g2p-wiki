@@ -54,7 +54,7 @@ The Approval Workflow Engine (AWE) is OpenG2P's shared human-in-the-loop approva
 - [[entity-national-social-registry]] — same AWE callback pattern; AWE is shared from `commons-services`, not bundled with the NSR chart
 - [[source-gitbook-platform-platform-services-approval-workflow-engine-readme]] — product overview
 - [[source-gitbook-platform-platform-services-approval-workflow-engine-versions]] — versioning and changelog
-- [[source-gitbook-consent-management-design-approval-workflow-integration]] — how the Consent Manager integrates AWE for policy-change approval
+- consent approval-workflow integration doc (removed upstream) — how the Consent Manager integrates AWE for policy-change approval
 
 ## Variants and decisions
 

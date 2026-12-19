@@ -24,7 +24,7 @@ related:
   - entity-master-data-service
   - entity-keycloak-init
   - entity-awe
-  - entity-iam-service
+  - entity-iam
   - source-gitbook-deployment-openg2p-commons-helm-chart
 tags:
   - shared-services
@@ -71,7 +71,7 @@ This page describes the supporting services that underpin the OpenG2P platform a
 - [[entity-id-generator]] — pre-generated unique ID pools; independent pool per ID type (farmer, household, national ID, etc.); registry modules claim IDs at enrollment
 - [[entity-master-data-service]] — shared geo hierarchy (country → region → district → block → village) and partner reference data; consumed by registries, PBMS, G2P Bridge, and SPAR
 - [[entity-keycloak-init]] — one-shot IAM bootstrapping Job; creates Keycloak realms, clients, roles, and seed users; runs once per Helm release revision
-- [[entity-iam-service]] — authentication backbone; three portal APIs (staff, agent, beneficiary) sharing one `iam-core` library; owns OIDC provider config, session storage, and staff portal application catalog
+- [[entity-iam]] — authentication backbone; three portal APIs (staff, agent, beneficiary) sharing one `iam-core` library; owns OIDC provider config, session storage, and staff portal application catalog
 - [[entity-awe]] — approval workflow engine; deployed once per environment (via commons-services); consumed by multiple modules for change-request and policy-change approval flows
 
 ## How they fit together
@@ -79,12 +79,12 @@ This page describes the supporting services that underpin the OpenG2P platform a
 These services form two logical sublayers based on runtime behaviour:
 
 **Infrastructure bootstrapping** (Kubernetes Jobs, not long-lived services):
-[[entity-keycloak-init]] runs once per Helm release revision to create Keycloak entities. Each module's `iam-register` hook job calls [[entity-iam-service]] at post-install time to self-register its permission catalog. Both are ephemeral: they start, do their work, and exit. Their outputs (Keycloak clients, IAM permission rows) persist in external systems.
+[[entity-keycloak-init]] runs once per Helm release revision to create Keycloak entities. Each module's `iam-register` hook job calls [[entity-iam]] at post-install time to self-register its permission catalog. Both are ephemeral: they start, do their work, and exit. Their outputs (Keycloak clients, IAM permission rows) persist in external systems.
 
 **Runtime shared services** (long-lived, always running):
-[[entity-audit-manager]], [[entity-id-generator]], [[entity-master-data-service]], [[entity-iam-service]], and [[entity-awe]] are persistent services that individual modules call at runtime. Their deployment is managed centrally — either by the `openg2p-commons` Helm chart (infrastructure tier) or by `commons-services` (shared application tier). See [[source-gitbook-deployment-openg2p-commons-helm-chart]] for the two-chart commons structure.
+[[entity-audit-manager]], [[entity-id-generator]], [[entity-master-data-service]], [[entity-iam]], and [[entity-awe]] are persistent services that individual modules call at runtime. Their deployment is managed centrally — either by the `openg2p-commons` Helm chart (infrastructure tier) or by `commons-services` (shared application tier). See [[source-gitbook-deployment-openg2p-commons-helm-chart]] for the two-chart commons structure.
 
-No shared service calls another shared service in a dependency cycle. [[entity-audit-manager]] is a leaf (nothing in the platform calls the Audit Manager as a dependency; only other services submit events to it). [[entity-id-generator]] is similarly a leaf. [[entity-iam-service]] is depended on by all portals. [[entity-awe]] is depended on by registries and Consent Manager.
+No shared service calls another shared service in a dependency cycle. [[entity-audit-manager]] is a leaf (nothing in the platform calls the Audit Manager as a dependency; only other services submit events to it). [[entity-id-generator]] is similarly a leaf. [[entity-iam]] is depended on by all portals. [[entity-awe]] is depended on by registries and Consent Manager.
 
 ## Distinctions
 
@@ -106,6 +106,6 @@ No shared service calls another shared service in a dependency cycle. [[entity-a
 ## Open questions
 
 - Which services actually call [[entity-audit-manager]] in production? The Audit Manager only exposes an ingest API; its callers are not visible from its own source. The only confirming evidence that other modules submit audit events is the existence of the service and the platform-level intent — no structural source lists specific callers.
-- The `openg2p-commons` chart source is in [[entity-charts]] which has only a generic README in the ingested structural files. The exact composition of the two commons charts (which services are in `openg2p-commons-base` vs the second chart) is documented in [[source-gitbook-deployment-openg2p-commons-helm-chart]] but not derivable from entity sources alone.
+- The `openg2p-commons` chart source is in the `charts` repo (retired) which has only a generic README in the ingested structural files. The exact composition of the two commons charts (which services are in `openg2p-commons-base` vs the second chart) is documented in [[source-gitbook-deployment-openg2p-commons-helm-chart]] but not derivable from entity sources alone.
 - Whether PBMS and G2P Bridge submit audit events to [[entity-audit-manager]] or manage their own audit trails is not confirmed in ingested entity sources. PBMS is built on Odoo (which has its own audit logging); G2P Bridge has no visible Audit Manager integration in its entity page.
 - [[entity-master-data-service]] exposes no write endpoints; how the geo hierarchy is initially loaded and kept current in production deployments is not documented in the structural sources.

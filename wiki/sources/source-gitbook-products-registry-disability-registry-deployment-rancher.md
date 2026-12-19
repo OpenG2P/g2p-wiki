@@ -1,5 +1,5 @@
 ---
-title: 'Disability Registry: Deploying on Rancher'
+title: Deploying Disability Registry on Rancher
 type: source
 slug: source-gitbook-products-registry-disability-registry-deployment-rancher
 sources:
@@ -11,58 +11,62 @@ tags:
   - rancher
   - helm
   - kubernetes
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: afdf8c04d324037adb48972a0bbb011a88cbec4e15aa2bb3f99161f3573c3664
+source_hash: b304f5cf78c8bc6e089fb75ccfe04eec44895561460e1d493a0e9a15322bb7da
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/disability-registry/deployment/rancher
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/disability-registry/deployment/rancher.md`, part of the OpenG2P Disability Registry deployment documentation.
+GitBook page at `products/registry/disability-registry/deployment/rancher.md` — instructions for installing the OpenG2P Disability Registry via the Rancher UI using the OpenG2P Helm catalogue.
 
 ## Summary
 
-This page describes how to install the Disability Registry from the OpenG2P Helm catalogue via the Rancher UI. It covers prerequisites (a healthy commons-services stack is mandatory before install), the step-by-step Rancher install flow, the minimum and production-safe Helm values to set, how to verify a successful install via Kubernetes Job statuses, and how to cleanly uninstall using the provided teardown script. The Disability Registry bundles no shared services — Keycloak, Master Data, Consent Manager, Partner Management, AWE, Audit Manager, and Superset all come from commons-services and are reached via `global.*` URLs.
+The page describes how to install the Disability Registry on a Kubernetes cluster through the Rancher console. The registry carries no shared services of its own; it depends entirely on a pre-deployed `commons-services` stack (Keycloak, Master Data, Consent Manager, Partner Management, AWE, Audit Manager, Superset) reachable through `global.*` URLs. Installation follows the standard Rancher Apps flow: add the OpenG2P catalogue repository, select the chart, name the release, and customise Helm values before install. Configuration values are inherited from the pinned `openg2p-registry` platform chart dependency rather than duplicated, so they cannot drift from the platform. After install, five Jobs and one CronJob indicate success; uninstalling with `helm uninstall` alone leaves PVCs, the database, S3 buckets, and Keycloak clients behind, requiring a dedicated teardown script for a clean removal.
 
 ## Key claims
 
-- commons-services must be healthy before installing the registry; the `db-seed` Job blocks waiting for AWE, and if AWE is down the install times out before the sanity Job is created.
-- The chart inherits its configuration form from the pinned `openg2p-registry` dependency at packaging time; platform settings appear under the `registry` key; four analytics-specific questions (`reporting views`, `refresh schedule`, `dashboards`, `maps`) are the Disability Registry chart's own.
-- Minimum required value for any environment is `global.registryHostname`.
-- Two db-seed flags are non-optional in production: `dbSeed.enabled: true` and `loadTemplates: true` — without DCI templates, every partner search returns an empty 200.
-- The registry mints functional IDs under a single pool named `personwithdisability` (12-digit length); extra pools visible after install are inherited from parent/subchart defaults and are harmless empty tables.
-- A healthy install results in five Jobs/CronJobs: `db-seed` (Complete), `iam-register` (Complete), `sanity` (Complete, 12 passed), `dr-reporting-views` (Complete), `dr-dashboards` (Complete, 7 dashboards). The `dr-reporting-views-refresh` resource is a CronJob (not a Job) and shows no runs immediately after install.
-- `helm uninstall` leaves PVCs, the database, MinIO buckets, and Keycloak clients; the `./scripts/uninstall-registry.sh` teardown script performs a clean removal.
-- Sandbox namespaces must never be promoted to production — demo records cannot be cleanly separated afterwards.
-- Three-part version strings (`1.2.0`) are frozen releases; `-develop` versions are rolling and require enabling pre-release visibility.
+- `commons-services` must be deployed and healthy before installing the Disability Registry; if AWE is down, the `db-seed` Job blocks and the release fails before the sanity Job runs.
+- The Disability Registry configuration form inherits its values from the pinned `openg2p-registry` subchart dependency — platform settings appear under the `registry` key; `global.*` settings are unchanged.
+- Chart versions with the `-develop` suffix are moving targets; three-part semver versions (`1.2.0`) are frozen. Pre-release versions require "Show pre-release versions" to be ticked in Rancher.
+- The release name scopes all resources, so multiple registry instances can share a namespace.
+- For production, `dbSeed.enabled` must remain `true` because the metadata it uploads (including DCI templates) is what makes the registry functional; `loadSampleData` and `loadImages` should be `false`.
+- `runE2e: true` should never be used in production.
+- The registry mints functional IDs for a single register (`personwithdisability`), configured under `registry.idgenerator`. Helm map merging causes additional pools from parent and subchart defaults to appear; unused pools are harmless empty tables.
+- A healthy install ends with `db-seed`, `iam-register`, `sanity`, `dr-reporting-views`, and `dr-dashboards` Jobs all in `Complete` state; `dr-reporting-views-refresh` is a CronJob that runs hourly and shows no pods immediately after install — this is expected.
+- `helm uninstall` does not remove PVCs, the database, S3 buckets, or Keycloak clients; the repository's `scripts/uninstall-registry.sh` teardown script must be used for a clean removal.
+- A sandbox namespace must never be promoted to production — demo records cannot be cleanly separated afterwards.
 
 ## Terminology introduced
 
-- **commons-services** — the shared-services Helm release that provides Keycloak, Master Data, Consent Manager, Partner Management, AWE, Audit Manager, and Superset; a prerequisite for any registry install.
-- **country pack** — a geography and national code-list dataset loaded into the Master Data Service via the `openg2p-master-data` chart's `geoSeed.countryPack` value; not seeded by the registry chart itself.
-- **AWE (Approval Workflow Engine)** — a commons-services component that the `db-seed` Job waits on during install.
-- **db-seed Job** — a Kubernetes Job run at install time that seeds registry metadata, DCI templates, and optional demo data; required (`enabled: true`) even in production.
-- **sanity Job** — a post-install verification Job; expected to report `12 passed`.
-- **dr-reporting-views** — an install-time Job that creates Superset reporting views for the Disability Registry.
-- **dr-reporting-views-refresh** — a CronJob (hourly) that refreshes those views; distinct from the install-time Job.
-- **personwithdisability** — the ID pool name used by the Disability Registry's functional-ID generator.
+- **commons-services** — the shared platform services stack (Keycloak, Master Data, Consent Manager, Partner Management, AWE, Audit Manager, Superset) that the Disability Registry depends on.
+- **country pack** — geography and national code lists loaded into the Master Data Service via the `openg2p-master-data` chart's `geoSeed.countryPack` value; not seeded by the registry chart itself.
+- **db-seed Job** — a Kubernetes Job that uploads registry metadata and DCI templates; `dbSeed.enabled: true` is required even in production.
+- **sanity Job** — a post-install verification Job; `12 passed` in its log indicates a healthy install.
+- **dr-reporting-views** / **dr-dashboards** — analytics Jobs that build Superset views and enable embedding on dashboards at install time.
+- **dr-reporting-views-refresh** — a CronJob (not a Job) that refreshes reporting views hourly; shows no pods immediately after install.
+- **personwithdisability** — the ID type name for the Disability Registry's functional-ID pool.
+- **AWE** — Approval Workflow Engine, a commons-services component whose availability is a gate for the db-seed Job.
 
 ## Cross-references
 
-- OpenG2P Registry platform chart (`openg2p-registry`) — parent dependency whose configuration questions are inherited.
-- OpenG2P Master Data Service — provides geography and national code lists via the country pack.
-- Keycloak — IAM provider reached through commons-services; registered via the `iam-register` Job.
-- Consent Manager — commons-services component; enforcement toggled via `global.consentEnforcementEnabled`.
-- Partner Management — commons-services component; partner signature validation toggled via `global.partnerSignatureValidationEnabled`.
-- Superset — analytics platform reached through commons-services; dashboards and views set up by the two analytics Jobs.
-- Disability Registry teardown script (`scripts/uninstall-registry.sh`) — referenced for clean removal.
+- Disability Registry (OpenG2P product)
+- OpenG2P Registry platform chart (`openg2p-registry`)
+- commons-services deployment
+- Master Data Service and country pack seeding
+- Approval Workflow Engine (AWE)
+- Consent Manager
+- Partner Management
+- Keycloak (IAM)
+- Superset (analytics)
+- DCI (Digital Convergence Initiative) templates
 
 ## Notes for synthesis
 
-- The assertion that `loadTemplates: true` is required and its absence causes empty-200 search results is a non-obvious production gotcha worth surfacing in any Disability Registry entity page.
-- The commons-services dependency and AWE boot-order constraint is an install-time failure mode that would not be obvious from the chart values alone; worth noting in any deployment or operations entity page.
-- The sandbox-to-production promotion prohibition is a strong operational rule that should be captured in playbook or operations guidance.
-- No source URL for the Rancher catalogue repository is given; the exact chart version cadence (`0.0.0-develop.N`) implies a CI-driven versioning scheme but no further detail is provided.
+- The source is entirely operational (Rancher install steps); it carries no architectural rationale.
+- The claim that `syncGeoWidgets: true` is "removed in the current registry platform — drop on upgrade" suggests the docs may trail the chart version; entity pages for the Disability Registry should flag this as potentially stale.
+- The functional-ID pool section notes that Helm map merging causes undeclared pools to appear from parent/subchart defaults — this is a non-obvious Helm behaviour worth capturing in entity or deployment pages.
+- No URL or chart version number is pinned in the source, so it cannot be used to verify which chart release this doc covers.

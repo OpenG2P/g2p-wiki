@@ -11,80 +11,88 @@ tags:
   - registry
   - ui
   - widgets
-  - forms
   - frontend
-created: 2026-09-13T00:00:00.000Z
-updated: 2026-09-13T00:00:00.000Z
+  - forms
+  - schema-driven
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 04d5dea1ff88e4b959aa418d25151ab6a0b253ee128936a262f087f740031bb6
+source_hash: b122b4751fda3954041188ea62721bfdf50e6f981a94c49d9796906633480597
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/design/ui-engineering-design/widget-reference
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/ui-engineering-design/widget-reference.md` — the authoritative widget-by-widget reference for the `@openg2p/registry-widgets` npm package.
+GitBook documentation page at `gitbook/products/registry/registry/design/ui-engineering-design/widget-reference.md`, part of the OpenG2P Registry UI Engineering Design section.
 
 ## Summary
 
-This document is the complete developer reference for `@openg2p/registry-widgets`, a React library that renders dynamic forms from JSON widget configurations. It covers 22 pre-built widget types spanning text inputs, selection controls, geo hierarchy, file upload, table-based editing, and domain-specific widgets (ID authentication, register/parent lookup, header display). All widgets share a `BaseWidgetConfig` schema and are backed by Redux Toolkit state; the host application provides API connectivity via a `dataSourceRequestHandler` callback and optional `hostContext`. Three section rendering modes — `RegistryView`, `CRView`, and `IntakeForm` — control editability, change-request comparison, and form submission behaviour. Theming is applied via CSS variables on `WidgetProvider`; i18n is host-provided with no built-in init.
+This document is the complete developer reference for `@openg2p/registry-widgets`, the schema-driven form library used by the OpenG2P Registry staff portal and intake forms. The library ships 22 pre-built widgets configured entirely via JSON, with Redux Toolkit state management, Zod validation, conditional show/hide/enable/disable/require logic, host-delegated API data sources, section-level document uploads, multi-calendar date support, theming via CSS variables, and host-provided i18n. Widgets render inside `SectionsContainer` in one of three modes — `RegistryView`, `CRView`, or `IntakeForm` — which govern editability, supporting-document visibility, and change-request comparison behaviour. Custom widgets are added by implementing `useBaseWidget` and calling `widgetRegistry.register`. The library's peer stack is React 19, Redux Toolkit, and Zod.
 
 ## Key claims
 
 - The library ships exactly 22 default widgets: `text`, `textarea`, `number`, `boolean`, `date`, `datetime`, `select`, `multi-select`, `radio`, `checkbox`, `file`, `phone`, `display`, `profile`, `table`, `dialog-table`, `header-section`, `scores-display`, `id-authentication`, `register-lookup`, `parent-lookup`, `geo-hierarchy`.
-- The peer stack is React 19, Redux Toolkit, and Zod; the host application must supply these as peer dependencies.
-- `WidgetProvider` wraps the entire widget tree and receives `store`, `dataSourceRequestHandler`, optional `t` (i18n function), `theme`, and `hostContext`; the last is merged into `parent-lookup` API params.
-- Every widget follows `BaseWidgetConfig` with required fields `widget` (registered name) and `widget-id` (unique within the form); all other properties are optional.
-- `widget-data-path` accepts either a string (single path) or a keyed map of paths; multi-path maps are used by `profile`, `header-section`, `id-authentication`, and `geo-hierarchy`.
-- Conditional logic supports five actions (`show`, `hide`, `enable`, `disable`, `require`) driven by eight operators; multiple actions per widget are expressed as an `actions` array.
-- Data sources support four types: `static` (inline options), `api` (via `dataSourceRequestHandler`), `dependsOn` (parent-driven reload), and `schema` (read from `schemaData`); `geo-hierarchy` requires a special `levelsEndpoint` / `valuesEndpoint` variant.
-- Section supporting documents are **not** a standalone widget type; they are configured on the section via `section-supporting-documents` and rendered as synthetic `file` widgets; they are hidden and excluded from validation/collection in `IntakeForm` mode.
-- `widget-cascade` allows a child widget to clear and/or reload its API data source when specified parent widgets change, with debounce support.
-- In `IntakeForm` mode, `SectionsContainer` exposes a form handle with `validate()`, `validateAndGetData()`, `getFormData()`, and `getStructuredData()` methods.
-- `onSectionSave` receives `SectionChanges` containing `records` (field values, file blobs stripped) and `section_files` (fresh uploads tagged `_profile`, `_supporting_docs`, or `_direct_file`).
-- Custom widgets are registered via `widgetRegistry.register({ widget, component })` and should use `useBaseWidget` to inherit validation, conditional logic, data sources, and Redux state management.
-- `array-widget`, `iterable-accordion`, and `simple-table` are explicitly documented as **not registered** in the current library version.
-- There is no built-in i18n init; the host passes its own `t` function into `WidgetProvider`, and `translateUISchema` / `translateWidgetConfig` / `translatePanelConfig` helpers handle schema translation.
-- `parent-lookup` fetch runs only when both `hostContext` and schema `params` have non-empty values.
+- Widget configuration is pure JSON following `BaseWidgetConfig`; every widget requires `widget` (registered name) and `widget-id` (unique within the form).
+- Data binding uses `widget-data-path` as a dot-notation string (single-path) or a key→path map (multi-path); multi-path is used by `profile`, `header-section`, `id-authentication`, and `geo-hierarchy`.
+- Conditional logic actions are `show`, `hide`, `enable`, `disable`, `require`; conditions support operators `equals`, `notEquals`, `notEmpty`, `empty`, `greaterThan`, `lessThan`, `contains`, `notContains`.
+- API data sources are entirely host-delegated: the host provides `dataSourceRequestHandler` on `WidgetProvider`; the library never makes direct HTTP calls.
+- `SectionsContainer` renders sections in `RegistryView` (default, view + optional per-section edit), `CRView` (change-request review with NEW/OLD comparison), or `IntakeForm` (accordion, full-form validate/submit via form handle).
+- Supporting documents are configured on the **section** via `section-supporting-documents`; there is no standalone `docs` widget — the section renders each slot as a synthetic `file` widget.
+- In `IntakeForm` mode, supporting documents are not rendered and are excluded from validation and `section_files` collection.
+- `section_files` from `onSectionSave` tags fresh uploads as `_profile`, `_supporting_docs`, or `_direct_file`; already-stored files hydrate via `StoredDocumentRef`.
+- The `geo-hierarchy` widget uses a dedicated `levelsEndpoint` / `valuesEndpoint` API source shape, not a plain options list; it persists only the deepest selected level value and optionally a hierarchy JSON for hydration.
+- The `date` widget supports non-Gregorian calendars (Ethiopian, Islamic, Persian, Nepali, Buddhist, etc.) via the `calendar` field in `widget-data-format`, using `@dhis2/multi-calendar-dates` for conversion; the stored and API value remains Gregorian `YYYY-MM-DD`.
+- `parent-lookup` merges `hostContext` (from `WidgetProvider`) with schema `params`, with schema params winning on collision; it fetches only when both sources have non-empty values.
+- Widget cascade (`widget-cascade`) triggers clear and/or reload of a child data source when parent widgets fire events (`widget:change`, `widget:blur`, `widget:focus`, `widget:reload`, `widget:clear`), with optional debounce.
+- Zod schema validation is supported via `zodSchema` in `widget-data-validation`; it requires a real Zod schema instance, not JSON.
+- i18n is fully host-provided; the library has no built-in `initI18n`; the host passes a `t` function to `WidgetProvider` and may call `translateUISchema` / `translateWidgetConfig` / `translatePanelConfig` helpers.
+- Layout widgets `array-widget`, `iterable-accordion`, and `simple-table` are **not** registered in the current library; `table` and `dialog-table` are the available repeating-row widgets.
+- `dialog-table` conditional `actions` evaluate against the **row** context, not the whole form.
 
 ## Terminology introduced
 
 - **`@openg2p/registry-widgets`** — the npm package name for the OpenG2P Registry UI widget library.
-- **`BaseWidgetConfig`** — the shared JSON schema all widgets conform to; the base contract for widget configuration.
-- **`useBaseWidget`** — the React hook that provides value, error, touched, visibility, enabled, required, onChange, onBlur, and data-source state to any widget component.
-- **`widgetRegistry`** — the in-process registry mapping widget name strings to React components; extended via `widgetRegistry.register()`.
-- **`WidgetProvider`** — the React context provider wrapping the widget tree; supplies store, API handler, theme, i18n, and hostContext.
-- **`SectionsContainer`** — the top-level component rendering sections/panels of widgets in one of three modes.
-- **`RegistryView`** — section mode for viewing registry records with optional per-section inline edit.
-- **`CRView`** — section mode for change-request review showing NEW/OLD value comparison.
-- **`IntakeForm`** — section mode for accordion-style data collection; supporting documents excluded.
-- **`SectionChanges`** — the structured output of `onSectionSave`; contains `records` (field values) and `section_files` (fresh uploads).
-- **`SectionsFormHandle`** — the handle object provided via `onFormReady` in `IntakeForm` mode for programmatic validation and data extraction.
-- **`dataSourceRequestHandler`** — host-provided async callback that receives service/endpoint/method/params and performs the actual API call.
-- **`hostContext`** — key/value map passed to `WidgetProvider` and merged into `parent-lookup` API request params.
-- **`widget-cascade`** — widget-level config enabling child widgets to clear/reload their data source when parent widgets emit change events.
-- **`section-supporting-documents`** — section-level array configuring fixed document upload slots, rendered as `file` widgets by `SupportingDocuments`.
-- **`StoredDocumentRef`** — the hydration shape for previously-stored file values (as opposed to fresh `File` blobs).
-- **`SectionBuilder`** / **`VisualBuilderPanel`** / **`JSONEditorPanel`** — development tooling for authoring widget schemas interactively.
-- **`translateUISchema`** — helper that walks a UI schema and passes string values through the host `t` function.
-- **`geo-hierarchy`** — a widget rendering cascading location selects; persists only the deepest selected level value alongside an optional hierarchy JSON blob.
-- **`dialog-table`** — a table widget variant where rows are edited inside a modal dialog rather than inline.
+- **`BaseWidgetConfig`** — the TypeScript type every widget config extends; requires `widget` and `widget-id`.
+- **`widget-data-path`** — dot-notation path (or key→path map) binding a widget to a Redux store value.
+- **`useBaseWidget`** — the React hook that is the foundation for all widgets; provides value, error, touched, loading, visibility, enabled, required, onChange, onBlur, getFieldValue, dataSourceOptions, and config.
+- **`widgetRegistry`** — the in-memory registry of widget-name→component mappings; extended via `widgetRegistry.register`.
+- **`WidgetProvider`** — the React context provider that initialises the Redux store, theme, `dataSourceRequestHandler`, `t`, and `hostContext`.
+- **`SectionsContainer`** — the top-level component for rendering a schema of sections and panels; accepts `mode`, `onSectionSave`, `isDraft`, and form-handle callbacks.
+- **`RegistryView`** — `SectionsContainer` mode for viewing and optionally editing a registry record one section at a time.
+- **`CRView`** — `SectionsContainer` mode for change-request review with NEW/OLD field comparison.
+- **`IntakeForm`** — `SectionsContainer` mode for accordion-style intake with full-form validation and submission.
+- **`section-supporting-documents`** — section-level config array that declares file-upload slots rendered as synthetic `file` widgets; not a widget type.
+- **`dataSourceRequestHandler`** — host-provided async function that the library calls to fulfil all API data-source requests; the library never makes direct HTTP calls.
+- **`hostContext`** — an object passed to `WidgetProvider` that is merged into `parent-lookup` and other lookup API params at request time.
+- **`widget-cascade`** — widget config key that declares parent/child data-source dependency with clear/reload events and optional debounce.
+- **`SectionChanges`** — the structured output of `onSectionSave`; contains `section_id`, `records` (field values), and `section_files` (fresh uploads by tag).
+- **`StoredDocumentRef`** — the type used to hydrate already-stored file documents back into the form state.
+- **`SectionBuilder`** / **`VisualBuilderPanel`** / **`JSONEditorPanel`** — development-time tooling for editing widget schemas visually and as JSONC.
+- **`geo-hierarchy`** — widget for cascading geographic location selects; uses `levelsEndpoint` / `valuesEndpoint` rather than a plain option list.
+- **`id-authentication`** — widget that initiates an ID provider login (popup or optional iframe) and stores the resulting authentication token and status fields.
+- **`register-lookup`** — widget that searches another register and stores the selected record id.
+- **`parent-lookup`** — widget that picks an allowed parent record from a section hierarchy (e.g. household for a member record).
+- **`dialog-table`** — table widget where rows are edited in a modal dialog; supports `column-group` for field grouping and row-context conditional logic.
+- **`@dhis2/multi-calendar-dates`** — the open-source DHIS2 library used for non-Gregorian calendar conversions in the `date` widget.
 
 ## Cross-references
 
-- Registry Staff Portal (the primary consumer of this widget library in registry workflows)
-- Master Data Service (provides geo-level and attribute value lookups via `dataSourceRequestHandler`)
-- OpenG2P Registry (the backend that `register-lookup` and `parent-lookup` widgets query for record search)
-- eSignet / MOSIP ID authentication (the identity provider integrated via the `id-authentication` widget)
-- Redux Toolkit (required peer dependency for widget state management)
-- Zod (required peer dependency for schema validation)
-- React 19 (required peer dependency)
+- OpenG2P Registry (staff portal and intake form UI consume this library)
+- DHIS2 `@dhis2/multi-calendar-dates` (used for multi-calendar date support)
+- Redux Toolkit (state management peer dependency)
+- Zod (validation peer dependency)
+- React 19 (peer dependency)
+- eSignet / MOSIP (referenced as an example ID authentication provider in `id-authentication` widget config)
+- OpenG2P master-data service (referenced as an example API service for geo hierarchy and attributes)
+- OpenG2P attributes service (referenced as an example API service for select/gender data sources)
 
 ## Notes for synthesis
 
-- The document explicitly lists `array-widget`, `iterable-accordion`, and `simple-table` as **absent** from the current library — worth flagging in the entity page if any other source references them as available.
-- The 22-widget count is authoritative per this document; any other source citing a different count warrants a contradiction flag.
-- The `parent-lookup` fetch guard (both `hostContext` and schema `params` must be non-empty) is a non-obvious integration constraint that implementors frequently miss; worth surfacing in the entity page or a playbook.
-- i18n being entirely host-provided with no built-in init distinguishes this library from typical i18n-included component libraries — relevant for any integration guide.
-- The distinction between `section-supporting-documents` (section-level fixed slots) and the standalone `file` widget (ad-hoc in-panel upload) is a common point of confusion; the document calls this out explicitly.
-- `IntakeForm` mode's exclusion of supporting documents from validation and `section_files` is a behavioural difference worth capturing in the section-mode comparison.
+- The 22 widget count and exact catalog are explicitly stated; the entity page for the Registry UI should reflect this as a stable fact.
+- The absence of `array-widget`, `iterable-accordion`, and `simple-table` from the registered catalog is a notable gap worth surfacing to operators who may expect them from earlier versions or design docs.
+- Supporting documents are entirely section-level, not a standalone widget type — this is a non-obvious design decision that frequently trips up developers; worth calling out in an entity page.
+- The host-delegation model for API calls (`dataSourceRequestHandler`) is architecturally significant: the widget library has no HTTP client, making it environment-agnostic but requiring the host app to implement auth, service routing, and response shaping.
+- Multi-calendar support via `@dhis2/multi-calendar-dates` is a country-specific feature (Ethiopian calendar is the documented example); synthesis of a country-configuration concept page should note this.
+- `IntakeForm` mode silently excludes supporting documents from both rendering and validation — this behavioural difference between modes should be surfaced in any flow or playbook covering intake.
+- The source does not describe the Redux store schema or how `createWidgetStore` initialises state; this is a gap for entity synthesis.

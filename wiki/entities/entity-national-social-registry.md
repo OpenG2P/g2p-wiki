@@ -2,144 +2,163 @@
 title: National Social Registry (NSR)
 type: entity
 slug: entity-national-social-registry
-commit_sha: 3e44be794f1759d453862f632845e5fd378c5c0a
+commit_sha: 66e1bd9295a71edbc70bf8c778f9ea96e96da4af
 sources:
   - raw/repos/national-social-registry/README.md
   - raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml
-  - raw/repos/national-social-registry/helm/openg2p-nsr/questions.yaml
-  - raw/repos/national-social-registry/helm/openg2p-nsr/templates/_helpers.tpl
-  - raw/repos/national-social-registry/helm/openg2p-nsr/templates/_validate.tpl
+  - raw/repos/national-social-registry/helm/openg2p-nsr/app-readme.md
+  - raw/repos/national-social-registry/helm/openg2p-nsr/values.yaml
+  - raw/repos/national-social-registry/helm/openg2p-nsr/questions.own.yaml
   - >-
-    raw/repos/national-social-registry/helm/openg2p-nsr/templates/awe-callback-hmac-secret.yaml
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/analytics-jobs.yaml
   - >-
-    raw/repos/national-social-registry/helm/openg2p-nsr/templates/db-seed/job.yaml
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/reporting-views-refresh.yaml
   - >-
-    raw/repos/national-social-registry/helm/openg2p-nsr/templates/iam-register/job.yaml
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/maps-content-configmap.yaml
   - >-
-    raw/repos/national-social-registry/helm/openg2p-nsr/templates/iam-register/configmap.yaml
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/dashboard-bundle-configmap.yaml
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/templates/superset-service-account-secret.yaml
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/files/maps/sources/level1_summary.sql
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/files/maps/sources/level2_summary.sql
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/files/maps/sources/level3_summary.sql
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/files/maps/sources/level2_quintiles.sql
+  - >-
+    raw/repos/national-social-registry/helm/openg2p-nsr/files/maps/pages/index.md
 related: []
 tags:
   - registry
+  - social-registry
   - nsr
-  - social-protection
+  - analytics
   - helm
-  - deployment
-  - prototype
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
-confidence: medium
+  - reporting
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
+confidence: high
 source_urls:
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/README.md
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/README.md
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/helm/openg2p-nsr/Chart.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/Chart.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/helm/openg2p-nsr/questions.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/app-readme.md
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/helm/openg2p-nsr/templates/_helpers.tpl
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/values.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/helm/openg2p-nsr/templates/_validate.tpl
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/questions.own.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/helm/openg2p-nsr/templates/awe-callback-hmac-secret.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/templates/analytics-jobs.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/helm/openg2p-nsr/templates/db-seed/job.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/templates/reporting-views-refresh.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/helm/openg2p-nsr/templates/iam-register/job.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/templates/maps-content-configmap.yaml
   - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/helm/openg2p-nsr/templates/iam-register/configmap.yaml
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/templates/dashboard-bundle-configmap.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/templates/superset-service-account-secret.yaml
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/files/maps/sources/level1_summary.sql
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/files/maps/sources/level2_summary.sql
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/files/maps/sources/level3_summary.sql
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/files/maps/sources/level2_quintiles.sql
+  - >-
+    https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/files/maps/pages/index.md
 ---
 ## Purpose
 
-The National Social Registry (NSR) is an OpenG2P-branded prototype of a national-scale social registry built as a self-sufficient deployment layer on top of the OpenG2P Registry Platform. This repository's primary artefact is a Helm chart (`openg2p-nsr`) that assembles the full NSR stack — staff portal API/UI, partner API, beneficiary portal API, asynchronous Celery workers, an NSR-configured ID generator, and a database seeding job — into a single deployable unit with NSR-specific branding, ID configurations, and IAM role registration. The application code itself lives in the OpenG2P Registry Platform repositories; this repo supplies the NSR-specific packaging, configuration, and extension tables on top of that platform.
+The National Social Registry (NSR) is a production-ready, country-deployable Social Registry built as a thin domain extension of the OpenG2P registry platform. It follows an **inverted build model**: the `registry-platform` repo publishes the runnable base images and the `openg2p-registry` Helm chart; this repo adds only the NSR domain on top — Individual and Household registers, their sub-registers, seed metadata, DCI templates, and an analytics layer specific to NSR's schema. The NSR sits at the top of the OpenG2P stack as the deployable product that government operators install; the platform below it is infrastructure that it consumes but does not own.
 
 ## Public surface
 
-Four distinct API surfaces are deployed as independent services:
+NSR exposes no API endpoints of its own. The staff portal API and partner API are entirely inherited from the `openg2p-registry` platform subchart, loaded via the `REGISTRY_EXTENSION_MODULE` environment variable (Option C extension pattern). The only public-facing configuration surface NSR owns is an analytics configuration set — two Helm `questions.own.yaml` questions: whether to build reporting views and on what refresh schedule.
 
-- **Staff Portal API** — the primary back-office API used by registry operators. Registers its full roles/permissions catalog with the OpenG2P IAM service at install time, enabling RBAC.
-- **Partner API** — accepts data ingest and queries from government or integration partners.
-- **Beneficiary Portal API** — serves beneficiary-facing self-service flows; gated independently from staff operations.
-- **Staff Portal UI** — a frontend that proxies through to the Staff Portal API.
-
-All three backend APIs expose a `/ping` health endpoint that the db-seed job polls to gate startup sequencing. No OpenAPI spec was present in the ingested structural files; endpoint-level details are not derivable from this source.
+For the platform API surface (staff portal, partner ingest, DCI sync-search), read the `openg2p-registry` subchart's OpenAPI spec. For NSR's analytics configuration surface, see `helm/openg2p-nsr/questions.own.yaml`.
 
 ## Data model
 
-The NSR owns two primary databases and references a third:
+NSR owns two layers of data:
 
-- **Registry DB** (`nsr`) — owns all application data: individuals, households, and NSR-specific extension tables. The db-seed job can optionally load 100 sample households and 500 individuals along with NSR sub-tables.
-- **Master Data DB** — geo reference data (administrative geography). Owned by a separate `commons-services` release; NSR holds credentials and the db-seed job writes to it for geo reference seeding.
-- **AWE DB** — owned by the shared AWE (Address Verification Engine) service. NSR's db-seed job seeds the AWE `callback_secret` table during install to wire up HMAC-signed webhook callbacks between AWE and this registry.
+**Register layer** (in `nsr-extension/`, schema inherited by the platform's ORM):
+- **Individual register** — persons enrolled or tracked; extends the platform's generic registrant model with NSR-specific fields.
+- **Household register** — household units; each household contains one or more individuals. The register is the primary unit for targeting and enrollment decisions.
+- **Sub-registers** — specialised views or sub-sets within Individual and Household registers, for segmentation. Structure is in the extension package; see `nsr-extension/`.
 
-MinIO object storage holds profile images (linked to individual records) and Jinja templates (used for document generation). Pre-signed S3 URLs are generated server-side and followed directly by browsers, so the MinIO S3 API host must be publicly reachable from end users — not just from within the cluster.
+**Reporting layer** (materialized views owned by this repo):
+- `nsr_rpt_household` — household-level snapshot: poverty score, poverty quintile (1 = poorest), enrollment status, female-headed flag, water access, geographic hierarchy (geo_2 through geo_4), payment-readiness indicator (share of members with no foundational ID). The quintile is `ntile(5)` ordered descending so Q1 is always the poorest.
+- `nsr_rpt_individual` — individual-level snapshot: age, sex, foundational ID presence, household FK. The `with_id` count per household is the payment-readiness denominator in the household view.
 
-No migration files were present in the ingested structural files; schema details live in the application-layer registry platform repositories.
+Geography is stored positionally (geo_2/geo_2_id through geo_4/geo_4_id) rather than by level name, so the same schema serves any country's administrative hierarchy. The actual geographic values come from the Master Data Service at seed time, not from this repo. See `helm/openg2p-nsr/files/maps/sources/` for the reporting SQL and `nsr-extension/` for the ORM schema.
 
 ## Rationale
 
-**From wrapper to self-contained chart**: `openg2p-nsr` was originally a thin wrapper over an `openg2p-registry` base chart. The base chart's templates and defaults were absorbed directly into this chart, eliminating the inter-chart dependency and making NSR independently deployable and versioned without requiring a compatible base chart release.
+**Inverted build model (thin extension over platform).** NSR owns no service templates, no Keycloak wiring, no sanity harness, and no ingress config — all of that lives once in `openg2p-registry`. NSR adds only domain semantics. This means a platform improvement (IAM upgrade, new DCI endpoint, sanity suite fix) flows to NSR by bumping one version pin, not by porting changes across two codebases. The tradeoff is tight coupling: NSR images and the chart dependency pin must move in lockstep, enforced by `bump-rp-version.sh` and `test/test_rp_pin_lockstep.py`.
 
-**AWE externalized**: The AWE service is deliberately not bundled here. It is installed once per environment by `commons-services`. Bundling it would run a redundant AWE instance per registry deployment; the shared instance can serve multiple registries in the same cluster.
+**Analytics layer owned by NSR, not the platform.** The reporting views and dashboards are specific to NSR's schema (`nsr_rpt_household`, `nsr_rpt_individual`); the platform has no concept of them. Placing them in the platform chart would leak NSR schema details upward and make every other registry carry NSR's analytics jobs. NSR's Helm chart adds the analytics templates on top of the inherited service templates.
 
-**WebSub disabled by default**: WebSub and websub-consolidator sub-charts are listed as dependencies but disabled because they require an external Kafka cluster and a websub config-server, neither of which is provisioned by this chart.
+**Maps content as ConfigMap, not container image.** The maps SQL and Evidence pages are registry-specific (~30 KB of text). The previous design baked them into an Insights container image, which meant NSR's analytics content required an Insights release to update — the dependency was pointing the wrong way. As a ConfigMap, NSR ships its own maps content and G2P Insights mounts it. Insights may be installed before or after NSR; an unread ConfigMap costs nothing.
 
-**IAM self-registration**: The chart registers its application tile, roles, and permissions with the OpenG2P IAM service via a post-install Kubernetes Job. This lets multiple NSR instances coexist in the same Keycloak realm, each registering under its own `client_id` (= `application_mnemonic`).
+**Geography named by depth, not level name.** SQL files are `level1/2/3_summary.sql`, not `region/zone/woreda_summary.sql`. Ethiopia has regions/zones/woredas; Kosovo has regions/districts/wards. Using depth indices makes the same NSR chart and reporting views work for any country pack without renaming.
 
-**18-character release name cap**: A validation guard in `_validate.tpl` rejects release names longer than 18 characters. The constraint comes from Kubernetes' 63-character label value limit: the release name appears twice in the `postgres-init` id-generator Job name (`<release>-idgen-pg-init-<release>-idgenerator`), and the auto-injected `batch.kubernetes.io/job-name` label would exceed 63 characters for longer names.
+**Counts, not suppression-sensitive rates, in map summaries.** The maps SQL comments explain the design decision: rates over small area units require suppression thresholds (meaningless below ~30 households), while counts are exact at any size and are what an administrator can act on ("28 poorest households, none enrolled" is a work order; "12.4% covered" is not).
 
-**AWE HMAC secret lifecycle**: The AWE callback HMAC signing secret is minted as a pre-install/pre-upgrade Kubernetes Secret hook with `resource-policy: keep` rather than through `postgres-init`'s secret mechanism. The original approach (a second `postgres-init.databases` entry) caused two bugs: duplicate Job names under Helm 4 server-side apply, and postgres-init overwriting the registry DB user's password with the HMAC value on idempotent re-runs.
+**MDS via API, never database.** Analytics jobs read Master Data through its Keycloak client-credentials API, never the database. This preserves loose coupling between the registry and Master Data's internal schema.
 
 ## State and lifecycle
 
-The db-seed job's startup sequencing reveals the expected deployment order:
+The reporting views are **materialized** — they hold a snapshot taken when the post-install Job created them, and PostgreSQL never updates them automatically. This is the critical operational state machine:
 
-1. PostgreSQL becomes reachable.
-2. Staff Portal API, Partner API, and Beneficiary Portal API start and run ORM migrations (tables are created by application startup, not by the db-seed job).
-3. db-seed runs SQL seed scripts, optionally followed by sample data load, image uploads to MinIO, and Jinja template uploads.
-4. AWE DB is seeded (if AWE is enabled) to register the HMAC callback secret and callback URL.
-5. IAM registration Job runs (after keycloak-init completes) to push the application tile and permission catalog to IAM.
+- **Install** → `nsr-reporting-views` Job (hook weight 45) runs `CREATE OR REPLACE` on `reporting_views.sql`, then optionally runs `generate_reporting_views.py` for mechanical per-entity views. Views are populated with data present at that moment.
+- **Running** → Views are frozen. Households and individuals registered after install are invisible in all dashboards, maps, and the Ask tab until the next refresh.
+- **Scheduled refresh** → `nsr-reporting-views-refresh` CronJob (default: `0 * * * *`, hourly) resolves view dependency order from `pg_depend` at runtime, then runs `REFRESH MATERIALIZED VIEW CONCURRENTLY` for each in dependency order. If CONCURRENTLY fails (view lacks a unique index), falls back to plain `REFRESH` with a warning and continues.
+- **Upgrade** → `CREATE OR REPLACE` on the Job re-applies the DDL (a plain `REFRESH` would not pick up an edited view definition).
 
-Application-level record lifecycle states (e.g., individual or household approval states) are not visible in the deployment-layer structural files and require reading the registry platform application code.
+The hook weight chain for a fresh install is: MDS geo seed (5) → db-seed fixtures (10) → IAM register (19/20) → sanity suite (25) → bulk sample (40) → reporting views (45) → dashboard import (50). The sanity suite intentionally runs before the bulk sample so it asserts against the seeded fixture, not 50k generated records.
 
 ## Dependencies
 
-**Internal (OpenG2P stack)**:
-- OpenG2P Registry Platform — application code; NSR Docker images are NSR-branded variants of registry platform images
-- OpenG2P ID Generator (`openg2p-id-generator` v0.0.0-develop.42+) — generates individual (12-digit) and household (10-digit) IDs with NSR-specific configuration
-- OpenG2P IAM Service — application self-registration, RBAC catalog, Keycloak token issuance
-- OpenG2P AWE (Address Verification Engine) — shared per-environment instance; consumed via HTTP + HMAC-signed callbacks
-- OpenG2P Audit Manager — optional; receives audit events from staff-portal-api 1.1.x and later
-- Master Data Service — geo reference data; separate `commons-services` deployment
+**Internal (OpenG2P):**
+- `openg2p-registry` — platform subchart, pinned by exact version in `Chart.yaml`; NSR images `FROM` the matching base image. Version is locked via `bump-rp-version.sh`.
+- Master Data Service (MDS) — geography and code lists, accessed via API only (never database), using this registry's own Keycloak client credentials.
+- AWE (Automated Workflow Engine) — approval workflow for change requests; referenced in the e2e sanity description.
 
-**External**:
-- PostgreSQL — three databases: registry (`nsr`), master-data (geo), AWE
-- Redis 19.6.4 — Celery broker for the async task queue
-- Keycloak — OIDC identity provider; `keycloak-init` provisions the per-release realm and OIDC client
-- MinIO — S3-compatible object storage for profile images and document templates; requires public S3 API hostname
-- Kafka + WebSub config-server — required only when WebSub event hub is enabled (disabled by default)
-- Istio — service mesh; all APIs have Gateway and VirtualService templates
+**External:**
+- PostgreSQL (commons-postgresql) — primary data store for register data and materialized views.
+- Keycloak — IAM, realm `staff`, client-credentials grant for MDS access.
+- Superset — dashboard hosting; NSR imports a bundled dashboard ZIP (`nsr-dashboards.zip`, ~46 KB) via the `nsr-reporting-views` hook chain.
+- G2P Insights — maps surface; mounts NSR's `maps-content` ConfigMap for Evidence-based drill-down maps.
+- Garage/MinIO (commons-garage) — object storage, via `s3*` globals.
 
 ## Cross-layer flows
 
-- Staff operator data entry and record management via Staff Portal API — no flow page exists yet.
-- Partner data ingest through the Partner API into registry records — no flow page exists yet.
-- Beneficiary self-service lookup and update via Beneficiary Portal API — no flow page exists yet.
-- AWE asynchronous address verification: staff-portal-api submits address for verification; AWE calls back via HMAC-signed webhook — no flow page exists yet.
-- Audit event emission from staff-portal-api to Audit Manager on state-changing operations — no flow page exists yet.
+- DCI sync-search and change-request → AWE approval flow — no flow page exists yet.
+- Bulk sample seed → reporting views → dashboard import install chain — no flow page exists yet.
 
 ## Deployment shape
 
-Six long-running Deployments (staff-portal-api, staff-portal-ui, partner-api, bene-portal-api, celery-beat-producer, celery-worker) plus the id-generator sub-chart deployment. Three Kubernetes Jobs run at install/upgrade time: postgres-init (DB provisioning), db-seed (post-install, waits for APIs), and iam-register (post-install, waits for keycloak-init). One pre-install Secret hook provisions the AWE HMAC signing secret.
+Single Helm release (`helm install nsr ./helm/openg2p-nsr`). The chart owns no service templates — those are entirely in the `openg2p-registry` subchart. NSR's chart adds:
 
-HPA is available on the beneficiary portal API. All three backend APIs have Istio Gateway and VirtualService templates. Logging is handled cluster-wide via OpenTelemetry + Loki; no per-chart log config.
+- 4 hook Jobs and 1 CronJob (analytics chain)
+- 2 ConfigMaps (dashboard bundle, maps content)
+- 1 Secret (Superset service-account password, generated once, kept on delete)
 
-Release names are hard-capped at 18 characters by a pre-install validation guard (`_validate.tpl`).
+The release runs 5 NSR-built images (staff-api, partner-api, celery, celery-beat, db-seed/sanity) all at the same lockstep tag, plus the platform's staff-ui and beneApi images unchanged from subchart defaults. One PostgreSQL database per release (`{{ .Release.Name }}` with `_` substituted for `-`).
+
+See `helm/openg2p-nsr/Chart.yaml` for the subchart dependency and `helm/openg2p-nsr/values.yaml` for the full values overlay.
 
 ## Where to read deeper
 
-- `raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml` — sub-chart dependency list, version handling, AWE/WebSub architectural notes
-- `raw/repos/national-social-registry/helm/openg2p-nsr/questions.yaml` — full operator configuration surface (~30 Rancher UI questions covering hostnames, images, AWE, audit, CSRF, db-seed)
-- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/db-seed/job.yaml` — startup sequencing, three-database seed scope, MinIO image/template upload
-- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/iam-register/job.yaml` — IAM self-registration flow and retry logic
-- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/awe-callback-hmac-secret.yaml` — HMAC secret lifecycle engineering and rationale for not using postgres-init
-- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/_validate.tpl` — release name guard with derivation of the 18-character cap
+- `raw/repos/national-social-registry/README.md` — repo layout, extension model, deploy steps, lockstep versioning mechanics
+- `raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml` — subchart dependency pin, analytics template ownership rationale
+- `raw/repos/national-social-registry/helm/openg2p-nsr/values.yaml` — full values overlay: images, MDS wiring, ID generator pools, analytics config
+- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/analytics-jobs.yaml` — hook weight chain, bulk sample generator, reporting view creation, dashboard import
+- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/reporting-views-refresh.yaml` — materialized view refresh CronJob, dependency ordering via `pg_depend`, CONCURRENTLY/fallback logic
+- `raw/repos/national-social-registry/helm/openg2p-nsr/files/maps/sources/` — reporting SQL for maps: poverty scoring, quintile composition, payment readiness, counts-not-rates design decision
+- `raw/repos/national-social-registry/helm/openg2p-nsr/files/maps/pages/index.md` — Evidence drill-down map page and the depth-not-level-name convention

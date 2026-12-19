@@ -1,61 +1,58 @@
 ---
-title: ETCD Backup and Restore
+title: ETCD Backup and Restore (Deployment Guide)
 type: source
 slug: source-gitbook-deployment-deployment-guide-etcd-backup-and-restore
 sources:
   - gitbook/deployment/deployment-guide/etcd-backup-and-restore.md
-related:
-  - entity-openg2p-deployment
+related: []
 tags:
   - deployment
   - kubernetes
   - etcd
+  - rke2
   - backup
   - restore
-  - rke2
   - operations
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 59992c3e72603d7ee4d63ed90d596e8949a4afceeb7c04fa7ce2cfcfe9ce886e
+source_hash: 1aefa8a81ff7c5504e1c8ed2e2034708757d301cb1a67f33cf029adcb8e369a4
 source_urls:
   - >-
     https://docs.openg2p.org/latest/deployment/deployment-guide/etcd-backup-and-restore
 ---
 ## Origin
 
-GitBook deployment guide at `gitbook/deployment/deployment-guide/etcd-backup-and-restore.md`, covering on-demand etcd snapshot and restore procedures for RKE2-managed Kubernetes clusters.
+GitBook page at `gitbook/deployment/deployment-guide/etcd-backup-and-restore.md`, part of the OpenG2P Deployment Guide section on Kubernetes cluster operations.
 
 ## Summary
 
-RKE2 automatically takes etcd snapshots every 12 hours, retaining the last 5 under `/var/lib/rancher/rke2/server/db/snapshots/` on each control-plane node. The OpenG2P production environment runs a single control-plane node (Production-Minimum), so snapshots must be copied off-node to prevent loss if that node fails. The guide documents how to take on-demand snapshots and two restore scenarios: restoring to existing nodes and restoring to new nodes. Restore to new nodes on RKE2 v1.20.9 and prior requires backing up and restoring certificates first due to a known bootstrap data issue.
+RKE2, the Kubernetes distribution used in OpenG2P deployments, automatically takes etcd snapshots every 12 hours and retains the last 5 under `/var/lib/rancher/rke2/server/db/snapshots/` on each control-plane node. The production minimum deployment runs a single control-plane node, making off-node backup copies essential to avoid losing snapshots when the node fails. The guide documents the on-demand snapshot command and two restore procedures: restoring to the existing nodes (a 5-step stop-restore-restart sequence) and restoring to entirely new nodes (a 6-step procedure that additionally requires backing up and restoring certificates for RKE2 v1.20.9 and earlier). The OpenG2P automation default RKE2 version is v1.35.8+rke2r1.
 
 ## Key claims
 
-- RKE2 saves an etcd snapshot every 12 hours and retains the last 5 by default.
+- RKE2 automatic snapshot schedule: every 12 hours, retaining the last 5 snapshots.
 - Snapshot storage path: `/var/lib/rancher/rke2/server/db/snapshots/` on each control-plane node.
-- Production installs run a single control-plane node (Production-Minimum), making off-node backup copy critical.
-- On-demand snapshot command: `rke2 etcd-snapshot save --name <snapshot-name>` (can run while RKE2 is running).
-- Restoring to existing nodes requires stopping the RKE2 service on all server nodes before initiating the restore.
-- Restore uses `rke2 server --cluster-reset --cluster-reset-restore-path=<PATH>` on the first server node.
-- After restore, the old data directory is moved to `/var/lib/rancher/rke2/server/db/etcd-old-%date%/`.
-- Restoring to new nodes on RKE2 ≤ v1.20.9 requires manually backing up and restoring `/var/lib/rancher/rke2/server/cred`, `tls`, `token`, and `/etc/rancher` due to a known issue with bootstrap data not saving on restore.
-- After restore on existing nodes, other server nodes must have their `db` directory removed (`rm -rf /var/lib/rancher/rke2/server/db`) before restarting.
+- Production-Minimum topology uses a single control-plane node — snapshots must be copied off-node (e.g., NFS/Storage node or object storage) to survive node loss.
+- On-demand snapshot command: `rke2 etcd-snapshot save --name <snapshot-name>`.
+- Restore to existing nodes: stop all server nodes → `rke2 server --cluster-reset --cluster-reset-restore-path=<path>` on first node → start first node → wipe `/var/lib/rancher/rke2/server/db` on remaining nodes → start remaining nodes.
+- Restore to new nodes requires installing the same RKE2 version as the snapshot source; OpenG2P default is **v1.35.8+rke2r1**.
+- For RKE2 ≤ v1.20.9, certificates (`cred`, `tls`, `token`, `/etc/rancher`) must be backed up and restored separately before the etcd restore due to a known bootstrap-data issue.
+- After a restore, the old data directory is moved to `/var/lib/rancher/rke2/server/db/etcd-old-%date%/`.
 
 ## Terminology introduced
 
-- **etcd snapshot** — point-in-time backup of the Kubernetes cluster state stored by RKE2.
-- **cluster-reset** — RKE2 flag that wipes the existing etcd data directory and initialises a fresh single-member etcd cluster from a snapshot.
-- **Production-Minimum** — the OpenG2P term for the single-control-plane production topology.
+- **etcd snapshot** — a point-in-time backup of the Kubernetes cluster state stored by RKE2.
+- **Production-Minimum** — the OpenG2P single control-plane node production topology referenced in the deployment guide.
+- **cluster-reset** — the RKE2 flag that initiates a restore by rebuilding the etcd cluster from a snapshot with a single member.
+- **rke2 etcd-snapshot** — the RKE2 subcommand used to manage on-demand snapshots.
 
 ## Cross-references
 
-- RKE2 (the Kubernetes distribution used for OpenG2P deployments)
-- NFS/Storage node (recommended off-node snapshot destination)
-- OpenG2P deployment guide series
+- RKE2 Kubernetes distribution (external: docs.rke2.io)
+- OpenG2P NFS/Storage node (referenced as off-node snapshot destination)
+- OpenG2P Production-Minimum deployment topology
 
 ## Notes for synthesis
 
-- The guide references an external RKE2 documentation note (`docs.rke2.io/backup_restore`) for version-specific caveats on restore — this is not reproduced here, so the version caveat for ≤ v1.20.9 may be incomplete.
-- No mention of automated off-node transfer — the recommendation to copy snapshots off-node is stated but no tooling or schedule for doing so is described, which is a gap for operators.
-- The guide does not specify what version of RKE2 is deployed in the current OpenG2P production environment, so it is unclear whether the v1.20.9 certificate-backup caveat applies.
+The guide specifies a concrete default RKE2 version (v1.35.8+rke2r1) which may drift over time — flag for review if other deployment sources cite a different version. The certificate-backup caveat for ≤ v1.20.9 is likely historical dead weight given the default is v1.35.8, but is preserved verbatim here. No contradiction with other known sources; this is a standalone operational procedure page.

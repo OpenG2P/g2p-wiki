@@ -1,5 +1,5 @@
 ---
-title: 'Registry Platform: Versions README'
+title: Registry Platform Versions README
 type: source
 slug: source-gitbook-products-registry-registry-versions-readme
 sources:
@@ -11,10 +11,10 @@ tags:
   - helm
   - docker
   - changelog
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: e508956b6f03d3d2bc2c7ec7c1b6ee9b8a5a35ded261c311c403b31dd5e7a88b
+source_hash: 003c70b61ee1d9acde43d62ef4eda8f8046b269783699805f5dfff591a7ccfed
 source_urls:
   - 'https://docs.openg2p.org/latest/products/registry/registry/versions'
 ---
@@ -24,33 +24,34 @@ GitBook page at `gitbook/products/registry/registry/versions/README.md`, part of
 
 ## Summary
 
-The Registry Platform publishes a Helm chart (`openg2p-registry`) and Docker images (`openg2p/openg2p-registry-<name>` on Docker Hub) that share a single version string derived from git by the CI pipeline, so the chart version unambiguously identifies the images it deploys. The canonical changelog and version list live at `openg2p.github.io/versions/registry-platform/CHANGELOG.html`; versions are not enumerated in the GitBook docs themselves. An org-wide versioning strategy document covers how versions are derived, frozen, and promoted. Two earlier catalogues (GitLab-period and a previous GitHub catalogue) exist for development builds and release candidates that predate the current GitHub publishing location; only stable released versions were migrated forward.
+This source is a navigation and reference page for Registry Platform release artefacts. It explains that the Registry Platform publishes both Docker images and a Helm chart (`openg2p-registry`) under a unified versioning scheme where chart version and image versions always match. The full changelog starts at version 1.2.0 and is hosted at `openg2p.github.io/versions/registry-platform/CHANGELOG.html`. Earlier releases (1.1.0, 1.0.0, and the legacy `Registry 4.x` chart line) are listed with links to individual release notes. The page also points to older build catalogues from the GitLab period and a previous GitHub packaging repo.
 
 ## Key claims
 
-- Every Docker image and Helm chart built from the same commit carry the same version, derived from git by the central CI pipeline.
-- The Helm chart is named `openg2p-registry` and is hosted on `openg2p-helm` (GitHub Pages).
-- Docker images follow the naming pattern `openg2p/openg2p-registry-<name>` on Docker Hub.
-- The single source of truth for released versions is `openg2p.github.io/versions/registry-platform/CHANGELOG.html`; versions are not listed on the GitBook site.
-- All OpenG2P components' changelogs are indexed at `openg2p.github.io/versions`.
-- Development builds (`0.0.0-develop.N`) and release candidates from earlier periods were not migrated and remain in the GitLab catalogue or the previous GitHub catalogue.
-- The org-wide versioning strategy is documented separately in a "Helm & Docker Versioning Strategy and CI" document at `docs.openg2p.org`.
+- The Registry Platform publishes a Helm chart (`openg2p-registry`) on `openg2p-helm` and Docker images on Docker Hub under `openg2p/openg2p-registry-<name>`.
+- Every image and the Helm chart built from a single commit carry the same version string; a chart version precisely identifies which image versions it deploys.
+- The authoritative changelog begins at version 1.2.0; earlier releases are documented separately.
+- Registry Platform 1.1.0 was released 06-Jul-2026; 1.0.0 on 19-Jun-2026.
+- The legacy chart line (`Registry 4.x`) predates the "Registry Platform" naming; 4.1.0 shipped 08-May-2026, 4.0.0 on 17-Apr-2026.
+- Develop builds and release candidates from the GitLab era are catalogued at `openg2p.gitlab.io/versions/registry-registry-platform/CHANGELOG.html`.
+- All OpenG2P component versions are indexed at `openg2p.github.io/versions/`.
 
 ## Terminology introduced
 
-- **Registry Platform** — the OpenG2P registry product, which publishes a versioned Helm chart and Docker images as a unit.
-- `openg2p-registry` — the Helm chart name for the Registry Platform.
-- `0.0.0-develop.N` — the naming convention for development/pre-release builds that are not promoted to stable releases.
+- **Registry Platform** — the current product name for the registry Helm chart and associated Docker images, superseding the older "Registry" chart name used in the 4.x line.
+- **`openg2p-registry` (Helm chart)** — the Helm chart artifact name published to `openg2p-helm`.
+- **Legacy chart** — the `Registry 4.x` chart line that preceded the Registry Platform naming convention.
 
 ## Cross-references
 
-- Registry Platform Deployment and Extension documentation (referenced for how a domain registry extends the base artifacts)
-- OpenG2P Helm & Docker Versioning Strategy and CI (org-wide versioning policy)
+- Registry Platform changelog (`openg2p.github.io/versions/registry-platform/CHANGELOG.html`)
+- OpenG2P versions index (`openg2p.github.io/versions/`)
 - `openg2p-helm` Helm chart repository
-- Docker Hub under `openg2p` organisation
+- Registry Extension documentation (linked as `../extension/README.md` in the source)
+- Helm & Docker Versioning Strategy and CI documentation
 
 ## Notes for synthesis
 
-- The page explicitly defers all version enumeration to the external changelog URL rather than listing versions inline; synthesis passes should not expect version numbers here.
-- Two historical catalogues exist with partial coverage (develop builds and RCs only); this distinction matters if an operator is looking for a pre-release artifact that predates the GitHub migration.
-- The relationship between the Registry Platform base chart/images and "domain registry" extensions is referenced but not explained here — that detail lives in the Deployment and Extension page.
+- The page does not describe what changed between versions — it only points to the changelog URL and individual release notes pages. Version content must be sourced from those linked pages.
+- The rename from "Registry" to "Registry Platform" at the chart level (happening around the 1.0.0 release in June 2026) is a meaningful naming boundary that entity pages should track.
+- The existence of three separate historical catalogues (GitLab, previous GitHub, current GitHub) suggests a migration history worth capturing in an entity page on the Registry Platform.

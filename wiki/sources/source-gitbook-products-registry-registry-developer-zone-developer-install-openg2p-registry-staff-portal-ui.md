@@ -1,5 +1,5 @@
 ---
-title: Staff Portal UI — Local Developer Install
+title: Staff Portal UI — Developer Install
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-developer-install-openg2p-registry-staff-portal-ui
@@ -11,54 +11,52 @@ tags:
   - registry
   - staff-portal
   - developer-install
-  - ui
-  - local-dev
-created: 2026-09-13T00:00:00.000Z
-updated: 2026-09-13T00:00:00.000Z
+  - frontend
+  - local-development
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 07d114cec5a665dfde31a4c1017fc718e0e5c390634ce2b8cda78728c2c95577
+source_hash: 3c3f7e9a7553b536b77e81e1c2ae19ef64862d04ed3e9d721ed21023786e6bd3
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/developer-install/openg2p-registry-staff-portal-ui
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/developer-install/openg2p-registry-staff-portal-ui.md`, documenting how to run the OpenG2P Registry Staff Portal UI locally against remotely deployed backend services.
+GitBook page at `products/registry/registry/developer-zone/developer-install/openg2p-registry-staff-portal-ui.md` — a developer guide for running the OpenG2P Registry Staff UI locally against remotely deployed backend services.
 
 ## Summary
 
-This source is a step-by-step developer install guide for running the Registry Staff Portal UI on a local machine. It assumes the backend services (Staff Portal API, IAM, Masterdata API, and AWE) are already deployed remotely. The setup involves configuring a local hostname, generating TLS certificates via `mkcert`, configuring Nginx as an HTTPS reverse proxy to the local Next.js dev server on port 3000, cloning `registry-platform`, and pointing `.env.local` at the remote services. An optional step allows developing against a locally built `ui-widgets` library instead of the published npm package.
+This guide describes how to run the Registry Staff UI (a Next.js application located at `registry-platform/ui/staff-ui`) on a local machine while pointing it at already-deployed remote services. The setup uses mkcert for local TLS, Nginx as an HTTPS reverse proxy forwarding to localhost:3000, and a `.env.local` file to wire the UI to its remote dependencies. An optional step allows substituting a locally built `ui-widgets` library for iterating on the widget layer. The guide is scoped to the Staff UI alone; the four backend services it depends on (Staff Portal API, IAM, Masterdata API, AWE) are assumed to be running in a shared dev environment.
 
 ## Key claims
 
-- The Staff Portal UI lives at `registry-platform/ui/staff-ui` within the `OpenG2P/registry-platform` repository.
-- Four remote services are required to already be running before the UI can function locally: Staff Portal API, IAM, Masterdata API, and AWE.
-- The local dev server runs on port 3000; Nginx is used to front it on HTTPS at the local hostname `localstaff-ui.dev.openg2p.org`.
-- TLS for local dev is handled by `mkcert`; certificates are placed in `/etc/nginx/ssl/`.
-- Key `.env.local` variables are `BACKEND_API_URL`, `MASTERDATA_BACKEND_API_URL`, `IAM_URL`, `LOGIN_PROVIDER_ID`, `APPLICATION_MNEMONIC`, and `COOKIE_DOMAIN`.
-- `APPLICATION_MNEMONIC` must be adjusted per registry environment (the example uses `farmer-registry-staff-portal`).
-- A locally built widget library can be linked via `npm install @openg2p/registry-widgets@file:../ui-widgets/` instead of the published package.
-- The full set of optional environment variables is documented in `ui/staff-ui/.env.example`.
+- The Staff UI lives in `registry-platform/ui/staff-ui` within the `OpenG2P/registry-platform` monorepo.
+- Local hostname `localstaff-ui.dev.openg2p.org` is registered in `/etc/hosts`; mkcert issues a TLS cert for it; Nginx proxies HTTPS:443 → HTTP localhost:3000.
+- Required remote services: Staff Portal API, IAM, Masterdata API, AWE — all must be deployed before the local UI can function.
+- Key `.env.local` variables: `BACKEND_API_URL`, `MASTERDATA_BACKEND_API_URL`, `IAM_URL`, `LOGIN_PROVIDER_ID`, `APPLICATION_MNEMONIC`, `COOKIE_DOMAIN`, `CSP_SRC_IMG`.
+- `APPLICATION_MNEMONIC` distinguishes which registry environment the portal targets (e.g., `farmer-registry-staff-portal`).
+- The optional local widget workflow links `@openg2p/registry-widgets` via `npm install @openg2p/registry-widgets@file:../ui-widgets/` after building the library in-place.
+- Full set of optional environment variables is documented in `ui/staff-ui/.env.example`.
 
 ## Terminology introduced
 
-- **Staff Portal UI** — the Next.js frontend for the Registry Staff Portal, served locally via Nginx proxy.
-- **APPLICATION_MNEMONIC** — an environment variable that identifies which registry environment the Staff UI is targeting (e.g., `farmer-registry-staff-portal`).
-- **ui-widgets** — the `@openg2p/registry-widgets` component library, located at `registry-platform/ui/ui-widgets`, which can be used in local development mode via npm file-path linking.
-- **localstaff-ui.dev.openg2p.org** — the conventional local hostname used for the dev instance of Staff UI.
+- **Staff UI** — the Next.js frontend for the OpenG2P Registry Staff Portal, served at the staff-facing URL.
+- **ui-widgets** (`@openg2p/registry-widgets`) — a shared component/widget library consumed by the Staff UI; lives in `registry-platform/ui/ui-widgets`.
+- **APPLICATION_MNEMONIC** — environment variable that identifies which registry instance the staff portal is configured for (e.g., `farmer-registry-staff-portal`).
+- **AWE** — a backend service listed as a prerequisite alongside Staff Portal API, IAM, and Masterdata API; acronym not expanded in this source.
 
 ## Cross-references
 
-- Registry Staff Portal API (remote backend service required by this UI)
-- IAM (Identity and Access Management service, required remotely)
-- Masterdata API (required remotely)
-- AWE (Approval Workflow Engine, required remotely)
-- `registry-platform` repository (`OpenG2P/registry-platform` on GitHub)
-- `@openg2p/registry-widgets` npm package / `ui-widgets` local library
+- Registry Staff Portal UI (the application being run locally)
+- Registry Platform monorepo (`OpenG2P/registry-platform`)
+- Staff Portal API (remote backend dependency)
+- IAM service (remote dependency for authentication)
+- Masterdata API (remote dependency)
+- AWE service (remote dependency; purpose not described here)
 
 ## Notes for synthesis
 
-- The guide is Linux/macOS-oriented (uses `/etc/hosts`, `systemctl`, Nginx sites-available pattern); no Windows instructions.
-- The example `.env.local` hardcodes `dev.openg2p.org` domain values — synthesisers should note these are illustrative and must be replaced per deployment target.
-- `COOKIE_DOMAIN` must align with the parent domain of the chosen hostname; this is a subtle misconfiguration risk worth flagging in any entity page covering Staff UI deployment.
-- No version pins are stated for Node.js, npm, or Nginx; the guide assumes compatible tooling is already installed.
+- AWE is referenced as a required service but its full name and purpose are not explained in this source; synthesis should resolve it from other sources.
+- The guide targets a specific dev hostname (`*.dev.openg2p.org`); the `COOKIE_DOMAIN` note implies multi-environment deployment uses different parent domains.
+- No mention of Docker or Kubernetes for the local Staff UI itself — the local run is purely Node/Nginx, which is atypical compared to other OpenG2P components that prefer containerised dev setups.

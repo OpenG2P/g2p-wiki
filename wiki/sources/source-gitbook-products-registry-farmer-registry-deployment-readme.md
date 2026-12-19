@@ -1,5 +1,5 @@
 ---
-title: Farmer Registry — Deployment README
+title: 'Farmer Registry: Deployment'
 type: source
 slug: source-gitbook-products-registry-farmer-registry-deployment-readme
 sources:
@@ -7,67 +7,68 @@ sources:
 related: []
 tags:
   - farmer-registry
-  - registry
   - deployment
   - helm
+  - rancher
   - kubernetes
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 0b92509158f034066acca1c4572de388bf0670427af6c69cd952dc1cf694f967
+source_hash: 768c7cb8fb4c75e1d9259afac6eee22f1885a9a4a73172b1124cecb41fa4d95d
 source_urls:
   - 'https://docs.openg2p.org/latest/products/registry/farmer-registry/deployment'
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/farmer-registry/deployment/README.md`, describing how the Farmer Registry is packaged as an extension of the Registry Platform and how to deploy it on Kubernetes.
+GitBook page at `gitbook/products/registry/farmer-registry/deployment/README.md` — the official deployment guide for the Farmer Registry, covering prerequisites, installation order, Rancher form choices, post-install checks, and uninstall.
 
 ## Summary
 
-The Farmer Registry is not a standalone registry; it is a thin extension of the OpenG2P Registry Platform, which publishes the base Docker images and the `openg2p-registry` Helm chart. The repo adds only the farmer domain on top via a three-layer model: code (a `farmer-extension` module selected at runtime via `REGISTRY_EXTENSION_MODULE`), deployment (a wrapper Helm chart that pins the platform chart as a dependency plus a values overlay), and tests (farmer-specific field tests on top of the shared sanity harness). The platform version is pinned in exactly two places that must move together: `RP_VERSION` in each Dockerfile and the `openg2p-registry` dependency version in `Chart.yaml`. Deployment is supported via Rancher UI (recommended) or Helm CLI, with an ordered sequence of hook Jobs (`db-seed` → sanity seeds → `iam-register` → `sanity` → optional analytics jobs) that Helm executes after install. A critical prerequisite is that `commons-services` (Keycloak, master-data, Consent Manager, Partner Management, AWE, Audit Manager) must be healthy before install, because `db-seed` blocks on AWE availability and a failure there aborts the release before the sanity Job is ever created.
+The Farmer Registry deploys on top of commons-base and commons-services; it bundles no shared services of its own. Installation follows a fixed four-step order: infrastructure setup, environment creation, commons stack, then the registry chart itself. The Rancher form exposes choices for domain, sample data, verifiable credentials, and AWE approver password; a small set of additional settings (Superset requirement, consent data controller ID, consent subject ID type mapping) are only configurable via YAML. A successful install requires both the app status showing **Deployed** and every Kubernetes Job reaching **1/1** completion. The guide calls out several production-readiness requirements: keep partner signature verification and consent enforcement on, never promote a demo namespace, and always install fresh for production.
 
 ## Key claims
 
-- The Farmer Registry is a thin extension of the Registry Platform, not built from scratch; the platform publishes all runnable artifacts.
-- Three extension layers: code (`farmer-extension` module via `REGISTRY_EXTENSION_MODULE` env var), deployment (wrapper chart with pinned dependency + values overlay), tests (farmer-specific cases only).
-- Platform version is pinned in two co-located places: `RP_VERSION` in each Dockerfile and the `openg2p-registry` dependency version in the wrapper chart's `Chart.yaml`.
-- The wrapper chart is named `openg2p-farmer-registry`; it adds templates only for the analytics/reporting layer beyond the pinned platform chart.
-- Commons-services must be healthy before installation; the chart bundles none of the shared services — Keycloak, master-data, Consent Manager, Partner Management, AWE, and Audit Manager all come from commons-services.
-- `db-seed` waits for AWE to be healthy; if AWE is down, `db-seed` blocks, Helm's install timeout expires, and the release is marked failed before the sanity Job is created.
-- Post-install hook Job order: `db-seed` → sanity seeds → `iam-register` → `sanity` → (when analytics is on) `bulk-sample` → `reporting-views` → `dashboards`.
-- A job that never appears in `kubectl get jobs` indicates an **earlier** job in the sequence failed.
-- Rancher installation inherits the full platform chart configuration form under the `registry` key; settings never drift because they come from the pinned dependency at packaging time.
-- Production hardening: `global.partnerSignatureValidationEnabled` and `global.consentEnforcementEnabled` must remain on (chart fails closed); sample data loaders (`registry.dbSeed.loadSampleData`, `loadImages`, `loadGeoData`) must be turned off.
-- Source repository is `github.com/OpenG2P/farmer-registry`; Helm chart is published to the `openg2p/charts` GitLab Helm registry.
-- Docker images are named `openg2p/openg2p-farmer-registry-<name>`.
-- Three-digit chart versions are frozen; `-develop` versions are moving (require `--devel` flag or "Show pre-release versions" in Rancher).
+- commons-base and commons-services must be installed and healthy before the Farmer Registry chart is applied.
+- commons-services must have the `agriculture` dataset theme enabled and AWE installed; the db-seed Job waits for AWE and will block indefinitely if AWE is down.
+- Three commons-services components are required for partner/consent functionality: Partner Management, Consent Manager, and (for farmer credentials) eSignet, Inji Certify, and Inji Verify.
+- The Rancher install timeout must be manually set to 1200 seconds; the default 600 seconds is often too short for a first install.
+- **Deployed** status in Rancher is not sufficient to confirm success — all Jobs of the release must also show **1/1**.
+- The release name becomes part of hostnames and the database name, allowing multiple registries to share a namespace.
+- Three-digit chart versions are frozen; `0.0.0-develop.N` versions are moving and require **Show pre-release versions** to be visible.
+- `global.consentDataController` defaults to `farmer-registry`; changing it affects every consent scope ID across all partner policies.
+- `global.consentSubjectIdTypes` maps the identifier type used in DCI searches to the type expected by the Consent Manager (default `{UIN: FAYDA_FAN}`).
+- `helm uninstall` does not clean up the database, PVCs, IAM rows, or Superset dashboards; a dedicated uninstall script with `--dry-run` support is provided.
+- The shipped AWE approval policies (`awe_meta_data/`) reference demo staff (`alex.carter`, `nina.patel`) and are only loaded with sample data; production must replace them.
 
 ## Terminology introduced
 
-- **farmer-extension** — the domain module this repo contributes; selected at runtime via the `REGISTRY_EXTENSION_MODULE` environment variable in the base platform images.
-- **wrapper chart** — a Helm chart (`openg2p-farmer-registry`) that declares the platform chart (`openg2p-registry`) as a pinned dependency and adds only domain-specific values and analytics templates.
-- **RP_VERSION** — the environment variable used in each Farmer Registry Dockerfile to pin the base platform image tag; must stay in sync with the chart dependency version.
-- **commons-services** — the shared services layer (Keycloak, master-data, Consent Manager, Partner Management, AWE, Audit Manager) that the registry depends on but does not bundle.
-- **db-seed Job** — a Helm hook Job that runs first in the post-install sequence and blocks on AWE availability before seeding the database.
-- **sanity Job** — a post-install hook Job that runs field-specific tests; by default reports results but never fails the install.
-- **bulk-sample / reporting-views / dashboards** — optional analytics-layer hook Jobs that run only when the analytics feature is enabled.
+- **commons-base** / **commons-services** — the two OpenG2P shared Helm charts that must precede any domain registry install.
+- **db-seed Job** — a Kubernetes Job that seeds the registry database; it waits on AWE availability before proceeding.
+- **AWE (Approval Workflow Engine)** — the commons-services component handling change-request approval flows.
+- **Load Sample Data** / **Load Sample Images** — install-time flags that seed demo farmer records; must be off for production.
+- **Verifiable Credentials (Agent Portal)** — an optional feature in the chart that issues farmer credentials via eSignet and Inji Certify; enabled by default.
+- **AWE Approver User Password** — the initial password for demo staff users (change-request approvers); only relevant when sample data is loaded.
+- `global.consentDataController` — Helm value that sets the data controller ID used to namespace consent scope policies.
+- `global.consentSubjectIdTypes` — Helm value mapping DCI search identifier types to Consent Manager identifier types.
+- **sanity Job** — a post-install Kubernetes Job whose log confirms the registry is functioning correctly.
 
 ## Cross-references
 
-- OpenG2P Registry Platform (the platform whose images and Helm chart the Farmer Registry extends)
-- Registry Platform Deployment and Extension documentation
-- Farmer Registry Helm chart (`openg2p-farmer-registry`)
-- Approval Workflow Engine (AWE) — a commons-services component the db-seed Job depends on
-- Consent Manager — commons-services component referenced for partner signature and consent enforcement
-- Partner Management — commons-services component
-- Keycloak — IAM component from commons-services
-- Rancher — the recommended Kubernetes management UI for installation
-- `openg2p/charts` GitLab Helm registry — artifact publication target
-- Farmer Registry Versions / CHANGELOG page
+- Farmer Registry overview (parent README)
+- OpenG2P Commons Helm Chart (commons-base and commons-services)
+- Registry deployment guide (domain registry packaging and Kubernetes Jobs reference)
+- AWE (Approval Workflow Engine)
+- Partner Management module
+- Consent Manager module
+- eSignet identity provider
+- Inji Certify / Inji Verify (verifiable credentials stack)
+- Superset (analytics dashboards)
+- Agent Portal feature
+- Consent-aware data sharing feature
+- Data seeding guide
 
 ## Notes for synthesis
 
-- The tight coupling between `RP_VERSION` in Dockerfiles and the chart dependency version is a notable operational constraint: both must be updated together when the platform version bumps, and drift between them would produce inconsistent deployments. This is worth surfacing in any entity page for the Farmer Registry.
-- The AWE dependency at db-seed time is an easy-to-miss failure mode; a deployment that never reaches the sanity Job is almost certainly caused by AWE being unhealthy, not by a Farmer Registry problem.
-- The source explicitly delegates the "why" of the packaging model to the platform's Deployment and Extension documentation — that page is the authoritative explanation for the extension pattern itself.
-- No source SHA or version is given; confidence is high because the content is operational/structural with no speculative claims.
+- The guide cross-links heavily to the base Registry deployment page for shared concepts (Kubernetes Jobs list, successful install definition, packaging). Entity pages for Farmer Registry and Registry should capture this inheritance relationship.
+- The `global.consentSubjectIdTypes` default (`{UIN: FAYDA_FAN}`) implies a FAYDA (Ethiopian national ID) context as the reference deployment; this is worth flagging as a country-specific default in any entity or concept page about consent integration.
+- The warning about never promoting a demo namespace to production is a strong operational constraint worth surfacing in any playbook covering Farmer Registry deployment.

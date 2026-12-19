@@ -1,5 +1,5 @@
 ---
-title: Platform Architecture (GitBook)
+title: 'Source: Platform Architecture (GitBook)'
 type: source
 slug: source-gitbook-platform-architecture-platform-architecture
 sources:
@@ -9,34 +9,35 @@ tags:
   - architecture
   - platform
   - overview
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: low
-source_hash: 84a1417f35bcc432dc64e9b2b905e68dded581499c400255216d19c229e451e9
+source_hash: 686a89e7b8e1865064710c01bdd97f850ba720fa908ba10f3c696483a53933c9
 source_urls:
   - 'https://docs.openg2p.org/latest/platform/architecture/platform-architecture'
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/architecture/platform-architecture.md` in the OpenG2P documentation repo.
+GitBook page at `gitbook/platform/architecture/platform-architecture.md`, under the Platform > Architecture section of the OpenG2P documentation.
 
 ## Summary
 
-This page presents the OpenG2P platform architecture in two diagrams: a simplified layered view ("OpenG2P Platform - Layers") and a full component view ("OpenG2P Tech Architecture"). The page contains no prose — all information is embedded in the images, which are not available in the ingested text. No textual description of the layers or components is provided in the source.
+This page presents the OpenG2P Platform Architecture through two diagram images. The first diagram is titled "OpenG2P Architecture - Simplified" and shows a high-level layered view of the platform. The second diagram is titled "OpenG2P Platform Architecture - Components" and depicts the platform alongside its supporting services. No prose description accompanies either diagram; the page is entirely visual.
 
 ## Key claims
 
-- The OpenG2P platform architecture is described across two visual representations: a simplified layers diagram and a detailed components diagram.
-- The architecture is structured in identifiable layers (exact layer names and relationships are encoded in the image only).
+- The OpenG2P platform is organised in layers (exact layer names not recoverable from this source — diagrams only).
+- The platform has an identified set of supporting services distinct from its core components (second diagram covers this, but content is not machine-readable here).
 
 ## Terminology introduced
 
-- OpenG2P Platform — the overall technology stack encompassing all OpenG2P modules and integrations.
+- **OpenG2P Architecture - Simplified** — name used for the high-level layered architecture diagram.
+- **Supporting Services** — a category of components depicted alongside the core platform in the detailed architecture diagram.
 
 ## Cross-references
 
-- OpenG2P Platform (the subject of both architecture diagrams)
+- OpenG2P Platform (the subject of both diagrams)
 
 ## Notes for synthesis
 
-The source is image-only; no textual content describes the architecture layers or component relationships. Any entity or concept page that cites this source for architectural claims will need corroboration from other sources (e.g., module-level READMEs, helm charts, or the OpenG2P website). Confidence is low. A human reviewer should check whether the original images have been captured or described elsewhere in `raw/` so the architectural diagram content can be properly synthesised.
+The source contains only image references (`../../.gitbook/assets/OpenG2P Architecture - Simplified.jpg` and `../../.gitbook/assets/Tech Arch - Platform with Supporting Services.jpg`); no alt-text or prose describes the diagram contents. No architectural claims can be reliably extracted from this source alone. Any entity or concept page citing platform-layer structure should seek corroboration from prose sources. Confidence set to `low` because no textual content could be verified.

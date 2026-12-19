@@ -1,74 +1,81 @@
 ---
-title: Identity and Access Management — OpenG2P IAM Overview
+title: Identity & Access Management — README
 type: source
 slug: source-gitbook-identity-and-access-management-readme
 sources:
   - gitbook/identity-and-access-management/README.md
-related:
-  - entity-iam-service
-  - entity-iam-service
-  - entity-pbms
-  - entity-registry-platform
-  - entity-spar
+related: []
 tags:
   - iam
-  - rbac
-  - keycloak
   - authentication
   - authorization
-  - identity
-  - access-control
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - keycloak
+  - esignet
+  - data-policy
+  - staff-portal
+  - agent-portal
+  - bene-portal
+  - partner-systems
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 17bfd1e5a9a39b65c04f4031e3ba8098e3e5e736a814fbed2040444bb9bdcb45
+source_hash: 518843121bcea7bd8017534b72764023af4ea1a3afa61d0e8306af1e730b973f
 source_urls:
   - 'https://docs.openg2p.org/latest/identity-and-access-management'
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/identity-and-access-management/README.md`, describing IAM and RBAC concepts within the OpenG2P platform.
+GitBook documentation page at `gitbook/identity-and-access-management/README.md`, the top-level overview of the OpenG2P Identity and Access Management system.
 
 ## Summary
 
-OpenG2P uses a decoupled IAM architecture where authentication is delegated to an external Identity Provider (Keycloak by default) while authorization (RBAC) is handled internally by a dedicated `iam-service`. Three independent user channels — Staff, Agents, and Beneficiaries — are isolated at the Keycloak realm level and at the database level. The `iam-service` repository contains `iam-core`, per-channel portal API packages, Docker images, and a Helm chart; as of v1.0.0 only the Staff channel is fully implemented. Product APIs (Registry, PBMS, Bridge, SPAR) each run three independent runtimes per channel, consume the IAM shared library for permission resolution, and never embed RBAC logic directly. Authentication follows the OIDC Authorization Code flow; the `resource_access` JWT claim is the critical carrier of application-scoped roles used for RBAC enforcement.
+The OpenG2P IAM system answers four questions for every product: who is calling, how they authenticated, what they may do, and which records they may see. It serves four distinct caller groups — staff users, agency/agent users, beneficiaries, and partner systems — each through a dedicated API (`iam-staff-api`, `iam-agent-api`, `iam-bene-api`, `iam-partner-api`). A shared library (`iam-core`) provides OIDC adapters, token validation, CSRF protection, the data-policy engine, the Keycloak admin client, and ORM models used by all four APIs. All APIs share one PostgreSQL database, with Postgres grants enforcing per-API write boundaries; schema migrations are owned exclusively by `iam-staff-api`. Staff and agent users authenticate via Keycloak (realms `staff` and `agent` respectively); beneficiaries use eSignet backed by an ID registry; partner systems submit signed requests with no login flow at all.
 
 ## Key claims
 
-- OpenG2P uses Keycloak as the default IdP but supports multiple IdPs in a single installation (e.g., eSignet for the Beneficiary Portal alongside Keycloak for Staff).
-- Three user channels exist: Staff, Agents, Beneficiaries — each mapped to a dedicated Keycloak realm and a separate IAM database.
-- The central IAM service repository is `github.com/OpenG2P/iam-service` and contains `iam-core`, `iam-*-portal-api` packages, Docker images, and the Helm chart at `deployments/charts/openg2p-iam-service`.
-- Only `openg2p-iam-staff-api` is active; `openg2p-iam-agent-api` and `openg2p-iam-bene-api` are planned.
-- Each product (Registry, PBMS, Bridge, SPAR) runs three independent API runtimes — one per channel — that import the IAM library for permission checks rather than implementing RBAC themselves.
-- RBAC roles and permissions for OpenG2P products are managed in the IAM service; third-party apps (Rancher, MinIO, Keycloak) manage their own RBAC internally.
-- The `resource_access` field in the JWT is the authoritative source of application-specific roles for RBAC enforcement.
-- IAM transactional data (login/logout logs) is stored per channel for audit purposes.
-- Staff clients registered in Keycloak include `openg2p-registry` (confidential), Rancher, Keycloak (internal), and MinIO.
-- Design principles: separation of concerns, centralized authorization, decoupled authentication via OIDC/OAuth2, realm- and database-level channel isolation, independent scalability per channel.
+- The four IAM APIs have fixed names: `iam-staff-api`, `iam-agent-api`, `iam-bene-api`, `iam-partner-api`.
+- `iam-core` is a shared library used by all four APIs; it carries OIDC adapters (Keycloak and eSignet), token validation, CSRF protection, the data-policy engine, the Keycloak admin client, and ORM models.
+- All four APIs share one PostgreSQL database accessed through a connection pooler; Postgres grants enforce that each API writes only its own tables.
+- Schema migrations belong exclusively to `iam-staff-api`; the other three APIs have no CREATE, ALTER, or DROP rights and must start only after `iam-staff-api` has migrated.
+- Keycloak hosts two realms: `staff` (for staff users) and `agent` (for agency/agent users). Beneficiaries are not Keycloak users; their tokens come from eSignet, and the bene API stores only a pairwise subject and a login/logout log.
+- Partner systems do not authenticate; every request is signed, and the partner API verifies the signature against the partner's public key fetched from Partner-Management.
+- Staff, agency, and beneficiary users all follow the same eleven-step OIDC authorization-code flow, differing only in which API and identity provider are used. The Agent App uses OIDC PKCE directly against Keycloak instead.
+- Data policies use three prefixes: `DP_` for staff (created by staff, applied to staff client roles in realm `staff`), `AGC_` for agencies (the outer mandatory boundary, created by staff), and `AGT_{AGENCY_MNEMONIC}_` for agents (optional narrowing, created by agency administrators).
+- Agent enforcement computes `AGC_ AND AGT_`; with no `AGC_` role the agent sees nothing (deny-by-default). With no `AGT_` role the agency policy applies as-is; an `AGT_` role can never widen access beyond the `AGC_` boundary.
+- Each agency is a Keycloak group in realm `agent`, named by its `agency_id`; every agent or agency administrator belongs to exactly one agency group.
+- Access tokens carry an `agency` claim; product services read the claim from the token and never accept an agency value from the request body.
+- Only staff (via `iam-staff-api`) and partner systems (via `iam-partner-api`) can create agencies; agency administrators create agents through `iam-agent-api`.
+- Partners are onboarded in Partner-Management; a partner can manage only the agencies and agents it created.
+- Product APIs follow a four-layer pattern: client → login layer (IAM API + IdP) → enforcement middleware → product API. Staff and agent APIs inject enforcement from IAM; bene APIs use the beneficiary ID in the token; partner APIs verify request signatures.
 
 ## Terminology introduced
 
-- **IdP (Identity Provider)** — external system handling user authentication; Keycloak is the default.
-- **Realm** — Keycloak's logical isolation boundary; one realm per user channel.
-- **Client** — application registered with the IdP.
-- **IAM Service** — the central OpenG2P service managing RBAC logic, distinct from the IdP.
-- **resource_access** — JWT claim carrying per-application role assignments, critical for OpenG2P RBAC.
-- **Channel** — one of three independent user types: Staff, Agent, Beneficiary.
-- **iam-core** — the core IAM library/package within the `iam-service` repository.
-- **user_type** — JWT claim used to identify channel membership (e.g., `STAFF`).
+- **`iam-staff-api`** — the IAM API serving staff users; also owns all schema migrations.
+- **`iam-agent-api`** — the IAM API serving agency administrators and agents.
+- **`iam-bene-api`** — the IAM API serving beneficiaries via eSignet.
+- **`iam-partner-api`** — the IAM integration surface for partner systems (no sign-in; signed requests).
+- **`iam-core`** — shared library used by all four IAM APIs; contains OIDC adapters, token validation, data-policy engine, Keycloak admin client, ORM models.
+- **Staff Portal, Agent Portal, Bene Portal, Agent App** — the five named client types (four portals/apps) corresponding to the four caller groups.
+- **`DP_`** — Keycloak role prefix for staff data policies; combined with OR for ALLOW, AND-negated for DISALLOW.
+- **`AGC_`** — Keycloak role prefix for agency-level data policies; the mandatory outer boundary for agent access.
+- **`AGT_{AGENCY_MNEMONIC}_`** — Keycloak role prefix for agent-level data policies; can only narrow, never widen, the enclosing `AGC_` policy.
+- **auth-transaction object** — an in-memory object keyed by `STATE`, created by the IAM API at the start of the OIDC flow and used to validate the callback.
+- **data policy** — a named rule (ALLOW or DISALLOW) that limits which records a role may see; enforced by middleware in `iam-core`.
+- **eSignet** — the identity provider for beneficiaries, backed by a Foundational ID Registry, Farmer Registry, or Disability Registry.
 
 ## Cross-references
 
-- Keycloak (Identity Provider)
-- OpenG2P Registry (product API, RBAC roles documented separately in Registry design docs)
-- PBMS, Bridge, SPAR (product APIs with per-channel runtimes)
-- MinIO, Rancher (third-party applications with self-managed RBAC registered as Keycloak clients)
-- eSignet (alternative IdP mentioned for Beneficiary Portal)
-- `iam-service` GitHub repository
+- Keycloak (identity provider for staff and agent realms)
+- eSignet (identity provider for beneficiaries)
+- Partner-Management (onboarding and public-key store for partner systems)
+- Staff Portal, Agent Portal, Bene Portal, Agent App (clients)
+- Farmer Registry, Disability Registry, Foundational ID Registry (backing ID providers for eSignet)
+- Product APIs: `farmer-registry-staff-api`, `disability-registry-agent-api`, `pbms-bene-api`, `bridge-partner-api` (named as examples of the four-layer product API pattern)
 
 ## Notes for synthesis
 
-- Section numbering jumps from 8 to 12 (sections 9–11 are absent); the document may be incomplete or those sections were removed.
-- Agent and Beneficiary channel IAM APIs are planned but not yet implemented — entity pages for those channels should mark this as in-progress, not present.
-- The document states RBAC logic is "centralized in IAM service, accessed via shared library" but does not specify the library's distribution mechanism (pip package, internal PyPI, git submodule) — a gap worth flagging in the entity page.
-- Roles and permissions for the Registry platform are documented separately at the Registry RBAC design notes URL; that page should be ingested to complete the IAM picture.
+- This README is an overview; child pages (`architecture.md`, `authentication-flow/`, `data-policies/`, `product-apis/`) carry the detailed treatment of each subsection and should each be synthesised as separate source pages.
+- The `iam-core` shared library is architecturally significant — it is the enforcement point for all data policies and the ORM layer shared across all four APIs. It warrants its own entity page.
+- The migration-ownership rule (only `iam-staff-api` runs migrations; others must wait) is an important operational constraint that synthesis passes for deployment/startup documentation should capture.
+- The partner access model (signed requests, no token, no realm) is structurally different from the three user audiences and should be treated distinctly in any IAM entity page — the doc is careful to say "partner API is an integration surface, not an audience."
+- The `AGC_ AND AGT_` intersection model is a non-obvious security invariant (deny-by-default for agents with no agency policy). This should be explicitly surfaced in a concept or entity page, as it is easy to misread as a union.

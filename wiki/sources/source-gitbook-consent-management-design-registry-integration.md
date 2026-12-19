@@ -1,5 +1,5 @@
 ---
-title: Registry Integration (the PEP side) — Consent Management Design
+title: 'Consent Management Design: Registry Integration (PEP Side)'
 type: source
 slug: source-gitbook-consent-management-design-registry-integration
 sources:
@@ -11,66 +11,76 @@ tags:
   - pep
   - pdp
   - dci
-  - partner-management
-  - data-sharing
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - partner-api
+  - field-enforcement
+  - data-scopes
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 43c1c6bb457d65399dee3fd371fa12a6cb41edf0bbe9185006e0b6f2874dcb22
+source_hash: f2781c84f533edd512ab7a30bb14097b88d47969d2c51e4d549152955fc3acd6
 source_urls:
   - >-
     https://docs.openg2p.org/latest/consent-management/design/registry-integration
 ---
 ## Origin
 
-GitBook page at `gitbook/consent-management/design/registry-integration.md`, describing how an OpenG2P registry acts as the Policy Enforcement Point (PEP) when integrating with the Consent Manager (CM) as the Policy Decision Point (PDP).
+GitBook page at `gitbook/consent-management/design/registry-integration.md`, part of the OpenG2P Consent Management design documentation covering the registry's role as a Policy Enforcement Point (PEP).
 
 ## Summary
 
-An OpenG2P registry (e.g. Farmer Registry) never interprets consent itself — it forwards the partner-embedded consent object to the Consent Manager's `/validate` endpoint and enforces the decision returned. The integration point is the DCI search API (`POST /dci/registry/sync/search`). Each inbound call carries two independent JWS signatures: a DCI envelope signature verified by the registry against Partner Management (PM) keys, and a consent object signature (compact JWS at `search_criteria.authorize.consent_jws`) verified by CM. CM returns `effective_data_scopes` (consent scope ∩ partner policy), and the registry clamps every returned record to those scopes as a strict allow-list. A scope-catalog design is documented but not yet implemented; the catalog is to be owned by the registry, not CM. Two independent kill-switches (`signature_validation_enabled`, `consent_enforcement_enabled`) default on in code and off in the Farmer Registry Helm chart to allow fresh installs before CM/PM are wired; any bypass is logged, header-stamped, and marked in the response signature.
+This source describes how an OpenG2P registry (e.g. Farmer Registry) integrates with the Consent Manager (CM) as a PEP calling the CM as PDP. The integration point is the DCI partner search endpoint (`POST /dci/registry/sync/search`), which carries up to two JWS signatures: a DCI envelope signature verified by the registry against Partner Management keys, and an optional consent object (compact JWS) embedded in `search_criteria.authorize.consent_jws` and verified by the CM. When no consent is embedded and the search is a single-identifier (`idtype-value`) lookup, the registry asks CM to find the consent by subject. After CM returns a permit with `effective_data_scopes`, the registry filters every returned record to the intersection of the consent grant and the partner's scope policy, and verifies that each returned record belongs to the consent's subject. The data-scope catalogue (scope → field mapping) is owned entirely by the registry; the CM treats scope IDs as opaque strings and only does set-math authorisation. Two independent kill-switches (`signature_validation_enabled`, `consent_enforcement_enabled`) allow testing bypasses, both of which are logged and stamped into response headers so a bypassed response is never mistaken for an authorised one.
 
 ## Key claims
 
-- The registry is the PEP; the Consent Manager is the PDP. The registry never interprets consent — it delegates that entirely to CM `/validate`.
-- Every partner call carries two JWS signatures: (1) a detached JWS over the DCI `{header, message}` (envelope, verified by the registry via PM keys) and (2) a compact JWS consent object embedded at `search_criteria.authorize.consent_jws` (verified by CM).
-- Both signatures use the same trust root: partner public keys served by Partner Management, looked up under the `PARTNER_<sender_id>` reference convention (upper-cased, `-`→`_`) shared by PM, g2p-bridge, and openg2p-fastapi-partner-auth.
-- The registry forwards `consent_jws` verbatim to CM `/validate` with `{ "consent_jws": "...", "partner_id": "<sender_id>" }`; `partner_id` is for traceability only since CM keys the partner off the `aud` claim inside the JWS.
-- CM returns `effective_data_scopes` = consent scope ∩ partner policy. The registry clamps every returned record's top-level fields to that allow-list — narrower consent/policy can only remove fields, never add them.
-- The data-scope catalog (scope ↔ field mapping) is owned by the registry (PEP), not CM; CM does only opaque set-math. Adding or renaming a registry field must never require a CM code change.
-- Recommended scope-granularity: field-level (scope name = field name, identity mapping, no mapping table), with bundles as a later option.
-- The scope catalog design is agreed but **not yet implemented** — today `data_scopes` are opaque strings and the clamp is structural only. Implementation requires a discovery endpoint, a scope→field config/data store, and extension of `dci_expression_allowed_fields`.
-- `signature_validation_enabled` and `consent_enforcement_enabled` are independent boolean flags. Both default on in code; the Farmer Registry chart ships them off. Any bypass is `WARNING`-logged, stamped in response headers, and marked in the response signature so a bypassed response is never mistaken for an authorised one. Enforcement is fail-closed otherwise.
-- The AWE approval workflow gates only partner onboarding and policy widening; it is never in the path of a beneficiary's data-share consent or of CM `/validate`.
+- The registry acts as the PEP; the CM acts as the PDP. The registry never interprets consent — it forwards it verbatim and enforces the CM's decision.
+- A partner call carries up to two independent JWS signatures: (1) a detached JWS over the DCI `{header, message}` envelope, verified by the registry; (2) a compact JWS consent object in `authorize.consent_jws`, verified by the CM. Both use PM-registered public keys as the single trust root.
+- Partner public keys are served by Partner Management and looked up under the key alias `PARTNER_<sender_id>` (upper-cased, hyphens to underscores).
+- When a search item contains no `consent_jws` and is an `idtype-value` search, the registry requests consent-by-lookup from CM using `partner_id`, `data_controller`, and `request_context.subject_id`. Any other search without an embedded consent (e.g. a predicate search) is refused with `missing_consent`.
+- CM `/validate` returns `effective_data_scopes` = `consent grant ∩ partner policy for this registry`. The registry filters every record to those scopes' fields before returning them.
+- Subject enforcement requires that every returned record's identifying field(s) match the consent's `subject_id`. Entity registers use `foundational_id` or `functional_record_id` by default; activity registers check the searched subject matches the consent subject via the register's own linkage fields. A mismatch fails the whole request (fail-closed, `SEARCH_CRITERIA_INVALID`).
+- The data-scope catalogue (scope vocabulary, scope-to-field mapping, versioning) is owned by the registry, not the CM. CM operates on opaque scope ID strings only.
+- The registry's `data_controller` config value (`consent_data_controller` / chart `global.consentDataController`) must match the `data_controller` used in partner consents and Partner Management scope policies; a mismatch causes `controller_not_granted` denials.
+- A consent can cover multiple registries with one grant each; the registry extracts only the grant whose `data_controller` matches its own configured value.
+- An aggregator or composite service can call registries on a partner's behalf by embedding Exchange-issued per-registry consent tokens and setting `header.meta.on_behalf_of` to name the originating partner.
+- The scope catalogue is published at `POST /partner/data_scopes` (signed, for partners), `GET /partner/data_scopes` (unsigned, read by Partner Management), and `GET /data_scopes` (staff API). Partner Management reads this endpoint to populate allowed-scope lists for policies.
+- Both kill-switches default to on (enforcement enabled). When disabled, the bypass is logged at WARNING level and stamped into the DCI response headers and the response signature marker.
+- Field scope resolution is pinned to the consent's issue time: fields added to a scope after consent issuance are not retroactively included.
+- `dci_expression_allowed_fields` separately bounds which fields a partner may use as search predicates (independent of data-scope filtering on results).
 
 ## Terminology introduced
 
-- **PEP (Policy Enforcement Point)** — the registry; enforces the consent decision but does not make it.
-- **PDP (Policy Decision Point)** — the Consent Manager; evaluates consent and policy, returns the decision.
-- **DCI envelope signature** — detached JWS over `{header, message}`, verified by the registry for transport auth.
-- **Consent object signature** — compact JWS embedded at `search_criteria.authorize.consent_jws`, verified by CM for authorisation.
-- **`effective_data_scopes`** — the intersection of consent scope and partner policy, returned by CM `/validate`; the registry's allow-list for field clamping.
-- **`_clamp_record_fields`** — the registry function that strips returned record fields to the effective scopes.
-- **`PARTNER_<sender_id>`** — platform-standard key reference for partner public keys in PM (upper-cased, `-`→`_`).
-- **`signature_validation_enabled`** / **`consent_enforcement_enabled`** — independent kill-switch env vars; both default on in code, off in the Farmer Registry Helm chart.
-- **Scope catalog** — the registry-owned mapping between scope-name strings and the data fields they represent; design agreed, not yet built.
+- **PEP (Policy Enforcement Point)** — the registry; enforces the CM's access decision by filtering records and checking subject identity.
+- **PDP (Policy Decision Point)** — the Consent Manager; evaluates consent validity, applies partner policy, and returns `effective_data_scopes`.
+- **consent_jws** — a compact JWS string embedding the CM consent object in the DCI `search_criteria.authorize` block; self-contained signed bytes travel in the payload segment.
+- **data_controller** — the registry's controller ID in CM (`consent_data_controller`); scopes a consent grant and a partner's scope policy to a specific registry. Format: `<registry-variant>`, e.g. `farmer-registry`.
+- **consent by lookup** — when no `consent_jws` is present in an `idtype-value` search, the registry asks CM to find the active consent for the searched subject on behalf of the partner.
+- **effective_data_scopes** — the intersection of the consent's data scopes and the partner's allowed data scopes policy for this registry, computed by CM and returned to the registry.
+- **data scope catalogue** — the registry-owned mapping of scope IDs to field sets, versioned and published via the registry's partner API.
+- **Exchange consent tokens** — per-registry consent tokens issued by an Exchange CM to an aggregator, allowing it to present one partner's consent to multiple registries.
+- **on_behalf_of** — `header.meta.on_behalf_of` field set by an aggregator to identify the originating partner when fanning out a request.
+- **subject enforcement** — the registry-side check that every record returned matches the consent's `subject_id`; fail-closed on mismatch.
+- **signature_validation_enabled** / **consent_enforcement_enabled** — two independent kill-switches (both default on); disabling either is logged and stamped into the response.
+- **PARTNER_<sender_id>** — platform key-alias convention: partner ID upper-cased with hyphens replaced by underscores, used to look up PM-registered public keys.
 
 ## Cross-references
 
-- Consent Manager (CM) — the PDP; hosts the `/validate` endpoint.
-- Partner Management (PM) — single trust root serving partner public keys.
-- Farmer Registry — the concrete registry implementing this PEP pattern.
-- Registry partner-api — the DCI search API (`POST /dci/registry/sync/search`) where the integration lives.
-- openg2p-fastapi-common — provides `build_crypto_helper` and `CryptoHelper.verify_jwt` used for envelope verification.
-- openg2p-fastapi-partner-auth — shares the `PARTNER_<sender_id>` key reference convention.
-- g2p-bridge — also uses the same `PARTNER_<sender_id>` convention.
-- AWE (Approval Workflow Engine) — governs partner onboarding and policy widening; explicitly not in the consent/validate path.
-- DCI sync-search protocol — defines the `search_criteria.authorize` block where `consent_jws` is embedded.
-- MinIO — mentioned as the storage for DCI outgoing templates, which could serve as the basis for the scope catalog.
+- Consent Manager (CM) — the PDP called by registries for consent validation
+- Partner Management (PM) — provides partner public keys and hosts partner scope policies
+- Farmer Registry — primary example registry (entity register, `data_controller: farmer-registry`)
+- Crop Sown Registry — example activity register
+- Livestock Registry — example entity register whose records belong to an owner rather than being a person directly
+- DCI sync/search protocol — the outer envelope format (`POST /dci/registry/sync/search`)
+- Exchange CM — issues per-registry consent tokens to aggregators
+- openg2p-fastapi-common / `build_crypto_helper` — shared crypto helper used by registries for envelope verification
+- Data Scopes design page — canonical definition of scope vocabulary, scope-to-field mapping, and versioning rules
+- Partner Management integration doc — covers partner onboarding, staff approval, and key management (explicitly not in the consent validation path)
+- Registry partner API — the surface where the PEP integration lives
 
 ## Notes for synthesis
 
-- The data-scope catalog section is explicitly flagged as **design agreed, not yet implemented**. Any entity or playbook pages for the Farmer Registry or Consent Manager should note this gap; the clamp today is structural only with opaque scope strings.
-- The two kill-switch defaults (on in code, off in Helm chart) create a production-vs-fresh-install split that could confuse operators. Worth calling out explicitly in entity pages for the Farmer Registry and CM.
-- The page states that partner keys are fetched from PM using `PARTNER_<sender_id>` — this is a platform-wide naming convention that should be captured in a shared concept or comparison page covering partner authentication across modules.
-- The legacy Mosip Keymanager backend is mentioned as still selectable (`crypto_backend: keymanager`) but not the default; synthesis passes for IAM/crypto should note its deprecated-but-selectable status.
-- The note that "farmer consent is never a government approval" and the explicit separation of AWE from the `/validate` path is a non-obvious design decision worth surfacing in concept pages for consent and approval workflows.
+- The source is explicit that staff approval in Partner Management (partner onboarding) is never in the path of a beneficiary's data-share consent or the CM `/validate` call; synthesis of entity pages should not conflate the two approval workflows.
+- The `data_controller` misconfiguration warning is load-bearing: entity pages for individual registries should note that `global.consentDataController` must stay in sync with partner consent and Partner Management policy records.
+- Subject enforcement differs meaningfully between entity registers (record-level ID check) and activity registers (searched-subject linkage check with no-records-is-not-a-refusal semantics); a concept page on consent subject enforcement should capture this distinction.
+- The kill-switch stamping behaviour (response header + signature marker) is a notable security property worth carrying into an entity page on the registry partner API or the CM.
+- Field scope resolution being pinned to consent issue time (not current field set) is a subtle versioning rule that synthesis of data-scope concept pages should capture.
+- The source references `Exchange consent tokens` and links to a sibling doc (`exchange-consent-tokens.md`) not yet confirmed as ingested; this is a gap worth flagging.

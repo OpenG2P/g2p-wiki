@@ -1,61 +1,62 @@
 ---
-title: Consent Management — Subject API
+title: 'Consent Management: Subject API'
 type: source
 slug: source-gitbook-consent-management-api-subject-api
 sources:
   - gitbook/consent-management/api/subject-api.md
-related:
-  - concept-consent-management
+related: []
 tags:
   - consent-management
-  - subject-rights
-  - gdpr
   - api
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - gdpr
+  - subject-rights
+  - beneficiary-api
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: ace16d9621682a5f7b5594fa2788bd77af61945508072eb62213e887ca48f9e9
+source_hash: ed1769a104fa39c2178efe807649e6561e0f1c11a7c2a746c5a5e2eba64720f2
 source_urls:
   - 'https://docs.openg2p.org/latest/consent-management/api/subject-api'
 ---
 ## Origin
 
-GitBook page at `gitbook/consent-management/api/subject-api.md`, part of the Consent Management API documentation set.
+GitBook page at `gitbook/consent-management/api/subject-api.md` — part of the Consent Management module's API reference section.
 
 ## Summary
 
-This source documents the data-subject-facing API layer of OpenG2P Consent Management, implementing GDPR data-subject rights (right of access, right to be informed, right to withdraw). Four endpoints are exposed under `/consent/v1/my/` and are secured by an OIDC bearer token scoped to the authenticated subject, ensuring strict per-subject isolation — a subject can only operate on their own consents. The API is described as API-first; the subject-facing UI (consent portal/dashboard) is explicitly deferred to a later phase. Notifications to the subject for grant, revoke, and expiry events are delivered asynchronously via the consent processing queue.
+The Subject API exposes GDPR data-subject rights (access and withdrawal) to beneficiaries via the consent management module's beneficiary API audience. It is disabled by default in the helm chart and must be explicitly enabled at deployment time. All four endpoints sit under `/consent/v1/my/…` and are scoped automatically to the authenticated subject — the subject's identity is derived from the Keycloak bearer token, so a subject can only ever see or act on their own consents. The API supports listing consents by status, retrieving individual consents or signed receipts, and revoking (withdrawing) a consent with a reason.
 
 ## Key claims
 
-- Auth is OIDC bearer token; every endpoint enforces that the calling subject matches the consent's subject identity — cross-subject access is structurally prevented.
+- The Subject API runs on the **beneficiary API** deployment audience, which the helm chart ships with disabled by default; it must be enabled explicitly.
+- Authentication is via **Keycloak bearer token**; the subject's ID type and ID value are read from the token, and every endpoint is automatically scoped to that subject only.
 - Base path is `/consent/v1`.
-- `GET /my/consents` — paginated list of the subject's consents; filterable by `status=active|revoked|expired`.
-- `GET /my/consents/{consent_id}` — full detail of a single consent, including partner, purpose, scopes, validity period, and source (`embedded` / `originated`).
-- `GET /my/receipts/{receipt_id}` — retrieves the signed Consent Receipt (Kantara / ISO 27560) for a consent; `403` if the receipt does not belong to the authenticated subject.
-- `POST /my/consents/{consent_id}/revoke` — withdraws consent immediately; transitions status to `revoked`, writes a revocation record, and notifies both partner and subject. Returns `409` if already `revoked` or `expired`; `403` if the consent is not the subject's.
-- Notification events: **grant**, **revoke** (by subject, controller, or partner), and **expiry** — all delivered asynchronously via the consent processing queue over configurable channels (email / SMS / push).
-- The subject-facing UI is explicitly out of scope for the current phase; the API contract is described as stable enough to build against later.
+- `GET /my/consents` supports filtering by `status` (`active`, `revoked`, `expired`) and paginated with `page` / `size` query parameters.
+- `GET /my/consents/{consent_id}` returns a single consent including `grants`, `assurance`, and `consent_request_id` fields; returns `404` if the consent does not belong to the authenticated subject.
+- `GET /my/receipts/{receipt_id}` returns the signed consent receipt (Kantara / ISO 27560 format) for one of the subject's consents; returns `403` if not the subject's.
+- `POST /my/consents/{consent_id}/revoke` moves the consent to `revoked` status and writes a revocation record; subsequent validation of that consent returns `revoked`. Returns `409` if already `revoked` or `expired`; `403` if not the subject's.
+- A consent object includes fields: `id`, `consent_id`, `subject_id_type`, `subject_id_value`, `partner_id`, `controller_id`, `purpose` (code + text), `effective_data_scopes`, `template`, `policy_version`, `policy_id`, `policy_ref`, `status`, `source`, `valid_from`, `valid_until`, `created_at`, `revoked_at`.
 
 ## Terminology introduced
 
-- **data-subject rights** — GDPR-derived rights (access, informed, withdraw) implemented by these endpoints.
-- **Consent Receipt** — a signed, portable, verifiable record of a consent; references Kantara / ISO 27560 standard.
-- **embedded / originated** — two values for a consent's `source` field, distinguishing how the consent came into existence.
-- **consent processing queue** — the asynchronous messaging backbone used to deliver subject notifications.
-- **revocation record** — a record written at the moment a consent is revoked, capturing the revocation event.
+- **Data-subject rights** — GDPR-defined rights of access (see your own consents/receipts) and withdrawal (revoke consent); this API implements both.
+- **Beneficiary API** — a distinct deployment audience of the consent management helm chart, separate from the partner/staff-facing audiences, intended for end-user (subject) access.
+- **Subject ID type / Subject ID value** — the identity credential read from the bearer token (e.g., `national_id` / `FARMER_1234`); used to scope all subject-facing queries.
+- **Consent receipt** — a signed artefact (Kantara / ISO 27560 standard) representing a consent record; retrievable per consent via `/my/receipts/{receipt_id}`.
+- **Revocation record** — a record written when a subject withdraws consent; causes subsequent validation of that consent to fail with status `revoked`.
+- **Effective data scopes** — the resolved list of data scopes a consent covers (e.g., `farmer-registry.personal_details`), surfaced on the consent object.
 
 ## Cross-references
 
-- Consent Management module (the owning service for these endpoints)
-- Consent Receipt data model (referenced as `design/data-model.md#consent-receipt-kantara-iso-27560`)
-- Partner and Policy API (sibling API under the same Consent Management service)
-- Consent Lifecycle API (sibling API managing the full consent lifecycle)
-- OIDC / identity provider (auth dependency for subject token verification)
+- Consent Management deployment guide (API audiences, one-chart-one-image, beneficiary API enablement)
+- Consent Management data model (consent receipt / Kantara ISO 27560 structure)
+- Keycloak (bearer token authentication and subject identity extraction)
+- Partner API (the partner-facing complement to this subject-facing API)
+- Policy API (policy versioning referenced by consent objects via `policy_id` / `policy_version`)
 
 ## Notes for synthesis
 
-- The `source` field on a consent (`embedded` / `originated`) is mentioned but not defined here; the data model page should clarify the distinction.
-- Notification channel configuration (email / SMS / push) is mentioned as configurable but the configuration mechanism is not described in this source.
-- The subject portal UI is explicitly deferred — any entity page for Consent Management should note this gap so implementers are not surprised when the UI is missing.
-- The Consent Receipt links to `../design/data-model.md` — the data model source page is the authoritative place to capture Kantara / ISO 27560 compliance claims.
+- The beneficiary API being disabled by default is a deployment-time concern worth surfacing in both the entity page and any deployment playbook — operators may miss it.
+- The `source` field on a consent object (value `originated` in the example) is not explained in this document; its full value set and meaning should be sought in the data model source.
+- The distinction between `consent_id` and `id` in the consent object (both appear to carry the same UUID in the example) is unexplained; worth flagging for clarification when synthesising the data model.
+- No mention of rate limiting, token expiry handling, or audit logging for subject-facing revocation actions — gaps a synthesis pass should note against the security controls source.

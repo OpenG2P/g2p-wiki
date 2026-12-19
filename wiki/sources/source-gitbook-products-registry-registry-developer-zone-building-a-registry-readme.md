@@ -10,65 +10,73 @@ related: []
 tags:
   - registry
   - developer
-  - extension
   - implementation
+  - extension
   - helm
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - phases
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 8df44f0124e0e755a7bb0d1c6d766487747f6c1f972bcc4bced0f8c0971dc3f0
+source_hash: b91afffeaa1a71d7c9a47a82ac526113b09bd98dc7e93bce6493f7e7448f4ed1
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/README.md`, the top-level index for the Registry Platform implementer path.
+GitBook page at `products/registry/registry/developer-zone/building-a-registry/README.md` — the top-level README for the "Building a Registry" implementer path in the OpenG2P Registry Platform developer zone.
 
 ## Summary
 
-This page is the entry point for developers implementing a new registry on the OpenG2P Registry Platform, describing the end-to-end path from an empty repository to a production deployment. It structures the journey into three sequential phases — Build (model domain, write extension, publish images and chart), Sandbox (install with demo data and validate), and Production (install empty with real country pack) — each owned by different actors and carrying different risk profiles. The core principle is extension over forking: the platform publishes runnable images and a Helm chart, and a registry adds only its domain layer on top, inheriting IAM, audit, security contexts, CI, and the sanity harness from the base. The page enumerates prerequisites (domain model on paper, GitLab project, OpenG2P environment with commons-services, country pack), lists which conventions are inherited versus which the implementer must uphold, and points to reference material and three worked examples.
+This page is the entry point for implementers building a new registry on the OpenG2P Registry Platform, structured as a three-phase journey: (1) Build — model the domain and write the extension, producing publishable images and a Helm chart; (2) Sandbox — install into a test namespace with demo data and prove correctness; (3) Production — install clean with a real country pack and no demo switches. The core design principle is extension-not-fork: implementers add only their domain logic on top of platform-published images and a shared Helm chart, inheriting IAM, audit, security context, sanity tests, and CI pipeline. Naming discipline — deriving all identifiers (repo, package, image, chart, DB, Keycloak clients) from one slug — is the main responsibility the implementer carries. The page also catalogs prerequisites, points at the platform-wide "Creating a New Platform Service" conventions document, and links to three worked-example registries of varying shapes.
 
 ## Key claims
 
-- A registry implementation follows three ordered phases: Build (pure development, no cluster needed until end), Sandbox (demo install and validation), Production (empty install with real data).
-- The platform model is extension, not fork: implementers do not copy platform code, templates, or CI; everything is added as a domain layer on top of published platform images and chart.
-- All OpenG2P services must follow the "Creating a New Platform Service" standards covering naming, IAM separation, Keycloak clients and roles, AWE, audit, one Helm chart, versioning/CI, `questions.yaml`, Rancher catalogue, sanity tests, uninstall script, and GitBook docs.
-- A registry inherits: backend on `openg2p-fastapi-common`, Keycloak clients and roles, partner keys and caching, audit integration, non-root images, restricted `securityContext`, CPU-only HPA, CronJobs, the central CI pipeline, generated `questions.yaml`, sanity harness, idempotent migrations.
-- Implementer obligations not covered by inheritance: naming discipline (derived from one slug across repo, Python package, images, chart, DB, Keycloak clients), roles-to-permissions catalog registered into IAM, pin discipline (`RP_VERSION` and chart dependency move together), field-specific tests with e2e off in production, idempotent seed SQL in `meta_data/`, a clean uninstall script, and docs in GitBook (not repo READMEs).
-- A registry with a single register (no group/household register) is a normal, fully supported shape.
-- Three worked examples exist: Farmer Registry (two registers: Farmer + Household with sub-registers), National Social Registry (two registers: Individual + Household with socio-economic sub-registers), and Disability Registry (one register: PersonWithDisability with eight sub-registers, built to SPDCI Disability Registry data objects).
-- The "nuance checklist" in the platform service creation guide flags commonly missed items: AWE opt-in, fail-closed partner-key fetch, `TEST_`-tagged data, prod-safe-off e2e.
+- The implementer's path is split into three sequential phases that happen at different times, by different people, with different risk profiles.
+- Phase 1 ends when CI publishes images and chart; Phase 2 ends when the sanity suite passes and the staff portal opens; Phase 3 ends when real registrants are being enrolled.
+- Implementers extend the platform; they do not fork it — no copying of platform code, templates, or CI.
+- A domain model on paper is a prerequisite for Phase 1 step 1; guessing at the domain model is described as expensive to undo.
+- A GitLab project under the implementer's group is required as the publishing target for CI, images, and the chart.
+- Access to an OpenG2P environment with commons-services is only needed from Phase 2 onward.
+- Naming is the primary responsibility of the implementer: everything derives from one slug (repo, Python package, images, chart, DB, Keycloak clients).
+- `RP_VERSION` and the chart dependency must move together (pin discipline); this is an implementer responsibility, not inherited.
+- Seed SQL in `meta_data/` re-runs on every upgrade and must be idempotent; this is an implementer responsibility.
+- A clean uninstall script and GitBook docs (not repo READMEs) are explicitly listed as implementer responsibilities.
+- The nuance checklist in the platform "Creating a New Platform Service" page flags AWE opt-in, fail-closed partner-key fetch, and `TEST_`-tagged data as commonly missed by new registries.
+- A registry with a single register (no household/group register) is a normal shape requiring no special handling.
+- Three worked-example registries are referenced: Farmer Registry (two registers), National Social Registry (two registers), and Disability Registry (one register, eight sub-registers, SPDCI-aligned).
 
 ## Terminology introduced
 
-- **Extension** — the implementation model where a registry adds only its domain layer on top of published platform images and chart, without copying platform code.
-- **Country pack** — a bundle that determines the geography and code lists a registry carries; a sample country pack is available as an alternative.
-- **RP_VERSION** — the pin variable that ties the registry's Helm chart dependency to a specific Registry Platform release; must move in lockstep with the chart dependency.
-- **`meta_data/`** — the directory holding seed SQL that must be idempotent because it re-runs on every upgrade.
-- **`questions.yaml`** — generated Helm values configuration file; part of the Rancher catalogue integration.
-- **AWE** — an opt-in platform feature (Audit/Workflow/Events or similar) that a registry must explicitly enable; referenced as a common omission.
-- **Commons-services** — a shared OpenG2P environment layer required from Phase 2 onward.
+- **Extension** — the design pattern for building a registry on top of the platform without forking; the implementer's package adds only domain logic.
+- **Country pack** — the geography and reference dataset bundle a registry carries; can be real (production) or the sample one (sandbox).
+- **Register** — a named subject domain within a registry (e.g., Farmer, Household); a registry may have one or more registers.
+- **RP_VERSION** — the platform release pin that must stay in sync with the Helm chart dependency.
+- **`meta_data/`** — the directory containing seed SQL that is re-applied on every upgrade; must be idempotent.
+- **`questions.yaml`** — the Rancher catalogue question file, described as generated by the platform CI pipeline.
+- **`iam-register` job** — the inherited job that registers the implementer's roles and permissions catalog into IAM.
+- **Platform slug** — the single identifier from which all naming (repo, package, images, chart, DB, Keycloak clients) is derived.
 
 ## Cross-references
 
-- OpenG2P Registry Platform (publisher of base images and Helm chart)
-- Creating a New Platform Service (standards document under platform/platform-services)
+- OpenG2P Registry Platform (the platform being extended)
 - Farmer Registry (`github.com/OpenG2P/farmer-registry`)
 - National Social Registry (`github.com/OpenG2P/national-social-registry`)
 - Disability Registry (`github.com/OpenG2P/disability-registry`)
-- SPDCI Disability Registry data objects (referenced as the standard the Disability Registry is built to)
-- Anatomy of an Extension (reference page under building-a-registry/)
-- Contracts that Fail Silently (reference page under building-a-registry/)
-- Registry Concepts (vocabulary: register, section, tab, change request)
-- Deployment and Extension (explains platform packaging and why extension works as it does)
-- Keycloak (IdP for IAM; clients and roles inherited by extension)
-- Rancher (catalogue integration via `questions.yaml`)
+- Platform "Creating a New Platform Service" conventions document
+- SPDCI Disability Registry data objects standard
+- Keycloak (IAM provider for clients, roles, partner keys)
+- `openg2p-fastapi-common` (backend base framework)
+- Helm (chart packaging and deployment)
+- GitLab (CI/CD and image registry)
+- Rancher (Kubernetes management, catalogue publishing via `questions.yaml`)
+- AWE (Audit/Workflow/Event integration, referenced as opt-in item)
 
 ## Notes for synthesis
 
-- The three-phase structure (Build → Sandbox → Production) is a strong organisational pattern that should be surfaced in any entity or playbook page about registry implementation.
-- The inherited-vs-yours table is high-value for a playbook discovery-items section — it tells implementers exactly where their attention must go.
-- The disability registry example (single register, no household) is explicitly called out to counter the false impression that two registers are mandatory; this is a nuance worth capturing in a concept or entity page.
-- This README is an index page; the detailed procedural content lives in linked child pages (`build-your-registry.md`, `run-in-a-sandbox.md`, `go-to-production.md`, `anatomy-of-an-extension.md`, `contracts-that-fail-silently.md`). Source pages for those children will carry the implementation detail; this page carries the structure and principles.
-- The "nuance checklist" mentioned (AWE opt-in, fail-closed partner-key fetch, `TEST_`-tagged data, prod-safe-off e2e) is not reproduced here — it lives in the platform service creation guide. Worth ingesting that page to capture the checklist authoritatively.
+- The page distinguishes clearly between inherited platform responsibilities and implementer-owned responsibilities; this split is load-bearing for any entity page on the registry platform or the extension model.
+- The three-phase structure (Build / Sandbox / Production) maps closely to a playbook shape; a playbook page for registry implementation would align naturally with these phases.
+- "Extension, not fork" is stated as the governing constraint for all implementation work — this is a cross-cutting design principle worth capturing in a concept page.
+- The reference to `RP_VERSION` pin discipline as a commonly-missed item suggests it may be a source of real-world pain; worth flagging for the nuance/pitfalls section of any playbook.
+- The source does not define what commons-services contains; this is a gap if no other source covers it.
+- The Disability Registry is explicitly called out as the canonical single-register example, which is a non-obvious claim worth preserving — most examples are two-register, which could mislead readers into thinking two registers is required.

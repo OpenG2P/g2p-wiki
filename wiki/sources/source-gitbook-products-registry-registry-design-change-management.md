@@ -1,5 +1,5 @@
 ---
-title: 'Source: Registry Design — Change Management'
+title: Change Management Design
 type: source
 slug: source-gitbook-products-registry-registry-design-change-management
 sources:
@@ -9,60 +9,58 @@ tags:
   - registry
   - change-management
   - approval-workflow
-  - audit
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - audit-trail
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: d236d938895e22bc3e9b37db25a79e12f565889196d0e275bafe3fb9a06eae2b
+source_hash: c10d71867bf3ef2fad69e993cb95d52a01166119074bfa2340dc6c88db680090
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/design/change-management
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/design/change-management.md`, part of the OpenG2P Registry product documentation under the Design section.
+GitBook documentation page at `gitbook/products/registry/registry/design/change-management.md`, part of the OpenG2P Registry design section.
 
 ## Summary
 
-Every modification to OpenG2P Registry data flows through a change request (internally "change log") staged in `g2p_register_change_log` before being committed to the master register table. Changes require one or more verifications (configured per section/operation) before becoming eligible for approval. On approval, a single transaction writes a history snapshot, upserts the live register row, promotes supporting documents, and marks the change request approved. The base service class `g2p_register_service` exposes the full change management API; domain register services extend it and implement an abstract `validate_change_log` method for domain-specific business validation. Intake-form and ingestion-pipeline writes follow a variant path where history is written with `submission_id` set and `change_request_id` null.
+The OpenG2P Registry enforces that every mutation to registry data flows through a **change request** (internally a change log) before being committed to the master register table. The `g2p_register_change_log` table acts as a staging area, capturing the proposed payload, source channel, and approval status. Before approval, change requests may require one or more verifications (configured per section/operation). Approval executes atomically: it updates the change request status, upserts the approved values into the domain register table, writes a snapshot to the history table, and promotes any supporting documents. The base service class `g2p_register_service` provides the change management API; domain register services extend it and implement the abstract `validate_change_log` method for domain-specific business validation.
 
 ## Key claims
 
-- No record (new or updated) is written to the master register table until its change request is approved.
-- All proposed changes are staged in `g2p_register_change_log` with a JSONB `change_payload` field.
-- Supporting documents are stored in MinIO and tracked in `g2p_register_change_log_documents`.
-- Verifications are recorded in `g2p_register_verifications`; the required count is configured per section/operation, and all must pass before approval is possible.
-- Approval executes four operations in one transaction: history insert, register upsert/delete, document promotion, and change request status update.
-- `DELETE` operations write a history row and then remove the live register row within the same approval transaction.
-- `g2p_register_service` is the base class; all domain register services extend it.
-- `validate_change_log` is an abstract method — domain services supply their own business-rule validation.
-- Intake form / ingest approvals write history with `change_request_id = null` and `submission_id` set (diverges from the standard approval path).
-- `source_channel_id` on the change log identifies the origin channel (staff portal, partner API, ingestion pipeline).
+- No record is written to the master register table until its corresponding change request has been approved.
+- The `g2p_register_change_log` table is the central staging area; it carries `change_payload` as a JSONB document and tracks `approval_status` (pending, approved, rejected).
+- Supporting documents are stored in MinIO and referenced via `g2p_register_change_log_documents`.
+- Verifications are recorded in `g2p_register_verifications`; the number of required verifications is configurable per section/operation, and all must pass before approval is eligible.
+- Approval is a single transaction covering four steps: update change request status, upsert into the domain register table, insert a history snapshot, and promote supporting documents.
+- History writes use `ADD`, `UPDATE`, and `DELETE` operations; `NO_CHANGE` rows are skipped on form sections but are copied on list sections to preserve the full section version.
+- Intake form approval and ingest writes history with `change_request_id` null and `submission_id` set (distinct from standard change-request approval).
+- `g2p_register_service` is the base class for all domain register services; `validate_change_log` is abstract and must be implemented per domain model.
+- `approve_change_log` resolves the target register table dynamically from the register mnemonic.
 
 ## Terminology introduced
 
-- **Change request / change log** — interchangeable terms for a proposed registry mutation staged before commit; backed by `g2p_register_change_log`.
-- **`g2p_register_change_log`** — central staging table for all proposed registry changes.
-- **`g2p_register_verifications`** — table recording individual verification outcomes against a change log.
-- **`g2p_register_change_log_documents`** — table linking supporting documents to a change log.
-- **`g2p_register_service`** — base service class providing the change management API.
-- **`validate_change_log`** — abstract method that domain register services implement for business validation.
-- **`G2PRegisterHistoryService`** — service used during approval to write snapshots to domain-specific history tables.
-- **`source_channel_id`** — identifier on the change log indicating which channel originated the change (staff portal, partner API, ingestion pipeline).
-- **Section / operation** — the unit of registry configuration that controls how many verifications are required before approval.
+- **Change request / change log** — a staged, pre-approval record of a proposed registry mutation; stored in `g2p_register_change_log`.
+- **Change payload** — JSONB document within a change log containing the proposed field values.
+- **Source channel** — the origin of a change request: staff portal, partner API, or ingestion pipeline; identified by `source_channel_id`.
+- **Verification** — a named review step recorded in `g2p_register_verifications`; multiple verifications can be required per section before approval.
+- **Section / operation** — the unit of configuration that controls how many verifications are required and which domain validation logic applies.
+- **Register mnemonic** — a short identifier used by `approve_change_log` to resolve the correct domain register and history tables via dynamic SQL.
+- **`g2p_register_service`** — base service class providing the change management API that all domain register services extend.
+- **`validate_change_log`** — abstract method each domain service implements to apply domain-specific business validations on the change payload before approval.
 
 ## Cross-references
 
-- OpenG2P Registry (product)
-- Registry staff portal
-- Partner API / ingestion pipeline (change origins)
-- MinIO (document storage)
-- Registry change-management and approval workflow feature page (`../features/change-management-and-approval-workflow.md`)
-- Registry version history (intake form / submission_id variant)
+- OpenG2P Registry (the product this design belongs to)
+- Change Management and Approval Workflow feature page (referenced at the bottom of the source)
+- MinIO (object storage for supporting documents)
+- `G2PRegisterHistoryService` (history table writer invoked during approval)
+- Staff portal, partner API, and ingestion pipeline (the three source channels)
+- Intake form / submission flow (uses a parallel history write path with `submission_id` instead of `change_request_id`)
 
 ## Notes for synthesis
 
-- The schema tables described (columns, types) are enumerated in this source document rather than pointing at a migration file — the entity synthesis pass should characterise these tables by role and relationship rather than reproducing the column lists.
-- The distinction between the standard approval path (change_request_id set) and the intake/ingest path (change_request_id null, submission_id set) is a meaningful fork in behaviour that the entity page should call out explicitly.
-- "Section" and "operation" appear to be used interchangeably for the registry configuration unit that governs verification requirements — worth confirming against the features page and code.
-- The source does not specify the approval status values beyond the three named in the column description (pending, approved, rejected); the entity page should flag whether other states exist.
+- The source enumerates all columns of three tables (`g2p_register_change_log`, `g2p_register_change_log_documents`, `g2p_register_verifications`) and all methods of `g2p_register_service` as markdown tables. The entity/concept synthesis pass should characterise these structures rather than mirror them, pointing at the source for column-level detail.
+- The distinction between the intake/ingest history write path (`submission_id` set, `change_request_id` null) and the standard approval path is non-obvious and worth surfacing explicitly in an entity or concept page on the Registry.
+- The `NO_CHANGE` handling differs between form sections (skipped) and list sections (copied), which is a subtle invariant worth calling out in a concept page on version history.
+- The `validate_change_log` abstract method pattern means business validation logic is spread across domain register service subclasses — an entity synthesis pass should note this as a cross-cutting extensibility point.

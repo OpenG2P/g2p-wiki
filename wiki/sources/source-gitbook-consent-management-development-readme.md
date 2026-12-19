@@ -1,67 +1,66 @@
 ---
-title: 'Consent Manager: Development README'
+title: 'Consent Manager: Development Guide'
 type: source
 slug: source-gitbook-consent-management-development-readme
 sources:
   - gitbook/consent-management/development/README.md
 related: []
 tags:
-  - consent-manager
+  - consent-management
   - development
   - fastapi
   - postgresql
   - python
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 51b5dc3f22a56f7c2a47e3984c7234799bee06b87052bb4163016922dd464971
+source_hash: bab530aafe5e390f5775f2051c75366ad57517e2d05305ebfb8d796e84701508
 source_urls:
   - 'https://docs.openg2p.org/latest/consent-management/development'
 ---
 ## Origin
 
-GitBook page at `gitbook/consent-management/development/README.md`, sourced from the OpenG2P documentation mirror of the `consent-manager` repository development guide.
+GitBook page at `gitbook/consent-management/development/README.md` in the OpenG2P documentation repo, covering the Consent Manager's technology stack, repository layout, local setup, test suite, and configuration.
 
 ## Summary
 
-The Consent Manager is a FastAPI service built on `openg2p-fastapi-common`, backed by PostgreSQL via async SQLAlchemy. It implements the Policy Decision Point (PDP) role described in the design documentation. The service uses Keycloak bearer-token auth validated via JWKS, `cryptography` for Ed25519/ES256/RS256 signing, and gunicorn+uvicorn for serving. Consent expiry is intentionally decoupled from the API process and runs as a standalone command, designed to be scheduled as a Kubernetes CronJob; the validation hot path also lazily expires artefacts so expired consents are never honoured between CronJob runs.
+The Consent Manager is a FastAPI service built on `openg2p-fastapi-common`, backed by async PostgreSQL (asyncpg/SQLAlchemy). Its source repository at `github.com/OpenG2P/consent-manager` holds five top-level directories: `backend/` (the service), `ui/` (staff console), `partner-portal/` (Partner Consent Portal), `deployment/` (Helm chart and scripts), and `test/sanity/` (in-cluster sanity suite). The service wires services and controllers through an `Initializer` in `app.py`, which also runs migrations; expiry is a separate standalone command run by a Kubernetes CronJob to keep API pods stateless. Auth is Keycloak bearer tokens for both staff and partner realms, with an escape hatch (`CONSENT_MANAGER_AUTH_ENABLED=false`) for local dev without Keycloak.
 
 ## Key claims
 
-- The service is a FastAPI application using the `openg2p-fastapi-common` base classes (`BaseService`, `BaseController`, `Initializer`).
-- Python ≥ 3.10 is required; the database layer uses async SQLAlchemy with `asyncpg`.
-- Database migrations are handled via a per-model `create_migrate()` pattern — Alembic is not used.
-- Auth is Keycloak bearer tokens validated via JWKS (PyJWT); auth can be disabled for local dev with `CONSENT_MANAGER_AUTH_ENABLED=false`.
-- Signing keys support Ed25519, ES256, and RS256; if no key is configured an ephemeral key is generated (receipts will not verify across restarts).
-- The backend source tree is under `backend/src/openg2p_consent_manager/` and comprises modules for config, db, auth, models, schemas, services, controllers, app initializer, ASGI entrypoint, and a standalone expiry runner.
-- Expiry runs as a standalone command (`python -m openg2p_consent_manager.expire`), intended for a Kubernetes CronJob; API pods remain stateless.
-- The validation hot path lazily expires artefacts on read, preventing expired consents from being treated as active between CronJob ticks.
-- All configuration uses the `CONSENT_MANAGER_` env prefix; the full list is in `backend/.env.example`.
-- A Docker Compose file at the repo root runs the full stack (Postgres + service) for local development.
-- FastAPI serves an interactive OpenAPI/Swagger UI at `/docs`.
+- The Consent Manager is a FastAPI service using `openg2p-fastapi-common` (`BaseService` / `BaseController` / `Initializer`) and Python ≥ 3.10.
+- Database is PostgreSQL accessed via async SQLAlchemy (`asyncpg`); migrations use `create_migrate()` per model, not Alembic.
+- Cryptographic signing uses the `cryptography` library (Ed25519 / ES256 / RS256) with canonical-JSON signing; without a configured signing key an ephemeral key is generated (receipts won't verify across restarts).
+- Auth is validated via JWKS (PyJWT) against Keycloak bearer tokens; staff and partner realms are handled separately.
+- The service is served by gunicorn with uvicorn workers.
+- Expiry is a standalone command (`python -m openg2p_consent_manager.expire`) run by a Helm chart CronJob, keeping API pods stateless.
+- Tests in `backend/tests/` run against a real Postgres database; they wipe the target database and skip if it is unreachable.
+- All settings use the `CONSENT_MANAGER_` env prefix; without a Partner Management URL every `/validate` call fails closed.
+- An OpenAPI/Swagger UI is served at `/docs` when the service is running.
+- The service has 15 named service modules and 7 named controller modules visible in the repository layout.
 
 ## Terminology introduced
 
-- **PDP (Policy Decision Point)** — the architectural role the Consent Manager fills; makes consent grant/deny decisions.
-- `openg2p-fastapi-common` — shared OpenG2P base library providing `BaseService`, `BaseController`, and `Initializer` abstractions.
-- `create_migrate()` — per-model migration helper used instead of Alembic.
-- **CallerIdentity** — the auth abstraction representing the authenticated caller, extracted from the Keycloak bearer token.
-- `require_role` — auth guard function enforcing role-based access within the service.
-- **Consent expiry runner** (`expire.py`) — standalone process (not an in-process scheduler) that expires consent artefacts; designed to run as a Kubernetes CronJob.
-- **Lazy expiry** — the validation hot path expires artefacts on read, ensuring expired consents are never honoured even between scheduled expiry runs.
+- **PDP (Policy Decision Point)** — role the Consent Manager fulfils; referenced in the design section.
+- **`openg2p-fastapi-common`** — shared framework (`BaseService`, `BaseController`, `Initializer`) that the Consent Manager is built on.
+- **`create_migrate()`** — per-model migration function used instead of Alembic.
+- **canonical-JSON signing** — the signing scheme used for consent receipts.
+- **`expire.py`** — standalone expiry runner invoked by a Kubernetes CronJob.
+- **Partner Consent Portal** — a separate frontend housed in `partner-portal/` within the same repository.
+- **staff console** — a separate frontend housed in `ui/` within the same repository.
 
 ## Cross-references
 
-- Consent Manager service (source repository: `github.com/OpenG2P/consent-manager`)
-- Consent Manager design / API Reference (sibling gitbook pages)
-- Consent Manager deployment documentation
-- `openg2p-fastapi-common` shared library
-- Keycloak (identity provider / JWKS auth)
-- PostgreSQL (database)
+- Consent Manager design section (architecture, data model, consent lifecycle)
+- Partner Management service (referenced as external dependency; Consent Manager calls `pm_policy_client`)
+- OpenG2P FastAPI Common (`openg2p-fastapi-common`)
+- Keycloak (identity and access management, JWKS auth)
+- Consent Manager API Reference (HTTP surface documentation)
+- Consent Manager Deployment guide (Helm chart values per config setting)
 
 ## Notes for synthesis
 
-- The source explicitly states migrations do not use Alembic — worth surfacing in any entity page for the Consent Manager as a non-obvious design choice.
-- The stateless-API-pods + CronJob-expiry split is a deliberate architectural decision (ops pods stay stateless); the lazy-expiry safety net on the hot path is its correctness guarantee — both points carry meaning not visible from the code alone.
-- The `CONSENT_MANAGER_AUTH_ENABLED=false` dev escape hatch and the ephemeral-key behaviour are operationally significant and worth carrying into the entity page.
-- The service layer names (crypto, partner, policy, receipt, verification, consent, lifecycle) hint at the domain model but are not elaborated here; the API Reference page is the canonical source for surface detail.
+- The repository structure reveals that the Consent Manager owns no partner-side database tables (`models/` comment: "no partner tables"); partner data lives in the Partner Management service. This is a meaningful architectural boundary worth capturing in an entity page.
+- The `pm_policy_client` service module indicates a synchronous or async RPC dependency on Partner Management for every `/validate` call; failure mode is fail-closed. The nature of this call (HTTP vs message bus) is not stated in this source.
+- `subject_auth` and `master_data_client` as named service modules suggest additional external dependencies not elaborated here; entity synthesis should investigate what `master_data_client` connects to.
+- The dev bypass (`CONSENT_MANAGER_AUTH_ENABLED=false`) applies only to staff tokens — partner-portal tokens are always verified even in dev mode. This asymmetry is worth flagging for security-sensitive readers.

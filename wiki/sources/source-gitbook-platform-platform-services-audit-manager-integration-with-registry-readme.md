@@ -1,5 +1,5 @@
 ---
-title: Integration with Registry — Audit Manager
+title: Integration with Registry — Audit Manager (GitBook)
 type: source
 slug: >-
   source-gitbook-platform-platform-services-audit-manager-integration-with-registry-readme
@@ -13,61 +13,58 @@ tags:
   - middleware
   - cloudevents
   - bff
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: ddd4e914d0f0b354ec15bb3dca0892d7e10bcc5550e87862a8c1da13f693df4e
+source_hash: 505c18b5c42cb4554b2dfa499b238f0978467d17c19bbefc1f49ca1f1504261e
 source_urls:
   - >-
     https://docs.openg2p.org/latest/platform/platform-services/audit-manager/integration-with-registry
 ---
 ## Origin
 
-GitBook page at `platform/platform-services/audit-manager/integration-with-registry/README.md` — the overview page for how OpenG2P registry BFF services emit audit events to Audit Manager.
+GitBook page at `gitbook/platform/platform-services/audit-manager/integration-with-registry/README.md`, part of the Audit Manager section under Platform Services.
 
 ## Summary
 
-Each OpenG2P registry Backend-For-Frontend (BFF) service installs its own `AuditMiddleware` that intercepts every API call and ships a CloudEvents 1.0 payload to Audit Manager via a fire-and-forget `asyncio.create_task`. There is deliberately no shared middleware library: keeping `openg2p-fastapi-common` decoupled from audit-only changes is an explicit design trade-off that accepts per-BFF drift risk. Two BFFs are currently integrated — Staff Portal API (Keycloak JWT auth) and Partner API (signature-based auth) — while Beneficiary Portal API is not yet integrated. The middleware is disabled by default and requires both `audit_enabled=true` and a non-empty `audit_manager_url`. Audit policy is uniform: requests with a resolved actor identity are always audited; anonymous calls that succeed (2xx) are not; anonymous failures may be audited if `audit_anonymous_failures=true`.
+This document describes how OpenG2P registry BFFs (Backends For Frontend) emit audit events to Audit Manager. Each BFF installs its own copy of `AuditMiddleware` — there is no shared library — which wraps every incoming request, calls the inner stack, and ships a CloudEvents 1.0 payload to Audit Manager via fire-and-forget async task. Two BFFs are currently integrated (Staff Portal API and Partner API); the Beneficiary Portal API is listed but not yet integrated. The two implementations follow identical interface principles but diverge on actor identity extraction and outcome derivation due to their different auth models (Keycloak JWT vs. signed envelope in request body). The middleware is disabled by default and requires both `audit_enabled=true` and a non-empty `audit_manager_url` to activate.
 
 ## Key claims
 
-- Each BFF carries its own copy of `AuditMiddleware`; there is no shared middleware library, by deliberate design choice to protect the `openg2p-fastapi-common` release cycle.
-- The middleware is registered as the **outermost** wrapper in `main.py` — placed after any upstream auth middleware — so it sees `request.state.auth` already populated when it runs.
-- Audit events are POSTed to Audit Manager as CloudEvents 1.0 envelopes via `asyncio.create_task`; the call never blocks the response and errors are logged but never raised.
-- The middleware is a no-op by default; both `audit_enabled=true` and a non-empty `audit_manager_url` must be configured.
-- Audit policy table: actor present → always audit; no actor + 2xx → skip; no actor + non-2xx + `audit_anonymous_failures=true` → audit as anonymous; health probes, OpenAPI surfaces, and OPTIONS preflights → always skip.
-- Staff Portal API sources actor identity from `request.state.auth` (populated by `iam_core`'s `AuthMiddleware` from a Keycloak JWT); on 403, it decodes the bearer token to identify the user who lacked permission.
-- Partner API sources actor identity from `request.state.audit_actor`, which controllers must set explicitly (opt-in); in v1, most calls default to anonymous because controllers do not yet enrich this field.
-- Partner API supports a `request.state.audit_outcome` override because its controllers wrap errors inside HTTP 200 responses, making the raw status code insufficient for outcome derivation.
-- Beneficiary Portal API (`openg2p-registry-bene-portal-api`) is listed in the table but marked as not yet integrated.
-- CloudEvents `source`/`type` prefixes differ per BFF: `/openg2p/registry-staff-portal-api` / `org.openg2p.staff_portal.<func>` for Staff Portal API, and `/openg2p/registry-partner-api` / `org.openg2p.partner_api.<func>` for Partner API.
+- Each registry BFF carries its own copy of `AuditMiddleware`; there is no shared library for it. This is deliberate: decoupling audit changes from the `openg2p-fastapi-common` release cycle, accepting drift risk.
+- The audit middleware is registered as the outermost wrapper in `main.py`, placed after any upstream auth middleware so it sees populated `request.state.auth` post-handler.
+- Audit emission logic: requests with an actor identity are always audited; unauthenticated requests returning 2xx are skipped; unauthenticated non-2xx requests are audited as anonymous only when `audit_anonymous_failures=true`; health probes, OpenAPI surfaces, and OPTIONS preflights are always skipped.
+- The CloudEvents envelope is POSTed to Audit Manager via `asyncio.create_task` (fire-and-forget); errors are logged and never raised to the caller.
+- The middleware is a no-op unless both `audit_enabled=true` and a non-empty `audit_manager_url` are configured.
+- Staff Portal API sources actor identity from `request.state.auth` (Keycloak JWT, populated by upstream `AuthMiddleware`). On 403s it re-decodes the bearer JWT to identify the user that lacked permission.
+- Partner API sources actor identity from `request.state.audit_actor`, set by the controller after parsing the signed envelope (opt-in). Controllers may also set `request.state.audit_outcome` to override HTTP status code, because partner-api wraps errors in 200 responses.
+- The CloudEvents `source` field is set per registry deployment via the Helm chart (e.g., `/openg2p/fr-staff-portal-api` for Farmer Registry), so multiple registries sharing one Audit Manager can be distinguished. Registries on older Platform versions sent a fixed source string and can only be told apart via request logs.
 
 ## Terminology introduced
 
-- **AuditMiddleware** — per-BFF ASGI middleware class that intercepts requests, applies the audit policy, and emits CloudEvents payloads to Audit Manager.
-- **BFF (Backend For Frontend)** — the API layer sitting between the registry front-end/partner client and the core registry service, e.g. Staff Portal API, Partner API, Beneficiary Portal API.
-- **fire-and-forget** — the audit emission pattern: `asyncio.create_task` is used so the response is never held waiting for Audit Manager.
-- **`audit_enabled`** — environment variable that must be `true` to activate the middleware (alongside `audit_manager_url`).
-- **`audit_manager_url`** — environment variable pointing to the Audit Manager endpoint the middleware POSTs CloudEvents to.
-- **`audit_anonymous_failures`** — optional flag that, when true, causes non-2xx anonymous requests to be audited.
-- **`request.state.audit_actor`** — Partner API controller hook: the controller sets this field to supply actor identity to the middleware.
-- **`request.state.audit_outcome`** — Partner API controller hook: the controller sets this to override outcome derivation when the HTTP status code is not a reliable signal (errors wrapped in 200).
+- **BFF (Backend For Frontend)** — a backend service layer tailored to a specific frontend client (e.g., staff portal, partner system, beneficiary portal), each with its own auth model and middleware configuration.
+- **AuditMiddleware** — per-BFF middleware class that intercepts API calls, decides whether to emit an audit event, and ships a CloudEvents payload to Audit Manager.
+- **CloudEvents 1.0** — the event envelope format used for audit payloads.
+- **`audit_anonymous_failures`** — config flag controlling whether unauthenticated requests that return non-2xx are audited with an anonymous actor.
+- **`audit_skip_paths`** — Staff Portal API config list of paths excluded from auditing (per-page UI configuration, theme and language loads).
+- **`request.state.audit_actor`** — partner-api convention for controllers to inject actor identity into the request state for the audit middleware to pick up.
+- **`request.state.audit_outcome`** — partner-api convention for controllers to override the outcome classification when HTTP 200 wraps a logical error.
 
 ## Cross-references
 
-- Audit Manager (the platform service receiving CloudEvents payloads)
+- Audit Manager (platform service)
 - Staff Portal API (`openg2p-registry-staff-portal-api`, repo `openg2p-registry-gen2-apis`)
 - Partner API (`openg2p-registry-partner-api`, repo `openg2p-registry-gen2-apis`)
 - Beneficiary Portal API (`openg2p-registry-bene-portal-api`, repo `openg2p-registry-gen2-apis`)
-- `openg2p-fastapi-common` (shared platform library deliberately excluded from carrying the middleware)
-- Keycloak (JWT issuer underpinning Staff Portal API auth)
-- `iam_core` / `AuthMiddleware` (upstream auth middleware for Staff Portal API)
-- `keymanager_helper` (signature verification used in Partner API controllers)
-- Functional Specifications and API Reference pages for Audit Manager (event schema and HTTP contract)
+- `openg2p-fastapi-common` (shared library deliberately excluded from carrying the middleware)
+- Audit Manager Functional Specifications (referenced for event schema and HTTP contract)
+- Audit Manager API Reference (referenced for HTTP contract details)
+- Keycloak (JWT auth provider for Staff Portal API)
+- `keymanager_helper` (signature verification utility used by Partner API)
 
 ## Notes for synthesis
 
-- The Beneficiary Portal API gap is explicitly called out in the source table — entity pages for the registry BFF cluster should flag this as a known missing integration.
-- The no-shared-library decision is a deliberate architectural choice worth surfacing on both the Audit Manager entity page and any concept page covering the audit pattern; it explains why three near-identical middleware files will exist in the same repo.
-- The Partner API v1 limitation (actor enrichment is opt-in, controllers don't yet set `request.state.audit_actor`) means most Partner API audit events currently land as anonymous — this is a meaningful caveat for anyone relying on audit trails for partner calls.
-- The 403 JWT-decode recovery in Staff Portal API (reading the bearer token when `AuthMiddleware` already validated it) is a non-obvious implementation detail that belongs on the entity page for Staff Portal API or its audit middleware sub-page.
+- The "no shared library" design decision is explicitly justified in the source; entity pages for the BFFs and for Audit Manager should capture this rationale.
+- The backward-compatibility note (older Platform versions used a fixed source string) is a known operational limitation worth flagging in any entity page covering Audit Manager multi-registry deployments.
+- Beneficiary Portal API is listed as "not yet integrated" — this is a known gap worth tracking in the research queue if audit coverage is a topic of interest.
+- The source references two downstream documents (Functional Specifications and API Reference) within the Audit Manager section that may carry the event schema; those should be ingested to complete the audit event data model.

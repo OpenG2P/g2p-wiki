@@ -263,9 +263,23 @@ export async function synthesiseEntities(filter?: string): Promise<void> {
     info(`Found ${flows.length} existing flow page(s) — entity prompts will receive their slugs.`);
   }
 
-  for (const d of dirs) {
-    await synthesiseRepo(d, system, flows);
+  // One `claude` CLI call per repo, independent of each other, so run a small
+  // pool instead of strictly in sequence. Entity prompts are large (whole repo
+  // extracts), so the default stays modest to respect subscription rate limits.
+  // ENTITY_CONCURRENCY=1 restores the old sequential behaviour.
+  const poolSize = Math.max(1, Math.min(Number(process.env.ENTITY_CONCURRENCY ?? 3) || 3, dirs.length));
+  if (poolSize > 1) info(`Running ${poolSize} entity workers in parallel (ENTITY_CONCURRENCY).`);
+  let next = 0;
+  async function worker(): Promise<void> {
+    // `next++` has no await between read and increment, so no two workers
+    // claim the same repo.
+    for (;;) {
+      const i = next++;
+      if (i >= dirs.length) return;
+      await synthesiseRepo(dirs[i], system, flows);
+    }
   }
+  await Promise.all(Array.from({ length: poolSize }, () => worker()));
 
   await logEvent("synthesise", `entities → wiki/entities/ (${dirs.length} repos${filter ? `, filter=${filter}` : ""})`);
   await rebuildIndex();

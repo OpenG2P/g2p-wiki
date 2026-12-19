@@ -1,5 +1,5 @@
 ---
-title: Registry API Documentation README
+title: Registry API Documentation Overview
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-api-documentation-readme
@@ -10,51 +10,56 @@ related: []
 tags:
   - registry
   - api
-  - openapi
   - staff-portal
   - partner-api
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - agent-portal
+  - openapi
+created: 2026-12-19T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
-source_hash: 19f01d3860521bbe5b7dd1086d9a0c8ddd1c312af003e50ebd88e3c9004cc489
+source_hash: 89cb69e0b7efc868f70818f5511d27a81f352eb2613f405d61b46d931f90555c
 source_urls:
   - >-
     https://docs.openg2p.org/latest/products/registry/registry/developer-zone/api-documentation
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/api-documentation/README.md`, the landing page for the OpenG2P Registry API reference section.
+GitBook page at `gitbook/products/registry/registry/developer-zone/api-documentation/README.md`, part of the OpenG2P Registry developer documentation.
 
 ## Summary
 
-OpenG2P Registry exposes two primary REST API surfaces — the Staff Portal API and the Partner API — both generated from OpenAPI specs published in the `registry-platform` repository (now hosted at `github.com/OpenG2P/registry-platform`). The Staff Portal API serves the Registry Staff Portal UI for configuration, record management, change requests, intake forms, and search. The Partner API handles external system integration including data ingestion and DCI-compliant search, and serves as the policy-enforcement point for consent-aware data sharing. The reference pages are kept current by running `tools/gen-openapi-pages.sh` after any route changes, which re-emits every operation from the spec. As of writing, the spec tracks the `develop` branch only; per-release snapshots were removed because the spec was byte-identical across `develop`, `1.1.0`, and `v1.0.0`, rendering 174 endpoints in each case.
+The OpenG2P Registry exposes three distinct API surfaces — Staff Portal API, Partner API, and Agent Portal API — all generated from OpenAPI specs in the `registry-platform` repository (now hosted at github.com/OpenG2P/registry-platform). The reference pages render live from those specs so request/response schemas are always authoritative from the spec itself. A `gen-openapi-pages.sh` script regenerates the GitBook operation blocks to prevent documentation drift; prior manual editing caused the reference to fall to 96 of 174 endpoints. Per-release API snapshots were removed because the spec was byte-identical across `develop`, `1.1.0`, and `v1.0.0`; meaningful frozen snapshots are deferred until CI regenerates the spec on each release via `apis/scripts/generate_openapi.py`.
 
 ## Key claims
 
-- The Registry has two primary API surfaces: Staff Portal API and Partner API.
-- Both API reference pages are generated from OpenAPI specs in `registry-platform` at `apis/docs/openapi`.
-- The `registry-platform` repository was migrated to `github.com/OpenG2P/registry-platform`.
-- The total endpoint count in the spec is 174; at a previous point only 96 of 174 were documented (due to hand-typed `openapi-operation` blocks).
-- `tools/gen-openapi-pages.sh` regenerates the full operation list from the spec and must be re-run after route changes.
-- Only one version of the reference exists, tracking `develop`; per-release snapshots are deferred until `apis/scripts/generate_openapi.py` runs in CI.
-- The Partner API is the policy-enforcement point for consent-aware data sharing.
+- The registry-platform source of truth moved to github.com/OpenG2P/registry-platform.
+- Three API surfaces exist: Staff Portal API, Partner API, and Agent Portal API.
+- All reference pages are generated from OpenAPI specs under `registry-platform/apis/docs/openapi`; schemas are authoritative from the spec, not from GitBook prose.
+- The Agent Portal API is feature-flag gated per Helm chart values: `agentPortalApi.vcIssuance`, `agentPortalApi.walletIssuance`, and `agentPortalApi.vcVerification`; a route whose flag is off is not served.
+- Agent Portal callers authenticate via Keycloak `agent` realm; issuance requires `register:issue_credential`, verification requires `register:verify_credential`.
+- The mandatory call sequence for credential issuance is: `get_vc_types` → `lookup_beneficiary` → `start_authentication` → `get_authentication_status` → `issue_vc` (or `create_wallet_offer`).
+- Running `bash tools/gen-openapi-pages.sh` after route changes regenerates all operation blocks from the spec; manual editing previously caused 78 of 174 endpoints to go missing from the reference.
+- Per-release snapshots were removed because the spec was byte-identical across `develop`, `1.1.0`, and `v1.0.0`; snapshots become meaningful once `apis/scripts/generate_openapi.py` runs in CI.
 
 ## Terminology introduced
 
-- **Staff Portal API** — REST API surface consumed by the Registry Staff Portal UI.
-- **Partner API** — REST API surface for external system integration, including DCI-compliant search and data ingestion.
-- **`openapi-operation` block** — GitBook construct used to render a single endpoint from an OpenAPI spec; hand-typing these led to incomplete coverage.
-- **`gen-openapi-pages.sh`** — script that regenerates GitBook API reference pages from the OpenAPI spec.
-- **DCI-compliant search** — search interface following the Digital Convergence Initiative protocol, exposed via the Partner API.
+- **Staff Portal API** — REST API consumed by the Registry Staff Portal UI for registry configuration, record management, change requests, intake forms, and search.
+- **Partner API** — REST API for external system integration including data ingestion and DCI-compliant search; the policy-enforcement point for consent-aware data sharing.
+- **Agent Portal API** — REST API used by the Agent Portal UI at a service counter for verifiable credential issuance (to printed card or mobile wallet) and QR credential verification.
+- **`gen-openapi-pages.sh`** — shell script that re-emits every OpenAPI operation block into GitBook reference pages to prevent manual-edit drift.
 
 ## Cross-references
 
-- Registry Staff Portal (consumer of the Staff Portal API)
-- Partner APIs design page (`design/partner-apis.md`) — referenced for consent-aware data sharing context
-- `registry-platform` repository — source of the OpenAPI specs
+- Registry Staff Portal UI
+- Partner APIs / partner integration
+- Verifiable Credentials / VC issuance (platform service)
+- Keycloak (identity provider, `agent` realm)
+- registry-platform repository (github.com/OpenG2P/registry-platform)
+- DCI sync-search protocol
 
 ## Notes for synthesis
 
-- The 174-endpoint count is a useful signal for the entity page characterising the Registry's public surface, but it reflects a snapshot in time; the spec is not yet regenerated per release.
-- The note that 96 of 174 endpoints were previously documented (due to manual authoring) is a process detail, not an architectural fact — relevant for tooling context but not for entity pages.
-- The Partner API being the "policy-enforcement point for consent-aware data sharing" is a significant architectural role that entity and concept pages should capture.
+- The move of registry-platform to GitHub is flagged explicitly; entity pages for the registry should reference the new GitHub URL rather than any prior GitLab location.
+- The Agent Portal API's feature-flag gating via Helm values is a notable operational detail — routes that are off are simply not served, which matters for integrators expecting a 404 vs. 403 distinction.
+- The credential issuance call sequence is an ordered authentication protocol, not simple CRUD; the registry entity page should capture this as a lifecycle or flow note rather than enumerating individual endpoints.
+- The gap between 96 and 174 endpoints in prior documentation signals a large, drift-prone API surface; the entity page should point at the OpenAPI spec rather than attempting to enumerate routes.
