@@ -1,6 +1,7 @@
 {
   "name": "g2p-wiki-tools",
   "version": "0.1.0",
+  "license": "MPL-2.0",
   "private": true,
   "description": "Ingest, synthesis, and lint tooling for g2p-wiki",
   "type": "module",
