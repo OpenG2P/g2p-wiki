@@ -14,7 +14,7 @@ sources:
     description: OpenG2P product and platform documentation, mirrored from the local clone of the openg2p-documentation repository.
     # Path on disk (configurable via OPENG2P_DOCS_PATH in .env). The default
     # below assumes the standard repo checkout layout.
-    path: ../../openg2p-documentation
+    path: ../openg2p-documentation
     # Skip any path containing these segments (case-insensitive substring match).
     exclude_patterns:
       - _Archive
