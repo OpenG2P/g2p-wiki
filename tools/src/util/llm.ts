@@ -17,6 +17,9 @@ export const USAGE_LOG_PATH = resolve(WIKI_ROOT, process.env.LLM_USAGE_LOG ?? "t
  */
 const CLAUDE_TIMEOUT_MS = Number(process.env.CLAUDE_TIMEOUT_MS ?? 30 * 60 * 1000);
 
+/** Lean invocation (see generate()). Default on; CLAUDE_LEAN=0 for agent mode. */
+const CLAUDE_LEAN = process.env.CLAUDE_LEAN !== "0";
+
 /** Groups every call made by one process into one "run" in the usage report. */
 const RUN_ID = process.env.WIKI_RUN_ID ?? new Date().toISOString().replace(/\.\d+Z$/, "Z");
 
@@ -85,15 +88,32 @@ interface ClaudeJsonResult {
  * large inputs (entity synthesis can pass ~80k chars).
  */
 export async function generate(opts: SynthesiseOptions): Promise<string> {
-  const args = [
-    "-p",
-    "--model",
-    CLAUDE_MODEL,
-    "--append-system-prompt",
-    opts.system,
-    "--output-format",
-    "json",
-  ];
+  const args = CLAUDE_LEAN
+    ? [
+        "-p",
+        "--model",
+        CLAUDE_MODEL,
+        // REPLACE Claude Code's own agent prompt instead of appending to it,
+        // and switch off everything an agent session loads but a pure
+        // text-in/text-out synthesis call never uses: tool definitions, MCP
+        // servers, skills, and settings sources (which also stops CLAUDE.md
+        // and memory auto-discovery — our system prompt already embeds the
+        // wiki's CLAUDE.md, so it was being sent twice). Measured 2026-12-19:
+        // per-call overhead 37,224 → 830 tokens. CLAUDE_LEAN=0 restores the
+        // old agent-mode invocation.
+        "--system-prompt",
+        opts.system,
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--disable-slash-commands",
+        "--setting-sources",
+        "",
+        "--no-session-persistence",
+        "--output-format",
+        "json",
+      ]
+    : ["-p", "--model", CLAUDE_MODEL, "--append-system-prompt", opts.system, "--output-format", "json"];
 
   // Strip API-key env vars from the subprocess so the CLI always falls through
   // to subscription (OAuth) auth. A stale ANTHROPIC_API_KEY in the user's .env
@@ -164,7 +184,7 @@ export async function generate(opts: SynthesiseOptions): Promise<string> {
         ts: new Date().toISOString(),
         run: RUN_ID,
         label: opts.label ?? "unlabelled",
-        model: CLAUDE_MODEL,
+        model: CLAUDE_LEAN ? CLAUDE_MODEL : `${CLAUDE_MODEL} (agent-mode)`,
         input_tokens: u.input_tokens ?? 0,
         output_tokens: u.output_tokens ?? 0,
         cache_read_tokens: u.cache_read_input_tokens ?? 0,

@@ -1,5 +1,5 @@
 ---
-title: Notifications — Platform Services README
+title: Notifications README (Platform Services)
 type: source
 slug: source-gitbook-platform-platform-services-notifications-readme
 sources:
@@ -21,38 +21,45 @@ source_urls:
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/notifications/README.md` — the top-level README for the OpenG2P Notifications platform service.
+GitBook documentation page at `gitbook/platform/platform-services/notifications/README.md` — the top-level overview of the OpenG2P notifications subsystem.
 
 ## Summary
 
-OpenG2P sends notifications through a three-piece architecture: product services (Registry, AWE) emit business events, the Connector library translates those events into notification provider workflow calls, and the Notification Provider (default: self-hosted Novu) handles workflow execution, channel orchestration, retries, and in-app inbox state. A fourth piece, the Client library, allows OpenG2P UIs to subscribe to inbox state via a live socket. Both the Connector and the Client live in the `OpenG2P/notifications` repository. The Connector and Client are intentionally decoupled — they do not import each other, so the notification provider can be swapped without touching Registry or AWE call sites or the UI's Inbox component. A send failure is logged and swallowed; the upstream business operation (change request, intake submission, export, approval) always succeeds regardless.
+OpenG2P's notification system comprises three parts: a **Connector** library that product services use to emit business events, a **Notification Provider** (default: self-hosted Novu) that runs notification workflows with channel orchestration (email, SMS) and an in-app inbox, and a **Client** library that UI components use to display the in-app inbox. Both the Connector and Client live in the `OpenG2P/notifications` GitHub repository. The Connector maps event keys to Novu workflow IDs and calls `send` or `send_bulk`; failed sends are logged and swallowed so that the originating business operation (change request, intake submission, export, approval) still succeeds. An allow-list environment variable `NOTIFICATION_WORKFLOWS` gates which events are forwarded, and `NOTIFICATION_ENABLED=false` disables all sends.
 
 ## Key claims
 
-- Product services decide that something happened, who should hear about it, and which payload fields to send; the Connector maps the event key to a workflow id and calls `send` or `send_bulk`.
-- `NOTIFICATION_WORKFLOWS` is the allow-list: an event key absent from that map is silently not sent; an empty map sends nothing.
-- `NOTIFICATION_ENABLED=false` disables every send regardless of the workflow map.
-- Failed sends are logged and swallowed — they do not roll back or fail the triggering business operation.
-- The Connector and Client do not import each other; replacing the notification provider requires no change to Registry/AWE call sites or the `Inbox` UI component.
-- Novu is the built-in notification provider; its install, workflow seeding, and email/SMS channel notes are documented separately.
+- Product services (Registry Staff API / Celery, AWE API) emit business events to the Connector; the Connector forwards them to the Notification Provider.
+- The Connector and Client libraries are independent — they do not import each other.
+- Replacing the notification provider does not require changes to Registry or AWE call sites, nor to the `Inbox` UI component.
+- Novu is the built-in, self-hosted notification provider; install, workflow seeding, and email/SMS channel notes are documented separately.
+- `NOTIFICATION_WORKFLOWS` is an allow-list: an event key absent from the map is never sent; an empty map sends nothing.
+- `NOTIFICATION_ENABLED=false` skips every send even when workflows are listed.
+- Send failures are logged and swallowed — the upstream business operation always succeeds regardless.
+- The Client library lists the inbox and opens a live socket; it does not send notifications.
 
 ## Terminology introduced
 
-- **Connector** — the `connector/` library in `OpenG2P/notifications`; used by a product service to fire a notification event.
-- **Client** (`@openg2p/notification`) — the `client/` library in the same repo; used by a UI to display the in-app inbox and open a live socket.
-- **Notification Provider** — the backend that runs notification workflows, channel orchestration, retries, and inbox state; Novu is the default.
-- **Novu** — the self-hosted default notification provider.
-- **`NOTIFICATION_WORKFLOWS`** — allow-list env var mapping event keys to provider workflow ids.
-- **`NOTIFICATION_ENABLED`** — boolean env flag; `false` disables all sends.
+- **Connector** — the `connector/` library in `OpenG2P/notifications`; used by a service to send a notification by mapping event keys to provider workflow IDs.
+- **Client** — the `client/` library (`@openg2p/notification`) in the same repository; used by a UI to show the in-app inbox and open a live socket.
+- **Notification Provider** — the component that runs notification workflows, handles channel orchestration (email, SMS), retries, and maintains in-app inbox state. Novu is the default.
+- **Novu** — the default self-hosted notification provider for OpenG2P.
+- **NOTIFICATION_WORKFLOWS** — environment variable that serves as the allow-list mapping event keys to provider workflow IDs.
+- **NOTIFICATION_ENABLED** — environment variable flag; when `false`, all notification sends are skipped.
+- **Business events** — the trigger signals that product services emit when something meaningful happens (e.g., a change request is submitted, an export completes).
 
 ## Cross-references
 
-- Registry Staff API (product service emitting business events)
-- AWE API (product service emitting business events)
-- OpenG2P/notifications repository (GitHub)
+- Registry Staff API / Celery (product service that emits business events)
+- AWE API (product service that emits business events)
+- OpenG2P/notifications repository (GitHub — hosts both Connector and Client libraries)
 - Novu (self-hosted notification provider)
-- OpenG2P User Interfaces (consumers of the Client library / Inbox component)
+- Helm deployment for Registry and AWE (notification Helm wiring)
+- OpenG2P User Interfaces (consumers of the Client inbox component)
 
 ## Notes for synthesis
 
-The fire-and-forget failure model (swallowed errors) is an explicit design decision worth capturing in any entity page for the Notifications service. The allow-list semantics of `NOTIFICATION_WORKFLOWS` are operationally significant — misconfiguration silently suppresses notifications rather than erroring. The Connector/Client decoupling is a stated architectural goal enabling provider substitution.
+- The architecture is deliberately decoupled: swapping the notification provider is scoped to the Connector and Client configuration, not to any product service. This design decision (provider-agnostic) is worth surfacing in an entity page for the notifications subsystem.
+- The "swallow failures" behaviour is an explicit product decision — notification failure must never break a business transaction. This is a cross-cutting reliability pattern worth noting.
+- Sub-pages referenced but not ingested here: `connector.md`, `client.md`, `notification-provider/novu.md`, `integrating.md`, `implementing.md`, `deployment.md`, `workflows-and-payloads.md`, `architecture.md`. Full synthesis of the notifications entity should await ingestion of these pages.
+- The Mermaid diagram in the source is authoritative for the data-flow topology; the entity page should characterise this flow rather than reproduce the diagram.
