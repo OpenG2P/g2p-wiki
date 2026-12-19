@@ -67,6 +67,7 @@ source_urls:
     https://github.com/OpenG2P/iam/blob/e2b8d0ca91367f6a6f852a16391fd744de2f1f4e/iam-bene-api/src/iam_bene_api/controllers/auth_controller.py
   - >-
     https://github.com/OpenG2P/iam/blob/e2b8d0ca91367f6a6f852a16391fd744de2f1f4e/iam-partner-api/src/iam_partner_api/controllers/agencies.py
+input_hash: 5a2c84a77bb89ec7fb97c8dced8cd2528bac566646f95c8233444e46d4da6fca
 ---
 ## Purpose
 

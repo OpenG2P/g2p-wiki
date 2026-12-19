@@ -39,6 +39,7 @@ source_urls:
     https://github.com/OpenG2P/openg2p-odoo-commons/blob/a85e8aedafec56d269d812b2ad648d83ba2f89d1/g2p_disable_password_login/controllers/auth_oidc.py
   - >-
     https://github.com/OpenG2P/openg2p-odoo-commons/blob/a85e8aedafec56d269d812b2ad648d83ba2f89d1/g2p_documents/controllers/storage_file.py
+input_hash: aa9a5fa1f8a9b78cc2ebaffe41c072c92fcd4b02d3edf67513176d5e0b46a647
 ---
 ## Purpose
 

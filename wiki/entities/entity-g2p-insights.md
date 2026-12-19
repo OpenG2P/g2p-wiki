@@ -64,6 +64,7 @@ source_urls:
     https://github.com/OpenG2P/g2p-insights/blob/f5518e6a5bede140f180a9777b587a9bbee56e31/helm/openg2p-insights/questions.yaml
   - >-
     https://github.com/OpenG2P/g2p-insights/blob/f5518e6a5bede140f180a9777b587a9bbee56e31/helm/openg2p-insights/templates/backend-deployment.yaml
+input_hash: e2bf16a1aa2aa4bf917d85162faee9d554c019b08fcc05246d73955648e0ec69
 ---
 ## Purpose
 

@@ -30,3 +30,5 @@ tools/build/
 # OS / editor metadata
 .DS_Store
 .obsidian/
+# Per-call claude CLI usage log (npm run usage)
+tools/logs/

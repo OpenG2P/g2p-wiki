@@ -79,6 +79,7 @@ source_urls:
     https://github.com/OpenG2P/g2p-bridge/blob/6abdcb4aab0b75f1cd4238de7c366d07bd7a7554/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/account_statement.py
   - >-
     https://github.com/OpenG2P/g2p-bridge/blob/6abdcb4aab0b75f1cd4238de7c366d07bd7a7554/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/ussd_controller.py
+input_hash: 89652e7bddd5d44a7cf379cac63175e7351d7d8cea94683e4ca71d094a9355fb
 ---
 ## Purpose
 

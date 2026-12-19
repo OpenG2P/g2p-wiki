@@ -41,16 +41,18 @@ Your job: read across the provided entity pages (full bodies) and source-page su
   - Different scopes (page describes Registry v3, another describes Registry v4 — that's evolution, not contradiction, unless one claims to describe the current version while contradicting the other).
   - One page says X exists; another doesn't mention X (silence isn't disagreement).
 
-Output ONLY a YAML list of contradiction entries — nothing else, no preamble, no markdown fences. Each entry MUST have these fields:
+Output ONLY a JSON array of contradiction objects — nothing else, no preamble, no markdown fences. JSON (not YAML) because claims often contain colons, which break YAML. Each object MUST have these string fields:
 
-  - id:        kebab-case identifier — derive from topic (e.g. "registry-event-bus-rabbitmq-vs-kafka")
-    topic:     one-sentence description of what the disagreement is about
-    page_a:    slug of the first page (e.g. entity-openg2p-registry-gen2-core)
-    claim_a:   the specific claim from page_a, in one short sentence
-    page_b:    slug of the second page
-    claim_b:   the specific claim from page_b, in one short sentence
-    severity:  high | medium | low
-    notes:     one sentence on why this matters or what the resolution might look like
+  {
+    "id":       kebab-case identifier — derive from topic (e.g. "registry-event-bus-rabbitmq-vs-kafka"),
+    "topic":    one-sentence description of what the disagreement is about,
+    "page_a":   slug of the first page (e.g. "entity-openg2p-registry-gen2-core"),
+    "claim_a":  the specific claim from page_a, in one short sentence,
+    "page_b":   slug of the second page,
+    "claim_b":  the specific claim from page_b, in one short sentence,
+    "severity": "high" | "medium" | "low",
+    "notes":    one sentence on why this matters or what the resolution might look like
+  }
 
 If you find no contradictions, output exactly the literal string:
 NO_CONTRADICTIONS_FOUND
@@ -78,20 +80,33 @@ interface ContradictionEntry {
  * formatting variations (extra blank lines, indentation drift). Returns []
  * if the output was the NO_CONTRADICTIONS_FOUND sentinel or unparseable.
  */
-async function parseContradictionsYaml(text: string): Promise<ContradictionEntry[]> {
+async function parseContradictionsYaml(text: string): Promise<ContradictionEntry[] | null> {
+  // Returns null when the output could not be parsed at all (caller must NOT
+  // overwrite the existing file then), [] for a genuine "nothing found".
   const trimmed = text.trim();
   if (trimmed === "NO_CONTRADICTIONS_FOUND" || trimmed.length === 0) return [];
-  const yaml = (await import("js-yaml")).default;
   let parsed: unknown;
+  const start = trimmed.indexOf("[");
+  const end = trimmed.lastIndexOf("]");
   try {
-    parsed = yaml.load(trimmed);
-  } catch (e) {
-    warn(`Contradictions: YAML parse failed (${(e as Error).message.split("\n")[0]}). Skipping.`);
-    return [];
+    if (start < 0 || end <= start) throw new Error("no JSON array found");
+    parsed = JSON.parse(trimmed.slice(start, end + 1));
+  } catch (jsonErr) {
+    // Fallback: older prompt asked for YAML; accept it if the model still emits it.
+    const yaml = (await import("js-yaml")).default;
+    try {
+      parsed = yaml.load(trimmed);
+    } catch (e) {
+      warn(
+        `Contradictions: output parsed as neither JSON (${(jsonErr as Error).message}) nor YAML ` +
+          `(${(e as Error).message.split("\n")[0]}).`,
+      );
+      return null;
+    }
   }
   if (!Array.isArray(parsed)) {
-    warn("Contradictions: LLM output was not a YAML list. Skipping.");
-    return [];
+    warn("Contradictions: LLM output was not a list.");
+    return null;
   }
   const out: ContradictionEntry[] = [];
   for (const raw of parsed) {
@@ -197,11 +212,11 @@ function buildContradictionsMarkdown(open: ContradictionEntry[], resolvedBlock: 
 export async function detectContradictions(args: {
   entities: EntitySummary[];
   sources: SourceSummary[];
-}): Promise<{ openCount: number }> {
+}): Promise<{ openCount: number; ok: boolean }> {
   const { entities, sources } = args;
   if (entities.length === 0 && sources.length === 0) {
     info("Contradictions: nothing to scan (no entities or sources).");
-    return { openCount: 0 };
+    return { openCount: 0, ok: true };
   }
   info(`Contradictions: scanning ${entities.length} entities + ${sources.length} sources.`);
 
@@ -229,13 +244,19 @@ export async function detectContradictions(args: {
 
   let raw: string;
   try {
-    raw = stripFences(await generate({ system, user: userPrompt, maxTokens: 8000 }));
+    raw = stripFences(await generate({ system, user: userPrompt, maxTokens: 8000, label: "contradictions" }));
   } catch (e) {
     warn(`Contradictions: LLM call failed: ${(e as Error).message}. Skipping.`);
-    return { openCount: 0 };
+    return { openCount: 0, ok: false };
   }
 
   const open = await parseContradictionsYaml(raw);
+  if (open === null) {
+    // Keep the existing file: overwriting it with an empty Open list on a parse
+    // failure silently erased the previous findings (2026-12-19).
+    warn("Contradictions: keeping the existing wiki/contradictions.md unchanged; will retry next cross run.");
+    return { openCount: 0, ok: false };
+  }
   const resolved = await extractResolvedSection();
   const out = buildContradictionsMarkdown(open, resolved);
   await writeFileEnsured(CONTRADICTIONS_PATH, out);
@@ -245,7 +266,7 @@ export async function detectContradictions(args: {
     `contradictions → ${open.length} open ${open.length === 1 ? "entry" : "entries"} written to wiki/contradictions.md`,
   );
   info(`Contradictions: ${open.length} open entries written.`);
-  return { openCount: open.length };
+  return { openCount: open.length, ok: true };
 }
 
 /** Persist a single fixed-output marker for unit-test dry-runs. Not used in production. */

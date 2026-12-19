@@ -35,6 +35,7 @@ source_urls:
     https://github.com/OpenG2P/crop-sown-registry/blob/f7059e5512125b09922bb69085e14b6fe6a8f741/helm/openg2p-crop-sown-registry/questions.own.yaml
   - >-
     https://github.com/OpenG2P/crop-sown-registry/blob/f7059e5512125b09922bb69085e14b6fe6a8f741/helm/openg2p-crop-sown-registry/templates/dashboard-bundle-configmap.yaml
+input_hash: aeccc658e6a381f1f16bd6c96cc5fdf4ecbdcb10e897f29d1ddfa91224185ffc
 ---
 ## Purpose
 

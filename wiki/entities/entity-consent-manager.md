@@ -64,6 +64,7 @@ source_urls:
     https://github.com/OpenG2P/consent-manager/blob/727bbbc29f6a561da26576fb45db5dd6db24a6cb/backend/src/openg2p_consent_manager/controllers/verification_controller.py
   - >-
     https://github.com/OpenG2P/consent-manager/blob/727bbbc29f6a561da26576fb45db5dd6db24a6cb/backend/src/openg2p_consent_manager/controllers/wellknown_controller.py
+input_hash: 9ac76a33d30d967b8d7ff94ff2a449fceb4e836d5bc17fa8022a883b4fe9f1c6
 ---
 ## Purpose
 

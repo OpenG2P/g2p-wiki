@@ -37,6 +37,7 @@ source_urls:
     https://github.com/OpenG2P/live-stock-registry/blob/56131814adb9018cf18363925925a5fef374091a/helm/openg2p-livestock-registry/questions.own.yaml
   - >-
     https://github.com/OpenG2P/live-stock-registry/blob/56131814adb9018cf18363925925a5fef374091a/helm/openg2p-livestock-registry/templates/dashboard-bundle-configmap.yaml
+input_hash: bb5f3f2a39600bf71e8efc59133b1679345551ac0dc5d26ce364b0025a0267d5
 ---
 ## Purpose
 

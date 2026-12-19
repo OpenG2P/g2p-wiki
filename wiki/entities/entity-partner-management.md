@@ -40,6 +40,7 @@ source_urls:
     https://github.com/OpenG2P/partner-management/blob/59ed0264b6eb71c654c79d054b23e8ac01a9b3a3/core/api/src/openg2p_partner_management_api/controllers/key_fetch_controller.py
   - >-
     https://github.com/OpenG2P/partner-management/blob/59ed0264b6eb71c654c79d054b23e8ac01a9b3a3/core/api/src/openg2p_partner_management_api/controllers/policy_fetch_controller.py
+input_hash: 84abb7ef6c1e4a0b56c2eade85b57c5049c472dd6823ad3ce0b62f77c3940ec2
 ---
 ## Purpose
 

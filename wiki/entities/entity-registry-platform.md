@@ -56,6 +56,7 @@ source_urls:
     https://github.com/OpenG2P/registry-platform/blob/144a0e725535d3f69ca51536f7ce42037c60bbf1/helm/openg2p-registry/files/iam-registration/agent-payload.json
   - >-
     https://github.com/OpenG2P/registry-platform/blob/144a0e725535d3f69ca51536f7ce42037c60bbf1/helm/openg2p-registry/files/iam-registration/payload.json
+input_hash: 335c81bcbe83a95a7c879586e5bb94a3ffb0d6420acf2074e1dfb44b60a8a7d6
 ---
 ## Purpose
 

@@ -39,6 +39,7 @@ source_urls:
     https://github.com/OpenG2P/spar/blob/d47e6af33b6560e5c44d2234ab92192956b75cd3/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/mapper_controller.py
   - >-
     https://github.com/OpenG2P/spar/blob/d47e6af33b6560e5c44d2234ab92192956b75cd3/LICENSE
+input_hash: 1f7f291e660ce541193cc23c2195c160f701452f64e347cceeb91969fab3d491
 ---
 ## Purpose
 

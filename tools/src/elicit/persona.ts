@@ -150,7 +150,7 @@ export async function elicitPersonaGenerate(): Promise<void> {
     info(`  → generating for area '${area.id}' (${area.cells.length} cells)…`);
     let items: GenItem[];
     try {
-      const raw = await generate({ system, user: areaUserPrompt(area) });
+      const raw = await generate({ system, user: areaUserPrompt(area), label: `elicit:persona-${area.id}` });
       items = parseGen(raw);
     } catch (e) {
       warn(`    area '${area.id}' generation failed (${(e as Error).message}); falling back to the taxonomy question verbatim.`);

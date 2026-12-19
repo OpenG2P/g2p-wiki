@@ -76,6 +76,7 @@ source_urls:
     https://github.com/OpenG2P/farmer-registry/blob/e5cb02d149b674c073fe4181af9c7ef0a3efcbaa/helm/openg2p-farmer-registry/files/pdf-templates/farmer-card.svg
   - >-
     https://github.com/OpenG2P/farmer-registry/blob/e5cb02d149b674c073fe4181af9c7ef0a3efcbaa/helm/openg2p-farmer-registry/questions.own.yaml
+input_hash: aec84652aa0392ea6be213fc41e53752ebc3d3d57a9337a45709f1bf24bdddae
 ---
 ## Purpose
 

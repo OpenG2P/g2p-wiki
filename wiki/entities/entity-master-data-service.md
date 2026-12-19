@@ -53,6 +53,7 @@ source_urls:
     https://github.com/OpenG2P/master-data-service/blob/139fd47bd14d0901edbde9f9d37bda4d5f4acbfe/master-data-api/src/openg2p_gen2_master_data/controllers/g2p_public_catalogue_controller.py
   - >-
     https://github.com/OpenG2P/master-data-service/blob/139fd47bd14d0901edbde9f9d37bda4d5f4acbfe/master-data-api/src/openg2p_gen2_master_data/controllers/g2p_sample_controller.py
+input_hash: 7b2300b4af43b86b3407a1cc2ac206528dcaaec735577be19cecd91dfb693c7a
 ---
 ## Purpose
 

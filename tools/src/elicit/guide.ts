@@ -161,7 +161,7 @@ async function sharpenQuestions(e: LedgerEntry, pages: Map<string, PageBody>): P
     .filter((l) => l !== "")
     .join("\n");
   try {
-    const qs = parseQuestions(await generate({ system: SHARPEN_SYSTEM, user }));
+    const qs = parseQuestions(await generate({ system: SHARPEN_SYSTEM, user, label: "elicit:guide" }));
     return qs.length ? qs : e.elicit;
   } catch (err) {
     warn(`sharpen failed for ${e.id} (${(err as Error).message}); using taxonomy seed questions.`);

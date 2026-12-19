@@ -19,6 +19,7 @@ import { elicitGuide } from "./elicit/guide.js";
 import { elicitSynthesise } from "./elicit/synthesise.js";
 import { elicitPersonaGenerate } from "./elicit/persona.js";
 import { elicitTriage } from "./elicit/triage.js";
+import { summariseUsage } from "./usage.js";
 import { error } from "./util/log.js";
 
 const USAGE = `
@@ -30,6 +31,7 @@ Usage:
   wiki index
   wiki elicit <scan|guide|synthesise>
   wiki lint
+  wiki usage [--runs N | --run ID]  (claude calls, tokens, API-equivalent cost per run)
   wiki backfill-hashes              (one-shot — populate source_hash on legacy pages)
   wiki backfill-source-urls         (one-shot — populate source_urls deterministically; no LLM)
   wiki backfill-external-refs       (one-shot — populate external_refs from raw content; no LLM)
@@ -80,6 +82,10 @@ async function main(): Promise<void> {
     console.log(USAGE);
     process.exitCode = 1;
     return;
+  }
+
+  if (cmd === "usage") {
+    return await summariseUsage(process.argv.slice(3));
   }
 
   if (cmd === "index") {

@@ -18,6 +18,7 @@ confidence: low
 source_urls:
   - >-
     https://github.com/OpenG2P/openg2p-packaging/blob/6a27c78978fbc4f22c2599bb7d8ba94ed6c2986d/README.md
+input_hash: 72263754333fd9db5719b496761e18efc6df827d72421b93cef69bae9ae200d2
 ---
 ## Purpose
 

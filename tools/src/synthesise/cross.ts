@@ -27,7 +27,21 @@ interface CrossState {
   generated: string;
   entityCount: number;
   sourceCount: number;
+  /** inputHash the contradiction scan last succeeded for; absent → re-run it. */
+  contradictionsHash?: string;
 }
+
+/**
+ * Refresh pass. The main cross call has to emit every concept/comparison page
+ * in one response and runs out after ~10 pages, so the rest silently go
+ * stale (15 of 26 on 2026-12-19). Every page cross writes is stamped with
+ * `cross_input_hash`; any page whose stamp differs from the current inputs is
+ * regenerated afterwards in small batches. This also runs when the main pass
+ * is skipped, so leftovers from a previous run get picked up.
+ * CROSS_REFRESH=0 disables it; CROSS_REFRESH_BATCH sets pages per call.
+ */
+const CROSS_REFRESH = process.env.CROSS_REFRESH !== "0";
+const CROSS_REFRESH_BATCH = Math.max(1, Number(process.env.CROSS_REFRESH_BATCH ?? 5) || 5);
 
 async function readCrossState(): Promise<CrossState | null> {
   try {
@@ -105,7 +119,7 @@ export interface SourceSummary {
  * hashes. If this matches the previously-stored value, no entity or source has
  * changed since last cross run, so we can skip the (expensive) LLM call.
  */
-async function computeCrossInputHash(entities: EntitySummary[]): Promise<string> {
+export async function computeCrossInputHash(entities: EntitySummary[]): Promise<string> {
   const fingerprints: string[] = [];
 
   // Per entity: hash of body content (frontmatter could change for non-meaningful
@@ -257,7 +271,7 @@ function splitIntoFiles(output: string): string[] {
  * Parse one cross-page output, compute `source_urls` parallel to `sources`,
  * inject into frontmatter. See util/sourceUrls.ts for the URL formula.
  */
-async function injectSourceUrls(fileText: string): Promise<string> {
+async function injectSourceUrls(fileText: string, crossInputHash: string): Promise<string> {
   const parsed = matter(fileText);
   const fmIn = parsed.data as Record<string, unknown>;
   const sourcesRaw = fmIn.sources;
@@ -265,8 +279,95 @@ async function injectSourceUrls(fileText: string): Promise<string> {
     ? sourcesRaw.filter((s): s is string => typeof s === "string")
     : [];
   const source_urls = await sourceUrlsFor(sources);
-  const fm = { ...fmIn, source_urls };
+  const fm = { ...fmIn, source_urls, cross_input_hash: crossInputHash };
   return matter.stringify(parsed.content.trimStart(), fm);
+}
+
+/** Slugs that appear as [[wiki-links]] in some page other than their own. */
+async function slugsLinkedFromOtherPages(): Promise<Set<string>> {
+  const linked = new Set<string>();
+  async function walk(dir: string): Promise<void> {
+    for (const e of await readdir(dir, { withFileTypes: true })) {
+      const fp = join(dir, e.name);
+      if (e.isDirectory()) await walk(fp);
+      else if (e.name.endsWith(".md")) {
+        const self = e.name.replace(/\.md$/, "");
+        for (const m of (await readFile(fp, "utf8")).matchAll(/\[\[([a-z0-9-]+)\]\]/g)) {
+          if (m[1] !== self) linked.add(m[1]);
+        }
+      }
+    }
+  }
+  await walk(WIKI_DIR);
+  return linked;
+}
+
+/** Concept/comparison pages on disk whose cross_input_hash != current inputs. */
+async function pagesBehind(inputHash: string): Promise<string[]> {
+  const out: string[] = [];
+  for (const dir of ["concepts", "comparisons"] as const) {
+    const dirPath = resolve(WIKI_DIR, dir);
+    let entries: string[];
+    try {
+      entries = await readdir(dirPath);
+    } catch {
+      continue;
+    }
+    for (const name of entries.sort()) {
+      if (!name.endsWith(".md")) continue;
+      const fp = join(dirPath, name);
+      const fm = matter(await readFile(fp, "utf8")).data as { cross_input_hash?: string };
+      if (fm.cross_input_hash !== inputHash) out.push(fp);
+    }
+  }
+  return out;
+}
+
+/**
+ * Split LLM output into pages and write them. `allowed`, when given, limits
+ * writes to those target paths (refresh batches must not sprawl into new pages).
+ */
+async function writeChunks(
+  output: string,
+  inputHash: string,
+  allowed?: Set<string>,
+): Promise<{ written: string[]; skipped: number; total: number }> {
+  const files = splitIntoFiles(output);
+  const written: string[] = [];
+  let skipped = 0;
+  for (const rawFileText of files) {
+    // Each chunk may have its own preamble or fence wrapping; clean before parsing.
+    const fileText = stripFences(rawFileText);
+    if (!fileText.startsWith("---")) {
+      warn("Skipping a chunk that does not begin with frontmatter.");
+      skipped++;
+      continue;
+    }
+    let target: string | null;
+    try {
+      target = inferTargetPath(fileText);
+    } catch (e) {
+      warn(`Skipping a chunk with malformed frontmatter: ${(e as Error).message.split("\n")[0]}`);
+      skipped++;
+      continue;
+    }
+    if (!target) {
+      warn("Skipping a chunk with missing type or slug in frontmatter.");
+      skipped++;
+      continue;
+    }
+    if (allowed && !allowed.has(target)) {
+      warn(`Refresh produced a page outside its batch, ignoring: ${relative(WIKI_DIR, target)}`);
+      skipped++;
+      continue;
+    }
+    const withUrls = await injectSourceUrls(fileText, inputHash);
+    await writeFileEnsured(target, withUrls.endsWith("\n") ? withUrls : `${withUrls}\n`);
+    info(`cross-page → ${relative(WIKI_DIR, target)}`);
+    written.push(target);
+  }
+  if (skipped > 0) warn(`Cross synthesis skipped ${skipped} chunk(s) of ${files.length} total.`);
+  return { written, skipped, total: files.length };
 }
 
 function inferTargetPath(fileText: string): string | null {
@@ -289,13 +390,18 @@ export async function synthesiseCross(): Promise<void> {
 
   info(`Cross synthesis over ${entities.length} entities and ${sources.length} source pages.`);
 
-  // Skip if no entity body or source hash has changed since last successful run.
   const inputHash = await computeCrossInputHash(entities);
   const priorState = await readCrossState();
-  if (priorState && priorState.inputHash === inputHash) {
+  const inputsUnchanged = priorState?.inputHash === inputHash;
+  const contradictionsCurrent = priorState?.contradictionsHash === inputHash;
+  const behindAtStart = inputsUnchanged ? await pagesBehind(inputHash) : [];
+
+  // Nothing to do: inputs unchanged, every page already reflects them, and the
+  // contradiction scan already succeeded for them.
+  if (inputsUnchanged && (behindAtStart.length === 0 || !CROSS_REFRESH) && contradictionsCurrent) {
     info(
-      `Cross synthesis: inputs unchanged since ${priorState.generated} ` +
-        `(${priorState.entityCount} entities, ${priorState.sourceCount} sources). Skipping.`,
+      `Cross synthesis: inputs unchanged since ${priorState!.generated} ` +
+        `(${priorState!.entityCount} entities, ${priorState!.sourceCount} sources). Skipping.`,
     );
     await logEvent("synthesise", `cross → skipped (inputs unchanged since last run)`);
     return;
@@ -305,14 +411,7 @@ export async function synthesiseCross(): Promise<void> {
   // compact one-liners for sources (volume is much higher).
   const entityCorpus = buildEntityCorpus(entities, 80_000);
   const sourceCorpus = buildSourceCorpus(sources, 60_000);
-
-  const system = await buildSystemPrompt(PASS_DIRECTIVE);
-
-  const userPrompt = [
-    `Produce concept and comparison pages that synthesise across all OpenG2P knowledge — both code (entities) and documentation (sources).`,
-    "",
-    `You have ${entities.length} entity pages (full bodies below) and ${sources.length} source-page summaries.`,
-    "",
+  const corpusBlock = [
     "================ ENTITY PAGES (full body) ================",
     entityCorpus,
     "",
@@ -320,139 +419,147 @@ export async function synthesiseCross(): Promise<void> {
     sourceCorpus,
   ].join("\n");
 
-  let output: string;
-  try {
-    output = stripFences(await generate({ system, user: userPrompt, maxTokens: 16000 }));
-  } catch (e) {
-    warn(`Cross synthesis failed: ${(e as Error).message}`);
-    return;
-  }
+  const system = await buildSystemPrompt(PASS_DIRECTIVE);
+  let mainWritten = 0;
+  let refreshed = 0;
+  /** Pages whose refresh call failed — never stale-removed; retried next run. */
+  const failedRefresh = new Set<string>();
 
-  const files = splitIntoFiles(output);
-  let written = 0;
-  let skipped = 0;
-  // Track every target path the LLM produced this run, for stale cleanup below.
-  const expectedFiles = new Set<string>();
-
-  for (const rawFileText of files) {
-    // Each chunk may have its own preamble or fence wrapping; clean before parsing.
-    const fileText = stripFences(rawFileText);
-    if (!fileText.startsWith("---")) {
-      warn("Skipping a chunk that does not begin with frontmatter.");
-      skipped++;
-      continue;
-    }
-
-    let target: string | null;
+  // ---- Main pass: only when the inputs changed. ----
+  if (!inputsUnchanged) {
+    const userPrompt = [
+      `Produce concept and comparison pages that synthesise across all OpenG2P knowledge — both code (entities) and documentation (sources).`,
+      "",
+      `You have ${entities.length} entity pages (full bodies below) and ${sources.length} source-page summaries.`,
+      "",
+      corpusBlock,
+    ].join("\n");
+    let output: string;
     try {
-      target = inferTargetPath(fileText);
+      output = stripFences(await generate({ system, user: userPrompt, maxTokens: 16000, label: "cross:main" }));
     } catch (e) {
-      warn(`Skipping a chunk with malformed frontmatter: ${(e as Error).message.split("\n")[0]}`);
-      skipped++;
-      continue;
+      warn(`Cross synthesis failed: ${(e as Error).message}`);
+      return;
     }
-
-    if (!target) {
-      warn("Skipping a chunk with missing type or slug in frontmatter.");
-      skipped++;
-      continue;
+    mainWritten = (await writeChunks(output, inputHash)).written.length;
+    if (mainWritten === 0) {
+      // Generation failed/returned empty (e.g. CLI auth/limit). Don't refresh,
+      // delete or persist state, so the next run retries cleanly.
+      warn("Cross produced 0 pages — not persisting cross-state so the next run retries.");
+      return;
     }
-
-    const withUrls = await injectSourceUrls(fileText);
-    const finalText = withUrls.endsWith("\n") ? withUrls : `${withUrls}\n`;
-    await writeFileEnsured(target, finalText);
-    expectedFiles.add(target);
-    info(`cross-page → ${relative(WIKI_DIR, target)}`);
-    written++;
-  }
-  if (skipped > 0) {
-    warn(`Cross synthesis skipped ${skipped} malformed chunk(s) of ${files.length} total.`);
   }
 
-  // Stale cleanup: any concept/comparison page on disk that was NOT generated
-  // in this run is stale (LLM no longer considers it relevant, or its slug
-  // changed). Remove it so wiki/concepts/ and wiki/comparisons/ stay in sync
-  // with the current cross output. Mirrors the pattern in synthesise:sources.
-  //
-  // Important: this only runs after a successful generation. The early-skip
-  // path above (`inputs unchanged → return`) bypasses this entirely, so a
-  // skipped run never deletes anything.
+  // ---- Refresh pass: regenerate pages the main pass didn't reach. ----
+  const behind = inputsUnchanged ? behindAtStart : await pagesBehind(inputHash);
+  if (CROSS_REFRESH && behind.length > 0) {
+    const batches: string[][] = [];
+    for (let i = 0; i < behind.length; i += CROSS_REFRESH_BATCH) batches.push(behind.slice(i, i + CROSS_REFRESH_BATCH));
+    info(`Cross refresh: ${behind.length} page(s) not regenerated from current inputs → ${batches.length} batch(es).`);
+    for (const [bi, batch] of batches.entries()) {
+      const current: string[] = [];
+      for (const fp of batch) {
+        const text = await readFile(fp, "utf8");
+        current.push(
+          `--- CURRENT PAGE ${relative(WIKI_DIR, fp)} ---\n${text.slice(0, 5000)}${text.length > 5000 ? "\n... [truncated]" : ""}`,
+        );
+      }
+      const userPrompt = [
+        `REFRESH MODE. Regenerate exactly the ${batch.length} existing page(s) listed below — no other pages.`,
+        "For each: keep the same `slug` and `type`; rewrite the body against the CURRENT entity and source inputs that follow.",
+        "Keep content the inputs still support; correct or drop claims they no longer support; update [[wiki-links]] to slugs that exist in the inputs.",
+        "If a page's topic is no longer supported by ANY input, omit it entirely (that marks it for removal).",
+        "",
+        ...current,
+        "",
+        corpusBlock,
+      ].join("\n");
+      try {
+        const output = stripFences(
+          await generate({ system, user: userPrompt, maxTokens: 16000, label: `cross:refresh-${bi + 1}` }),
+        );
+        refreshed += (await writeChunks(output, inputHash, new Set(batch))).written.length;
+      } catch (e) {
+        warn(`Cross refresh batch ${bi + 1}/${batches.length} failed: ${(e as Error).message.split("\n")[0]}`);
+        for (const fp of batch) failedRefresh.add(fp);
+      }
+    }
+  }
+
+  // ---- Stale guard: pages that are STILL not regenerated from current inputs. ----
+  // After the refresh pass these are pages the model chose to omit (or batches
+  // that failed). Small sets auto-remove; a large set looks like failure, not
+  // intent, so keep the pages. The main pass is a single monolithic call whose
+  // output varies run to run — this has wiped 10+ established pages before.
   const staleRemoved: string[] = [];
-  if (written > 0) {
-    // Collect candidates first; apply a safety threshold BEFORE deleting.
-    const staleCandidates: string[] = [];
+  const stillBehind: string[] =
+    mainWritten + refreshed > 0 ? (await pagesBehind(inputHash)).filter((fp) => !failedRefresh.has(fp)) : [];
+  // Never auto-remove a page other pages still link to: the refresh model can
+  // omit a page while the comparisons it just rewrote still cite it (seen
+  // 2026-12-19 with concept-partner-signing). Those stay for a human to judge.
+  if (stillBehind.length > 0) {
+    const linked = await slugsLinkedFromOtherPages();
+    for (const fp of [...stillBehind]) {
+      const slug = fp.split("/").pop()!.replace(/\.md$/, "");
+      if (linked.has(slug)) {
+        warn(`Cross refresh omitted ${relative(WIKI_DIR, fp)} but other pages still link to it — keeping it.`);
+        stillBehind.splice(stillBehind.indexOf(fp), 1);
+      }
+    }
+  }
+  if (failedRefresh.size > 0) {
+    warn(`Cross refresh: ${failedRefresh.size} page(s) kept unrefreshed after a failed call; the next run retries them.`);
+  }
+  if (stillBehind.length > 0) {
     let existingTotal = 0;
     for (const dir of ["concepts", "comparisons"] as const) {
-      const dirPath = resolve(WIKI_DIR, dir);
-      let entries: string[];
       try {
-        entries = await readdir(dirPath);
+        existingTotal += (await readdir(resolve(WIKI_DIR, dir))).filter((n) => n.endsWith(".md")).length;
       } catch {
-        continue;
-      }
-      for (const name of entries) {
-        if (!name.endsWith(".md")) continue;
-        existingTotal++;
-        const fp = join(dirPath, name);
-        if (!expectedFiles.has(fp)) staleCandidates.push(fp);
+        /* dir missing */
       }
     }
-
-    // Cross is ONE monolithic LLM call, so its page set varies run to run. A
-    // short response would otherwise delete every page it merely failed to
-    // regenerate — this has wiped 10+ established concept pages in practice.
-    // Treat a large "stale" set as LLM under-production, not intentional
-    // removal: report it and keep the pages. Small cleanups (a renamed slug)
-    // still auto-remove.
     const maxAuto = Math.max(CROSS_STALE_MIN_AUTO, Math.floor(existingTotal * CROSS_STALE_MAX_RATIO));
-    if (staleCandidates.length > maxAuto) {
+    if (stillBehind.length > maxAuto) {
       warn(
-        `Cross synthesis wrote ${written} page(s), leaving ${staleCandidates.length} existing page(s) ` +
-          `unregenerated (auto-remove limit ${maxAuto} of ${existingTotal}). This looks like LLM ` +
-          `under-production, not intentional removal — KEEPING them. Review and delete by hand if truly stale:`,
+        `Cross synthesis left ${stillBehind.length} existing page(s) not regenerated from current inputs ` +
+          `(auto-remove limit ${maxAuto} of ${existingTotal}). This looks like LLM under-production, ` +
+          `not intentional removal — KEEPING them; the next run's refresh pass retries them:`,
       );
-      for (const fp of staleCandidates) warn(`  kept (would have removed): ${relative(WIKI_DIR, fp)}`);
+      for (const fp of stillBehind) warn(`  kept (not regenerated): ${relative(WIKI_DIR, fp)}`);
     } else {
-      for (const fp of staleCandidates) {
+      for (const fp of stillBehind) {
         await rm(fp);
         info(`stale page removed: ${relative(WIKI_DIR, fp)}`);
         staleRemoved.push(relative(WIKI_DIR, fp));
-      }
-      if (staleRemoved.length > 0) {
-        info(`Cross synthesis: ${staleRemoved.length} stale page(s) removed.`);
       }
     }
   }
 
   await logEvent(
     "synthesise",
-    `cross → ${written} concept/comparison pages, ${staleRemoved.length} stale removed (from ${entities.length} entities + ${sources.length} sources)`,
+    `cross → ${mainWritten} main + ${refreshed} refreshed concept/comparison pages, ${staleRemoved.length} stale removed (from ${entities.length} entities + ${sources.length} sources)`,
   );
 
-  // Contradiction-detection pass — implements Karpathy's "flag for review"
-  // pattern. Reuses the entities + sources we already loaded. Runs only when
-  // cross actually produced output (skipped path above bypasses this).
-  // Failures here are non-fatal; we still want the cross pages persisted.
-  try {
-    await detectContradictions({ entities, sources });
-  } catch (e) {
-    warn(`Contradiction-detection pass failed: ${(e as Error).message}. Cross pages were still written.`);
+  // Contradiction-detection pass — Karpathy's "flag for review" pattern. Runs
+  // whenever it hasn't yet succeeded for the current inputs. Non-fatal.
+  let contradictionsHash = priorState?.contradictionsHash;
+  if (!contradictionsCurrent || !inputsUnchanged) {
+    try {
+      const r = await detectContradictions({ entities, sources });
+      if (r.ok) contradictionsHash = inputHash;
+    } catch (e) {
+      warn(`Contradiction-detection pass failed: ${(e as Error).message}. Cross pages were still written.`);
+    }
   }
 
-  // Persist input hash so the next run can detect "nothing changed" and skip —
-  // but ONLY when this run actually produced pages. A run that wrote 0 pages
-  // means the generation failed/returned empty (e.g. CLI auth/limit); caching
-  // its state would make every subsequent run skip and never recover.
-  if (written > 0) {
-    await writeCrossState({
-      inputHash,
-      generated: new Date().toISOString(),
-      entityCount: entities.length,
-      sourceCount: sources.length,
-    });
-  } else {
-    warn("Cross produced 0 pages — not persisting cross-state so the next run retries.");
-  }
+  await writeCrossState({
+    inputHash,
+    generated: inputsUnchanged ? priorState!.generated : new Date().toISOString(),
+    entityCount: entities.length,
+    sourceCount: sources.length,
+    contradictionsHash,
+  });
 
   await rebuildIndex();
 }

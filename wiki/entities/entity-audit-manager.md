@@ -36,6 +36,7 @@ source_urls:
     https://github.com/OpenG2P/audit-manager/blob/21106840eb0f60ed7e9abb6c2eac30bcf8965172/helm/openg2p-audit-manager/values.yaml
   - >-
     https://github.com/OpenG2P/audit-manager/blob/21106840eb0f60ed7e9abb6c2eac30bcf8965172/helm/openg2p-audit-manager/questions.yaml
+input_hash: 2d858945fc49580fb75c17ad09bf03312a69d8103671f47c8a4d54555041f3d4
 ---
 ## Purpose
 

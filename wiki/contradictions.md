@@ -23,7 +23,32 @@ Items in `## Resolved` are preserved verbatim across regenerations.
 
 ## Open
 
-_No contradictions detected on the last run._
+### Severity: high
+
+#### awe-per-module-vs-shared-deployment
+
+- **Topic:** Whether AWE is deployed one-per-module or as a single shared instance per environment
+- **Page A:** [[entity-awe]] — One AWE instance is deployed per module so that policy configurations, database, and audit trails remain module-scoped and do not bleed across unrelated use cases.
+- **Page B:** [[entity-registry-platform]] — AWE was formerly bundled per registry and is now installed once by commons-services and shared across registries in the same environment, reducing resource duplication.
+- **Notes:** An implementer following entity-awe deploys a separate AWE per module; following entity-registry-platform they deploy one shared AWE in commons-services — the shared model is confirmed by the AWE README source, so entity-awe likely reflects a superseded design intent and must be updated to avoid mis-deployment.
+
+### Severity: medium
+
+#### spar-vs-spa-registry-g2p-bridge-fa-source
+
+- **Topic:** Both SPAR (the standalone mapper service) and SPA Registry (a registry-platform extension) claim to be the authoritative financial-address source that G2P Bridge resolves for disbursements
+- **Page A:** [[entity-spar]] — G2P Bridge calls SPAR's resolve endpoint to translate a beneficiary ID to a Financial Address before initiating a disbursement transfer.
+- **Page B:** [[entity-spa-registry]] — The SPA Registry acts as the authoritative source of financial addresses that the G2P Bridge resolves when routing disbursements.
+- **Notes:** source-gitbook-products-registry-spa-registry-requirements describes SPA Registry as replacing the older SPAR mapper service; entity-spar does not reflect this supersession, leaving both pages claiming G2P Bridge integration authority simultaneously and misleading an implementer deciding which service to wire into a Bridge deployment.
+
+### Severity: low
+
+#### registry-staff-api-endpoint-count-50-vs-180
+
+- **Topic:** The Registry staff portal API surface is sized at ~50 POST endpoints in the entity page but ~180+ operations in the GitBook API reference page
+- **Page A:** [[entity-registry-platform]] — Staff Portal API has approximately 50 POST endpoints across 9 controller groups.
+- **Page B:** [[source-gitbook-products-registry-registry-developer-zone-api-documentation-staff-portal-api]] — The Staff Portal API spec organises roughly 180+ operations, all POST except a single GET /ping health-check.
+- **Notes:** For a RPC-style POST-only API, endpoint count and operation count should be equivalent; a 3.6x discrepancy suggests entity-registry-platform was written against an earlier API version or only tallied one operation per controller group rather than individual routes, and should be re-characterised against the current OpenAPI spec.
 
 ## Resolved
 

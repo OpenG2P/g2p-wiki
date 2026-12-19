@@ -67,6 +67,7 @@ source_urls:
     https://github.com/OpenG2P/verifiable-credentials/blob/8b7b65438bcd400963620796ea8d1b4a20ba7a95/helm/openg2p-inji-verify/templates/_helpers.tpl
   - >-
     https://github.com/OpenG2P/verifiable-credentials/blob/8b7b65438bcd400963620796ea8d1b4a20ba7a95/helm/openg2p-inji-verify/templates/verify/deployment.yaml
+input_hash: 6fb2fb5a4445ee611612e0a9a042c23a5cecdcc3fc6c200b80ea73d9caf6f108
 ---
 ## Purpose
 

@@ -65,6 +65,7 @@ source_urls:
     https://github.com/OpenG2P/spa-registry/blob/35fbdc724b1c5ce926f7ed14e2f9eb5261714607/spa-extension/src/openg2p_registry_spa_extension/handlers/msisdn.py
   - >-
     https://github.com/OpenG2P/spa-registry/blob/35fbdc724b1c5ce926f7ed14e2f9eb5261714607/spa-extension/src/openg2p_registry_spa_extension/handlers/upi_vpa.py
+input_hash: 92f5a31c72737c071dff0e453f13f9d2df3c7e86b61fa132deb625154013b9e9
 ---
 ## Purpose
 

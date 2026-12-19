@@ -37,6 +37,7 @@ source_urls:
     https://github.com/OpenG2P/keycloak-init/blob/58fb55dcdab5c7117d0ab7000784de81f73cd218/helm/templates/configmap.yaml
   - >-
     https://github.com/OpenG2P/keycloak-init/blob/58fb55dcdab5c7117d0ab7000784de81f73cd218/helm/templates/job.yaml
+input_hash: df5ac1e871449442dcaedda9c5d7ea129fb19838f69c240f57ce36f25b97cca9
 ---
 ## Purpose
 

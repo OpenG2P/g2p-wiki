@@ -71,6 +71,7 @@ source_urls:
     https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/files/maps/sources/level2_quintiles.sql
   - >-
     https://github.com/OpenG2P/national-social-registry/blob/66e1bd9295a71edbc70bf8c778f9ea96e96da4af/helm/openg2p-nsr/files/maps/pages/index.md
+input_hash: e3928b98dd576dbeb327909929b412dc8e428880cf2bfdb69c60d9de19aa6326
 ---
 ## Purpose
 

@@ -215,7 +215,7 @@ export async function elicitSynthesise(): Promise<void> {
   info(`elicit synthesise: generating lesson for cell '${cellId}' via claude CLI…`);
   let output: string;
   try {
-    output = stripFences(await generate({ system, user: userPrompt }));
+    output = stripFences(await generate({ system, user: userPrompt, label: "elicit:synthesise" }));
   } catch (e) {
     warn(`generation failed: ${(e as Error).message}`);
     process.exitCode = 1;

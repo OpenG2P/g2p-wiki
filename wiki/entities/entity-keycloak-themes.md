@@ -21,6 +21,7 @@ source_urls:
     https://github.com/OpenG2P/keycloak-themes/blob/4d49e41d6687af6e36b2589be900e10cec48d60a/README.md
   - >-
     https://github.com/OpenG2P/keycloak-themes/blob/4d49e41d6687af6e36b2589be900e10cec48d60a/Dockerfile
+input_hash: 0bf0157332dfb36dca057f9d84b0104891e57d067e4e74e508702197823d0878
 ---
 ## Purpose
 

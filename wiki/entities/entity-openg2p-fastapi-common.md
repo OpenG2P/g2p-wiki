@@ -18,6 +18,7 @@ confidence: low
 source_urls:
   - >-
     https://github.com/OpenG2P/openg2p-fastapi-common/blob/54c541345e866b884be5525b243bf96527acb150/README.md
+input_hash: ff7cc0ada37750397b53bb5fc01440bd50f55e3ed40e9516e6ec022d6df73a40
 ---
 ## Purpose
 

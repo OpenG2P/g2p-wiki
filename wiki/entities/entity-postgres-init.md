@@ -25,6 +25,7 @@ source_urls:
     https://github.com/OpenG2P/postgres-init/blob/1205e7d68d0eeec3221c8cb80a432b09a127b821/Dockerfile
   - >-
     https://github.com/OpenG2P/postgres-init/blob/1205e7d68d0eeec3221c8cb80a432b09a127b821/.env.example
+input_hash: 4522f15852ecd412089b71d0769387a2c507aee85b6087787eb3d703ed3fee90
 ---
 ## Purpose
 

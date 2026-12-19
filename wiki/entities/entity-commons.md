@@ -76,6 +76,7 @@ source_urls:
     https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/intake-form-submission-created.html
   - >-
     https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/intake-form-submission-rejected.html
+input_hash: 55aae02ed95fb67b25fa0f9fdc95749a51198e42220788e6d0543616add2219b
 ---
 ## Purpose
 

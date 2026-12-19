@@ -38,6 +38,7 @@ source_urls:
     https://github.com/OpenG2P/agents-registry/blob/c031adc92e42c8c6f9817185c5bd1d03bc2f2933/helm/openg2p-agents-registry/templates/vc-card-templates-configmap.yaml
   - >-
     https://github.com/OpenG2P/agents-registry/blob/c031adc92e42c8c6f9817185c5bd1d03bc2f2933/helm/openg2p-agents-registry/questions.own.yaml
+input_hash: 2dccf4981e0af2105d1cb94b4e04ee56c9cc85fa7ba0b03b4f75113b089c4d90
 ---
 ## Purpose
 

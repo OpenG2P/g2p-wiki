@@ -175,7 +175,7 @@ async function synthesiseOne(job: Job, system: string): Promise<"written" | "ski
 
   let output: string;
   try {
-    output = stripFences(await generate({ system, user: userPrompt }));
+    output = stripFences(await generate({ system, user: userPrompt, label: `source:${job.inputRel}` }));
   } catch (e) {
     warn(`Generation failed for ${job.inputRel}: ${(e as Error).message}`);
     return "failed";

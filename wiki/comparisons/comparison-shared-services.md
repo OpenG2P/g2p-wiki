@@ -6,24 +6,26 @@ sources:
   - raw/repos/audit-manager/README.md
   - raw/repos/audit-manager/docs/openapi.json
   - raw/repos/audit-manager/helm/openg2p-audit-manager/values.yaml
-  - raw/repos/id-generator/docs/functional-specs.md
-  - raw/repos/id-generator/docs/technical-architecture.md
-  - raw/repos/master-data-service/README.md
-  - raw/repos/keycloak-init/README.md
-  - raw/repos/keycloak-init/helm/values.yaml
   - raw/repos/awe/README.md
-  - raw/repos/iam-service/docs/staff-portal-sso-login-flow.md
+  - raw/repos/awe/docs/openapi.json
+  - raw/repos/awe/helm/openg2p-awe/values.yaml
+  - raw/repos/commons/README.md
+  - raw/repos/catalogue-customisations/README.md
 related:
   - concept-openg2p-modules
   - concept-openg2p-deployment
   - concept-iam-rbac
   - concept-approval-workflow
+  - concept-approval-workflow-engine
+  - concept-audit-trail
   - concept-openg2p-security
   - entity-audit-manager
+  - entity-awe
+  - entity-commons
+  - entity-catalogue-customisations
   - entity-id-generator
   - entity-master-data-service
   - entity-keycloak-init
-  - entity-awe
   - entity-iam
   - source-gitbook-deployment-openg2p-commons-helm-chart
 tags:
@@ -37,75 +39,74 @@ tags:
   - awe
   - infrastructure
 created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
-    https://github.com/OpenG2P/audit-manager/blob/b63bc7753efed44a199939a6033c99539d628295/README.md
+    https://github.com/OpenG2P/audit-manager/blob/21106840eb0f60ed7e9abb6c2eac30bcf8965172/README.md
   - >-
-    https://github.com/OpenG2P/audit-manager/blob/b63bc7753efed44a199939a6033c99539d628295/docs/openapi.json
+    https://github.com/OpenG2P/audit-manager/blob/21106840eb0f60ed7e9abb6c2eac30bcf8965172/docs/openapi.json
   - >-
-    https://github.com/OpenG2P/audit-manager/blob/b63bc7753efed44a199939a6033c99539d628295/helm/openg2p-audit-manager/values.yaml
+    https://github.com/OpenG2P/audit-manager/blob/21106840eb0f60ed7e9abb6c2eac30bcf8965172/helm/openg2p-audit-manager/values.yaml
   - >-
-    https://github.com/OpenG2P/id-generator/blob/da86c41d00c48db6030005548ef6c1d31d4b6e48/docs/functional-specs.md
+    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/README.md
   - >-
-    https://github.com/OpenG2P/id-generator/blob/da86c41d00c48db6030005548ef6c1d31d4b6e48/docs/technical-architecture.md
+    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/docs/openapi.json
   - >-
-    https://github.com/OpenG2P/master-data-service/blob/6daf634a199e62ecf99338f1e024b1f71474f026/README.md
+    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/helm/openg2p-awe/values.yaml
   - >-
-    https://github.com/OpenG2P/keycloak-init/blob/0372871de5ecdd78776162991e25ca7f18ebda12/README.md
+    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/README.md
   - >-
-    https://github.com/OpenG2P/keycloak-init/blob/0372871de5ecdd78776162991e25ca7f18ebda12/helm/values.yaml
-  - >-
-    https://github.com/OpenG2P/awe/blob/201996b6919f3e74def2b6bac25cf5306c5f2e3c/README.md
-  - >-
-    https://github.com/OpenG2P/iam-service/blob/947f58f1b04920854189aa65c8b9c99ff708da39/docs/staff-portal-sso-login-flow.md
+    https://github.com/OpenG2P/catalogue-customisations/blob/ac1796f1e8307e8c2cc5234fd732405409059521/README.md
+cross_input_hash: 28eb4982a1c3cff58098816cfba6447a8c7a9cdd4675c1f55b0c10c30f3126d7
 ---
 ## Purpose
 
-This page describes the supporting services that underpin the OpenG2P platform and are shared across domain modules (Registry, PBMS, SPAR, G2P Bridge). These services are not part of the delivery chain themselves — they provide identity, audit, workflow, data, and ID functions that individual modules consume rather than own.
+This page describes the supporting services that underpin the OpenG2P platform and are shared across domain modules (Registry, PBMS, SPAR, G2P Bridge). These services are not part of the delivery chain themselves — they provide identity, audit, workflow, reference data, and ID functions that individual modules consume rather than own.
 
 ## Cluster
 
-- [[entity-audit-manager]] — centralised audit event sink; all platform services submit CloudEvents here; 7-year retention via monthly PostgreSQL partitioning
+- [[entity-commons]] — shared platform infrastructure layer; two Helm charts (`openg2p-commons-base` and `openg2p-commons-services`) delivering PostgreSQL, Kafka, Redis (×2), Garage (S3-compatible), SoftHSM, Keycloak, and Novu with 13 bundled notification email templates; the release name `commons` is locked by chart annotation so downstream service DNS names (`commons-postgresql`, `commons-kafka`, etc.) never break silently
+- [[entity-audit-manager]] — centralised audit event sink; all platform services submit CloudEvents here; async Kafka buffer decouples writes from hot paths; 7-year retention via monthly PostgreSQL partitioning; five endpoints under `/v1/auditmanager/`
 - [[entity-id-generator]] — pre-generated unique ID pools; independent pool per ID type (farmer, household, national ID, etc.); registry modules claim IDs at enrollment
-- [[entity-master-data-service]] — shared geo hierarchy (country → region → district → block → village) and partner reference data; consumed by registries, PBMS, G2P Bridge, and SPAR
+- [[entity-master-data-service]] — shared geo hierarchy (country → region → district → block → village) and domain reference data; consumed by registries, PBMS, G2P Bridge, and SPAR; [[entity-catalogue-customisations]] provides an overlay mechanism to customise the catalogue UI without forking the upstream service
 - [[entity-keycloak-init]] — one-shot IAM bootstrapping Job; creates Keycloak realms, clients, roles, and seed users; runs once per Helm release revision
 - [[entity-iam]] — authentication backbone; three portal APIs (staff, agent, beneficiary) sharing one `iam-core` library; owns OIDC provider config, session storage, and staff portal application catalog
-- [[entity-awe]] — approval workflow engine; deployed once per environment (via commons-services); consumed by multiple modules for change-request and policy-change approval flows
+- [[entity-awe]] — approval workflow engine; deployed **one instance per module** (not shared globally); owns policy versioning (DRAFT → ACTIVE), multi-stage approval with configurable quorum, signed webhook callbacks, and a 9-entity audit data model
 
 ## How they fit together
 
-These services form two logical sublayers based on runtime behaviour:
+These services form two logical sublayers based on runtime behaviour and deployment origin.
 
-**Infrastructure bootstrapping** (Kubernetes Jobs, not long-lived services):
-[[entity-keycloak-init]] runs once per Helm release revision to create Keycloak entities. Each module's `iam-register` hook job calls [[entity-iam]] at post-install time to self-register its permission catalog. Both are ephemeral: they start, do their work, and exit. Their outputs (Keycloak clients, IAM permission rows) persist in external systems.
+**Infrastructure layer** — deployed by `openg2p-commons-base`, always long-lived:
+[[entity-commons]] provisions PostgreSQL, Kafka, two Redis instances, Garage, SoftHSM, and Keycloak as the shared substrate. The two-Redis design (`redis` for application cache, `redis-auth` for auth/session tokens) prevents auth-token evictions from colliding with application cache management. SoftHSM provides PKCS#11-compatible signing operations without dedicated hardware, using the MOSIP-maintained chart for compatibility with MOSIP-sourced signing libraries. The release-name lock (`catalog.cattle.io/release-name: "commons"`) is intentional: downstream charts hard-code service DNS names and a name override would break every cross-chart reference silently. See [[source-gitbook-deployment-openg2p-commons-helm-chart]] for the two-chart commons structure.
 
-**Runtime shared services** (long-lived, always running):
-[[entity-audit-manager]], [[entity-id-generator]], [[entity-master-data-service]], [[entity-iam]], and [[entity-awe]] are persistent services that individual modules call at runtime. Their deployment is managed centrally — either by the `openg2p-commons` Helm chart (infrastructure tier) or by `commons-services` (shared application tier). See [[source-gitbook-deployment-openg2p-commons-helm-chart]] for the two-chart commons structure.
+**Notification contract via Novu templates:**
+[[entity-commons]] bundles 13 Novu email HTML templates across three workflow families: approval-stage/task lifecycle (`STAGE_STARTED → STAGE_ESCALATED | TASK_EXPIRED | TASK_REASSIGNED → REQUEST_APPROVED | REQUEST_REJECTED | REQUEST_CANCELLED`), change-request lifecycle (`CREATED → APPROVED | REJECTED`), and intake-form-submission lifecycle (`CREATED → APPROVED | REJECTED`). Bundling templates in `commons-base` rather than individual application charts means the canonical version of each notification template is maintained in one place; application services fire the same workflow name without change when templates are updated.
 
-No shared service calls another shared service in a dependency cycle. [[entity-audit-manager]] is a leaf (nothing in the platform calls the Audit Manager as a dependency; only other services submit events to it). [[entity-id-generator]] is similarly a leaf. [[entity-iam]] is depended on by all portals. [[entity-awe]] is depended on by registries and Consent Manager.
+**Infrastructure bootstrapping** — ephemeral Jobs:
+[[entity-keycloak-init]] runs once per Helm release revision to create Keycloak entities and exits. Each module's `iam-register` Job calls [[entity-iam]] at post-install time to self-register its permission catalog and exits. Their outputs (Keycloak clients, IAM permission rows) persist in external systems.
+
+**Runtime shared services** — long-lived, always running:
+[[entity-audit-manager]], [[entity-id-generator]], [[entity-master-data-service]], and [[entity-iam]] are persistent services that individual modules call at runtime. [[entity-awe]] is long-lived but scoped — one per module so that Registry approval policies, database, and audit trails are isolated from PBMS workflows and vice versa.
+
+No shared service calls another shared service in a dependency cycle. [[entity-audit-manager]] is a leaf — other services submit events to it; nothing depends on it at request time. [[entity-id-generator]] is similarly a leaf.
 
 ## Distinctions
 
-| Service | Core function | Primary callers | Key design choice |
+| Service | Deployment unit | Caller pattern | Scaling constraint |
 |---|---|---|---|
-| Audit Manager | Append-only audit event persistence | All platform services | 202-first + Kafka buffer; monthly partitions for 7-year retention; HPA capped by Kafka partition count |
-| ID Generator | Pre-generated unique ID pool dispensing | Registries (NSR, Farmer, Social) | Table-per-ID-type; `FOR UPDATE SKIP LOCKED`; background replenishment; Verhoeff checksum + 10 filter rules |
-| Master Data Service | Geo hierarchy + partner reference data | Registries, PBMS, Bridge, SPAR | Cached POST endpoints (MD5-keyed body hash via fastapi_cache); read-only from caller perspective; out-of-band data loading |
-| IAM Service | Auth backbone (OIDC + RBAC) + staff portal catalog | All portals (staff, agent, bene) | Self-registration pattern; server-side sessions for revocable logout; three separate portal API apps sharing iam-core |
-| Keycloak Init | IAM bootstrapping (realms, clients, roles) | (one-shot at install; no runtime callers) | Idempotent create-if-absent; versioned Job name per Helm revision; client secrets preserved with `resource-policy: keep` |
-| AWE | Configurable multi-stage human approval | Registries (change requests), Consent Manager (policy widening) | One per environment; versioned policies; webhook callbacks; UserDelegation; SLA breach escalation |
-
-**Audit Manager's HPA constraint** is worth noting: `maxReplicas` must not exceed the Kafka topic's partition count (default 12). Each replica is both an HTTP ingest worker and a Kafka consumer; excess replicas over the partition count become idle consumers with no assigned partitions. The constraint is documented in the chart but not automatically enforced — operators must manage this.
-
-**ID Generator's pool exhaustion** is a terminal state per ID type: HTTP 410 is returned when the effective post-filter ID space is exhausted (no warning threshold; the transition from operational to exhausted is abrupt). The ID space is finite — estimated at 15–60% of the raw numeric range depending on digit length, after Verhoeff checksum and 10 filter passes.
-
-**Master Data Service write surface**: No write endpoints are exposed. Data is loaded by out-of-band process (ETL, direct DB population, or the registry db-seed jobs which write geo seeds into the master data DB). This means the service has no way to receive record updates via API — a deployment-time consideration for operators managing reference data freshness.
+| [[entity-commons]] | 2 Helm charts; always shared; release name locked | All application charts consume it; never called by REST from application logic | Infrastructure-sized per deployment |
+| [[entity-audit-manager]] | Shared singleton | Fire-and-forget POST (202 Accepted immediately); batch ingest up to 500 events | HPA ceiling = Kafka partition count (one consumer per replica) |
+| [[entity-id-generator]] | Shared singleton | Synchronous claim at enrollment | Pre-generated pool; pool exhaustion is an operational concern |
+| [[entity-master-data-service]] | Shared singleton; [[entity-catalogue-customisations]] overlays UI only | Read-only GET for code lists; write by admin catalog | Stateless reads; geo hierarchy is small |
+| [[entity-keycloak-init]] | Ephemeral Job; one per revision | Runs once then exits | Stateless; Keycloak persists outputs |
+| [[entity-iam]] | Long-lived; 3 portal APIs | OIDC/OAuth2 flows; application tile catalog | Backed by Keycloak and `redis-auth` |
+| [[entity-awe]] | One per module (not global) | Request-submit + callback webhook | Policy versions preserved; `WebhookDelivery` table tracks retry attempts per event |
 
 ## Open questions
 
-- Which services actually call [[entity-audit-manager]] in production? The Audit Manager only exposes an ingest API; its callers are not visible from its own source. The only confirming evidence that other modules submit audit events is the existence of the service and the platform-level intent — no structural source lists specific callers.
-- The `openg2p-commons` chart source is in the `charts` repo (retired) which has only a generic README in the ingested structural files. The exact composition of the two commons charts (which services are in `openg2p-commons-base` vs the second chart) is documented in [[source-gitbook-deployment-openg2p-commons-helm-chart]] but not derivable from entity sources alone.
-- Whether PBMS and G2P Bridge submit audit events to [[entity-audit-manager]] or manage their own audit trails is not confirmed in ingested entity sources. PBMS is built on Odoo (which has its own audit logging); G2P Bridge has no visible Audit Manager integration in its entity page.
-- [[entity-master-data-service]] exposes no write endpoints; how the geo hierarchy is initially loaded and kept current in production deployments is not documented in the structural sources.
+- [[entity-id-generator]], [[entity-master-data-service]], and [[entity-keycloak-init]] entity pages were not in this synthesis batch; the rows above are derived from existing entity pages and may be stale.
+- The one-AWE-per-module pattern isolates policy sets and audit trails by module. If a cross-module approval were ever needed (e.g., Registry change-request triggers a PBMS policy review), the current architecture has no path for it. This is an architectural gap worth flagging.
+- [[entity-catalogue-customisations]] provides an overlay mechanism for the catalogue UI specifically. There is no analogous overlay pattern documented for any other shared service's UI; it appears unique to the catalogue.
+- The `commons-services` chart (`openg2p-commons-services`) provides Superset, eSignet, IAM Service, and Audit Manager as the application tier above `commons-base`. The canonical file for `commons-services` was not extracted in this ingest; see [[source-gitbook-deployment-openg2p-commons-helm-chart]] for the two-chart structure.

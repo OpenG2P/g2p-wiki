@@ -37,6 +37,7 @@ source_urls:
     https://github.com/OpenG2P/pbms-connectors/blob/7449cbfac3239083c7f6e285cbc9e7b8b2c9bba5/helm/openg2p-pbms/app-readme.md
   - >-
     https://github.com/OpenG2P/pbms-connectors/blob/7449cbfac3239083c7f6e285cbc9e7b8b2c9bba5/odoo/pbms_theme_extension/controllers/web_login.py
+input_hash: 76c2bf7b9dd91b47296fb2f42cf0e278747edb8e4022fb12655565ce1da15304
 ---
 ## Purpose
 

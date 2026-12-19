@@ -23,6 +23,7 @@ source_urls:
     https://github.com/OpenG2P/catalogue-customisations/blob/ac1796f1e8307e8c2cc5234fd732405409059521/README.md
   - >-
     https://github.com/OpenG2P/catalogue-customisations/blob/ac1796f1e8307e8c2cc5234fd732405409059521/helm/commons-services-values.yaml
+input_hash: 200d3391069cc3cb15ad0ea52dc88ca1d2a242fda6b2c7aaef5e1e74b27cdad2
 ---
 ## Purpose
 

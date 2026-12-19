@@ -19,6 +19,7 @@ confidence: low
 source_urls:
   - >-
     https://github.com/OpenG2P/notifications/blob/f9eb6191d296cf2636bca21ecce5df4e355e2875/README.md
+input_hash: 8759ddad8dab2677eab9a5cda2c590c8b345dff95a10fd59d82acfd631a02192
 ---
 ## Purpose
 

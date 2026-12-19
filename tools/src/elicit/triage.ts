@@ -181,7 +181,7 @@ async function triage(ledger: Map<string, GapRecord>): Promise<number> {
     const batch = untriaged.slice(i, i + BATCH);
     let results: TriageResult[];
     try {
-      results = parseTriage(await generate({ system: TRIAGE_SYSTEM, user: triageUserPrompt(batch) }));
+      results = parseTriage(await generate({ system: TRIAGE_SYSTEM, user: triageUserPrompt(batch), label: "elicit:triage" }));
     } catch (e) {
       warn(`  batch ${i / BATCH + 1} failed (${(e as Error).message}); leaving it untriaged.`);
       continue;

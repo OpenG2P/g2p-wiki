@@ -50,6 +50,7 @@ source_urls:
     https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/src/awe/controllers/admin.py
   - >-
     https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/src/awe/controllers/_helpers.py
+input_hash: ddc7960b303e6a81402d88bac140b08efc7c850a3e58496f25d7014f0bc0d2f1
 ---
 ## Purpose
 

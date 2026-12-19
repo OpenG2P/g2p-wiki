@@ -36,6 +36,12 @@ if [[ -f .env ]]; then
   set +a
 fi
 
+# Synthesis shells out to the `claude` CLI hundreds of times. Stop it from
+# self-updating mid-run: an update swaps the binary out and every remaining
+# call fails with `spawn claude ENOENT` (seen 2026-12-19). Scoped to this
+# script's processes; the user's own Claude Code setting is untouched.
+export DISABLE_AUTOUPDATER=1
+
 DOCS_PATH="${OPENG2P_DOCS_PATH:-../openg2p-documentation}"
 DOCS_ABS="$( cd "$SCRIPT_DIR/../$DOCS_PATH" 2>/dev/null && pwd )" || {
   # Allow absolute paths.

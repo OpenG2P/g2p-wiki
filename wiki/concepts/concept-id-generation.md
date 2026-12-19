@@ -3,17 +3,19 @@ title: ID Generation in OpenG2P
 type: concept
 slug: concept-id-generation
 sources:
-  - raw/repos/id-generator/docs/functional-specs.md
-  - raw/repos/id-generator/docs/api.md
-  - raw/repos/id-generator/docs/technical-architecture.md
-  - raw/repos/id-generator/docs/openapi.json
+  - raw/repos/agents-registry/README.md
+  - raw/repos/agents-registry/helm/openg2p-agents-registry/app-readme.md
+  - raw/repos/crop-sown-registry/README.md
   - raw/repos/farmer-registry/README.md
-  - raw/repos/national-social-registry/README.md
+  - raw/repos/disability-registry/README.md
 related:
   - entity-id-generator
   - entity-farmer-registry
-  - entity-national-social-registry
+  - entity-agents-registry
+  - entity-crop-sown-registry
+  - entity-disability-registry
   - concept-openg2p-modules
+  - comparison-registry-variants
 tags:
   - id-generation
   - unique-id
@@ -21,40 +23,50 @@ tags:
   - pool
   - registry
   - postgresql
+  - functional-id
 created: 2026-09-13T00:00:00.000Z
-updated: 2026-09-13T00:00:00.000Z
-confidence: high
+updated: 2026-12-19T00:00:00.000Z
+confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/id-generator/blob/da86c41d00c48db6030005548ef6c1d31d4b6e48/docs/functional-specs.md
+    https://github.com/OpenG2P/agents-registry/blob/c031adc92e42c8c6f9817185c5bd1d03bc2f2933/README.md
   - >-
-    https://github.com/OpenG2P/id-generator/blob/da86c41d00c48db6030005548ef6c1d31d4b6e48/docs/api.md
+    https://github.com/OpenG2P/agents-registry/blob/c031adc92e42c8c6f9817185c5bd1d03bc2f2933/helm/openg2p-agents-registry/app-readme.md
   - >-
-    https://github.com/OpenG2P/id-generator/blob/da86c41d00c48db6030005548ef6c1d31d4b6e48/docs/technical-architecture.md
+    https://github.com/OpenG2P/crop-sown-registry/blob/f7059e5512125b09922bb69085e14b6fe6a8f741/README.md
   - >-
-    https://github.com/OpenG2P/id-generator/blob/da86c41d00c48db6030005548ef6c1d31d4b6e48/docs/openapi.json
+    https://github.com/OpenG2P/farmer-registry/blob/e5cb02d149b674c073fe4181af9c7ef0a3efcbaa/README.md
   - >-
-    https://github.com/OpenG2P/farmer-registry/blob/03eb3cad247750a8f7881beefb88105ebde0c9bd/README.md
-  - >-
-    https://github.com/OpenG2P/national-social-registry/blob/3e44be794f1759d453862f632845e5fd378c5c0a/README.md
+    https://github.com/OpenG2P/disability-registry/blob/1208a6fed5d2e69fed09636406b76c92339afec5/README.md
+cross_input_hash: 28eb4982a1c3cff58098816cfba6447a8c7a9cdd4675c1f55b0c10c30f3126d7
 ---
 ## Definition
 
-OpenG2P provides a centralised ID Generator service that pre-generates and dispenses unique, random numeric IDs for consuming registry modules. Each ID passes a Verhoeff checksum computation and 10 filter rules (inspired by the MOSIP UIN generator) before entering an available pool stored in PostgreSQL. Callers claim the next available ID with a single atomic POST; the service uses `FOR UPDATE SKIP LOCKED` for contention-free concurrent issuing across multiple pods. Pools are replenished in the background on a configurable interval (default 30 seconds), decoupling generation cost from issuing latency entirely. IDs are one-way and permanent — once TAKEN, never re-issued. Each consuming module gets an independent pool and table.
+OpenG2P provides a centralised ID Generator service that pre-generates and dispenses unique, random numeric IDs — called **functional IDs** — for consuming registry modules. Each ID passes a Verhoeff checksum computation and 10 filter rules before entering an available pool stored in PostgreSQL. Callers claim the next available ID with a single atomic POST; the service uses `FOR UPDATE SKIP LOCKED` for contention-free concurrent issuing across multiple pods. Pools are replenished in the background on a configurable interval, decoupling generation cost from issuing latency. IDs are one-way and permanent — once TAKEN, never re-issued. Each consuming module gets an independent pool and table, and can configure its own digit length and optional prefix.
+
+Functional IDs serve as the durable registry identifier that survives record updates, re-enrolments, and data migrations. They are distinct from national IDs (MOSIP UIN, Fayda FAN, etc.) and are minted entirely within OpenG2P without calling any external identity system.
 
 ## Where it appears
 
-- [[entity-id-generator]] — the standalone service; table-per-ID-type design, background replenishment, HTTP 410 on pool exhaustion, `/validate/{id}` endpoint for offline checksum checking
-- [[entity-farmer-registry]] — consumes the ID Generator for farmer IDs; deployed as a sub-chart of the farmer registry Helm chart
-- [[entity-national-social-registry]] — consumes the ID Generator for individual (12-digit) and household (10-digit) IDs; declares `openg2p-id-generator v0.0.0-develop.42+` as a chart dependency
+- [[entity-id-generator]] — the standalone service; table-per-ID-type design, background replenishment, HTTP 410 on pool exhaustion, `/validate/{id}` endpoint for offline checksum verification; deployed as a sub-chart of consuming registries. Full implementation detail in `raw/repos/id-generator/`.
+- [[entity-farmer-registry]] — consumes a farmer functional ID pool; the credential card (VC issuance via the agent portal) uses the farmer functional ID as the primary identifier claim
+- [[entity-agents-registry]] — agents receive 8-digit functional IDs; the VC credential card carries the agent's functional ID; the `agent_vc_view` database view projects it for credential rendering
+- [[entity-crop-sown-registry]] — Cluster records receive 10-digit functional IDs with the `CL-` prefix, minted from a dedicated ID pool; activities reference Clusters but do not receive their own independent functional IDs
+- [[entity-disability-registry]] — `PersonWithDisability` master records carry a functional ID generated at registration; the ID is part of the DCI response envelope
 
 ## Variants and decisions
 
-- **Table-per-ID-type**: At up to 50 million IDs per type, a separate table per type keeps each B-tree index small, speeds VACUUM, and makes retiring a type instantaneous (`DROP TABLE`). Removing a type from config orphans the table as a safety measure against config typos; manual DBA action is required for permanent cleanup.
-- **Pre-generated pool, not on-demand generation**: The Verhoeff + 10-filter-pass computation is expensive at high throughput. Running it in the background and issuing from a pre-built pool removes this cost from the caller's critical path. HTTP 503 is returned if the pool is momentarily empty between replenishment cycles.
-- **Pool exhaustion is terminal with no warning**: When the post-filter effective ID space is consumed (roughly 15–60% of the raw numeric range depending on digit length), the service returns HTTP 410 (`IDG-002`). There is no warning threshold before exhaustion. Operators should estimate effective space at deployment time using the tabulated ranges in the functional spec.
-- **Offline structural validation**: The `GET /validate/{id}` endpoint checks the Verhoeff checksum and all filter rules locally without touching the pool table. Downstream systems use this to reject typos or fabricated IDs cheaply before making any registry query.
-- **No auth layer**: The service runs behind Istio VirtualService (routing on `/v1/idgenerator/` prefix); authentication is expected at the network layer, not the application layer.
+**Table-per-ID-type**: A separate PostgreSQL table per ID type keeps each B-tree index small, speeds VACUUM, and makes retiring a type instantaneous (`DROP TABLE`). Removing a type from configuration orphans the table as a safety measure against typos; manual DBA action is required for permanent cleanup.
+
+**Pre-generated pool, not on-demand generation**: The Verhoeff + filter-pass computation is expensive at high throughput. Running it in the background and issuing from a pre-built pool removes this cost from the caller's critical path. HTTP 503 is returned if the pool is momentarily empty between replenishment cycles; HTTP 410 signals permanent exhaustion.
+
+**Pool exhaustion is terminal with no warning**: There is no warning threshold before exhaustion — when the effective ID space is consumed, the service returns HTTP 410 (`IDG-002`). Operators must estimate effective space at deployment time.
+
+**Offline structural validation**: The `GET /validate/{id}` endpoint checks the Verhoeff checksum and all filter rules locally without touching the pool table. Downstream systems (credential issuance, search) use this to reject typos or fabricated IDs cheaply before making any registry query.
+
+**Domain-specific prefixes**: Some registries use human-readable prefixes (e.g. `CL-` for Clusters in the Crop Sown Registry) while others use purely numeric IDs. The prefix is a formatting concern on the pool table, not a constraint in the core generator logic.
+
+**No auth layer on the service**: The ID Generator runs behind Istio VirtualService routing; authentication is expected at the network layer, not the application layer. All callers are co-located cluster services.
 
 ## Related concepts
 

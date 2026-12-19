@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import matter from "gray-matter";
@@ -166,11 +167,36 @@ function formatFlowList(flows: FlowSummary[]): string {
   return flows.map((f) => `  - [[${f.slug}]] — ${f.title}`).join("\n");
 }
 
-async function synthesiseRepo(repoDir: string, system: string, flows: FlowSummary[]): Promise<void> {
+type RepoOutcome = "written" | "skipped" | "failed";
+
+/**
+ * Incremental skip. Each entity page records `input_hash`: a sha256 over the
+ * exact system + user prompt it was generated from (repo extract, commit SHA,
+ * flow list, instructions). Same hash on the next run → nothing the LLM would
+ * see has changed → skip. Entity prompts are the largest in the pipeline, so
+ * re-running all repos every day was the dominant synthesis cost.
+ *
+ * Pages written before this existed have no `input_hash`. If such a page's
+ * `commit_sha` still matches the ingested repo, it is treated as current and
+ * the hash is stamped in (no LLM call), so the first run after upgrading does
+ * not regenerate everything. ENTITY_FORCE=1 regenerates regardless.
+ */
+const ENTITY_FORCE = process.env.ENTITY_FORCE === "1";
+
+async function readExistingEntity(target: string): Promise<{ text: string; fm: Record<string, unknown> } | null> {
+  try {
+    const text = await readFile(target, "utf8");
+    return { text, fm: matter(text).data as Record<string, unknown> };
+  } catch {
+    return null;
+  }
+}
+
+async function synthesiseRepo(repoDir: string, system: string, flows: FlowSummary[]): Promise<RepoOutcome> {
   const manifest = await loadRepoManifest(repoDir);
   if (!manifest) {
     warn(`No manifest at ${repoDir}, skipping.`);
-    return;
+    return "skipped";
   }
 
   const repoName = manifest.name;
@@ -178,7 +204,7 @@ async function synthesiseRepo(repoDir: string, system: string, flows: FlowSummar
   const corpus = await gatherRepoFiles(repoDir, manifest, 80_000);
   if (!corpus.trim()) {
     warn(`No content extracted for ${repoName}, skipping.`);
-    return;
+    return "skipped";
   }
 
   const expectedSlug = `entity-${repoName}`;
@@ -206,25 +232,38 @@ async function synthesiseRepo(repoDir: string, system: string, flows: FlowSummar
     corpus,
   ].join("\n");
 
-  let output: string;
-  try {
-    output = stripFences(await generate({ system, user: userPrompt, maxTokens: 8192 }));
-  } catch (e) {
-    warn(`Generation failed for ${repoName}: ${(e as Error).message}`);
-    return;
+  const target = resolve(WIKI_DIR, "entities", `entity-${repoName}.md`);
+  const inputHash = createHash("sha256").update(system).update("\0").update(userPrompt).digest("hex");
+  const existing = ENTITY_FORCE ? null : await readExistingEntity(target);
+  if (existing) {
+    if (existing.fm.input_hash === inputHash) return "skipped";
+    if (existing.fm.input_hash === undefined && manifest.sha && existing.fm.commit_sha === manifest.sha) {
+      const parsed = matter(existing.text);
+      await writeFileEnsured(target, matter.stringify(parsed.content, { ...parsed.data, input_hash: inputHash }));
+      info(`entity page current (commit unchanged), hash stamped → ${relative(WIKI_DIR, target)}`);
+      return "skipped";
+    }
   }
 
-  const withUrls = await injectSourceUrls(output);
-  const target = resolve(WIKI_DIR, "entities", `entity-${repoName}.md`);
+  let output: string;
+  try {
+    output = stripFences(await generate({ system, user: userPrompt, maxTokens: 8192, label: `entity:${repoName}` }));
+  } catch (e) {
+    warn(`Generation failed for ${repoName}: ${(e as Error).message}`);
+    return "failed";
+  }
+
+  const withUrls = await injectSourceUrls(output, inputHash);
   await writeFileEnsured(target, withUrls.endsWith("\n") ? withUrls : `${withUrls}\n`);
   info(`entity page → ${relative(WIKI_DIR, target)}`);
+  return "written";
 }
 
 /**
  * Parse the LLM-emitted page, compute `source_urls` parallel to `sources`,
  * inject into frontmatter. See util/sourceUrls.ts for the URL formula.
  */
-async function injectSourceUrls(rawOutput: string): Promise<string> {
+async function injectSourceUrls(rawOutput: string, inputHash: string): Promise<string> {
   const parsed = matter(rawOutput);
   const fmIn = parsed.data as Record<string, unknown>;
   const sourcesRaw = fmIn.sources;
@@ -232,7 +271,7 @@ async function injectSourceUrls(rawOutput: string): Promise<string> {
     ? sourcesRaw.filter((s): s is string => typeof s === "string")
     : [];
   const source_urls = await sourceUrlsFor(sources);
-  const fm = { ...fmIn, source_urls };
+  const fm = { ...fmIn, source_urls, input_hash: inputHash };
   return matter.stringify(parsed.content.trimStart(), fm);
 }
 
@@ -269,6 +308,8 @@ export async function synthesiseEntities(filter?: string): Promise<void> {
   // ENTITY_CONCURRENCY=1 restores the old sequential behaviour.
   const poolSize = Math.max(1, Math.min(Number(process.env.ENTITY_CONCURRENCY ?? 3) || 3, dirs.length));
   if (poolSize > 1) info(`Running ${poolSize} entity workers in parallel (ENTITY_CONCURRENCY).`);
+  if (ENTITY_FORCE) info("ENTITY_FORCE=1 — regenerating every repo, ignoring input_hash.");
+  const counts: Record<RepoOutcome, number> = { written: 0, skipped: 0, failed: 0 };
   let next = 0;
   async function worker(): Promise<void> {
     // `next++` has no await between read and increment, so no two workers
@@ -276,11 +317,15 @@ export async function synthesiseEntities(filter?: string): Promise<void> {
     for (;;) {
       const i = next++;
       if (i >= dirs.length) return;
-      await synthesiseRepo(dirs[i], system, flows);
+      counts[await synthesiseRepo(dirs[i], system, flows)]++;
     }
   }
   await Promise.all(Array.from({ length: poolSize }, () => worker()));
 
-  await logEvent("synthesise", `entities → wiki/entities/ (${dirs.length} repos${filter ? `, filter=${filter}` : ""})`);
+  info(`Entity synthesis: ${counts.written} written, ${counts.skipped} skipped (unchanged), ${counts.failed} failed.`);
+  await logEvent(
+    "synthesise",
+    `entities → ${counts.written} written, ${counts.skipped} skipped, ${counts.failed} failed (${dirs.length} repos${filter ? `, filter=${filter}` : ""})`,
+  );
   await rebuildIndex();
 }

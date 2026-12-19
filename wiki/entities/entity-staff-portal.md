@@ -41,6 +41,7 @@ source_urls:
     https://github.com/OpenG2P/staff-portal/blob/5747354f14c0bc6418c963e0f64f604d2f642400/charts/openg2p-staff-portal-ui/questions.yaml
   - >-
     https://github.com/OpenG2P/staff-portal/blob/5747354f14c0bc6418c963e0f64f604d2f642400/charts/openg2p-staff-portal-ui/templates/staff-portal-ui/deployment.yaml
+input_hash: 4425c9d15a4520fd2efcb6bcb5c1b1a7e7ba0759512c5b1b1b1e40ba2eac9c25
 ---
 ## Purpose
 

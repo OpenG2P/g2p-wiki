@@ -19,6 +19,7 @@ confidence: medium
 source_urls:
   - >-
     https://github.com/OpenG2P/bene-360-api/blob/08e7e34d2e0139ba148f450f70b9d677ba58a9d8/README.md
+input_hash: 53937808b286c181b314f519a329c7db18a5334d397f55f42571b084d6151ccc
 ---
 ## Purpose
 

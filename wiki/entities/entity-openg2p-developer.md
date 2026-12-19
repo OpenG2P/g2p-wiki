@@ -34,6 +34,7 @@ source_urls:
     https://github.com/OpenG2P/openg2p-developer/blob/087b35094c8ee0bcf1f95fae57d2bec2dd77386b/docs/adding-a-register-or-field.md
   - >-
     https://github.com/OpenG2P/openg2p-developer/blob/087b35094c8ee0bcf1f95fae57d2bec2dd77386b/docs/vsss-pbms-connect.md
+input_hash: e8fe4cb214d0fcf671ca18499961f61af89cdadbb2e68c94060e5191ddd51433
 ---
 ## Purpose
 

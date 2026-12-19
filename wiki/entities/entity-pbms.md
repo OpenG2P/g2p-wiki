@@ -51,6 +51,7 @@ source_urls:
     https://github.com/OpenG2P/pbms/blob/5b5e6f76c18989b9ea034e36ef458eaea383eae0/apis/openg2p-pbms-staff-portal-api/src/openg2p_pbms_staff_portal_api/controllers/disbursement.py
   - >-
     https://github.com/OpenG2P/pbms/blob/5b5e6f76c18989b9ea034e36ef458eaea383eae0/apis/openg2p-pbms-staff-portal-api/src/openg2p_pbms_staff_portal_api/controllers/summary.py
+input_hash: d893e0a39eb2adc657308b310ae5eae80b88b14db1ba2998054ca0c5cbd08c73
 ---
 ## Purpose
 
