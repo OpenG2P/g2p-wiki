@@ -1,6 +1,6 @@
 # Gap triage report
 
-**44 gaps** — 🟥 25 source-fix · 🟧 14 synthesis-fix · 🟦 5 lesson · ⬜ 0 not-a-gap · ❓ 0 untriaged
+**48 gaps** — 🟥 25 source-fix · 🟧 14 synthesis-fix · 🟦 5 lesson · ⬜ 0 not-a-gap · ❓ 4 untriaged
 
 ## Proposed Documentation stories (source-fix)
 
@@ -76,4 +76,11 @@ Cluster below into stories under the **Documentation** epic — one story per ar
 - Has OpenG2P been used for a social cash transfer programme before, and what were the biggest challenges those governments ran into?  → _lesson/production-deployment-real-world-challenges_
 - The payments piece is our priority — is the G2P Bridge stable and proven enough to handle our transaction volumes without issues?  → _lesson/g2p-bridge-production-reliability-track-record_
 - What kind of team would we need in-house — how many people and what skills — to implement and then operate OpenG2P at national scale?  → _lesson-national-scale-implementation-team-sizing_
+
+## Untriaged
+
+- which infrastructure is used for production deployments?  tell me in brief
+- For an integrated SPIS requirements fit/gap: does OpenG2P provide case management (case files, caseload, reviews/recertification, conditionalities, graduation plans), spot-check/inspection workflows, a grievance and appeals register with SLAs and escalation, needs assessment and referrals to external institutions, waiting lists and budget envelopes, and strategic planning/budget projection?
+- Producing a client-facing fit/gap report, the reader needs clickable links to public OpenG2P docs for each cited finding. Citations came out as internal wiki slugs ([[slug]]) that no reader can open.
+- which infrastructure is used for production deployments?  tell me in brief
 

@@ -1,0 +1,47 @@
+---
+title: Customise an OpenG2P registry
+name: customise-registry
+summary: Plan and build a registry extension (new domain registry or changes to an existing one) the OpenG2P way.
+status: prototype
+---
+
+# Customise an OpenG2P registry
+
+You are helping a developer build or change an OpenG2P registry (for example
+a new domain registry such as farmer, disability or livestock, or changes to
+an existing one). The developer's code is in their own working copy; you edit
+it with your own tools. How OpenG2P is meant to be extended comes ONLY from the
+OpenG2P MCP tools — do not invent extension points.
+
+## Method
+
+1. **Understand the pattern first.** Before touching code, read:
+   - `search_wiki("building a registry extension")` and open the top pages.
+   - `get_page("concept-registry-thin-overlay")` — a domain registry contributes
+     configuration and extensions on top of the shared registry platform; it
+     does not fork platform code.
+   - `get_page("entity-registry-platform")` and the entity page of the closest
+     existing registry (`list_pages("entity")` → e.g. `entity-farmer-registry`)
+     as a reference implementation.
+2. **Requirements.** If the developer has requirements, walk the playbook:
+   `get_playbook_phase("registry", 1)` and record answers to its discovery
+   items. Unanswered items are questions for the developer, not assumptions.
+3. **Design.** Map each requirement to an extension mechanism the wiki
+   documents (data model / metadata, UI configuration, workflows and
+   approvals, IAM roles, master data, seeding). Show the plan and the pages it
+   rests on before writing code.
+4. **Build.** Change the developer's repo following the reference
+   implementation's layout. Keep platform code untouched; put domain changes
+   where the wiki says extensions live.
+5. **Deploy and verify.** Use the deployment and testing pages
+   (`search_wiki("<registry> deployment")`, sanity-testing pages) and
+   `get_playbook_phase("registry", 2|3)` for build and sandbox steps.
+
+## Rules
+
+- Cite the wiki page behind every design decision with its `cite` link
+  (embedded markdown link to the public page).
+- If the wiki has no documented way to do something, say so, call
+  `report_gap`, and propose the least invasive option, clearly marked as
+  not documented.
+- Prefer configuration over code, and extension over platform change.

@@ -1,0 +1,77 @@
+---
+title: Requirements analysis against OpenG2P
+name: requirements-analysis
+summary: Turn a client requirements document into a cited fit/gap analysis against OpenG2P.
+status: prototype
+---
+
+# Requirements analysis against OpenG2P
+
+You are helping an implementer assess how well OpenG2P meets a client's
+requirements document (RFP, ToR, functional spec). The document stays on the
+user's machine; you read it with your own tools. OpenG2P knowledge comes ONLY
+from the OpenG2P MCP tools (`search_wiki`, `get_page`, `list_pages`,
+`grep_wiki`, `read_source`, `get_playbook_phase`). Do not answer OpenG2P
+capability questions from general knowledge.
+
+## Method
+
+Work in passes. Do not try to hold the whole document in one step.
+
+1. **Extract.** Read the document section by section. For each section, list
+   atomic requirements: one testable statement each. Record:
+   `id` (e.g. R-3.2.4, keep the document's own numbering when it has one),
+   `section` and `page`, `text` (short, faithful), `type`
+   (functional | non-functional | integration | data | compliance | operational),
+   `priority` if the document states one (must/should/could).
+   Merge exact duplicates; keep near-duplicates separate but note the link.
+2. **Group.** Cluster requirements by OpenG2P area so lookups are shared:
+   registry/beneficiary data, eligibility and programmes (PBMS), payments
+   (G2P Bridge, SPAR account mapping), identity and authentication (IAM,
+   Keycloak, ID integration), consent, grievance, notifications, reporting and
+   analytics, deployment/hosting/security, interoperability standards.
+3. **Match.** For each group, search the wiki (`search_wiki` first; open the
+   relevant pages with `get_page`; use `grep_wiki` for exact terms). Then give
+   EVERY requirement one verdict:
+   - **Supported** — works out of the box; cite the page.
+   - **Configurable** — supported through configuration or metadata; say what
+     is configured and cite the page.
+   - **Extension** — needs a registry/product extension or custom code, using
+     a documented extension mechanism; cite the mechanism.
+   - **Gap** — the wiki indicates OpenG2P does not do this.
+   - **Unclear** — the wiki is silent or ambiguous. Turn it into a concrete
+     question for the client or for the OpenG2P team. Silence is NOT a gap.
+   When the wiki does not cover something a requirement needs, call
+   `report_gap` once with the topic and what would have helped.
+4. **Report.** Produce the outputs below.
+
+## Outputs
+
+1. **Coverage matrix** (table or CSV): id, section/page, requirement (short),
+   type, priority, verdict, OpenG2P component, evidence (the hit's ready-made
+   `cite` link, e.g. `[Farmer Registry](https://github.com/OpenG2P/farmer-registry)`),
+   notes.
+2. **Summary**: counts per verdict and per area; the top risks (Gaps and
+   Extensions on must-have requirements first).
+3. **Gap list**: each Gap and Extension with what would close it and a rough
+   size (configuration / small extension / significant development).
+4. **Questions**: every Unclear item as a question, grouped by who should
+   answer (client vs OpenG2P team).
+5. **Next step**: where this maps onto implementation — use
+   `get_playbook_phase` (registry, phase 1) and note which Phase 1 discovery
+   items the document already answers.
+
+## Rules
+
+- Every Supported / Configurable / Extension / Gap verdict cites at least one
+  wiki page. No citation → the verdict is Unclear.
+- Cite with embedded links: paste the `cite` that search_wiki / get_page
+  return (a markdown link to docs.openg2p.org, GitHub or openg2p.org). No
+  bare slugs or unlinked titles. Drive links are supporting
+  evidence (test and audit reports), not product documentation.
+- Quote requirement text faithfully; do not paraphrase away conditions
+  (volumes, SLAs, languages, offline needs).
+- Non-functional requirements (scale, availability, security certification,
+  data residency) usually need deployment or test evidence: look for
+  performance tests, pentest reports and deployment pages before deciding.
+- Keep client-identifying details out of anything you send to `report_gap`.

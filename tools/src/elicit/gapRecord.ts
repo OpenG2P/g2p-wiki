@@ -29,7 +29,21 @@
  * sink=lesson (docs can't close it); triage confirms or overrides.
  */
 
-export type GapSource = "feedback" | "query-frequency" | "persona-elicitation" | "taxonomy-scan";
+/**
+ * feedback           a user rated / annotated an answer (advisor chat 👍👎, or MCP submit_feedback)
+ * query-frequency    a question asked a lot
+ * persona-elicitation an AI persona flunked a bank question against the real advisor path
+ * taxonomy-scan      static coverage scan
+ * agent-report       an external AI tool, via the MCP server's report_gap, said the wiki lacked an answer
+ * retrieval-struggle MCP searches the wiki could not serve (weak top score, or a chain of rephrasings)
+ */
+export type GapSource =
+  | "feedback"
+  | "query-frequency"
+  | "persona-elicitation"
+  | "taxonomy-scan"
+  | "agent-report"
+  | "retrieval-struggle";
 
 /** The four audiences the KB serves. Null = audience-agnostic (e.g. taxonomy-scan). */
 export type Persona = "evaluator" | "developer" | "implementer" | "operator";

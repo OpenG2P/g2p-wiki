@@ -39,6 +39,9 @@ const LEDGER_PATH = resolve(GAPS_DIR, "gap-records.json");
 const REPORT_PATH = resolve(GAPS_DIR, "gap-report.md");
 const ADVISOR_ROOT = process.env.ADVISOR_PATH || resolve(WIKI_ROOT, "..", "g2p-advisor");
 const PERSONA_GAPS_DIR = resolve(ADVISOR_ROOT, "data", "persona-gaps");
+/** Real-usage gaps (advisor feedback, MCP feedback/gap reports, search struggles),
+ *  written by `npm run export:gaps` in the advisor. */
+const FIELD_GAPS_DIR = resolve(ADVISOR_ROOT, "data", "field-gaps");
 const DOCS_EPIC = process.env.DOCS_EPIC || "Documentation";
 
 interface Args {
@@ -76,6 +79,27 @@ async function collectPersonaGaps(): Promise<GapRecord[]> {
   for (const f of files) {
     try {
       const doc = JSON.parse(await readFile(resolve(PERSONA_GAPS_DIR, f), "utf8")) as { gaps?: GapRecord[] };
+      if (Array.isArray(doc.gaps)) out.push(...doc.gaps);
+    } catch (e) {
+      warn(`  skipped ${f}: ${(e as Error).message}`);
+    }
+  }
+  return out;
+}
+
+/** Producers #2-#4: real usage, exported by the advisor's `npm run export:gaps`. */
+async function collectFieldGaps(): Promise<GapRecord[]> {
+  let files: string[];
+  try {
+    files = (await readdir(FIELD_GAPS_DIR)).filter((f) => f.endsWith(".json"));
+  } catch {
+    info(`No field-gaps dir at ${FIELD_GAPS_DIR} — run \`npm run export:gaps\` in the advisor to include real-usage gaps.`);
+    return [];
+  }
+  const out: GapRecord[] = [];
+  for (const f of files) {
+    try {
+      const doc = JSON.parse(await readFile(resolve(FIELD_GAPS_DIR, f), "utf8")) as { gaps?: GapRecord[] };
       if (Array.isArray(doc.gaps)) out.push(...doc.gaps);
     } catch (e) {
       warn(`  skipped ${f}: ${(e as Error).message}`);
@@ -274,8 +298,13 @@ export async function elicitTriage(): Promise<void> {
   const before = ledger.size;
 
   const persona = await collectPersonaGaps();
-  const { added, refreshed } = merge(ledger, persona);
-  info(`collect: ${persona.length} persona gap(s) — ${added} new, ${refreshed} refreshed (ledger ${before}→${ledger.size}).`);
+  const p = merge(ledger, persona);
+  const field = await collectFieldGaps();
+  const f = merge(ledger, field);
+  info(
+    `collect: ${persona.length} persona gap(s) — ${p.added} new, ${p.refreshed} refreshed; ` +
+      `${field.length} field gap(s) — ${f.added} new, ${f.refreshed} refreshed (ledger ${before}→${ledger.size}).`,
+  );
 
   if (!args.collectOnly && !args.noLlm) await triage(ledger);
   else if (args.noLlm) info("triage: skipped (--no-llm).");
