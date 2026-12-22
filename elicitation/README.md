@@ -5,7 +5,6 @@
 - **Status:** v1 — engine built & running (`scan`/`guide`/`synthesise` + `--sharpen`); 58-cell taxonomy; baseline index 66%; awaiting expert elicitation
 - **Last updated:** 2026-06-08
 - **Lives in:** this repo (`g2p-wiki`). Engine code under `tools/src/elicit/`; durable artifacts under `elicitation/`.
-- **Companion doc:** [G2P Advisor — Program Plan](../G2P-ADVISOR-PROGRAM-PLAN.md) (this engine = Workstream 1 / Stages 0–1 of that program).
 
 ---
 
