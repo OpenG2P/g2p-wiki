@@ -1,0 +1,44 @@
+apiVersion: v2
+name: openg2p-crop-sown-registry
+description: |
+  OpenG2P Crop Sown Registry — an activity register of what farmers plan, sow,
+  observe and harvest, plot by plot and season by season.
+
+  A thin package over the shared openg2p-registry chart: this chart owns no
+  templates, only a values overlay (variant identity, hostname, the crop-sown
+  images, seed toggles, activity/ODK settings). Every deployment, service,
+  gateway, keycloak/iam wiring and the db-seed machinery come from the
+  openg2p-registry subchart.
+type: application
+
+# Static placeholder; CI derives the published version from git.
+version: 0.0.0-develop
+appVersion: "develop"
+
+keywords:
+  - openg2p
+  - registry
+  - crop-sown-registry
+  - activity-register
+home: https://openg2p.org
+icon: https://openg2p.github.io/openg2p-helm/openg2p-logo.png
+sources:
+  - https://github.com/OpenG2P/crop-sown-registry
+maintainers:
+  - name: OpenG2P
+    email: info@openg2p.org
+
+# The first openg2p-registry build with activity registers is 0.0.0-develop.438.
+# Keep this in lockstep with RP_VERSION in docker/*/Dockerfile:
+#     ./scripts/bump-rp-version.sh <version>
+dependencies:
+  - name: openg2p-registry
+    alias: registry
+    version: 1.3.3-rc.932
+    repository: https://openg2p.github.io/openg2p-helm
+
+annotations:
+  catalog.cattle.io/display-name: "OpenG2P Crop Sown Registry"
+  catalog.cattle.io/certified: partner
+  catalog.cattle.io/kube-version: ">=1.23.0-0"
+  openg2p.org/add-to-rancher: ""

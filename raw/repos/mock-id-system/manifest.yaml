@@ -1,0 +1,34 @@
+name: mock-id-system
+full_name: OpenG2P/mock-id-system
+description: Helm chart for the MOSIP Mock Identity System, packaged for OpenG2P
+url: https://github.com/OpenG2P/mock-id-system
+clone_url: https://github.com/OpenG2P/mock-id-system.git
+default_branch: develop
+sha: e85ab9c07ee91998d4e2a1793076ccf4bdf85a08
+pulled_at: '2026-12-19T03:40:45.135Z'
+license: null
+language: Go Template
+pushed_at: '2026-12-13T01:25:28Z'
+file_count: 21
+files:
+  - README.md
+  - helm/mock-identity-system/.gitignore
+  - helm/mock-identity-system/.helmignore
+  - helm/mock-identity-system/Chart.yaml
+  - helm/mock-identity-system/README.md
+  - helm/mock-identity-system/app-readme.md
+  - helm/mock-identity-system/questions.yaml
+  - helm/mock-identity-system/templates/_helpers.tpl
+  - helm/mock-identity-system/templates/configmap-spring-confg.yaml
+  - helm/mock-identity-system/templates/configmap-startup.yaml
+  - helm/mock-identity-system/templates/deployment.yaml
+  - helm/mock-identity-system/templates/extra-list.yaml
+  - helm/mock-identity-system/templates/gateway.yaml
+  - helm/mock-identity-system/templates/identitySeed/job.yaml
+  - helm/mock-identity-system/templates/postgresInit/job.yaml
+  - helm/mock-identity-system/templates/secret-git-config.yaml
+  - helm/mock-identity-system/templates/service-account.yaml
+  - helm/mock-identity-system/templates/service.yaml
+  - helm/mock-identity-system/templates/servicemonitor.yaml
+  - helm/mock-identity-system/templates/virtualservice.yaml
+  - helm/mock-identity-system/values.yaml

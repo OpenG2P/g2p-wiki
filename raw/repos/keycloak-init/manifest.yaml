@@ -1,0 +1,23 @@
+name: keycloak-init
+full_name: OpenG2P/keycloak-init
+description: 'Automation of Keycloak init tasks '
+url: https://github.com/OpenG2P/keycloak-init
+clone_url: https://github.com/OpenG2P/keycloak-init.git
+default_branch: develop
+sha: 58fb55dcdab5c7117d0ab7000784de81f73cd218
+pulled_at: '2026-12-19T03:39:49.086Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-12-13T01:25:14Z'
+file_count: 10
+files:
+  - LICENSE
+  - README.md
+  - helm/Chart.yaml
+  - helm/app-readme.md
+  - helm/questions.yaml
+  - helm/templates/_helpers.tpl
+  - helm/templates/client-secrets.yaml
+  - helm/templates/configmap.yaml
+  - helm/templates/job.yaml
+  - helm/values.yaml

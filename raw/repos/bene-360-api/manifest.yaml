@@ -1,0 +1,15 @@
+name: bene-360-api
+full_name: OpenG2P/bene-360-api
+description: Beneficiary 360 API — JSON-LD context and JSON Schemas
+url: https://github.com/OpenG2P/bene-360-api
+clone_url: https://github.com/OpenG2P/bene-360-api.git
+default_branch: develop
+sha: 08e7e34d2e0139ba148f450f70b9d677ba58a9d8
+pulled_at: '2026-12-19T03:40:50.828Z'
+license: Mozilla Public License 2.0
+language: null
+pushed_at: '2026-08-28T05:20:32Z'
+file_count: 2
+files:
+  - LICENSE
+  - README.md

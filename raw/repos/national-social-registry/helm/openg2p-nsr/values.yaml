@@ -1,0 +1,329 @@
+# National Social Registry — values overlay for the openg2p-registry chart.
+#
+# This chart has no templates; it deploys the openg2p-registry subchart (pinned
+# in Chart.yaml, aliased `registry`) with the overrides below. Install:
+#
+#     helm repo add openg2p https://openg2p.github.io/openg2p-helm
+#     helm dependency build ./helm/openg2p-nsr
+#     helm install nsr ./helm/openg2p-nsr
+#
+# Two kinds of override:
+#   * global.*    — Helm propagates these to the subchart (and its subcharts).
+#   * registry.*  — values for the openg2p-registry subchart itself.
+# Everything not set here (all service wiring, keycloak/iam, db-seed machinery,
+# demo users, the sanity suite) is inherited from the subchart defaults.
+
+# ── Globals (propagate to the openg2p-registry subchart) ──────────────────────
+global:
+  # THE single source of truth for every public hostname. Declared here as well
+  # as in the openg2p-registry subchart because Helm globals flow parent -> child
+  # only: without this, the parent's own templates resolve it to "" and hosts
+  # render as 'nsr.' with no domain at all.
+  baseDomain: '{{ .Release.Namespace }}.openg2p.org'
+
+  registryVariant: 'nsr'
+
+  # In-cluster object store. s3* is what registry 1.3 reads. minio* remains
+  # so a pinned older subchart, whose default host is still the old MinIO
+  # service, keeps dialing Garage.
+  s3ServiceName: commons-garage
+  s3Port: "3900"
+  s3Secret: commons-s3
+  s3Secure: false
+  minioHost: 'commons-garage:3900'
+  minioSecure: false
+
+  # Database wiring, mirroring openg2p-registry's own defaults. Declared here
+  # rather than inherited because a parent chart's templates cannot read a
+  # subchart's global defaults, and this chart's analytics jobs need them.
+  # Values set here propagate down, so parent and subchart stay in step —
+  # but they must be revisited if the subchart's naming scheme changes.
+  postgresqlHost: commons-postgresql
+  registryDB: '{{ printf "%s" .Release.Name | replace "-" "_" }}'
+  registryDBPort: 5432
+  registryDBUser: '{{ printf "%s_user" .Release.Name | replace "-" "_" }}'
+  registryDBSecret: '{{ .Release.Name }}'
+  registryDBUserPasswordKey: '{{ .Release.Name }}-db-user'
+  # Master Data API wiring, mirroring openg2p-registry's own defaults — declared
+  # here for the same reason as the database wiring above: the analytics jobs
+  # (templates/analytics-jobs.yaml) read Master Data through its API, as this
+  # registry's own Keycloak client, and a parent chart cannot see a subchart's
+  # global defaults. Keep in step with the subchart. Neither this chart nor its
+  # seed jobs ever read Master Data's database.
+  keycloakBaseUrl: 'https://keycloak.{{ tpl .Values.global.baseDomain $ }}'
+  keycloakRealm: 'staff'
+  keycloakIssuerUrl: '{{ tpl .Values.global.keycloakBaseUrl $ }}/realms/{{ tpl .Values.global.keycloakRealm $ }}'
+  masterDataApiUrl: 'http://commons-services-master-data-api'
+  masterDataTokenUrl: '{{ tpl .Values.global.keycloakIssuerUrl $ }}/protocol/openid-connect/token'
+  authClientId: '{{ .Release.Name }}-staff-portal'
+  authClientSecret: '{{ .Release.Name }}-staff-portal'
+  authClientSecretKey: 'client_secret'
+  # Ingress host for this registry. Overrides the subchart's generic default.
+  # Derived from baseDomain (defaulted by the openg2p-registry subchart) so that
+  # overriding the domain once moves every host, here and in the platform chart.
+  registryHostname: '{{ .Release.Name }}.{{ tpl .Values.global.baseDomain $ }}'
+
+# ── openg2p-registry subchart overrides ───────────────────────────────────────
+registry:
+  # NSR-built images (each FROM the matching openg2p-registry base image).
+  # CI rewrites these tags to the freshly built NSR version (lockstep); the base
+  # image they extend is pinned by the openg2p-registry dependency version.
+  staffApi:
+    image:
+      repository: openg2p/openg2p-nsr-staff-api
+      tag: 0.0.0-develop
+  partnerApi:
+    image:
+      repository: openg2p/openg2p-nsr-partner-api
+      tag: 0.0.0-develop
+  celeryWorker:
+    image:
+      repository: openg2p/openg2p-nsr-celery
+      tag: 0.0.0-develop
+  celeryBeat:
+    image:
+      repository: openg2p/openg2p-nsr-celery
+      tag: 0.0.0-develop
+  dbSeed:
+    image:
+      repository: openg2p/openg2p-nsr-db-seed
+      tag: 0.0.0-develop
+    # The subchart defaults these OFF (minimal reference registry). NSR ships
+    # demo records/images, so turn the db-seed loaders on. NB these are
+    # `dbSeed.*`, not `global.*` — the db-seed Job reads .Values.dbSeed.load*
+    # and there is no global fallback, so setting them under global is inert.
+    # Geography is Master Data's alone (geoSeed.countryPack in the master-data
+    # chart); the loaders read it, and the sample people, through MDS's API.
+    loadSampleData: true
+    loadImages: true
+    loadTemplates: true
+    # Copy the country's code lists from Master Data's API into this registry's
+    # own attribute tables (LOAD_ATTRIBUTES, load_attributes_from_mds.py in the
+    # pinned openg2p-registry). Inert on platform versions that read code lists
+    # live from Master Data, which dropped the setting; remove it with that pin.
+    loadAttributes: true
+
+  # staffUi and beneApi are consumed as-is from the openg2p-registry base images
+  # (subchart defaults already point at openg2p/openg2p-registry-*), so they are
+  # intentionally not overridden.
+
+  # Name of this registry's tile in IAM. The roles/permissions catalog itself is
+  # registry-agnostic and comes from the subchart.
+  iamRegister:
+    applicationDescription: "National Social Registry"
+
+  # Functional-ID pools, one per register. Declared explicitly so this overlay is
+  # correct against ANY pinned openg2p-registry version — older ones defaulted
+  # these to a `farmer` pool. NB Helm merges maps and a parent `null` cannot
+  # remove a subchart default, so against such a version an unused `farmer` pool
+  # is also provisioned; harmless, and it disappears once the pin moves to a
+  # version whose reference defaults are individual + household.
+  idgenerator:
+    idGenerator:
+      appConfig:
+        idTypes:
+          individual:
+            idLength: 12
+          household:
+            idLength: 10
+
+  # ── NSR e2e sanity suite (image built here; Set 2 field tests) ──────────────
+  # The harness and the extension-independent tests (Set 1) are inherited from
+  # the platform sanity image; this image layers NSR's field-specific files on
+  # top. The register id, DCI reg-type, UI tab and section are the subchart's
+  # defaults because NSR's Individual register matches the reference registry —
+  # only the seeded record's id differs.
+  sanity:
+    enabled: true
+    image:
+      repository: openg2p/openg2p-nsr-sanity-tests
+      tag: 0.0.0-develop
+    # functional_record_id of the injected sanity record (see
+    # test/sanity/sanity/fixtures.py).
+    searchText: SANITY-INDIVIDUAL-0001
+
+# ── Analytics: sample data, reporting views, dashboards ──────────────────────
+# Runs after the registry db-seed (hook weight 10) as 15 -> 20 -> 30.
+#
+# There is deliberately no country setting here. Geography comes from whatever
+# the environment's Master Data Service holds — see geoSeed.countryPack in the
+# openg2p-master-data chart. Declaring a country in two charts is how registry
+# records end up pointing at places MDS has never heard of.
+analytics:
+  # Left empty on purpose: these jobs run in the registry db-seed image and
+  # inherit registry.dbSeed.image, whose tag CI rewrites to the built version.
+  # Setting a tag here would pin it to a placeholder CI does not update.
+  image:
+    repository: ""
+    tag: ""
+  # No dataDir: the sample generator and its distributions are NSR's own and are
+  # copied into /seed by the db-seed image. They used to be read from the shared
+  # openg2p-data clone at /openg2p-data, which is what let them drift out of step
+  # with the enums they write.
+
+  bulkSample:
+    enabled: true
+    # ~250k individuals over ~62.5k households, sized against the DEFAULT geo
+    # pack (Kamuntu, 668 villages) so the deepest level averages ~90 households
+    # and its percentages are reportable rather than suppressed as unreliable.
+    #
+    # This is the one number to revisit when changing countryPack, because the
+    # denominator that matters is households *per leaf unit*, not the total. The
+    # previous 50k was sized for Ethiopia's 1,148 woredas and leaves roughly a
+    # dozen households each — enough for counts and rankings, too thin for rates,
+    # since one household then moves a percentage by ~8 points.
+    individuals: 250000
+    # Optional guard: fails the job if MDS holds a different country than this
+    # deployment expects. Not a selector — MDS remains the source of truth.
+    #
+    # This is the root unit's P-code, NOT the pack directory name: "XK" for
+    # Kamuntu (pack XKM), "ET" for Ethiopia (pack ETH). The two differ because a
+    # P-code is ISO alpha-2 while a pack is named by alpha-3, so setting "XKM"
+    # here would abort every run.
+    expectedCountry: ""
+
+  reportingViews:
+    enabled: true
+
+    # Generate the mechanical views from the schema, after the hand-written
+    # ones. Off means this registry reports on exactly the entities somebody
+    # remembered to write SQL for.
+    generate: true
+
+    # How often the snapshots behind the dashboards are rebuilt.
+    #
+    # These are MATERIALIZED views: Postgres does not update them when the
+    # register changes, so without this they stay frozen at whatever the install
+    # produced — new households and individuals simply never appear, and nothing
+    # reports an error. Empty disables the CronJob and leaves the views static.
+    #
+    # Hourly by default. Raise the frequency for a small register; lower it if
+    # the refresh starts overrunning the interval (it runs CONCURRENTLY, so it
+    # costs time rather than availability).
+    refreshSchedule: "0 * * * *"
+
+    # DEVELOPMENT ONLY — override the reporting scripts from a ConfigMap, so a
+    # change to the SQL or the platform's generator can be tested against a real
+    # install without publishing an image first. Empty in every real deployment.
+    devOverlay:
+      configMap: ""
+      files:
+        - generate_reporting_views.py
+        - reporting_views.sql
+        - reporting.yaml
+
+    # Which materialized views the refresh covers. Matched by prefix rather than
+    # listed, so a view added to reporting_views.sql is picked up without anyone
+    # remembering to add it here.
+    matchPrefix: nsr_rpt_
+
+  dashboards:
+    enabled: true
+    image:
+      repository: apachesuperset.docker.scarf.sh/apache/superset
+      tag: 4.0.1
+    # Service account that owns imported assets. On a Keycloak-only Superset no
+    # local user exists until someone logs in, so the Job creates this one if
+    # absent. It cannot log in through the UI — AUTH_OAUTH removes the local
+    # login form — but see the password below: it can still use the REST API.
+    supersetAdmin: svc-importer
+    # Password for that account, read from a Secret. Leave the secret name empty
+    # and the Job generates a random password and discards it, which is fine if
+    # the account only ever needs to own assets.
+    #
+    # Set it when anything has to call the Superset API as a machine, which is
+    # what G2P Insight's Dashboards tab does. Under AUTH_TYPE = AUTH_OAUTH this
+    # is the ONLY way in: POST /login/ is a browser redirect to Keycloak and
+    # returns 405 to a form post, and /api/v1/security/login authenticates
+    # against Superset's OWN user table — provider=db never consults Keycloak, so
+    # no Keycloak credential, however privileged, can authenticate a service.
+    #
+    # When set, the Job converges the account onto this password on every run,
+    # so rotating the Secret and upgrading is enough to rotate the credential.
+    supersetAdminPasswordSecret:
+      # Generated on first install and adopted thereafter, so nobody has to
+      # invent one. Whichever of NSR and G2P Insights installs first creates it;
+      # the other adopts it, which is why both charts default to the same name
+      # and key. Set generate=false and create the Secret yourself if your
+      # pipeline renders manifests and applies them (helm template / --dry-run
+      # cannot read the cluster, so it would mint a new password every render).
+      generate: true
+      name: openg2p-insights-superset-svc
+      key: password
+    # database_name of the connection inside Superset, as recorded in the bundle
+    supersetDatabaseName: NSR
+
+    # Superset's OWN configuration. This job runs Superset's CLI and ORM
+    # (`superset fab`, `create_app()`, `import-dashboards`), so it must be
+    # pointed at the SAME metadata database Superset itself uses.
+    #
+    # Without these it was pointed at nothing: Superset defaults
+    # SQLALCHEMY_DATABASE_URI to a SQLite file, so the job created its service
+    # account and imported all 8 dashboards into a throwaway database inside its
+    # own pod, exited 0, and left the real Superset empty. A successful install
+    # with no dashboards in it. The job now aborts rather than repeat that.
+    #
+    # Defaults match the commons-services Superset chart; override for a Superset
+    # deployed under another name.
+    superset:
+      # In-cluster base URL, used for the REST calls that enable embedding.
+      url: http://commons-services-superset:8088
+      # Superset is a different Helm release, so nothing orders it against this
+      # Job. Wait rather than fail: a Superset merely restarting would otherwise
+      # take the whole dashboard import down with it.
+      # Superset is a SEPARATE Helm release and analytics is optional, so an
+      # absent Superset SKIPS the dashboard import rather than failing the
+      # install: a registry must come up whether or not a reporting stack was
+      # deployed beside it. Set true where the dashboards are load-bearing and a
+      # silent skip would be worse than a failed deploy.
+      required: false
+      waitAttempts: 60
+      waitSeconds: 5
+      # Secret carrying Superset's DB_HOST/DB_NAME/DB_USER/DB_PASS.
+      envFromSecret: commons-services-superset-env
+      # ...except DB_PASS, which in that Secret is EMPTY. The Superset chart keeps
+      # the password in a Secret of its own and injects it as an explicit `env:`
+      # entry, which takes precedence over the same key coming from `envFrom`.
+      # Copying only the envFrom half therefore produced a URI with no password and
+      # the CLI died on `fe_sendauth: no password supplied` — after waiting for
+      # Superset, after installing authlib, so the log looked like it was working
+      # right up to the point it wasn't. Rendered as an explicit env var here for
+      # the same reason: it has to win over the blank one.
+      dbPasswordSecret:
+        name: superset-db-user
+        key: superset-db-user-password
+      # Secret carrying superset_config.py (AUTH_TYPE, SECRET_KEY, the DB URI).
+      configSecret: commons-services-superset-config
+      configKey: superset_config.py
+      # Sourced before the Superset CLI runs, exactly as the Superset deployment
+      # does before starting. It installs what the mounted config needs — authlib
+      # for AUTH_OAUTH — which the stock apache/superset image does not ship.
+      # Without it this Job died in create_app with ModuleNotFoundError, before
+      # importing a single dashboard. Set empty to skip.
+      bootstrapKey: superset_bootstrap.sh
+      # Enable embedding on the imported dashboards. Without this they exist and
+      # are published but carry no embedded UUID, so G2P Insights' Dashboards tab
+      # lists them and can render none of them.
+      enableEmbedding: true
+    # ConfigMap holding nsr-dashboards.zip; defaults to <release>-nsr-dashboard-bundle
+    bundleConfigMap: ""
+
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      memory: 2Gi
+
+# ── Maps content for G2P Insights ────────────────────────────────────────────
+# The queries and page this registry contributes to the Insights map surface,
+# published as a ConfigMap for Insights to mount. See
+# templates/maps-content-configmap.yaml for why this is configuration and not
+# an image.
+#
+# Harmless when Insights is not installed: nothing else reads it.
+mapsContent:
+  enabled: true
+  # Defaults to <release>-maps-content. Whatever this resolves to is what goes
+  # into the Insights chart as insightMaps.build.content.configMap.
+  nameOverride: ""

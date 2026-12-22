@@ -1,0 +1,5 @@
+# Build context is the repo root; send only the content the MCP server reads.
+*
+!wiki/**
+!raw/**
+!workflows/**

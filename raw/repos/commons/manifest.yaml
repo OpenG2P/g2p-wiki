@@ -1,0 +1,78 @@
+name: commons
+full_name: OpenG2P/commons
+description: OpenG2P Commons — shared platform charts (commons-base, commons-services)
+url: https://github.com/OpenG2P/commons
+clone_url: https://github.com/OpenG2P/commons.git
+default_branch: develop
+sha: 86b31a0a5376c1d2abddc79e7f07d2807298c69b
+pulled_at: '2026-12-19T03:40:48.087Z'
+license: Mozilla Public License 2.0
+language: HTML
+pushed_at: '2026-12-13T13:04:36Z'
+file_count: 65
+files:
+  - LICENSE
+  - README.md
+  - charts/openg2p-commons-base/.gitignore
+  - charts/openg2p-commons-base/Chart.yaml
+  - charts/openg2p-commons-base/files/novu/email/approval-request-approved.html
+  - charts/openg2p-commons-base/files/novu/email/approval-request-cancelled.html
+  - charts/openg2p-commons-base/files/novu/email/approval-request-rejected.html
+  - charts/openg2p-commons-base/files/novu/email/approval-stage-escalated.html
+  - charts/openg2p-commons-base/files/novu/email/approval-stage-started.html
+  - charts/openg2p-commons-base/files/novu/email/approval-task-expired.html
+  - charts/openg2p-commons-base/files/novu/email/approval-task-reassigned.html
+  - charts/openg2p-commons-base/files/novu/email/change-request-approved.html
+  - charts/openg2p-commons-base/files/novu/email/change-request-created.html
+  - charts/openg2p-commons-base/files/novu/email/change-request-rejected.html
+  - charts/openg2p-commons-base/files/novu/email/intake-form-submission-approved.html
+  - charts/openg2p-commons-base/files/novu/email/intake-form-submission-created.html
+  - charts/openg2p-commons-base/files/novu/email/intake-form-submission-rejected.html
+  - charts/openg2p-commons-base/files/novu/email/register-export-completed.html
+  - charts/openg2p-commons-base/files/novu/email/register-export-failed.html
+  - charts/openg2p-commons-base/files/novu/workflow.json
+  - charts/openg2p-commons-base/install-base.sh
+  - charts/openg2p-commons-base/questions.yaml
+  - charts/openg2p-commons-base/templates/_helpers.tpl
+  - charts/openg2p-commons-base/templates/client-secrets-sync/configmap.yaml
+  - charts/openg2p-commons-base/templates/client-secrets-sync/job.yaml
+  - charts/openg2p-commons-base/templates/client-secrets-sync/rbac.yaml
+  - charts/openg2p-commons-base/templates/garage/init-job.yaml
+  - charts/openg2p-commons-base/templates/garage/init-rbac.yaml
+  - charts/openg2p-commons-base/templates/garage/virtualservice.yaml
+  - charts/openg2p-commons-base/templates/kafka-ui/configmap.yaml
+  - charts/openg2p-commons-base/templates/kafka-ui/deployment.yaml
+  - charts/openg2p-commons-base/templates/kafka-ui/gateway.yaml
+  - charts/openg2p-commons-base/templates/kafka-ui/service.yaml
+  - charts/openg2p-commons-base/templates/kafka-ui/virtualservice.yaml
+  - charts/openg2p-commons-base/templates/keycloak/gateway.yaml
+  - charts/openg2p-commons-base/templates/keycloak/virtualservice.yaml
+  - charts/openg2p-commons-base/templates/novu/api-key-job.yaml
+  - charts/openg2p-commons-base/templates/novu/gateway.yaml
+  - charts/openg2p-commons-base/templates/novu/secret.yaml
+  - charts/openg2p-commons-base/templates/novu/virtualservice.yaml
+  - charts/openg2p-commons-base/templates/novu/workflows-job.yaml
+  - charts/openg2p-commons-base/templates/postgresql/additional-users-secret.yaml
+  - charts/openg2p-commons-base/templates/postgresql/gateway.yaml
+  - charts/openg2p-commons-base/templates/postgresql/virtualservice.yaml
+  - charts/openg2p-commons-base/uninstall-base.sh
+  - charts/openg2p-commons-base/values.yaml
+  - charts/openg2p-commons-services/.gitignore
+  - charts/openg2p-commons-services/.helmignore
+  - charts/openg2p-commons-services/Chart.yaml
+  - charts/openg2p-commons-services/README.md
+  - charts/openg2p-commons-services/app-readme.md
+  - charts/openg2p-commons-services/install.sh
+  - charts/openg2p-commons-services/questions.yaml
+  - charts/openg2p-commons-services/templates/_helpers.tpl
+  - charts/openg2p-commons-services/templates/client-secrets-sync/configmap.yaml
+  - charts/openg2p-commons-services/templates/client-secrets-sync/job.yaml
+  - charts/openg2p-commons-services/templates/client-secrets-sync/rbac.yaml
+  - charts/openg2p-commons-services/templates/esignet-mock-keystore.yaml
+  - charts/openg2p-commons-services/templates/esignet-mock-schema-init.yaml
+  - charts/openg2p-commons-services/templates/staff-portal-tiles.yaml
+  - charts/openg2p-commons-services/templates/superset/gateway.yaml
+  - charts/openg2p-commons-services/templates/superset/virtualservice.yaml
+  - charts/openg2p-commons-services/templates/validate.yaml
+  - charts/openg2p-commons-services/uninstall.sh
+  - charts/openg2p-commons-services/values.yaml

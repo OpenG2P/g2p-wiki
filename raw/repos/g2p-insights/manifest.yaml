@@ -1,0 +1,49 @@
+name: g2p-insights
+full_name: OpenG2P/g2p-insights
+description: Integrated platform all Analystics and Insights
+url: https://github.com/OpenG2P/g2p-insights
+clone_url: https://github.com/OpenG2P/g2p-insights.git
+default_branch: develop
+sha: f5518e6a5bede140f180a9777b587a9bbee56e31
+pulled_at: '2026-12-19T03:40:17.591Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-12-10T13:52:16Z'
+file_count: 36
+files:
+  - LICENSE
+  - README.md
+  - backend/src/openg2p_insight/controllers/__init__.py
+  - backend/src/openg2p_insight/controllers/analytics_controller.py
+  - backend/src/openg2p_insight/controllers/audit_controller.py
+  - backend/src/openg2p_insight/controllers/catalog_controller.py
+  - backend/src/openg2p_insight/controllers/chat_controller.py
+  - backend/src/openg2p_insight/controllers/dashboard_controller.py
+  - backend/src/openg2p_insight/controllers/geo_controller.py
+  - backend/src/openg2p_insight/controllers/health_controller.py
+  - docs/architecture.md
+  - docs/catalog-format.md
+  - docs/connecting-to-the-new-registry.md
+  - docs/dashboards-embedded.md
+  - docs/insight-onboard.md
+  - docs/llm-prompts.md
+  - docs/master-data-service-changes.md
+  - docs/onboarding-new-registry.md
+  - docs/pii-strategy.md
+  - helm/README.md
+  - helm/openg2p-insights/.helmignore
+  - helm/openg2p-insights/Chart.lock
+  - helm/openg2p-insights/Chart.yaml
+  - helm/openg2p-insights/app-readme.md
+  - helm/openg2p-insights/questions.yaml
+  - helm/openg2p-insights/templates/_helpers.tpl
+  - helm/openg2p-insights/templates/backend-deployment.yaml
+  - helm/openg2p-insights/templates/catalog-build.yaml
+  - helm/openg2p-insights/templates/configmap-catalog.yaml
+  - helm/openg2p-insights/templates/frontend-deployment.yaml
+  - helm/openg2p-insights/templates/maps-build.yaml
+  - helm/openg2p-insights/templates/maps-deployment.yaml
+  - helm/openg2p-insights/templates/migrate.yaml
+  - helm/openg2p-insights/templates/superset-svc-account.yaml
+  - helm/openg2p-insights/templates/validate.yaml
+  - helm/openg2p-insights/values.yaml

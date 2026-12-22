@@ -1,0 +1,122 @@
+image:
+  repository: openg2p/keycloak-init
+  pullPolicy: Always
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: "develop"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+global:
+  keycloakBaseUrl: ""
+
+keycloak:
+  # Keycloak URL. If empty, falls back to global.keycloakBaseUrl
+  url: "https://keycloak2.openg2p.org"
+  user: "admin"
+  # Use secret instead of directly passing password here
+  password: ""
+  # If you want to use an existing secret for password
+  existingSecret: "keycloak-admin"
+  existingSecretKey: "keycloak-admin-password"
+
+# Realms and their clients. No defaults — parent/caller chart must define these.
+# If a realm does not exist in Keycloak, it will be created automatically.
+# Existing realms are left untouched. Entire operation is idempotent.
+#
+# Structure:
+#   realms:
+#     <realm-name>:                     # Realm name as key. Created if absent.
+#       themes:                         # (optional) Keycloak themes for this realm
+#         loginTheme: <string>          # (optional) Login page theme name
+#         adminTheme: <string>          # (optional) Admin console theme name
+#       displayName: <string>           # (optional) Shown on the realm's login page
+#       userProfileAttributes:          # (optional) User-profile attributes to declare
+#         - name: <string>              #   Keycloak 24+ drops undeclared user attributes.
+#           displayName: <string>       #   Any Keycloak user-profile attribute field;
+#           permissions:                #   one with the same name is updated, others
+#             view: [admin, user]       #   are left as they are.
+#             edit: [admin]
+#           validations:
+#             length: {max: 255}
+#           multivalued: false
+#       clients:
+#         - clientId: <string>          # (required) Unique client identifier
+#           name: <string>              # (optional) Display name. Defaults to clientId
+#           publicClient: <bool>        # (optional) Default false (Client Authentication: On).
+#                                       #   Set true for SPAs / browser-only apps (no secret).
+#           redirectUris:               # (optional) List of redirect URIs. Defaults to ["*"]
+#             - "*"
+#           webOrigins:                 # (optional) List of allowed CORS origins. Defaults to ["+"]
+#             - "+"                     #   "+" means use redirectUris as allowed origins
+#           secret: <string>            # (optional) Client secret (confidential clients only).
+#                                       #   If omitted, auto-generated and stored as K8s Secret
+#           attributes:                 # (optional) Client attributes, kept in step on
+#             pkce.code.challenge.method: S256   # every run (also on existing clients)
+#           protocolMappers:            # (optional) The client's own protocol mappers, in
+#             - name: <string>          #   Keycloak's form; upserted by name on every run
+#               protocolMapper: oidc-usermodel-attribute-mapper   # (also on existing clients).
+#               config:                 #   protocol defaults to openid-connect.
+#                 user.attribute: <string>
+#                 claim.name: <string>
+#                 jsonType.label: String
+#                 access.token.claim: true
+#                 id.token.claim: true
+#                 userinfo.token.claim: true
+#           clientRoles:                # (optional) List of client roles to create
+#             - <string>                # Simple role (just a name)
+#             - name: <string>          # Composite role
+#               composites:             #   List of child role names contained in this role
+#                 - <string>
+#       users:                          # (optional) Users to create in this realm
+#         - username: <string>          # (required) Login username
+#           password: <string>          # (required) Initial password (temporary)
+#           email: <string>             # (optional) Email address
+#           firstName: <string>         # (optional) First name. Defaults to username
+#           lastName: <string>          # (optional) Last name. Defaults to empty
+#           realmRoles:                 # (optional) Realm-level roles to assign
+#             - <string>
+#           clientRoleMappings:         # (optional) Client roles to assign
+#             <clientId>:               #   Key is the client ID
+#               - <string>              #   List of client role names
+#
+# Example:
+#   realms:
+#     master:
+#       themes:
+#         loginTheme: openg2p-admin
+#         adminTheme: openg2p-admin
+#       clients: []
+#     staff:
+#       themes:
+#         loginTheme: staff-portal
+#         adminTheme: staff-portal
+#       clients:
+#         - clientId: my-app
+#           name: My Application
+#           redirectUris:
+#             - "*"
+#           clientRoles:
+#             - viewer
+#             - editor
+#             - name: admin
+#               composites:
+#                 - viewer
+#                 - editor
+#       users:
+#         - username: admin@openg2p.org
+#           password: changeme
+#           email: admin@openg2p.org
+#           realmRoles:
+#             - default-roles-staff
+#           clientRoleMappings:
+#             my-app:
+#               - admin
+#     agent:
+#       clients: []
+#
+realms: {}
+job:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 600

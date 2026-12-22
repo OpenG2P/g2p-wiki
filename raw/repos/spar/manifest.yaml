@@ -1,0 +1,19 @@
+name: spar
+full_name: OpenG2P/spar
+description: All code and deployment artifacts for OpenG2P SPAR module
+url: https://github.com/OpenG2P/spar
+clone_url: https://github.com/OpenG2P/spar.git
+default_branch: develop
+sha: d47e6af33b6560e5c44d2234ab92192956b75cd3
+pulled_at: '2026-12-19T03:40:24.788Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-08-28T02:41:09Z'
+file_count: 6
+files:
+  - LICENSE
+  - core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/__init__.py
+  - core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/dfsp_controller.py
+  - core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/mapper_controller.py
+  - core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/__init__.py
+  - core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/mapper_controller.py

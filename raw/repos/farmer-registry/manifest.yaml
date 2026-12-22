@@ -1,0 +1,36 @@
+name: farmer-registry
+full_name: OpenG2P/farmer-registry
+description: Farmer regsitry built of OpenG2P Registry platform
+url: https://github.com/OpenG2P/farmer-registry
+clone_url: https://github.com/OpenG2P/farmer-registry.git
+default_branch: develop
+sha: e5cb02d149b674c073fe4181af9c7ef0a3efcbaa
+pulled_at: '2026-12-19T03:40:13.514Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-12-19T02:47:26Z'
+file_count: 23
+files:
+  - LICENSE
+  - README.md
+  - docs/seeding-vs-configuration-analysis.md
+  - helm/openg2p-farmer-registry/.gitignore
+  - helm/openg2p-farmer-registry/.helmignore
+  - helm/openg2p-farmer-registry/Chart.yaml
+  - helm/openg2p-farmer-registry/app-readme.md
+  - helm/openg2p-farmer-registry/files/fr-dashboards.zip
+  - helm/openg2p-farmer-registry/files/maps/pages/index.md
+  - helm/openg2p-farmer-registry/files/maps/sources/level1_summary.sql
+  - helm/openg2p-farmer-registry/files/maps/sources/level2_commodities.sql
+  - helm/openg2p-farmer-registry/files/maps/sources/level2_summary.sql
+  - helm/openg2p-farmer-registry/files/maps/sources/level3_summary.sql
+  - helm/openg2p-farmer-registry/files/pdf-templates/farmer-card.svg
+  - helm/openg2p-farmer-registry/questions.own.yaml
+  - helm/openg2p-farmer-registry/templates/_maps-content.tpl
+  - helm/openg2p-farmer-registry/templates/_mds-api-env.tpl
+  - helm/openg2p-farmer-registry/templates/analytics-jobs.yaml
+  - helm/openg2p-farmer-registry/templates/dashboard-bundle-configmap.yaml
+  - helm/openg2p-farmer-registry/templates/maps-content-configmap.yaml
+  - helm/openg2p-farmer-registry/templates/reporting-views-refresh.yaml
+  - helm/openg2p-farmer-registry/templates/vc-card-templates-configmap.yaml
+  - helm/openg2p-farmer-registry/values.yaml

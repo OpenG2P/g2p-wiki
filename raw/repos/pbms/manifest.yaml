@@ -1,0 +1,43 @@
+name: pbms
+full_name: OpenG2P/pbms
+description: 'PBMS '
+url: https://github.com/OpenG2P/pbms
+clone_url: https://github.com/OpenG2P/pbms.git
+default_branch: develop
+sha: 5b5e6f76c18989b9ea034e36ef458eaea383eae0
+pulled_at: '2026-12-19T03:40:35.925Z'
+license: null
+language: Python
+pushed_at: '2026-12-08T07:51:58Z'
+file_count: 30
+files:
+  - README.md
+  - apis/openg2p-pbms-bene-portal-api/api-docs/generated/openapi.json
+  - apis/openg2p-pbms-bene-portal-api/src/openg2p_pbms_bene_portal_api/controllers/__init__.py
+  - apis/openg2p-pbms-bene-portal-api/src/openg2p_pbms_bene_portal_api/controllers/benefit_program.py
+  - apis/openg2p-pbms-staff-portal-api/api-docs/generated/openapi.json
+  - apis/openg2p-pbms-staff-portal-api/src/openg2p_pbms_staff_portal_api/controllers/__init__.py
+  - apis/openg2p-pbms-staff-portal-api/src/openg2p_pbms_staff_portal_api/controllers/beneficiary_search.py
+  - apis/openg2p-pbms-staff-portal-api/src/openg2p_pbms_staff_portal_api/controllers/disbursement.py
+  - apis/openg2p-pbms-staff-portal-api/src/openg2p_pbms_staff_portal_api/controllers/summary.py
+  - odoo/community-addons/endpoint_route_handler/controllers/__init__.py
+  - odoo/community-addons/endpoint_route_handler/controllers/main.py
+  - odoo/community-addons/formio/controllers/__init__.py
+  - odoo/community-addons/formio/controllers/backend.py
+  - odoo/community-addons/formio/controllers/exceptions.py
+  - odoo/community-addons/formio/controllers/main.py
+  - odoo/community-addons/formio/controllers/portal.py
+  - odoo/community-addons/formio/controllers/public.py
+  - odoo/community-addons/formio/controllers/utils.py
+  - odoo/community-addons/formio_storage_filestore/controllers/__init__.py
+  - odoo/community-addons/formio_storage_filestore/controllers/main.py
+  - odoo/community-addons/graphql_base/controllers/__init__.py
+  - odoo/community-addons/graphql_base/controllers/main.py
+  - odoo/community-addons/graphql_demo/controllers/__init__.py
+  - odoo/community-addons/graphql_demo/controllers/main.py
+  - odoo/community-addons/password_security/controllers/__init__.py
+  - odoo/community-addons/password_security/controllers/main.py
+  - odoo/community-addons/queue_job/controllers/__init__.py
+  - odoo/community-addons/queue_job/controllers/main.py
+  - odoo/community-addons/storage_file/controllers/__init__.py
+  - odoo/community-addons/storage_file/controllers/main.py

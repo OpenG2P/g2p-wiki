@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "keycloak-init.fullname" . }}-config
+  labels:
+    {{- include "keycloak-init.labels" . | nindent 4 }}
+data:
+  clients.yaml: |
+    realms:
+    {{- range $realmName, $realmDef := .Values.realms }}
+      {{ tpl $realmName $ }}:
+        {{- /* Every realm key other than clients and users (themes, displayName,
+               userProfileAttributes, ...) is passed through as given. */}}
+        {{- with omit ($realmDef | default dict) "clients" "users" }}
+        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- end }}
+        clients:
+        {{- if and $realmDef $realmDef.clients }}
+        {{- tpl (toYaml $realmDef.clients) $ | nindent 8 }}
+        {{- else }} []
+        {{- end }}
+        {{- if and $realmDef $realmDef.users }}
+        users:
+        {{- tpl (toYaml $realmDef.users) $ | nindent 8 }}
+        {{- end }}
+    {{- end }}

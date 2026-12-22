@@ -1,0 +1,29 @@
+name: spa-registry
+full_name: OpenG2P/spa-registry
+description: A Registry to maintain Financial Address Information for Beneficiaries
+url: https://github.com/OpenG2P/spa-registry
+clone_url: https://github.com/OpenG2P/spa-registry.git
+default_branch: develop
+sha: 35fbdc724b1c5ce926f7ed14e2f9eb5261714607
+pulled_at: '2026-12-19T03:41:02.462Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-11-20T06:04:29Z'
+file_count: 16
+files:
+  - LICENSE
+  - README.md
+  - helm/openg2p-spa-registry/.gitignore
+  - helm/openg2p-spa-registry/.helmignore
+  - helm/openg2p-spa-registry/Chart.yaml
+  - helm/openg2p-spa-registry/app-readme.md
+  - helm/openg2p-spa-registry/templates/account-lookup-configmap.yaml
+  - helm/openg2p-spa-registry/values.yaml
+  - spa-extension/src/openg2p_registry_spa_extension/handlers/__init__.py
+  - spa-extension/src/openg2p_registry_spa_extension/handlers/base.py
+  - spa-extension/src/openg2p_registry_spa_extension/handlers/bic.py
+  - spa-extension/src/openg2p_registry_spa_extension/handlers/factory.py
+  - spa-extension/src/openg2p_registry_spa_extension/handlers/iban.py
+  - spa-extension/src/openg2p_registry_spa_extension/handlers/ifsc_bank_account.py
+  - spa-extension/src/openg2p_registry_spa_extension/handlers/msisdn.py
+  - spa-extension/src/openg2p_registry_spa_extension/handlers/upi_vpa.py

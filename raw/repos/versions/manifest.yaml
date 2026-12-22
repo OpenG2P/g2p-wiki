@@ -1,0 +1,13 @@
+name: versions
+full_name: OpenG2P/versions
+description: Published version history and change logs for OpenG2P repositories
+url: https://github.com/OpenG2P/versions
+clone_url: https://github.com/OpenG2P/versions.git
+default_branch: develop
+sha: e52b4ff3bce4cddb550d046e4ca092a35886c110
+pulled_at: '2026-12-19T03:40:38.044Z'
+license: null
+language: Shell
+pushed_at: '2026-12-19T02:53:14Z'
+file_count: 0
+files: []

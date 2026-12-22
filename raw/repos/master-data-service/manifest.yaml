@@ -1,0 +1,24 @@
+name: master-data-service
+full_name: OpenG2P/master-data-service
+description: Master data service containing country administrative data
+url: https://github.com/OpenG2P/master-data-service
+clone_url: https://github.com/OpenG2P/master-data-service.git
+default_branch: develop
+sha: 139fd47bd14d0901edbde9f9d37bda4d5f4acbfe
+pulled_at: '2026-12-19T03:40:28.374Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-12-17T06:02:10Z'
+file_count: 11
+files:
+  - LICENSE
+  - README.md
+  - docs/openapi/openapi-master-data.json
+  - master-data-api/src/openg2p_gen2_master_data/controllers/__init__.py
+  - master-data-api/src/openg2p_gen2_master_data/controllers/g2p_attribute_controller.py
+  - master-data-api/src/openg2p_gen2_master_data/controllers/g2p_catalogue_awe_controller.py
+  - master-data-api/src/openg2p_gen2_master_data/controllers/g2p_catalogue_controller.py
+  - master-data-api/src/openg2p_gen2_master_data/controllers/g2p_geo_controller.py
+  - master-data-api/src/openg2p_gen2_master_data/controllers/g2p_public_catalogue_controller.py
+  - master-data-api/src/openg2p_gen2_master_data/controllers/g2p_sample_controller.py
+  - scripts/migrations/002_codelists.sql

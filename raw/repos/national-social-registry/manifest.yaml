@@ -1,0 +1,33 @@
+name: national-social-registry
+full_name: OpenG2P/national-social-registry
+description: Prototype of National Social Registry (NSR) based on OpenG2P Registry Platform.
+url: https://github.com/OpenG2P/national-social-registry
+clone_url: https://github.com/OpenG2P/national-social-registry.git
+default_branch: develop
+sha: 66e1bd9295a71edbc70bf8c778f9ea96e96da4af
+pulled_at: '2026-12-19T03:39:56.181Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-12-08T07:52:40Z'
+file_count: 20
+files:
+  - LICENSE
+  - README.md
+  - helm/openg2p-nsr/.gitignore
+  - helm/openg2p-nsr/.helmignore
+  - helm/openg2p-nsr/Chart.yaml
+  - helm/openg2p-nsr/app-readme.md
+  - helm/openg2p-nsr/files/maps/pages/index.md
+  - helm/openg2p-nsr/files/maps/sources/level1_summary.sql
+  - helm/openg2p-nsr/files/maps/sources/level2_quintiles.sql
+  - helm/openg2p-nsr/files/maps/sources/level2_summary.sql
+  - helm/openg2p-nsr/files/maps/sources/level3_summary.sql
+  - helm/openg2p-nsr/files/nsr-dashboards.zip
+  - helm/openg2p-nsr/questions.own.yaml
+  - helm/openg2p-nsr/templates/_maps-content.tpl
+  - helm/openg2p-nsr/templates/analytics-jobs.yaml
+  - helm/openg2p-nsr/templates/dashboard-bundle-configmap.yaml
+  - helm/openg2p-nsr/templates/maps-content-configmap.yaml
+  - helm/openg2p-nsr/templates/reporting-views-refresh.yaml
+  - helm/openg2p-nsr/templates/superset-service-account-secret.yaml
+  - helm/openg2p-nsr/values.yaml

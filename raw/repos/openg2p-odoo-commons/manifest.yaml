@@ -1,0 +1,24 @@
+name: openg2p-odoo-commons
+full_name: OpenG2P/openg2p-odoo-commons
+description: null
+url: https://github.com/OpenG2P/openg2p-odoo-commons
+clone_url: https://github.com/OpenG2P/openg2p-odoo-commons.git
+default_branch: develop
+sha: a85e8aedafec56d269d812b2ad648d83ba2f89d1
+pulled_at: '2026-12-19T03:39:46.264Z'
+license: GNU Lesser General Public License v3.0
+language: Python
+pushed_at: '2026-11-17T12:37:15Z'
+file_count: 11
+files:
+  - LICENSE
+  - README.md
+  - g2p_auth_oidc/controllers/__init__.py
+  - g2p_auth_oidc/controllers/main.py
+  - g2p_auth_oidc/controllers/session.py
+  - g2p_disable_password_login/controllers/__init__.py
+  - g2p_disable_password_login/controllers/auth_oidc.py
+  - g2p_documents/controllers/__init__.py
+  - g2p_documents/controllers/storage_file.py
+  - pyproject.toml
+  - requirements.txt

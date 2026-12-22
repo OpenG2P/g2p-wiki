@@ -1,0 +1,37 @@
+source_id: website
+source_kind: website
+base_url: https://www.openg2p.org
+pulled_at: '2026-12-19T03:34:27.533Z'
+page_count: 15
+max_depth: 2
+pages:
+  - url: https://www.openg2p.org
+    rel_path: index.md
+  - url: https://www.openg2p.org/governance
+    rel_path: governance.md
+  - url: https://www.openg2p.org/registry
+    rel_path: registry.md
+  - url: https://www.openg2p.org/program-management
+    rel_path: program-management.md
+  - url: https://www.openg2p.org/disbursement
+    rel_path: disbursement.md
+  - url: https://www.openg2p.org/news-media
+    rel_path: news-media.md
+  - url: https://www.openg2p.org/partners
+    rel_path: partners.md
+  - url: https://www.openg2p.org/resources
+    rel_path: resources.md
+  - url: https://www.openg2p.org/privacy-policy
+    rel_path: privacy-policy.md
+  - url: https://www.openg2p.org/post/openg2p-bulletin-edition-1
+    rel_path: post/openg2p-bulletin-edition-1.md
+  - url: https://www.openg2p.org/post/openg2p-at-mosip-connect-2026
+    rel_path: post/openg2p-at-mosip-connect-2026.md
+  - url: https://www.openg2p.org/post/openg2p-roundup-2025
+    rel_path: post/openg2p-roundup-2025.md
+  - url: https://www.openg2p.org/post/openg2p-at-dpga-annual-members-meeting-amm
+    rel_path: post/openg2p-at-dpga-annual-members-meeting-amm.md
+  - url: https://www.openg2p.org/post/openg2p-at-the-global-dpi-summit-2025
+    rel_path: post/openg2p-at-the-global-dpi-summit-2025.md
+  - url: https://www.openg2p.org/post/openg2p-at-the-global-fintech-fest-2025-mumbai
+    rel_path: post/openg2p-at-the-global-fintech-fest-2025-mumbai.md

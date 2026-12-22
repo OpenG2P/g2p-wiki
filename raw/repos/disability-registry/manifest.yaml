@@ -1,0 +1,33 @@
+name: disability-registry
+full_name: OpenG2P/disability-registry
+description: OpenG2P Disability Registry — a registry variant built on registry-platform
+url: https://github.com/OpenG2P/disability-registry
+clone_url: https://github.com/OpenG2P/disability-registry.git
+default_branch: develop
+sha: 1208a6fed5d2e69fed09636406b76c92339afec5
+pulled_at: '2026-12-19T03:40:42.096Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-12-08T07:53:09Z'
+file_count: 20
+files:
+  - LICENSE
+  - README.md
+  - helm/openg2p-disability-registry/.gitignore
+  - helm/openg2p-disability-registry/.helmignore
+  - helm/openg2p-disability-registry/Chart.yaml
+  - helm/openg2p-disability-registry/app-readme.md
+  - helm/openg2p-disability-registry/files/dr-dashboards.zip
+  - helm/openg2p-disability-registry/files/maps/pages/index.md
+  - helm/openg2p-disability-registry/files/maps/sources/level1_summary.sql
+  - helm/openg2p-disability-registry/files/maps/sources/level2_summary.sql
+  - helm/openg2p-disability-registry/files/maps/sources/level2_unmet_by_domain.sql
+  - helm/openg2p-disability-registry/files/maps/sources/level3_summary.sql
+  - helm/openg2p-disability-registry/questions.own.yaml
+  - helm/openg2p-disability-registry/templates/_maps-content.tpl
+  - helm/openg2p-disability-registry/templates/analytics-jobs.yaml
+  - helm/openg2p-disability-registry/templates/dashboard-bundle-configmap.yaml
+  - helm/openg2p-disability-registry/templates/maps-content-configmap.yaml
+  - helm/openg2p-disability-registry/templates/reporting-views-refresh.yaml
+  - helm/openg2p-disability-registry/templates/superset-service-account-secret.yaml
+  - helm/openg2p-disability-registry/values.yaml

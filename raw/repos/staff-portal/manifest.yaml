@@ -1,0 +1,30 @@
+name: staff-portal
+full_name: OpenG2P/staff-portal
+description: OpenG2P Staff Portal UI
+url: https://github.com/OpenG2P/staff-portal
+clone_url: https://github.com/OpenG2P/staff-portal.git
+default_branch: develop
+sha: 5747354f14c0bc6418c963e0f64f604d2f642400
+pulled_at: '2026-12-19T03:40:49.592Z'
+license: Mozilla Public License 2.0
+language: TypeScript
+pushed_at: '2026-12-13T01:25:19Z'
+file_count: 17
+files:
+  - Dockerfile
+  - LICENSE
+  - README.md
+  - charts/openg2p-staff-portal-ui/.gitignore
+  - charts/openg2p-staff-portal-ui/.helmignore
+  - charts/openg2p-staff-portal-ui/Chart.yaml
+  - charts/openg2p-staff-portal-ui/README.md
+  - charts/openg2p-staff-portal-ui/questions.yaml
+  - charts/openg2p-staff-portal-ui/templates/_helpers.tpl
+  - charts/openg2p-staff-portal-ui/templates/staff-portal-ui/deployment.yaml
+  - charts/openg2p-staff-portal-ui/templates/staff-portal-ui/gateway.yaml
+  - charts/openg2p-staff-portal-ui/templates/staff-portal-ui/hpa.yaml
+  - charts/openg2p-staff-portal-ui/templates/staff-portal-ui/service.yaml
+  - charts/openg2p-staff-portal-ui/templates/staff-portal-ui/serviceaccount.yaml
+  - charts/openg2p-staff-portal-ui/templates/staff-portal-ui/virtualservice.yaml
+  - charts/openg2p-staff-portal-ui/values.yaml
+  - package.json

@@ -1,0 +1,14 @@
+name: janai-grm
+full_name: OpenG2P/janai-grm
+description: null
+url: https://github.com/OpenG2P/janai-grm
+clone_url: https://github.com/OpenG2P/janai-grm.git
+default_branch: develop
+sha: 908c07663d30254115c76a2d2dfe096849367e6d
+pulled_at: '2026-12-19T03:40:55.979Z'
+license: null
+language: null
+pushed_at: '2026-09-25T05:25:42Z'
+file_count: 1
+files:
+  - README.md

@@ -1,0 +1,33 @@
+name: iam
+full_name: OpenG2P/iam
+description: OpenG2P IAM — identity and access management services
+url: https://github.com/OpenG2P/iam
+clone_url: https://github.com/OpenG2P/iam.git
+default_branch: develop
+sha: e2b8d0ca91367f6a6f852a16391fd744de2f1f4e
+pulled_at: '2026-12-19T03:40:40.236Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-12-15T10:40:55Z'
+file_count: 20
+files:
+  - LICENSE
+  - docs/staff-portal-sso-login-flow.md
+  - iam-agent-api/src/iam_agent_api/controllers/__init__.py
+  - iam-agent-api/src/iam_agent_api/controllers/policies.py
+  - iam-agent-api/src/iam_agent_api/controllers/users.py
+  - iam-bene-api/src/iam_bene_api/controllers/__init__.py
+  - iam-bene-api/src/iam_bene_api/controllers/auth_controller.py
+  - iam-core/src/iam_core/controllers/__init__.py
+  - iam-core/src/iam_core/controllers/access.py
+  - iam-core/src/iam_core/controllers/auth.py
+  - iam-core/src/iam_core/controllers/issuer.py
+  - iam-partner-api/src/iam_partner_api/controllers/agencies.py
+  - iam-staff-api/src/iam_staff_api/controllers/__init__.py
+  - iam-staff-api/src/iam_staff_api/controllers/agencies.py
+  - iam-staff-api/src/iam_staff_api/controllers/application_access.py
+  - iam-staff-api/src/iam_staff_api/controllers/applications.py
+  - iam-staff-api/src/iam_staff_api/controllers/data_policy.py
+  - iam-staff-api/src/iam_staff_api/controllers/login_providers.py
+  - iam-staff-api/src/iam_staff_api/controllers/user_access.py
+  - iam-staff-api/src/iam_staff_api/controllers/users.py

@@ -1,0 +1,40 @@
+name: id-generator
+full_name: OpenG2P/id-generator
+description: Unique functional ID generator
+url: https://github.com/OpenG2P/id-generator
+clone_url: https://github.com/OpenG2P/id-generator.git
+default_branch: develop
+sha: 6afff1cbaabc679c371cd66b3ebd7f3211a0bd3e
+pulled_at: '2026-12-19T03:39:54.476Z'
+license: null
+language: Python
+pushed_at: '2026-12-18T11:16:12Z'
+file_count: 27
+files:
+  - Dockerfile
+  - charts/openg2p-id-generator/.helmignore
+  - charts/openg2p-id-generator/Chart.lock
+  - charts/openg2p-id-generator/Chart.yaml
+  - charts/openg2p-id-generator/README.md
+  - charts/openg2p-id-generator/app-readme.md
+  - charts/openg2p-id-generator/charts/common-2.30.0.tgz
+  - charts/openg2p-id-generator/charts/postgres-init-0.0.0-develop.tgz
+  - charts/openg2p-id-generator/questions.yaml
+  - charts/openg2p-id-generator/templates/_helpers.tpl
+  - charts/openg2p-id-generator/templates/id-generator/configmap.yaml
+  - charts/openg2p-id-generator/templates/id-generator/deployment.yaml
+  - charts/openg2p-id-generator/templates/id-generator/gateway.yaml
+  - charts/openg2p-id-generator/templates/id-generator/hpa.yaml
+  - charts/openg2p-id-generator/templates/id-generator/service.yaml
+  - charts/openg2p-id-generator/templates/id-generator/serviceaccount.yaml
+  - charts/openg2p-id-generator/templates/id-generator/virtualservice.yaml
+  - charts/openg2p-id-generator/values.yaml
+  - docs/api.md
+  - docs/functional-specs.md
+  - docs/helm-chart.md
+  - docs/local-setup.md
+  - docs/openapi.json
+  - docs/technical-architecture.md
+  - docs/test-plan.md
+  - pyproject.toml
+  - requirements-test.txt

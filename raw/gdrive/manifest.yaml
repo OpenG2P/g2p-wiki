@@ -1,0 +1,96 @@
+source_id: gdrive
+source_kind: gdrive
+scan_root: gitbook
+pulled_at: '2026-12-19T03:33:42.221Z'
+ingest_kinds:
+  - document
+  - spreadsheet
+  - presentation
+  - pdf
+  - folder
+counts:
+  total_refs: 18
+  ingested: 14
+  unchanged: 14
+  skipped_kind: 1
+  skipped_deny: 0
+  failed: 0
+  removed_orphans: 0
+by_kind:
+  document: 0
+  spreadsheet: 9
+  presentation: 0
+  pdf: 5
+  file: 1
+  folder: 3
+ingested:
+  - id: 1bnKFyO0DAi2M9Mvath17TUAAGKOaEi_-K_v9VGgI-iw
+    kind: spreadsheet
+    target: gdrive/sheet-1bnKFyO0DAi2M9Mvath17TUAAGKOaEi_-K_v9VGgI-iw.md
+    modifiedTime: '2026-04-20T13:04:01.934Z'
+    fetched_at: '2026-07-20T10:08:19.593Z'
+  - id: 1IfBrCoYBotCzyd-yQz-kCGlZrXll4qncZMIdH9XqS1A
+    kind: spreadsheet
+    target: gdrive/sheet-1IfBrCoYBotCzyd-yQz-kCGlZrXll4qncZMIdH9XqS1A.md
+    modifiedTime: '2024-02-13T15:54:07.045Z'
+    fetched_at: '2026-07-20T10:08:19.593Z'
+  - id: 14aHrtX-bht44ulzwGex3eWj3WE9eVRx4lTCVWeZBy-w
+    kind: spreadsheet
+    target: gdrive/sheet-14aHrtX-bht44ulzwGex3eWj3WE9eVRx4lTCVWeZBy-w.md
+    modifiedTime: '2024-06-17T07:39:46.463Z'
+    fetched_at: '2026-07-20T10:08:19.593Z'
+  - id: 1OBBCjhRD7ClKqm5UPTC_5LQFzAbGIN0O3W-TMIjmZIg
+    kind: spreadsheet
+    target: gdrive/sheet-1OBBCjhRD7ClKqm5UPTC_5LQFzAbGIN0O3W-TMIjmZIg.md
+    modifiedTime: '2024-06-17T07:12:26.458Z'
+    fetched_at: '2026-07-20T10:08:19.593Z'
+  - id: 1tX9Vzp2N2XQEmpLjkzShAykEh9ZDA5zUc6SNbZxV1s8
+    kind: spreadsheet
+    target: gdrive/sheet-1tX9Vzp2N2XQEmpLjkzShAykEh9ZDA5zUc6SNbZxV1s8.md
+    modifiedTime: '2024-05-03T10:55:25.489Z'
+    fetched_at: '2026-07-20T10:08:19.593Z'
+  - id: 1kLZcdq2WdRIE4KkQD_-rYsysP7HZdn98
+    kind: pdf
+    target: gdrive/pdf-1kLZcdq2WdRIE4KkQD_-rYsysP7HZdn98.md
+    modifiedTime: '2025-06-23T00:51:17.000Z'
+    fetched_at: '2026-07-20T10:08:19.593Z'
+  - id: 1GDIjQBeusw9p7h9WLR0qWXiyFk5KEpwY
+    kind: pdf
+    target: gdrive/pdf-1GDIjQBeusw9p7h9WLR0qWXiyFk5KEpwY.md
+    modifiedTime: '2025-06-23T00:51:14.000Z'
+    fetched_at: '2026-07-20T10:08:19.593Z'
+  - id: 1iWgumDbJ-RKfF5o1u5F9kre1wgpiWY-6
+    kind: pdf
+    target: gdrive/pdf-1iWgumDbJ-RKfF5o1u5F9kre1wgpiWY-6.md
+    modifiedTime: '2025-06-23T00:51:11.000Z'
+    fetched_at: '2026-07-20T10:08:19.593Z'
+  - id: 1sZuIvgsq2bPnQK69Al8R5H7vDWQRI3nF
+    kind: pdf
+    target: gdrive/pdf-1sZuIvgsq2bPnQK69Al8R5H7vDWQRI3nF.md
+    modifiedTime: '2025-06-23T00:51:07.000Z'
+    fetched_at: '2026-07-20T10:08:19.593Z'
+  - id: 1PxdivHyihEvk07S6TeYswVWLQhsMon7U
+    kind: pdf
+    target: gdrive/pdf-1PxdivHyihEvk07S6TeYswVWLQhsMon7U.md
+    modifiedTime: '2025-06-23T00:51:02.000Z'
+    fetched_at: '2026-07-20T10:08:19.593Z'
+  - id: 1j0YZkklpOxUvDimNyT43JXRxUjWTb2X4ltsWOKnHfTA
+    kind: spreadsheet
+    target: gdrive/sheet-1j0YZkklpOxUvDimNyT43JXRxUjWTb2X4ltsWOKnHfTA.md
+    modifiedTime: '2024-06-25T10:32:44.987Z'
+    fetched_at: '2026-07-20T10:08:19.593Z'
+  - id: 1LUiEJ9_UOgEWRr5oZs-DWr44jAYKMN5aWEnZ55WRPGQ
+    kind: spreadsheet
+    target: gdrive/sheet-1LUiEJ9_UOgEWRr5oZs-DWr44jAYKMN5aWEnZ55WRPGQ.md
+    modifiedTime: '2024-05-03T10:36:56.628Z'
+    fetched_at: '2026-07-20T10:08:19.593Z'
+  - id: 1ORiWbF6yYMgkNVsVTELGUCDGAcARUrI-UEPOcGovFdE
+    kind: spreadsheet
+    target: gdrive/sheet-1ORiWbF6yYMgkNVsVTELGUCDGAcARUrI-UEPOcGovFdE.md
+    modifiedTime: '2024-05-02T05:24:12.544Z'
+    fetched_at: '2026-07-20T10:08:19.593Z'
+  - id: 1IW33X00sEfW1eij5Mcb9w0RAn627FWv5eJMrv6mWo2U
+    kind: spreadsheet
+    target: gdrive/sheet-1IW33X00sEfW1eij5Mcb9w0RAn627FWv5eJMrv6mWo2U.md
+    modifiedTime: '2024-04-29T19:14:38.903Z'
+    fetched_at: '2026-07-20T10:08:19.593Z'

@@ -1,0 +1,544 @@
+questions:
+
+# General
+- variable: global.baseDomain
+  description: >-
+    Domain all hostnames sit under: each service gets <service>.<Base Domain>
+    (e.g. superset.trial.openg2p.org). Use the same value as in commons-base.
+    Defaults to <namespace>.openg2p.org.
+  type: string
+  label: Base Domain
+  required: true
+  group: General
+
+- variable: global.keycloakBaseUrl
+  description: >-
+    Public Keycloak URL. Defaults to https://keycloak.<Base Domain> (the
+    Keycloak commons-base installs); change it only for an external Keycloak.
+  type: string
+  label: Keycloak URL
+  group: General
+
+# PostgreSQL. commons-base sets these on its own form; repeat them here only
+# for an external server. In-cluster names assume the fixed 'commons' release.
+- variable: global.postgresqlHost
+  description: >-
+    PostgreSQL host. Leave as commons-postgresql (installed by commons-base);
+    change only for an external server.
+  type: string
+  label: PostgreSQL Host
+  group: PostgreSQL
+
+- variable: global.postgresqlSecret
+  description: >-
+    Kubernetes Secret holding the PostgreSQL superuser password. Leave as is for
+    the commons-base PostgreSQL; for an external server, the Secret you created.
+  type: string
+  label: Superuser Password Secret
+  group: PostgreSQL
+
+- variable: global.postgresqlSecretKey
+  description: Key inside that Secret that holds the password.
+  type: string
+  label: Superuser Password Secret Key
+  group: PostgreSQL
+
+# Staff Portal
+- variable: openg2p-staff-portal-ui.enabled
+  description: Install the Staff Portal UI, the staff home page for all OpenG2P apps.
+  type: boolean
+  label: Install Staff Portal UI?
+  group: Staff Portal
+
+- variable: global.staffPortalHostname
+  description: Hostname of the Staff Portal UI. Defaults to staff-portal.<Base Domain>.
+  type: string
+  label: Staff Portal Hostname
+  group: Staff Portal
+
+- variable: global.staffPortalApiHostname
+  description: >-
+    Hostname of the staff login API (IAM). Defaults to staff-iam.<Base Domain>.
+    Also registered as the Keycloak staff-portal redirect URI.
+  type: string
+  label: Staff Login API Hostname
+  group: Staff Portal
+
+- variable: global.staffPortalCookieDomain
+  description: >-
+    Cookie domain shared by the Staff Portal and the staff login API. Must be a
+    parent of both hostnames. Defaults to .<Base Domain>.
+  type: string
+  label: Staff Portal Cookie Domain
+  group: Staff Portal
+
+# Agent Portal (served by a registry chart; its login lives here)
+- variable: global.agentPortalHostname
+  description: >-
+    Public hostname of the registry's Agent Portal UI, where agents are sent
+    back after sign-in and sign-out. Set it to the registry chart's Agent Portal
+    Hostname (by default <registry release>-agent.<Base Domain>, e.g.
+    fr-agent.trial.openg2p.org). If the two differ, sign-out from the Agent
+    Portal breaks. Ignore if no registry uses the Agent Portal.
+  type: string
+  label: Agent Portal Hostname
+  group: Agent Portal
+
+# Master Data
+- variable: masterData.enabled
+  description: >-
+    Install Master Data, the catalogue of geography and datasets for the
+    registries.
+  type: boolean
+  label: Install Master Data?
+  group: Master Data
+
+- variable: masterData.masterDataAPI.catalogue.approvalMode
+  description: >-
+    How catalogue changes (datasets, geography) are approved before they are
+    published. awe (the default): in the Approval Workflow Engine, by users with
+    the MASTER_DATA_APPROVER role, never the draft's author; needs Install AWE?
+    on. permission: inside Master Data, by a user with the publish permission,
+    never the draft's author; use it when AWE is not installed.
+  type: enum
+  options:
+    - awe
+    - permission
+  default: awe
+  label: Catalogue Approvals
+  group: Master Data
+  show_if: masterData.enabled=true
+
+- variable: masterData.masterDataAPI.catalogue.public.enabled
+  description: >-
+    Serve the public catalogue: the anonymous, read-only /public/ API with the
+    datasets marked public (DCAT, SKOS, CSV, JSON and GeoJSON downloads). It gets
+    its own host, below, that serves only /public/; /public/ is also reachable
+    on the Master Data host. Both go through the internal gateway: to publish it
+    on the internet, point a public DNS name and the public nginx at the host.
+  type: boolean
+  default: true
+  label: Public Catalogue?
+  group: Master Data
+  show_if: masterData.enabled=true
+
+- variable: masterData.masterDataAPI.catalogue.public.istio.host
+  description: >-
+    Hostname of the public catalogue (only /public/ is served on it). Defaults
+    to master-data-public-api.<Base Domain>.
+  type: string
+  label: Public Catalogue Hostname
+  group: Master Data
+  show_if: masterData.enabled=true&&masterData.masterDataAPI.catalogue.public.enabled=true
+
+# No defaults on the two image fields: left untouched, the Master Data chart's own
+# console image and tag apply. Do not clear a field once typed in: an empty
+# value replaces the chart's.
+- variable: masterData.masterDataUi.image.repository
+  description: >-
+    Image of the Master Data console. Leave empty for the standard console
+    (openg2p/master-data-ui), or give a customised one built from a
+    catalogue-customisations repository (see UI Customisations in the Master
+    Data Service docs). Set the tag below with it.
+  type: string
+  label: Master Data Console Image
+  group: Master Data
+  show_if: masterData.enabled=true
+
+- variable: masterData.masterDataUi.image.tag
+  description: >-
+    Tag of a customised Master Data console image, built from the same catalogue
+    version as the Master Data API this chart installs. Leave empty for the
+    standard console.
+  type: string
+  label: Master Data Console Image Tag
+  group: Master Data
+  show_if: masterData.enabled=true
+
+# The country pack. This is the ONE place an environment declares which country
+# it serves — registries read the geography, datasets and sample people from
+# Master Data and name no country of their own. Its own group, so it is not lost
+# among the Master Data service settings.
+- variable: masterData.geoSeed.countryPack
+  description: "Directory name of the pack to seed, from packs/ in github.com/openg2p/openg2p-data — ETH (Ethiopia) or XKM (Kamuntu, fictitious, for demos). Any other pack in that folder works; use its exact directory name. Set the same pack as the maps country pack in G2P Insights."
+  type: string
+  default: ETH
+  label: Country Pack
+  group: Country Pack
+  show_if: masterData.enabled=true
+
+- variable: masterData.geoSeed.domains
+  description: "Dataset themes (sector datasets) to load on top of the core datasets, comma-separated, from the pack's domains/ folder. Defaults to 'agriculture' (crops, seasons, seed, fertiliser, pests, livestock, soil, water), which the Farmer Registry and the Crop Sown Registry need: they read these lists live from Master Data, and without them their dropdowns are empty and every coded entry is rejected. A pack without a requested domain skips it with a warning in the geo-seed Job log. Clear the field to load only the core lists."
+  type: string
+  default: "agriculture"
+  label: Dataset Themes
+  group: Country Pack
+  show_if: masterData.enabled=true
+
+- variable: masterData.geoSeed.load.codelists
+  description: "Load the country's core datasets (gender, education level, water source, ...) and their semantic role tags. Registries read datasets live from Master Data, so with this off their coded dropdowns are empty."
+  type: boolean
+  default: true
+  label: Load Datasets
+  group: Country Pack
+  show_if: masterData.enabled=true
+
+- variable: masterData.geoSeed.load.samples
+  description: "Load the pack's sample people — a couple of dozen, coherent with the geography and the datasets — so a fresh install shows something rather than an empty registry. Not bulk analytics data, which each registry generates for itself."
+  type: boolean
+  default: true
+  label: Load Sample People
+  group: Country Pack
+  show_if: masterData.enabled=true
+
+# ODK
+- variable: odk-central.enabled
+  description: Install ODK Central, for collecting data with mobile forms.
+  type: boolean
+  label: Install ODK Central?
+  group: ODK
+
+- variable: global.odkHostname
+  description: Hostname of ODK Central. Defaults to odk.<Base Domain>.
+  type: string
+  label: ODK Central Hostname
+  group: ODK
+  show_if: odk-central.enabled=true
+
+# Superset
+- variable: superset.enabled
+  description: Install Superset, for dashboards and reports.
+  type: boolean
+  label: Install Superset?
+  group: Superset
+
+- variable: global.supersetHostname
+  description: Hostname of Superset. Defaults to superset.<Base Domain>.
+  type: string
+  label: Superset Hostname
+  group: Superset
+  show_if: superset.enabled=true
+
+# AWE (Approval Workflow Engine)
+- variable: openg2p-awe.enabled
+  description: >-
+    Install the shared Approval Workflow Engine. The registries' change requests
+    go through it.
+  type: boolean
+  label: Install AWE?
+  group: AWE
+
+- variable: global.aweHostname
+  description: >-
+    Hostname of AWE. Defaults to awe.<Base Domain>, which is also what the
+    registries call by default.
+  type: string
+  label: AWE Hostname
+  group: AWE
+  show_if: openg2p-awe.enabled=true
+
+# Partner Management
+- variable: partner-management.enabled
+  description: >-
+    Install Partner Management — the central registry of partners, their public
+    keys and their access policies (what each partner may read from which
+    registry, or which use cases). Onboarding, key and policy changes are
+    approved here; other modules read keys and policies from its partner API.
+    Deployed as commons-services-pm-*.
+  type: boolean
+  label: Install Partner Management?
+  group: Partner Management
+
+- variable: partner-management.global.staffPortalUiHostname
+  description: >-
+    Hostname for the Partner Management admin portal (UI). Defaults to
+    partner-management.<Base Domain>.
+  type: string
+  label: Partner Management Portal Hostname
+  group: Partner Management
+  show_if: partner-management.enabled=true
+
+# Consent Manager
+- variable: openg2p-consent-manager.enabled
+  description: >-
+    Install the Consent Manager — the Policy Decision Point that verifies
+    partner-signed consent objects for outbound data sharing (the /validate PDP,
+    receipts, JWKS, admin UI). Requires Partner Management (source of partner
+    keys and access policies). Deployed as commons-services-cm-*.
+  type: boolean
+  default: true
+  label: Install Consent Manager?
+  group: Consent Manager
+
+- variable: openg2p-consent-manager.global.consentManagerHostname
+  description: >-
+    Hostname for the Consent Manager admin portal (UI + staff API). Defaults to
+    consent-manager.<Base Domain>.
+  type: string
+  label: Consent Manager Portal Hostname
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true
+
+# Signing key: receipts and consent records are signed with it. The demo key is
+# public — every real install sets its own.
+- variable: openg2p-consent-manager.consentManagerApi.signingKey.mode
+  description: >-
+    Where the Consent Manager's signing key (.p12) comes from. demo = the
+    bundled demo key: public, for testing only. existing = a Secret you create
+    in this namespace first (Storage → Secrets, keys cm_signing.p12 and
+    password). Use existing for anything beyond testing, and always for the
+    Exchange in production (other Consent Managers trust this key).
+  type: enum
+  options:
+    - demo
+    - existing
+  default: demo
+  label: Signing Key
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true
+
+- variable: openg2p-consent-manager.consentManagerApi.signingKey.secretName
+  description: >-
+    The Secret with the .p12 (key cm_signing.p12) and its password (key
+    password), e.g. exchange-cm-signing.
+  type: string
+  default: consent-manager-signing
+  label: Signing Key Secret
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true&&openg2p-consent-manager.consentManagerApi.signingKey.mode=existing
+
+- variable: openg2p-consent-manager.global.consentSigningKid
+  description: >-
+    A label (kid) for the signing key, published in the JWKS and stamped on
+    receipts, e.g. cm-2026-01. Change it when you rotate the key.
+  type: string
+  default: cm-2025-01
+  label: Signing Key ID
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true&&openg2p-consent-manager.consentManagerApi.signingKey.mode=existing
+
+# Consent tokens between Consent Managers, for a data exchange (e.g. Agri
+# Stack): none by default. A role alone works with the reference values; the
+# fields are overrides. Under global so that Partner Management sees the role
+# too (it onboards the Composite at install). No default in values.yaml: a
+# parent global would override the subcharts' own values.
+- variable: global.agriStackExchange.role
+  description: >-
+    Is this install part of a data stack like Agri Stack? none: no (the default). exchange: this CM runs as part of the Exchange. department: this CM runs as part of a department, whose registries the Exchange reads (e.g. a Farmer Registry). With exchange and department set, the installs accept each other's consents and keys without manual setup.
+  type: enum
+  options:
+    - none
+    - exchange
+    - department
+  default: none
+  label: Exchange Role
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true
+
+- variable: global.agriStackExchange.issuer
+  description: >-
+    The issuer ID on the consent tokens this CM signs. Empty = agri-stack-exchange-cm.
+  type: string
+  default: ""
+  label: Token Issuer ID
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true&&global.agriStackExchange.role=exchange
+
+- variable: global.agriStackExchange.receiptPresenters
+  description: >-
+    Comma-separated partner IDs of the Composite(s) that may ask this CM for consent tokens, not the partners (e.g. banks) they serve. Empty = agri-composite.
+  type: string
+  default: ""
+  label: Token Presenters
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true&&global.agriStackExchange.role=exchange
+
+- variable: global.agriStackExchange.exchangeDomain
+  description: >-
+    The Exchange install's domain, e.g. agrix.example.org. Empty = agrix.<parent of this install's domain> (agrix.openg2p.org for trial.openg2p.org).
+  type: string
+  default: ""
+  label: Exchange Domain
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true&&global.agriStackExchange.role=department
+
+- variable: global.agriStackExchange.compositeJwksUrl
+  description: >-
+    Where a department's Partner Management reads the Composite's public keys; it onboards the Composite (partner PARTNER_AGRI_COMPOSITE) with this URL at install, with no access policy. Empty = https://agri-composite-partner-api.<exchange domain>/.well-known/jwks.json in a department; at the Exchange the Composite is not onboarded (nothing there needs its key) unless a URL is set here.
+  type: string
+  default: ""
+  label: Composite JWKS URL
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true&&global.agriStackExchange.role!=none
+
+- variable: global.agriStackExchange.trustedIssuer.issuer
+  description: >-
+    The Exchange CM's issuer ID. Empty = agri-stack-exchange-cm.
+  type: string
+  default: ""
+  label: Trusted Token Issuer ID
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true&&global.agriStackExchange.role=department
+
+- variable: global.agriStackExchange.trustedIssuer.presenter
+  description: >-
+    The partner ID of the Composite: the only caller that may present the Exchange's consent tokens here. Empty = agri-composite. What it may read here is capped by its access policy in this install's Partner Management (partner PARTNER_AGRI_COMPOSITE for agri-composite). Partners that call this registry directly, with a consent of their own, are not affected.
+  type: string
+  default: ""
+  label: Trusted Token Presenter
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true&&global.agriStackExchange.role=department
+
+- variable: global.agriStackExchange.trustedIssuer.jwksUrl
+  description: >-
+    The Exchange CM's JWKS URL. Empty = https://consent-manager-partner-api.<exchange domain>/api/consent-manager-partner/.well-known/jwks.json.
+  type: string
+  default: ""
+  label: Trusted Issuer JWKS URL
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true&&global.agriStackExchange.role=department
+
+# Partner Consent Portal: consent collected in person by partner users. Off by default.
+- variable: openg2p-consent-manager.partnerPortal.enabled
+  description: >-
+    Turn on where partners' staff collect consent in person through this Consent Manager, e.g. at the Exchange. Registries do not need it: partners present the consents they collected themselves. At the Exchange, the person giving consent logs in with their national ID. Creates the Keycloak realm `partner`; partner users are added there.
+  type: boolean
+  default: false
+  label: Partner Consent Portal?
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true
+
+- variable: openg2p-consent-manager.partnerPortal.requiredSubjectIdentifiers
+  description: >-
+    Comma-separated identifiers every request must carry besides the subject
+    ID, checked by staff in the registry. Empty = none; for the exchange role,
+    FARMER_ID (the reference value).
+  type: string
+  default: ""
+  label: Required Subject Identifiers
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true&&openg2p-consent-manager.partnerPortal.enabled=true
+
+# Partner API pods: it answers every consent check, so it carries the load.
+- variable: openg2p-consent-manager.partnerApi.replicaCount
+  description: >-
+    Pods of the Consent Manager's partner API, which answers every consent
+    check from the registries and the Composite. Each pod has 1 CPU. Add pods
+    for more load: 2 for production.
+  type: int
+  default: 1
+  min: 1
+  label: Partner API Replicas
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true
+
+- variable: openg2p-consent-manager.partnerApi.autoscaling.enabled
+  description: >-
+    Add partner API pods when their CPU is busy, from Partner API Replicas up
+    to Partner API Max Replicas, and remove them when it is quiet. Needs
+    metrics-server in the cluster.
+  type: boolean
+  default: false
+  label: Autoscale Partner API?
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true
+
+- variable: openg2p-consent-manager.partnerApi.autoscaling.maxReplicas
+  description: >-
+    The most partner API pods autoscaling may run.
+  type: int
+  default: 4
+  min: 1
+  label: Partner API Max Replicas
+  group: Consent Manager
+  show_if: openg2p-consent-manager.enabled=true&&openg2p-consent-manager.partnerApi.autoscaling.enabled=true
+
+- variable: esignet.enabled
+  description: >-
+    Install eSignet, the national-ID login service.
+  type: boolean
+  label: Install eSignet?
+  group: eSignet
+
+- variable: mock-identity-system.enabled
+  description: >-
+    Install the mock identity system: test identities that eSignet checks people
+    against. On for testing; off when eSignet is connected to the real national
+    ID system.
+  type: boolean
+  label: Install Mock Identity System?
+  group: eSignet
+
+# ---------------------------------------------------------------------------
+# Inji Certify — the verifiable credential issuer.
+# ---------------------------------------------------------------------------
+- variable: openg2p-inji-certify.enabled
+  description: "Issue and sign verifiable credentials. One issuer per environment; the registries' agent portals push claims here. Turning it off leaves an environment unable to produce a credential at all. Credential issuance also needs eSignet (group eSignet)."
+  type: boolean
+  default: true
+  label: Install Inji Certify?
+  group: Verifiable Credentials
+
+- variable: global.certifyHostname
+  description: "Public hostname of the issuer. It also determines the issuer DID (did:web:<hostname>) that every credential is signed under, and the audience Certify accepts on incoming proofs — so a registry issuing credentials must be given the SAME value. Defaults to certify.<Base Domain>."
+  type: string
+  label: Certify Hostname
+  group: Verifiable Credentials
+  show_if: openg2p-inji-certify.enabled=true
+
+- variable: openg2p-inji-certify.certify.appConfig.issuerDisplay[0].name
+  description: "Name of the issuing authority, published in the issuer metadata — this is what a wallet or verifier shows as 'issued by'. Set it to the department or agency that owns the credentials."
+  type: string
+  default: OpenG2P
+  label: Issuing Authority Name
+  group: Verifiable Credentials
+  show_if: openg2p-inji-certify.enabled=true
+
+- variable: openg2p-inji-verify.enabled
+  description: >-
+    Install Inji Verify, which checks verifiable credentials presented to it.
+    Not needed where no credentials are verified (e.g. the Exchange).
+  type: boolean
+  default: true
+  label: Install Inji Verify?
+  group: Verifiable Credentials
+
+# Keymanager (standalone). Agri Stack does not use it; see values.yaml.
+- variable: keymanager.enabled
+  description: >-
+    Install the standalone MOSIP Keymanager (off by default). Turn it on for
+    PBMS, which signs G2P Bridge disbursement requests with it, or for a
+    registry whose partner key backend is set to 'keymanager'. Registries, Open
+    Agri Stack, eSignet, the mock identity system and Inji Certify do not need it.
+  type: boolean
+  default: false
+  label: Install Keymanager?
+  group: Keymanager
+
+- variable: keymanager.istio.enabled
+  description: >-
+    Expose the Keymanager APIs outside the cluster, to download or upload
+    certificates by hand. Leave off otherwise.
+  type: boolean
+  label: Expose Keymanager APIs?
+  group: Keymanager
+  show_if: keymanager.enabled=true
+
+# WebSub. Uses the Kafka installed by commons-base.
+- variable: websub.enabled
+  description: >-
+    Install the MOSIP WebSub hub and consolidator. Registries publish change
+    events and async search results here. Uses the Kafka from commons-base
+    (commons-kafka). Turn it off only if nothing in this environment publishes
+    or subscribes.
+  type: boolean
+  default: true
+  label: Install WebSub?
+  group: WebSub
+
+- variable: websub.hostname
+  description: Hostname of the WebSub hub. Defaults to websub.<Base Domain>.
+  type: string
+  label: WebSub Hostname
+  group: WebSub
+  show_if: websub.enabled=true

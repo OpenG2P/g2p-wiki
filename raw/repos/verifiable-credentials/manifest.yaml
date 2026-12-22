@@ -1,0 +1,44 @@
+name: verifiable-credentials
+full_name: OpenG2P/verifiable-credentials
+description: OpenG2P verifiable credentials — Inji Certify chart and registry data-provider plugin
+url: https://github.com/OpenG2P/verifiable-credentials
+clone_url: https://github.com/OpenG2P/verifiable-credentials.git
+default_branch: develop
+sha: 8b7b65438bcd400963620796ea8d1b4a20ba7a95
+pulled_at: '2026-12-19T03:40:46.595Z'
+license: Mozilla Public License 2.0
+language: Shell
+pushed_at: '2026-12-13T12:31:39Z'
+file_count: 31
+files:
+  - LICENSE
+  - README.md
+  - helm/openg2p-inji-certify/.gitignore
+  - helm/openg2p-inji-certify/.helmignore
+  - helm/openg2p-inji-certify/Chart.yaml
+  - helm/openg2p-inji-certify/files/config/certify-base.properties
+  - helm/openg2p-inji-certify/files/db-init/01-certify-init.sql
+  - helm/openg2p-inji-certify/questions.yaml
+  - helm/openg2p-inji-certify/templates/_helpers.tpl
+  - helm/openg2p-inji-certify/templates/certify/configmap.yaml
+  - helm/openg2p-inji-certify/templates/certify/deployment.yaml
+  - helm/openg2p-inji-certify/templates/certify/gateway.yaml
+  - helm/openg2p-inji-certify/templates/certify/hpa.yaml
+  - helm/openg2p-inji-certify/templates/certify/p12-backup-rbac.yaml
+  - helm/openg2p-inji-certify/templates/certify/pvc.yaml
+  - helm/openg2p-inji-certify/templates/certify/service.yaml
+  - helm/openg2p-inji-certify/templates/certify/serviceaccount.yaml
+  - helm/openg2p-inji-certify/templates/db-schema-init/configmap.yaml
+  - helm/openg2p-inji-certify/templates/virtualservice.yaml
+  - helm/openg2p-inji-certify/values.yaml
+  - helm/openg2p-inji-verify/.helmignore
+  - helm/openg2p-inji-verify/Chart.lock
+  - helm/openg2p-inji-verify/Chart.yaml
+  - helm/openg2p-inji-verify/charts/common-2.30.0.tgz
+  - helm/openg2p-inji-verify/templates/_helpers.tpl
+  - helm/openg2p-inji-verify/templates/verify/deployment.yaml
+  - helm/openg2p-inji-verify/templates/verify/gateway.yaml
+  - helm/openg2p-inji-verify/templates/verify/service.yaml
+  - helm/openg2p-inji-verify/templates/verify/serviceaccount.yaml
+  - helm/openg2p-inji-verify/templates/verify/virtualservice.yaml
+  - helm/openg2p-inji-verify/values.yaml

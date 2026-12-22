@@ -1,0 +1,20 @@
+name: openg2p-developer
+full_name: OpenG2P/openg2p-developer
+description: null
+url: https://github.com/OpenG2P/openg2p-developer
+clone_url: https://github.com/OpenG2P/openg2p-developer.git
+default_branch: main
+sha: 087b35094c8ee0bcf1f95fae57d2bec2dd77386b
+pulled_at: '2026-12-19T03:40:26.322Z'
+license: Mozilla Public License 2.0
+language: Shell
+pushed_at: '2026-12-15T08:04:38Z'
+file_count: 7
+files:
+  - .env.example
+  - LICENSE
+  - README.md
+  - docs/adding-a-register-or-field.md
+  - docs/extension-stack-runbook.md
+  - docs/extension-stack-setup.md
+  - docs/vsss-pbms-connect.md

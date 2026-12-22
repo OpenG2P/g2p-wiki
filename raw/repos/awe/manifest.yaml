@@ -1,0 +1,47 @@
+name: awe
+full_name: OpenG2P/awe
+description: Approval Workflow Engine
+url: https://github.com/OpenG2P/awe
+clone_url: https://github.com/OpenG2P/awe.git
+default_branch: develop
+sha: 934912dbd7dae04ce5e91851973b1483228d73f5
+pulled_at: '2026-12-19T03:39:59.138Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-12-13T02:16:37Z'
+file_count: 34
+files:
+  - Dockerfile
+  - LICENSE
+  - README.md
+  - docs/openapi.json
+  - helm/.gitignore
+  - helm/openg2p-awe/.helmignore
+  - helm/openg2p-awe/Chart.yaml
+  - helm/openg2p-awe/files/iam-registration/payload.json
+  - helm/openg2p-awe/questions.yaml
+  - helm/openg2p-awe/templates/_helpers.tpl
+  - helm/openg2p-awe/templates/awe-ui/configmap.yaml
+  - helm/openg2p-awe/templates/awe-ui/deployment.yaml
+  - helm/openg2p-awe/templates/awe-ui/service.yaml
+  - helm/openg2p-awe/templates/awe-ui/serviceaccount.yaml
+  - helm/openg2p-awe/templates/awe/configmap.yaml
+  - helm/openg2p-awe/templates/awe/deployment.yaml
+  - helm/openg2p-awe/templates/awe/gateway.yaml
+  - helm/openg2p-awe/templates/awe/hpa.yaml
+  - helm/openg2p-awe/templates/awe/service.yaml
+  - helm/openg2p-awe/templates/awe/serviceaccount.yaml
+  - helm/openg2p-awe/templates/iam-register/configmap.yaml
+  - helm/openg2p-awe/templates/iam-register/job.yaml
+  - helm/openg2p-awe/templates/virtualservice.yaml
+  - helm/openg2p-awe/values.yaml
+  - pyproject.toml
+  - requirements-test.txt
+  - src/awe/controllers/__init__.py
+  - src/awe/controllers/_helpers.py
+  - src/awe/controllers/admin.py
+  - src/awe/controllers/delegation.py
+  - src/awe/controllers/health.py
+  - src/awe/controllers/policy.py
+  - src/awe/controllers/request.py
+  - src/awe/controllers/task.py

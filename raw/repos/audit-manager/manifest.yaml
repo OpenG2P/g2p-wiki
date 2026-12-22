@@ -1,0 +1,33 @@
+name: audit-manager
+full_name: OpenG2P/audit-manager
+description: Audit log service for multiple modules
+url: https://github.com/OpenG2P/audit-manager
+clone_url: https://github.com/OpenG2P/audit-manager.git
+default_branch: develop
+sha: 21106840eb0f60ed7e9abb6c2eac30bcf8965172
+pulled_at: '2026-12-19T03:39:57.598Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-12-13T12:30:06Z'
+file_count: 20
+files:
+  - Dockerfile
+  - LICENSE
+  - README.md
+  - docs/openapi.json
+  - helm/.gitignore
+  - helm/openg2p-audit-manager/.helmignore
+  - helm/openg2p-audit-manager/Chart.yaml
+  - helm/openg2p-audit-manager/questions.yaml
+  - helm/openg2p-audit-manager/templates/_helpers.tpl
+  - helm/openg2p-audit-manager/templates/audit-manager/configmap.yaml
+  - helm/openg2p-audit-manager/templates/audit-manager/deployment.yaml
+  - helm/openg2p-audit-manager/templates/audit-manager/gateway.yaml
+  - helm/openg2p-audit-manager/templates/audit-manager/hpa.yaml
+  - helm/openg2p-audit-manager/templates/audit-manager/service.yaml
+  - helm/openg2p-audit-manager/templates/audit-manager/serviceaccount.yaml
+  - helm/openg2p-audit-manager/templates/audit-manager/topic-init-job.yaml
+  - helm/openg2p-audit-manager/templates/audit-manager/virtualservice.yaml
+  - helm/openg2p-audit-manager/values.yaml
+  - pyproject.toml
+  - requirements-test.txt

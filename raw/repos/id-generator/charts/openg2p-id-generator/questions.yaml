@@ -1,0 +1,78 @@
+questions:
+
+# General
+- variable: global.idGeneratorHostname
+  description: Hostname under which the ID Generator service will be accessed
+  type: string
+  label: ID Generator Hostname
+  group: General
+
+- variable: global.postgresqlHost
+  description: PostgreSQL server host
+  type: string
+  label: PostgreSQL Server Host
+  group: General
+
+- variable: postgres-init.enabled
+  description: Run Postgres init job to create database and user
+  type: boolean
+  label: Postgres Init
+  group: General
+
+- variable: idGenerator.enabled
+  description: Install ID Generator service
+  type: boolean
+  label: ID Generator
+  group: General
+
+# ID Types & Pool
+- variable: idGenerator.appConfig.idTypesNote
+  description: "Default ID types: farmer (12 digits), household (10 digits). To add, remove, or modify ID types, switch to 'Edit YAML' and update the idGenerator.appConfig.idTypes section."
+  type: string
+  label: ID Types Configuration
+  group: ID Types & Pool
+  default: "See description — edit YAML to configure"
+
+- variable: idGenerator.appConfig.poolMinThreshold
+  description: Minimum number of available IDs in the pool before background replenishment triggers
+  type: int
+  label: Pool Minimum Threshold
+  group: ID Types & Pool
+
+- variable: idGenerator.appConfig.poolGenerationBatchSize
+  description: Number of IDs to generate per replenishment cycle
+  type: int
+  label: Pool Generation Batch Size
+  group: ID Types & Pool
+
+- variable: idGenerator.appConfig.poolCheckIntervalSeconds
+  description: Interval in seconds between pool level checks
+  type: int
+  label: Pool Check Interval (seconds)
+  group: ID Types & Pool
+
+# Image
+- variable: idGenerator.image.repository
+  description: Docker image repository for the ID Generator
+  type: string
+  label: Image Repository
+  group: Image
+
+- variable: idGenerator.image.tag
+  description: Docker image tag
+  type: string
+  label: Image Tag
+  group: Image
+
+# Scaling
+- variable: idGenerator.replicaCount
+  description: Number of replicas
+  type: int
+  label: Replica Count
+  group: Scaling
+
+- variable: idGenerator.autoscaling.enabled
+  description: Enable Horizontal Pod Autoscaler
+  type: boolean
+  label: Enable HPA
+  group: Scaling

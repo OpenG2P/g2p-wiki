@@ -1,0 +1,81 @@
+---
+description: >-
+  Turning on the Farmer Registry's sample data, the reporting views and the
+  dashboards, and the install Jobs in the order they run.
+---
+
+# Data seeding
+
+This page lists the steps and choices. What each kind of data is: [Data the registry can create](../README.md#data-the-registry-can-create) and, for all registries, [Country data & seeding](../../registry/deployment/country-data-and-seeding.md). What the reporting views and dashboards are: [Reporting and dashboards](../README.md#reporting-and-dashboards).
+
+The registry's own configuration (registers, screens, DCI templates, the binding of change requests to AWE policy keys) is always seeded by the db-seed Job. Everything below is optional, and off by default. Which data is configuration and which is sample, across Master Data and the registries: [every switch](../../registry/deployment/country-data-and-seeding.md#configuration-or-sample-every-switch).
+
+## Before you install
+
+On the **commons-services** form:
+
+* **Dataset Themes** includes `agriculture` (the default) and **Load Datasets** is on. Without them the coded dropdowns are empty.
+* **Load Sample People** is on, if you want sample data.
+
+The Farmer Registry's Jobs read Master Data through its API, with the `<release>-staff-portal` Keycloak client. That client needs read access to Master Data's `/catalogue` and `/samples`.
+
+## Sample data
+
+1. On the Farmer Registry form, turn on **Load Sample Data**. Turn on **Load Sample Images** too for profile photos.
+2. Install or upgrade.
+3. Check: the staff portal lists farmers numbered like the sample people, e.g. `FR-0007`, with lands `LAND-0007-1`.
+
+**Load Sample Data** loads:
+
+* **Sample farmers:** every one of Master Data's sample people, with the farmer fields of the registry's own overlay (lands, farm inputs, memberships, scores; a disabled farmer's disability in the Farmer Disability register). Each is one of their household's **farming members**; the household-members register holds only non-farming members, so it gets no sample rows.
+* **Livestock:** the country pack's sample animals (`packs/<country>/samples/animals.json` in [openg2p-data](https://github.com/OpenG2P/openg2p-data), taken when the image is built), as herds: per owner, one for each species, breed and livestock system, with the animals' count, on the owner's first land (`LIVESTOCK-0007-1` on `LAND-0007-1`). The Livestock Registry loads the same animals one by one, so the two agree on every sample farmer's livestock. The codes are Master Data's (`LSTK_CATTLE`, `BREED_LOCAL`). A pack without the file gives no herds. An install loaded before this change keeps its old sample herds (unrelated to the Livestock Registry's) until reinstalled.
+* **The sample approval policies** for change requests, and the **demo staff users** they name (`alex.carter`, `nina.patel`…), with the initial password **AWE Approver User Password** ([Approval policies and demo staff](../../registry/deployment/country-data-and-seeding.md#approval-policies-and-demo-staff)).
+
+{% hint style="warning" %}
+**The sample farmers are Master Data's sample people, with no fallback.** If Master Data is not reachable, or holds no geography or no sample people (**Load Sample People** off on commons-services, or a pack without samples such as `XKM`), db-seed stops with the reason in its log and the release fails. Turn on **Load Sample People** and upgrade commons-services, or turn **Load Sample Data** off.
+{% endhint %}
+
+## Reporting views
+
+On by default (**Build reporting views**). Choose the refresh interval in **Reporting data refresh** (cron, hourly by default; empty means never). Between refreshes, new farmers are not in reports.
+
+Check the `<release>-fr-reporting-views` Job completed, and the CronJob `<release>-fr-reporting-views-refresh` exists.
+
+## Dashboards
+
+The dashboards are imported into the environment's Superset at install. To load them:
+
+1. Install Superset with commons-services (**Install Superset?**).
+2. Install or upgrade the Farmer Registry.
+3. Check the `<release>-dashboards` Job's log says the dashboards were imported.
+
+In Superset, the dashboards are titled `<release> · <title>` (e.g. `fr · Land & Tenure`), on a connection named after the release. So several Farmer Registries can share the namespace's Superset, each with its own copy: [Several installs in one Superset](../../../../platform/platform-services/reporting-and-analytics/dashboards.md#several-installs-in-one-superset).
+
+If Superset was not reachable, the Job skips the import and says so. Upgrade the registry once Superset is up. To fail the install instead, set `registry.dashboards.superset.required: true` in YAML.
+
+Bringing reporting up for a country: [Setting up reporting](../../../../platform/platform-services/reporting-and-analytics/setting-up-reporting.md).
+
+## Install sequence
+
+Which Jobs an install runs, in what order and why: [Kubernetes Jobs](../../registry/deployment/README.md#kubernetes-jobs) (column **FR**). Each hook Job starts only once the one before it has succeeded, so **a failure blocks every Job after it**. In the Farmer Registry's form, these fields turn the optional Jobs on or off:
+
+| Job | Field |
+| --- | --- |
+| `<release>-db-seed` | **Enable DB Seed** (on) |
+| `<release>-registrant-auth-bootstrap`, `<release>-agent-vc-register` | Credential issuance (on) |
+| `<release>-sanity` | **Run Sanity Tests** (on) |
+| `<release>-fr-reporting-views` and the hourly refresh | **Build reporting views** (on) |
+| `<release>-dashboards` | `registry.dashboards.enabled` (on) |
+
+Two dependencies are on other releases, which Helm cannot order:
+
+* **Master Data** must be seeded before db-seed (weight 10). db-seed waits for it, then fails with a clear message.
+* **Superset** must be reachable for the dashboard import (weight 50). The Job waits, then skips.
+
+{% hint style="warning" %}
+If Superset has no dashboards after an install, check the **earlier** Jobs first. A failed reporting-views Job (weight 45) stops the dashboard import from running.
+{% endhint %}
+
+## For production
+
+Keep sample data and sample images off. Keep **Enable DB Seed** on: it also uploads the templates (on Registry Platform `0.0.0-develop.847` or older, keep **Load Templates to Object Store** on too). Details: [An empty install](../../registry/deployment/country-data-and-seeding.md#an-empty-install-for-production).

@@ -8,10 +8,8 @@ node_modules/
 
 .claude/
 
-# Generated raw mirrors — ingest regenerates these from source.
-# Keep MANIFEST.yaml (it is configuration, not generated content).
-raw/*
-!raw/MANIFEST.yaml
+# raw/ is committed: the MCP wiki content image is built from git and serves
+# these sources (read_source, citations). Ingest still replaces it wholesale.
 # Per-machine reports written by ingest jobs; regenerated on every run.
 raw/gitbook-missing-references.md
 wiki/log.md
@@ -27,8 +25,10 @@ tools/build/
 # Logs
 *.log
 
-# OS / editor metadata
+# OS / editor metadata (macOS Finder files and zip leftovers)
 .DS_Store
+__MACOSX/
+._*
 .obsidian/
 # Per-call claude CLI usage log (npm run usage)
 tools/logs/

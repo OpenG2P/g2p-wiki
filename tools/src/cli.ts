@@ -1,6 +1,5 @@
 import { ingestGitbook } from "./ingest/gitbook.js";
 import { ingestRepos } from "./ingest/repos.js";
-import { ingestGitlabRepos } from "./ingest/gitlabRepos.js";
 import { ingestSites } from "./ingest/sites.js";
 import { ingestGdrive } from "./ingest/gdrive.js";
 import { synthesiseSources } from "./synthesise/sources.js";
@@ -8,9 +7,6 @@ import { synthesiseEntities } from "./synthesise/entities.js";
 import { synthesiseCross } from "./synthesise/cross.js";
 import { lint } from "./lint.js";
 import { rebuildIndex } from "./rebuildIndex.js";
-import { backfillSourceHashes } from "./backfillSourceHashes.js";
-import { backfillSourceUrls } from "./backfillSourceUrls.js";
-import { backfillExternalRefs } from "./backfillExternalRefs.js";
 import { backfillRelatedLinks } from "./backfillRelatedLinks.js";
 import { discoverGdrive } from "./discoverGdrive.js";
 import { mirrorPlaybooks } from "./mirror/playbooks.js";
@@ -24,7 +20,7 @@ import { error } from "./util/log.js";
 
 const USAGE = `
 Usage:
-  wiki ingest <gitbook|repos|github-repos|gitlab-repos|sites|gdrive>   (repos = GitHub only)
+  wiki ingest <gitbook|repos|sites|gdrive>
   wiki synthesise <sources|entities|cross>
   wiki mirror <playbooks>
   wiki discover <gdrive>
@@ -32,9 +28,6 @@ Usage:
   wiki elicit <scan|guide|synthesise>
   wiki lint
   wiki usage [--runs N | --run ID]  (claude calls, tokens, API-equivalent cost per run)
-  wiki backfill-hashes              (one-shot — populate source_hash on legacy pages)
-  wiki backfill-source-urls         (one-shot — populate source_urls deterministically; no LLM)
-  wiki backfill-external-refs       (one-shot — populate external_refs from raw content; no LLM)
   wiki backfill-related-links       (one-shot — populate source-page \`related:\` arrays via alias matching; no LLM)
 
 Examples:
@@ -43,7 +36,6 @@ Examples:
   npx tsx src/cli.ts mirror playbooks
   npx tsx src/cli.ts synthesise entities
   npx tsx src/cli.ts discover gdrive
-  npx tsx src/cli.ts backfill-hashes
   npx tsx src/cli.ts lint
 `;
 
@@ -58,14 +50,8 @@ async function main(): Promise<void> {
 
   if (cmd === "ingest") {
     if (sub === "gitbook") return await ingestGitbook();
-    if (sub === "repos") {
-      // All OpenG2P repos now live on GitHub (Dec 2026); the GitLab source was
-      // removed from MANIFEST. `ingest gitlab-repos` still exists for ad-hoc
-      // use but is no longer part of the default repos ingest.
-      return await ingestRepos();
-    }
-    if (sub === "github-repos") return await ingestRepos();
-    if (sub === "gitlab-repos") return await ingestGitlabRepos();
+    // All OpenG2P repos are on GitHub; "github-repos" is kept as an alias.
+    if (sub === "repos" || sub === "github-repos") return await ingestRepos();
     if (sub === "sites") return await ingestSites();
     if (sub === "gdrive") return await ingestGdrive();
     error(`Unknown ingest target: ${sub}`);
@@ -106,18 +92,6 @@ async function main(): Promise<void> {
     console.log(USAGE);
     process.exitCode = 1;
     return;
-  }
-
-  if (cmd === "backfill-hashes") {
-    return await backfillSourceHashes();
-  }
-
-  if (cmd === "backfill-source-urls") {
-    return await backfillSourceUrls();
-  }
-
-  if (cmd === "backfill-external-refs") {
-    return await backfillExternalRefs();
   }
 
   if (cmd === "backfill-related-links") {

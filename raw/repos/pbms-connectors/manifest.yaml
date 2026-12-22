@@ -1,0 +1,24 @@
+name: pbms-connectors
+full_name: OpenG2P/pbms-connectors
+description: Domain Extensions for PBMS - Registry Models and Registry Connectors
+url: https://github.com/OpenG2P/pbms-connectors
+clone_url: https://github.com/OpenG2P/pbms-connectors.git
+default_branch: develop
+sha: 7449cbfac3239083c7f6e285cbc9e7b8b2c9bba5
+pulled_at: '2026-12-19T03:41:00.999Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-11-10T06:59:59Z'
+file_count: 11
+files:
+  - LICENSE
+  - README.md
+  - helm/.pre-commit-config.yaml
+  - helm/openg2p-pbms/.gitignore
+  - helm/openg2p-pbms/.helmignore
+  - helm/openg2p-pbms/Chart.yaml
+  - helm/openg2p-pbms/app-readme.md
+  - helm/openg2p-pbms/questions.own.yaml
+  - helm/openg2p-pbms/values.yaml
+  - odoo/pbms_theme_extension/controllers/__init__.py
+  - odoo/pbms_theme_extension/controllers/web_login.py

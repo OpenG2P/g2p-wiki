@@ -1,0 +1,20 @@
+name: registry-connector
+full_name: OpenG2P/registry-connector
+description: Connector for fetching and publishing data from external systems to OpenG2P Registry
+url: https://github.com/OpenG2P/registry-connector
+clone_url: https://github.com/OpenG2P/registry-connector.git
+default_branch: develop
+sha: 38332e8e5320d4651e511a123997018157d194be
+pulled_at: '2026-12-19T03:40:59.162Z'
+license: null
+language: Python
+pushed_at: '2026-12-16T19:41:44Z'
+file_count: 7
+files:
+  - README.md
+  - api/src/openg2p_connector_service/controllers/__init__.py
+  - api/src/openg2p_connector_service/controllers/connectors.py
+  - api/src/openg2p_connector_service/controllers/health.py
+  - api/src/openg2p_connector_service/controllers/metadata.py
+  - api/src/openg2p_connector_service/controllers/runs.py
+  - api/src/openg2p_connector_service/controllers/webhook.py

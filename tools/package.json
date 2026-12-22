@@ -17,7 +17,6 @@
     "mirror:playbooks": "tsx src/cli.ts mirror playbooks",
     "discover:gdrive": "tsx src/cli.ts discover gdrive",
     "index": "tsx src/cli.ts index",
-    "backfill:hashes": "tsx src/cli.ts backfill-hashes",
     "lint": "tsx src/cli.ts lint",
     "usage": "tsx src/cli.ts usage",
     "elicit:scan": "tsx src/cli.ts elicit scan",

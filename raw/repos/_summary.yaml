@@ -1,0 +1,128 @@
+org: openg2p
+pulled_at: '2026-12-19T03:41:06.777Z'
+total_repos: 169
+eligible_repos: 41
+summary:
+  - name: openg2p-packaging
+    sha: 6a27c78978fbc4f22c2599bb7d8ba94ed6c2986d
+    file_count: 2
+  - name: openg2p-deployment
+    sha: c87f82f6592fef2d8dad441ad93375b0e3cf74c6
+    file_count: 354
+  - name: openg2p-helm
+    sha: 217fc890ed215035819ea29616c435f55868a7a5
+    file_count: 2
+  - name: openg2p-fastapi-common
+    sha: 54c541345e866b884be5525b243bf96527acb150
+    file_count: 2
+  - name: openg2p-odoo-commons
+    sha: a85e8aedafec56d269d812b2ad648d83ba2f89d1
+    file_count: 11
+  - name: postgres-init
+    sha: 1205e7d68d0eeec3221c8cb80a432b09a127b821
+    file_count: 4
+  - name: keycloak-init
+    sha: 58fb55dcdab5c7117d0ab7000784de81f73cd218
+    file_count: 10
+  - name: keycloak-themes
+    sha: 4d49e41d6687af6e36b2589be900e10cec48d60a
+    file_count: 2
+  - name: consent-manager
+    sha: 727bbbc29f6a561da26576fb45db5dd6db24a6cb
+    file_count: 13
+  - name: id-generator
+    sha: 6afff1cbaabc679c371cd66b3ebd7f3211a0bd3e
+    file_count: 27
+  - name: national-social-registry
+    sha: 66e1bd9295a71edbc70bf8c778f9ea96e96da4af
+    file_count: 20
+  - name: audit-manager
+    sha: 21106840eb0f60ed7e9abb6c2eac30bcf8965172
+    file_count: 20
+  - name: awe
+    sha: 934912dbd7dae04ce5e91851973b1483228d73f5
+    file_count: 34
+  - name: farmer-registry
+    sha: e5cb02d149b674c073fe4181af9c7ef0a3efcbaa
+    file_count: 23
+  - name: g2p-insights
+    sha: f5518e6a5bede140f180a9777b587a9bbee56e31
+    file_count: 36
+  - name: registry-platform
+    sha: 144a0e725535d3f69ca51536f7ce42037c60bbf1
+    file_count: 109
+  - name: g2p-bridge
+    sha: 6abdcb4aab0b75f1cd4238de7c366d07bd7a7554
+    file_count: 17
+  - name: spar
+    sha: d47e6af33b6560e5c44d2234ab92192956b75cd3
+    file_count: 6
+  - name: openg2p-developer
+    sha: 087b35094c8ee0bcf1f95fae57d2bec2dd77386b
+    file_count: 7
+  - name: master-data-service
+    sha: 139fd47bd14d0901edbde9f9d37bda4d5f4acbfe
+    file_count: 11
+  - name: partner-management
+    sha: 59ed0264b6eb71c654c79d054b23e8ac01a9b3a3
+    file_count: 7
+  - name: pbms
+    sha: 5b5e6f76c18989b9ea034e36ef458eaea383eae0
+    file_count: 30
+  - name: versions
+    sha: e52b4ff3bce4cddb550d046e4ca092a35886c110
+    file_count: 0
+  - name: iam
+    sha: e2b8d0ca91367f6a6f852a16391fd744de2f1f4e
+    file_count: 20
+  - name: disability-registry
+    sha: 1208a6fed5d2e69fed09636406b76c92339afec5
+    file_count: 20
+  - name: g2p-bridge-connectors
+    sha: 2ff7e8ba2f3d1f7e15ca37c482383ba2e256d64b
+    file_count: 2
+  - name: mock-id-system
+    sha: e85ab9c07ee91998d4e2a1793076ccf4bdf85a08
+    file_count: 21
+  - name: verifiable-credentials
+    sha: 8b7b65438bcd400963620796ea8d1b4a20ba7a95
+    file_count: 31
+  - name: commons
+    sha: 86b31a0a5376c1d2abddc79e7f07d2807298c69b
+    file_count: 65
+  - name: staff-portal
+    sha: 5747354f14c0bc6418c963e0f64f604d2f642400
+    file_count: 17
+  - name: bene-360-api
+    sha: 08e7e34d2e0139ba148f450f70b9d677ba58a9d8
+    file_count: 2
+  - name: notifications
+    sha: f9eb6191d296cf2636bca21ecce5df4e355e2875
+    file_count: 2
+  - name: open-agri-stack
+    sha: 6a091916bfe779acf6869a86e91f706c16a3e4df
+    file_count: 9
+  - name: janai-grm
+    sha: 908c07663d30254115c76a2d2dfe096849367e6d
+    file_count: 1
+  - name: crop-sown-registry
+    sha: f7059e5512125b09922bb69085e14b6fe6a8f741
+    file_count: 9
+  - name: registry-connector
+    sha: 38332e8e5320d4651e511a123997018157d194be
+    file_count: 7
+  - name: pbms-connectors
+    sha: 7449cbfac3239083c7f6e285cbc9e7b8b2c9bba5
+    file_count: 11
+  - name: spa-registry
+    sha: 35fbdc724b1c5ce926f7ed14e2f9eb5261714607
+    file_count: 16
+  - name: agents-registry
+    sha: c031adc92e42c8c6f9817185c5bd1d03bc2f2933
+    file_count: 9
+  - name: live-stock-registry
+    sha: 56131814adb9018cf18363925925a5fef374091a
+    file_count: 9
+  - name: catalogue-customisations
+    sha: ac1796f1e8307e8c2cc5234fd732405409059521
+    file_count: 3

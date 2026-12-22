@@ -1,0 +1,129 @@
+name: registry-platform
+full_name: OpenG2P/registry-platform
+description: Core libraries, APIs and installation artifacts of OpenG2P Gen2 registry platform
+url: https://github.com/OpenG2P/registry-platform
+clone_url: https://github.com/OpenG2P/registry-platform.git
+default_branch: develop
+sha: 144a0e725535d3f69ca51536f7ce42037c60bbf1
+pulled_at: '2026-12-19T03:40:21.595Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-12-19T02:40:01Z'
+file_count: 109
+files:
+  - LICENSE
+  - apis/docs/openapi/openapi-agent-portal.json
+  - apis/docs/openapi/openapi-bene-portal.json
+  - apis/docs/openapi/openapi-partner.json
+  - apis/docs/openapi/openapi-staff-portal.json
+  - apis/openg2p-registry-agent-portal-api/src/openg2p_registry_agent_portal_api/controllers/__init__.py
+  - apis/openg2p-registry-agent-portal-api/src/openg2p_registry_agent_portal_api/controllers/vc_issuance_controller.py
+  - >-
+    apis/openg2p-registry-agent-portal-api/src/openg2p_registry_agent_portal_api/controllers/vc_verification_controller.py
+  - apis/openg2p-registry-bene-api/src/openg2p_registry_bene_api/controllers/__init__.py
+  - apis/openg2p-registry-bene-api/src/openg2p_registry_bene_api/controllers/application_controller.py
+  - apis/openg2p-registry-bene-api/src/openg2p_registry_bene_api/controllers/register_controller.py
+  - apis/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/__init__.py
+  - >-
+    apis/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/g2p_activity_partner_controller.py
+  - apis/openg2p-registry-partner-api/src/openg2p_registry_partner_api/ingestion/controllers/g2p_ingest_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/__init__.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_activity_controller.py
+  - >-
+    apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_awe_policy_configuration_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_awe_proxy_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_awe_webhook_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_change_request_core_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_completion_score_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_data_model_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_data_scope_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_document_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_ingestion_configuration_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_ingestion_data_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_intake_form_data_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_intake_form_metadata_controller.py
+  - >-
+    apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_outgestion_configuration_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_outgestion_data_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_register_change_request_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_register_data_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_register_metadata_controller.py
+  - >-
+    apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_register_section_metadata_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_register_tab_metadata_controller.py
+  - >-
+    apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_registrant_authentication_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_registry_configuration_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_registry_language_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_registry_theme_controller.py
+  - >-
+    apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_score_contributing_attribute_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_score_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_score_definition_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_verification_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/input_mechanism_data_controller.py
+  - apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/input_mechanism_metadata_controller.py
+  - helm/openg2p-registry/.gitignore
+  - helm/openg2p-registry/.helmignore
+  - helm/openg2p-registry/Chart.yaml
+  - helm/openg2p-registry/app-readme.md
+  - helm/openg2p-registry/files/iam-registration/agent-payload.json
+  - helm/openg2p-registry/files/iam-registration/payload.json
+  - helm/openg2p-registry/questions.yaml
+  - helm/openg2p-registry/templates/_helpers.tpl
+  - helm/openg2p-registry/templates/_validate.tpl
+  - helm/openg2p-registry/templates/activity-samples/job.yaml
+  - helm/openg2p-registry/templates/agent-portal-api/credential-config-register.yaml
+  - helm/openg2p-registry/templates/agent-portal-api/deployment.yaml
+  - helm/openg2p-registry/templates/agent-portal-api/gateway.yaml
+  - helm/openg2p-registry/templates/agent-portal-api/hpa.yaml
+  - helm/openg2p-registry/templates/agent-portal-api/registrant-auth-bootstrap.yaml
+  - helm/openg2p-registry/templates/agent-portal-api/registrant-auth-key-rbac.yaml
+  - helm/openg2p-registry/templates/agent-portal-api/service.yaml
+  - helm/openg2p-registry/templates/agent-portal-api/serviceaccount.yaml
+  - helm/openg2p-registry/templates/agent-portal-api/virtualservice.yaml
+  - helm/openg2p-registry/templates/agent-ui/deployment.yaml
+  - helm/openg2p-registry/templates/agent-ui/gateway.yaml
+  - helm/openg2p-registry/templates/agent-ui/hpa.yaml
+  - helm/openg2p-registry/templates/agent-ui/service.yaml
+  - helm/openg2p-registry/templates/agent-ui/serviceaccount.yaml
+  - helm/openg2p-registry/templates/agent-ui/virtualservice.yaml
+  - helm/openg2p-registry/templates/awe-callback-hmac-secret.yaml
+  - helm/openg2p-registry/templates/bene-api/deployment.yaml
+  - helm/openg2p-registry/templates/bene-api/gateway.yaml
+  - helm/openg2p-registry/templates/bene-api/hpa.yaml
+  - helm/openg2p-registry/templates/bene-api/service.yaml
+  - helm/openg2p-registry/templates/bene-api/serviceaccount.yaml
+  - helm/openg2p-registry/templates/bene-api/virtualservice.yaml
+  - helm/openg2p-registry/templates/celery-beat/deployment.yaml
+  - helm/openg2p-registry/templates/celery-beat/serviceaccount.yaml
+  - helm/openg2p-registry/templates/celery-worker/deployment.yaml
+  - helm/openg2p-registry/templates/celery-worker/serviceaccount.yaml
+  - helm/openg2p-registry/templates/dashboards/job.yaml
+  - helm/openg2p-registry/templates/dashboards/service-account-secret.yaml
+  - helm/openg2p-registry/templates/db-seed/job.yaml
+  - helm/openg2p-registry/templates/iam-register/configmap.yaml
+  - helm/openg2p-registry/templates/iam-register/job.yaml
+  - helm/openg2p-registry/templates/partner-api/deployment.yaml
+  - helm/openg2p-registry/templates/partner-api/gateway.yaml
+  - helm/openg2p-registry/templates/partner-api/hpa.yaml
+  - helm/openg2p-registry/templates/partner-api/service.yaml
+  - helm/openg2p-registry/templates/partner-api/serviceaccount.yaml
+  - helm/openg2p-registry/templates/partner-api/virtualservice.yaml
+  - helm/openg2p-registry/templates/sanity/data-seed-job.yaml
+  - helm/openg2p-registry/templates/sanity/pm-seed-job.yaml
+  - helm/openg2p-registry/templates/sanity/test-job.yaml
+  - helm/openg2p-registry/templates/staff-api/deployment.yaml
+  - helm/openg2p-registry/templates/staff-api/gateway.yaml
+  - helm/openg2p-registry/templates/staff-api/hpa.yaml
+  - helm/openg2p-registry/templates/staff-api/service.yaml
+  - helm/openg2p-registry/templates/staff-api/serviceaccount.yaml
+  - helm/openg2p-registry/templates/staff-api/virtualservice.yaml
+  - helm/openg2p-registry/templates/staff-ui/deployment.yaml
+  - helm/openg2p-registry/templates/staff-ui/gateway.yaml
+  - helm/openg2p-registry/templates/staff-ui/hpa.yaml
+  - helm/openg2p-registry/templates/staff-ui/service.yaml
+  - helm/openg2p-registry/templates/staff-ui/serviceaccount.yaml
+  - helm/openg2p-registry/templates/staff-ui/virtualservice.yaml
+  - helm/openg2p-registry/templates/validate.yaml
+  - helm/openg2p-registry/values.yaml

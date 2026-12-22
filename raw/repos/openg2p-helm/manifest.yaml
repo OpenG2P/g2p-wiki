@@ -1,0 +1,15 @@
+name: openg2p-helm
+full_name: OpenG2P/openg2p-helm
+description: Contains published Helm charts used for deployment
+url: https://github.com/OpenG2P/openg2p-helm
+clone_url: https://github.com/OpenG2P/openg2p-helm.git
+default_branch: gh-pages
+sha: 217fc890ed215035819ea29616c435f55868a7a5
+pulled_at: '2026-12-19T03:39:43.295Z'
+license: Mozilla Public License 2.0
+language: Shell
+pushed_at: '2026-12-19T02:52:49Z'
+file_count: 2
+files:
+  - LICENSE
+  - README.md

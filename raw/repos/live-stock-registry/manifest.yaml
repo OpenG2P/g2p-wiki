@@ -1,0 +1,22 @@
+name: live-stock-registry
+full_name: OpenG2P/live-stock-registry
+description: Live Stock Registry for Agri Stack
+url: https://github.com/OpenG2P/live-stock-registry
+clone_url: https://github.com/OpenG2P/live-stock-registry.git
+default_branch: develop
+sha: 56131814adb9018cf18363925925a5fef374091a
+pulled_at: '2026-12-19T03:41:05.501Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-12-19T02:47:31Z'
+file_count: 9
+files:
+  - LICENSE
+  - README.md
+  - helm/openg2p-livestock-registry/.helmignore
+  - helm/openg2p-livestock-registry/Chart.yaml
+  - helm/openg2p-livestock-registry/app-readme.md
+  - helm/openg2p-livestock-registry/files/lsr-dashboards.zip
+  - helm/openg2p-livestock-registry/questions.own.yaml
+  - helm/openg2p-livestock-registry/templates/dashboard-bundle-configmap.yaml
+  - helm/openg2p-livestock-registry/values.yaml

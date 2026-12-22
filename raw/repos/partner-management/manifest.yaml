@@ -1,0 +1,20 @@
+name: partner-management
+full_name: OpenG2P/partner-management
+description: Partner key management service with UI
+url: https://github.com/OpenG2P/partner-management
+clone_url: https://github.com/OpenG2P/partner-management.git
+default_branch: develop
+sha: 59ed0264b6eb71c654c79d054b23e8ac01a9b3a3
+pulled_at: '2026-12-19T03:40:30.187Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-12-13T02:13:30Z'
+file_count: 7
+files:
+  - LICENSE
+  - README.md
+  - core/api/src/openg2p_partner_management_api/controllers/__init__.py
+  - core/api/src/openg2p_partner_management_api/controllers/admin_partner_controller.py
+  - core/api/src/openg2p_partner_management_api/controllers/admin_request_controller.py
+  - core/api/src/openg2p_partner_management_api/controllers/key_fetch_controller.py
+  - core/api/src/openg2p_partner_management_api/controllers/policy_fetch_controller.py

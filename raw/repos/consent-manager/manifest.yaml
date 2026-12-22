@@ -1,0 +1,26 @@
+name: consent-manager
+full_name: OpenG2P/consent-manager
+description: Consent Management system
+url: https://github.com/OpenG2P/consent-manager
+clone_url: https://github.com/OpenG2P/consent-manager.git
+default_branch: develop
+sha: 727bbbc29f6a561da26576fb45db5dd6db24a6cb
+pulled_at: '2026-12-19T03:39:53.016Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-12-13T02:11:57Z'
+file_count: 13
+files:
+  - LICENSE
+  - README.md
+  - backend/src/openg2p_consent_manager/controllers/__init__.py
+  - backend/src/openg2p_consent_manager/controllers/assisted_views.py
+  - backend/src/openg2p_consent_manager/controllers/consent_verification_controller.py
+  - backend/src/openg2p_consent_manager/controllers/decisions_controller.py
+  - backend/src/openg2p_consent_manager/controllers/lifecycle_controller.py
+  - backend/src/openg2p_consent_manager/controllers/partner_portal_controller.py
+  - backend/src/openg2p_consent_manager/controllers/staff_consent_controller.py
+  - backend/src/openg2p_consent_manager/controllers/subject_controller.py
+  - backend/src/openg2p_consent_manager/controllers/verification_controller.py
+  - backend/src/openg2p_consent_manager/controllers/wellknown_controller.py
+  - docker-compose.yml

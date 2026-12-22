@@ -1,0 +1,22 @@
+name: open-agri-stack
+full_name: OpenG2P/open-agri-stack
+description: 'Agri Stack bundle '
+url: https://github.com/OpenG2P/open-agri-stack
+clone_url: https://github.com/OpenG2P/open-agri-stack.git
+default_branch: develop
+sha: 6a091916bfe779acf6869a86e91f706c16a3e4df
+pulled_at: '2026-12-19T03:40:54.725Z'
+license: Mozilla Public License 2.0
+language: Python
+pushed_at: '2026-12-17T09:51:22Z'
+file_count: 9
+files:
+  - LICENSE
+  - README.md
+  - composite/backend/src/openg2p_agri_composite/controllers/__init__.py
+  - composite/backend/src/openg2p_agri_composite/controllers/admin_controller.py
+  - composite/backend/src/openg2p_agri_composite/controllers/api_docs.py
+  - composite/backend/src/openg2p_agri_composite/controllers/consent_template_controller.py
+  - composite/backend/src/openg2p_agri_composite/controllers/jwks_controller.py
+  - composite/backend/src/openg2p_agri_composite/controllers/use_case_controller.py
+  - composite/docs/openapi/openapi-composite.json

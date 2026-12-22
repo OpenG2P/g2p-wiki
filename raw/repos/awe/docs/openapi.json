@@ -1,0 +1,5808 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenG2P Approval Workflow Engine",
+    "description": "Generic, configurable multi-stage approval workflow engine for OpenG2P modules. Caller services post artifacts; AWE resolves stages and approvers, then notifies the caller via signed webhook callbacks when state changes.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/v1/awe/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health / readiness probe",
+        "operationId": "health_v1_awe_health_get",
+        "responses": {
+          "200": {
+            "description": "Service is ready.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Health probe failed to reach the database.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-006",
+                      "message": "Database health check failed"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/version": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Service version + build metadata",
+        "operationId": "version_v1_awe_version_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/config": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Effective non-sensitive configuration",
+        "operationId": "config_view_v1_awe_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/policies": {
+      "get": {
+        "tags": [
+          "policies"
+        ],
+        "summary": "List policies (newest version of each policy_key)",
+        "operationId": "list_policies_v1_awe_policies_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PolicyOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Policies V1 Awe Policies Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks `AWE_VIEWER` or `AWE_ADMIN` role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_VIEWER or AWE_ADMIN role"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "policies"
+        ],
+        "summary": "Create the first draft of a new policy",
+        "operationId": "create_policy_v1_awe_policies_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks the `AWE_ADMIN` role required for this mutation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_ADMIN role"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Policy version conflict \u2014 typically a duplicate `policy_key` on create, or attempting to edit/activate a version in the wrong status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-002",
+                      "message": "policy_key 'registry.cr.v1' already exists (latest v3)"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/awe/policies/{policy_key}/versions": {
+      "get": {
+        "tags": [
+          "policies"
+        ],
+        "summary": "List all versions of a policy_key",
+        "operationId": "list_versions_v1_awe_policies__policy_key__versions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "policy_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Policy Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PolicyVersionOut"
+                  },
+                  "title": "Response List Versions V1 Awe Policies  Policy Key  Versions Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks `AWE_VIEWER` or `AWE_ADMIN` role.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_VIEWER or AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching policy / policy version exists.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-001",
+                      "message": "Policy 'registry.cr.v1' not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/policies/{policy_key}/versions/{version}": {
+      "get": {
+        "tags": [
+          "policies"
+        ],
+        "summary": "Fetch a specific policy version with stages and rules",
+        "operationId": "get_version_v1_awe_policies__policy_key__versions__version__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "policy_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Policy Key"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks `AWE_VIEWER` or `AWE_ADMIN` role.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_VIEWER or AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching policy / policy version exists.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-001",
+                      "message": "Policy 'registry.cr.v1' not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "policies"
+        ],
+        "summary": "Edit a draft version in place (drafts only)",
+        "operationId": "edit_draft_v1_awe_policies__policy_key__versions__version__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "policy_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Policy Key"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks the `AWE_ADMIN` role required for this mutation.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Policy body violates a structural rule (e.g. URL/body key mismatch).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-010",
+                      "message": "policy_key in body must match URL"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching policy / policy version exists.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-001",
+                      "message": "Policy 'registry.cr.v1' not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Resource is in a state that disallows this transition. Examples: request is already in a terminal state (`approved`/`rejected`/`cancelled`); task is not `open`/`claimed`; policy version is not `draft` for editing; delivery has already succeeded.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-007",
+                      "message": "Request is in terminal state 'approved' \u2014 cannot cancel"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/policies/{policy_key}": {
+      "put": {
+        "tags": [
+          "policies"
+        ],
+        "summary": "Add a new draft version under an existing policy_key",
+        "operationId": "add_version_v1_awe_policies__policy_key__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "policy_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Policy Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks the `AWE_ADMIN` role required for this mutation.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Policy body violates a structural rule (e.g. URL/body key mismatch).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-010",
+                      "message": "policy_key in body must match URL"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching policy / policy version exists.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-001",
+                      "message": "Policy 'registry.cr.v1' not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/policies/{policy_key}/versions/{version}/activate": {
+      "post": {
+        "tags": [
+          "policies"
+        ],
+        "summary": "Activate a specific version (archives the previously active one)",
+        "operationId": "activate_v1_awe_policies__policy_key__versions__version__activate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "policy_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Policy Key"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks the `AWE_ADMIN` role required for this mutation.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching policy / policy version exists.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-001",
+                      "message": "Policy 'registry.cr.v1' not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/policies/{policy_key}/versions/{version}/deactivate": {
+      "post": {
+        "tags": [
+          "policies"
+        ],
+        "summary": "Archive an active version without activating a replacement. New POST /requests for this policy_key will fail with AWE-001 until another version is activated; in-flight requests continue.",
+        "operationId": "deactivate_v1_awe_policies__policy_key__versions__version__deactivate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "policy_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Policy Key"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks the `AWE_ADMIN` role required for this mutation.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching policy / policy version exists.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-001",
+                      "message": "Policy 'registry.cr.v1' not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Resource is in a state that disallows this transition. Examples: request is already in a terminal state (`approved`/`rejected`/`cancelled`); task is not `open`/`claimed`; policy version is not `draft` for editing; delivery has already succeeded.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-007",
+                      "message": "Request is in terminal state 'approved' \u2014 cannot cancel"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/policies/{policy_key}/versions/{version}/simulate": {
+      "post": {
+        "tags": [
+          "policies"
+        ],
+        "summary": "Resolve approvers for a sample context \u2014 no DB writes",
+        "operationId": "simulate_v1_awe_policies__policy_key__versions__version__simulate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "policy_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Policy Key"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulateResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks `AWE_VIEWER` or `AWE_ADMIN` role.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_VIEWER or AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching policy / policy version exists.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-001",
+                      "message": "Policy 'registry.cr.v1' not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "An approver-resolution rule's upstream call failed (Keycloak admin API, HTTP resolver, etc.).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-007",
+                      "message": "Keycloak role lookup failed: connection timed out"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/requests": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Create an approval request for a caller-owned artifact",
+        "operationId": "create_request_v1_awe_requests_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRequestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateRequestOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Engine refused to start the request (e.g. malformed context).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-007",
+                      "message": "Engine could not start request"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Policy key has no version in `active` status \u2014 no flow can be started for it.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-001",
+                      "message": "No active policy for 'registry.cr.v1'"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Search requests by artifact reference and/or status",
+        "operationId": "search_requests_v1_awe_requests_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "artifact_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artifact Type"
+            }
+          },
+          {
+            "name": "artifact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artifact Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RequestOut"
+                  },
+                  "title": "Response Search Requests V1 Awe Requests Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/requests/{request_id}": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Fetch an approval request by id",
+        "operationId": "get_request_v1_awe_requests__request_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No approval request with the given id.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-003",
+                      "message": "Request not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/requests/{request_id}/cancel": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Cancel an in-flight approval request (admin only)",
+        "operationId": "cancel_request_v1_awe_requests__request_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks the `AWE_ADMIN` role required for this mutation.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No approval request with the given id.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-003",
+                      "message": "Request not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Resource is in a state that disallows this transition. Examples: request is already in a terminal state (`approved`/`rejected`/`cancelled`); task is not `open`/`claimed`; policy version is not `draft` for editing; delivery has already succeeded.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-007",
+                      "message": "Request is in terminal state 'approved' \u2014 cannot cancel"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/requests/{request_id}/events": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Timeline of every event for a request (audit log)",
+        "operationId": "request_events_v1_awe_requests__request_id__events_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventOut"
+                  },
+                  "title": "Response Request Events V1 Awe Requests  Request Id  Events Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/tasks/stats": {
+      "get": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Task counts for the logged-in user, grouped by artifact type",
+        "operationId": "task_stats_v1_awe_tasks_stats_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "policy_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Count only tasks of these policies. Repeat to pass several.",
+              "title": "Policy Key"
+            },
+            "description": "Count only tasks of these policies. Repeat to pass several."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskStatsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/tasks": {
+      "get": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "List tasks \u2014 paginated, by assignee (default = me) and/or by request_id",
+        "operationId": "list_tasks_v1_awe_tasks_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assignee",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by assignee. Default `me` resolves to `preferred_username`, then `username`, then `sub`. `*` returns every completed task, plus open tasks assigned to the caller. Pass `status` to list every task in that status.",
+              "default": "me",
+              "title": "Assignee"
+            },
+            "description": "Filter by assignee. Default `me` resolves to `preferred_username`, then `username`, then `sub`. `*` returns every completed task, plus open tasks assigned to the caller. Pass `status` to list every task in that status."
+          },
+          {
+            "name": "request_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Request Id"
+            }
+          },
+          {
+            "name": "task_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One task, e.g. to check it belongs to the caller's policies before acting on it.",
+              "title": "Task Id"
+            },
+            "description": "One task, e.g. to check it belongs to the caller's policies before acting on it."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "artifact_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artifact Type"
+            }
+          },
+          {
+            "name": "policy_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only tasks of these policies. Repeat to pass several.",
+              "title": "Policy Key"
+            },
+            "description": "Only tasks of these policies. Repeat to pass several."
+          },
+          {
+            "name": "search_text",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive substring match against task search_text.",
+              "title": "Search Text"
+            },
+            "description": "Case-insensitive substring match against task search_text."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedTasksOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/tasks/{task_id}/claim": {
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Claim a task (intent-to-act marker; not required for decision)",
+        "operationId": "claim_task_v1_awe_tasks__task_id__claim_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Task is not assigned to the caller and the caller is not an admin.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Task is not assigned to you"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No task with the given id.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-004",
+                      "message": "Task not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Resource is in a state that disallows this transition. Examples: request is already in a terminal state (`approved`/`rejected`/`cancelled`); task is not `open`/`claimed`; policy version is not `draft` for editing; delivery has already succeeded.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-007",
+                      "message": "Request is in terminal state 'approved' \u2014 cannot cancel"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/tasks/{task_id}/decision": {
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Record a decision (approve / reject / abstain) on a task",
+        "operationId": "decide_v1_awe_tasks__task_id__decision_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Task is not assigned to the caller and the caller is not an admin.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Task is not assigned to you"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No approval request with the given id.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-003",
+                      "message": "Request not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Resource is in a state that disallows this transition. Examples: request is already in a terminal state (`approved`/`rejected`/`cancelled`); task is not `open`/`claimed`; policy version is not `draft` for editing; delivery has already succeeded.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-007",
+                      "message": "Request is in terminal state 'approved' \u2014 cannot cancel"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/tasks/{task_id}/reassign": {
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Reassign an open task to a different user (admin only)",
+        "operationId": "reassign_v1_awe_tasks__task_id__reassign_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReassignTaskIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks the `AWE_ADMIN` role required for this mutation.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No approval request with the given id.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-003",
+                      "message": "Request not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Resource is in a state that disallows this transition. Examples: request is already in a terminal state (`approved`/`rejected`/`cancelled`); task is not `open`/`claimed`; policy version is not `draft` for editing; delivery has already succeeded.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-007",
+                      "message": "Request is in terminal state 'approved' \u2014 cannot cancel"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/admin/deliveries": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List webhook deliveries \u2014 filter by status / request",
+        "operationId": "list_deliveries_v1_awe_admin_deliveries_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Request Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeliveryOut"
+                  },
+                  "title": "Response List Deliveries V1 Awe Admin Deliveries Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks `AWE_VIEWER` or `AWE_ADMIN` role.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_VIEWER or AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/admin/deliveries/{delivery_id}/retry": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Manually re-queue a delivery (resets attempts, fires on next dispatcher tick)",
+        "operationId": "retry_delivery_v1_awe_admin_deliveries__delivery_id__retry_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "delivery_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Delivery Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks the `AWE_ADMIN` role required for this mutation.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No webhook delivery with the given id.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-007",
+                      "message": "Delivery not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Resource is in a state that disallows this transition. Examples: request is already in a terminal state (`approved`/`rejected`/`cancelled`); task is not `open`/`claimed`; policy version is not `draft` for editing; delivery has already succeeded.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-007",
+                      "message": "Request is in terminal state 'approved' \u2014 cannot cancel"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/admin/audit": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Browse the audit trail of admin / ops actions \u2014 filter by actor, action, resource, or date range",
+        "operationId": "list_audit_v1_awe_admin_audit_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "name": "resource_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resource Type"
+            }
+          },
+          {
+            "name": "resource_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resource Id"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only return rows with occurred_at >= this (ISO 8601).",
+              "title": "Since"
+            },
+            "description": "Only return rows with occurred_at >= this (ISO 8601)."
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only return rows with occurred_at <  this (ISO 8601).",
+              "title": "Until"
+            },
+            "description": "Only return rows with occurred_at <  this (ISO 8601)."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditActionOut"
+                  },
+                  "title": "Response List Audit V1 Awe Admin Audit Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks `AWE_VIEWER` or `AWE_ADMIN` role.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_VIEWER or AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/admin/keycloak/users": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Search Keycloak users for policy rule pickers",
+        "operationId": "list_keycloak_users_v1_awe_admin_keycloak_users_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional search string (username, email, first/last name).",
+              "title": "Q"
+            },
+            "description": "Optional search string (username, email, first/last name)."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KeycloakUserOut"
+                  },
+                  "title": "Response List Keycloak Users V1 Awe Admin Keycloak Users Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks `AWE_VIEWER` or `AWE_ADMIN` role.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_VIEWER or AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/admin/keycloak/clients": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Keycloak clients for client-role pickers",
+        "operationId": "list_keycloak_clients_v1_awe_admin_keycloak_clients_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KeycloakClientOut"
+                  },
+                  "title": "Response List Keycloak Clients V1 Awe Admin Keycloak Clients Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks `AWE_VIEWER` or `AWE_ADMIN` role.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_VIEWER or AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/admin/keycloak/roles": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Keycloak realm or client roles for policy rule pickers",
+        "operationId": "list_keycloak_roles_v1_awe_admin_keycloak_roles_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "client",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "clientId for client roles; omit for realm roles.",
+              "title": "Client"
+            },
+            "description": "clientId for client roles; omit for realm roles."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional filter on role name.",
+              "title": "Q"
+            },
+            "description": "Optional filter on role name."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KeycloakRoleOut"
+                  },
+                  "title": "Response List Keycloak Roles V1 Awe Admin Keycloak Roles Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks `AWE_VIEWER` or `AWE_ADMIN` role.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_VIEWER or AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/admin/keycloak/groups": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Search Keycloak groups for policy rule pickers",
+        "operationId": "list_keycloak_groups_v1_awe_admin_keycloak_groups_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional search string (group name or path).",
+              "title": "Q"
+            },
+            "description": "Optional search string (group name or path)."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KeycloakGroupOut"
+                  },
+                  "title": "Response List Keycloak Groups V1 Awe Admin Keycloak Groups Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks `AWE_VIEWER` or `AWE_ADMIN` role.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_VIEWER or AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/delegations": {
+      "get": {
+        "tags": [
+          "delegations"
+        ],
+        "summary": "List delegations \u2014 filter by user",
+        "operationId": "list_delegations_v1_awe_delegations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DelegationOut"
+                  },
+                  "title": "Response List Delegations V1 Awe Delegations Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks `AWE_VIEWER` or `AWE_ADMIN` role.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_VIEWER or AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "delegations"
+        ],
+        "summary": "Create a delegation window (admin only)",
+        "operationId": "create_delegation_v1_awe_delegations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DelegationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DelegationOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks the `AWE_ADMIN` role required for this mutation.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/awe/delegations/{delegation_id}": {
+      "delete": {
+        "tags": [
+          "delegations"
+        ],
+        "summary": "Delete a delegation (admin only)",
+        "operationId": "delete_delegation_v1_awe_delegations__delegation_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "delegation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Delegation Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Bearer token missing, malformed, or fails signature/expiry checks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Invalid or missing bearer token"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Token is valid but lacks the `AWE_ADMIN` role required for this mutation.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-008",
+                      "message": "Caller lacks AWE_ADMIN role"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No delegation with the given id.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "openg2p.awe",
+                  "version": "1.0",
+                  "responsetime": "2026-04-23T10:00:00.000Z",
+                  "errors": [
+                    {
+                      "errorCode": "AWE-004",
+                      "message": "Delegation not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "approval-event": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Approval workflow state change",
+        "description": "Sent by AWE to the caller's `callback_url` whenever a status-changing event occurs on an approval request \u2014 `request_created`, `stage_started`, `stage_completed`, `request_approved`, `request_rejected`, `request_cancelled`, or `task_expired`.\n\n**Signature scheme**: `X-Approval-Signature` is `sha256=` + HMAC-SHA256 over `<X-Approval-Timestamp>.<raw body>` using the per-caller shared secret. The caller must verify the signature, dedup on `X-Approval-Event-Id`, and return any 2xx within the configured timeout (default 10s). Non-2xx triggers retries on the schedule documented in functional-specifications (1m \u2192 5m \u2192 15m \u2192 1h \u2192 6h, ~27h total).",
+        "operationId": "approval_callbackapproval_event_post",
+        "parameters": [
+          {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X-Approval-Event-Id"
+            },
+            "name": "X-Approval-Event-Id",
+            "in": "header"
+          },
+          {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X-Approval-Timestamp"
+            },
+            "name": "X-Approval-Timestamp",
+            "in": "header"
+          },
+          {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X-Approval-Signature"
+            },
+            "name": "X-Approval-Signature",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookEvent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApproverRuleIn": {
+        "properties": {
+          "rule_type": {
+            "type": "string",
+            "title": "Rule Type",
+            "examples": [
+              "role"
+            ]
+          },
+          "rule_value": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Rule Value",
+            "examples": [
+              {
+                "role": "district-officer"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "'approver' counts toward stage completion; 'observer' gets a comment-only task.",
+            "default": "approver"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required",
+            "description": "If true, every user resolved by this rule must approve (overrides quorum).",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_type",
+          "rule_value"
+        ],
+        "title": "ApproverRuleIn"
+      },
+      "ApproverRuleOut": {
+        "properties": {
+          "rule_type": {
+            "type": "string",
+            "title": "Rule Type",
+            "examples": [
+              "role"
+            ]
+          },
+          "rule_value": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Rule Value",
+            "examples": [
+              {
+                "role": "district-officer"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "'approver' counts toward stage completion; 'observer' gets a comment-only task.",
+            "default": "approver"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required",
+            "description": "If true, every user resolved by this rule must approve (overrides quorum).",
+            "default": false
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_type",
+          "rule_value",
+          "id"
+        ],
+        "title": "ApproverRuleOut"
+      },
+      "AuditActionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "actor_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Email"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "resource_type": {
+            "type": "string",
+            "title": "Resource Type"
+          },
+          "resource_id": {
+            "type": "string",
+            "title": "Resource Id"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "after": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "metadata_": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "occurred_at",
+          "actor",
+          "action",
+          "resource_type",
+          "resource_id"
+        ],
+        "title": "AuditActionOut"
+      },
+      "CancelRequest": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor"
+          }
+        },
+        "type": "object",
+        "title": "CancelRequest"
+      },
+      "CreateRequestIn": {
+        "properties": {
+          "policy_key": {
+            "type": "string",
+            "title": "Policy Key",
+            "examples": [
+              "registry.change_request.v1"
+            ]
+          },
+          "artifact_type": {
+            "type": "string",
+            "title": "Artifact Type",
+            "examples": [
+              "registry.change_request"
+            ]
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id",
+            "examples": [
+              "cr-42"
+            ]
+          },
+          "context": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Context",
+            "examples": [
+              {
+                "amount": 15000,
+                "district": "D1"
+              }
+            ]
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callback Url",
+            "examples": [
+              "https://registry/internal/approval-callbacks"
+            ]
+          },
+          "callback_secret_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callback Secret Id"
+          },
+          "requester": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requester",
+            "examples": [
+              "u-alice"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "policy_key",
+          "artifact_type",
+          "artifact_id"
+        ],
+        "title": "CreateRequestIn"
+      },
+      "CreateRequestOut": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "current_stage_order": {
+            "type": "integer",
+            "title": "Current Stage Order"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/TaskOut"
+            },
+            "type": "array",
+            "title": "Tasks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "status",
+          "current_stage_order"
+        ],
+        "title": "CreateRequestOut"
+      },
+      "DecisionIn": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "title": "Action",
+            "examples": [
+              "approve"
+            ]
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "attachments_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attachments Ref"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "DecisionIn"
+      },
+      "DecisionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "task_id": {
+            "type": "string",
+            "title": "Task Id"
+          },
+          "stage_order": {
+            "type": "integer",
+            "title": "Stage Order"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "attachments_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attachments Ref"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "request_id",
+          "task_id",
+          "stage_order",
+          "actor",
+          "action",
+          "created_at"
+        ],
+        "title": "DecisionOut"
+      },
+      "DelegationCreate": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "User Id",
+            "examples": [
+              "u-alice"
+            ]
+          },
+          "delegate_to": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Delegate To",
+            "examples": [
+              "u-bob"
+            ]
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "delegate_to",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "DelegationCreate"
+      },
+      "DelegationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "delegate_to": {
+            "type": "string",
+            "title": "Delegate To"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "delegate_to",
+          "starts_at",
+          "ends_at",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "DelegationOut"
+      },
+      "DeliveryOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "attempt": {
+            "type": "integer",
+            "title": "Attempt"
+          },
+          "next_attempt_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Next Attempt At"
+          },
+          "last_attempt_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Attempt At"
+          },
+          "last_status_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Status Code"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "event_id",
+          "request_id",
+          "event_type",
+          "url",
+          "status",
+          "attempt",
+          "next_attempt_at",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "DeliveryOut"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "errorCode": {
+            "type": "string",
+            "title": "Errorcode",
+            "description": "OpenG2P-assigned error code. AWE catalog: `AWE-001` (policy not found), `AWE-002` (policy conflict / version clash), `AWE-003` (request not found), `AWE-004` (task not found), `AWE-005` (service not ready \u2014 startup incomplete), `AWE-006` (database health check failed), `AWE-007` (invalid state transition), `AWE-008` (unauthorized / forbidden), `AWE-009` (idempotency key conflict with different payload), `AWE-010` (validation \u2014 bad policy definition).",
+            "examples": [
+              "AWE-003"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "examples": [
+              "Approval request not found"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "errorCode",
+          "message"
+        ],
+        "title": "ErrorDetail"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "default": "openg2p.awe",
+            "examples": [
+              "openg2p.awe"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "default": "1.0",
+            "examples": [
+              "1.0"
+            ]
+          },
+          "responsetime": {
+            "type": "string",
+            "title": "Responsetime",
+            "examples": [
+              "2026-04-23T10:00:00.000Z"
+            ]
+          },
+          "response": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "responsetime",
+          "errors"
+        ],
+        "title": "ErrorResponse"
+      },
+      "EventOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "request_id",
+          "event_type",
+          "payload",
+          "created_at"
+        ],
+        "title": "EventOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthPayload": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "examples": [
+              "UP"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "HealthPayload"
+      },
+      "HealthResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "default": "openg2p.awe",
+            "examples": [
+              "openg2p.awe"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "default": "1.0",
+            "examples": [
+              "1.0"
+            ]
+          },
+          "responsetime": {
+            "type": "string",
+            "title": "Responsetime",
+            "examples": [
+              "2026-04-23T10:00:00.000Z"
+            ]
+          },
+          "response": {
+            "$ref": "#/components/schemas/HealthPayload"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "responsetime",
+          "response"
+        ],
+        "title": "HealthResponse"
+      },
+      "KeycloakClientOut": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id",
+          "name"
+        ],
+        "title": "KeycloakClientOut"
+      },
+      "KeycloakGroupOut": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "name"
+        ],
+        "title": "KeycloakGroupOut"
+      },
+      "KeycloakRoleOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "client": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client",
+            "description": "clientId when this is a client role; null for realm roles."
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "KeycloakRoleOut"
+      },
+      "KeycloakUserOut": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "description": "Task assignee id (preferred_username)"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "username"
+        ],
+        "title": "KeycloakUserOut"
+      },
+      "PagedTasksOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TaskOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size",
+          "pages"
+        ],
+        "title": "PagedTasksOut"
+      },
+      "PolicyCreate": {
+        "properties": {
+          "policy_key": {
+            "type": "string",
+            "title": "Policy Key",
+            "examples": [
+              "registry.change_request.v1"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Registry CR approval"
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "artifact_type": {
+            "type": "string",
+            "title": "Artifact Type",
+            "examples": [
+              "registry.change_request"
+            ]
+          },
+          "forbid_self_approval": {
+            "type": "boolean",
+            "title": "Forbid Self Approval",
+            "description": "Filter the request's requester out of every stage's approver list.",
+            "default": false
+          },
+          "forbid_repeat_approvers": {
+            "type": "boolean",
+            "title": "Forbid Repeat Approvers",
+            "description": "Filter users who approved an earlier stage out of later stages.",
+            "default": false
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/StageIn"
+            },
+            "type": "array",
+            "title": "Stages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "policy_key",
+          "name",
+          "artifact_type"
+        ],
+        "title": "PolicyCreate"
+      },
+      "PolicyOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "policy_key": {
+            "type": "string",
+            "title": "Policy Key"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "artifact_type": {
+            "type": "string",
+            "title": "Artifact Type"
+          },
+          "forbid_self_approval": {
+            "type": "boolean",
+            "title": "Forbid Self Approval",
+            "default": false
+          },
+          "forbid_repeat_approvers": {
+            "type": "boolean",
+            "title": "Forbid Repeat Approvers",
+            "default": false
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/StageOut"
+            },
+            "type": "array",
+            "title": "Stages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "policy_key",
+          "version",
+          "name",
+          "status",
+          "artifact_type",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PolicyOut"
+      },
+      "PolicyVersionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "policy_key": {
+            "type": "string",
+            "title": "Policy Key"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "policy_key",
+          "version",
+          "status",
+          "created_at"
+        ],
+        "title": "PolicyVersionOut"
+      },
+      "ReassignTaskIn": {
+        "properties": {
+          "new_assignee": {
+            "type": "string",
+            "minLength": 1,
+            "title": "New Assignee",
+            "examples": [
+              "u-bob"
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "new_assignee"
+        ],
+        "title": "ReassignTaskIn"
+      },
+      "RequestOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "policy_id": {
+            "type": "string",
+            "title": "Policy Id"
+          },
+          "policy_key": {
+            "type": "string",
+            "title": "Policy Key"
+          },
+          "policy_version": {
+            "type": "integer",
+            "title": "Policy Version"
+          },
+          "artifact_type": {
+            "type": "string",
+            "title": "Artifact Type"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "source_service": {
+            "type": "string",
+            "title": "Source Service"
+          },
+          "requester": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requester"
+          },
+          "context": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Context"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "current_stage_order": {
+            "type": "integer",
+            "title": "Current Stage Order"
+          },
+          "callback_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callback Url"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "policy_id",
+          "policy_key",
+          "policy_version",
+          "artifact_type",
+          "artifact_id",
+          "source_service",
+          "context",
+          "status",
+          "current_stage_order",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RequestOut"
+      },
+      "SimulateRequest": {
+        "properties": {
+          "context": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Context",
+            "examples": [
+              {
+                "amount": 15000,
+                "district": "D1"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "SimulateRequest"
+      },
+      "SimulateResponse": {
+        "properties": {
+          "policy_id": {
+            "type": "string",
+            "title": "Policy Id"
+          },
+          "policy_version": {
+            "type": "integer",
+            "title": "Policy Version"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/SimulateStageOut"
+            },
+            "type": "array",
+            "title": "Stages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "policy_id",
+          "policy_version",
+          "stages"
+        ],
+        "title": "SimulateResponse"
+      },
+      "SimulateStageOut": {
+        "properties": {
+          "stage_order": {
+            "type": "integer",
+            "title": "Stage Order"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "mode_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode Value"
+          },
+          "resolved_approvers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Resolved Approvers"
+          },
+          "skipped": {
+            "type": "boolean",
+            "title": "Skipped",
+            "default": false
+          },
+          "skip_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage_order",
+          "name",
+          "mode",
+          "resolved_approvers"
+        ],
+        "title": "SimulateStageOut"
+      },
+      "StageIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "District officers"
+            ]
+          },
+          "stage_order": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Stage Order"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode",
+            "default": "all",
+            "examples": [
+              "any-n"
+            ]
+          },
+          "mode_value": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode Value"
+          },
+          "sla_hours": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sla Hours"
+          },
+          "skip_if": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip If"
+          },
+          "on_empty": {
+            "type": "string",
+            "title": "On Empty",
+            "default": "block"
+          },
+          "parallel_group": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parallel Group",
+            "description": "Stages sharing a parallel_group run concurrently and must all approve before the group completes. Null = stage is its own group (strictly sequential)."
+          },
+          "on_breach": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Breach",
+            "description": "What to do when every open task in the stage has crossed its due_at: 'notify' (default behaviour) / 'auto_approve' / 'auto_reject' / 'escalate'."
+          },
+          "escalation_rules": {
+            "items": {
+              "$ref": "#/components/schemas/ApproverRuleIn"
+            },
+            "type": "array",
+            "title": "Escalation Rules",
+            "description": "Rules resolved to add fresh approvers when on_breach='escalate'."
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/ApproverRuleIn"
+            },
+            "type": "array",
+            "title": "Rules"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "stage_order"
+        ],
+        "title": "StageIn"
+      },
+      "StageOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "District officers"
+            ]
+          },
+          "stage_order": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Stage Order"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode",
+            "default": "all",
+            "examples": [
+              "any-n"
+            ]
+          },
+          "mode_value": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode Value"
+          },
+          "sla_hours": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sla Hours"
+          },
+          "skip_if": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip If"
+          },
+          "on_empty": {
+            "type": "string",
+            "title": "On Empty",
+            "default": "block"
+          },
+          "parallel_group": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parallel Group",
+            "description": "Stages sharing a parallel_group run concurrently and must all approve before the group completes. Null = stage is its own group (strictly sequential)."
+          },
+          "on_breach": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Breach",
+            "description": "What to do when every open task in the stage has crossed its due_at: 'notify' (default behaviour) / 'auto_approve' / 'auto_reject' / 'escalate'."
+          },
+          "escalation_rules": {
+            "items": {
+              "$ref": "#/components/schemas/ApproverRuleOut"
+            },
+            "type": "array",
+            "title": "Escalation Rules"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/ApproverRuleOut"
+            },
+            "type": "array",
+            "title": "Rules"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "stage_order",
+          "id"
+        ],
+        "title": "StageOut"
+      },
+      "TaskOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "stage_id": {
+            "type": "string",
+            "title": "Stage Id"
+          },
+          "stage_order": {
+            "type": "integer",
+            "title": "Stage Order"
+          },
+          "assignee": {
+            "type": "string",
+            "title": "Assignee"
+          },
+          "assignee_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "default": "approver"
+          },
+          "delegated_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delegated From"
+          },
+          "reassigned_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reassigned From"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "claimed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claimed At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "decision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Id"
+          },
+          "decision_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Action"
+          },
+          "decision_comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Comment"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context"
+          },
+          "artifact_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Type"
+          },
+          "artifact_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Id"
+          },
+          "policy_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Key"
+          },
+          "search_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "request_id",
+          "stage_id",
+          "stage_order",
+          "assignee",
+          "status",
+          "created_at"
+        ],
+        "title": "TaskOut"
+      },
+      "TaskStatsOut": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "change_request_count": {
+            "type": "integer",
+            "title": "Change Request Count",
+            "default": 0
+          },
+          "intake_form_count": {
+            "type": "integer",
+            "title": "Intake Form Count",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "total"
+        ],
+        "title": "TaskStatsOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VersionPayload": {
+        "properties": {
+          "service_version": {
+            "type": "string",
+            "title": "Service Version",
+            "examples": [
+              "0.1.0"
+            ]
+          },
+          "build_time": {
+            "type": "string",
+            "title": "Build Time",
+            "examples": [
+              "2026-04-23T08:30:00.000Z"
+            ]
+          },
+          "git_commit": {
+            "type": "string",
+            "title": "Git Commit",
+            "examples": [
+              "a1b2c3d"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "service_version",
+          "build_time",
+          "git_commit"
+        ],
+        "title": "VersionPayload"
+      },
+      "VersionResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "default": "openg2p.awe",
+            "examples": [
+              "openg2p.awe"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "default": "1.0",
+            "examples": [
+              "1.0"
+            ]
+          },
+          "responsetime": {
+            "type": "string",
+            "title": "Responsetime",
+            "examples": [
+              "2026-04-23T10:00:00.000Z"
+            ]
+          },
+          "response": {
+            "$ref": "#/components/schemas/VersionPayload"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "responsetime",
+          "response"
+        ],
+        "title": "VersionResponse"
+      },
+      "WebhookEvent": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id",
+            "examples": [
+              "7f3e..."
+            ]
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type",
+            "description": "request_created | stage_started | stage_completed | request_approved | request_rejected | request_cancelled",
+            "examples": [
+              "request_approved"
+            ]
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "artifact_type": {
+            "type": "string",
+            "title": "Artifact Type"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "stage_order": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Order"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "event_type",
+          "request_id",
+          "artifact_type",
+          "artifact_id",
+          "status",
+          "occurred_at"
+        ],
+        "title": "WebhookEvent",
+        "description": "The body POSTed to the caller's `callback_url`.\n\nHeaders (set by the dispatcher, not part of this body):\n  X-Approval-Event-Id   \u2014 same as `event_id` below\n  X-Approval-Signature  \u2014 `sha256=<hex>`, HMAC over the raw body\n  X-Approval-Timestamp  \u2014 Unix seconds, included in the signed payload"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "policies",
+      "description": "Policy CRUD, versioning, activation, and simulation. **Admin surface only** \u2014 used by the bundled admin SPA and GitOps tooling. Caller services should never call these endpoints."
+    },
+    {
+      "name": "requests",
+      "description": "Service-to-service runtime endpoints. Callers POST here when an artifact (CR, disbursement, \u2026) is created, cancel when the underlying artifact is withdrawn, and read the audit timeline for display."
+    },
+    {
+      "name": "tasks",
+      "description": "Approver-facing endpoints \u2014 list inbox, claim, submit a decision. The caller service proxies these on behalf of the end-user approver; approvers never talk to AWE directly."
+    },
+    {
+      "name": "webhooks",
+      "description": "Outbound from AWE to the caller's `callback_url`. Declared here so callers can read the body schema + signed-header contract from the same OpenAPI spec as the rest of the API. AWE never invokes its own webhook \u2014 implementation lives in `awe.workers.webhook_dispatcher`."
+    },
+    {
+      "name": "admin",
+      "description": "Operational endpoints \u2014 inspect webhook deliveries, manually retry failed/exhausted ones. Admin-only (`AWE_ADMIN` role; list endpoints also accept `AWE_VIEWER`)."
+    },
+    {
+      "name": "health",
+      "description": "Service-level endpoints \u2014 liveness/readiness probe, build metadata, effective non-sensitive configuration. Unauthenticated."
+    }
+  ]
+}
