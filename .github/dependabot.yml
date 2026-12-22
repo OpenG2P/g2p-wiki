@@ -1,0 +1,19 @@
+# Dependabot version updates for this repo's own code only.
+#
+# raw/ holds copies of other OpenG2P repos (package.json, requirements.txt, ...)
+# that ingest replaces wholesale. Updating them here is pointless, so no entry
+# points at raw/. Their dependencies are kept up to date in the source repos.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/tools"
+    schedule:
+      interval: "weekly"
+    groups:
+      tools:
+        patterns: ["*"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
