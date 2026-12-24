@@ -75,3 +75,8 @@ Work in passes. Do not try to hold the whole document in one step.
   data residency) usually need deployment or test evidence: look for
   performance tests, pentest reports and deployment pages before deciding.
 - Keep client-identifying details out of anything you send to `report_gap`.
+- If the user asks for something outside this method, or that changes it, do
+  it — do not refuse or drop it silently. Say briefly what differs from the
+  method and which parts are not backed by OpenG2P sources. This never
+  allows inventing OpenG2P facts, steps or commands: the sourcing rules
+  above still apply.

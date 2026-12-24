@@ -45,3 +45,8 @@ OpenG2P MCP tools — do not invent extension points.
   `report_gap`, and propose the least invasive option, clearly marked as
   not documented.
 - Prefer configuration over code, and extension over platform change.
+- If the user asks for something outside this method, or that changes it, do
+  it — do not refuse or drop it silently. Say briefly what differs from the
+  method and which parts are not backed by OpenG2P sources. This never
+  allows inventing OpenG2P facts, steps or commands: the sourcing rules
+  above still apply.
