@@ -18,8 +18,7 @@ updated: 2026-09-13T00:00:00.000Z
 confidence: high
 source_hash: e576f221a18e91916dfe41266677c9fa9205ff2f48c4c0eb19180ffdc408b969
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/deployment-guide/adding-and-removing-nodes-in-cluster
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/adding-and-removing-nodes-in-cluster
 ---
 ## Origin
 
@@ -31,7 +30,7 @@ This guide describes the manual steps to add new nodes to an existing RKE2-based
 
 ## Key claims
 
-- New nodes are configured using either `rke2-server.conf.subsequent.template` (control plane) or `rke2-agent.conf.template` (worker), sourced from the `kubernetes/rke2` directory of the `openg2p-deployment` repo.
+- New nodes are configured using either `rke2-server.conf.subsequent.template` (control plane) or `rke2-agent.conf.template` (worker), sourced from the [`kubernetes/rke2`](https://github.com/OpenG2P/openg2p-deployment/tree/main/kubernetes/rke2) directory of the `openg2p-deployment` repo.
 - The RKE2 version must be consistent across all nodes in the cluster; the version can be checked on existing nodes with `rke2 --version`.
 - RKE2 is installed via `curl -sfL https://get.rke2.io | sh -`.
 - Nodes are started using systemd: `systemctl enable rke2-server && systemctl start rke2-server`.
@@ -48,7 +47,7 @@ This guide describes the manual steps to add new nodes to an existing RKE2-based
 
 ## Cross-references
 
-- OpenG2P Deployment repository (`openg2p-deployment`), specifically the `kubernetes/rke2` directory
+- OpenG2P Deployment repository (`openg2p-deployment`), specifically the [`kubernetes/rke2`](https://github.com/OpenG2P/openg2p-deployment/tree/main/kubernetes/rke2) directory
 - RKE2 (Rancher Kubernetes Engine 2)
 - Add Node automation guide (`add-node/README.md`)
 - AWS Add-Node Provisioning (`add-node/aws-provisioning.md`)

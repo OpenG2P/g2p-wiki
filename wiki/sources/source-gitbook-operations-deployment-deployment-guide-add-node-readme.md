@@ -16,12 +16,11 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: ac85290ce4329d1afab7ab3401127a216d2070c317f1477b66401322d1772e15
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/deployment-guide/add-node
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/add-node
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/deployment-guide/add-node/README.md` in the OpenG2P documentation repo; source code referenced at `automation/add-node/` in the `openg2p-deployment` repository.
+GitBook page at `gitbook/operations/deployment/deployment-guide/add-node/README.md` in the OpenG2P documentation repo; source code referenced at [`automation/add-node/`](https://github.com/OpenG2P/openg2p-deployment/tree/main/automation/add-node) in the `openg2p-deployment` repository.
 
 ## Summary
 
@@ -49,7 +48,7 @@ This guide describes how to add a new Ubuntu 24.04 node to an existing OpenG2P R
 
 ## Cross-references
 
-- `openg2p-deployment` repository (`automation/add-node/` directory)
+- `openg2p-deployment` repository ([`automation/add-node/`](https://github.com/OpenG2P/openg2p-deployment/tree/main/automation/add-node) directory)
 - AWS add-node provisioning sub-guide (`aws-provisioning.md`)
 - Prerequisites & Procurement guide (`prerequisites-procurement.md`)
 - Adding and Removing Nodes in Cluster (legacy manual guide)

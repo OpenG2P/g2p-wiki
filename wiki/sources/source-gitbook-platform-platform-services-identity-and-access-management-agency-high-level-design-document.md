@@ -23,8 +23,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 292688ea074d7612b9c556722fa1b56084ad080982c8b00ea72ee1de4aa7522c
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/identity-and-access-management/agency-high-level-design-document
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/agency-high-level-design-document
 ---
 ## Origin
 

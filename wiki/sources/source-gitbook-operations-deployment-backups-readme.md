@@ -1,5 +1,5 @@
 ---
-title: Backups — OpenG2P Production Backup Automation (README)
+title: Backups — Operations Deployment README
 type: source
 slug: source-gitbook-operations-deployment-backups-readme
 sources:
@@ -7,67 +7,79 @@ sources:
 related: []
 tags:
   - backups
-  - postgresql
-  - pgbackrest
-  - restic
-  - etcd
-  - rancher-backup
-  - rke2
-  - disaster-recovery
   - operations
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+  - deployment
+  - postgresql
+  - etcd
+  - kubernetes
+  - disaster-recovery
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: d657211bdc25013ba632e5bd91e75cec16ed1b15232048c6af59256aea4c20fc
+source_hash: dece17a9e15dee3c27e7859270ce040d135c0ab63a621d824eba989f09637964
 source_urls:
-  - 'https://docs.openg2p.org/latest/operations/deployment/backups'
+  - 'https://docs.openg2p.org/operations/deployment/infrastructure-setup/backups'
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/backups/README.md` — the entry-point overview for the OpenG2P production backup automation (`automation/backups/openg2p-backup.sh` in the deployment repo).
+GitBook page at `gitbook/operations/deployment/backups/README.md`; the entry-point overview for the OpenG2P backup automation subsystem, referencing [`automation/backups/openg2p-backup.sh`](https://github.com/OpenG2P/openg2p-deployment/blob/main/automation/backups/openg2p-backup.sh) in the `openg2p-deployment` GitHub repository.
 
 ## Summary
 
-OpenG2P production deployments require a dedicated 4th "backup" node on the same VPC, provisioned before go-live, running cron-driven backup coverage across all major components: PostgreSQL via pgBackRest with WAL streaming (~1-minute RPO), etcd via RKE2's built-in snapshot mechanism (6-hour cadence), Kubernetes resources via the rancher-backup operator (nightly), NFS PVC data via restic with UUID-to-PVC mapping sidecars, filesystem state (Wireguard, Nginx, RKE2 TLS) via restic over SSH-tar, and optionally MinIO/S3 object data via rclone+restic. All repos are encrypted at rest. The orchestrator script (`openg2p-backup.sh`) handles install, run, verify, status, wal-health, and daily-report subcommands. It also wires Prometheus textfile metrics, a WAL-health probe (every 5 minutes), optional SMTP alerting, and a PrometheusRule into `cattle-monitoring-system`. Restores are staged into temp directories and require deliberate operator runbook steps — live data is never overwritten automatically.
+This page describes the backup-and-restore automation that protects an OpenG2P production cluster. A dedicated 4th "backup" node on the same VPC runs cron-driven backups of every major subsystem: PostgreSQL via pgBackRest with WAL streaming (≈1-minute RPO), etcd snapshots via RKE2's built-in mechanism (every 6 hours), Kubernetes resources via the rancher-backup operator (nightly), NFS data and filesystem state via restic, and optionally MinIO/S3 object data via rclone + restic. All backup repositories are encrypted at rest. The page serves as the top-level index for a set of sub-pages covering architecture, prerequisites, configuration (`backup-config.yaml`), operations commands, weekly drills, restoration scenarios, and alerting. It includes a TL;DR quick-start command sequence and an explicit recovery-objectives table.
 
 ## Key claims
 
-- Backups are **required for production** and must be configured before go-live; a production deployment is not complete without them.
-- The backup node is the **4th node** of the production topology, enabled via `backup_node.enabled: true` in `aws-config.yaml`.
-- PostgreSQL RPO is approximately **1 minute** via pgBackRest WAL streaming; RTO is minutes for PITR, tens of minutes for full restore.
-- etcd snapshots run every **6 hours**, with 5–10 minute RTO via cluster-reset restore.
-- Kubernetes resources (Secrets, CRs, PV/PVCs) are backed up **nightly** via rancher-backup operator, with 5–15 minute RTO.
-- NFS data and filesystem state are backed up **daily** via restic.
-- Object store backup (`groups.objectstore`) is **opt-in** and off by default.
-- All backup repos are **encrypted at rest**; passphrases are held in a p12 keystore model.
-- Weekly drills perform per-component verify + dry-run-restore; full cluster-wide disaster-recovery rehearsals are a separate, manual operator activity.
-- The setup does **not** implement multi-site or offsite replication by default — a second offsite target must be planned separately via `restic copy` or pgBackRest's secondary repo.
-- Default retention is a **6-month window**, sized for a 1 TB backup volume.
-- Restoration always targets the same production cluster topology; cross-version or cross-architecture restore is out of scope.
+- Backups are **required for production** and must be in place before go-live; the backup node is the 4th node of the production topology.
+- The platform install and the backup setup are **separate steps**: bring the cluster up first, then provision the backup node (`backup_node.enabled: true`) and run `openg2p-backup.sh install`.
+- PostgreSQL is backed up via pgBackRest with WAL streaming, targeting an RPO of approximately 1 minute and an RTO of minutes (PITR) to tens of minutes (full restore).
+- etcd snapshots are taken via RKE2's built-in mechanism at 6-hour intervals, with an RTO of 5–10 minutes.
+- Kubernetes resources (Secrets, CRs, PV/PVCs) are backed up nightly via the rancher-backup operator, with an RTO of 5–15 minutes.
+- NFS data and RP/compute filesystem state (Wireguard, Nginx, RKE2 TLS) are backed up daily via restic, with per-PVC RTO of minutes.
+- MinIO/S3 object store backup is opt-in via `groups.objectstore` in `backup-config.yaml`.
+- All backup repos are encrypted at rest; passphrases are stored in a p12 keystore model.
+- `openg2p-backup.sh install` wires Prometheus textfile metrics, a WAL-health probe, optional SMTP daily/failure mail, and a PrometheusRule into `cattle-monitoring-system`.
+- Weekly drills run per-component verify + dry-run-restore; cluster-wide disaster-recovery rehearsals into a sandbox VPC are a separate manual activity.
+- Default retention is a 6-month window, assuming a 1 TB backup volume.
+- The setup does **not** provide multi-site or offsite replication by default; a secondary offsite target requires manual configuration via `restic copy` or pgBackRest's secondary repo.
+- Restores are staged into temp dirs; they never overwrite live data without an explicit operator runbook step.
 
 ## Terminology introduced
 
-- **pgBackRest** — PostgreSQL backup and WAL archiving tool used for continuous WAL streaming and PITR.
-- **restic** — encrypted, deduplicated backup tool used for NFS data, filesystem state, and optionally object store data.
-- **rancher-backup operator** — Kubernetes-native backup/restore operator for cluster resources (Secrets, CRs, PV/PVCs).
-- **rclone** — cloud storage sync tool used as a read-only mount for MinIO/S3 before restic ingestion.
-- **WAL-health probe** — independent 5-minute cron check verifying PostgreSQL WAL archiving is healthy.
-- **backup-config.yaml** — the single configuration file governing all backup groups, schedules, retention, passphrase paths, and alerting.
-- **groups.objectstore** — opt-in backup group toggle for MinIO/S3 object data (off by default).
-- **dead-man's switch** — Prometheus alerting pattern used to detect when backup jobs stop reporting metrics.
-- **PITR** — Point-in-Time Recovery; the PostgreSQL restore mode enabled by continuous WAL archiving.
+- **pgBackRest** — PostgreSQL backup and restore tool used for WAL streaming and PITR.
+- **WAL streaming** — Write-Ahead Log streaming used to achieve ≈1-minute RPO for PostgreSQL.
+- **rancher-backup operator** — Kubernetes operator used to back up and restore Kubernetes resources including Secrets and CRs.
+- **restic** — backup program used for NFS data, filesystem state, and (optionally) object store data.
+- **rclone** — sync tool used as a read-only mount for MinIO/S3 before restic backup.
+- **backup-config.yaml** — the single configuration file governing all backup group toggles, retention settings, schedules, passphrase paths, and monitoring/alerting options.
+- **groups.objectstore** — opt-in toggle in `backup-config.yaml` for MinIO/S3 object store backups.
+- **p12 keystore model** — secret custody model for backup encryption passphrases.
+- **RPO (Recovery Point Objective)** — maximum acceptable data loss window.
+- **RTO (Recovery Time Objective)** — maximum acceptable time to restore service.
+- **WAL-health probe** — independent probe that checks WAL streaming health, running every 5 minutes.
+- **daily-report** — optional morning email report delivered via SMTP when configured.
+- **drills** — weekly automated per-component verify + dry-run-restore harness with `.status.json` output.
+- **backup node** — the dedicated 4th node in the OpenG2P production topology running backup cron jobs.
 
 ## Cross-references
 
-- Production Automation (`openg2p-aws-provision.sh`, `aws-config.yaml`) — backup node provisioning is an extension of the production infrastructure setup.
-- RKE2 — Kubernetes distribution whose built-in etcd snapshot mechanism is used for etcd backups.
-- Rancher / Rancher Backup Operator — used for Kubernetes resource backups.
-- Prometheus / `cattle-monitoring-system` — target namespace for PrometheusRule and textfile metrics scraping.
-- MinIO / S3 — optional object store whose data can be included in backups via rclone+restic.
-- Wireguard, Nginx — filesystem-state components whose TLS/config state is captured by restic over SSH-tar.
+- Production Automation (infrastructure-setup/production-automation) — the platform setup counterpart to the backup automation.
+- Production infrastructure overview (infrastructure-setup) — staged rollout context.
+- Architecture sub-page — tools selection rationale and what is deliberately not used.
+- What-gets-backed-up sub-page — per-component table and rationale.
+- Prerequisites sub-page — backup node sizing, network, and secret custody.
+- Configuration sub-page — `backup-config.yaml` reference.
+- Operations sub-page — `install`, `run`, `verify`, `list`, `status`, `wal-health`, `daily-report`, group toggles.
+- Drills sub-page — weekly verify + dry-run-restore harness.
+- Restoration sub-pages — Postgres PITR, Single PVC, Etcd in-place, Full rebuild.
+- Alerting sub-page — Prometheus dead-man's switch, WAL probes, operator email.
+- RKE2 — Kubernetes distribution providing built-in etcd snapshot mechanism.
+- Rancher Backup Operator — third-party operator for Kubernetes resource backups.
+- Prometheus / `cattle-monitoring-system` — monitoring stack into which backup metrics and rules are wired.
 
 ## Notes for synthesis
 
-- The page describes the backup system at a high level only; detailed configuration, architecture, per-component coverage, restore procedures, and alerting are in sub-pages (`architecture.md`, `what-gets-backed-up.md`, `prerequisites.md`, `configuration.md`, `operations.md`, `drills.md`, `restoration/`, `alerting.md`) — those should be ingested to complete the picture.
-- The 3-2-1 rule gap (no offsite copy by default) is explicitly acknowledged by the source; entity pages for the deployment topology should note this as a known limitation requiring operator action.
-- The source is self-consistent and unambiguous. Confidence is high for the claims above; RPO/RTO figures are presented as defaults, not guarantees, and depend on `backup-config.yaml` schedule overrides.
+- This is an index/overview page; the substance is in the sub-pages (architecture, configuration, operations, drills, restoration, alerting). A thorough entity page for the backup subsystem should pull from those sub-pages as well.
+- The page explicitly scopes out multi-site/offsite replication and cross-topology restore; these are known gaps for production hardening that may surface in a research queue.
+- The recovery objectives table contains specific numeric RPO/RTO claims (e.g., ≈1 min for PostgreSQL) that could conflict with sub-page detail pages if those pages give different figures.
+- The opt-in nature of object store backup (`groups.objectstore`) is worth flagging in any entity page — operators may inadvertently leave it disabled.

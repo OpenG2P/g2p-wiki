@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: f7a28b311174da50b80b9891fc8c2cc04666277f21aeecdf6e9cb0d9a265af8c
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/partner-register-search
+  - https://docs.openg2p.org/products/registry/registry/design/partner-register-search
 ---
 ## Origin
 

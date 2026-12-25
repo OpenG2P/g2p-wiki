@@ -16,12 +16,11 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 4b0a585ea8200bdefc87c90b4e33cd46ea825c0377f5af0b6faa67cc5cb4d6c5
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/audit-manager/testing
+  - https://docs.openg2p.org/platform/platform-services/audit-manager/testing
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/audit-manager/testing.md`; full test detail lives in `tests/README.md` of the `OpenG2P/audit-manager` repository.
+GitBook page at `gitbook/platform/platform-services/audit-manager/testing.md`; full test detail lives in [`tests/README.md`](https://github.com/OpenG2P/audit-manager/blob/develop/tests/README.md) of the `OpenG2P/audit-manager` repository.
 
 ## Summary
 
@@ -36,7 +35,7 @@ The Audit Manager test suite is organised into three distinct layers. Unit tests
 - The smoke test verifies idempotency: reposting an event must not create a duplicate row.
 - The load test accepts `N` (event count) and `C` (concurrency) as environment variables.
 - The smoke test accepts `AUDIT_URL`, `SETTLE_SECONDS`, and `COMPOSE_PG_SERVICE` overrides.
-- Nine JSON fixtures under `tests/sample-events/` cover every realistic OpenG2P audit shape and are usable directly with `curl -d @file.json`.
+- Nine JSON fixtures under [`tests/sample-events/`](https://github.com/OpenG2P/audit-manager/tree/develop/tests/sample-events) cover every realistic OpenG2P audit shape and are usable directly with `curl -d @file.json`.
 - Error codes `AUD-004` (queue full) and `AUD-005` (shutdown in progress) are defined and tested.
 
 ## Terminology introduced
@@ -60,3 +59,7 @@ The Audit Manager test suite is organised into three distinct layers. Unit tests
 - The explicit idempotency guarantee (repost = no duplicate row) is a load-bearing behavioural claim that should be surfaced in the Audit Manager entity page.
 - The error codes `AUD-004` and `AUD-005` suggest a wider `AUD-*` error catalogue; synthesis should check whether other codes are documented elsewhere.
 - Monthly partitioning of Postgres (partition created on demand when absent) is an operational detail relevant to the data model section of the entity page.
+
+## Links in the source
+
+- [tests/postman/OpenG2P-Audit-Manager.postman_collection.json](https://github.com/OpenG2P/audit-manager/blob/develop/tests/postman/OpenG2P-Audit-Manager.postman_collection.json)

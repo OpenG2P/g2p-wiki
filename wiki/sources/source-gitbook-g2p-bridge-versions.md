@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 9cb67f59f64d064cffde219fcf941de0a34930678257df040738475698b60bd1
 source_urls:
-  - 'https://docs.openg2p.org/latest/g2p-bridge/versions'
+  - https://docs.openg2p.org/products/g2p-bridge/versions
 ---
 ## Origin
 
@@ -69,3 +69,10 @@ This page catalogues every released version of the G2P Bridge Helm chart and its
 - The `develop` build's secure-by-default stance (signature validation on in the chart even though app-config default is off) is a nuance worth preserving in the entity page.
 - Legacy versions 2.0.0 and 1.1.0 have no recorded contents in this source — the table rows are empty. This is a documentation gap.
 - The seven-to-one repository consolidation at 1.0.0 is architecturally significant context for understanding the current repo structure.
+
+## Links in the source
+
+- [g2p-bridge-connectors](https://github.com/OpenG2P/g2p-bridge-connectors)
+- [OpenG2P/g2p-bridge/tree/develop](https://github.com/OpenG2P/g2p-bridge/tree/develop)
+- [OpenG2P/g2p-bridge/tree/v1.0.0](https://github.com/OpenG2P/g2p-bridge/tree/v1.0.0)
+- [OpenG2P/openg2p-g2p-bridge-deployment/tree/3.0.0](https://github.com/OpenG2P/openg2p-g2p-bridge-deployment/tree/3.0.0)

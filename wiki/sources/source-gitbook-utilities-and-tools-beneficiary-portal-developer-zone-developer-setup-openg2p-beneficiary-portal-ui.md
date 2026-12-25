@@ -18,8 +18,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 5e9bbc9a7535a06dd5b26f855fc38f6c2df61ed9c93fb55383f54e3daf582ec1
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/utilities-and-tools/beneficiary-portal/developer-zone/developer-setup/openg2p-beneficiary-portal-ui
+  - https://docs.openg2p.org/platform/portals-and-apps/beneficiary-portal/developer-zone/developer-setup/openg2p-beneficiary-portal-ui
 ---
 ## Origin
 

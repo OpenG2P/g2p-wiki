@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 3f9e5c91a6b18dbf4048b747c4f484328c623b10434b367e1bd49770172cade0
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/architecture/use-cases'
+  - https://docs.openg2p.org/products/open-agri-stack/architecture/use-cases
 ---
 ## Origin
 

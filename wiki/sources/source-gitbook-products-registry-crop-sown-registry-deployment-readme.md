@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: c2909d07c2463ad1a3af31ecf009c5c9b9b73c86148edd9717bf9ea94b767c94
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/crop-sown-registry/deployment
+  - https://docs.openg2p.org/products/registry/crop-sown-registry/deployment
 ---
 ## Origin
 

@@ -15,8 +15,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 7c453d2430ace44791ab773b4bf91049ee82be248a13d8500548b921f69959cc
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/connector/deployment
+  - https://docs.openg2p.org/platform/platform-services/connector/deployment
 ---
 ## Origin
 

@@ -1,5 +1,5 @@
 ---
-title: 'Novu: Default Notification Provider'
+title: Novu Notification Provider (Platform Services)
 type: source
 slug: >-
   source-gitbook-platform-platform-services-notifications-notification-provider-novu
@@ -10,70 +10,68 @@ related: []
 tags:
   - notifications
   - novu
-  - commons
+  - platform-services
   - helm
   - workflows
-  - email
-  - sms
-  - in-app
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: 0e20c9db04ed54e923c1e33d1e1786e9c5f026bc7f98c97b1f06cd70d7ce26ed
+source_hash: c3a66911957f7ab037c3a3f4cc887a9e72ba5c82abea0c89a48589f618a018b5
 source_urls:
   - >-
-    https://docs.openg2p.org/latest/platform/platform-services/notifications/notification-provider/novu
+    https://docs.openg2p.org/platform/platform-services/notifications/notification-provider/novu
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/notifications/notification-provider/novu.md`, part of the OpenG2P platform/platform-services/notifications section.
+GitBook documentation page at `gitbook/platform/platform-services/notifications/notification-provider/novu.md`, part of the OpenG2P platform services / notifications section.
 
 ## Summary
 
-Novu 3.19 is the default notification provider for OpenG2P, deployed via the `openg2p-commons-base` Helm chart with `NOTIFICATION_PROVIDER=novu` on the connector. The chart installs four Novu containers (API, Worker, WebSocket, Dashboard), wires them to MongoDB and an S3 bucket (`novu`), and exposes them through Istio virtual services derived from `global.baseDomain`. The chart seeds workflows via `POST /v2/workflows` (not the older v1 API) but deliberately does not create email or SMS provider integrations — operators add those in the Novu dashboard. The connector's Novu provider maps the `Recipient` object onto a Novu trigger body and enforces an idempotency key via `transaction_id`; `send_bulk` is capped at 100 events.
+Novu 3.19 is the default notification provider for OpenG2P. It is deployed via the `openg2p-commons-base` Helm chart (disabled by default), which provisions the API, Worker, WebSocket, and Dashboard containers alongside a MongoDB subchart and an S3 bucket in the commons Garage store. Product services never call Novu directly; they call the notification connector, which translates events into Novu trigger-API calls. The chart seeds workflow definitions via the v2 API; email and SMS integrations must be manually added in the Novu dashboard after deployment. The connector maps a `Recipient` object to the Novu trigger body and enforces a 100-event cap on bulk sends.
 
 ## Key claims
 
-- Novu is activated by setting `NOTIFICATION_PROVIDER=novu`; `novu.enabled` defaults to `false` and must be explicitly set.
-- The commons chart deploys Novu API, Worker, WebSocket, and Dashboard at versions `3.19.0` from `ghcr.io/novuhq/novu/`.
-- In-cluster API endpoint is `http://commons-novu-api:3000`; public hostnames are templated as `novu-api.{baseDomain}`, `novu-ws.{baseDomain}`, `novu.{baseDomain}`.
-- Novu object storage uses the commons S3 instance (`commons-garage:3900`), bucket `novu`, created by the commons S3 init Job.
-- Bootstrap writes the API key to Secret `{release}-novu`, key `api-key`; product services mount this as `NOTIFICATION_PROVIDER_API_KEY`.
-- `NOVU_SECRET_KEY` (key `novu-secret-key` in the same Secret) is for staff UI inbox HMAC — it must NOT be used as `NOTIFICATION_PROVIDER_API_KEY`.
-- The chart seeds workflows using `POST /v2/workflows` with origin `novu-cloud`; using the v1 API creates `novu-cloud-v1` workflows that the 3.19 dashboard cannot edit.
-- Workflow trigger IDs cannot contain dots or underscores; `change_request.created` maps to trigger id `change-request-created`.
-- `NOTIFICATION_WORKFLOWS` maps dotted event keys to trigger ids and acts as an allow-list; removing a key stops that event from being sent.
-- Registrant change request and intake workflows use Email + SMS (no in-app); staff export uses In-app + Email; AWE staff events use In-app + Email; AWE quorum-skipped uses In-app only.
-- The connector's `send_bulk` refuses more than 100 events per call.
-- `transaction_id` is the Novu idempotency key; re-sending the same id will not trigger a duplicate workflow run.
-- `first_name` in the trigger body is the full `recipient_name` — the connector does not split names.
-- A skipped send (disabled or unmapped event) returns `SUCCESS` with response `skipped`; a Novu result with status other than `processed` returns `FAILURE`; empty `api-key`, missing `recipient_id`, or missing `workflow_id` raises `ValueError` before the HTTP call.
+- `NOTIFICATION_PROVIDER=novu` on the connector and `provider: "novu"` on the client activate Novu; product services do not embed Novu directly.
+- Commons chart version: Novu 3.19.0 images (`api`, `worker`, `ws`, `dashboard`) from `ghcr.io/novuhq/novu/`.
+- In-cluster API endpoint is `http://commons-novu-api:3000`; public hostnames derive from `global.baseDomain` as `novu-api.{baseDomain}`, `novu-ws.{baseDomain}`, `novu.{baseDomain}`.
+- The bootstrap Job writes the API key to the secret key `api-key` in `{release}-novu`; product services mount this as `NOTIFICATION_PROVIDER_API_KEY`. `NOVU_SECRET_KEY` is a separate key used only by the staff UI for inbox HMAC.
+- Workflow seeds must use `POST /v2/workflows` with `origin: novu-cloud`; using `POST /v1/notification-templates` creates `novu-cloud-v1` workflows that the 3.19 dashboard cannot edit.
+- Trigger IDs cannot contain dots or underscores; `change_request.created` becomes `change-request-created`. `NOTIFICATION_WORKFLOWS` maps dotted event keys to trigger IDs and also acts as an allow-list.
+- Registrant change-request and intake workflows use email and SMS; staff register export uses in-app and email; AWE staff workflows (except quorum-skipped) use in-app and email; quorum-skipped uses in-app only.
+- The connector's `send_bulk` sends a `{ "events": [...] }` body and refuses batches larger than 100.
+- `transaction_id` in the trigger body is Novu's idempotency key; re-using it suppresses duplicate workflow runs.
+- `first_name` in the trigger body carries the whole `recipient_name`; the connector does not split names.
+- A skipped send returns `SUCCESS` with response `skipped`. A Novu result whose status is not `processed` returns `FAILURE`. An empty API key, missing `recipient_id`, or missing `workflow_id` raises `ValueError` before the HTTP call.
+- Staff UI reads `NOTIFICATION_STAFF_PORTAL_BASE_URL` as `staff_portal_base_url` in the payload; locale (`/en`) is fixed inside the workflow URL and must not be included in Python path fields.
+- `novu.enabled` defaults to `false`; it must be explicitly set to `true` after removing any standalone Novu release from the namespace.
 
 ## Terminology introduced
 
-- **Novu** — the self-hosted open-source notification infrastructure product used as OpenG2P's default notification backend.
-- **`novu.enabled`** — Helm value controlling whether the commons chart installs the Novu subchart; defaults to `false`.
-- **`novu-cloud` origin** — the workflow origin value required so the Novu 3.19 dashboard can open and edit a seeded workflow.
-- **`NOTIFICATION_WORKFLOWS`** — environment variable mapping dotted event keys to Novu trigger IDs; also serves as the event allow-list.
-- **`transaction_id`** — the Novu idempotency key embedded in each trigger call; constructed as `{event_key}:{notification_id}:{recipient_type}:{recipient_id}`.
-- **`NOVU_SECRET_KEY`** — the inbox HMAC key used by the staff UI, distinct from the send API key.
-- **`NOTIFICATION_PROVIDER_API_KEY`** — the send API key product services and the connector use; maps to the `api-key` entry in the Novu Secret.
-- **`send_bulk`** — connector method sending up to 100 Novu triggers in a single `{ "events": [...] }` call.
+- **Notification connector** — the OpenG2P-side service that abstracts notification providers; product services call it, not Novu directly.
+- **Notification client** — the client-side component (staff UI) that connects to Novu for the in-app inbox.
+- **`NOTIFICATION_WORKFLOWS`** — environment variable mapping dotted event keys to Novu trigger IDs; also the allow-list controlling which events are sent.
+- **`NOTIFICATION_PROVIDER_API_KEY`** — secret key product services use to authenticate against Novu (maps to `api-key` in the `{release}-novu` secret).
+- **`NOVU_SECRET_KEY`** / **`NOTIFICATION_SECRET_KEY`** — separate secret used only by the staff UI for HMAC-signing in-app inbox sessions; not the send key.
+- **`novu-cloud` origin** — the workflow origin value required so the Novu 3.19 dashboard can display and edit seeded workflows.
+- **Commons S3 / Garage** — the in-cluster S3-compatible object store (`commons-garage:3900`) used by Novu for storage; bucket `novu` is created by the commons S3 init job.
+- **AWE** — an OpenG2P module whose staff events (task assignments, quorum decisions) trigger Novu notifications.
 
 ## Cross-references
 
-- Notification connector (connector.md) — product services call the connector rather than Novu directly.
-- Notification client (client.md) — staff UI uses `global.notificationApplicationIdentifier` and mounts `NOVU_SECRET_KEY` as `NOTIFICATION_SECRET_KEY` for inbox HMAC.
-- Workflows and payloads (workflows-and-payloads.md) — full event list and per-template payload field definitions.
-- openg2p-commons-base Helm chart — owns the Novu subchart, Secret, bootstrap Job, workflow seed Job, and Istio virtual services.
-- openg2p-deployment — publishes the commons chart.
-- AWE (Accountability and Workflow Engine) — one of the product services whose staff events flow through Novu.
-- Social Registry staff portal — mounts `NOVU_SECRET_KEY` for inbox; does not collect email/SMS provider credentials.
+- Notification connector (`connector.md`) — the component that holds `NOTIFICATION_PROVIDER` and calls Novu.
+- Notification client (`client.md`) — staff UI inbox component; reads `global.notificationApplicationIdentifier` and `NOTIFICATION_SECRET_KEY`.
+- Workflows and payloads (`workflows-and-payloads.md`) — full event list and per-template payload field reference.
+- `openg2p-commons-base` Helm chart ([`charts/openg2p-commons-base/values.yaml`](https://github.com/OpenG2P/commons/blob/develop/charts/openg2p-commons-base/values.yaml)) — owns the Novu deployment configuration.
+- [`files/novu/workflow.json`](https://github.com/OpenG2P/commons/blob/develop/charts/openg2p-commons-base/files/novu/workflow.json) in the commons chart — the workflow seed file applied by the workflow Job.
+- [`novu.py`](https://github.com/OpenG2P/notifications/blob/develop/connector/src/openg2p_notification/providers/novu.py) in the notifications connector repo — implements `send` and `send_bulk` against the Novu trigger API.
+- Registry staff UI — mounts `NOTIFICATION_SECRET_KEY` for HMAC; opens the in-app inbox but does not collect email/SMS credentials.
+- AWE (Automated Workflow Engine) — generates staff notification events consumed by Novu workflows.
 
 ## Notes for synthesis
 
-- The chart deliberately splits concerns: it installs Novu but does not create email or SMS integrations — operators must do that manually in the dashboard. This is an intentional operator responsibility boundary worth surfacing in the entity page.
-- `novu.enabled` defaulting to `false` means a fresh commons install ships without a live notification backend until an operator explicitly enables it. This could surprise implementers expecting notifications out of the box.
-- The v1 vs v2 workflow API distinction is a sharp edge: seeding via `/v1/notification-templates` silently creates workflows the dashboard cannot edit. This should be called out in any entity or playbook covering notification setup.
-- The `NOVU_SECRET_KEY` / `NOTIFICATION_PROVIDER_API_KEY` confusion is explicitly warned against in the source; worth noting in any entity page covering the notification stack.
-- The cap of 100 events for `send_bulk` is a hard operational limit with no retry or chunking described in this source.
+- `novu.enabled` defaults to `false`, which is non-obvious; a deployment that forgets to set it will silently have no notifications even if the connector is configured.
+- The distinction between `NOTIFICATION_PROVIDER_API_KEY` (send key) and `NOVU_SECRET_KEY` (HMAC/inbox key) is a known footgun explicitly called out in the source; worth surfacing in any entity page for the notification subsystem.
+- Workflow seeding must target the v2 API; the v1 API produces incompatible workflow types. This version-specific constraint should be flagged if Novu is upgraded.
+- The 100-event bulk-send cap is a hard limit enforced client-side; entity pages for systems that emit high-volume notifications (e.g., large registry exports) should note this constraint.
+- Locale is hardcoded as `/en` inside workflow URL construction; this may be a gap for multi-language deployments.
+- Bootstrap admin password is empty in chart defaults and must be set per environment — a security-relevant gap worth noting in deployment playbooks.

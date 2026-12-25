@@ -20,8 +20,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: cbd14130905bb9c911f9d8b164f9d79a2f1c0a55c31edb9d33a60daaf59411e0
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/design-specifications/partner-apis
+  - https://docs.openg2p.org/products/g2p-bridge/design-specifications/partner-apis
 ---
 ## Origin
 

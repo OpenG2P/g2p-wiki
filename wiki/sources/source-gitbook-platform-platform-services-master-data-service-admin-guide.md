@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 5282f4c49d3e3a2852a80be67e4572d5f9da47f7195081eb728b8ed8caea5be9
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/master-data-service/admin-guide
+  - https://docs.openg2p.org/platform/platform-services/master-data-service/admin-guide
 ---
 ## Origin
 

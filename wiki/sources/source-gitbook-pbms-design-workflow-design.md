@@ -18,7 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: d1dcfe5f8d21225c767bfe5a2440c0f24a8d7e9d831555025a29741308956dda
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/design/workflow-design'
+  - https://docs.openg2p.org/products/pbms/design/workflow-design
 ---
 ## Origin
 

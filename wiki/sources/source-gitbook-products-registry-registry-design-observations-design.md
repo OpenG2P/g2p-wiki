@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: bfedc31b4a87df69cbc9fc6648347b54155091eab27ad08d5143fd315aa80db5
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/observations-design
+  - https://docs.openg2p.org/products/registry/registry/design/observations-design
 ---
 ## Origin
 

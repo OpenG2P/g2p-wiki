@@ -21,8 +21,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: afcd3aeb6826142e3b1087f1e62a80f2347bcc18a348181e3582654021e88075
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/infrastructure-setup/single-node-automation
+  - https://docs.openg2p.org/operations/deployment/single-node-automation
 ---
 ## Origin
 
@@ -84,3 +83,7 @@ This document describes the automated tooling that brings up a complete OpenG2P 
 - The deSEC token policy restriction (must be unrestricted) is a known footgun and worth noting in any operational runbook.
 - The document mentions an optional AI log-analysis layer (`ai_enabled`, `ai_openrouter_api_key`, `ai_model`) with no further detail — a gap worth filing in the research queue if the advisor is asked about observability.
 - Pinned versions (RKE2 v1.35.8+rke2r1, Rancher 2.15.1) may drift quickly; entity pages should point at the config file rather than repeating them.
+
+## Links in the source
+
+- [openg2p-deployment](https://github.com/OpenG2P/openg2p-deployment)

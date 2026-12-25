@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 55f516e198a1b6c77f4c895210a006a2491be4ef47646581e4d740f532f6baf3
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/consent-management/design/partner-management-integration
+  - https://docs.openg2p.org/platform/platform-services/consent-management/design/partner-management-integration
 ---
 ## Origin
 

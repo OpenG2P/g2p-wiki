@@ -21,7 +21,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 63f9568a5849ecbdcdb5d5d86504bbbdccd41707e4dd67852a10d19ca8036349
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/deployment/deployment-instructions'
+  - https://docs.openg2p.org/products/pbms/deployment/deployment-instructions
 ---
 ## Origin
 
@@ -71,3 +71,8 @@ The document describes how to install PBMS on a Kubernetes cluster using the Ope
 - The presence of a distinct `registryDB` configuration block alongside `pbmsDB` implies PBMS co-deploys with or directly integrates the Social Registry database. This relationship is worth clarifying in entity pages for both PBMS and the Social Registry.
 - The OpenG2P Commons reference points to `../../operations/deployment/_archive/deployment-instructions/`, an `_archive` path — that source may be stale or superseded; synthesis should not treat it as a live reference.
 - Odoo's role as the application framework is implied rather than stated; entity synthesis for PBMS should make this explicit.
+
+## Links in the source
+
+- [OpenG2P PBMS repository](https://github.com/OpenG2P/pbms)
+- [OpenG2P/pbms.git](https://github.com/OpenG2P/pbms.git)

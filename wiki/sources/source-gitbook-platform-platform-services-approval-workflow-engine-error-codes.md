@@ -16,8 +16,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 8a2bf8ecd14b7acdaa8ea348ab84dbf5787e901393a1832dcc17b1fec199575e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/error-codes
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/error-codes
 ---
 ## Origin
 

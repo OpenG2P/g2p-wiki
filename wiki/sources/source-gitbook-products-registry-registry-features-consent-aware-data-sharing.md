@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: db02009dc2d58e0c8f3170246cf58a508a63aebcd6861360d43c7ba265e77aff
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/features/consent-aware-data-sharing
+  - https://docs.openg2p.org/products/registry/registry/features/consent-aware-data-sharing
 ---
 ## Origin
 

@@ -4,11 +4,11 @@ description: OpenG2P Commons — shared platform charts (commons-base, commons-s
 url: https://github.com/OpenG2P/commons
 clone_url: https://github.com/OpenG2P/commons.git
 default_branch: develop
-sha: 86b31a0a5376c1d2abddc79e7f07d2807298c69b
-pulled_at: '2026-12-19T03:40:48.087Z'
+sha: 13238efb5c91b52b7152af62109b440c5f2f773d
+pulled_at: '2026-12-25T00:35:24.840Z'
 license: Mozilla Public License 2.0
 language: HTML
-pushed_at: '2026-12-13T13:04:36Z'
+pushed_at: '2026-12-24T03:58:45Z'
 file_count: 65
 files:
   - LICENSE

@@ -15,7 +15,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 6e757ce9a38e88d2737f889fbaf8f89a49da033532059aaf9dea65bb98228c91
 source_urls:
-  - 'https://docs.openg2p.org/latest/consent-management/design/architecture'
+  - https://docs.openg2p.org/platform/platform-services/consent-management/design/architecture
 ---
 ## Origin
 

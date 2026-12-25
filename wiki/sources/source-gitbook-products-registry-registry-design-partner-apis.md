@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 3392b1b38b765c3e2d3ad1cd81826860824f08a295025a5082965b25d50b647e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/partner-apis
+  - https://docs.openg2p.org/products/registry/registry/design/partner-apis
 ---
 ## Origin
 
@@ -45,7 +44,7 @@ The Partner API is the boundary between external data providers/programme system
 - The `REGISTRY_PARTNER_API_SIGNATURE_VALIDATION_ENABLED` flag (Helm `global.partnerSignatureValidationEnabled`) gates all signature checks and is **on** by default.
 - Ingest payload routing is metadata-driven: `incoming_model_key_paths` JSONPath columns locate sender, signature, signed payload, message ID, and batch list elements per data model.
 - Response wire formats (ingest ACKs and DCI `reg_records`) are rendered from MinIO Jinja templates, letting programmes maintain legacy acknowledgement shapes.
-- The service is now developed at `github.com/OpenG2P/national-social-registry` (moved from GitLab).
+- The service is now developed at [`github.com/OpenG2P/national-social-registry`](https://github.com/OpenG2P/national-social-registry) (moved from GitLab).
 
 ## Terminology introduced
 
@@ -83,3 +82,7 @@ The Partner API is the boundary between external data providers/programme system
 - The audit gap is notable: HTTP 200 business errors are only recorded as failures in Audit Manager if controllers explicitly set `request.state.audit_outcome` on error paths. This is currently described as a known gap ("Controllers may set…").
 - `GET /partner/data_scopes` being intentionally unsigned is a deliberate design decision (Partner Management has no signing key), not an oversight — the synthesis pass should not flag this as a security gap.
 - The source says the `national-social-registry` repo moved to GitHub; entity pages for the registry should reflect this new canonical location.
+
+## Links in the source
+
+- [sample metadata](https://github.com/OpenG2P/national-social-registry/blob/develop/nsr-extension/src/openg2p_registry_nsr_extension/meta_data/registry-inbound-message-rules/incoming_model_register_semantic_patterns.sql)

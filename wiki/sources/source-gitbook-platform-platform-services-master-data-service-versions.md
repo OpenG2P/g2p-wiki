@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: medium
 source_hash: 24f8485b93c86c03b435c61b9a1c9235312c57d15f9e0cba7ad7fd325e4b5c33
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/master-data-service/versions
+  - https://docs.openg2p.org/platform/platform-services/master-data-service/versions
 ---
 ## Origin
 
@@ -55,3 +54,7 @@ This page describes the versioning and release artefacts for the OpenG2P Master 
 - The page contains no actual version numbers — it only points to the external changelog. Any entity page for Master Data Service should not claim specific version numbers from this source.
 - The three Docker image names (`master-data-api`, `master-data-ui`, `master-data-db-seed`) imply MDS ships as at least three separate containers: an API service, a UI, and a database seed job. This is non-obvious structural information worth capturing in an entity page.
 - The `commons-services` pinning mechanism is a cross-cutting deployment pattern that likely applies to other OpenG2P platform services, not just MDS — worth noting in a broader deployment concept page.
+
+## Links in the source
+
+- [master-data-service](https://github.com/OpenG2P/master-data-service)

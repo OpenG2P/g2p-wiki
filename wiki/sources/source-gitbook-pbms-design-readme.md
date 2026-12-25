@@ -14,7 +14,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: dba74add96d03318f3b21da3fdf9ba6afb15ff0d269d11c192993e8fb1b11abd
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/design'
+  - https://docs.openg2p.org/products/pbms/design
 ---
 ## Origin
 

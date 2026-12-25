@@ -91,7 +91,7 @@ G2P Insights owns two schemas inside the registry's PostgreSQL database:
 
 The **schema catalog** (`schema.yaml`, read from `INSIGHT_CATALOG_PATH`) is the third leg: a per-deployment YAML that maps safe-view columns to PII classifications, enum values, indexed columns, unit annotations, and materialized-view hints. It is what the LLM retrieves schema context from (pgvector similarity search over table/column descriptions), and what the SQL planner uses to constrain generated queries to `safe_views` only. It is not stored in Postgres — it is a file, mounted via ConfigMap in Kubernetes.
 
-Point at migration files and the catalog format spec for column-level detail: `raw/repos/g2p-insights/docs/catalog-format.md`.
+Point at migration files and the catalog format spec for column-level detail: [`raw/repos/g2p-insights/docs/catalog-format.md`](https://github.com/OpenG2P/g2p-insights/blob/develop/docs/catalog-format.md).
 
 ## Rationale
 
@@ -99,7 +99,7 @@ Several design decisions are explicitly documented and worth preserving:
 
 **Superset is not bundled.** The Helm chart deliberately excludes Superset as a dependency. The comment in `Chart.yaml` captures the reason: bundling meant installing Insights stood up a *second* dashboard engine beside whatever Superset the environment already ran — two metadata databases, two versions to keep aligned, dashboards landing in whichever instance happened to be configured. The chart instead requires a `global.supersetUrl` pointing at the existing instance.
 
-**One country per deployment.** An explicit architectural decision documented in `docs/master-data-service-changes.md`. Consequence: no `country_code` column is needed anywhere; the geo hierarchy is global to the deployment. Multi-country roll-ups are an aggregation *across* deployments, not a schema concern.
+**One country per deployment.** An explicit architectural decision documented in [`docs/master-data-service-changes.md`](https://github.com/OpenG2P/g2p-insights/blob/develop/docs/master-data-service-changes.md). Consequence: no `country_code` column is needed anywhere; the geo hierarchy is global to the deployment. Multi-country roll-ups are an aggregation *across* deployments, not a schema concern.
 
 **PII boundary is enforced at the Postgres role level, not just in application code.** The `insight_ai` role has `SELECT` on `insight_safe.*` views only. Even if the LLM were manipulated into generating a query against a raw PII table, the role would receive a permission error. This is defense-in-depth: the application also validates SQL before execution, but the role boundary is the hard stop.
 
@@ -159,11 +159,11 @@ Point at `helm/openg2p-insights/` for values files, VirtualService templates, an
 
 ## Where to read deeper
 
-- `raw/repos/g2p-insights/README.md` — canonical architecture diagram, full PII layering description, cost gate and k-anonymity parameters, all core data flows
-- `raw/repos/g2p-insights/docs/catalog-format.md` — schema catalog YAML format; column classification tags (`pii`/`quasi`/`safe`), materialized view conventions, safe_views allow-list
-- `raw/repos/g2p-insights/docs/insight-onboard.md` — the `insight-onboard` CLI: scan/apply/audit subcommands, the six-layer PII classifier, extension-led vs heuristic-led scan modes
-- `raw/repos/g2p-insights/docs/dashboards-embedded.md` — Superset embedding flow; guest token lifecycle; CORS and RLS configuration
-- `raw/repos/g2p-insights/docs/master-data-service-changes.md` — proposed MDS schema additions (pcode, boundary_uri, versioning, i18n) required before the maps choropleth can be trusted
-- `raw/repos/g2p-insights/docs/pii-strategy.md` — Postgres role hardening DDL; adding country-specific Presidio recognizers
-- `raw/repos/g2p-insights/helm/openg2p-insights/Chart.yaml` — Helm dependencies and the rationale comments for what was deliberately excluded
-- `raw/repos/g2p-insights/helm/openg2p-insights/questions.yaml` — full Rancher install-form config surface (all configurable parameters with defaults)
+- [`raw/repos/g2p-insights/README.md`](https://github.com/OpenG2P/g2p-insights/blob/develop/README.md) — canonical architecture diagram, full PII layering description, cost gate and k-anonymity parameters, all core data flows
+- [`raw/repos/g2p-insights/docs/catalog-format.md`](https://github.com/OpenG2P/g2p-insights/blob/develop/docs/catalog-format.md) — schema catalog YAML format; column classification tags (`pii`/`quasi`/`safe`), materialized view conventions, safe_views allow-list
+- [`raw/repos/g2p-insights/docs/insight-onboard.md`](https://github.com/OpenG2P/g2p-insights/blob/develop/docs/insight-onboard.md) — the `insight-onboard` CLI: scan/apply/audit subcommands, the six-layer PII classifier, extension-led vs heuristic-led scan modes
+- [`raw/repos/g2p-insights/docs/dashboards-embedded.md`](https://github.com/OpenG2P/g2p-insights/blob/develop/docs/dashboards-embedded.md) — Superset embedding flow; guest token lifecycle; CORS and RLS configuration
+- [`raw/repos/g2p-insights/docs/master-data-service-changes.md`](https://github.com/OpenG2P/g2p-insights/blob/develop/docs/master-data-service-changes.md) — proposed MDS schema additions (pcode, boundary_uri, versioning, i18n) required before the maps choropleth can be trusted
+- [`raw/repos/g2p-insights/docs/pii-strategy.md`](https://github.com/OpenG2P/g2p-insights/blob/develop/docs/pii-strategy.md) — Postgres role hardening DDL; adding country-specific Presidio recognizers
+- [`raw/repos/g2p-insights/helm/openg2p-insights/Chart.yaml`](https://github.com/OpenG2P/g2p-insights/blob/develop/helm/openg2p-insights/Chart.yaml) — Helm dependencies and the rationale comments for what was deliberately excluded
+- [`raw/repos/g2p-insights/helm/openg2p-insights/questions.yaml`](https://github.com/OpenG2P/g2p-insights/blob/develop/helm/openg2p-insights/questions.yaml) — full Rancher install-form config surface (all configurable parameters with defaults)

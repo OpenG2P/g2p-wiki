@@ -18,8 +18,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 326f66141cd8ae6dac6dc0905397c646fde9d3c01668ff305fc7c88e87979abc
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/scaling-down-an-environment-to-optimize-resource-usage
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/scaling-down-an-environment-to-optimize-resource-usage
 ---
 ## Origin
 

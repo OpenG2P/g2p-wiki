@@ -19,8 +19,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 32ebac6046ccb227ba9755f363404124a69139afa00712cba55a8996ad533025
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/functional-specifications
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/functional-specifications
 ---
 ## Origin
 
@@ -56,7 +55,7 @@ This document is the authoritative functional specification for AWE, the shared 
 - Two separate audit stores: `approval_event` (per-request workflow timeline, consumed via webhooks) and `audit_action` (admin/ops mutations — policy CRUD, cancellations, delivery retries); read endpoints and workflow events are NOT in `audit_action`.
 - Authentication: Keycloak JWT bearer required for all runtime endpoints; two roles provisioned on `awe-admin-portal` client: `AWE_ADMIN` (full read+write) and `AWE_VIEWER` (read-only); audience verification disabled in v1 to allow callers to forward end-user tokens to task decisions.
 - `awe-admin-resolver` is a confidential service-account client AWE uses to call Keycloak admin API for `role:` and `group:` rule resolution; granted `view-users` and `query-groups` automatically via helm values.
-- Sending approver notifications (email, SMS, in-app) is the **caller's responsibility**, not AWE's; AWE fires `stage_started` with the resolved assignee list and stops there; a disabled SMTP scaffold exists in `src/awe/services/notifier.py` for trial fallback only.
+- Sending approver notifications (email, SMS, in-app) is the **caller's responsibility**, not AWE's; AWE fires `stage_started` with the resolved assignee list and stops there; a disabled SMTP scaffold exists in [`src/awe/services/notifier.py`](https://github.com/OpenG2P/awe/blob/develop/src/awe/services/notifier.py) for trial fallback only.
 - Caller integration surface: implement one webhook handler, call `/requests` for artifact lifecycle, proxy `/tasks` on behalf of approvers; policy APIs are for admin/ops only, not the caller.
 - AWE is designed as **one shared instance per environment** (single-tenant, no `module` column); modules are separated by `policy_key` namespacing; a dedicated per-module instance is the alternative for isolated administration.
 - `artifact_type`, `artifact_id`, and caller-supplied `context` are stored on the request row; the artifact itself stays in the caller's DB; AWE never mirrors caller state.
@@ -96,7 +95,7 @@ This document is the authoritative functional specification for AWE, the shared 
 - Integration with Registry page (cross-referenced for audience claim rationale)
 - Technical architecture page (cross-referenced for deployment topology)
 - AWE admin SPA (bundled frontend at `/v1/awe/admin`)
-- `src/awe/services/notifier.py` (disabled SMTP scaffold)
+- [`src/awe/services/notifier.py`](https://github.com/OpenG2P/awe/blob/develop/src/awe/services/notifier.py) (disabled SMTP scaffold)
 
 ## Notes for synthesis
 

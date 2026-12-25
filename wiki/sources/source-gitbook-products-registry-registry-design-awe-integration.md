@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 7922c33f15c1741827437733b2d4283f9e4e969e8afe91d64f2879591dbc514d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/awe-integration
+  - https://docs.openg2p.org/products/registry/registry/design/awe-integration
 ---
 ## Origin
 

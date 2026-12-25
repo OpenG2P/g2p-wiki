@@ -19,8 +19,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 1614682092d660eee525683cde539abd682c72dec7549889ec5bab83583e0b85
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/minio-standalone-installation-guide-on-ubuntu-vm
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/minio-standalone-installation-guide-on-ubuntu-vm
 ---
 ## Origin
 

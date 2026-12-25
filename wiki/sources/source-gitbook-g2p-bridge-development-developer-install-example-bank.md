@@ -17,8 +17,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: f2224b11f546833cbb5259a49112a7af1c90207df6706ee86a3ea45e96558d76
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/g2p-bridge/development/developer-install/example-bank
+  - https://docs.openg2p.org/products/g2p-bridge/development/developer-install/example-bank
 ---
 ## Origin
 
@@ -61,3 +60,7 @@ This source is a step-by-step installation guide for the G2P Bridge Example Bank
 - The callback URL in the Celery `.env` (`http://openg2p-g2p-bridge-api/upload_mt940`) uses an unqualified hostname, implying Docker/compose networking is expected even in the developer setup — worth flagging if a developer runs the API on `127.0.0.1:8000` as instructed, since `openg2p-g2p-bridge-api` won't resolve outside of Docker.
 - The PostgreSQL role is granted `REPLICATION` privilege, which is unusually broad for a dev simulator; may be copy-paste from the main G2P Bridge install guide.
 - The guide does not mention the `openg2p-example-bank-celery-workers` package installation steps explicitly — only the beat producers directory is shown. The comment in the bash snippet references it, but no `pip install` step is given for it.
+
+## Links in the source
+
+- [OpenG2P/g2p-bridge](https://github.com/OpenG2P/g2p-bridge)

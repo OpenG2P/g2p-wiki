@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 487de4b742f3b5ece5195950499a64e5a1c05ad4774de0a6792c9b82cfaf8e68
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/administration/keys'
+  - https://docs.openg2p.org/products/open-agri-stack/administration/keys
 ---
 ## Origin
 

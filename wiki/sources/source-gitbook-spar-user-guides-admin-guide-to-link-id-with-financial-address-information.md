@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: b7b70c96a69536fbbb1e7ebd58ec632025fda2e0c725789cd709277a3425a4e9
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/spar/user-guides/admin-guide-to-link-id-with-financial-address-information
+  - https://docs.openg2p.org/products/spar/user-guides/admin-guide-to-link-id-with-financial-address-information
 ---
 ## Origin
 
@@ -46,7 +45,7 @@ This document provides step-by-step instructions for an administrator to bulk-li
 ## Cross-references
 
 - SPAR (Social Payments Account Registry) — the system being configured.
-- `sample_data.csv` — a sample CSV file in the SPAR repository showing the required input format.
+- [`sample_data.csv`](https://github.com/OpenG2P/social-payments-account-registry/tree/develop/scripts) — a sample CSV file in the SPAR repository showing the required input format.
 - SPAR repository at `https://github.com/OpenG2P/spar` (admin/seed scripts location).
 
 ## Notes for synthesis
@@ -54,3 +53,7 @@ This document provides step-by-step instructions for an administrator to bulk-li
 - This is an operational/admin guide with no UI path — the linking is entirely script-driven, which is architecturally notable for a user-facing registry system.
 - The guide references the `social-payments-account-registry` repo for the sample CSV but the `spar` repo for the script itself; synthesis should verify whether these are the same repository or two distinct repos.
 - No authentication or authorization requirements for the script are documented — it is unclear whether the `mapper_link_api_url` requires a token or other credential.
+
+## Links in the source
+
+- [https://github.com/OpenG2P/spar](https://github.com/OpenG2P/spar)

@@ -19,6 +19,7 @@ related:
   - concept-registry-thin-overlay
   - concept-openg2p-modules
   - comparison-openagristack-architecture
+  - source-gitbook-open-agri-stack-architecture-catalogue
 tags:
   - master-data
   - code-lists
@@ -27,7 +28,7 @@ tags:
   - country-pack
   - shared-service
 created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
@@ -42,7 +43,7 @@ source_urls:
     https://github.com/OpenG2P/catalogue-customisations/blob/ac1796f1e8307e8c2cc5234fd732405409059521/README.md
   - >-
     https://github.com/OpenG2P/catalogue-customisations/blob/ac1796f1e8307e8c2cc5234fd732405409059521/helm/commons-services-values.yaml
-cross_input_hash: 28eb4982a1c3cff58098816cfba6447a8c7a9cdd4675c1f55b0c10c30f3126d7
+cross_input_hash: 50a627e5768c3bf765c91e3a5b2cd14dfe9fe376335089225833998ecd24a6eb
 ---
 ## Definition
 
@@ -53,10 +54,10 @@ In the OpenAgriStack, MDS operates under the name **OpenAgriStack Catalogue** ([
 ## Where it appears
 
 **Consumers — every domain registry reads MDS at runtime:**
-- [[entity-farmer-registry]] — crop commodity codes (`CROP_COMMODITY`), source-of-income codes, cooperative types, all read live from MDS; no local attribute tables
+- [[entity-farmer-registry]] — crop commodity codes (`CROP_COMMODITY`), source-of-income codes, cooperative types, all read live from MDS; no local attribute tables (this is the state as of 2026-10-03; the transition is documented in [`docs/seeding-vs-configuration-analysis.md`](https://github.com/OpenG2P/farmer-registry/blob/develop/docs/seeding-vs-configuration-analysis.md))
 - [[entity-agents-registry]] — all agent coded fields (`AGENT_*`) come from the country pack's agriculture domain in MDS; the database holds no local copy
-- [[entity-crop-sown-registry]] — crop codes, season codes, seed types, fertiliser types, pest/disease codes all read from MDS; explicitly noted that the `agriculture` domain must be pre-loaded or activity validation will reject records with unknown codes
-- [[entity-disability-registry]] — SPDCI code lists (CD.DR.01–CD.DR.15 plus CD.COM) are defined in `dci_crosswalk.py` in the disability extension; at deploy time these are loaded into MDS. The registry reads them back from MDS for validation.
+- [[entity-crop-sown-registry]] — crop codes, season codes, seed types, fertiliser types, pest/disease codes all read from MDS; explicitly noted in values comments that the `agriculture` domain must be pre-loaded or activity validation will reject records with unknown codes
+- [[entity-disability-registry]] — SPDCI code lists (CD.DR.01–CD.DR.15 plus CD.COM) are defined in `dci_crosswalk.py` in the disability extension; at deploy time these are loaded into MDS. The registry reads them back from MDS for validation. Code lists are maintained as one Python table per list in `dci_crosswalk.py` and are the single source of truth for both Jinja DCI templates and stored code values.
 
 **Deployment:**
 MDS is installed as part of `openg2p-commons-services` (not `openg2p-commons-base`). [[entity-catalogue-customisations]] provides the pattern for injecting deployment-specific UI overrides into the MDS admin interface without forking the upstream `master-data-service` repo.
@@ -70,15 +71,21 @@ In the OpenAgriStack multi-department architecture, the Catalogue is the common 
 The choice to read from MDS at runtime (rather than seeding values locally at install time) ensures consistent code lists across all registries in a deployment. The cost is a hard runtime dependency: a registry that cannot reach MDS cannot validate records against coded fields. [[entity-crop-sown-registry]] makes this tradeoff explicit in its values comments.
 
 **Domain loading as prerequisite:**
-Country packs supply domain seeds (e.g., `geoSeed.domains: [agriculture]`). These must be loaded into MDS before any registry that uses that domain can accept records. Installation order matters: MDS with country pack data first, then domain registries.
+Country packs supply domain seeds (e.g., `geoSeed.domains: [agriculture]`). These must be loaded into MDS before any registry that uses that domain can accept records. Installation order matters: MDS with country pack data first, then domain registries. No runtime guard prevents a registry from starting without its domains pre-loaded; the failure manifests at record validation time.
 
 **UI customisation without forking:**
-[[entity-catalogue-customisations]] provides an overlay-without-forking pattern for the MDS admin UI: deploy-specific file additions or replacements live under `ui-overrides/` and are built into a custom Docker image at CI time. `ui-protected-paths.txt` prevents overrides from replacing security-critical infrastructure (sign-in pages, CSRF handlers).
+[[entity-catalogue-customisations]] provides the standard pattern: deployment-specific file additions or replacements go under `ui-overrides/` at the same paths they occupy in the upstream source tree, a custom Docker image is built combining the pinned upstream UI source and the overrides, and that image is deployed via the `masterData.masterDataUi.image` Helm value in `openg2p-commons-services`. The upstream catalogue keeps publishing its own UI image; the customisation repo layers on top without touching the upstream code. The `ui-protected-paths.txt` file enforces a hard boundary — overrides may not replace sign-in pages, CSRF handlers, or API proxy configuration, preventing the customisation mechanism from inadvertently breaking security-critical infrastructure.
+
+**Single source of truth for SPDCI code lists:**
+In [[entity-disability-registry]], the SPDCI standard's 15+ code lists are maintained as one Python table per list in `dci_crosswalk.py`. These are loaded into MDS at deploy time and are the canonical source for both Jinja DCI response templates and stored code values. A mismatch between `dci_crosswalk.py` and the loaded MDS data would cause silent failures in DCI template rendering; keeping them in lockstep is a known maintenance discipline.
+
+**MDS as OpenAgriStack Catalogue — same service, different name:**
+The Catalogue in OpenAgriStack documentation is the Master Data Service deployed under the exchange namespace. The agricultural datasets (crops, varieties, pest classifications, season calendars) that department registries use are the same code lists that the Composite's use-case responses reference. This shared vocabulary is what makes cross-registry queries coherent.
 
 ## Related concepts
 
 - [[concept-registry-thin-overlay]]
 - [[concept-openg2p-modules]]
 - [[comparison-openagristack-architecture]]
-- [[entity-master-data-service]]
-- [[entity-catalogue-customisations]]
+- [[entity-registry-platform]]
+- [[source-gitbook-open-agri-stack-architecture-catalogue]]

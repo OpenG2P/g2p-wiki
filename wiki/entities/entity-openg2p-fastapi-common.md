@@ -59,6 +59,6 @@ See `raw/repos/openg2p-fastapi-common/` for the full package tree including any 
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-fastapi-common/README.md` — top-level overview and package table
+- [`raw/repos/openg2p-fastapi-common/README.md`](https://github.com/OpenG2P/openg2p-fastapi-common/blob/develop/README.md) — top-level overview and package table
 - `raw/repos/openg2p-fastapi-common/openg2p-fastapi-common/pyproject.toml` — declared dependencies and version constraints
 - `raw/repos/openg2p-fastapi-common/openg2p-fastapi-common/openg2p_fastapi_common/` — package source; the `__init__.py` and submodule layout are the canonical surface definition

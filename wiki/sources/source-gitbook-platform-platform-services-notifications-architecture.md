@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 523f8446e62fd5d9d76094cfffaadebba46d6d02f5e59588f124510c7676a1bd
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/notifications/architecture
+  - https://docs.openg2p.org/platform/platform-services/notifications/architecture
 ---
 ## Origin
 

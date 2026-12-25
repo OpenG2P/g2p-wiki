@@ -5,8 +5,8 @@ slug: contradictions
 sources: []
 related: []
 tags: [meta]
-created: 2026-12-19
-updated: 2026-12-19
+created: 2026-12-25
+updated: 2026-12-25
 confidence: high
 ---
 
@@ -23,34 +23,40 @@ Items in `## Resolved` are preserved verbatim across regenerations.
 
 ## Open
 
-### Severity: high
-
-#### awe-per-module-vs-shared-deployment
-
-- **Topic:** Whether AWE is deployed one-per-module or as a single shared instance per environment
-- **Page A:** [[entity-awe]] — One AWE instance is deployed per module so that policy configurations, database, and audit trails remain module-scoped and do not bleed across unrelated use cases.
-- **Page B:** [[entity-registry-platform]] — AWE was formerly bundled per registry and is now installed once by commons-services and shared across registries in the same environment, reducing resource duplication.
-- **Notes:** An implementer following entity-awe deploys a separate AWE per module; following entity-registry-platform they deploy one shared AWE in commons-services — the shared model is confirmed by the AWE README source, so entity-awe likely reflects a superseded design intent and must be updated to avoid mis-deployment.
-
 ### Severity: medium
 
-#### spar-vs-spa-registry-g2p-bridge-fa-source
+#### registry-staff-portal-api-endpoint-count
 
-- **Topic:** Both SPAR (the standalone mapper service) and SPA Registry (a registry-platform extension) claim to be the authoritative financial-address source that G2P Bridge resolves for disbursements
-- **Page A:** [[entity-spar]] — G2P Bridge calls SPAR's resolve endpoint to translate a beneficiary ID to a Financial Address before initiating a disbursement transfer.
-- **Page B:** [[entity-spa-registry]] — The SPA Registry acts as the authoritative source of financial addresses that the G2P Bridge resolves when routing disbursements.
-- **Notes:** source-gitbook-products-registry-spa-registry-requirements describes SPA Registry as replacing the older SPAR mapper service; entity-spar does not reflect this supersession, leaving both pages claiming G2P Bridge integration authority simultaneously and misleading an implementer deciding which service to wire into a Bridge deployment.
+- **Topic:** The number of endpoints in the Registry Staff Portal API
+- **Page A:** [[entity-registry-platform]] — The Staff Portal API exposes approximately 50 POST endpoints across 9 controller groups.
+- **Page B:** [[source-gitbook-products-registry-registry-developer-zone-api-documentation-staff-portal-api]] — The Staff Portal OpenAPI spec organises roughly 180+ operations across its controller groups.
+- **Notes:** 50 vs 180+ is a 3-4× discrepancy; both pages appear to describe the current platform without a version qualifier, suggesting either stale content in the entity page or that the entity page was synthesised from an earlier structural snapshot — the entity page should be re-derived from the current openapi-staff-portal.json.
 
 ### Severity: low
 
-#### registry-staff-api-endpoint-count-50-vs-180
+#### pbms-staff-portal-api-endpoint-count
 
-- **Topic:** The Registry staff portal API surface is sized at ~50 POST endpoints in the entity page but ~180+ operations in the GitBook API reference page
-- **Page A:** [[entity-registry-platform]] — Staff Portal API has approximately 50 POST endpoints across 9 controller groups.
-- **Page B:** [[source-gitbook-products-registry-registry-developer-zone-api-documentation-staff-portal-api]] — The Staff Portal API spec organises roughly 180+ operations, all POST except a single GET /ping health-check.
-- **Notes:** For a RPC-style POST-only API, endpoint count and operation count should be equivalent; a 3.6x discrepancy suggests entity-registry-platform was written against an earlier API version or only tallied one operation per controller group rather than individual routes, and should be re-characterised against the current OpenAPI spec.
+- **Topic:** The number of POST endpoints in the PBMS Staff Portal API
+- **Page A:** [[entity-pbms]] — The PBMS Staff Portal API exposes 5 POST endpoints across three groups (summary, disbursement_envelope, disbursement_batch, search_beneficiaries).
+- **Page B:** [[source-gitbook-pbms-developer-zone-api-reference-staff-portal-apis-for-odoo]] — The PBMS Staff Portal API exposes four POST endpoints covering eligibility summary, disbursement envelope, disbursement batch, and beneficiary search.
+- **Notes:** The entity page states 5 but names only 4 paths that match what the source enumerates; the entity page likely miscounted or included a fifth endpoint (possibly /ping) that the source excludes — worth reconciling against the generated openapi.json.
+
+#### g2p-bridge-partner-api-endpoint-count
+
+- **Topic:** The number of POST endpoints in the G2P Bridge Partner API
+- **Page A:** [[entity-g2p-bridge]] — The Partner API exposes approximately 10 POST endpoints grouped across five controllers.
+- **Page B:** [[source-gitbook-products-g2p-bridge-design-specifications-partner-apis]] — The openg2p-g2p-bridge-partner-api module exposes exactly nine POST endpoints across five controller groups.
+- **Notes:** The entity page rounds to ~10 while the design specification and the generated openapi.json both state 9; this is minor but the entity page should be corrected to avoid confusion for integrators counting expected endpoints.
 
 ## Resolved
+
+#### awe-deployment-per-module-vs-per-environment
+
+- **Topic:** Whether AWE is deployed once per OpenG2P module or once per environment shared across all modules
+- **Page A:** [[entity-awe]] — AWE is designed to be deployed once per OpenG2P module rather than as a shared cluster-wide service, with each instance configured with a single module name and Keycloak realm.
+- **Page B:** [[entity-registry-platform]] — AWE is intentionally installed once per environment by commons-services and shared across registries; bundling a separate instance per registry would create operational cost and divergence risk.
+- **Notes:** An implementer following entity-awe would provision one AWE for Registry and a separate one for PBMS; following entity-registry-platform (and confirmed by source-gitbook-platform-platform-services-approval-workflow-engine-readme which also says 'one shared instance per environment serving all OpenG2P caller modules') they would provision one AWE for the entire environment — operationally opposite decisions.
+- **Resolved:** 2026-12-25 — Page B ([[entity-registry-platform]]) is correct: one shared AWE per environment, per the AWE deployment docs and the `commons` and `registry-platform` Helm charts. Hand-fixed entity-awe, concept-approval-workflow, concept-approval-workflow-engine, concept-openg2p-platform and comparison-shared-services. NOTE: the wrong statement comes from `raw/repos/awe/README.md` (line 4), so synthesis may reintroduce it until that README is fixed upstream.
 
 #### celery-broker-rabbitmq-vs-redis
 

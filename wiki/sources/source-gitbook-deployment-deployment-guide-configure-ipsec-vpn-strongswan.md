@@ -18,8 +18,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: e832ccbf42bc75a94165044765675c8e201fabd6f86971e44bba5f34b610441e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/configure-ipsec-vpn-strongswan
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/configure-ipsec-vpn-strongswan
 ---
 ## Origin
 

@@ -15,8 +15,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: c10d71867bf3ef2fad69e993cb95d52a01166119074bfa2340dc6c88db680090
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/change-management
+  - https://docs.openg2p.org/products/registry/registry/design/change-management
 ---
 ## Origin
 

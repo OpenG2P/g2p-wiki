@@ -17,8 +17,7 @@ updated: 2026-09-13T00:00:00.000Z
 confidence: high
 source_hash: 8214559ec17972fe1bb7e5660aa9658c1c57d1f6f0249a9ce166b94d7805140b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/architecture/openg2p-fastapi-common/versions
+  - https://docs.openg2p.org/platform/architecture/openg2p-fastapi-common/versions
 ---
 ## Origin
 
@@ -62,3 +61,19 @@ The `openg2p-fastapi-common` repository publishes four installable Python packag
 - The removal of `openg2p-fastapi-partner-auth` at v1.2.0 is a breaking structural change — any entity page for this framework should reflect that the four-package surface applies only up to v1.1.7; from v1.2.0 onward it is three packages.
 - The `develop` branch row carries a live "Last Modified" date updated as work continues, making it a moving target; synthesis passes should not treat its date as stable.
 - No deprecation policy or migration guide is mentioned for the partner-auth package removal — a gap worth tracking if consuming services need upgrade guidance.
+
+## Links in the source
+
+- [openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common)
+- [develop](https://github.com/OpenG2P/openg2p-fastapi-common/tree/develop)
+- [1.2.1](https://github.com/OpenG2P/openg2p-fastapi-common/tree/1.2.1)
+- [1.2.0](https://github.com/OpenG2P/openg2p-fastapi-common/tree/1.2.0)
+- [v1.1.7](https://github.com/OpenG2P/openg2p-fastapi-common/tree/v1.1.7)
+- [v1.1.6](https://github.com/OpenG2P/openg2p-fastapi-common/tree/v1.1.6)
+- [v1.1.5](https://github.com/OpenG2P/openg2p-fastapi-common/tree/v1.1.5)
+- [v1.1.4](https://github.com/OpenG2P/openg2p-fastapi-common/tree/v1.1.4)
+- [v1.1.3](https://github.com/OpenG2P/openg2p-fastapi-common/tree/v1.1.3)
+- [v1.1.2](https://github.com/OpenG2P/openg2p-fastapi-common/tree/v1.1.2)
+- [v1.1.1](https://github.com/OpenG2P/openg2p-fastapi-common/tree/v1.1.1)
+- [v1.1.0](https://github.com/OpenG2P/openg2p-fastapi-common/tree/v1.1.0)
+- [v1.0.0](https://github.com/OpenG2P/openg2p-fastapi-common/tree/v1.0.0)

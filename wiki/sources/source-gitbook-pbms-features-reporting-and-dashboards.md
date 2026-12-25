@@ -18,7 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 8eebaeed922f95b9cb832f59382670ff03e8beb825e2b70e37e5ab3a62f82b23
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/features/reporting-and-dashboards'
+  - https://docs.openg2p.org/products/pbms/features/reporting-and-dashboards
 ---
 ## Origin
 

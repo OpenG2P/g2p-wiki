@@ -19,7 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 4a18bd0a88def02cc00a1ed8820b4730f68b61f4ab41777ad2dd6d6d6eec8c67
 source_urls:
-  - 'https://docs.openg2p.org/latest/platform/platform-services/vc-issuance'
+  - https://docs.openg2p.org/platform/platform-services/vc-issuance
 ---
 ## Origin
 

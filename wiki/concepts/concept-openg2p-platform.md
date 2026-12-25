@@ -11,18 +11,28 @@ sources:
   - raw/repos/agents-registry/README.md
   - raw/repos/g2p-bridge-connectors/README.md
   - raw/repos/bene-360-api/README.md
+  - raw/repos/crop-sown-registry/README.md
+  - raw/repos/disability-registry/README.md
+  - raw/repos/catalogue-customisations/README.md
 related:
   - concept-openg2p-modules
   - concept-openg2p-stack
   - concept-openg2p-deployment
   - concept-openg2p-security
+  - concept-registry-thin-overlay
+  - comparison-openagristack-architecture
+  - comparison-g2p-bridge-architecture
   - entity-commons
   - entity-audit-manager
   - entity-awe
   - entity-consent-manager
   - entity-farmer-registry
+  - entity-agents-registry
+  - entity-crop-sown-registry
+  - entity-disability-registry
   - entity-g2p-bridge-connectors
   - entity-bene-360-api
+  - entity-catalogue-customisations
   - source-gitbook-g2p-bridge-readme
   - source-gitbook-identity-and-access-management-readme
   - source-gitbook-consent-management-readme
@@ -30,6 +40,7 @@ related:
   - source-gitbook-interoperability
   - source-gitbook-license
   - source-gitbook-deployment-openg2p-commons-helm-chart
+  - source-gdrive-pdf-1iwgumdbj-rkff5o1u5f9kre1wgpiwy-6
 tags:
   - platform
   - overview
@@ -37,15 +48,15 @@ tags:
   - dpg
   - g2p
 created: 2026-07-20T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/README.md
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/README.md
   - >-
     https://github.com/OpenG2P/audit-manager/blob/21106840eb0f60ed7e9abb6c2eac30bcf8965172/README.md
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/README.md
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/README.md
   - >-
     https://github.com/OpenG2P/consent-manager/blob/727bbbc29f6a561da26576fb45db5dd6db24a6cb/README.md
   - >-
@@ -56,46 +67,72 @@ source_urls:
     https://github.com/OpenG2P/g2p-bridge-connectors/blob/2ff7e8ba2f3d1f7e15ca37c482383ba2e256d64b/README.md
   - >-
     https://github.com/OpenG2P/bene-360-api/blob/08e7e34d2e0139ba148f450f70b9d677ba58a9d8/README.md
-cross_input_hash: 28eb4982a1c3cff58098816cfba6447a8c7a9cdd4675c1f55b0c10c30f3126d7
+  - >-
+    https://github.com/OpenG2P/crop-sown-registry/blob/f7059e5512125b09922bb69085e14b6fe6a8f741/README.md
+  - >-
+    https://github.com/OpenG2P/disability-registry/blob/1208a6fed5d2e69fed09636406b76c92339afec5/README.md
+  - >-
+    https://github.com/OpenG2P/catalogue-customisations/blob/ac1796f1e8307e8c2cc5234fd732405409059521/README.md
+cross_input_hash: 50a627e5768c3bf765c91e3a5b2cd14dfe9fe376335089225833998ecd24a6eb
 ---
 ## Definition
 
-OpenG2P is an open-source Digital Public Infrastructure (DPI) platform designed to help governments and humanitarian agencies deliver cash transfers and social benefits directly to individuals at scale. It provides the full technical stack for a government-to-person delivery chain: identifying and registering beneficiaries, determining eligibility, authorising payments, disbursing funds or in-kind benefits through financial institutions, and auditing every action. Modules are independently deployable but designed to interoperate, enabling adopters to deploy the full stack or slot individual components into existing national systems. The platform is licensed under MPL 2.0 (OpenG2P-originated components) and LGPLv3 (Odoo-derived components), qualifying it as a Digital Public Good (DPG). It has been used in live deployments across multiple countries and tested against OWASP security standards by third-party auditors as of mid-2025.
+OpenG2P is an open-source Digital Public Infrastructure (DPI) platform designed to help governments and humanitarian agencies deliver cash transfers and social benefits directly to individuals at scale. It provides the full technical stack for a government-to-person delivery chain: identifying and registering beneficiaries, determining eligibility, authorising payments, disbursing funds or in-kind benefits through financial institutions, and auditing every action. Modules are independently deployable but designed to interoperate, enabling adopters to deploy the full stack or slot individual components into existing national systems. The platform is licensed under MPL 2.0 (OpenG2P-originated components) and LGPLv3 (Odoo-derived components), qualifying it as a Digital Public Good (DPG). Third-party security testing by GHSC across four platform applications (PBMS, Social Registry, SPAR, G2P Bridge) was completed in June 2025 following OWASP methodologies, with an assurance letter confirming all identified vulnerabilities were remediated and each application achieved an A+ security rating ([[source-gdrive-pdf-1iwgumdbj-rkff5o1u5f9kre1wgpiwy-6]]).
 
 ## Where it appears
 
-**Core modules:**
-- **Registry module** — beneficiary and subject data management; domain-specific variants include [[entity-farmer-registry]], [[entity-agents-registry]], [[entity-crop-sown-registry]], and [[entity-disability-registry]], all built on the shared OpenG2P Registry Platform.
-- **PBMS** — Programme and Benefits Management System; manages programme definitions, eligibility computation, and disbursement cycles; hands off payment orders to G2P Bridge.
-- **SPAR** — Social Payments Account Registry; maps beneficiary IDs to financial account addresses (bank accounts, mobile wallets); consumed by G2P Bridge for ID resolution.
-- **G2P Bridge** — middleware between PBMS and financial institutions; manages disbursement envelopes, async bank processing, and MT940 reconciliation. [[entity-g2p-bridge-connectors]] provides the connector abstraction for bank integrations, ID mapping (via SPAR), notifications, and geographic resolution — isolating all deployment variation outside the versioned bridge core.
+**Core modules — the delivery chain:**
+
+- **Registry module** — beneficiary and subject data management. Domain-specific registry variants are built as thin overlays on the shared `openg2p-registry` platform chart (see [[concept-registry-thin-overlay]]). Current known variants:
+  - [[entity-farmer-registry]] — individual farmers, land parcels, and crop commodity declarations for agricultural G2P programmes; analytics surface with Superset dashboards and geo-aware maps SQL at three levels
+  - [[entity-agents-registry]] — field agents (extension, development, animal health) and their area and service-point assignments; designed to receive data from external learning platforms and agent management systems
+  - [[entity-crop-sown-registry]] — crop season activities (plan → prepare → sow → observe → harvest) tracked per cluster and plot; an activity registry rather than a person registry; activities arrive via staff portal, partner API, and ODK Central connector
+  - [[entity-disability-registry]] — persons with disability, modelled on SPDCI DO.DR.01–10 objects; built-in unmet-need analytics surface (`has_unmet_support_need` derived flag) and geo-aggregated reporting views at two levels
+
+- **PBMS** (Programme and Benefits Management System) — manages programme definitions, eligibility computation, enrolment cycles, and disbursement orders. No entity page is in the current wiki batch.
+
+- **SPAR** (Social Payments Account Registry) — maps beneficiary Foundational IDs to financial account addresses (bank accounts, mobile wallets); consumed by G2P Bridge for ID resolution during disbursement. No entity page is in the current wiki batch.
+
+- **G2P Bridge** — middleware between PBMS and financial institutions; manages disbursement envelopes, async Celery processing, MT940 reconciliation, and three API surfaces (Partner API for PBMS callers, Bene Portal API for beneficiaries, Example Bank API for testing). [[entity-g2p-bridge-connectors]] provides the reference connector library for bank integration, SPAR/mapper ID resolution, notifications, geo resolution, agency allocation, and warehouse allocation — isolating all deployment variation in a sister repo without forking the versioned Bridge core.
 
 **Shared infrastructure layer:**
-- [[entity-commons]] — `openg2p-commons-base` and `openg2p-commons-services` deliver the databases (PostgreSQL), message broker (Kafka), caches (Redis + redis-auth), identity provider (Keycloak), cryptographic key store (SoftHSM), object storage (Garage), and notification service (Novu) that all application modules depend on; this is the layer all OpenG2P application charts reference rather than bundling their own infrastructure
-- [[entity-audit-manager]] — centralised audit sink; accepts CloudEvents from any module over HTTP (202 fire-and-forget), buffers through Kafka, persists to monthly-partitioned PostgreSQL with 7-year default retention
-- [[entity-awe]] — generic approval workflow engine used by Registry, PBMS, and others; one AWE instance per module keeps policy configurations and audit trails module-scoped
-- [[entity-consent-manager]] — data-sharing Policy Decision Point (PDP); governs the full consent lifecycle and enforces partner access policies from Partner Management; registries call it as the Policy Enforcement Point (PEP) before releasing subject data
-- [[entity-id-generator]] — centralised unique functional ID pool service; consumed by all registry modules for minting durable registry identifiers
-- [[entity-iam]] — IAM backbone; `iam-core` shared library + three portal API applications (staff, agent, beneficiary)
-- [[entity-keycloak-init]] — IAM bootstrap Job; idempotently creates realms, clients, roles at environment setup
 
-**Cross-system schema:**
-- [[entity-bene-360-api]] — schema-only package defining the JSON-LD contract for a cross-system beneficiary aggregation API (Foundational ID → fan-out to Registry, PBMS, G2P Bridge → consolidated response). No runtime service yet; the repo publishes the schema contract and a validated example for implementers to build against.
+- [[entity-commons]] — `openg2p-commons-base` and `openg2p-commons-services` deliver the backing services that all application modules depend on: PostgreSQL, Kafka, dual Redis instances (general cache + auth token storage, both always-on), Keycloak (IdP and RBAC), SoftHSM (cryptographic key store via MOSIP helm), Garage (S3-compatible object storage for air-gapped deployments), and Novu (notification service). The release name is locked to `commons` — application charts resolve in-cluster DNS as `commons-postgresql`, `commons-kafka`, etc. Must be deployed before any application-layer component.
+
+- [[entity-audit-manager]] — centralised audit sink for the entire platform. Accepts CloudEvents over HTTP (202 fire-and-forget), buffers through Kafka, persists to monthly-partitioned PostgreSQL with configurable retention (default 84 months / 7 years). Callers pay zero DB latency on the hot path; the async buffer absorbs bursts.
+
+- [[entity-awe]] — generic multi-stage approval workflow engine deployed once per environment and shared by all modules. Manages versioned approval policies, task fan-out to approvers (resolved by Keycloak role/group), SLA enforcement with escalation, and signed webhook callbacks to caller services. Used by Registry, PBMS, and others, which prefix their policy keys to keep them apart.
+
+- [[entity-consent-manager]] — the platform's Policy Decision Point (PDP) for outbound data sharing. Registries act as Policy Enforcement Points (PEPs) and call the CM's `/validate` endpoint before releasing subject data to partners. Integrates with Partner Management for partner signing-key and access-policy resolution. Supports assisted consent (partner staff collects consent in person), self-service consent (subject authenticates via eSignet), and Exchange consent tokens for the OpenAgriStack federated model.
+
+**Data contracts and cross-cutting tools:**
+
+- [[entity-bene-360-api]] — a schema-only package (no runtime service) defining the contract for a cross-system beneficiary aggregation API. Given a Foundational ID and a `Timeframe`, returns a consolidated view spanning Registries, PBMS, and G2P Bridge. The JSON-LD envelope uses four vocabularies (`ben:`, `reg:`, `pbms:`, `bridge:`) with an open `attributes` structure so arbitrary per-registry fields flow through without schema change. The `bridgeProcessing[]` block is kept flat and joined by `disbursementEnvelopeId` to avoid duplicating envelope data per beneficiary line.
+
+- [[entity-catalogue-customisations]] — an overlay repository enabling deployment-specific UI modifications to the OpenG2P catalogue (Master Data Service) without forking the upstream `master-data-service` repo. Patches `ui-overrides/` file additions or replacements onto a pinned upstream UI ref, builds a custom Docker image, and installs it in place of the standard catalogue UI via a single Helm image override. `ui-protected-paths.txt` prevents overrides from touching sign-in pages, CSRF handlers, or API proxy configuration.
+
+**OpenAgriStack** — an optional multi-registry vertical stack for agricultural programmes, adding an Exchange layer and Composite service on top of department registries (Farmer, Crop Sown, Agents). See [[comparison-openagristack-architecture]].
 
 ## Variants and decisions
 
-**Full-stack vs. modular adoption**: Adopters can deploy the entire OpenG2P stack (Registry → PBMS → G2P Bridge → bank) or integrate individual components with existing national systems. G2P Bridge is explicitly designed as a standalone DPI component; [[entity-g2p-bridge-connectors]] enables adopters to plug in custom bank, mapper, notification, and geo-resolver implementations without forking the bridge core.
+**Module composability**: Adopters can deploy the full stack or select individual components. The thin-overlay registry pattern ([[concept-registry-thin-overlay]]) means all domain registries deploy from one platform chart version, with domain code injected via `REGISTRY_EXTENSION_MODULE` without forking.
 
-**Domain-specific registries vs. generic platform**: The Registry Platform provides the generic capability; domain-specific charts layer on top with domain-specific data models, ID configurations, and IAM registration. New domains can be added as new deployment charts without forking the core. The thin overlay pattern (zero Helm templates, values overlay only) keeps domain registries in lockstep with platform improvements automatically.
+**DPG/DPI positioning**: OpenG2P follows the DPI design principle of modularity and interoperability over proprietary integration. It uses open standards — DCI, G2P Connect, OpenID Connect, PKCS#12/JWS for partner auth — and participates in multi-stakeholder interoperability initiatives ([[source-gitbook-interoperability]]).
 
-**OpenAgriStack**: A multi-department deployment pattern for agricultural programs that layers an Exchange Composite above multiple department-owned registries (Farmer Registry, Agents Registry, Crop Sown Registry) to give external partners (banks, insurers) a single federated, consent-enforced query surface. See [[source-gitbook-open-agri-stack-architecture-readme]].
+**Licensing trade-off**: MPL 2.0 applies file-level copyleft — changes to MPL files must be released, but combining with proprietary code is permitted. LGPLv3 applies to Odoo-derived components. Adopters who extend OpenG2P without modifying source files have no open-source obligations under MPL 2.0 ([[source-gitbook-license]]).
 
-**DPI positioning**: OpenG2P avoids proprietary integration methods in favour of open standards (DCI for registry interoperability, G2P Connect for account mapping, OIDC for authentication, CloudEvents for audit, JSON-LD for data contracts as evidenced by [[entity-bene-360-api]]). See [[source-gitbook-interoperability]] for the standards inventory.
+**Security posture**: GHSC penetration-tested PBMS, Social Registry, SPAR, and G2P Bridge between February and June 2025. The June 2025 assurance letter confirms all four reached an A+ security rating after full remediation. Individual re-test reports are available for each application. See [[concept-openg2p-security]] for detail.
+
+**Deployment model**: All application modules package as Helm subcharts depending on `openg2p-commons-base`/`openg2p-commons-services` for infrastructure. Deployment is Kubernetes-based, cloud-agnostic, targeting three tiers: Sandbox (single-node), Production Minimum, and Production. See [[concept-openg2p-deployment]] and [[source-gitbook-deployment-openg2p-commons-helm-chart]].
+
+**On-premise / air-gapped support**: The choice of Garage over cloud-managed S3, SoftHSM over cloud KMS, and RKE2 over managed Kubernetes reflects that the primary deployment target includes on-premise and air-gapped environments, not just cloud-hosted systems.
 
 ## Related concepts
 
-- [[concept-openg2p-modules]]
-- [[concept-openg2p-stack]]
-- [[concept-openg2p-deployment]]
-- [[concept-openg2p-security]]
-- [[concept-consent-enforcement]]
+- [[concept-openg2p-modules]] — what each module does and how they form the delivery chain
+- [[concept-openg2p-stack]] — technology stack (Python/FastAPI, Celery, Helm, Keycloak, PostgreSQL)
+- [[concept-openg2p-deployment]] — Helm subchart pattern, environments, single-tenant vs multi-tenant, hosting options
+- [[concept-openg2p-security]] — GHSC audit results, encryption-at-rest, RBAC, audit trail
+- [[concept-registry-thin-overlay]] — the platform extension pattern shared by all four domain registries
+- [[comparison-openagristack-architecture]] — multi-registry federated architecture for agriculture
+- [[comparison-g2p-bridge-architecture]] — Bridge core vs connectors split and customisation model

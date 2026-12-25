@@ -18,16 +18,15 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 4b7974b37f02c2c6a16ad020bdfdb713e950150afff08fcdc0cf9994dfba4d34
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/g2p-bridge/development/testing/api-walkthrough
+  - https://docs.openg2p.org/products/g2p-bridge/development/testing/api-walkthrough
 ---
 ## Origin
 
-GitBook page at `gitbook/g2p-bridge/development/testing/api-walkthrough.md`, part of the G2P Bridge development/testing section; the walkthrough artifacts live in the monorepo at `test/api-walkthrough/` on GitHub.
+GitBook page at `gitbook/g2p-bridge/development/testing/api-walkthrough.md`, part of the G2P Bridge development/testing section; the walkthrough artifacts live in the monorepo at [`test/api-walkthrough/`](https://github.com/OpenG2P/g2p-bridge/tree/develop/test/api-walkthrough) on GitHub.
 
 ## Summary
 
-This document describes a guided, manual Postman walkthrough of the G2P Bridge disbursement APIs, intended for implementers who have installed G2P Bridge, SPAR, and the Example Bank. It walks a batch of 25 synthetic beneficiaries through the full digital-cash lifecycle: SPAR linking, envelope creation, disbursement batching, asynchronous pipeline observation, and reconciliation. The walkthrough is explicitly positioned as a learning and demonstration tool rather than an automated test — the Regression Sanity Suite fills the automated pass/fail role. The collection is built from a single generator script (`build_collection.py`) and can also run headless via newman for CI.
+This document describes a guided, manual Postman walkthrough of the G2P Bridge disbursement APIs, intended for implementers who have installed G2P Bridge, SPAR, and the Example Bank. It walks a batch of 25 synthetic beneficiaries through the full digital-cash lifecycle: SPAR linking, envelope creation, disbursement batching, asynchronous pipeline observation, and reconciliation. The walkthrough is explicitly positioned as a learning and demonstration tool rather than an automated test — the Regression Sanity Suite fills the automated pass/fail role. The collection is built from a single generator script ([`build_collection.py`](https://github.com/OpenG2P/g2p-bridge/blob/develop/test/api-walkthrough/build_collection.py)) and can also run headless via newman for CI.
 
 ## Key claims
 
@@ -40,7 +39,7 @@ This document describes a guided, manual Postman walkthrough of the G2P Bridge d
 - Reconciliation depends on the disbursement ID riding in the MT940 `:61:` reference field (max 16 characters); the collection keeps IDs short (`D` + token + index) to fit this constraint.
 - The collection can run headless with newman and exercises signed Bridge and SPAR calls; in that mode each CSV row acts as a self-contained mini-campaign.
 - All walkthrough data (envelopes, disbursements) is namespaced by `run_id`, so multiple runs coexist and can be explored in Superset dashboards after the walkthrough.
-- The three artifacts (collection JSON, environment JSON, CSV) are generated from `test/api-walkthrough/build_collection.py`; that script is the source of truth, mirroring the request shapes used by the sanity suite.
+- The three artifacts (collection JSON, environment JSON, CSV) are generated from [`test/api-walkthrough/build_collection.py`](https://github.com/OpenG2P/g2p-bridge/blob/develop/test/api-walkthrough/build_collection.py); that script is the source of truth, mirroring the request shapes used by the sanity suite.
 
 ## Terminology introduced
 
@@ -69,4 +68,4 @@ This document describes a guided, manual Postman walkthrough of the G2P Bridge d
 - The 16-character MT940 `:61:` reference limit is a non-obvious constraint that affects disbursement ID design; worth surfacing in any entity page covering the reconciliation flow.
 - The distinction between this walkthrough and the Regression Sanity Suite is explicitly drawn in the source: both cover the same flow but differ in automation and intent. An entity or flow page covering the G2P Bridge testing approach should represent both.
 - The `bad_account` scenario's probabilistic failure (simulator randomness) means the walkthrough's end state is described as approximate (~20 reconciled OK, up to 2 with errors, 3 never disbursed); synthesis should not treat these as exact counts.
-- `build_collection.py` is the single source of truth for both the collection and the sanity suite request shapes — this coupling is architecturally significant and worth noting in a testing entity page if one is created.
+- [`build_collection.py`](https://github.com/OpenG2P/g2p-bridge/blob/develop/test/api-walkthrough/build_collection.py) is the single source of truth for both the collection and the sanity suite request shapes — this coupling is architecturally significant and worth noting in a testing entity page if one is created.

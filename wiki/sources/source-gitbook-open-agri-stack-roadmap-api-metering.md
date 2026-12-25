@@ -18,7 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: medium
 source_hash: 2b126ad7affb644e7237fa65ca22d29658ae5823ad98b8bb4aef9df7d6d1d1c3
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/roadmap/api-metering'
+  - https://docs.openg2p.org/products/open-agri-stack/roadmap/api-metering
 ---
 ## Origin
 

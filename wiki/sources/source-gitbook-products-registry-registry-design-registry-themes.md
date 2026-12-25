@@ -16,8 +16,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 8e4f3344e81b2b8aed40622b9fa84c20bb2488aad3396b960ef01a352ee409a1
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/registry-themes
+  - https://docs.openg2p.org/products/registry/registry/design/registry-themes
 ---
 ## Origin
 

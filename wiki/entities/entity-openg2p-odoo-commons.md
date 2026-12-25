@@ -100,8 +100,8 @@ No Dockerfile, Helm chart, or docker-compose file was present in the structural 
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-odoo-commons/README.md` — addon inventory with version numbers
-- `raw/repos/openg2p-odoo-commons/g2p_auth_oidc/controllers/session.py` — federated logout logic
-- `raw/repos/openg2p-odoo-commons/g2p_disable_password_login/controllers/auth_oidc.py` — direct OIDC redirect logic and fallback behaviour
-- `raw/repos/openg2p-odoo-commons/g2p_documents/controllers/storage_file.py` — file access gating implementation
-- `raw/repos/openg2p-odoo-commons/requirements.txt` — external Python dependencies (note the boto3 version pin)
+- [`raw/repos/openg2p-odoo-commons/README.md`](https://github.com/OpenG2P/openg2p-odoo-commons/blob/develop/README.md) — addon inventory with version numbers
+- [`raw/repos/openg2p-odoo-commons/g2p_auth_oidc/controllers/session.py`](https://github.com/OpenG2P/openg2p-odoo-commons/blob/develop/g2p_auth_oidc/controllers/session.py) — federated logout logic
+- [`raw/repos/openg2p-odoo-commons/g2p_disable_password_login/controllers/auth_oidc.py`](https://github.com/OpenG2P/openg2p-odoo-commons/blob/develop/g2p_disable_password_login/controllers/auth_oidc.py) — direct OIDC redirect logic and fallback behaviour
+- [`raw/repos/openg2p-odoo-commons/g2p_documents/controllers/storage_file.py`](https://github.com/OpenG2P/openg2p-odoo-commons/blob/develop/g2p_documents/controllers/storage_file.py) — file access gating implementation
+- [`raw/repos/openg2p-odoo-commons/requirements.txt`](https://github.com/OpenG2P/openg2p-odoo-commons/blob/develop/requirements.txt) — external Python dependencies (note the boto3 version pin)

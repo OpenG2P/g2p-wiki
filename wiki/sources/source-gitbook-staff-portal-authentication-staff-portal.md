@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: caa111de5feb5f29ce92238c1df3e039f7d7d23cb7202624f129707106c429c0
 source_urls:
-  - 'https://docs.openg2p.org/latest/staff-portal/authentication-staff-portal'
+  - https://docs.openg2p.org/platform/portals-and-apps/staff-portal/authentication-staff-portal
 ---
 ## Origin
 

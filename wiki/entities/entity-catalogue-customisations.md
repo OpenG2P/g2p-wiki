@@ -62,9 +62,9 @@ Build pipeline lifecycle only — no domain state machine. The linear stages are
 
 ## Deployment shape
 
-A single Docker image. `helm/commons-services-values.yaml` overrides exactly one image block (`masterData.masterDataUi.image`) in the `openg2p-commons-services` chart; all other catalogue components (API, seed job) run from the standard chart without modification. The same keys apply without the `masterData:` prefix when deploying with the standalone `openg2p-master-data` chart.
+A single Docker image. [`helm/commons-services-values.yaml`](https://github.com/OpenG2P/catalogue-customisations/blob/develop/helm/commons-services-values.yaml) overrides exactly one image block (`masterData.masterDataUi.image`) in the `openg2p-commons-services` chart; all other catalogue components (API, seed job) run from the standard chart without modification. The same keys apply without the `masterData:` prefix when deploying with the standalone `openg2p-master-data` chart.
 
 ## Where to read deeper
 
-- `raw/repos/catalogue-customisations/README.md` — full workflow guide, path table, quickstart commands, and the upstream UI version-sync guidance.
-- `raw/repos/catalogue-customisations/helm/commons-services-values.yaml` — the Helm integration point; shows exactly which image key the customised build replaces.
+- [`raw/repos/catalogue-customisations/README.md`](https://github.com/OpenG2P/catalogue-customisations/blob/develop/README.md) — full workflow guide, path table, quickstart commands, and the upstream UI version-sync guidance.
+- [`raw/repos/catalogue-customisations/helm/commons-services-values.yaml`](https://github.com/OpenG2P/catalogue-customisations/blob/develop/helm/commons-services-values.yaml) — the Helm integration point; shows exactly which image key the customised build replaces.

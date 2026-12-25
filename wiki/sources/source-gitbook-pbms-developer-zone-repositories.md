@@ -25,7 +25,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: fd411fed30d3c14a33ae6c62252f969894a14c266f03cc93a36ac021395004f7
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/developer-zone/repositories'
+  - https://docs.openg2p.org/products/pbms/developer-zone/repositories
 ---
 ## Origin
 
@@ -33,7 +33,7 @@ GitBook page at `gitbook/pbms/developer-zone/repositories.md`, documenting the c
 
 ## Summary
 
-PBMS is developed as a single consolidated monorepo at `OpenG2P/pbms`. The repository contains six top-level folders covering the Odoo application layer, the decoupled asynchronous eligibility and entitlement engine (Celery), FastAPI portal services, Docker packaging, and a Helm chart. PBMS also consumes four external OpenG2P shared libraries and services as dependencies. A prior multi-repo structure was consolidated into this single repository; the legacy repositories are being archived.
+PBMS is developed as a single consolidated monorepo at [`OpenG2P/pbms`](https://github.com/OpenG2P/pbms). The repository contains six top-level folders covering the Odoo application layer, the decoupled asynchronous eligibility and entitlement engine (Celery), FastAPI portal services, Docker packaging, and a Helm chart. PBMS also consumes four external OpenG2P shared libraries and services as dependencies. A prior multi-repo structure was consolidated into this single repository; the legacy repositories are being archived.
 
 ## Key claims
 
@@ -75,3 +75,11 @@ PBMS is developed as a single consolidated monorepo at `OpenG2P/pbms`. The repos
 - `extensions/` appears in both the main folder description and as a sub-path under `odoo/extensions/`; the source uses `extensions/` at root level as a separate folder for background-task engine adapters, while `odoo/extensions/` is a subfolder of the Odoo app. These are distinct and should not be conflated.
 - The runtime dependency on Social Registry is noted but not detailed here; the nature of the read relationship (what data is read, how, and when) is not described in this source.
 - The archive reference points to `../../products/pbms/_archive/pre-consolidation-repositories.md` — that document may contain additional historical context worth ingesting separately.
+
+## Links in the source
+
+- [national-social-registry](https://github.com/OpenG2P/national-social-registry)
+- [OpenG2P/openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common)
+- [OpenG2P/openg2p-odoo-commons](https://github.com/OpenG2P/openg2p-odoo-commons)
+- [OpenG2P/g2p-bridge](https://github.com/OpenG2P/g2p-bridge)
+- [OpenG2P/openg2p-helm](https://github.com/OpenG2P/openg2p-helm)

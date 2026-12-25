@@ -10,15 +10,16 @@ related: []
 tags:
   - pbms
   - registry-connectors
+  - registry-adapters
   - developer-guide
   - implementation
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: b152e4fa36487a9535ca3f0d3da07dc45e40e69a6164e4424c311eeedbb98655
+source_hash: 03cf99fcf79ae29f7ad5b80b127e4837d72287eb82b8addb6142aaec7d468eaf
 source_urls:
   - >-
-    https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides/registry-connectors/example-implementation-workflow
+    https://docs.openg2p.org/products/pbms/developer-zone/tech-guides/registry-connectors/example-implementation-workflow
 ---
 ## Origin
 
@@ -26,46 +27,60 @@ GitBook page at `gitbook/pbms/developer-zone/tech-guides/registry-connectors/exa
 
 ## Summary
 
-This document is a prescriptive seven-step walkthrough for adding a new register type to the `pbms-connectors` repo, using a `student` register as the running example. The shipped `farmer`, `household`, and `disability` registers follow the same pattern. Each step touches a distinct layer: enum declaration, SQLAlchemy model and Pydantic schema, summary statistics model and computation mixin, DB and DCI connector classes, the central register registry dict, Helm chart values and Rancher questions, and finally the build/deploy pipeline. A CI test (`test_register_config.py`) enforces that the enum, `registers.py`, `values.yaml`, and `questions.own.yaml` all agree, preventing partial implementations from reaching CI.
+This source is a step-by-step developer guide for adding a new register type to the `pbms-connectors` repository, using a `student` register as the worked example. The guide covers seven sequential steps: defining the register type enum, adding the SQLAlchemy model and Pydantic search schema, adding summary models and computation mixins, implementing `DB` and `DCI` connector classes, registering the pair in the factory map, adding Helm chart configuration, and building/deploying. The shipped `farmer`, `household`, and `disability` registers follow the same pattern and serve as reference implementations. A CI test ([`test_register_config.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/test/test_register_config.py)) enforces consistency between the enums, the registry map, and the Helm values/questions files.
 
 ## Key claims
 
-- A new register requires additions in two enum files (`models/enum.py` and `odoo/g2p_registry_type_addon/models/registry_type.py`); the string values must match exactly.
-- The Odoo-side enum also requires a mapping entry in `G2PTargetModelMapping.MODEL_MAPPING` linking the type string to an Odoo model name (e.g. `"student": "g2p.register.students"`).
-- The SQLAlchemy model extends `G2PRegistry` and defines the table/view columns; the `db` connector selects every column declared on the model.
-- Each register has two connector classes: `RegistryDB` (backed by SQLAlchemy model) and `RegistryDCI` (backed by a `flat()` mapper from DCI record to column names); both are mixed with a register-specific `Summaries` mixin.
-- The `flat()` static method on the DCI class maps incoming DCI record fields onto the same column names used by the DB model, ensuring eligibility domains work identically across both connector types.
-- Summary statistics extend `BeneficiaryListSummary`; the summary model must be registered in `migrate.py`'s `get_models()` so its table is created in the bg-task database.
-- Helm chart integration requires two environment variables per register (`REGISTRY_ADAPTERS_<TYPE>_CONNECTOR` and `REGISTRY_ADAPTERS_<TYPE>_CONNECTION_STRING`) added to the shared `registryAdapterEnv` block used by Celery workers and the staff portal API.
-- Merging to `develop` automatically builds and publishes `openg2p-pbms-odoo`, `openg2p-pbms-celery`, and `openg2p-pbms-staff-api` images plus the `openg2p-pbms` chart as `0.0.0-develop.<n>`.
-- `test/test_register_config.py` fails CI if the two enums, `registers.py`, `values.yaml`, and `questions.own.yaml` are inconsistent.
+- All register implementations live under `extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/` in the `pbms-connectors` repo.
+- The register type must be added to `G2PRegistryType` enum in two places: `models/enum.py` (Python) and `odoo/g2p_registry_type_addon/models/registry_type.py` (Odoo addon); values must match exactly.
+- The Odoo file additionally requires a `MODEL_MAPPING` entry mapping the register type string to its Odoo model name (e.g., `"student": "g2p.register.students"`).
+- Each register requires a SQLAlchemy model (mapping to a registry DB table/view) and a corresponding Pydantic payload schema; the `db` connector selects every column declared on the model.
+- Each register has its own summary statistics table in the bg-task database; the summary model must be added to `get_models()` in `migrate.py` so the table is created.
+- Summary computation is implemented as a mixin in [`computations/_summary.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/computations/_summary.py) with four methods: `get_summary`, `get_summary_sync`, `compute_eligibility_statistics`, and `compute_entitlement_statistics`.
+- Each register provides two classes—`<Type>DB` (extends `RegistryDB`) and `<Type>DCI` (extends `RegistryDCI`)—both mixing in the summary mixin. The `DB` class binds the SQLAlchemy model and Pydantic payload; the `DCI` class declares `payload`, `reg_type`, `reg_record_type`, `match_field`, `fields`, and a `flat()` static method.
+- `flat()` maps DCI record fields (from the outgoing DCI template) onto the same column names as the DB model, ensuring the same eligibility domain logic works on both connectors.
+- The register pair is registered in `registers.py` as a `(DBClass, DCIClass)` tuple keyed by the enum value; no factory code change is needed.
+- Helm chart configuration requires adding defaults under `global.registers.<name>` in [`values.yaml`](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/values.yaml), two environment variables (`REGISTRY_ADAPTERS_<NAME>_CONNECTOR` and `REGISTRY_ADAPTERS_<NAME>_CONNECTION_STRING`) in the `registryAdapterEnv` block, and a UI group in [`questions.own.yaml`](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/questions.own.yaml) for Rancher.
+- The `registryAdapterEnv` block is shared by both Celery workers and the staff portal API.
+- CI test [`test/test_register_config.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/test/test_register_config.py) fails if the two enums, `registers.py`, [`values.yaml`](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/values.yaml), and [`questions.own.yaml`](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/questions.own.yaml) are out of sync.
+- Merging to `develop` publishes the `openg2p-pbms-odoo`, `openg2p-pbms-celery`, and `openg2p-pbms-staff-api` images and the `openg2p-pbms` Helm chart as `0.0.0-develop.<n>`.
 
 ## Terminology introduced
 
-- **G2PRegistryType** — Python enum that lists all supported register types; must be kept in sync between the connector package and the Odoo add-on.
-- **G2PTargetModelMapping.MODEL_MAPPING** — Odoo-side dict mapping registry type string to Odoo model dotted name.
-- **RegistryDB / RegistryDCI** — base classes for the two connector flavours (direct database vs. DCI API); each register subclasses both.
-- **`flat()` method** — static method on a `RegistryDCI` subclass that maps a DCI record dict to the register's column-name dict, normalising field access across connector types.
-- **`Summaries` mixin** — per-register mixin class (e.g. `StudentSummaries`) that provides `get_summary`, `get_summary_sync`, `compute_eligibility_statistics`, and `compute_entitlement_statistics`.
-- **BeneficiaryListSummary** — base SQLAlchemy model for per-register summary statistics stored in the bg-task database.
-- **registryAdapterEnv** — Helm values block shared by Celery workers and the staff portal API, holding per-register connector and connection-string env vars.
-- **`test_register_config.py`** — CI guard that asserts the register is consistently declared across all four config artefacts.
+- **`G2PRegistryType`** — Python enum (and mirrored Odoo enum) enumerating all supported register types; the enum value string is the key used in `REGISTERS` and in Helm environment variable names.
+- **`G2PTargetModelMapping.MODEL_MAPPING`** — Odoo-side dict mapping register type strings to their Odoo model names.
+- **`RegistryDB`** / **`RegistryDCI`** — shared base classes for the two connector variants (direct DB access and DCI protocol access); each register subclasses one of each.
+- **`flat()`** — static method on a `RegistryDCI` subclass that maps a raw DCI record dict onto the canonical column-name dict shared with the DB model.
+- **`BeneficiaryListSummary`** — base model for per-register summary statistics stored in the bg-task database.
+- **`registryAdapterEnv`** — Helm block of environment variables consumed by both Celery workers and the staff portal API, containing one connector-type and one connection-string variable per register.
+- **[`questions.own.yaml`](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/questions.own.yaml)** — Rancher UI questions file; a register block here controls the Rancher UI grouping for that register's configuration.
+- **`fetch_by_ids(ids)`** — helper method available on both connector base classes for reading registrant records by ID within summary computations.
+- **`apply_quartiles`** / **`gendered_entitlement_values`** — reusable helper functions in the summary computation module.
 
 ## Cross-references
 
-- pbms-connectors repository (`github.com/OpenG2P/pbms-connectors`)
-- PBMS Registry Adapters extension (`extensions/registry-adapters/`)
-- Registry Database Contract (referenced as `../registry-database-contract.md`)
-- Key Components guide (referenced as `key-components.md`)
-- Registry Add-ons (referenced as `../registry-addons/README.md`)
-- Odoo g2p_registry_type add-on (`odoo/g2p_registry_type_addon/`)
+- `pbms-connectors` repository (`github.com/OpenG2P/pbms-connectors`)
+- Registry Adapters extension (`extensions/registry-adapters/`)
+- Registry Database Contract (sibling tech guide page)
+- Registry Add-ons (`developer-zone/tech-guides/registry-addons/`)
+- Key Components page (sibling tech guide within registry-connectors section)
 - Helm chart `openg2p-pbms` (`helm/openg2p-pbms/`)
-- Farmer, Household, and Disability registers as reference implementations
-- Celery workers, staff portal API, and `openg2p-pbms-odoo` images as deployment targets
+- Odoo addon `g2p_registry_type_addon`
+- Reference register implementations: `farmer`, `household`, `disability`
 
 ## Notes for synthesis
 
-- The document cross-references two other pages in the same tech-guide tree (`registry-database-contract.md` and `key-components.md`) that should be ingested to complete the picture of the connector contract.
-- The Odoo integration step is explicitly deferred to the Registry Add-ons page; entity pages for the Odoo add-on layer should reference that doc.
-- The pattern described here (enum + model + schema + summary + DB class + DCI class + registers dict + Helm) is a fixed six-layer contract — any entity page for the registry-adapters component should capture this layered structure as its extension pattern.
-- The `flat()` method is architecturally significant: it is the seam that makes eligibility logic connector-agnostic; worth surfacing in any concept page on registry integration or eligibility computation.
+- This page is a concrete how-to, not architecture documentation; the entity page for `pbms-connectors` / registry-adapters should characterise the pattern described here (two-class per register, shared `flat()` contract, CI enforcement) rather than reproduce the code.
+- The dual-enum requirement (Python + Odoo must match) is a subtle cross-repo contract worth calling out in any entity or concept page covering registry connectors.
+- The CI test enforcing consistency across five artifacts (two enums, `registers.py`, [`values.yaml`](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/values.yaml), [`questions.own.yaml`](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/questions.own.yaml)) is a notable quality-gate pattern worth surfacing in a concept or entity page.
+- The `flat()` method is the key abstraction that makes eligibility domains registry-agnostic; this design rationale should be captured in the entity page, not just in this source.
+- The source does not explain why both DB and DCI connectors exist or what trade-offs drive choosing one over the other; that gap belongs in `research-queue.md` or in a sibling source page (e.g., key-components).
+
+## Links in the source
+
+- [pbms-connectors](https://github.com/OpenG2P/pbms-connectors)
+- [farmer](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/computations/farmer.py)
+- [household](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/computations/household.py)
+- [disability](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/computations/disability.py)
+- [schema/__init__.py](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/schema/__init__.py)
+- [computations/__init__.py](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/computations/__init__.py)

@@ -16,7 +16,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 5bb18f21a424a5a391b7bb0ceffdd29ed98c42fb52e138475a21857c0026c072
 source_urls:
-  - 'https://docs.openg2p.org/latest/license'
+  - https://docs.openg2p.org/resources/license
 ---
 ## Origin
 

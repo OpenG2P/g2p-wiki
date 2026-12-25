@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 3dd79c9dbce20e79ff71ca7abbfdf283aec47d02090e2e209a7d3425b4d783c7
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/features/dual-cycle-management'
+  - https://docs.openg2p.org/products/pbms/features/dual-cycle-management
 ---
 ## Origin
 

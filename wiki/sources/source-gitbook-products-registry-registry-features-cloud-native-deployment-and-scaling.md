@@ -18,8 +18,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: d5631bcf77a6ebf7187eabd12381bcdefe4f3e68eeebd9bd792982b1402d4982
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/features/cloud-native-deployment-and-scaling
+  - https://docs.openg2p.org/products/registry/registry/features/cloud-native-deployment-and-scaling
 ---
 ## Origin
 

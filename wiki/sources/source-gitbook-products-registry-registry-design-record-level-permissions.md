@@ -22,8 +22,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 95df4258249a6f30dd31aee326ac5b462d3962d97b5392ac3aeb6b264801b81d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/record-level-permissions
+  - https://docs.openg2p.org/products/registry/registry/design/record-level-permissions
 ---
 ## Origin
 

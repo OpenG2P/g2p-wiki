@@ -17,7 +17,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 37ecacb70b13192fc9b9b18d16cd95d680342ad229105e578832549bdcb3f782
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/deployment/teardown'
+  - https://docs.openg2p.org/products/spar/deployment/teardown
 ---
 ## Origin
 
@@ -25,7 +25,7 @@ GitBook page at `gitbook/spar/deployment/teardown.md`, documenting the procedure
 
 ## Summary
 
-`helm uninstall` alone is insufficient to fully remove SPAR because the PostgreSQL database and role live in a shared `commons-postgresql` instance outside Helm's ownership, and subchart Jobs and retained PVs also survive. The SPAR repository ships an uninstall script (`deployment/scripts/uninstall-spar.sh`) that performs the complete teardown in a safe, ordered sequence. The script supports a `--dry-run` mode that prints the full blast radius without making changes, an interactive confirmation prompt (requiring the user to type the release name), and a `--yes` flag for non-interactive CI use.
+`helm uninstall` alone is insufficient to fully remove SPAR because the PostgreSQL database and role live in a shared `commons-postgresql` instance outside Helm's ownership, and subchart Jobs and retained PVs also survive. The SPAR repository ships an uninstall script ([`deployment/scripts/uninstall-spar.sh`](https://github.com/OpenG2P/spar/blob/develop/deployment/scripts/uninstall-spar.sh)) that performs the complete teardown in a safe, ordered sequence. The script supports a `--dry-run` mode that prints the full blast radius without making changes, an interactive confirmation prompt (requiring the user to type the release name), and a `--yes` flag for non-interactive CI use.
 
 ## Key claims
 

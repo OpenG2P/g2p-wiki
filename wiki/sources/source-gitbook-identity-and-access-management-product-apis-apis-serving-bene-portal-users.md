@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: needs-review
 source_hash: 89578f853d76aa9496da1f07d4d2f66db234a9518565865b73b7ed32e581771e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/identity-and-access-management/product-apis/apis-serving-bene-portal-users
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/product-apis/apis-serving-bene-portal-users
 ---
 ## Origin
 

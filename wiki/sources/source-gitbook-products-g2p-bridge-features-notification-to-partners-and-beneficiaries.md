@@ -20,8 +20,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: 5fc227116006a120a40f355c502591e6e792420966f4bf3d802ac84b1f73f04c
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/features/notification-to-partners-and-beneficiaries
+  - https://docs.openg2p.org/products/g2p-bridge/features/notification-to-partners-and-beneficiaries
 ---
 ## Origin
 

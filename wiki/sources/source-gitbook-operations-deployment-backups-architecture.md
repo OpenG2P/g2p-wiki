@@ -21,7 +21,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: e612a7b4690881f2de7f5e98ff0ca6ea7bb2702c36a260d258646adb710a7822
 source_urls:
-  - 'https://docs.openg2p.org/latest/operations/deployment/backups/architecture'
+  - https://docs.openg2p.org/operations/deployment/infrastructure-setup/backups/architecture
 ---
 ## Origin
 

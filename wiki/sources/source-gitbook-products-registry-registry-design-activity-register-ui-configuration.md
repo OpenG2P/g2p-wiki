@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 317f92039b000e5c8a8570534d92179141bc755c982134ec425a00d2ccd9d9c4
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/activity-register-ui-configuration
+  - https://docs.openg2p.org/products/registry/registry/design/activity-register-ui-configuration
 ---
 ## Origin
 

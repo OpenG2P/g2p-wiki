@@ -18,8 +18,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: 64d8d54dd3780c0c151515822bb88c4ede50b38fd5f9c0177e8735302be8752b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/air-gapped-deployment-setup-using-gitlab
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/air-gapped-deployment-setup-using-gitlab
 ---
 ## Origin
 

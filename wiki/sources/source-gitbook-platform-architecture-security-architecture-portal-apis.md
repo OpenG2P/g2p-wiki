@@ -18,8 +18,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: 7c1ece9d638a116d75a1d402fd8cdee02d102afcdad78f82e43a524826c13967
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/architecture/security-architecture/portal-apis
+  - https://docs.openg2p.org/platform/architecture/security-architecture/portal-apis
 ---
 ## Origin
 

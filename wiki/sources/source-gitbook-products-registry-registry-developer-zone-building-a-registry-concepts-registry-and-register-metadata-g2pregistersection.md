@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 7f947839db755fd4f6d44bcc3458bcc37fbccf9c95c269dc1303ec2a9bc0e5dd
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregistersection
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregistersection
 ---
 ## Origin
 
@@ -41,7 +40,7 @@ The `g2p_register_sections` table defines sections within a tab of a register, w
 - `no_of_verifications_required` enables configurable multi-level verification workflows per section.
 - `section_ui_schema` is a JSON schema that drives dynamic React rendering in both view and edit modes, allowing UI changes without frontend code changes.
 - Four separate auto-approval flags (`cr_auto_approve_for_bene_portal`, `cr_auto_approve_for_agent_portal`, `cr_auto_approve_for_staff_portal`, `cr_auto_approve_for_partner`) allow per-channel CR auto-approval; when FALSE, manual approval is required.
-- A reference implementation for a Farmer Registry is available at `openg2p/farmer-registry` in `g2p_register_sections.sql`.
+- A reference implementation for a Farmer Registry is available at `openg2p/farmer-registry` in [`g2p_register_sections.sql`](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/db_scripts/register-metadata/g2p_register_sections.sql).
 
 ## Terminology introduced
 
@@ -70,3 +69,7 @@ The `g2p_register_sections` table defines sections within a tab of a register, w
 - The document enumerates all attributes in table form; the entity/concept synthesis pass should not re-enumerate columns but should characterise the two key design choices: (1) section-as-unit-of-modification with mandatory CR, and (2) metadata-driven UI via `section_ui_schema`.
 - The auto-approval flag pattern (one flag per portal channel) is a recurring configuration pattern in the registry — worth noting in a concept or comparison page if other tables follow the same pattern.
 - No version or migration file is cited; the reference SQL script in `farmer-registry` is illustrative, not canonical for the core schema.
+
+## Links in the source
+
+- [g2p_register_sections](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_register_sections.py)

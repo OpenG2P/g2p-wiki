@@ -15,8 +15,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 38cb88b94124de6c1e5daed7820859d9d9eecfb5933153ad4d511b513396ac55
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/registry-tech-architecture
+  - https://docs.openg2p.org/products/registry/registry/design/registry-tech-architecture
 ---
 ## Origin
 

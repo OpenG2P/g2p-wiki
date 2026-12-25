@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 312ab8c5fc380c621770f98a336c02392d6a83dab83e14ece5a3e6ca4847f224
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/farmer-registry/deployment/sanity-testing
+  - https://docs.openg2p.org/products/registry/farmer-registry/deployment/sanity-testing
 ---
 ## Origin
 

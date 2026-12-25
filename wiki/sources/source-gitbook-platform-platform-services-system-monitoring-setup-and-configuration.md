@@ -20,8 +20,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: b4d0fbe9eab0e69636c2c293377ccd5fd559d776877c0ad4c434340bcc5ca2d7
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/system-monitoring/setup-and-configuration
+  - https://docs.openg2p.org/platform/platform-services/system-monitoring/setup-and-configuration
 ---
 ## Origin
 

@@ -17,8 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 768f0009767b1cbeb97dc0543528f298da0521cfe10b68d87c8f587b8dc9d51a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/features/warehouse-allocation
+  - https://docs.openg2p.org/products/g2p-bridge/features/warehouse-allocation
 ---
 ## Origin
 

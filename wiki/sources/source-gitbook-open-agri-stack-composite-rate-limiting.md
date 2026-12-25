@@ -18,7 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: f31717cd8840d5d49db9e6209a88979a2b8535d03f3c8df5d94648e833b22ea7
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/composite/rate-limiting'
+  - https://docs.openg2p.org/products/open-agri-stack/composite/rate-limiting
 ---
 ## Origin
 

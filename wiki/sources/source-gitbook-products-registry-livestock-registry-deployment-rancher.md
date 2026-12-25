@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 4acdb79a7e06f1b011052f23b248ab4116f4b717d36bb162d8652b76e95f5323
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/livestock-registry/deployment/rancher
+  - https://docs.openg2p.org/products/registry/livestock-registry/deployment/rancher
 ---
 ## Origin
 
@@ -82,3 +81,7 @@ This page is the step-by-step operator guide for installing the Livestock Regist
 - The **deterministic sample ID scheme** (`9` prefix + person number) ties the Livestock Registry sample data to the Farmer Registry and Crop Sown Registry sample data; entity pages for those registries should cross-reference this shared numbering convention.
 - The uninstall script's scope (Superset, PostgreSQL, IAM, PVCs) implies that the registry's footprint spans commons-services state — this is a cross-entity coupling worth surfacing in comparison or concept pages about registry lifecycle management.
 - The source is silent on upgrade procedures; a research-queue entry may be warranted for how the seed and registration Jobs behave on `helm upgrade`.
+
+## Links in the source
+
+- [openg2p-data](https://github.com/OpenG2P/openg2p-data)

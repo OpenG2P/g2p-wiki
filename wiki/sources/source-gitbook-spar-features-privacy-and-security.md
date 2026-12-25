@@ -17,7 +17,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: f27851be932f51180c6812e20b0c1250dc246889b9b7c3921961b6d3c4800077
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/features/privacy-and-security'
+  - https://docs.openg2p.org/products/spar/features/privacy-and-security
 ---
 ## Origin
 

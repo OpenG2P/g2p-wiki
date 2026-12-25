@@ -20,8 +20,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: medium
 source_hash: 8a96e38ff679e76bd31e13aa5c0d69deeb108ef068248dacce8422bd31ff13c0
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/intake-forms/input-mechanisms
+  - https://docs.openg2p.org/products/registry/registry/design/intake-forms/input-mechanisms
 ---
 ## Origin
 

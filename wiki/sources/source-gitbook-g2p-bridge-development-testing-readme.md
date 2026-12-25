@@ -18,7 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: b3eaa22912df57cff07f6c74dd2853059235da13352f2206572ad08b9dab346b
 source_urls:
-  - 'https://docs.openg2p.org/latest/g2p-bridge/development/testing'
+  - https://docs.openg2p.org/products/g2p-bridge/development/testing
 ---
 ## Origin
 

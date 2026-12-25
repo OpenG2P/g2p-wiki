@@ -1,5 +1,6 @@
 import { ingestGitbook } from "./ingest/gitbook.js";
 import { ingestRepos } from "./ingest/repos.js";
+import { ingestDocsUrls } from "./ingest/docsUrls.js";
 import { ingestSites } from "./ingest/sites.js";
 import { ingestGdrive } from "./ingest/gdrive.js";
 import { synthesiseSources } from "./synthesise/sources.js";
@@ -8,6 +9,7 @@ import { synthesiseCross } from "./synthesise/cross.js";
 import { lint } from "./lint.js";
 import { rebuildIndex } from "./rebuildIndex.js";
 import { backfillRelatedLinks } from "./backfillRelatedLinks.js";
+import { linkPages } from "./linkPages.js";
 import { discoverGdrive } from "./discoverGdrive.js";
 import { mirrorPlaybooks } from "./mirror/playbooks.js";
 import { elicitScan } from "./elicit/scan.js";
@@ -20,11 +22,12 @@ import { error } from "./util/log.js";
 
 const USAGE = `
 Usage:
-  wiki ingest <gitbook|repos|sites|gdrive>
+  wiki ingest <gitbook|repos|docs-urls|sites|gdrive>
   wiki synthesise <sources|entities|cross>
   wiki mirror <playbooks>
   wiki discover <gdrive>
   wiki index
+  wiki link-pages                   (add exact GitHub and docs links to pages; also runs after each synthesis; no LLM)
   wiki elicit <scan|guide|synthesise>
   wiki lint
   wiki usage [--runs N | --run ID]  (claude calls, tokens, API-equivalent cost per run)
@@ -49,9 +52,13 @@ async function main(): Promise<void> {
   }
 
   if (cmd === "ingest") {
-    if (sub === "gitbook") return await ingestGitbook();
+    if (sub === "gitbook") {
+      await ingestGitbook();
+      return await ingestDocsUrls();
+    }
     // All OpenG2P repos are on GitHub; "github-repos" is kept as an alias.
     if (sub === "repos" || sub === "github-repos") return await ingestRepos();
+    if (sub === "docs-urls") return await ingestDocsUrls();
     if (sub === "sites") return await ingestSites();
     if (sub === "gdrive") return await ingestGdrive();
     error(`Unknown ingest target: ${sub}`);
@@ -76,6 +83,10 @@ async function main(): Promise<void> {
 
   if (cmd === "index") {
     return await rebuildIndex();
+  }
+
+  if (cmd === "link-pages") {
+    return await linkPages();
   }
 
   if (cmd === "discover") {

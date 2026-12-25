@@ -21,8 +21,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 9ca362eb0a3f5d7d3666bab139a66b857c94bdacef01f7b3125b0fef160a9ca2
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/persistent-storage
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/persistent-storage
 ---
 ## Origin
 

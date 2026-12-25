@@ -18,7 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 5eff41f567cb406303751cf5094be8f1e4ff7fb1fd9f588220dd24ee20e5c1ed
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/architecture/standards'
+  - https://docs.openg2p.org/products/open-agri-stack/architecture/standards
 ---
 ## Origin
 
@@ -107,3 +107,7 @@ This page is a comprehensive standards inventory for OpenAgriStack (OAS), organi
 - Crop/livestock DCI extension proposal (spdci-extensions-agri) is roadmap, not implemented — synthesis passes should not describe it as an adopted DCI extension.
 - The Ethiopian calendar conversion is own code with no external standard; synthesis of the CSR entity should note this as a localisation dependency.
 - The Composite's JSON Schema per use case is not yet published — a gap worth tracking.
+
+## Links in the source
+
+- [openg2p-data](https://github.com/OpenG2P/openg2p-data)

@@ -96,11 +96,11 @@ The helm chart extends `openg2p-helm` common chart v2.30.0 and follows the stand
 
 Configuration is injected as environment variables at pod start; there is no runtime config reload — a values change requires a pod rollout.
 
-See deployment templates at `raw/repos/staff-portal/charts/openg2p-staff-portal-ui/templates/staff-portal-ui/` and default values at `raw/repos/staff-portal/charts/openg2p-staff-portal-ui/values.yaml`.
+See deployment templates at `raw/repos/staff-portal/charts/openg2p-staff-portal-ui/templates/staff-portal-ui/` and default values at [`raw/repos/staff-portal/charts/openg2p-staff-portal-ui/values.yaml`](https://github.com/OpenG2P/staff-portal/blob/develop/charts/openg2p-staff-portal-ui/values.yaml).
 
 ## Where to read deeper
 
-- `raw/repos/staff-portal/charts/openg2p-staff-portal-ui/values.yaml` — full operator-facing configuration surface with defaults.
-- `raw/repos/staff-portal/charts/openg2p-staff-portal-ui/questions.yaml` — Rancher-style install wizard questions; lists exactly the config knobs an operator needs to supply.
-- `raw/repos/staff-portal/Dockerfile` — build pipeline; illustrates standalone output mode and non-root runtime setup.
-- `raw/repos/staff-portal/package.json` — dependency versions; starting point for understanding the i18n dual-library situation.
+- [`raw/repos/staff-portal/charts/openg2p-staff-portal-ui/values.yaml`](https://github.com/OpenG2P/staff-portal/blob/develop/charts/openg2p-staff-portal-ui/values.yaml) — full operator-facing configuration surface with defaults.
+- [`raw/repos/staff-portal/charts/openg2p-staff-portal-ui/questions.yaml`](https://github.com/OpenG2P/staff-portal/blob/develop/charts/openg2p-staff-portal-ui/questions.yaml) — Rancher-style install wizard questions; lists exactly the config knobs an operator needs to supply.
+- [`raw/repos/staff-portal/Dockerfile`](https://github.com/OpenG2P/staff-portal/blob/develop/Dockerfile) — build pipeline; illustrates standalone output mode and non-root runtime setup.
+- [`raw/repos/staff-portal/package.json`](https://github.com/OpenG2P/staff-portal/blob/develop/package.json) — dependency versions; starting point for understanding the i18n dual-library situation.

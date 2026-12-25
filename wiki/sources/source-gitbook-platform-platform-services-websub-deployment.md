@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: f1bef4172ed917c680be2da079ba3f282fac0f79650f719e1a4776e2fa853f2a
 source_urls:
-  - 'https://docs.openg2p.org/latest/platform/platform-services/websub/deployment'
+  - https://docs.openg2p.org/platform/platform-services/websub/deployment
 ---
 ## Origin
 

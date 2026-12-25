@@ -18,8 +18,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 650df5dcb6676e32e6acfaf1473c5426196ceb900f9f495a9ebcc5901f28b7f5
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pintakeformuitab
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pintakeformuitab
 ---
 ## Origin
 

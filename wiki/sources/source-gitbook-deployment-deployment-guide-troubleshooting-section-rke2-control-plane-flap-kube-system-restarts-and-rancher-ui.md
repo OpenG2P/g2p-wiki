@@ -21,8 +21,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 579ae2754603ef76b1c3612e8eb37fec774c4f4f8819e6354a68c7a4afbe441e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/troubleshooting-section/rke2-control-plane-flap-kube-system-restarts-and-rancher-ui
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/troubleshooting-section/rke2-control-plane-flap-kube-system-restarts-and-rancher-ui
 ---
 ## Origin
 

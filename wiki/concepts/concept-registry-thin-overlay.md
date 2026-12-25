@@ -30,7 +30,7 @@ tags:
   - architecture
   - lockstep
 created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
@@ -51,7 +51,7 @@ source_urls:
     https://github.com/OpenG2P/disability-registry/blob/1208a6fed5d2e69fed09636406b76c92339afec5/helm/openg2p-disability-registry/Chart.yaml
   - >-
     https://github.com/OpenG2P/disability-registry/blob/1208a6fed5d2e69fed09636406b76c92339afec5/README.md
-cross_input_hash: 28eb4982a1c3cff58098816cfba6447a8c7a9cdd4675c1f55b0c10c30f3126d7
+cross_input_hash: 50a627e5768c3bf765c91e3a5b2cd14dfe9fe376335089225833998ecd24a6eb
 ---
 ## Definition
 
@@ -61,37 +61,41 @@ The extension module (the Python package carrying domain models, schemas, servic
 
 ## Where it appears
 
-| Registry | Extension | Unique overlay contributions |
+| Registry | Extension package | Unique overlay contributions |
 |---|---|---|
-| [[entity-farmer-registry]] | `farmer-extension` | Farmer/land/crop models, analytics jobs, maps SQL (3 levels), Superset dashboards, VC card SVG |
-| [[entity-agents-registry]] | agriculture domain config | AWE policy seeds, VC card SVG, agriculture Master Data domain |
-| [[entity-crop-sown-registry]] | crop-sown domain config | Superset dashboard ConfigMap, AWE policy seeds, ODK connector config |
-| [[entity-disability-registry]] | `disability-extension` | SPDCI DO.DR model, 3 extra partner API endpoints, analytics jobs, maps SQL |
+| [[entity-farmer-registry]] | `farmer-extension` | Farmer/land/crop models, analytics jobs, maps SQL (3 levels: region, zone, woreda positional naming), Superset dashboards, VC card SVG |
+| [[entity-agents-registry]] | agriculture domain config | AWE policy seeds, VC card SVG, agriculture Master Data domain selector |
+| [[entity-crop-sown-registry]] | crop-sown domain config | Superset dashboard ConfigMap, AWE policy seeds, ODK connector config (enabled by default) |
+| [[entity-disability-registry]] | `disability-extension` | SPDCI DO.DR model (nine registers), three SPDCI-specific partner API endpoints (DO.DR.05–07), analytics jobs, maps SQL (level1 summary + level2 unmet-by-domain) |
 
 ## Variants and decisions
 
 **CI-enforced lockstep versioning:**
-Domain Docker images are built `FROM openg2p/openg2p-registry-*`; the wrapper chart pins the same platform chart version in `Chart.yaml`. Drift between the two is prohibited by a `test/test_rp_pin_lockstep.py` test that fails the build if the `Dockerfile ARG RP_VERSION` and the chart dependency version diverge. This prevents the domain pod from running code from one platform release mounted against infrastructure provisioned by another.
+Domain Docker images are built `FROM openg2p/openg2p-registry-*`; the wrapper chart pins the same platform chart version in `Chart.yaml`. Drift between the two is prohibited by a `test/test_rp_pin_lockstep.py` test that fails the build if the `Dockerfile ARG RP_VERSION` and the chart dependency version diverge. This prevents the domain pod from running code from one platform release mounted against infrastructure provisioned by another. The pin is hardcoded in `Chart.yaml` rather than CI-rewritten; a deliberate update PR is the only way to advance it.
 
 **IAM registration as Job not Hook:**
-All domain registries set `runAsHook: false` on the IAM registration Job. The rationale, stated explicitly in Agents Registry and Farmer Registry source, is that Rancher fails an entire release if a post-install hook exits non-zero — even for non-critical setup tasks. The Job approach lets the install succeed and IAM setup retry independently.
+All four domain registries set `runAsHook: false` on the IAM registration Job. The rationale, stated explicitly in Agents Registry and Crop Sown Registry source, is that Rancher fails an entire release if a post-install hook exits non-zero — even for non-critical setup tasks. The Job approach lets the install succeed and IAM setup retry independently.
 
-**Analytics as ConfigMap, not image:**
-[[entity-farmer-registry]] ships maps SQL queries and Superset dashboard ZIPs as Helm ConfigMaps, not embedded in a container image. This decouples the analytics content release from the registry platform release: the registry chart does not need to know that the analytics service (G2P Insights/Evidence) exists; the analytics service reads the ConfigMap on install.
+**Analytics isolation via ConfigMaps:**
+Maps SQL queries and Superset dashboard bundles ship as Helm ConfigMaps rather than inside the Docker image or in a separate analytics service image. An earlier design required building a registry-specific image `FROM` the G2P Insights (Evidence) builder, which created a dependency inversion: a registry pipeline would fail because an analytics release had not yet published a matching image. Making the content a ConfigMap that Insights mounts breaks the coupling — the registry chart does not need to know that Insights exists. Each release gets its own named Superset connection and titled dashboards, allowing multiple installs to coexist in one Superset instance.
 
-**Code lists read from Master Data at runtime:**
-All domain registries read code lists live from the [[concept-master-data-service-pattern]] API. No local copies are seeded in the domain database. This ensures consistency across deployments at the cost of a hard runtime dependency on Master Data being pre-populated with the relevant domain. If Master Data is unavailable or the domain has not been loaded, activity validation will reject records with unknown codes.
+**Domain-specific API extension without forking:**
+Domains that need extra partner API endpoints beyond the platform's standard set inject them at startup via the extension module. The Disability Registry demonstrates this with three SPDCI-mandated endpoints (`get-disability-status`, `get-disability-details`, `get-disability-support`) attached to the platform's partner API. These endpoints reuse the platform's existing signature and consent checks without duplicating them — there is no code change to the platform itself.
 
-**What "seeding" actually is:**
-[[entity-farmer-registry]] documents (in `docs/seeding-vs-configuration-analysis.md`) that most db-seed steps are required configuration (register schema SQL, AWE policies, reporting views, Superset dashboards) that must run on every install including production, not optional demo data. Only sample records and profile images are genuinely optional. The naming is considered a known inaccuracy baked into image and Job names across four repos.
+**Code lists as runtime API calls, not seeded tables:**
+All four registries read code lists (crop types, disability categories, geographic hierarchies, qualification codes, etc.) from Master Data Service via API at runtime rather than storing local copies. This creates a hard runtime dependency on Master Data and on the relevant domain data being pre-loaded there. The benefit is a single source of truth across all registries and no data divergence between deployments. The crop-sown and farmer registries document this explicitly: records with unknown codes are rejected if the agriculture domain has not been loaded into Master Data.
 
-**Customisation ceiling:**
-A domain that requires new Kubernetes services, custom routing rules, or structural platform API changes must either contribute those changes upstream to the platform or fork. All four currently-deployed domain registries stay within the overlay boundary.
+**Materialized views for analytics:**
+Registries that have analytics surfaces (Farmer, Disability) use materialized views rather than live queries for dashboard and map workloads. Refreshing `CONCURRENTLY` avoids blocking active readers; a CronJob resolves the dependency order from `pg_depend` at runtime rather than a hand-maintained list, preventing silent half-updates when a child view is refreshed before the parent it reads.
+
+**"db-seed" is primarily configuration, not sample data:**
+The analysis documented for the Farmer Registry ([`docs/seeding-vs-configuration-analysis.md`](https://github.com/OpenG2P/farmer-registry/blob/develop/docs/seeding-vs-configuration-analysis.md)) applies across the pattern: what is called "seeding" is predominantly required configuration (register schema SQL, AWE policy, reporting views, Superset dashboards) that must run on every install including production. Only `load_sample_data.py` and profile images are genuinely optional demo data. The naming is baked into image names and Job names across repositories and is deferred to a deliberate breaking-change release to correct.
+
+**Consent enforcement is registry-specific:**
+Agents Registry explicitly disables consent enforcement (`consentEnabled: false`) because agents are institutional records managed by program staff, not user-consented data shared with external partners. Partner signature validation remains enabled so inbound data sources are still authenticated. The other three registries enable consent enforcement, reflecting their role in sharing subject data with external partners.
 
 ## Related concepts
 
-- [[concept-openg2p-deployment]]
-- [[concept-openg2p-modules]]
-- [[concept-approval-workflow-engine]]
-- [[concept-master-data-service-pattern]]
-- [[entity-registry-platform]]
+- [[concept-openg2p-deployment]] — Helm subchart pattern and chart dependency mechanics
+- [[concept-openg2p-modules]] — what each module does in the delivery chain
+- [[concept-master-data-service-pattern]] — the Master Data / catalogue dependency all registries share for code lists

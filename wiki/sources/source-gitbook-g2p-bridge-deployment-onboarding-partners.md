@@ -20,7 +20,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 8f127f1816b76d6b2c0f1298d4a3fed4343f8d006f58c16a1f47bd1f2acb0faa
 source_urls:
-  - 'https://docs.openg2p.org/latest/g2p-bridge/deployment/onboarding-partners'
+  - https://docs.openg2p.org/products/g2p-bridge/deployment/onboarding-partners
 ---
 ## Origin
 

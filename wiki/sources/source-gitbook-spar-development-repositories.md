@@ -15,7 +15,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 911d0d28a025d70ecb8fc5982a576ee6d55187df071292b86d58dcab82a09b7b
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/development/repositories'
+  - https://docs.openg2p.org/products/spar/development/repositories
 ---
 ## Origin
 
@@ -54,3 +54,7 @@ All SPAR source code lives in a single consolidated repository at `github.com/Op
 - The consolidation from four repos into one is a significant structural fact worth surfacing in any entity page for SPAR — the old repo names may appear in external references or forks.
 - The removal of Self-Service in v2.0 is a breaking architectural change; entity pages should flag deprecated paths clearly.
 - Test plans live outside the repo (Google Drive), not under `raw/` — they cannot be ingested from the repo alone. The entity page should note this gap.
+
+## Links in the source
+
+- [spar](https://github.com/OpenG2P/spar)

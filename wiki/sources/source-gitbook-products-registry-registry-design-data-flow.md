@@ -14,7 +14,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: low
 source_hash: d436cb0ed308aed88d26d182e5ca55aeae3ee6d3386ac3d7dc543b701d416e28
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/registry/design/data-flow'
+  - https://docs.openg2p.org/products/registry/registry/design/data-flow
 ---
 ## Origin
 

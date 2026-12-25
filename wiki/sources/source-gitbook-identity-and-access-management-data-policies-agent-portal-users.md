@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: low
 source_hash: 3e8af5ae071d9d541cb7661e0a2422648c487355279ee479a9ecc3b7f933b19a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/identity-and-access-management/data-policies/agent-portal-users
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/data-policies/agent-portal-users
 ---
 ## Origin
 

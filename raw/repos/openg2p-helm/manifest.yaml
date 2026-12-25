@@ -4,11 +4,11 @@ description: Contains published Helm charts used for deployment
 url: https://github.com/OpenG2P/openg2p-helm
 clone_url: https://github.com/OpenG2P/openg2p-helm.git
 default_branch: gh-pages
-sha: 217fc890ed215035819ea29616c435f55868a7a5
-pulled_at: '2026-12-19T03:39:43.295Z'
+sha: e67c2860be2da4f74eac2ff143362b2d5d6709bc
+pulled_at: '2026-12-25T00:34:48.197Z'
 license: Mozilla Public License 2.0
 language: Shell
-pushed_at: '2026-12-19T02:52:49Z'
+pushed_at: '2026-12-24T04:01:22Z'
 file_count: 2
 files:
   - LICENSE

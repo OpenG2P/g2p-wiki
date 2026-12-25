@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: fc3710290ec99909e0c5cdd1eb1a51c63008360b6db1230d96b7cb615d2a2037
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/performance-benchmarks/celery/final-report-summary
+  - https://docs.openg2p.org/products/registry/registry/performance-benchmarks/celery/final-report-summary
 ---
 ## Origin
 

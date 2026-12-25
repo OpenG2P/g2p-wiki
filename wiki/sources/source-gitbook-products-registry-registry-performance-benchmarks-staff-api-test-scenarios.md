@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 9ca31c2919df9b5daec6b16a4d66ef51c9449fdecfebbd1071827fb82c53508f
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/performance-benchmarks/staff-api/test-scenarios
+  - https://docs.openg2p.org/products/registry/registry/performance-benchmarks/staff-api/test-scenarios
 ---
 ## Origin
 

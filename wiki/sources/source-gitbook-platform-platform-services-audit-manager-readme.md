@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 6ac2aa5fa4c4bb42ddf516880b1a97ad21d6a2ad60db730c175d8d74f4e4ba37
 source_urls:
-  - 'https://docs.openg2p.org/latest/platform/platform-services/audit-manager'
+  - https://docs.openg2p.org/platform/platform-services/audit-manager
 ---
 ## Origin
 
@@ -60,3 +60,7 @@ The Audit Manager is OpenG2P's centralised audit-event service — the authorita
 ## Notes for synthesis
 
 The README explicitly states this service is not a replacement for application logs — synthesis passes should capture that distinction when writing concept or entity pages about observability or audit. The seven-year retention figure is stated without citing a legal or regulatory source; flag as medium confidence if surfaced in an entity page. Sub-pages (Functional Specifications, API Reference, Technical Architecture, Deployment, Testing, Integration with Registry) each have a dedicated GitBook page and should be ingested as separate sources for deeper coverage.
+
+## Links in the source
+
+- [https://github.com/OpenG2P/audit-manager](https://github.com/OpenG2P/audit-manager)

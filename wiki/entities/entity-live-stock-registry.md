@@ -51,7 +51,7 @@ The partner-facing DCI search endpoint is configured to find animals by three ow
 
 Staff portal endpoints, IAM wiring, Registry Connector, and the Celery task surface are inherited unchanged from the platform.
 
-No separate OpenAPI spec file is present in the structural files; the platform's spec applies. See `helm/openg2p-livestock-registry/values.yaml` for the DCI column mappings and allowed search fields.
+No separate OpenAPI spec file is present in the structural files; the platform's spec applies. See [`helm/openg2p-livestock-registry/values.yaml`](https://github.com/OpenG2P/live-stock-registry/blob/develop/helm/openg2p-livestock-registry/values.yaml) for the DCI column mappings and allowed search fields.
 
 ## Data model
 
@@ -131,8 +131,8 @@ See `helm/openg2p-livestock-registry/` for the full Helm configuration.
 
 ## Where to read deeper
 
-- `raw/repos/live-stock-registry/helm/openg2p-livestock-registry/Chart.yaml` — chart metadata, subchart dependency pin, and narrative description of what the registry covers
-- `raw/repos/live-stock-registry/helm/openg2p-livestock-registry/values.yaml` — the authoritative deployment config: DCI column mappings, consent subject fields, allowed search fields, ID pool sizes, service toggles, Superset settings
-- `raw/repos/live-stock-registry/helm/openg2p-livestock-registry/app-readme.md` — domain vocabulary, register field lists, coded-field conventions
-- `raw/repos/live-stock-registry/helm/openg2p-livestock-registry/questions.own.yaml` — installer UI questions specific to this registry (sample events toggle)
-- `raw/repos/live-stock-registry/helm/openg2p-livestock-registry/templates/dashboard-bundle-configmap.yaml` — Superset dashboard import hook mechanics
+- [`raw/repos/live-stock-registry/helm/openg2p-livestock-registry/Chart.yaml`](https://github.com/OpenG2P/live-stock-registry/blob/develop/helm/openg2p-livestock-registry/Chart.yaml) — chart metadata, subchart dependency pin, and narrative description of what the registry covers
+- [`raw/repos/live-stock-registry/helm/openg2p-livestock-registry/values.yaml`](https://github.com/OpenG2P/live-stock-registry/blob/develop/helm/openg2p-livestock-registry/values.yaml) — the authoritative deployment config: DCI column mappings, consent subject fields, allowed search fields, ID pool sizes, service toggles, Superset settings
+- [`raw/repos/live-stock-registry/helm/openg2p-livestock-registry/app-readme.md`](https://github.com/OpenG2P/live-stock-registry/blob/develop/helm/openg2p-livestock-registry/app-readme.md) — domain vocabulary, register field lists, coded-field conventions
+- [`raw/repos/live-stock-registry/helm/openg2p-livestock-registry/questions.own.yaml`](https://github.com/OpenG2P/live-stock-registry/blob/develop/helm/openg2p-livestock-registry/questions.own.yaml) — installer UI questions specific to this registry (sample events toggle)
+- [`raw/repos/live-stock-registry/helm/openg2p-livestock-registry/templates/dashboard-bundle-configmap.yaml`](https://github.com/OpenG2P/live-stock-registry/blob/develop/helm/openg2p-livestock-registry/templates/dashboard-bundle-configmap.yaml) — Superset dashboard import hook mechanics

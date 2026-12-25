@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 2f19e55264384d1382aa0e422d1184160feaf07eb4d2561ae6ff564837ead7ff
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry'
+  - https://docs.openg2p.org/products/registry
 ---
 ## Origin
 
@@ -56,3 +56,9 @@ OpenG2P Registry is an open-source platform for building **functional registries
 - The source contains a hint labelled "New home: GitLab" but the three repository links all resolve to `github.com/OpenG2P` — this is likely a documentation error (label says GitLab, URLs say GitHub). Entity synthesis should verify the actual hosting location before recording it authoritatively.
 - The source is a brief orientation page; the Extension and Building a registry sub-documents will carry the structural and procedural detail needed for entity and playbook pages.
 - No version or release numbers are mentioned; the platform is described generically.
+
+## Links in the source
+
+- [registry-platform](https://github.com/OpenG2P/registry-platform)
+- [national-social-registry](https://github.com/OpenG2P/national-social-registry)
+- [farmer-registry](https://github.com/OpenG2P/farmer-registry)

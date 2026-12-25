@@ -21,8 +21,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 7b36ca4764d4b8f5140ba34ef832d1359e5d9155baef6fbdcca09e0d1d41a80d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/custody-options-and-strategy
+  - https://docs.openg2p.org/platform/platform-services/vc-issuance/custody-options-and-strategy
 ---
 ## Origin
 

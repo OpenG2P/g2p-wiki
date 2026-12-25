@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: a27d41f95794a67f0b74b4cc9cc1f0ef13e4b2b27d90b67f7f43ee2505a5388d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/open-agri-stack/architecture/networking-and-gateway
+  - https://docs.openg2p.org/products/open-agri-stack/architecture/networking-and-gateway
 ---
 ## Origin
 

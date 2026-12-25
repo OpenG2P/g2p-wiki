@@ -17,8 +17,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: e1eef01c27d9cb819b38d97f03c66e331ced327728b5a91897f0df114ba4b530
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/packaging-openg2p-docker
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/packaging-openg2p-docker
 ---
 ## Origin
 
@@ -60,3 +59,8 @@ This page documents the procedure for packaging Odoo add-on repositories into a 
 - The page is procedural and self-contained; confidence is high. No contradictions with other known sources.
 - The precedence rule (`.env` overrides env var overrides package file) is a non-obvious operational detail worth preserving in any deployment entity page.
 - The GitHub Actions integration is mentioned but not detailed here — a deeper link exists in the Social Registry developer zone archive, which may be under `_Archive` and therefore excluded from ingest.
+
+## Links in the source
+
+- [https://github.com/OpenG2P/openg2p-packaging](https://github.com/OpenG2P/openg2p-packaging)
+- [packaging](https://github.com/OpenG2P/openg2p-packaging/tree/develop/packaging)

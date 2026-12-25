@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 38cfb4435ce1657a8f66fe307224aef022b88281559a35e3e0213eba5239b742
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/versions'
+  - https://docs.openg2p.org/products/spar/versions
 ---
 ## Origin
 
@@ -64,3 +64,9 @@ This page documents the version history of SPAR across two distinct and incompat
 - The switch from MOSIP Keymanager to Partner Manager for signature verification between 1.0.0 and develop is architecturally significant: entity pages for SPAR and for MOSIP integration should note that Keymanager dependency was removed in the develop line.
 - The chart rename (`spar` → `openg2p-spar`) and service rename (`spar-mapper-api` → `spar-partner-api`, `spar-self-service-api` → `spar-bene-portal-api`) are likely to cause confusion in deployment documentation — synthesis should flag this wherever the old names appear.
 - The legacy `spar` 1.1.0 and 1.0.0 entries have no content in the source table (empty runtime and contents fields) — historical context for those versions is unavailable from this source.
+
+## Links in the source
+
+- [OpenG2P/spar/tree/develop](https://github.com/OpenG2P/spar/tree/develop)
+- [OpenG2P/spar/tree/1.0.0](https://github.com/OpenG2P/spar/tree/1.0.0)
+- [OpenG2P/openg2p-spar-deployment/tree/2.0.0](https://github.com/OpenG2P/openg2p-spar-deployment/tree/2.0.0)

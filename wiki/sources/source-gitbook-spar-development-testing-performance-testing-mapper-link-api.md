@@ -17,8 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: 08989971252a3b69e92913ff477367a79823b15fc8ae74c1a4f455eca5bb17cb
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/spar/development/testing/performance-testing/mapper/link-api
+  - https://docs.openg2p.org/products/spar/development/testing/performance-testing/mapper/link-api
 ---
 ## Origin
 
@@ -54,3 +53,7 @@ This source describes the methodology for load-testing the SPAR Mapper Link API 
 ## Notes for synthesis
 
 The "Readings before test" and "Test scenarios" sections are present as headings but contain no content — only a single incomplete scenario label ("threads = 8, payload size = 1,000, 1 second ramp up time per thread") with no recorded results. This page documents methodology only; actual performance numbers, throughput figures, and pass/fail criteria are absent. Any synthesis pass should treat this as methodology documentation rather than a results report, and flag the gap in benchmark outcomes.
+
+## Links in the source
+
+- [here](https://github.com/OpenG2P/openg2p-spar-mapper-test/tree/1.1.0/load-test)

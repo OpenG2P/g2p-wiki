@@ -17,8 +17,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 1fc89f0069c9e5163cd5e214fa6ac566bf1a4f93a646852ffbb56527240092ad
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/view-system-logs-in-grafana-loki
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/view-system-logs-in-grafana-loki
 ---
 ## Origin
 

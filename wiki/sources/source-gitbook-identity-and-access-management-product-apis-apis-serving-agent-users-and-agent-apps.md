@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: low
 source_hash: d14c565f4c16fce78662921fc372165a0a8e93d5d85cc9f753f99700ac180756
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/identity-and-access-management/product-apis/apis-serving-agent-users-and-agent-apps
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/product-apis/apis-serving-agent-users-and-agent-apps
 ---
 ## Origin
 

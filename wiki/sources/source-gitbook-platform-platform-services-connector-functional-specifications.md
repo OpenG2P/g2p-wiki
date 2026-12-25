@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 94ae5ce98db41298d95c1b43634d9e6c40bf3500a8dcc0e4c5cfe0dd4e67fba9
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/connector/functional-specifications
+  - https://docs.openg2p.org/platform/platform-services/connector/functional-specifications
 ---
 ## Origin
 

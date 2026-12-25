@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 9d3915117a80bc08110f40543e2959a2033ce1e1b277f4a13ec8200c2b154dcf
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/national-social-registry/deployment/data-seeding
+  - https://docs.openg2p.org/products/registry/national-social-registry/deployment/data-seeding
 ---
 ## Origin
 
@@ -34,19 +33,19 @@ The National Social Registry (NSR) inherits seeding machinery from the platform'
 - NSR's seed content is split: machinery from the platform's `db-seed` image; content owned by NSR itself.
 - Three seed modes exist with separate Helm switches: sample data (`registry.dbSeed.loadSampleData`, default `true`), bulk data (`analytics.bulkSample.enabled`, default `true`), sanity/e2e data (`registry.sanity.runE2e`, default `false`).
 - Sample individuals and households come from Master Data's country pack (`g2p_sample_individuals`, `g2p_sample_households`); NSR augments each with 11 domain overlay JSON files (livelihoods, land, assets, programs, livestock, vulnerability, shocks, disabilities, housing, scores, household programs).
-- NSR ships its own `load_sample_data.py` and `upload_images.py` because the platform image has no sample loader and the reference registry's loader targets farmer-specific tables (`g2p_register_farmers`, `crops`, `lands`) absent from NSR.
+- NSR ships its own [`load_sample_data.py`](https://github.com/OpenG2P/national-social-registry/blob/develop/docker/db-seed/load_sample_data.py) and [`upload_images.py`](https://github.com/OpenG2P/national-social-registry/blob/develop/docker/db-seed/upload_images.py) because the platform image has no sample loader and the reference registry's loader targets farmer-specific tables (`g2p_register_farmers`, `crops`, `lands`) absent from NSR.
 - If Master Data holds no samples, the loader falls back to a shared demography CSV baked into the image; that CSV describes only one country and produces geo-incoherent records.
 - Bulk data generates 250,000 individuals by default; names and phone numbers are invented but every record must reference a real administrative unit from the MDS geo hierarchy.
 - The bulk generator reads MDS through its API (never the MDS database directly) and refuses to run against an empty MDS; it also reconciles code list values against the registry database, dropping unrecognised values.
 - `analytics.bulkSample.expectedCountry` is a guard (fails if MDS country differs) not a selector; empty means no check.
 - The `analytics.*` namespace is NSR's own and does not appear in the Rancher form — it must be set via the YAML editor.
 - Sanity fixtures (`SANITY-INDIVIDUAL-0001`, a Keycloak user, an approver policy entry) are injected by SQL, not from sample data, so the e2e suite also passes on installs with `loadSampleData: false`; they are never deleted and must not be used in production.
-- Reporting views (`nsr_rpt_*`) are generated at install by the platform's `generate_reporting_views.py` using `reporting.yaml` as a declaration, except `nsr_rpt_household` and `nsr_rpt_individual`, which are hand-written in `reporting_views.sql` because they derive cross-entity bands and flags no generator can infer.
+- Reporting views (`nsr_rpt_*`) are generated at install by the platform's `generate_reporting_views.py` using [`reporting.yaml`](https://github.com/OpenG2P/national-social-registry/blob/develop/docker/db-seed/reporting.yaml) as a declaration, except `nsr_rpt_household` and `nsr_rpt_individual`, which are hand-written in `reporting_views.sql` because they derive cross-entity bands and flags no generator can infer.
 - Materialized reporting views are refreshed on a cron schedule (`analytics.reportingViews.refreshSchedule`, default hourly); records registered between refreshes do not appear in reports.
 - Install sequence uses Kubernetes hook weights: db-seed at weight 10, bulk sample at 40, reporting views at 45, dashboards at 50; a failure at any weight blocks all subsequent weights.
 - Dashboards are loaded by this registry (not the analytics platform), after bulk data and reporting views exist (weight 50), so they have data immediately after install.
 - Master Data must be seeded before weight 10 (code lists, geo, sample people) and before weight 40 (bulk generator needs geo hierarchy); both jobs wait and fail with a clear message if MDS is unavailable.
-- NSR's `db-seed` Dockerfile clears all reference-registry content (`meta_data`, `awe_meta_data`, `templates`, `seed-data`) and copies NSR-specific equivalents, plus overrides `load_sample_data.py` and `upload_images.py`.
+- NSR's `db-seed` Dockerfile clears all reference-registry content (`meta_data`, `awe_meta_data`, `templates`, `seed-data`) and copies NSR-specific equivalents, plus overrides [`load_sample_data.py`](https://github.com/OpenG2P/national-social-registry/blob/develop/docker/db-seed/load_sample_data.py) and [`upload_images.py`](https://github.com/OpenG2P/national-social-registry/blob/develop/docker/db-seed/upload_images.py).
 
 ## Terminology introduced
 
@@ -56,7 +55,7 @@ The National Social Registry (NSR) inherits seeding machinery from the platform'
 - **NSR overlay** — the 11 JSON files (`individual_livelihoods.json`, etc.) that augment platform-level people with NSR domain fields.
 - **`nsr_rpt_*`** — the reporting views dashboards and the map read instead of the raw register tables; most are auto-generated, two are hand-written.
 - **`reporting_views.sql`** — NSR's hand-maintained view definitions for `nsr_rpt_household` and `nsr_rpt_individual`.
-- **`reporting.yaml`** — a declaration file telling the platform generator which entities hang off which, which views are hand-written, and what NSR's columns mean.
+- **[`reporting.yaml`](https://github.com/OpenG2P/national-social-registry/blob/develop/docker/db-seed/reporting.yaml)** — a declaration file telling the platform generator which entities hang off which, which views are hand-written, and what NSR's columns mean.
 - **`expectedCountry`** — a guard setting on the bulk job that fails the job if MDS holds a different country than expected; not a selector.
 - **`SANITY-INDIVIDUAL-0001`** — the canonical identifier for the e2e sanity fixture individual.
 - **db-seed image** — the Docker image (platform-provided, NSR-extended) that carries seed content and the loaders; runs as a Kubernetes hook Job.
@@ -84,3 +83,8 @@ The National Social Registry (NSR) inherits seeding machinery from the platform'
 - `analytics.bulkSample.*` being outside the Rancher form is a usability gap worth noting in deployment playbooks.
 - Sanity fixtures being permanent is an operational risk for production installs; worth a callout in any deployment entity or playbook page.
 - The install ordering (hook weights 10 → 40 → 45 → 50) and the cross-release dependency on MDS and Superset are flow-level facts that entity pages should reference but a flow or playbook page should own in detail.
+
+## Links in the source
+
+- [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry)
+- [docker/db-seed/seed-data](https://github.com/OpenG2P/national-social-registry/tree/develop/docker/db-seed/seed-data)

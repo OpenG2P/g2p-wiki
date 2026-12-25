@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 76229dda199a7bd54f8fec192142f4f081e48b2da6312a9b67fef0a867ef5efd
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/features/registry-intake
+  - https://docs.openg2p.org/products/registry/registry/features/registry-intake
 ---
 ## Origin
 
@@ -29,7 +28,7 @@ Registry Intake is the mechanism by which new records are created and onboarded 
 
 ## Key claims
 
-- Intake forms are driven by a JSON UI Schema (`UISchema.json`) that controls field layout, input types, and rendering; no hardcoded forms exist per register type.
+- Intake forms are driven by a JSON UI Schema ([`UISchema.json`](https://github.com/OpenG2P/registry-platform/tree/develop/ui/ui-widgets/UISchema.json)) that controls field layout, input types, and rendering; no hardcoded forms exist per register type.
 - Each submission is assigned both an **Application Reference** and a **Submission ID** at the Draft stage.
 - The intake form status values are `DRAFT` and `FINAL`; approval status values are `PENDING`, `APPROVED`, and `REJECTED`.
 - Change request submission status values are `NOT_APPLICABLE`, `PENDING`, `PROCESSING`, `PROCESSED`, and `FAILED`.
@@ -48,13 +47,13 @@ Registry Intake is the mechanism by which new records are created and onboarded 
 - **intake_form_status** — field tracking whether a form is `DRAFT` or `FINAL`.
 - **approval_status** — field tracking verification outcome: `PENDING`, `APPROVED`, or `REJECTED`.
 - **change_request_submission_status** — field tracking backend processing state after approval.
-- **UI Schema** — JSON configuration artifact (`UISchema.json`) that drives field layout and rendering in the intake form.
+- **UI Schema** — JSON configuration artifact ([`UISchema.json`](https://github.com/OpenG2P/registry-platform/tree/develop/ui/ui-widgets/UISchema.json)) that drives field layout and rendering in the intake form.
 - **is_core_section / is_primary** — flags on a form section marking it as the required primary section.
 - `REGISTRY_STAFF_PORTAL_API_CACHE_SUMMARY_EXPIRES_IN_SECONDS` — env var controlling the dashboard active-record count cache TTL.
 
 ## Cross-references
 
-- Registry Platform (the repository hosting `UISchema.json` under `ui/ui-widgets/`)
+- Registry Platform (the repository hosting [`UISchema.json`](https://github.com/OpenG2P/registry-platform/tree/develop/ui/ui-widgets/UISchema.json) under `ui/ui-widgets/`)
 - Staff Portal API (hosts the cache TTL env var)
 - Celery (async task worker used for post-approval record creation)
 - Change Request subsystem (downstream consumer of approved intake submissions)

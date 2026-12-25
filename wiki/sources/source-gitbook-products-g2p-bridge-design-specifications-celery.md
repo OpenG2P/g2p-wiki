@@ -17,8 +17,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: ad7fda59a836966b16b92c86435efbf5ab23b9f8a2877bf8cd8c8fe2dcfca17e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/design-specifications/celery
+  - https://docs.openg2p.org/products/g2p-bridge/design-specifications/celery
 ---
 ## Origin
 

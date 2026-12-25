@@ -1,5 +1,5 @@
 ---
-title: Registry Deployment README
+title: 'Registry Platform: Deployment'
 type: source
 slug: source-gitbook-products-registry-registry-deployment-readme
 sources:
@@ -10,65 +10,85 @@ tags:
   - deployment
   - helm
   - kubernetes
-  - jobs
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - infrastructure
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: 87d8b5e07100f063a880bd6b17f15f8d1edd7d613b4aa4a04e12ebece89de969
+source_hash: 0b1fade0850216b74746062d636e739523b80c8cbdefba2d2b782eef701fd2d5
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/registry/deployment'
+  - 'https://docs.openg2p.org/products/registry/registry/deployment'
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/deployment/README.md`, sourced from the OpenG2P Registry Platform documentation (github.com/OpenG2P/registry-platform).
+GitBook page at `gitbook/products/registry/registry/deployment/README.md`, derived from the `OpenG2P/registry-platform` GitHub repository (`helm/openg2p-registry`).
 
 ## Summary
 
-The Registry Platform deploys any registry — reference or domain-specific — from a single Helm chart (`openg2p-registry`), published to `openg2p.github.io/openg2p-helm`. Domain registries wrap this chart as a thin dependency overlay that pins the platform version in both `Chart.yaml` and their Dockerfiles, enforced by a lockstep CI check. Nine Docker images cover the API services, Celery workers, database seeding, two Next.js UIs, and a sanity-test runner; all are published to Docker Hub under `openg2p/`. Hostnames follow a convention where human-facing portals use a plain name and program-facing APIs append `-<api>-api` after the first DNS label. An install executes a sequenced set of Kubernetes Jobs — some at release time, some as Helm hooks — that provision databases, Keycloak clients, IAM tiles, seed data, eSignet registrations, and sanity tests; a release is only complete when every Job shows 1/1 completions.
+This document describes how an OpenG2P registry is deployed. A single Helm chart, `openg2p-registry`, can deploy any registry variant: installed with no overlay it runs the reference registry; domain-specific registries (Farmer, Crop Sown, etc.) wrap it in thin overlay charts that pin the platform as a dependency. Nine Docker images published to Docker Hub under `openg2p/` cover the API services, Celery workers, database seeding, UIs, and sanity testing. Hostnames follow a consistent naming convention (`<release>.<base-domain>` for portals, `<release>-<api>-api.<base-domain>` for APIs). A set of Kubernetes Jobs — some running immediately at install and some as ordered Helm hooks — creates databases, configures Keycloak, seeds metadata, registers the registry in external services (IAM, eSignet, Inji Certify), and runs sanity tests. A successful install requires both Helm status `deployed` and all Jobs showing 1/1 completions.
 
 ## Key claims
 
-- There is exactly one platform chart (`openg2p-registry`); domain registries declare it as a pinned dependency with the alias `registry` and supply a values overlay — no chart copy.
-- The platform version is pinned in two places per domain registry: as `RP_VERSION` in Dockerfiles and as the `openg2p-registry` dependency version in `Chart.yaml`; `scripts/bump-rp-version.sh` moves both together and a CI check (`test/test_rp_pin_lockstep.py`) fails the build if they drift.
-- Rancher's `questions.yaml` is not kept in git for domain registries; CI generates it at packaging time by prefixing all platform questions with `registry.` and appending the registry's own `questions.own.yaml`.
-- There are nine distinct Docker images: `openg2p-registry-staff-api`, `openg2p-registry-partner-api`, `openg2p-registry-bene-api`, `openg2p-registry-celery`, `openg2p-registry-db-seed`, `openg2p-registry-staff-ui`, `openg2p-registry-agent-portal-api`, `openg2p-registry-agent-ui`, and `openg2p-registry-sanity-tests`.
-- API hostnames are derived from the Registry Hostname: the first DNS label gains `-<api>-api`, so a single wildcard certificate covers all APIs.
-- The staff portal server (not the browser) calls the staff API inside the cluster via `http://<release>-staff-portal-api`; the external `fr-staff-api.*` hostname is called by AWE, IAM, and eSignet callbacks only.
-- Kubernetes Jobs run in three modes: at-once regular Jobs (databases, Keycloak), sequenced Helm hooks (db-seed at weight 10, sanity at weight 25, etc.), and a CronJob (hourly reporting-views refresh).
-- The `db-seed` hook (weight 10) registers forms, metadata, data scopes, AWE approval policies and optionally loads sample data; it waits for the database, APIs, and AWE.
-- The `activity-samples` Job (hook weight 20) **fails the release** if any activity record references a missing Master Data code — it is opt-in and absent from the Farmer Registry by default.
-- A successful install requires both Helm status `deployed` AND every Job at 1/1 completions; `deployed` alone is insufficient.
-- When upgrading past the hostname-convention change (old prefix-style names to suffix-style), AWE callback URLs, IAM API URLs, and eSignet redirect URIs are updated automatically, but external partner-API callers must be updated by hand; pending approvals should be drained before upgrading.
+- There is exactly one Helm chart (`openg2p-registry`, in `registry-platform/helm/openg2p-registry`) published to `openg2p.github.io/openg2p-helm`; there are no per-registry template copies.
+- Domain registry charts are thin wrappers that declare `openg2p-registry` as a pinned dependency with alias `registry` and supply a values overlay; they add templates only for things the platform has no concept of (e.g., their own dashboards).
+- Platform settings in a domain chart values file sit under `registry.*`; shared settings sit under `global.*`.
+- Rancher form (`questions.yaml`) for a domain registry is generated at CI packaging time by inheriting the pinned platform chart's questions, prefixing them with `registry.`, and appending the wrapper's own `questions.own.yaml`; a domain chart never drops a platform question.
+- The platform version is pinned in two places — `RP_VERSION` in each Dockerfile and the `openg2p-registry` dependency version in `Chart.yaml` — and they must stay in lockstep; a CI check (`test/test_rp_pin_lockstep.py`) fails the build if they drift.
+- Multiple domain registries can share a namespace because collision-prone names (Keycloak staff client, keymanager app-id, AWE callback secret) are derived from the Helm release name.
+- Nine Docker images are published under `openg2p/` on Docker Hub: `openg2p-registry-staff-api`, `openg2p-registry-partner-api`, `openg2p-registry-bene-api`, `openg2p-registry-celery`, `openg2p-registry-db-seed`, `openg2p-registry-staff-ui`, `openg2p-registry-agent-portal-api`, `openg2p-registry-agent-ui`, and `openg2p-registry-sanity-tests`.
+- API/Celery images install platform packages from the `registry-platform` repo's own working tree; only `openg2p-fastapi-common` and `iam-service` are pulled by external git ref.
+- Hostname convention: `<release>.<base-domain>` for the staff portal; `<release>-<api>-api.<base-domain>` for each API service. A wildcard `*.<base-domain>` certificate covers all API hostnames.
+- The staff portal server calls the staff API inside the cluster (`http://<release>-staff-portal-api`), not via its external hostname.
+- There is a known hostname migration path: versions before the current convention used a prefix pattern (`staff-<release>…`); upgrading past that point requires updating external callers (e.g., Composite's Farmer/Crop Sown Registry Search URLs) by hand, and approvals in progress at upgrade time will have stale callback URLs pointing to the old hostname.
+- Fourteen Kubernetes Jobs are defined (one of which is a CronJob): some run immediately at install (`postgres-init`, `idgen-pg-init`, `connector-postgres-init`, `keycloak-init`, `iam-register`), others run as ordered Helm hooks (`db-seed` at weight 10, `registrant-auth-bootstrap` at 15, `agent-vc-register` at 16, `activity-samples` at 20, `sanity` at 25, `bulk-sample` at 40, `reporting-views` at 45, `dashboards` at 50), and `reporting-views-refresh` runs hourly as a CronJob.
+- Helm marks a release `deployed` once resources are applied and hooks finish within the timeout — a regular Job (e.g., `iam-register`) can still be failing at that point; "Deployed" alone is insufficient to confirm a working install.
+- The recommended Rancher timeout for a first install is 1200 seconds (the default 600 is often too short).
+- The National Social Registry (NSR) and Disability Registry (DR) pin an earlier platform version (`0.0.0-develop.625`) and have minor differences (e.g., `iam-register` runs as a hook rather than immediately).
 
 ## Terminology introduced
 
-- **openg2p-registry** — the single platform Helm chart that deploys any registry variant.
-- **Domain registry chart** — a thin wrapper chart that declares `openg2p-registry` as a pinned dependency with values overlay; has its own version line separate from the platform version.
-- **RP_VERSION** — the environment variable in domain registry Dockerfiles that pins the platform base-image tag; must stay in lockstep with the `openg2p-registry` dependency version in `Chart.yaml`.
-- **Registry Hostname** — the human-facing staff-portal hostname (`global.registryHostname`); all API hostnames are derived from it.
-- **Agent Portal Hostname** — a separate plain hostname for field agents (`global.agentPortalHostname`), set by Commons Services.
-- **db-seed** — the Helm hook Job (weight 10) responsible for seeding forms, metadata, data scopes, AWE policies, and optional sample data.
-- **chart-inherit-questions** — the CI workflow input that triggers `inherit-questions.sh` in `openg2p-packaging` to generate a domain registry's `questions.yaml`.
-- **questions.own.yaml** — a domain registry's own Rancher questions file, appended unchanged by CI to the generated platform questions.
-- **bump-rp-version.sh** — script that moves the platform version pin in both Dockerfiles and `Chart.yaml` atomically.
+- **`openg2p-registry`** — the single Helm chart that serves as the registry platform; every registry deployment uses it.
+- **Domain registry chart** — a thin Helm wrapper chart for a specific registry type (e.g., Farmer Registry) that declares `openg2p-registry` as a pinned dependency.
+- **`RP_VERSION`** — the registry platform version pin inside each API/Celery Dockerfile, specifying the base image tag.
+- **Registry Hostname** (`global.registryHostname`) — the base hostname for a registry deployment; all API hostnames are derived from it.
+- **Agent Portal Hostname** (`global.agentPortalHostname`) — the hostname for the Agent Portal UI, used by field agents.
+- **`db-seed` Job** — the Helm hook Job (weight 10) that seeds the registry's database with metadata, forms, data scopes, approval policies, and optionally sample data.
+- **`registrant-auth-bootstrap` Job** — the Helm hook (weight 15) that registers the registry in eSignet for national-ID login/credential issuance.
+- **Hook weight** — an integer that controls the execution order of Helm hook Jobs; hooks run sequentially from lowest to highest weight, and a failure stops the chain.
+- **`chart-inherit-questions`** — CI workflow input that invokes `inherit-questions.sh` from `openg2p-packaging` to generate a domain chart's `questions.yaml` from the platform chart.
+- **`questions.own.yaml`** — a domain registry chart file containing questions for keys the wrapper adds beyond the platform; appended unchanged to the generated form.
 
 ## Cross-references
 
-- Registry Platform (`registry-platform` repository, `helm/openg2p-registry`)
-- Domain registries: Farmer Registry, Crop Sown Registry, Agents Registry, Livestock Registry, National Social Registry, Disability Registry
-- OpenG2P Helm repository (`openg2p.github.io/openg2p-helm`)
-- Keycloak (IAM, Keycloak clients provisioned by `keycloak-init` Job)
-- AWE (approval-workflow engine referenced by `db-seed` and the AWE callback hostname)
-- eSignet (registrant authentication; `registrant-auth-bootstrap` hook)
-- Inji Certify (agent VC registration; `agent-vc-register` hook)
-- OpenAgriStack / Exchange Composite (external caller of partner API)
-- `openg2p-fastapi-common` and `iam-service` (external library dependencies pulled by git ref into API images)
-- Superset (dashboard import Job)
-- openg2p-packaging (contains `inherit-questions.sh`)
+- Farmer Registry (domain registry example)
+- Crop Sown Registry (domain registry example)
+- Agents Registry (AR)
+- Livestock Registry (LSR)
+- National Social Registry (NSR)
+- Disability Registry (DR)
+- Registry Platform (`registry-platform` repository)
+- OpenAgriStack
+- AWE (Approval Workflow Engine) — registry depends on it for `db-seed` and approval policies
+- IAM (Identity and Access Management) — `iam-register` Job registers staff portal tile and permissions
+- Keycloak — `keycloak-init` Job creates clients, roles, and demo users
+- eSignet — `registrant-auth-bootstrap` registers the registry for national-ID login
+- Inji Certify — `agent-vc-register` configures credentials for agent-issued VCs
+- Superset — `dashboards` Job imports reporting dashboards
+- Registry Connector — has its own database created by `connector-postgres-init`
+- ID Generator — has its own database created by `idgen-pg-init`; issues functional IDs (e.g., `FR-0007`)
+- `openg2p-fastapi-common` — external library pulled by git ref into API/Celery images
+- `iam-service` — external library pulled by git ref into API/Celery images
+- `openg2p-packaging` — provides `inherit-questions.sh` used at CI packaging time
 
 ## Notes for synthesis
 
-- The table of Jobs references six registries (FR, CSR, AR, LSR, NSR, DR) with per-column enablement flags; NSR and DR are noted to pin an older platform version (`0.0.0-develop.625`) — this version lag is a potential contradiction to watch when entity pages for those registries are written.
-- The hostname-convention upgrade section documents a one-time migration with manual steps outside the chart; this is an operational hazard worth capturing in a playbook or flow page.
-- The page references Extension, Packaging, Country data & seeding, Testing, and UI Extendability sub-pages that are not included here; synthesis of entity pages for the Registry Platform should read those as well.
-- The claim that the staff portal server calls the staff API inside the cluster (not via the external hostname) is architecturally significant for network policy and firewall rules but is easy to miss — worth carrying explicitly in the entity page.
+- The NSR and DR pinning `0.0.0-develop.625` while other registries are on a newer platform version is a noteworthy gap — the entity page for the registry platform should flag that not all registries are on the same platform version.
+- The hostname migration section documents a breaking change with a manual remediation step; this is relevant operational knowledge for the registry entity page and any deployment playbook.
+- The claim that a failed hook Job means all subsequent Jobs were never created (not just skipped) is a non-obvious operational characteristic worth surfacing in a deployment playbook's troubleshooting section.
+- The table of Jobs per registry variant (FR, CSR, AR, LSR, NSR, DR) is the most authoritative mapping of which features are enabled by default per registry type — useful for entity pages for each domain registry.
+- The `activity-samples` Job at hook weight 20 is flagged as able to **fail the release** if Master Data codes are missing; this is a significant operational risk worth highlighting.
+
+## Links in the source
+
+- [github.com/OpenG2P/registry-platform](https://github.com/OpenG2P/registry-platform)
+- [ui/staff-ui/Dockerfile](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/Dockerfile)
+- [ui/agent-ui/Dockerfile](https://github.com/OpenG2P/registry-platform/blob/develop/ui/agent-ui/Dockerfile)

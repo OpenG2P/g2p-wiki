@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 2f554e6bd747634bfdd476a59cf1581850c6447442e2db785b194cd869d7aa50
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/partner-management/testing
+  - https://docs.openg2p.org/platform/platform-services/partner-management/testing
 ---
 ## Origin
 

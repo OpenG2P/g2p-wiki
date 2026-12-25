@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 0d1311319f2b303d31265c1d0578780657fb13fbaa195d151af5e26b932c81bb
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/consent-management/design/exchange-consent-tokens
+  - https://docs.openg2p.org/platform/platform-services/consent-management/design/exchange-consent-tokens
 ---
 ## Origin
 

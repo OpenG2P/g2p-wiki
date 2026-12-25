@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: b1fcd4826b65be3bcf471eb3499a33a7a9a5e35300e5e06cf9693496470c29d6
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/agents-registry/deployment/rancher
+  - https://docs.openg2p.org/products/registry/agents-registry/deployment/rancher
 ---
 ## Origin
 
@@ -83,3 +82,7 @@ This page provides step-by-step instructions for installing the Agents Registry 
 - Hostname naming convention changed between platform versions (old: `staff-<release>…` vs new: `<release>-staff-api…`); this is a potential source of confusion for operators and worth surfacing in an entity page.
 - The statement that the `<release>-db-seed` image fetches openg2p-data at build time (not at install time) means sample data is pinned to the build date, not the install date — a subtle operational constraint worth noting in entity or playbook pages.
 - Load Sample Data and Load Sample Trainings are explicitly forbidden in production, with a danger-level warning; a playbook covering production deployment of the Agents Registry should enforce this as a pre-flight check.
+
+## Links in the source
+
+- [openg2p-data](https://github.com/OpenG2P/openg2p-data)

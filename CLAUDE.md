@@ -92,6 +92,16 @@ confidence: <high | medium | low | needs-review>
 
 Cross-references between wiki pages use `[[slug]]`. The lint pass verifies every link resolves to an actual page; broken links fail CI. Slugs are kebab-case and match the filename without extension.
 
+<!-- tools-only -->
+### Links to code and docs
+
+`npm run link:pages` (no LLM, also run after every synthesis pass) adds exact links so that AI clients never have to build one:
+
+- Code paths link to GitHub only when the source document gives that link, or the file was ingested from the repo (the branch comes from its manifest). Anything else stays plain text. To get a link into the wiki, put it in the docs.
+- Links already on a page, including release and tag links, are never changed.
+- `source_urls` for docs pages come from `raw/docs-urls.yaml`, the live site's own page list, refreshed by `ingest:gitbook`.
+
+<!-- /tools-only -->
 ### Page types
 
 #### concept
@@ -125,6 +135,9 @@ A summary of one ingested document. Example: `source-registry-use-case-implement
 - `## Key claims` — bulleted list. Each item is a claim the source makes that future readers should be able to cite. No invention.
 - `## Terminology introduced` — bulleted list of terms or names this source defines or uses with specific OpenG2P meaning. Empty list if none.
 - `## Cross-references` — bulleted list of other OpenG2P things this source references (modules, products, concepts). Use prose names — do NOT invent wiki-links here. The cross-repo synthesis pass resolves them.
+<!-- tools-only -->
+- `## Links in the source` — added by `link:pages`, not by the LLM: the source's OpenG2P GitHub links that are not already in the body, exactly as the source gives them.
+<!-- /tools-only -->
 - `## Notes for synthesis` — anything the entity/concept synthesis pass should know — ambiguities, gaps, places the source contradicts itself or other known facts. Empty if none.
 
 #### comparison

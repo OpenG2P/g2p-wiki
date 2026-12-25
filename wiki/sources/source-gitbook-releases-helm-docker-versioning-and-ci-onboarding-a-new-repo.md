@@ -17,8 +17,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: f0ece546fb50740df5d2e277a174c9c6fd3b7b12e5cd85e0deab2203a8cc566c
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/releases/helm-docker-versioning-and-ci/onboarding-a-new-repo
+  - https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/onboarding-a-new-repo
 ---
 ## Origin
 
@@ -26,11 +25,11 @@ GitBook page at `releases/helm-docker-versioning-and-ci/onboarding-a-new-repo.md
 
 ## Summary
 
-This document describes how to onboard any OpenG2P repository onto the central versioning, CI, and changelog pipeline hosted in `openg2p-packaging`. Onboarding consists of replacing a repo's existing CI workflows with a minimal caller stub (`.github/workflows/build-publish.yml`) that delegates all logic to the reusable workflow at `openg2p/openg2p-packaging/.github/workflows/build-publish.yml@v1`. The canonical exemplar is `consent-manager`; a template is available in `ci/samples/caller-stub.yml` within the packaging repo. The document also covers how pipeline-wide changes are rolled out: by moving the floating `v1` tag in `openg2p-packaging`, subject to a strict compatibility rule that prohibits changing the version string a given commit receives under `v1`.
+This document describes how to onboard any OpenG2P repository onto the central versioning, CI, and changelog pipeline hosted in `openg2p-packaging`. Onboarding consists of replacing a repo's existing CI workflows with a minimal caller stub ([`.github/workflows/build-publish.yml`](https://github.com/openg2p/consent-manager/blob/develop/.github/workflows/build-publish.yml)) that delegates all logic to the reusable workflow at `openg2p/openg2p-packaging/.github/workflows/build-publish.yml@v1`. The canonical exemplar is `consent-manager`; a template is available in [`ci/samples/caller-stub.yml`](https://github.com/openg2p/openg2p-packaging/blob/main/ci/samples/caller-stub.yml) within the packaging repo. The document also covers how pipeline-wide changes are rolled out: by moving the floating `v1` tag in `openg2p-packaging`, subject to a strict compatibility rule that prohibits changing the version string a given commit receives under `v1`.
 
 ## Key claims
 
-- Onboarding is accomplished by creating a thin stub workflow in `.github/workflows/build-publish.yml` and deleting the old `docker-build*.yml` and `helm-publish.yml` files.
+- Onboarding is accomplished by creating a thin stub workflow in [`.github/workflows/build-publish.yml`](https://github.com/openg2p/consent-manager/blob/develop/.github/workflows/build-publish.yml) and deleting the old `docker-build*.yml` and `helm-publish.yml` files.
 - The stub must call `uses: openg2p/openg2p-packaging/.github/workflows/build-publish.yml@v1` with `packaging-ref: v1`.
 - Two `workflow_dispatch` inputs (`changelog_skip_ai` and `changelog_regenerate`) must be declared in every stub with byte-identical wording, because GitHub renders the "Run workflow" dialog from the calling repo's own workflow — reusable workflows cannot supply those inputs centrally.
 - The `images` input is a JSON array where each entry describes a Docker image: `{ "name", "repo", "dockerfile", "context"?, "pins"? }`. The `pins` field is only needed when a Dockerfile declares an `ARG` that is a git ref.
@@ -46,8 +45,8 @@ This document describes how to onboard any OpenG2P repository onto the central v
 
 ## Terminology introduced
 
-- **Caller stub** — the minimal per-repo `.github/workflows/build-publish.yml` that calls the central reusable workflow; contains no versioning or path-filter logic.
-- **Reusable workflow** — the central `build-publish.yml` in `openg2p-packaging` that holds all build, versioning, and changelog logic.
+- **Caller stub** — the minimal per-repo [`.github/workflows/build-publish.yml`](https://github.com/openg2p/consent-manager/blob/develop/.github/workflows/build-publish.yml) that calls the central reusable workflow; contains no versioning or path-filter logic.
+- **Reusable workflow** — the central [`build-publish.yml`](https://github.com/openg2p/consent-manager/blob/develop/.github/workflows/build-publish.yml) in `openg2p-packaging` that holds all build, versioning, and changelog logic.
 - **`v1` (floating tag)** — a mutable Git tag in `openg2p-packaging` that all stubs reference; moving it rolls out changes to every onboarded repo on their next run.
 - **Peg tag** — an immutable versioned tag (e.g. `v1.2.0`) cut before moving `v1`, used for canary testing and rollback.
 - **`startup_failure`** — the error that occurs when a caller stub references an input that the current `v1` does not yet expose.

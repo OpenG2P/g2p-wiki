@@ -16,8 +16,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 88fc94254fc3202a9cbd404c2e1d7b1dbc68c2a421a11969f7942794dbcab682
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/how-to/parallel-stages
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/how-to/parallel-stages
 ---
 ## Origin
 

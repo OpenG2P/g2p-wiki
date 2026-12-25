@@ -18,8 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: eb21a75c974141cc29126c8a423daebc491d988c2b6085f566523e130b628a7b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/features/multi-goods-and-multi-services-support
+  - https://docs.openg2p.org/products/pbms/features/multi-goods-and-multi-services-support
 ---
 ## Origin
 

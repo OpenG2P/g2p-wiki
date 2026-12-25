@@ -79,6 +79,6 @@ The connectors ship as Python packages, not as independent services. At build ti
 
 ## Where to read deeper
 
-- `raw/repos/g2p-bridge-connectors/README.md` — connector table, config env vars, step-by-step custom connector guide, and design rationale; the most complete structural document available
+- [`raw/repos/g2p-bridge-connectors/README.md`](https://github.com/OpenG2P/g2p-bridge-connectors/blob/develop/README.md) — connector table, config env vars, step-by-step custom connector guide, and design rationale; the most complete structural document available
 - G2P Bridge core repo (`g2p-bridge`) — defines the Celery task signatures that invoke these interfaces and owns the `Initializer` / factory infrastructure
 - Per-package source under `raw/repos/g2p-bridge-connectors/<package>/` — interface ABCs and DTO definitions (not present in current ingest; worth pulling for the full method signatures)

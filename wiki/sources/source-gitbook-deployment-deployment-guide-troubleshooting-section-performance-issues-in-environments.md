@@ -19,8 +19,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: c2627755b5d310054640542f61021c107569c8a87c2996cd5de7029961d6b5be
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/troubleshooting-section/performance-issues-in-environments
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/troubleshooting-section/performance-issues-in-environments
 ---
 ## Origin
 

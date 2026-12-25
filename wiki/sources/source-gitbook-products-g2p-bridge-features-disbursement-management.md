@@ -16,8 +16,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 2d951d7c34a2a4f37b5869e625e800e5cee691b6b407d1f1575bbf18dfeb149c
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/features/disbursement-management
+  - https://docs.openg2p.org/products/g2p-bridge/features/disbursement-management
 ---
 ## Origin
 

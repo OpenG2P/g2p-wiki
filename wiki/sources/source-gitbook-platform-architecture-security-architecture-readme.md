@@ -14,7 +14,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: needs-review
 source_hash: feb74625339c59925003683076f9aa57fc14f77cbe7612d5e2c375d690ad150c
 source_urls:
-  - 'https://docs.openg2p.org/latest/platform/architecture/security-architecture'
+  - https://docs.openg2p.org/platform/architecture/security-architecture
 ---
 ## Origin
 

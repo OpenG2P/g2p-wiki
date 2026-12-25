@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 106017e67cba4eb1ad9de01d704119a98a20ca1bd1ce17c2864c26d145807ec8
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/verification-and-correction
+  - https://docs.openg2p.org/products/registry/registry/design/verification-and-correction
 ---
 ## Origin
 

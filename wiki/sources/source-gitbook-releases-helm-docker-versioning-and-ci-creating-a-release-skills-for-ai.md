@@ -21,8 +21,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 0538fbc503b18038ee9f2298ad2eef95d3ea05b8b5067ae77df5ff1c5502be0e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/releases/helm-docker-versioning-and-ci/creating-a-release-skills-for-ai
+  - https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/creating-a-release-skills-for-ai
 ---
 ## Origin
 

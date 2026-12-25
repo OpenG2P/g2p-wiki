@@ -19,7 +19,7 @@ updated: 2026-09-13T00:00:00.000Z
 confidence: high
 source_hash: 734b3cf779d9f4e8455823df1c44f0d052aff56cebd876f0ffb7d12e9bba220f
 source_urls:
-  - 'https://docs.openg2p.org/latest/platform/architecture/openg2p-fastapi-common'
+  - https://docs.openg2p.org/platform/architecture/openg2p-fastapi-common
 ---
 ## Origin
 
@@ -72,3 +72,7 @@ GitBook page at `gitbook/platform/architecture/openg2p-fastapi-common/README.md`
 - The consent-manager `audience`-keying exception is flagged but not resolved in this source — worth tracking as a research gap once a consent-manager source is ingested.
 - The versioning note (`FASTAPI_COMMON_REF` build-arg, `develop` default) is worth surfacing in entity pages that bundle these packages, as it means production services can inadvertently track a moving branch unless explicitly pinned.
 - The `local` backend keeps a per-service copy of all partner certs (seeded at migrate-time from Helm); this makes it operationally heavier to rotate keys compared to `partner-mgmt`, and the source explicitly recommends `partner-mgmt` as the preferred path.
+
+## Links in the source
+
+- [openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common)

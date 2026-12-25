@@ -17,7 +17,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: da32760de9f026c2bf9409984301811a4dc80a6324cd941d988a2b6667917870
 source_urls:
-  - 'https://docs.openg2p.org/latest/g2p-bridge/deployment/teardown'
+  - https://docs.openg2p.org/products/g2p-bridge/deployment/teardown
 ---
 ## Origin
 
@@ -25,13 +25,13 @@ GitBook page at `gitbook/g2p-bridge/deployment/teardown.md`, documenting the com
 
 ## Summary
 
-`helm uninstall` alone is insufficient to fully remove a G2P Bridge deployment because the PostgreSQL databases and roles live in a shared `commons-postgresql` instance outside Helm ownership, and hook Jobs plus retained PVs linger after release removal. The repository ships `deployment/scripts/uninstall-bridge.sh` to handle the full teardown sequence: it runs `helm uninstall`, removes leftover hook Jobs/Pods, sweeps labelled Secrets/ConfigMaps, drops the Bridge-owned Postgres databases and roles via `kubectl exec`, and deletes PVCs and Retain-policy PVs. The script drops only the Bridge's own databases (`g2p_bridge`, `example_bank_db`) and never touches `registry_db`, `pbms_db`, the `commons-postgresql` pod itself, or the Keycloak realm/client. Flags allow dry-run preview, non-interactive CI use, selective preservation of the Example Bank database, and optional cleanup of the `superset_ro` analytics role. Superset dashboards require a separate manual step (`remove_dashboards.py`) as they live in Superset's own metadata DB.
+`helm uninstall` alone is insufficient to fully remove a G2P Bridge deployment because the PostgreSQL databases and roles live in a shared `commons-postgresql` instance outside Helm ownership, and hook Jobs plus retained PVs linger after release removal. The repository ships [`deployment/scripts/uninstall-bridge.sh`](https://github.com/OpenG2P/g2p-bridge/blob/develop/deployment/scripts/uninstall-bridge.sh) to handle the full teardown sequence: it runs `helm uninstall`, removes leftover hook Jobs/Pods, sweeps labelled Secrets/ConfigMaps, drops the Bridge-owned Postgres databases and roles via `kubectl exec`, and deletes PVCs and Retain-policy PVs. The script drops only the Bridge's own databases (`g2p_bridge`, `example_bank_db`) and never touches `registry_db`, `pbms_db`, the `commons-postgresql` pod itself, or the Keycloak realm/client. Flags allow dry-run preview, non-interactive CI use, selective preservation of the Example Bank database, and optional cleanup of the `superset_ro` analytics role. Superset dashboards require a separate manual step (`remove_dashboards.py`) as they live in Superset's own metadata DB.
 
 ## Key claims
 
 - `helm uninstall` does not drop the PostgreSQL database or role for a Bridge release; they survive in the shared `commons-postgresql` instance.
 - Hook Jobs (`postgres-init`, `keycloak-init`) and retained PVs persist after `helm uninstall` and require explicit cleanup.
-- The uninstall script is located at `deployment/scripts/uninstall-bridge.sh` in the `g2p-bridge` repository.
+- The uninstall script is located at [`deployment/scripts/uninstall-bridge.sh`](https://github.com/OpenG2P/g2p-bridge/blob/develop/deployment/scripts/uninstall-bridge.sh) in the `g2p-bridge` repository.
 - The script executes teardown in order: helm uninstall → delete hook Jobs/Pods → sweep labelled Secrets/ConfigMaps → drop Postgres databases/roles → delete PVCs → delete PVs.
 - Databases dropped are `<release-with-underscores>` (e.g. `g2p_bridge`) and `example_bank_db`; `registry_db` and `pbms_db` are never touched.
 - `example_bank_db` and `bankuser` are fixed names (not release-scoped), so dropping them affects all Bridge releases sharing one Postgres; `--keep-example-bank-db` prevents this.

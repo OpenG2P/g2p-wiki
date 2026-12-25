@@ -15,8 +15,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 9f2c19225068b8f33b27716d51afd0c8496c948c18ad17cef765cabe3fd5791a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/id-generator/testing
+  - https://docs.openg2p.org/platform/platform-services/id-generator/testing
 ---
 ## Origin
 
@@ -24,7 +23,7 @@ GitBook documentation page at `gitbook/platform/platform-services/id-generator/t
 
 ## Summary
 
-The ID Generator service is tested exclusively via API-level integration tests executed against a running service instance — no unit tests or mocks. Tests are organised into five ordered categories: API contract, filters, exhaustive (draining smallest ID types to verify uniqueness), exhaustion (verifying correct error codes post-drain), and performance (response-time percentiles). The test framework auto-discovers ID type names and lengths from the live service's config endpoint at session start, avoiding any hardcoded assumptions. A canonical human-readable inventory of all test cases is maintained in `tests/test_cases.yaml` in the repository.
+The ID Generator service is tested exclusively via API-level integration tests executed against a running service instance — no unit tests or mocks. Tests are organised into five ordered categories: API contract, filters, exhaustive (draining smallest ID types to verify uniqueness), exhaustion (verifying correct error codes post-drain), and performance (response-time percentiles). The test framework auto-discovers ID type names and lengths from the live service's config endpoint at session start, avoiding any hardcoded assumptions. A canonical human-readable inventory of all test cases is maintained in [`tests/test_cases.yaml`](https://github.com/OpenG2P/id-generator/blob/main/tests/test_cases.yaml) in the repository.
 
 ## Key claims
 
@@ -36,7 +35,7 @@ The ID Generator service is tested exclusively via API-level integration tests e
 - Running exhaustive tests fully consumes the two smallest ID types — their tables must be dropped and the service restarted to re-run.
 - HTML reports include service version, git commit, build time, target URL, and UTC run timestamp (sourced from `GET /v1/idgenerator/version`).
 - The test stack uses pytest, httpx (async), pytest-asyncio, pytest-html, pytest-ordering, and pytest-metadata.
-- A complete test case inventory is maintained in `tests/test_cases.yaml` in the `OpenG2P/id-generator` GitHub repository.
+- A complete test case inventory is maintained in [`tests/test_cases.yaml`](https://github.com/OpenG2P/id-generator/blob/main/tests/test_cases.yaml) in the `OpenG2P/id-generator` GitHub repository.
 
 ## Terminology introduced
 
@@ -48,7 +47,7 @@ The ID Generator service is tested exclusively via API-level integration tests e
 ## Cross-references
 
 - ID Generator service (OpenG2P platform service)
-- `tests/test_cases.yaml` in the `OpenG2P/id-generator` repository
+- [`tests/test_cases.yaml`](https://github.com/OpenG2P/id-generator/blob/main/tests/test_cases.yaml) in the `OpenG2P/id-generator` repository
 
 ## Notes for synthesis
 

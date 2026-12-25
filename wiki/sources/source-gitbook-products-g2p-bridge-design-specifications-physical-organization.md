@@ -16,8 +16,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: d00ba371ccffee18a23d06a2199de18d082be1906e3516feaaa502a568258575
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/design-specifications/physical-organization
+  - https://docs.openg2p.org/products/g2p-bridge/design-specifications/physical-organization
 ---
 ## Origin
 
@@ -25,20 +24,20 @@ GitBook page at `gitbook/products/g2p-bridge/design-specifications/physical-orga
 
 ## Summary
 
-The G2P Bridge source code is consolidated into a single GitHub repository (`OpenG2P/g2p-bridge`), replacing what were previously seven separate repositories. Each former repo becomes a top-level folder (`core/`, `example-bank/`, `docker/`, `deployment/`, `test/`) with its internal structure preserved. The `openg2p-g2p-bridge-` prefix is stripped from folder and file names but intentionally retained in Python package names, Docker image names, and Helm chart names. Pluggable connectors (bank, mapper, notification, geo, agency, warehouse) were extracted into a separate repository (`g2p-bridge-connectors`) so the platform repo stays stable and adopters can extend without forking. CI runs on GitHub Actions, publishing images to GitLab Container Registry and the Helm chart to `openg2p/charts`; Python packages are not published to PyPI.
+The G2P Bridge source code is consolidated into a single GitHub repository (`OpenG2P/g2p-bridge`), replacing what were previously seven separate repositories. Each former repo becomes a top-level folder ([`core/`](https://github.com/OpenG2P/g2p-bridge/tree/develop/core), [`example-bank/`](https://github.com/OpenG2P/g2p-bridge/tree/develop/example-bank), [`docker/`](https://github.com/OpenG2P/g2p-bridge/tree/develop/docker), [`deployment/`](https://github.com/OpenG2P/g2p-bridge/tree/develop/deployment), [`test/`](https://github.com/OpenG2P/g2p-bridge/tree/develop/test)) with its internal structure preserved. The `openg2p-g2p-bridge-` prefix is stripped from folder and file names but intentionally retained in Python package names, Docker image names, and Helm chart names. Pluggable connectors (bank, mapper, notification, geo, agency, warehouse) were extracted into a separate repository (`g2p-bridge-connectors`) so the platform repo stays stable and adopters can extend without forking. CI runs on GitHub Actions, publishing images to GitLab Container Registry and the Helm chart to `openg2p/charts`; Python packages are not published to PyPI.
 
 ## Key claims
 
 - Seven previously separate repositories were merged into the single `OpenG2P/g2p-bridge` monorepo.
-- The `core/` folder contains five components: `models` (library), `partner-api`, `bene-portal-api`, `celery-beat-producers`, and `celery-workers`.
+- The [`core/`](https://github.com/OpenG2P/g2p-bridge/tree/develop/core) folder contains five components: `models` (library), `partner-api`, `bene-portal-api`, `celery-beat-producers`, and `celery-workers`.
 - `celery-beat-producers` must run as a **single replica**; all other service pods may scale horizontally.
 - The beat producer and workers ship as a single Docker image (`openg2p/openg2p-bridge-celery`); the Helm chart selects the run mode (beat vs worker) via configuration.
-- The `deployment/` folder contains one consolidated Helm chart (`charts/openg2p-bridge`) that covers Bridge plus the Example Bank, toggled by `exampleBank.enabled`.
+- The [`deployment/`](https://github.com/OpenG2P/g2p-bridge/tree/develop/deployment) folder contains one consolidated Helm chart (`charts/openg2p-bridge`) that covers Bridge plus the Example Bank, toggled by `exampleBank.enabled`.
 - Pluggable connectors were moved to a separate repo (`g2p-bridge-connectors`) and are pulled into the Celery image at build time by git ref (`G2P_BRIDGE_CONNECTORS_REF`).
-- The Example Bank (`example-bank/`) is a reference simulator only — not for production use; it self-seeds a treasury account on migrate.
+- The Example Bank ([`example-bank/`](https://github.com/OpenG2P/g2p-bridge/tree/develop/example-bank)) is a reference simulator only — not for production use; it self-seeds a treasury account on migrate.
 - CI uses a central shared OpenG2P Helm & Docker packaging pipeline; per-image `docker-build-*` and `helm-publish` Actions are retired.
 - External OpenG2P libraries (`openg2p-fastapi-common`, `openg2p-spar-models`) are overridable via git-ref build args.
-- The `test/` folder contains the `sanity/` regression suite covering API, e2e cash flow, business-rule negatives, and MT940 reconciliation-error checks.
+- The [`test/`](https://github.com/OpenG2P/g2p-bridge/tree/develop/test) folder contains the `sanity/` regression suite covering API, e2e cash flow, business-rule negatives, and MT940 reconciliation-error checks.
 
 ## Terminology introduced
 
@@ -72,3 +71,8 @@ The G2P Bridge source code is consolidated into a single GitHub repository (`Ope
 - The connector extraction into `g2p-bridge-connectors` is a deliberate extensibility design decision — adopters extend via that repo rather than forking the platform repo. Worth capturing in rationale for the entity page.
 - Python packages are intentionally **not** on PyPI; this is a non-obvious deployment fact relevant to anyone trying to consume the library independently.
 - The naming convention (prefix stripped in folders/files, retained in Python/Docker/Helm names) is a potential source of confusion for new contributors and worth a note in any entity page.
+
+## Links in the source
+
+- [g2p-bridge](https://github.com/OpenG2P/g2p-bridge)
+- [g2p-bridge-connectors](https://github.com/OpenG2P/g2p-bridge-connectors)

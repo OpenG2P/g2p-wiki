@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 2f29410bc9dcaa0ec5b38fb87599a60038bb2f1280b2ea2522194226a4f04c2c
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/reporting-and-analytics
+  - https://docs.openg2p.org/platform/platform-services/reporting-and-analytics
 ---
 ## Origin
 

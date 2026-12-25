@@ -16,7 +16,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 49990bc958a8385376feb1e301b9c233aa39f0d247a2d18a4bdcbb7f05e1afa5
 source_urls:
-  - 'https://docs.openg2p.org/latest/g2p-bridge/deployment/helm-charts'
+  - https://docs.openg2p.org/products/g2p-bridge/deployment/helm-charts
 ---
 ## Origin
 
@@ -87,3 +87,8 @@ The G2P Bridge subsystem installs from a single consolidated Helm chart (`openg2
 - The `global.g2pBridgeInKindEnabled` flag is the single switch that splits digital cash mode (no PBMS/Registry dependency) from in-kind mode (requires both). Entity and concept synthesis should represent this as a first-class configuration axis.
 - Images moved from Docker Hub to GitLab Container Registry; any existing entity page references to Docker Hub image paths would be stale.
 - The source references several other deployment sub-pages (`partner-signing-key.md`, `onboarding-partners.md`, `keycloak-client.md`, `dashboards.md`, `teardown.md`, `deployment-of-example-bank.md`) that are separate ingestion targets and may not yet have corresponding source pages.
+
+## Links in the source
+
+- [openg2p-bridge](https://github.com/OpenG2P/g2p-bridge/tree/develop/deployment/charts/openg2p-bridge)
+- [Releases](https://github.com/OpenG2P/g2p-bridge/-/releases)

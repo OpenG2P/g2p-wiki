@@ -14,6 +14,7 @@ related:
   - entity-agents-registry
   - entity-crop-sown-registry
   - entity-disability-registry
+  - concept-functional-id
   - concept-openg2p-modules
   - comparison-registry-variants
 tags:
@@ -25,7 +26,7 @@ tags:
   - postgresql
   - functional-id
 created: 2026-09-13T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
@@ -38,7 +39,7 @@ source_urls:
     https://github.com/OpenG2P/farmer-registry/blob/e5cb02d149b674c073fe4181af9c7ef0a3efcbaa/README.md
   - >-
     https://github.com/OpenG2P/disability-registry/blob/1208a6fed5d2e69fed09636406b76c92339afec5/README.md
-cross_input_hash: 28eb4982a1c3cff58098816cfba6447a8c7a9cdd4675c1f55b0c10c30f3126d7
+cross_input_hash: 50a627e5768c3bf765c91e3a5b2cd14dfe9fe376335089225833998ecd24a6eb
 ---
 ## Definition
 
@@ -64,11 +65,13 @@ Functional IDs serve as the durable registry identifier that survives record upd
 
 **Offline structural validation**: The `GET /validate/{id}` endpoint checks the Verhoeff checksum and all filter rules locally without touching the pool table. Downstream systems (credential issuance, search) use this to reject typos or fabricated IDs cheaply before making any registry query.
 
-**Domain-specific prefixes**: Some registries use human-readable prefixes (e.g. `CL-` for Clusters in the Crop Sown Registry) while others use purely numeric IDs. The prefix is a formatting concern on the pool table, not a constraint in the core generator logic.
+**Domain-specific prefixes**: Some registries use human-readable prefixes (e.g. `CL-` for Clusters in the Crop Sown Registry) while others use purely numeric IDs. The prefix is a formatting concern on the display side; the pool table stores the numeric ID body only, without the prefix. Downstream systems (credential cards, DCI responses) receive the formatted ID with prefix prepended by the registry layer, not by the ID generator itself.
 
-**No auth layer on the service**: The ID Generator runs behind Istio VirtualService routing; authentication is expected at the network layer, not the application layer. All callers are co-located cluster services.
+**Cluster IDs vs individual IDs**: The Crop Sown Registry is the only domain registry that issues functional IDs to a collective entity (Cluster) rather than an individual. The Agents, Farmer, and Disability registries all issue to individual persons. This distinction matters for consent subject ID resolution and SPAR account mapping.
 
 ## Related concepts
 
+- [[concept-functional-id]]
 - [[concept-openg2p-modules]]
 - [[comparison-registry-variants]]
+- [[entity-registry-platform]]

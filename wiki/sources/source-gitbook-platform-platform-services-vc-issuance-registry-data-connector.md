@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 3fa1791ba492775cab4824b31f6cf1d7345a3771207ab1ee96357a786be1723e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/registry-data-connector
+  - https://docs.openg2p.org/platform/platform-services/vc-issuance/registry-data-connector
 ---
 ## Origin
 

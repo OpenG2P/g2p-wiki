@@ -45,7 +45,7 @@ input_hash: df5ac1e871449442dcaedda9c5d7ea129fb19838f69c240f57ce36f25b97cca9
 
 ## Public surface
 
-No HTTP API. The utility is entirely configuration-driven: it reads a YAML file mounted at `/config/clients.yaml` (derived from Helm values) and three environment variables — `KEYCLOAK_URL`, `KEYCLOAK_USER`, `KEYCLOAK_PASSWORD` — then exits. The configuration schema (realms, clients, users, roles, protocol mappers) is fully documented in `helm/values.yaml`, which serves as the canonical contract for callers.
+No HTTP API. The utility is entirely configuration-driven: it reads a YAML file mounted at `/config/clients.yaml` (derived from Helm values) and three environment variables — `KEYCLOAK_URL`, `KEYCLOAK_USER`, `KEYCLOAK_PASSWORD` — then exits. The configuration schema (realms, clients, users, roles, protocol mappers) is fully documented in [`helm/values.yaml`](https://github.com/OpenG2P/keycloak-init/blob/develop/helm/values.yaml), which serves as the canonical contract for callers.
 
 ## Data model
 
@@ -59,7 +59,7 @@ No database. The authoritative state lives in the Keycloak instance being provis
 
 Two non-obvious engineering decisions are present in the source:
 
-**Hash-based Job naming.** Kubernetes Jobs have an immutable `spec.template`. Adding a realm or client changes the pod template (new volumeMount / volume per client Secret), but a failed install does not advance `Release.Revision`. On retry, the same Job name collides with the changed template and the apply fails — which silently skips every other post-install hook (database seeds, etc.) in the parent chart. The Job name is therefore formed as `<fullname>-<revision>-<8-char hash of realms+keycloak+image>`, guaranteeing a new name whenever the template changes. The old Job is pruned by Helm on the next successful upgrade. This is documented in a detailed comment in `helm/templates/job.yaml`.
+**Hash-based Job naming.** Kubernetes Jobs have an immutable `spec.template`. Adding a realm or client changes the pod template (new volumeMount / volume per client Secret), but a failed install does not advance `Release.Revision`. On retry, the same Job name collides with the changed template and the apply fails — which silently skips every other post-install hook (database seeds, etc.) in the parent chart. The Job name is therefore formed as `<fullname>-<revision>-<8-char hash of realms+keycloak+image>`, guaranteeing a new name whenever the template changes. The old Job is pruned by Helm on the next successful upgrade. This is documented in a detailed comment in [`helm/templates/job.yaml`](https://github.com/OpenG2P/keycloak-init/blob/develop/helm/templates/job.yaml).
 
 **Client-scoped Secrets (not realm-scoped).** Because a single OAuth client can appear in more than one realm (e.g., a service-account provisioned in both `staff` and `agent`), Secrets are keyed by `clientId` rather than by realm. Deduplication is enforced at the template level with a `$seen` dict — the same client ID emits exactly one Secret regardless of how many realms declare it.
 
@@ -89,13 +89,13 @@ No existing flow pages cover the OpenG2P deployment initialization sequence that
 
 ## Deployment shape
 
-A single Kubernetes Job per Helm release. No persistent processes, no databases, no queues. The entire configuration surface is `helm/values.yaml` (realm tree) plus the four Helm questions exposed through the Rancher UI (`keycloak.url`, `keycloak.user`, `keycloak.existingSecret`, `keycloak.existingSecretKey`).
+A single Kubernetes Job per Helm release. No persistent processes, no databases, no queues. The entire configuration surface is [`helm/values.yaml`](https://github.com/OpenG2P/keycloak-init/blob/develop/helm/values.yaml) (realm tree) plus the four Helm questions exposed through the Rancher UI (`keycloak.url`, `keycloak.user`, `keycloak.existingSecret`, `keycloak.existingSecretKey`).
 
 The utility ships as a Docker image (`openg2p/keycloak-init`, tag `develop` by default) and is typically installed as a dependency chart inside a parent umbrella chart rather than as a standalone release.
 
 ## Where to read deeper
 
-- `raw/repos/keycloak-init/helm/values.yaml` — full realm/client/user configuration schema with inline documentation; the canonical contract for callers.
-- `raw/repos/keycloak-init/helm/templates/job.yaml` — hash-based Job naming rationale (long comment at top of file).
-- `raw/repos/keycloak-init/helm/templates/client-secrets.yaml` — idempotent Secret generation and deduplication logic.
-- `raw/repos/keycloak-init/helm/templates/configmap.yaml` — how realm values are serialised into the ConfigMap consumed by the Job.
+- [`raw/repos/keycloak-init/helm/values.yaml`](https://github.com/OpenG2P/keycloak-init/blob/develop/helm/values.yaml) — full realm/client/user configuration schema with inline documentation; the canonical contract for callers.
+- [`raw/repos/keycloak-init/helm/templates/job.yaml`](https://github.com/OpenG2P/keycloak-init/blob/develop/helm/templates/job.yaml) — hash-based Job naming rationale (long comment at top of file).
+- [`raw/repos/keycloak-init/helm/templates/client-secrets.yaml`](https://github.com/OpenG2P/keycloak-init/blob/develop/helm/templates/client-secrets.yaml) — idempotent Secret generation and deduplication logic.
+- [`raw/repos/keycloak-init/helm/templates/configmap.yaml`](https://github.com/OpenG2P/keycloak-init/blob/develop/helm/templates/configmap.yaml) — how realm values are serialised into the ConfigMap consumed by the Job.

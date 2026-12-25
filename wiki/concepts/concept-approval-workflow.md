@@ -1,74 +1,138 @@
 ---
-title: Approval Workflow in OpenG2P (AWE)
+title: Approval Workflow Engine — Cross-Cutting Concept
 type: concept
 slug: concept-approval-workflow
 sources:
   - raw/repos/awe/README.md
   - raw/repos/awe/docs/openapi.json
+  - raw/repos/awe/helm/openg2p-awe/Chart.yaml
+  - raw/repos/awe/helm/openg2p-awe/values.yaml
+  - raw/repos/awe/src/awe/controllers/__init__.py
+  - raw/repos/awe/src/awe/controllers/admin.py
+  - raw/repos/agents-registry/README.md
+  - raw/repos/farmer-registry/README.md
+  - raw/repos/crop-sown-registry/README.md
+  - raw/repos/disability-registry/README.md
+  - raw/repos/commons/README.md
+  - >-
+    raw/repos/commons/charts/openg2p-commons-base/files/novu/email/approval-request-approved.html
+  - >-
+    raw/repos/commons/charts/openg2p-commons-base/files/novu/email/approval-stage-started.html
+  - >-
+    raw/repos/commons/charts/openg2p-commons-base/files/novu/email/approval-task-expired.html
 related:
   - entity-awe
-  - entity-consent-manager
+  - entity-commons
   - entity-farmer-registry
+  - entity-disability-registry
   - entity-agents-registry
   - entity-crop-sown-registry
-  - entity-commons
-  - entity-audit-manager
-  - concept-consent-management
-  - concept-audit-trail
   - concept-openg2p-modules
+  - concept-openg2p-security
+  - concept-consent-management
 tags:
   - approval
   - workflow
-  - human-in-the-loop
+  - awe
+  - governance
+  - audit
+  - keycloak
+  - notifications
   - policy
-  - webhook
-  - delegation
-  - quorum
-created: 2026-09-13T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/README.md
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/README.md
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/docs/openapi.json
-cross_input_hash: 28eb4982a1c3cff58098816cfba6447a8c7a9cdd4675c1f55b0c10c30f3126d7
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/docs/openapi.json
+  - >-
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/helm/openg2p-awe/Chart.yaml
+  - >-
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/helm/openg2p-awe/values.yaml
+  - >-
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/src/awe/controllers/__init__.py
+  - >-
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/src/awe/controllers/admin.py
+  - >-
+    https://github.com/OpenG2P/agents-registry/blob/c031adc92e42c8c6f9817185c5bd1d03bc2f2933/README.md
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/e5cb02d149b674c073fe4181af9c7ef0a3efcbaa/README.md
+  - >-
+    https://github.com/OpenG2P/crop-sown-registry/blob/f7059e5512125b09922bb69085e14b6fe6a8f741/README.md
+  - >-
+    https://github.com/OpenG2P/disability-registry/blob/1208a6fed5d2e69fed09636406b76c92339afec5/README.md
+  - >-
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/README.md
+  - >-
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/approval-request-approved.html
+  - >-
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/approval-stage-started.html
+  - >-
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/approval-task-expired.html
+cross_input_hash: 50a627e5768c3bf765c91e3a5b2cd14dfe9fe376335089225833998ecd24a6eb
 ---
 ## Definition
 
-The Approval Workflow Engine (AWE) is OpenG2P's shared human-in-the-loop approval service. Any platform module that needs a human decision before proceeding — a registry record change, an assisted-consent activation, a programme enrollment — submits an artifact reference alongside a `policy_key` to AWE. AWE resolves the active policy version, fans out tasks to the configured approvers (resolved from Keycloak users, roles, or groups), enforces per-stage SLAs and escalation rules, and notifies the caller asynchronously via HMAC-signed webhook when a terminal decision is reached. AWE carries no domain logic, only workflow logic. Per the AWE README's stated design intent, one AWE instance is deployed per module to keep policy configurations, databases, and audit trails module-scoped. In practice the Agents Registry and Crop Sown Registry both reference a shared AWE instance in `commons-services` — see Variants and decisions.
+The **Approval Workflow Engine (AWE)** is a domain-agnostic, multi-stage human approval service deployed as a companion to any OpenG2P module that needs data changes reviewed before they take effect. It owns policies, tasks, decisions, and webhook delivery — never domain data. Callers submit an artifact with a callback URL; AWE manages the full approval lifecycle and POSTs signed webhook notifications back as state changes occur. AWE is deployed as **one shared instance per environment**, installed by `commons-services`, serving all caller modules; a dedicated instance per module is possible but not the default. See [[entity-awe]] for the full implementation detail.
 
 ## Where it appears
 
-- [[entity-awe]] — the service itself; six controller groups (health, policy, request, task, delegation, admin); per-stage quorum modes, SLAs, `skip_if`/`on_empty`/`on_breach` handlers, delegation, observer tasks, and HMAC-signed webhook delivery with exponential-backoff retry; `AuditAction` table records all admin-layer mutations with before/after snapshots
-- [[entity-consent-manager]] — assisted consent requests submitted by partner staff go through a staff approval inbox; approvers review uploaded evidence and approve or reject via `staff_consent_controller.py` and `decisions_controller.py` before the consent artefact is activated
-- [[entity-farmer-registry]] — AWE wired at install time via db-seed; change requests for farmer records routed through AWE before taking effect; callback secret written to the shared AWE database by the platform seed job at install time
-- [[entity-agents-registry]] — every agent record change (transfer, status, qualification, assignment) is submitted as a change request routed through AWE; version history of all changes maintained in AWE's change-request log; sample policies and approvers seeded under `loadSampleData`
-- [[entity-crop-sown-registry]] — AWE gates Cluster record activation (Draft → Pending approval → Approved); shared AWE instance from `commons-services`; callback secret written by db-seed
-- [[entity-commons]] — ships 13 Novu email templates for AWE notification events across three workflow families: approval-stage/task lifecycle (`STAGE_STARTED`, `STAGE_ESCALATED`, `TASK_EXPIRED`, `TASK_REASSIGNED`, `REQUEST_APPROVED`, `REQUEST_REJECTED`, `REQUEST_CANCELLED`), change-request lifecycle, and intake-form-submission lifecycle
+**Callers (modules that submit artifacts to AWE):**
+
+| Module | What it submits | AWE's gate |
+|---|---|---|
+| Farmer Registry ([[entity-farmer-registry]]) | Farmer record changes | Approval before record updates take effect |
+| Disability Registry ([[entity-disability-registry]]) | Person record changes | Same |
+| Agents Registry ([[entity-agents-registry]]) | Agent transfers, status changes, qualification updates | Approval; callback secret seeded to shared AWE DB at install |
+| Crop Sown Registry ([[entity-crop-sown-registry]]) | Cluster registration | Approval before Cluster becomes active |
+| PBMS | Benefit changes (inferred from AWE entity page) | Approval of benefit decisions |
+
+**db-seed integration at install time:**
+
+Each registry's `db-seed` Job writes an AWE **callback secret** to the shared AWE database (in `commons-services`). This wires the registry to AWE at install time without manual configuration. Sample AWE policies and demo approvers are seeded only when `loadSampleData: true`.
+
+**Notification coverage (from [[entity-commons]] email templates):**
+
+Commons-base bundles 7 Novu email templates that are provisioned at infrastructure time (not at application deploy time), forming the platform-wide approval notification vocabulary:
+
+- `approval-stage-started` — notifies assignees when a new stage opens
+- `approval-stage-escalated` — notifies new approver when SLA breach triggers escalation
+- `approval-task-expired` — notifies on SLA expiry
+- `approval-task-reassigned` — notifies new assignee
+- `approval-request-approved` — notifies requester of final approval
+- `approval-request-rejected` — notifies requester of rejection
+- `approval-request-cancelled` — notifies on cancellation
+
+**Core AWE mechanics:**
+
+- **Versioned policies** — `policy_key` with multiple `version` rows; one `ACTIVE` at a time. A request is **pinned** to the version active at submission — policy changes do not affect in-flight requests.
+- **Stage fan-out** — stages carry a `mode` (ANY / ALL / quorum count), SLA in hours, escalation rules (stored as JSON), skip conditions, and a `parallel_group` for fan-out.
+- **Keycloak-native approver resolution** — policy rules reference Keycloak role/group/username directly. AWE resolves them at task-creation time against Keycloak admin API using service account `awe-admin-resolver` (realm-management `view-users`, `query-groups` roles).
+- **Delegation** — time-bounded delegation rules allow an approver to delegate to a colleague for a period (e.g., during leave).
+- **Signed webhook callbacks** — AWE POSTs to the caller's `callback_url` with exponential backoff and configurable max attempts. Admin UI surfaces delivery history for debugging. The `webhook_delivery` table tracks per-attempt status, HTTP status codes, and error messages.
+- **PKCE for browser SPA** — the bundled admin UI uses `awe-staff`, a public Keycloak PKCE client (RFC 7636). The companion `awe-admin-resolver` confidential client handles server-side Keycloak API calls only.
+
+**AWE policy lifecycle:**
+
+```
+DRAFT → ACTIVE → (superseded by a newer ACTIVE version)
+```
+
+Only an `AWE_ADMIN` can activate a policy. Activating a new version implicitly deactivates the previous one for new submissions; existing in-flight requests remain governed by the pinned older version.
 
 ## Variants and decisions
 
-**One per module vs. one per environment**: The AWE README states the design intent is one AWE deployment per module for isolation. Operational evidence in the Agents Registry and Crop Sown Registry shows both referencing the same AWE instance in `commons-services`. This reflects an evolved operational position: per-environment deployment reduces resource cost but requires operators to namespace `policy_key` values carefully to prevent cross-module conflicts. The per-module documentation should be treated as the stated ideal; the shared pattern is current practice.
+**One shared AWE per environment, or a dedicated one per module**: The default is one shared instance per environment, so each module prefixes its `policy_key` values to avoid collisions. A dedicated instance per module is an option when modules have separate governance owners and need admin isolation. See [[source-gitbook-platform-platform-services-approval-workflow-engine-technical-architecture]].
 
-**Versioned policies**: A `policy_key` has a version sequence; the DRAFT → ACTIVE transition is explicit and gated by a 409 conflict on wrong-status attempts. The active version at the time a request is submitted is snapshotted into the request. Policy evolution does not retroactively change in-flight approvals.
+**AWE is optional for read-only ingest flows**: The Agents Registry uses AWE only for the internal record change lifecycle (transfers, status changes). It does not route inbound data from learning platforms through AWE — only operational record changes go through approval.
 
-**Webhook, not polling**: Callers provide a `callback_url` at submission time. AWE pushes HMAC-signed `ApprovalEvent` payloads per state transition; each event is backed by a durable `WebhookDelivery` record retried with exponential backoff. Exhausted deliveries surface in the AWE admin UI for manual operator retry. Callers never need to poll.
-
-**Two-step task flow (claim then decide)**: An approver must claim a task before recording a decision (approve/reject). This prevents race conditions when multiple approvers race to act on the same task. The rationale for two separate endpoints rather than one atomic action is not stated in sources.
-
-**PKCE for the approver SPA**: The `awe-admin-portal` uses a public PKCE OAuth2 client (no client secret stored) because a browser cannot safely hold a secret. PKCE replaces the client secret cryptographically (RFC 7636/8252).
-
-**Per-stage edge-case knobs**: AWE exposes `skip_if`, `on_empty`, `on_breach`, `escalation_rules_json`, and `parallel_group` per stage. This avoids hard-coding domain-specific behaviour into the engine and lets operator-configured policies handle edge cases without code changes.
-
-**Delegation**: Approvers can delegate tasks to other users within a time window, tracked via `delegated_from` and `reassigned_from` on `ApprovalTask`. The original assignment chain is preserved for the audit trail.
-
-**Notifications**: AWE dispatches email notifications via Novu using the templates bundled in [[entity-commons]]. The `staff_portal_base_url` must be supplied at workflow-trigger time by the calling application to generate deep-links in email bodies.
-
-**Forbid-self-approval and forbid-repeat-approvers**: Policy-level flags that prevent the submitter from approving their own request and prevent the same approver from acting at multiple stages. These are governance controls encoded at the policy definition level, not at the task level.
+**Staff and citizen notification separation**: The `approval-request-*` templates inform the requester (could be a citizen or staff user). The `approval-task-*` templates inform the approver. This separation is maintained across both email template naming and the notification dispatch logic.
 
 ## Related concepts
 
-- [[concept-audit-trail]] — AWE `AuditAction` table feeds into the broader platform audit model
-- [[concept-consent-management]] — assisted consent approval uses an internal staff workflow that parallels the AWE approval pattern
-- [[concept-openg2p-modules]] — AWE is a shared platform service consumed across Registry, PBMS, and other modules
+- [[entity-awe]] — the AWE service: data model, state machine, full API surface
+- [[concept-openg2p-security]] — AWE's immutable `approval_decision` and `audit_action` tables contribute to the platform audit trail
+- [[concept-consent-management]] — consent enforcement sits alongside AWE in the registry trust chain; AWE gates record changes, CM gates data sharing
+- [[concept-openg2p-modules]] — which modules use AWE

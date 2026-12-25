@@ -1,7 +1,7 @@
 source_id: gdrive
 source_kind: gdrive
 scan_root: gitbook
-pulled_at: '2026-12-19T03:33:42.221Z'
+pulled_at: '2026-12-25T00:33:54.199Z'
 ingest_kinds:
   - document
   - spreadsheet

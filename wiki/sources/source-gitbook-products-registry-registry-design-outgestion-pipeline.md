@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 69ac96d2908f1a8378ac7a9d3dcd888d5b845ebf8725409d9b2d691ba5a6629d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/outgestion-pipeline
+  - https://docs.openg2p.org/products/registry/registry/design/outgestion-pipeline
 ---
 ## Origin
 

@@ -20,8 +20,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 017ab762bcae18e27062db53299fd64e05bf348527b837d1ed700c09c2d584f2
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/build-your-registry
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/build-your-registry
 ---
 ## Origin
 
@@ -95,3 +94,8 @@ This source is an eight-step procedural guide for building a domain-specific reg
 - The GitLab CI stage trap (undeclared `test` stage causing zero-job failure) is specific to GitLab; the wiki should note this applies to all OpenG2P services that extend the shared packaging pipeline, not only registries.
 - The source references `openg2p.github.io/versions` as a changelog index but the CI section uses GitLab syntax (`include: project:`); there may be a migration in progress between GitLab CI and GitHub Actions — worth flagging for any synthesis pass that covers CI/CD.
 - Sample data sizing warning (a pack's fixture is tens of people, not thousands; applying a prevalence rate yields near-empty demos) is an operational lesson worth carrying into a playbook or concept page about demo/seed data.
+
+## Links in the source
+
+- [farmer-registry](https://github.com/OpenG2P/farmer-registry)
+- [national-social-registry](https://github.com/OpenG2P/national-social-registry)

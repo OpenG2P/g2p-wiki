@@ -20,7 +20,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: f28c0b15c67d7d4b2a32f688d50edacdf51045f21ddd8d93e489947c49aa43f5
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/design/architecture'
+  - https://docs.openg2p.org/products/pbms/design/architecture
 ---
 ## Origin
 

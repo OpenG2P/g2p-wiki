@@ -70,7 +70,7 @@ Six controller groups, all POST with the OpenG2P request/response envelope (`req
 - **`/public`** — anonymous, read-only GET endpoints for opt-in open data. Disabled (returns 404) unless `public_catalogue_enabled` is set. Carries ETag/Last-Modified/304 support, `Cache-Control: public`, `Access-Control-Allow-Origin: *`, and a per-IP token-bucket rate limiter (429 with Retry-After).
 - **`/samples`** — sample people and households from the country pack for testing and demos. Paginated, authenticated, explicitly not for production use.
 
-All authenticated endpoints use Keycloak JWTs via `iam_core`. The AWE callback is HMAC-authenticated (`X-Approval-Signature: sha256=HMAC_SHA256(secret, timestamp.body)`). Full path list in `raw/repos/master-data-service/docs/openapi/openapi-master-data.json`.
+All authenticated endpoints use Keycloak JWTs via `iam_core`. The AWE callback is HMAC-authenticated (`X-Approval-Signature: sha256=HMAC_SHA256(secret, timestamp.body)`). Full path list in [`raw/repos/master-data-service/docs/openapi/openapi-master-data.json`](https://github.com/OpenG2P/master-data-service/blob/develop/docs/openapi/openapi-master-data.json).
 
 ## Data model
 
@@ -138,10 +138,10 @@ The public catalogue guard (`PublicCatalogueGuardMiddleware`) is a ASGI middlewa
 
 ## Where to read deeper
 
-- `raw/repos/master-data-service/docs/openapi/openapi-master-data.json` — full endpoint list, request/response schemas, version-selector semantics
-- `raw/repos/master-data-service/scripts/migrations/002_codelists.sql` — `g2p_attributes` and `g2p_attribute_values` schema with the composite-key rationale comment
-- `raw/repos/master-data-service/master-data-api/src/openg2p_gen2_master_data/controllers/g2p_catalogue_controller.py` — catalogue draft lifecycle, versioning constants, approval mode branching
-- `raw/repos/master-data-service/master-data-api/src/openg2p_gen2_master_data/controllers/g2p_catalogue_awe_controller.py` — AWE webhook HMAC validation and idempotency logic
-- `raw/repos/master-data-service/master-data-api/src/openg2p_gen2_master_data/controllers/g2p_public_catalogue_controller.py` — public catalogue guard middleware, token-bucket rate limiter, ETag/304 implementation
+- [`raw/repos/master-data-service/docs/openapi/openapi-master-data.json`](https://github.com/OpenG2P/master-data-service/blob/develop/docs/openapi/openapi-master-data.json) — full endpoint list, request/response schemas, version-selector semantics
+- [`raw/repos/master-data-service/scripts/migrations/002_codelists.sql`](https://github.com/OpenG2P/master-data-service/blob/develop/scripts/migrations/002_codelists.sql) — `g2p_attributes` and `g2p_attribute_values` schema with the composite-key rationale comment
+- [`raw/repos/master-data-service/master-data-api/src/openg2p_gen2_master_data/controllers/g2p_catalogue_controller.py`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-api/src/openg2p_gen2_master_data/controllers/g2p_catalogue_controller.py) — catalogue draft lifecycle, versioning constants, approval mode branching
+- [`raw/repos/master-data-service/master-data-api/src/openg2p_gen2_master_data/controllers/g2p_catalogue_awe_controller.py`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-api/src/openg2p_gen2_master_data/controllers/g2p_catalogue_awe_controller.py) — AWE webhook HMAC validation and idempotency logic
+- [`raw/repos/master-data-service/master-data-api/src/openg2p_gen2_master_data/controllers/g2p_public_catalogue_controller.py`](https://github.com/OpenG2P/master-data-service/blob/develop/master-data-api/src/openg2p_gen2_master_data/controllers/g2p_public_catalogue_controller.py) — public catalogue guard middleware, token-bucket rate limiter, ETag/304 implementation
 - `raw/repos/master-data-service/deployments/charts/openg2p-master-data` — Helm chart values and resource shape
 - `raw/repos/master-data-service/scripts/uninstall-master-data.sh` — teardown script revealing the shared PostgreSQL dependency and PVC pattern

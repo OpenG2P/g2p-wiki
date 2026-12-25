@@ -19,8 +19,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 52de4bf24b910bdc92707e9abd64a4234d0e0a96443e1fae49bb61e2db8d52f0
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/releases/v1.0.0
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/releases/v1.0.0
 ---
 ## Origin
 
@@ -76,4 +75,10 @@ AWE v1.0.0 is the first tagged release of the Approval Workflow Engine, a platfo
 - The policy versioning model (in-flight requests pinned to their policy version) is a significant design decision worth capturing in the entity's Rationale section.
 - The caller-agnostic webhook callback model means AWE's integration surface is documented from the caller side (Registry) as much as from AWE itself; cross-referencing the Registry integration page would strengthen both entity pages.
 - PBMS integration is flagged as planned but undelivered — worth a research-queue entry if PBMS entity coverage is added later.
-- The source does not describe the internal data model or the OpenAPI surface in detail; the OpenAPI reference is at `docs/openapi.json` in the `awe` repository and should be ingested as a separate source for entity synthesis.
+- The source does not describe the internal data model or the OpenAPI surface in detail; the OpenAPI reference is at [`docs/openapi.json`](https://github.com/OpenG2P/awe/blob/v1.0.0/docs/openapi.json) in the `awe` repository and should be ingested as a separate source for entity synthesis.
+
+## Links in the source
+
+- [awe:v1.0.0](https://github.com/OpenG2P/awe/-/tags/v1.0.0)
+- [helm/openg2p-awe/](https://github.com/OpenG2P/awe/tree/v1.0.0/helm/openg2p-awe)
+- [registry-platform v1.0.0](https://github.com/OpenG2P/registry-platform/releases/tag/v1.0.0)

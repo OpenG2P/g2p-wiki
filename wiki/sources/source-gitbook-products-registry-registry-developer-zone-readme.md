@@ -14,7 +14,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 395c79f8e55dbf820a67747caff8c4cc77b630a71a83d3206a68567b47cd8793
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/registry/developer-zone'
+  - https://docs.openg2p.org/products/registry/registry/developer-zone
 ---
 ## Origin
 

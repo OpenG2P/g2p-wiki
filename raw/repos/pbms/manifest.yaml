@@ -4,11 +4,11 @@ description: 'PBMS '
 url: https://github.com/OpenG2P/pbms
 clone_url: https://github.com/OpenG2P/pbms.git
 default_branch: develop
-sha: 5b5e6f76c18989b9ea034e36ef458eaea383eae0
-pulled_at: '2026-12-19T03:40:35.925Z'
+sha: b708a1468e3747d5ec4480f62a2e0ed3938e2e3a
+pulled_at: '2026-12-25T00:35:16.410Z'
 license: null
 language: Python
-pushed_at: '2026-12-08T07:51:58Z'
+pushed_at: '2026-12-23T06:28:42Z'
 file_count: 30
 files:
   - README.md

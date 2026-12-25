@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 #
-# Pulls upstream gitbook changes and refreshes the wiki end-to-end.
+# Pulls upstream docs and repo changes and refreshes the wiki end-to-end.
 #
 # Steps:
 #   1. git pull on openg2p-documentation (fast-forward only)
-#   2. Incremental gitbook ingest (only changed files re-mirror; SHA-pinned)
-#   3. Incremental sources synthesis (skip pages whose input hash is unchanged;
-#      remove pages whose source no longer exists)
-#   4. Cross synthesis (concept + comparison pages)
-#   5. Lint
+#   2. Docs: incremental gitbook ingest, live page addresses, linked Drive
+#      files, playbook mirror
+#   3. Repos: structural files of every OpenG2P repo on GitHub
+#   4. Entity pages (only repos whose content changed)
+#   5. Source pages (only changed documents; removes pages whose source is gone)
+#   6. Cross synthesis (concept + comparison pages)
+#   7. Lint
 #
-# Repos and entities are NOT touched here. Add separately when needed.
+# Links to code and docs are added after each synthesis step (see link:pages).
 #
 # Run from anywhere:
 #   /path/to/g2p-wiki/tools/update.sh
@@ -60,31 +62,39 @@ echo " wiki:  $(cd .. && pwd)"
 echo "================================================================"
 
 echo
-echo "[1/5] Pulling openg2p-documentation..."
+echo "[1/7] Pulling openg2p-documentation..."
 git -C "$DOCS_ABS" pull --ff-only
 
 echo
-echo "[2/6] Incremental gitbook ingest..."
+echo "[2/7] Incremental gitbook ingest..."
 npm run --silent ingest:gitbook
 
 echo
-echo "[3/6] Google Drive ingest (auto-discovered from gitbook)..."
+echo "[2/7] Google Drive ingest (auto-discovered from gitbook)..."
 npm run --silent ingest:gdrive
 
 echo
-echo "[3.5/6] Mirror playbooks (verbatim, bypasses synthesis)..."
+echo "[2/7] Mirror playbooks (verbatim, bypasses synthesis)..."
 npm run --silent mirror:playbooks
 
 echo
-echo "[4/6] Incremental sources synthesis..."
+echo "[3/7] Repos ingest..."
+npm run --silent ingest:repos
+
+echo
+echo "[4/7] Incremental entities synthesis..."
+npm run --silent synthesise:entities
+
+echo
+echo "[5/7] Incremental sources synthesis..."
 npm run --silent synthesise:sources
 
 echo
-echo "[5/6] Cross synthesis (concepts + comparisons)..."
+echo "[6/7] Cross synthesis (concepts + comparisons)..."
 npm run --silent synthesise:cross
 
 echo
-echo "[6/6] Lint..."
+echo "[7/7] Lint..."
 npm run --silent lint || {
   echo "WARN: lint reported errors. Inspect output above." >&2
 }

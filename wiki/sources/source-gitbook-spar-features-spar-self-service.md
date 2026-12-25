@@ -18,7 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: c6d06c6ed9e322bfcd0b70ec439d4abc15e593281ca40922c637a78f660ef5fc
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/features/spar-self-service'
+  - https://docs.openg2p.org/products/spar/features/spar-self-service
 ---
 ## Origin
 

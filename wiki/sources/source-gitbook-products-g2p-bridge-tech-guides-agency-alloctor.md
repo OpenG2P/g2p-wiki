@@ -15,8 +15,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: 16f5f7de0816ae5956e354a968913afa9588338319bd19325e72bc32ccf1094b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/tech-guides/agency-alloctor
+  - https://docs.openg2p.org/products/g2p-bridge/tech-guides/agency-alloctor
 ---
 ## Origin
 

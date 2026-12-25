@@ -20,8 +20,8 @@ created: 2026-07-09
 updated: 2026-07-09
 confidence: high
 source_urls:
-  - https://docs.openg2p.org/latest/products/g2p-bridge/tech-guides/address-resolver/account-mapper-resolution
-  - https://github.com/OpenG2P/spar/blob/617df81e8a6f89c51d1657ce80b8de8c93819755/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/mapper_controller.py
+  - https://docs.openg2p.org/products/g2p-bridge/tech-guides/address-resolver/account-mapper-resolution
+  - https://github.com/OpenG2P/spar/blob/d47e6af33b6560e5c44d2234ab92192956b75cd3/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/mapper_controller.py
 ---
 ## Trigger
 

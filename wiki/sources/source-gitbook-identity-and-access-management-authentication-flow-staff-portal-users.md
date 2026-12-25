@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: e74b8958606c6478ecae58a13987814703e1d723a1407cda945b65d86f007c4b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/identity-and-access-management/authentication-flow/staff-portal-users
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/authentication-flow/staff-portal-users
 ---
 ## Origin
 

@@ -18,8 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 65246f32120b13347b4ed080f850dd800b5177e3c5039607d9a0cbbeaff298a4
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/features/support-for-multiple-registries
+  - https://docs.openg2p.org/products/pbms/features/support-for-multiple-registries
 ---
 ## Origin
 

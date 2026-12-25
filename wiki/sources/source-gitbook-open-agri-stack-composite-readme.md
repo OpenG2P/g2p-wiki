@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: eac3a60c170741c7bf3e00e257810a5ca600cc8a1c9789b5bc374c45b3220c57
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/composite'
+  - https://docs.openg2p.org/products/open-agri-stack/composite
 ---
 ## Origin
 
@@ -38,7 +38,7 @@ The Composite is the partner-facing service within the Open Agri Stack Exchange 
 - The Composite stores no farmer data; logs and audit events carry only IDs, statuses, and timings.
 - Rated at approximately 16 queries per second from two pods, subject to backing service sizing.
 - A read-only staff console displays use cases, registries, data scopes, allowed partners per use case, and a call log.
-- Source code lives at `composite/` in the `openg2p/open-agri-stack` repository on the `develop` branch.
+- Source code lives at [`composite/`](https://github.com/openg2p/open-agri-stack/tree/develop/composite) in the `openg2p/open-agri-stack` repository on the `develop` branch.
 
 ## Terminology introduced
 

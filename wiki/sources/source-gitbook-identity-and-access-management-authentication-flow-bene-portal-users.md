@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 35d0dede872a71db9659b2dabe92974de01f57aaacba3b23d82706ff755a9fdf
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/identity-and-access-management/authentication-flow/bene-portal-users
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/authentication-flow/bene-portal-users
 ---
 ## Origin
 

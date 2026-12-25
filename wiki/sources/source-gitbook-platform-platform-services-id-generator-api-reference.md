@@ -17,8 +17,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: eabeaaa294dfd1fe3987331b426d276e12d3ec5dc886365afb0dae90fb1623a3
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/id-generator/api-reference
+  - https://docs.openg2p.org/platform/platform-services/id-generator/api-reference
 ---
 ## Origin
 

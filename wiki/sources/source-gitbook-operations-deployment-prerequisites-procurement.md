@@ -20,8 +20,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: fcc1a396b68f4f60f54f36130512fa2c93730c8e6a9a851cd9b88a233f1b4ceb
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/prerequisites-procurement
+  - https://docs.openg2p.org/operations/deployment/infrastructure-setup/prerequisites-procurement
 ---
 ## Origin
 

@@ -15,7 +15,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: a3166bae114a8de3a820becdfa87e5f8ef108e1651133ae7eb92903f6c1c38b2
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/national-social-registry'
+  - https://docs.openg2p.org/products/registry/national-social-registry
 ---
 ## Origin
 
@@ -64,3 +64,8 @@ The National Social Registry (NSR) is a dynamic, centrally-maintained repository
 - The `Score` table (core table `g2p_register_scores`) is linked to Household and holds computed poverty/vulnerability scores — it is described as a "core table", suggesting it may be shared infrastructure rather than purely NSR-specific; worth investigating during cross-repo synthesis.
 - The source notes that the NSR repository is now on GitHub (moved from GitLab) at github.com/OpenG2P/national-social-registry — the hint block confirms this migration.
 - The relationship between individual-level vulnerability fields on the main Individual register and the separate `IndividualVulnerability` supporting table appears to overlap (e.g. `disability_status`, `orphanhood_flag` appear in both) — this may reflect a denormalisation pattern worth flagging for entity synthesis.
+
+## Links in the source
+
+- [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry)
+- [NSR repository](https://github.com/OpenG2P/national-social-registry/tree/develop/nsr-extension)

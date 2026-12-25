@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: e7c8a7354dace331241f447900a3993cf5b7d203d72658dba67d5219d9ee8a54
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/master-data-service/geography
+  - https://docs.openg2p.org/platform/platform-services/master-data-service/geography
 ---
 ## Origin
 

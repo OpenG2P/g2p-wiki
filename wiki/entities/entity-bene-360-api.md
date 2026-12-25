@@ -84,7 +84,7 @@ Schema package only. No services, no containers, no Helm chart. The repo contain
 
 ## Where to read deeper
 
-- `raw/repos/bene-360-api/README.md` — full rationale, extensibility mechanisms, and grounding notes.
+- [`raw/repos/bene-360-api/README.md`](https://github.com/OpenG2P/bene-360-api/blob/develop/README.md) — full rationale, extensibility mechanisms, and grounding notes.
 - `raw/repos/bene-360-api/response.schema.json` — canonical response structure, recursive `$defs`, discriminated union for bridge workflow types.
 - `raw/repos/bene-360-api/request.schema.json` — request envelope including partial-fetch `sections` enum.
 - `raw/repos/bene-360-api/context.jsonld` — full vocabulary mapping across the four `ben:` / `reg:` / `pbms:` / `bridge:` namespaces.

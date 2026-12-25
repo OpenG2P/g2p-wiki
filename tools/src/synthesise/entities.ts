@@ -8,6 +8,7 @@ import { writeFileEnsured } from "../util/files.js";
 import { info, logEvent, warn } from "../util/log.js";
 import { generate, stripFences } from "../util/llm.js";
 import { buildSystemPrompt } from "../util/claudeMd.js";
+import { linkPages } from "../linkPages.js";
 import { sourceUrlsFor } from "../util/sourceUrls.js";
 import { rebuildIndex } from "../rebuildIndex.js";
 
@@ -327,5 +328,6 @@ export async function synthesiseEntities(filter?: string): Promise<void> {
     "synthesise",
     `entities → ${counts.written} written, ${counts.skipped} skipped, ${counts.failed} failed (${dirs.length} repos${filter ? `, filter=${filter}` : ""})`,
   );
+  await linkPages();
   await rebuildIndex();
 }

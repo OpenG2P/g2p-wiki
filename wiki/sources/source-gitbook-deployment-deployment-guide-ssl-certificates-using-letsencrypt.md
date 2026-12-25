@@ -19,8 +19,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: dc257b8e02062a143af175a683c556c6e5e50f8276a0760719cd05b52ca2eaa8
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/ssl-certificates-using-letsencrypt
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/ssl-certificates-using-letsencrypt
 ---
 ## Origin
 

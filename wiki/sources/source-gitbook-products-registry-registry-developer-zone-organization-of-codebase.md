@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: c0dcf4e19e343e5f4a07302589630489e79c334ebfd5d04f2ee5809a59a79ae6
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/organization-of-codebase
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/organization-of-codebase
 ---
 ## Origin
 
@@ -27,7 +26,7 @@ GitBook page at `products/registry/registry/developer-zone/organization-of-codeb
 
 ## Summary
 
-The Registry platform has been consolidated into a single repository, `registry-platform` (now at `github.com/OpenG2P/registry-platform`), replacing the earlier split `openg2p-registry-gen2-*` repositories. The monorepo contains five deployable runtimes (three APIs, two Celery runtimes, one Next.js UI) plus two embedded libraries (core ORM/schema library and a UI widget library). The platform publishes its own Docker images and Helm chart, and ships a reference registry for standalone installation; domain-specific registries extend the platform by layering their own models, seed data, and Helm values overlays. Two current manifestations exist — National Social Registry (NSR) and Farmer Registry — each as a self-contained repository with its own Helm chart (there is no shared base chart). The platform version is the `registry-platform` repository version, and the current develop branch was last updated 08-Jul-2026.
+The Registry platform has been consolidated into a single repository, `registry-platform` (now at [`github.com/OpenG2P/registry-platform`](https://github.com/OpenG2P/registry-platform)), replacing the earlier split `openg2p-registry-gen2-*` repositories. The monorepo contains five deployable runtimes (three APIs, two Celery runtimes, one Next.js UI) plus two embedded libraries (core ORM/schema library and a UI widget library). The platform publishes its own Docker images and Helm chart, and ships a reference registry for standalone installation; domain-specific registries extend the platform by layering their own models, seed data, and Helm values overlays. Two current manifestations exist — National Social Registry (NSR) and Farmer Registry — each as a self-contained repository with its own Helm chart (there is no shared base chart). The platform version is the `registry-platform` repository version, and the current develop branch was last updated 08-Jul-2026.
 
 ## Key claims
 
@@ -60,7 +59,14 @@ The Registry platform has been consolidated into a single repository, `registry-
 
 ## Notes for synthesis
 
-- The move of `registry-platform` to GitHub is noted; the page retains old GitHub links for historical reference but marks them read-only. Entity synthesis should use `github.com/OpenG2P/registry-platform` as the canonical URL.
+- The move of `registry-platform` to GitHub is noted; the page retains old GitHub links for historical reference but marks them read-only. Entity synthesis should use [`github.com/OpenG2P/registry-platform`](https://github.com/OpenG2P/registry-platform) as the canonical URL.
 - The deprecation of `openg2p-registry-gen2-*` repos is explicit; any entity pages referencing those repos should be flagged or updated.
 - The "no shared base chart" note is architecturally significant — entity and comparison pages covering Registry deployment should reflect that each manifestation is chart-sovereign.
 - The version table is current as of documentation write date; entity pages should not hardcode these version numbers, only reference this source for version history.
+
+## Links in the source
+
+- [registry-platform](https://github.com/openg2p/registry-platform)
+- [1.1](https://github.com/OpenG2P/registry-platform/tree/1.1)
+- [v1.1.0](https://github.com/OpenG2P/registry-platform/tree/1.1.0)
+- [v1.0.0](https://github.com/OpenG2P/registry-platform/tree/v1.0.0)

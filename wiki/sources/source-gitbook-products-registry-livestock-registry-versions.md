@@ -1,5 +1,5 @@
 ---
-title: 'Livestock Registry: Versions'
+title: Livestock Registry – Versions and Release Artifacts
 type: source
 slug: source-gitbook-products-registry-livestock-registry-versions
 sources:
@@ -11,14 +11,13 @@ tags:
   - releases
   - helm
   - docker
-  - registry-platform
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - openagristack
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: 6ea6fc3d55a20d364b812e51eee039d1f3e921fa3818c3016af99affdf6686e0
+source_hash: 1c0894c7657e7b1cf54f33d70026d0920037b5521e3f12e9c56f67f90e9f2621
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/livestock-registry/versions
+  - 'https://docs.openg2p.org/products/registry/livestock-registry/versions'
 ---
 ## Origin
 
@@ -26,34 +25,43 @@ GitBook documentation page at `gitbook/products/registry/livestock-registry/vers
 
 ## Summary
 
-The Livestock Registry follows the same versioning conventions as the broader OpenG2P registry family. Releases are tagged `N.N.N` in the `live-stock-registry` GitHub repository; release candidates (`N.N.N-rc.N`) and develop builds (`0.0.0-develop.N`) are also published and visible in Rancher when "Show pre-release versions" is enabled. Every commit produces a Helm chart and Docker images that share the same version string, so a chart version uniquely identifies its image set. The registry extends one Registry Platform version, which is pinned in three co-ordinated places (Dockerfiles, chart dependency, Staff Portal UI source), with CI enforcing consistency between the first two and the UI source updated by hand.
+This page describes the versioning and release artifact conventions for the Livestock Registry component. Releases are tagged `N.N.N` in the `live-stock-registry` GitHub repository, with release candidates and develop builds also available. Every Docker image and Helm chart built from a commit share the same version string, ensuring a chart version uniquely identifies the images it deploys. The Livestock Registry extends a pinned Registry Platform version, which is tracked in three places (Dockerfiles, Helm chart dependency, and Staff Portal UI source) and kept consistent via a bump script enforced by CI.
 
 ## Key claims
 
-- Releases are tagged `N.N.N` in the [`live-stock-registry`](https://github.com/OpenG2P/live-stock-registry) repository.
-- Pre-release variants are `N.N.N-rc.N` (release candidate) and `0.0.0-develop.N` (develop build); visible in Rancher by enabling "Show pre-release versions".
-- The Helm chart and all Docker images built from the same commit share the same version string.
-- Helm chart is named `openg2p-livestock-registry` and published to the `openg2p-helm` repository/registry.
-- Five Docker images are published to Docker Hub under `openg2p/openg2p-livestock-registry-<name>`: `staff-api`, `partner-api`, `celery`, `db-seed`, `staff-ui`.
-- The registry extends one Registry Platform (RP) version, pinned in three places: Dockerfiles (`ARG RP_VERSION`), the chart's `openg2p-registry` dependency, and the Staff Portal UI source (`ui/staff-ui/deps.json`).
-- `scripts/bump-rp-version.sh` moves the Dockerfile and chart pins together; CI fails the build if they diverge.
-- The UI source pin (`ui/staff-ui/deps.json`) is updated by hand alongside the script.
-- All OpenG2P component changelogs are indexed at `openg2p.github.io/versions`.
+- Changelog is published at `https://openg2p.github.io/versions/live-stock-registry/CHANGELOG.html`; all OpenG2P component changelogs are indexed at `https://openg2p.github.io/versions/`
+- Releases are tagged `N.N.N` in the `live-stock-registry` GitHub repository
+- Pre-release versions include release candidates (`N.N.N-rc.N`) and develop builds (`0.0.0-develop.N`); visible in Rancher by enabling **Show pre-release versions**
+- Every Docker image and the Helm chart produced from a commit carry the same version string — chart version → image version mapping is 1:1
+- Helm chart is named `openg2p-livestock-registry` and published to `https://openg2p.github.io/openg2p-helm`
+- Docker images are published to Docker Hub under `openg2p/openg2p-livestock-registry-<name>` with variants: `staff-api`, `partner-api`, `celery`, `db-seed`, `staff-ui`
+- The Registry Platform version is pinned in three places: Dockerfiles (`ARG RP_VERSION`), the chart's `openg2p-registry` Helm dependency, and the Staff Portal UI source ([`ui/staff-ui/deps.json`](https://github.com/OpenG2P/live-stock-registry/blob/develop/ui/staff-ui/deps.json))
+- [`scripts/bump-rp-version.sh`](https://github.com/OpenG2P/live-stock-registry/blob/develop/scripts/bump-rp-version.sh) moves the Dockerfile and chart pins together; CI fails if they differ
+- The UI source pin is set by hand alongside the other two
+- Which Livestock Registry version is in each OpenAgriStack (OAS) release is tracked at the OAS versions page
 
 ## Terminology introduced
 
-- **Registry Platform (RP)** — the upstream platform that Livestock Registry extends; versioned independently and pinned as a dependency.
-- **OpenAgriStack (OAS)** — the product stack that includes Livestock Registry; has its own version matrix mapping which registry version is in each OAS release.
-- **develop build** — a pre-release artifact with version `0.0.0-develop.N`, published between tagged releases.
+- **Registry Platform** — a shared base platform that domain registries (like Livestock Registry) extend; versioned independently and pinned as a dependency
+- **OpenAgriStack (OAS)** — an OpenG2P release bundle that includes one or more registry versions
+- `0.0.0-develop.N` — develop build versioning scheme used between tagged releases
+- `N.N.N-rc.N` — release candidate versioning scheme
 
 ## Cross-references
 
-- Livestock Registry changelog (`openg2p.github.io/versions/live-stock-registry/CHANGELOG.html`)
-- Registry Platform changelog (`openg2p.github.io/versions/registry-platform/CHANGELOG.html`)
-- OpenAgriStack (OAS) and its versions page
-- Helm & Docker Versioning Strategy and CI (gitbook `releases/helm-docker-versioning-and-ci/`)
-- Domain registry charts (gitbook `products/registry/registry/deployment/`)
+- Livestock Registry repository (`live-stock-registry` on GitHub)
+- Registry Platform changelog
+- OpenAgriStack (OAS) and OAS versions page
+- Helm & Docker Versioning Strategy and CI documentation
+- `openg2p-helm` Helm chart repository
+- Domain registry charts deployment documentation
 
 ## Notes for synthesis
 
-The five Docker image names (`staff-api`, `partner-api`, `celery`, `db-seed`, `staff-ui`) are structural facts about the Livestock Registry's runtime components and should inform the entity page's deployment shape section. The three-way Registry Platform pin is a cross-cutting constraint that affects how bumps propagate; the fact that the UI source pin is manual (not automated by the script) is a known gap worth noting in any entity or playbook covering upgrades.
+- This page is primarily a pointer/index page — it contains no architectural detail beyond the versioning and artifact publication conventions.
+- The three-location Registry Platform pin and CI enforcement are worth capturing in any entity page for Livestock Registry or Registry Platform.
+- The manual step (UI source pin set by hand) is a known gap in automation and worth flagging in a Livestock Registry entity page.
+
+## Links in the source
+
+- [live-stock-registry](https://github.com/OpenG2P/live-stock-registry)

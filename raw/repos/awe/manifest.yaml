@@ -4,11 +4,11 @@ description: Approval Workflow Engine
 url: https://github.com/OpenG2P/awe
 clone_url: https://github.com/OpenG2P/awe.git
 default_branch: develop
-sha: 934912dbd7dae04ce5e91851973b1483228d73f5
-pulled_at: '2026-12-19T03:39:59.138Z'
+sha: dc4d45a260d19270d34aaa4b285d3d8dfb5c1229
+pulled_at: '2026-12-25T00:35:00.132Z'
 license: Mozilla Public License 2.0
 language: Python
-pushed_at: '2026-12-13T02:16:37Z'
+pushed_at: '2026-12-24T03:59:07Z'
 file_count: 34
 files:
   - Dockerfile

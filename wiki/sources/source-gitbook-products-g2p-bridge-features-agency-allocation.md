@@ -17,8 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_hash: efecc59c123f3675a5d053cf2587c1b2239cb29efc71384f34e34ceb1301e2ae
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/features/agency-allocation
+  - https://docs.openg2p.org/products/g2p-bridge/features/agency-allocation
 ---
 ## Origin
 

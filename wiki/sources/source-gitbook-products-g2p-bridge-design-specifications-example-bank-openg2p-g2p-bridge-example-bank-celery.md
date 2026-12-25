@@ -20,8 +20,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 1ca79cdd2255c01d88e2d4d28070cf1f5e6951717676c980f0799f8983ce96a2
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/design-specifications/example-bank/openg2p-g2p-bridge-example-bank-celery
+  - https://docs.openg2p.org/products/g2p-bridge/design-specifications/example-bank/openg2p-g2p-bridge-example-bank-celery
 ---
 ## Origin
 

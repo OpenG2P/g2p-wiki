@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: c26c302602f380fec894bb31a59146a8709a2852a49737e1fc1ba0fd2b4ccb9b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/master-data-service/public-catalogue
+  - https://docs.openg2p.org/platform/platform-services/master-data-service/public-catalogue
 ---
 ## Origin
 

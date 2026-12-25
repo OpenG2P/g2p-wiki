@@ -15,7 +15,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: a0552c2cbfa37f6d83240fab99b29eff41a478aba2392cd5113a6eaa5189c9fd
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/deployment/separate-clusters'
+  - https://docs.openg2p.org/products/open-agri-stack/deployment/separate-clusters
 ---
 ## Origin
 

@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: b91afffeaa1a71d7c9a47a82ac526113b09bd98dc7e93bce6493f7e7448f4ed1
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry
 ---
 ## Origin
 
@@ -80,3 +79,9 @@ This page is the entry point for implementers building a new registry on the Ope
 - The reference to `RP_VERSION` pin discipline as a commonly-missed item suggests it may be a source of real-world pain; worth flagging for the nuance/pitfalls section of any playbook.
 - The source does not define what commons-services contains; this is a gap if no other source covers it.
 - The Disability Registry is explicitly called out as the canonical single-register example, which is a non-obvious claim worth preserving — most examples are two-register, which could mislead readers into thinking two registers is required.
+
+## Links in the source
+
+- [Source](https://github.com/OpenG2P/farmer-registry)
+- [Source](https://github.com/OpenG2P/national-social-registry)
+- [Source](https://github.com/OpenG2P/disability-registry)

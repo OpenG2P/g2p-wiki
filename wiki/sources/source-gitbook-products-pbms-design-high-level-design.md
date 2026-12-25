@@ -14,7 +14,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: low
 source_hash: 9338b404470f9e8b4672110d83b2140948266f295b4f677031f0f4023e2e4d4a
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/pbms/design/high-level-design'
+  - https://docs.openg2p.org/products/pbms/design/high-level-design
 ---
 ## Origin
 

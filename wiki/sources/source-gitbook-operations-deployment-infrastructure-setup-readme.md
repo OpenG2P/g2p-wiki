@@ -16,7 +16,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 4f8296c449d7e5bf29ecf501a117ac42ac589eaa4be6551ee5daef40f8b154d1
 source_urls:
-  - 'https://docs.openg2p.org/latest/operations/deployment/infrastructure-setup'
+  - https://docs.openg2p.org/operations/deployment/infrastructure-setup
 ---
 ## Origin
 

@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 1349beec7a62da61b43bd3be7c26131099499aaafdd3cb183bfe67680471f293
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides/summary-view'
+  - https://docs.openg2p.org/products/pbms/developer-zone/tech-guides/summary-view
 ---
 ## Origin
 
@@ -24,11 +24,11 @@ GitBook page at `gitbook/pbms/developer-zone/tech-guides/summary-view/README.md`
 
 ## Summary
 
-This page explains the Summary View feature in the PBMS Odoo user interface, specifically how summary lines are computed and rendered when a user clicks the "View Eligibility/Entitlement List" button. The computation is handled by `_compute_summary_lines` in `bgtask_summary_wizard.py`, which clears existing lines, fetches configuration parameters, constructs a signed API request to the PBMS staff portal `/summary` endpoint, and parses the JSON response into typed key-value lines stored in the `g2p.api.summary.line` model. Summary lines are categorised into three `summary_type` values — `general`, `eligibility`, and `entitlement` — and rendered as grouped read-only trees in the Odoo form view XML. The key-value pair design avoids hard-coded column headers, making customisation straightforward without schema changes.
+This page explains the Summary View feature in the PBMS Odoo user interface, specifically how summary lines are computed and rendered when a user clicks the "View Eligibility/Entitlement List" button. The computation is handled by `_compute_summary_lines` in [`bgtask_summary_wizard.py`](https://github.com/OpenG2P/pbms/blob/develop/odoo/g2p_pbms/models/beneficiary_list/bgtask_summary_wizard.py#L269), which clears existing lines, fetches configuration parameters, constructs a signed API request to the PBMS staff portal `/summary` endpoint, and parses the JSON response into typed key-value lines stored in the `g2p.api.summary.line` model. Summary lines are categorised into three `summary_type` values — `general`, `eligibility`, and `entitlement` — and rendered as grouped read-only trees in the Odoo form view XML. The key-value pair design avoids hard-coded column headers, making customisation straightforward without schema changes.
 
 ## Key claims
 
-- Summary line computation is triggered onclick of the "View Eligibility/Entitlement List" button via `_compute_summary_lines` in `g2p_pbms/models/beneficiary_list/bgtask_summary_wizard.py`.
+- Summary line computation is triggered onclick of the "View Eligibility/Entitlement List" button via `_compute_summary_lines` in [`g2p_pbms/models/beneficiary_list/bgtask_summary_wizard.py`](https://github.com/OpenG2P/pbms/blob/develop/odoo/g2p_pbms/models/beneficiary_list/bgtask_summary_wizard.py#L269).
 - The method clears existing lines with `wizard.summary_line_ids = [(5, 0, 0)]` before recomputing.
 - Configuration parameters `staff_portal_api_url` and `keymanager_sign_application_id` are fetched at runtime to construct the API request.
 - The payload carries `beneficiary_list_id` and `target_registry` fields, signed via the `keymanager.provider` service before POSTing to the `/summary` endpoint.
@@ -58,5 +58,5 @@ This page explains the Summary View feature in the PBMS Odoo user interface, spe
 ## Notes for synthesis
 
 - The source references an external link to `../registry-connectors/example-implementation-workflow.md#3-add-the-summary-model-schema-and-computation` for the JSON response format; that page should be ingested to fully characterise the response schema.
-- The logic for assigning `summary_type` from `registry_summary` is described as context-dependent ("may use 'eligibility' or 'entitlement' depending on context") without a precise rule; the actual logic lives in `bgtask_summary_wizard.py` and would need a code read to clarify.
+- The logic for assigning `summary_type` from `registry_summary` is described as context-dependent ("may use 'eligibility' or 'entitlement' depending on context") without a precise rule; the actual logic lives in [`bgtask_summary_wizard.py`](https://github.com/OpenG2P/pbms/blob/develop/odoo/g2p_pbms/models/beneficiary_list/bgtask_summary_wizard.py#L269) and would need a code read to clarify.
 - Two UI screenshots are referenced (assets/image (85).png and image (86).png) but are not reproduced here; they show the button trigger and the rendered summary tab respectively.

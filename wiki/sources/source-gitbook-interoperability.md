@@ -19,7 +19,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: 5684321be2ce311f6b33dc85999ff630f711a1249408220acc1e6f8a4a9f5709
 source_urls:
-  - 'https://docs.openg2p.org/latest/interoperability'
+  - https://docs.openg2p.org/platform/platform-services/interoperability
 ---
 ## Origin
 
@@ -64,3 +64,7 @@ OpenG2P treats interoperability as a fundamental design principle, deliberately 
 - e-Voucher is also referenced via an `_archive` path, indicating it may be a previous-generation feature; Verifiable Credentials usage should be confirmed as current.
 - The page does not specify which version of OpenID Connect is in use, nor whether a specific IdP (e.g., Keycloak) is mandated — this is a gap for entity-level synthesis of the IAM/authentication layer.
 - No mention of MOSIP or other identity provider integrations here, though those are referenced elsewhere in the docs; this page scopes only to open standard interfaces, not proprietary integrations.
+
+## Links in the source
+
+- [SPAR](https://github.com/OpenG2P/openg2p-documentation/blob/latest/social-payments-account-registry-spar/README.md)

@@ -57,9 +57,9 @@ Each portal's authentication flow passes through the Keycloak instance that serv
 
 Single Docker image. The Dockerfile is the complete build definition. Each theme is a directory in the repo root; the image copies all five into `/opt/bitnami/keycloak/themes/`. The image is consumed by whatever Helm chart or Compose file deploys Keycloak for the OpenG2P platform — that configuration is not in this repository.
 
-See `raw/repos/keycloak-themes/Dockerfile` for the full image definition.
+See [`raw/repos/keycloak-themes/Dockerfile`](https://github.com/OpenG2P/keycloak-themes/blob/develop/Dockerfile) for the full image definition.
 
 ## Where to read deeper
 
-- `raw/repos/keycloak-themes/Dockerfile` — the complete build spec; names all five themes and the base image version.
-- `raw/repos/keycloak-themes/README.md` — single-sentence overview pointing to `docs.openg2p.org`.
+- [`raw/repos/keycloak-themes/Dockerfile`](https://github.com/OpenG2P/keycloak-themes/blob/develop/Dockerfile) — the complete build spec; names all five themes and the base image version.
+- [`raw/repos/keycloak-themes/README.md`](https://github.com/OpenG2P/keycloak-themes/blob/develop/README.md) — single-sentence overview pointing to `docs.openg2p.org`.

@@ -19,8 +19,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: 49780b287890ee27f6fa4c38a498ff66a2c3db4d4532f65136714e35a5abf934
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/tech-guides/address-resolver
+  - https://docs.openg2p.org/products/g2p-bridge/tech-guides/address-resolver
 ---
 ## Origin
 

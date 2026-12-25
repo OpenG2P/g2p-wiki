@@ -17,8 +17,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: de0d780cacd35fe83aa8a0febc483d40ba52b6ef6f3cd4efca81029668832138
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/implement-backup-with-barman
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/implement-backup-with-barman
 ---
 ## Origin
 

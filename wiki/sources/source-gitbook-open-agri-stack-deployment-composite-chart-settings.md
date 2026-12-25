@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 741112b351b6c3bacb36675566a897dac6ea953efabde5cd186a88626a720029
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/open-agri-stack/deployment/composite-chart-settings
+  - https://docs.openg2p.org/products/open-agri-stack/deployment/exchange/composite-chart-settings
 ---
 ## Origin
 
@@ -82,3 +81,9 @@ This document is the complete configuration reference for the `openg2p-agri-comp
 - Edge rate limiting is per gateway pod, not per deployment. With multiple gateway pods the effective rate is higher than the configured limit. The document notes this but does not recommend a mitigation.
 - The chart creates IAM application registrations via a Job (`console.iamRegister.runAsHook: false` is recommended for umbrella charts/helmfiles). This bootstrap behaviour has implications for Helm upgrade ordering in multi-chart deployments — worth flagging in any playbook for Agri Stack deployment.
 - The `passthrough` mode description is minimal and the document marks it as single-namespace only; there is no elaboration of its failure modes or the Partner Management scope policy requirements. Any concept page on consent modes should mark this as sparse.
+
+## Links in the source
+
+- [composite/charts/openg2p-agri-composite](https://github.com/openg2p/open-agri-stack/tree/develop/composite/charts/openg2p-agri-composite)
+- [values](https://github.com/openg2p/open-agri-stack/blob/develop/composite/charts/openg2p-agri-composite/values.yaml)
+- [Rancher questions](https://github.com/openg2p/open-agri-stack/blob/develop/composite/charts/openg2p-agri-composite/questions.yaml)

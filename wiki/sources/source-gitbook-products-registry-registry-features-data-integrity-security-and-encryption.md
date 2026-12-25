@@ -19,8 +19,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: 1ea53f7c11c5e1ea59519f3db7ec2e1f1bda7bf687c2d5b616b6d5c9a22760f1
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/features/data-integrity-security-and-encryption
+  - https://docs.openg2p.org/products/registry/registry/features/data-integrity-security-and-encryption
 ---
 ## Origin
 

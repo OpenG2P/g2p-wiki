@@ -18,7 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: 7d99807db132323cc97c5e70ea8bb9fad04039f66c2a522f5f94b8e19ed853e6
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/design/g2p-bridge-workflow'
+  - https://docs.openg2p.org/products/pbms/design/g2p-bridge-workflow
 ---
 ## Origin
 

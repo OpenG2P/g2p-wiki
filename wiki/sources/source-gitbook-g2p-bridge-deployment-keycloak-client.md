@@ -20,7 +20,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: 4a49bd9b7616ea9c29945705dea1429a7f6cfb98806d6c0c9f21831a6a9a22f8
 source_urls:
-  - 'https://docs.openg2p.org/latest/g2p-bridge/deployment/keycloak-client'
+  - https://docs.openg2p.org/products/g2p-bridge/deployment/keycloak-client
 ---
 ## Origin
 

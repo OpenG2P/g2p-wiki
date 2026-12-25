@@ -20,7 +20,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_hash: 759af63b7c6c7e4eeac30f5d6f9d831fc097d4364464b5d0ed660f101fe22ee8
 source_urls:
-  - 'https://docs.openg2p.org/latest/g2p-bridge/features/cash-goods-and-services'
+  - https://docs.openg2p.org/products/g2p-bridge/features/cash-goods-and-services
 ---
 ## Origin
 

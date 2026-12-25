@@ -15,7 +15,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: 6a4cd4816f87d607779e04f360c26f850b4b052b77d32d87a5e90c0439f4dd96
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/design/pbms-tech-architecture'
+  - https://docs.openg2p.org/products/pbms/design/pbms-tech-architecture
 ---
 ## Origin
 

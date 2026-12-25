@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 54f5e84bf2d483e02703f204a73494ad154be6f32f505e07f9d7979abbb2d4dc
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/functional-id-migration-direct-import-vs-intake
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/functional-id-migration-direct-import-vs-intake
 ---
 ## Origin
 
@@ -72,3 +71,7 @@ This document is a migration guide for developers moving legacy functional IDs i
 - The absence of a public API to mark IDs `TAKEN` is a notable operational constraint worth carrying into any entity page for the ID generator.
 - Configuration parameter defaults are enumerated inline; entity synthesis should reference this source rather than re-list all defaults.
 - The `id_updation_status` / `id_updation_no_of_attempts` fields appear in the queue schema but are not explained in this document — a gap worth flagging if an entity page covers the queue table.
+
+## Links in the source
+
+- [ID generator](https://github.com/OpenG2P/id-generator)

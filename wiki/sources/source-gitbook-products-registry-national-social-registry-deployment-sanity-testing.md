@@ -1,5 +1,5 @@
 ---
-title: Sanity Testing — National Social Registry
+title: 'NSR Deployment: Sanity Testing'
 type: source
 slug: >-
   source-gitbook-products-registry-national-social-registry-deployment-sanity-testing
@@ -8,65 +8,64 @@ sources:
     gitbook/products/registry/national-social-registry/deployment/sanity-testing.md
 related: []
 tags:
-  - registry
   - national-social-registry
-  - testing
-  - sanity
+  - sanity-testing
   - deployment
+  - pytest
   - dci
   - change-request
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: 10c5e50c382e1def505f75d433408c6e9ae85842c918f772ab7e8caddc8b8ae1
+source_hash: 6c455f93c5bea7d6a2b2e364b1515f0c0c26682aba8e514f4312c91f87ca89e5
 source_urls:
   - >-
-    https://docs.openg2p.org/latest/products/registry/national-social-registry/deployment/sanity-testing
+    https://docs.openg2p.org/products/registry/national-social-registry/deployment/sanity-testing
 ---
 ## Origin
 
-GitBook page at `products/registry/national-social-registry/deployment/sanity-testing.md`, documenting the in-cluster sanity test suite for the National Social Registry (NSR), part of the OpenG2P Registry product.
+GitBook page at `products/registry/national-social-registry/deployment/sanity-testing.md`, part of the OpenG2P documentation for the National Social Registry product.
 
 ## Summary
 
-The National Social Registry runs a pytest-based sanity suite as a post-install/upgrade Helm Job. The suite is split into two sets: Set 1 is extension-independent and inherited from the platform image `openg2p/openg2p-registry-sanity-tests` (covering liveness, wiring, and fail-closed cases); Set 2 is NSR-specific and lives in four files under `test/sanity` in the NSR repo. NSR's Set 2 currently closely mirrors the platform's reference registry because NSR was the reference — but ownership is kept deliberately separate so NSR fields can diverge without touching platform code. Two end-to-end flows are covered: DCI data-sharing with consent scope clamping, and the full change-request → AWE approval → history → audit trail. Run behaviour is controlled by three Helm values (`sanity.enabled`, `sanity.runE2e`, `sanity.failOnError`), and the Job runs last in the hook chain so IAM roles are registered before consent and change-request tests execute.
+The National Social Registry (NSR) uses a two-part pytest sanity suite run as a post-install/upgrade Helm Job. The suite inherits a platform-published base image (`openg2p/openg2p-registry-sanity-tests`) containing the test harness and Set 1 extension-independent tests (liveness, wiring, and fail-closed security cases), then layers on four NSR-specific files in [`test/sanity`](https://github.com/OpenG2P/national-social-registry/tree/develop/test/sanity) that constitute Set 2. The two end-to-end flows exercised are DCI data-sharing (partner signs a DCI envelope, registry validates consent and clamps output to consented scopes) and change-request-through-AWE (a full approval cycle from request creation to history and audit row). Configuration-only differences — register IDs, consent scopes, UI coordinates — are supplied via Helm `registry.sanity.*` values rather than baked into the image, allowing NSR's fields to diverge from the platform reference without touching the platform.
 
 ## Key claims
 
-- The NSR sanity image is a `FROM` of the platform's `openg2p/openg2p-registry-sanity-tests` base image, adding only four NSR-specific files.
-- Set 1 (platform-owned) tests: liveness/wiring, and three fail-closed cases — search without consent, with bad signature, with a consent audience that has no access policy in Partner Management.
-- Set 2 (NSR-owned) files: `sanity/fixtures.py`, `sanity/data_seed.py`, `tests/test_e2e_dci.py`, `tests/test_e2e_change_request.py`.
-- Configuration (register id, DCI reg-type, consent scopes, change-request tab/section) is supplied via Helm `registry.sanity.*` values, not baked into the image.
-- The DCI e2e asserts consented scopes carry seeded values AND unconsented scopes never appear.
-- The change-request e2e deliberately avoids calling `approve_change_request` directly (which bypasses AWE) to prove the approval policy is exercised.
-- `sanity.runE2e: false` (default) is smoke-only and seeds no data; `true` seeds a persistent test partner and `sanity-e2e` Keycloak user that must be removed manually on decommission.
-- `sanity.failOnError: true` (default) propagates pytest's exit code; gates on failures not skips — unconfigured dependencies still skip and stay green.
-- The sanity Job runs after `db-seed` and `iam-register` hooks; a `db-seed` failure means no sanity Job is created at all.
-- Finished pods are retained so logs remain readable via `kubectl logs job/<release>-sanity`.
-- `cfg.farmer_register_id` and `farmer_seeded` fixture names are inherited harness names, not NSR domain concepts.
+- The sanity suite is a pytest suite run as a Helm Job after every install or upgrade; it is split into Set 1 (platform-owned, extension-independent) and Set 2 (NSR-specific, four files in [`test/sanity`](https://github.com/OpenG2P/national-social-registry/tree/develop/test/sanity)).
+- Set 1 covers liveness/wiring and three fail-closed security cases: search without consent, with a bad signature, or with a consent audience that has no access policy in Partner Management — all must be rejected.
+- Set 2's four files are: [`sanity/fixtures.py`](https://github.com/OpenG2P/national-social-registry/blob/develop/test/sanity/sanity/fixtures.py) (seeded record and `g2p_register_individuals` table), [`sanity/data_seed.py`](https://github.com/OpenG2P/national-social-registry/blob/develop/test/sanity/sanity/data_seed.py) (idempotent DB injection), [`tests/test_e2e_dci.py`](https://github.com/OpenG2P/national-social-registry/blob/develop/test/sanity/tests/test_e2e_dci.py) (assertions against the NSR DCI template), and [`tests/test_e2e_change_request.py`](https://github.com/OpenG2P/national-social-registry/blob/develop/test/sanity/tests/test_e2e_change_request.py) (register and history rows in NSR tables).
+- The DCI e2e flow asserts that consented scopes carry seeded values *and* that unconsented scopes never appear in the response.
+- The change-request e2e deliberately avoids calling `approve_change_request` directly, because that endpoint bypasses AWE and would not validate the approval policy.
+- `registry.sanity.runE2e: false` triggers smoke-only mode (no data created); `true` runs the full e2e and seeds a persistent test partner and Keycloak `sanity-e2e` user that must be removed manually when decommissioning.
+- `registry.sanity.failOnError: false` makes the Job always exit 0; it gates on failures, not skips — unconfigured dependencies still skip and stay green, but configured-but-broken dependencies now fail rather than skip silently.
+- The sanity Job runs last in the hook chain, after `db-seed` and `iam-register`; if no `<release>-sanity` Job appears, `db-seed` failure is the likely cause.
+- Fixture names `cfg.farmer_register_id` and `farmer_seeded` are inherited from the platform harness and carry NSR's Individual register; they are not NSR domain concepts.
+- NSR currently matches the platform's reference registry because the reference was derived from NSR; NSR owns the Set 2 files so its fields can diverge independently.
 
 ## Terminology introduced
 
-- **Set 1** — extension-independent tests inherited from the platform harness; run unchanged on every registry.
-- **Set 2** — field-specific tests owned by the individual registry (NSR in this case); four files in `test/sanity`.
-- **sanity.runE2e** — Helm value that distinguishes smoke-only (`false`) from full e2e (`true`) mode.
-- **sanity.failOnError** — Helm value controlling whether pytest exit code propagates as a Helm hook failure.
-- **DCI data-sharing flow** — e2e that exercises partner-signed DCI envelope → consent validation → scope-clamped response.
-- **Change-request flow** — e2e that exercises staff-portal-api raise → AWE approval stages → webhook apply → history/audit assertions.
+- **Set 1** — the extension-independent tests published by the platform base image: liveness, wiring, and fail-closed security cases.
+- **Set 2** — the NSR-specific test files layered on top of the platform base image in [`test/sanity`](https://github.com/OpenG2P/national-social-registry/tree/develop/test/sanity).
+- **smoke-only mode** — `runE2e: false`; runs Set 1 checks without creating any data or seeding a test partner.
+- **fail-closed cases** — tests that assert the registry rejects searches lacking proper consent or a valid signature.
+- `registry.sanity.*` — Helm values namespace that supplies configuration (register ID, DCI reg-type, consent scopes, AWE tab/section coordinates) to the sanity Job without baking them into the image.
 
 ## Cross-references
 
 - Platform registry sanity suite documentation (`products/registry/registry/deployment/testing-and-sanity-suite.md`)
-- National Social Registry repository at `github.com/OpenG2P/national-social-registry`
 - Platform base image `openg2p/openg2p-registry-sanity-tests`
-- Partner Management (for access policy seeding)
-- Consent Manager (for `/validate` calls during DCI flow)
-- AWE (Approval Workflow Engine) — approval stage execution and HMAC-signed webhook
-- Keycloak — IAM, user provisioning, role/permission registration
-- DCI (Data and Credential Interoperability) — envelope and template standard used in the e2e
+- National Social Registry repository at [`github.com/OpenG2P/national-social-registry`](https://github.com/OpenG2P/national-social-registry)
+- Partner Management (access policy, consent validation)
+- Consent Manager (`/validate` endpoint)
+- AWE (Approval Workflow Engine) and its HMAC-signed webhook
+- Keycloak (IAM user provisioning for `sanity-e2e`)
+- DCI (Digital Convergence Initiative) data-sharing envelope and template
+- Staff Portal API (change-request submission endpoint)
 
 ## Notes for synthesis
 
-- The platform sanity suite base (`testing-and-sanity-suite.md`) is the authoritative reference for Set 1 details; this page explicitly defers to it and covers only the NSR delta — entity synthesis for the NSR entity should cross-link both.
-- The deliberate avoidance of `approve_change_request` in the change-request e2e is a non-obvious design decision worth surfacing in an entity page on the NSR deployment or the AWE integration.
-- The persistent side-effects of `runE2e: true` (test partner, Keycloak user) are a known operational hazard worth noting in any playbook covering NSR decommission or environment teardown.
+- The page explicitly states NSR's current Set 2 files are "close to the platform's own" because the platform reference was derived from NSR — this is a potential source of future drift worth flagging for entity pages on both NSR and the platform registry.
+- The warning that a silent green suite (all consent/signature tests skipping due to unconfigured dependencies) is worse than a red one reflects a deliberate design decision; this rationale is worth carrying into the NSR entity page.
+- The `farmer_register_id` / `farmer_seeded` naming mismatch (platform harness names carried into NSR context) could cause confusion for operators; worth noting in the NSR entity or glossary.
+- No version pinning or SHA references for the base image are mentioned; confidence in reproducibility details is therefore medium for any entity page that relies on this.

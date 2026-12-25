@@ -16,8 +16,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_hash: 7cfa04a9f85569f760e4d73870eda44540c917bf76baaa23135ce3c3fcd3b1cb
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/features/geography-allocation
+  - https://docs.openg2p.org/products/g2p-bridge/features/geography-allocation
 ---
 ## Origin
 

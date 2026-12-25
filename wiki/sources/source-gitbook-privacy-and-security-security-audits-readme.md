@@ -14,7 +14,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: 5436bff92bb62444b1b7f3c9606b3b886f0eff7c27a87c799fe2136ca2c243ec
 source_urls:
-  - 'https://docs.openg2p.org/latest/privacy-and-security/security-audits'
+  - https://docs.openg2p.org/platform/platform-services/privacy-and-security/security-audits
 ---
 ## Origin
 

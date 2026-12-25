@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 99930e833e965cdd90d87c17fbd219d255bcbbc725655195cabe5a7304978d41
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/versions/registry-release-notes-v4.0.0
+  - https://docs.openg2p.org/products/registry/registry/versions/registry-release-notes-v4.0.0
 ---
 ## Origin
 
@@ -74,3 +73,7 @@ Registry v4.0.0 is the first release of the Gen 2 Registry platform, built aroun
 - Interoperability with Farmer DCI Standards is called out specifically for ingestion and outgestion, but no detail is given on the exact DCI envelope format used — this is a gap worth tracking.
 - Testing evidence is linked to a Google Sheets document (not ingested as a raw source here); the synthesis pass should not treat untested claims from that sheet as confirmed.
 - Known issues are tracked in Jira (openg2p.atlassian.net) and not enumerated in this document; the synthesis pass should treat the known-issues list as external and not in-scope.
+
+## Links in the source
+
+- [4.0.0](https://github.com/OpenG2P/openg2p-registry-gen2-deployment/tree/v4.0.0)

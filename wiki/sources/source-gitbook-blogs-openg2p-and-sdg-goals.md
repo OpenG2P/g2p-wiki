@@ -16,7 +16,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 4f236b2c6654cf9342b89728db0bbf7c7a7d104601ac44edb81cdf0fa8718430
 source_urls:
-  - 'https://docs.openg2p.org/latest/blogs/openg2p-and-sdg-goals'
+  - https://docs.openg2p.org/resources/blogs/openg2p-and-sdg-goals
 ---
 ## Origin
 

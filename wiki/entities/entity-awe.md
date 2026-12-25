@@ -1,8 +1,8 @@
 ---
-title: AWE — Approval Workflow Engine
+title: Approval Workflow Engine (AWE)
 type: entity
 slug: entity-awe
-commit_sha: 934912dbd7dae04ce5e91851973b1483228d73f5
+commit_sha: dc4d45a260d19270d34aaa4b285d3d8dfb5c1229
 sources:
   - raw/repos/awe/README.md
   - raw/repos/awe/docs/openapi.json
@@ -10,164 +10,184 @@ sources:
   - raw/repos/awe/helm/openg2p-awe/Chart.yaml
   - raw/repos/awe/helm/openg2p-awe/values.yaml
   - raw/repos/awe/helm/openg2p-awe/questions.yaml
-  - raw/repos/awe/helm/openg2p-awe/templates/virtualservice.yaml
   - raw/repos/awe/helm/openg2p-awe/files/iam-registration/payload.json
+  - raw/repos/awe/helm/openg2p-awe/templates/awe/configmap.yaml
+  - raw/repos/awe/helm/openg2p-awe/templates/awe/deployment.yaml
+  - raw/repos/awe/helm/openg2p-awe/templates/virtualservice.yaml
+  - raw/repos/awe/helm/openg2p-awe/templates/iam-register/job.yaml
   - raw/repos/awe/src/awe/controllers/__init__.py
-  - raw/repos/awe/src/awe/controllers/admin.py
   - raw/repos/awe/src/awe/controllers/_helpers.py
+  - raw/repos/awe/src/awe/controllers/admin.py
 related: []
 tags:
-  - workflow
   - approval
+  - workflow
   - platform-service
   - webhook
   - keycloak
-  - registry
-  - pbms
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
-confidence: medium
+  - notifications
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
+confidence: high
 source_urls:
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/README.md
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/README.md
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/docs/openapi.json
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/docs/openapi.json
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/Dockerfile
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/Dockerfile
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/helm/openg2p-awe/Chart.yaml
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/helm/openg2p-awe/Chart.yaml
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/helm/openg2p-awe/values.yaml
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/helm/openg2p-awe/values.yaml
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/helm/openg2p-awe/questions.yaml
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/helm/openg2p-awe/questions.yaml
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/helm/openg2p-awe/templates/virtualservice.yaml
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/helm/openg2p-awe/files/iam-registration/payload.json
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/helm/openg2p-awe/files/iam-registration/payload.json
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/helm/openg2p-awe/templates/awe/configmap.yaml
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/src/awe/controllers/__init__.py
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/helm/openg2p-awe/templates/awe/deployment.yaml
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/src/awe/controllers/admin.py
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/helm/openg2p-awe/templates/virtualservice.yaml
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/src/awe/controllers/_helpers.py
-input_hash: ddc7960b303e6a81402d88bac140b08efc7c850a3e58496f25d7014f0bc0d2f1
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/helm/openg2p-awe/templates/iam-register/job.yaml
+  - >-
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/src/awe/controllers/__init__.py
+  - >-
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/src/awe/controllers/_helpers.py
+  - >-
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/src/awe/controllers/admin.py
+input_hash: 9fd21d5ffe4bb01ada992f95600bc25b85352b7a28fcad3f2eb0e8a721158067
 ---
 ## Purpose
 
-AWE is a generic, configurable multi-stage approval workflow engine used by OpenG2P business modules (Registry, PBMS, and others) to decouple approval logic from domain logic. Caller services post an artifact reference to AWE, specifying which policy governs it; AWE resolves the approver stages, dispatches tasks to individual approvers, tracks decisions and quorum, and fires signed webhook callbacks to the caller whenever the workflow state changes. One AWE instance is deployed per module so that policy configurations, database, and audit trails remain module-scoped and do not bleed across unrelated use cases.
+AWE is a generic, configurable multi-stage approval workflow engine that sits as a sidecar to any OpenG2P module (Registry, PBMS, etc.). Caller services submit artifacts to AWE for approval; AWE resolves the stages and approvers defined in a versioned policy, fans out tasks to assignees, enforces SLAs, and pushes state changes back to the caller via signed webhook callbacks. It owns no domain knowledge — it knows only policies, tasks, decisions, and events — which lets it serve any module that can describe its approval rules as a policy and handle webhook notifications.
 
 ## Public surface
 
-The API is organised into six controller groups: `health`, `policy`, `request`, `task`, `delegation`, and `admin`. All authenticated endpoints require a Bearer JWT issued by Keycloak; mutations require the `AWE_ADMIN` role, while read operations accept either `AWE_ADMIN` or `AWE_VIEWER`. Unauthenticated calls return error code `AWE-008`. All error responses follow a uniform envelope (`id`, `version`, `responsetime`, `errors[{errorCode, message}]`).
+Six REST controller groups, all under `/v1/awe/`, served by a FastAPI application:
 
-Notable surfaces worth calling out:
+- **health** — `GET /health`, `/version`, `/config`. No auth required. Used for readiness probes and build metadata.
+- **policies** — CRUD over approval policies and their versioned lifecycle. Read operations require `AWE_VIEWER` or `AWE_ADMIN`; mutations require `AWE_ADMIN`.
+- **requests** — Submit artifacts for approval, query request status, cancel in-flight requests.
+- **tasks** — Claim, complete, reassign, and query individual approval tasks assigned to a user.
+- **delegation** — Manage time-bounded delegation rules so an approver can delegate their role to a colleague.
+- **admin** — Operational endpoints: browse webhook deliveries, manually retry failed/exhausted deliveries, query the audit log, and proxy Keycloak user/client/role/group lookups for the policy editor UI. Admin mutations require `AWE_ADMIN`; reads accept `AWE_VIEWER`.
 
-- **Policy endpoints** — CRUD plus a version-history list and an explicit activate/deactivate transition. The 409 conflict on wrong-status attempts is load-bearing: it enforces the DRAFT → ACTIVE lifecycle and prevents edits to live policies.
-- **Request submit** — entry point from caller services; binds an artifact to a policy version and starts the workflow. The caller supplies a `callback_url` for signed webhook delivery.
-- **Task claim and decide** — the two-step approver flow: a task must be claimed before a decision (approve/reject) is recorded. This prevents race conditions when multiple approvers race to act.
-- **Admin endpoints** — webhook delivery listing and manual retry (ops recovery path), Keycloak user/role/group proxies (for policy-author pickers in the admin UI), and a full audit log with actor/action/resource/date-range filters.
+All protected endpoints use Bearer token auth. Tokens are verified against Keycloak's JWKS endpoint; AWE enforces `AWE_ADMIN` and `AWE_VIEWER` roles extracted from the token claims. No API keys or session cookies.
 
-Full path list: `raw/repos/awe/docs/openapi.json`.
+Full path and schema detail: [`raw/repos/awe/docs/openapi.json`](https://github.com/OpenG2P/awe/blob/develop/docs/openapi.json).
 
 ## Data model
 
-AWE owns nine logical record types. No migration file was included in the input; the structure below is inferred from the model mappers in `_helpers.py`.
+AWE owns eight core tables:
 
-- **ApprovalPolicy** — a named, versioned workflow definition. Policies are immutable once active; editing creates a new draft version. Carries flags for `forbid_self_approval` and `forbid_repeat_approvers`.
-- **ApprovalStage** — an ordered step within a policy. Carries the approval mode (`mode` + `mode_value` for quorum threshold), SLA hours, skip condition (`skip_if`), behaviour on empty approver set (`on_empty`), parallel-group tag, breach action (`on_breach`), and escalation rules as a JSON blob. The skip-if and on-empty fields allow stages to be conditionally bypassed at runtime.
-- **ApproverRule** — a single resolver rule attached to a stage. `rule_type` distinguishes `user`, `role`, `group`, and `client_role`; `kind` distinguishes `approver` from `observer`; `required` marks blocking vs advisory participants.
-- **ApprovalRequest** — a live workflow instance. Binds an artifact (type + id) to a policy version; carries the caller's `callback_url`, the submitting `requester`, free-form `context`, and the current `status` and `current_stage_order`.
-- **ApprovalTask** — an individual approver assignment within a request. Tracks `assignee`, `kind`, delegation chain (`delegated_from`, `reassigned_from`), timestamps (`claimed_at`, `completed_at`, `due_at`), and a denormalised `search_text` for UI search.
-- **ApprovalDecision** — the recorded outcome of a task: `action` (approve/reject), optional `comment`, and `attachments_ref`.
-- **ApprovalEvent** — append-only state-change log for a request. The event `type` and `payload` drive webhook delivery.
-- **WebhookDelivery** — outbound callback tracking per event: status, attempt counter, next/last attempt timestamps, last HTTP status code and error message. Supports manual retry by an `AWE_ADMIN`.
-- **AuditAction** — admin-layer audit trail recording actor, action, resource type/id, before/after snapshots, and free-form metadata. Written on mutations in the admin controller.
+- **approval_policy** — the versioned policy definition. A `policy_key` names a logical policy; multiple rows with different `version` numbers can exist, but only one can be `ACTIVE` at a time. Requests are pinned to the policy version at submission.
+- **approval_stage** — ordered stages within a policy. Each stage carries a `mode` (ANY/ALL/quorum count), an SLA in hours, skip conditions, escalation rules (stored as JSON), and a `parallel_group` for fan-out.
+- **approver_rule** — per-stage rules that resolve to an approver identity. `rule_type` distinguishes `user`, `role`, `group`, and `email`; `kind` distinguishes `approver` from `observer`.
+- **approval_request** — a single artifact submitted for approval. Tracks `status`, `current_stage_order`, `callback_url`, and a freeform `context` JSON blob supplied by the caller.
+- **approval_task** — one work item per resolved approver per stage. Carries `assignee`, optional `delegated_from` / `reassigned_from`, `due_at`, `status`, and a `search_text` column for full-text search.
+- **approval_decision** — the recorded approve/reject action on a completed task. Immutable once written.
+- **approval_event** — an append-only log of lifecycle events (`stage_started`, `request_approved`, etc.) associated with a request. The webhook dispatcher reads from this table.
+- **webhook_delivery** — one row per outbound delivery attempt of an event. Tracks `status`, attempt counter, backoff schedule, last HTTP status code, and last error message.
+- **audit_action** — admin and ops actions (delivery retries, policy activations, cancellations) with before/after snapshots for a full audit trail.
+
+Point at migration files for column-level detail.
 
 ## Rationale
 
-The one-AWE-per-module deployment pattern isolates policy sets and audit trails by module so that a Registry policy change cannot affect PBMS workflows and vice versa. The cost is that policy definitions are not shared across modules, but the README explicitly accepts this tradeoff.
+**One shared instance per environment.** AWE is deployed once per environment by `commons-services` and serves every caller module (Registry, PBMS and others). Registries no longer bundle their own AWE; they point at the shared one and register their callback secret with it. Because the instance is shared, each module must prefix its `policy_key` values (`registry.*`, `pbms.*`). A dedicated instance per module is possible but not the default; it suits modules with separate governance owners. The AWE repository README still says one deployment per module, which is out of date. See [[source-gitbook-platform-platform-services-approval-workflow-engine-deployment]].
 
-Signed webhook callbacks rather than polling means AWE does not need to know the caller's internal state machine, and callers receive prompt notification at the moment of transition. The retry-with-backoff delivery system (configurable `max_attempts` and `backoff_seconds`) handles transient caller unavailability without data loss.
+**Policy versioning with version pinning.** A request is pinned to the exact policy version that was active when it was submitted. This allows policy authors to publish a new version while in-flight requests continue against the old rules — a correctness guarantee important when approval rules change mid-batch.
 
-Policy versioning (DRAFT → ACTIVE, with new draft versions for edits) ensures in-flight requests are pinned to the policy version that was active at submission time; a policy update does not retroactively change the approval rules for open requests.
+**Signed webhook callbacks rather than polling.** Caller services register a `callback_url` at submission time. AWE dispatches signed HTTP POSTs to that URL as state changes occur, with exponential backoff and a configurable maximum attempt count. This keeps the caller stateless with respect to AWE — no polling loop, no shared session — and the admin UI surfaces the delivery history when debugging integration failures.
 
-The optional Novu notification connector is soft-imported at the Docker build stage and absent from the Python install path at runtime if not provided. This keeps notification-less deployments possible without branching the main codebase.
+**Keycloak-native approver resolution.** Policy rules reference Keycloak role names, group names, and usernames directly — not internal user IDs. AWE resolves them at task-creation time against Keycloak's admin API using a service account (`awe-admin-resolver`) with `view-users`, `view-clients`, and `query-groups` realm-management roles. This means policy authors think in IAM vocabulary, and approver lists stay current as Keycloak group membership changes.
 
-The admin resolver Keycloak client (`awe-admin-resolver`) holds the `view-users` and `query-groups` realm-management roles needed to resolve `role:` and `group:` approver rules against Keycloak at runtime. The admin portal client (`awe-admin-portal`) is a public PKCE client (RFC 8252/7636) because the browser-hosted SPA cannot safely hold a client secret.
+**Soft-import of the notification connector.** The openg2p-notification/Novu connector is built into the Docker image but soft-imported at runtime — AWE functions without it. Novu is the only supported notification provider. This keeps the notification path optional without branching the application code.
 
-Sources are silent on why the task claim-before-decide step exists as two separate endpoints rather than a single atomic action; confidence on this rationale point is low.
+**Public PKCE client for the admin SPA.** The bundled admin UI uses `awe-staff`, a public Keycloak client with PKCE (RFC 7636). Browser-side clients cannot protect a client secret; PKCE replaces the secret cryptographically. The companion `awe-admin-resolver` confidential client is used exclusively for server-side Keycloak admin API calls.
 
 ## State and lifecycle
 
-**Policy:**
-```
-DRAFT → ACTIVE
-ACTIVE → DRAFT (new version on edit — old version stays ACTIVE until explicit deactivation)
-```
-A 409 is returned when attempting to activate or edit a policy in an incompatible status.
+**Policy lifecycle:**
 
-**ApprovalRequest:**
 ```
-PENDING → (stage-by-stage progression)
-       → APPROVED   (all stages satisfied)
-       → REJECTED   (any required approver rejects)
-       → CANCELLED  (admin or caller cancels)
+DRAFT → ACTIVE → (superseded by a newer ACTIVE version)
 ```
-Notification event keys map directly to transitions: `approval.request_approved`, `approval.request_rejected`, `approval.request_cancelled`.
 
-**ApprovalTask:**
-```
-OPEN → CLAIMED → DECIDED (approve / reject)
-     → REASSIGNED        (admin or SLA breach reassignment)
-     → EXPIRED           (SLA breach without reassignment)
-```
-SLA breach also triggers `approval.stage_escalated` and `approval.task_expired` notifications. `approval.stage_quorum_skipped` fires when a quorum is met before all approvers have acted and the remaining tasks are voided.
+A new policy always starts as `DRAFT`. Only an `AWE_ADMIN` can activate it. Activating a version implicitly retires the previous active version for that `policy_key`. Requests submitted against a retired version continue to completion — the version row is never deleted.
 
-**WebhookDelivery:**
+**Request lifecycle:**
+
+```
+PENDING → (stage processing) → APPROVED
+                              → REJECTED
+                              → CANCELLED
+```
+
+A request moves stage by stage. When all tasks in a stage reach quorum (mode determines whether ANY or ALL must decide), the request advances to the next stage. After the final stage, the request moves to `APPROVED`. A single rejection in a stage that requires consensus causes the request to move to `REJECTED`. An explicit admin cancel moves it to `CANCELLED` regardless of stage.
+
+**Task lifecycle:**
+
+```
+PENDING → CLAIMED → APPROVED
+                 → REJECTED
+         → EXPIRED (SLA breach, may trigger escalation)
+         → REASSIGNED (admin re-assignment; original task superseded)
+         → DELEGATED (approver delegates; original task superseded)
+```
+
+**Webhook delivery lifecycle:**
+
 ```
 PENDING → DELIVERED
-        → FAILED / EXHAUSTED (after max_attempts exceeded)
+        → FAILED (attempt-level; retried up to max_attempts)
+        → EXHAUSTED (max_attempts reached; admin can manually retry → PENDING)
 ```
-An `AWE_ADMIN` can reset a failed or exhausted delivery back to PENDING via the retry endpoint.
 
 ## Dependencies
 
-**Internal (OpenG2P):**
-- Keycloak (shared `staff` realm) — JWKS token verification, user/role/group member resolution via admin API
-- openg2p-notification (Novu connector) — optional; soft-imported; used for in-app and email staff notifications on workflow events
-- openg2p-commons (Helm library chart) — shared Helm helper templates
+**Internal (OpenG2P stack):**
+- OpenG2P IAM staff portal — AWE registers itself as a tile at Helm install time via an `iam-register` Job.
+- OpenG2P Registry / PBMS (or any other module) — these are callers, not dependencies. AWE's callback URL model means it only needs to know the caller's webhook endpoint.
 
 **External:**
-- PostgreSQL — sole data store; provisioned by the `postgres-init` Helm subchart with `pg_trgm` extension (powers task full-text search)
-- Novu API — notification delivery (in-cluster `commons-novu-api:3000` by default); AWE is send-only, never reads from Novu
+- **PostgreSQL** — primary store; `pg_trgm` extension required for full-text task search.
+- **Keycloak** — JWT verification (JWKS endpoint) and approver resolution (Keycloak admin API). AWE consumes the same `staff` realm as Registry and PBMS.
+- **Novu** (optional) — notification dispatch via the openg2p-notification connector. AWE fires 8 event types: `approval.stage_started`, `approval.task_reassigned`, `approval.stage_escalated`, `approval.task_expired`, `approval.request_approved`, `approval.request_rejected`, `approval.request_cancelled`, `approval.stage_quorum_skipped`. Each event maps to a Novu workflow trigger ID; removing a key from the map silences that notification class.
+- **openg2p-helm common library** (v2.30.0) — shared Helm helper templates.
 
 ## Cross-layer flows
 
-- AWE approval lifecycle (caller submits artifact → stages resolved → approvers decide → caller notified) — no flow page exists yet
-- AWE SLA escalation and task expiry path — no flow page exists yet
-- Webhook delivery and retry path — no flow page exists yet
+- Artifact submission and multi-stage approval progression — no flow page exists yet.
+- Webhook delivery and retry on caller callback failure — no flow page exists yet.
+- SLA breach escalation and task expiry — no flow page exists yet.
+- Policy authoring and activation by an AWE_ADMIN operator — no flow page exists yet.
 
 ## Deployment shape
 
-The Helm chart (`openg2p-awe`) deploys two Kubernetes workloads:
+The Helm chart (`helm/openg2p-awe`) deploys two workloads under a shared Istio VirtualService on a single hostname:
 
-1. **awe** — the FastAPI/Gunicorn backend. Default 2 workers; Helm `envVars` overrides `AWE_NO_OF_WORKERS` per environment. HPA support is built in. Config is mounted from a Helm-rendered ConfigMap at `/app/config/config.yaml` (Keycloak URLs, webhook retry params, SLA check interval).
-2. **awe-ui** (optional) — the admin SPA served by nginx. Runtime Keycloak config (`url`, `realm`, `clientId`) is injected via a ConfigMap mounted at `/usr/share/nginx/html/config.json` without an image rebuild per environment.
+- **awe** (backend) — FastAPI/Gunicorn container. Default 2 workers; HPA-scalable. Config mounted as a Kubernetes ConfigMap; no config embedded in the image.
+- **awe-ui** (optional SPA) — nginx container. Keycloak URL/realm/clientId injected at boot via a ConfigMap-mounted `config.json` to avoid a per-environment image rebuild.
 
-An Istio VirtualService splits the shared hostname: requests under `/v1/awe/` route to the backend; all other paths fall through to the UI SPA.
+The VirtualService routes `/v1/awe/*` to the backend and `/` (catch-all) to the SPA, with Istio prefix matching ensuring API calls are never swallowed by the SPA route.
 
-Two Helm subcharts run at install/upgrade:
-- `postgres-init` — creates the AWE database and user, enables `pg_trgm`
-- `keycloak-init` — provisions both Keycloak clients, their roles, and the resolver service-account role mappings; also runs the IAM staff-portal self-registration job that adds the AWE tile to the shared admin portal
+Three Helm subcharts handle first-install provisioning:
+- `postgres-init` — creates the database and user, enables `pg_trgm`.
+- `keycloak-init` — creates `awe-staff` and `awe-admin-resolver` Keycloak clients, materialises `AWE_ADMIN` / `AWE_VIEWER` roles, grants the resolver service account `view-users` + `view-clients` + `query-groups`, seeds the `admin` user with `AWE_ADMIN`.
+- IAM register Job — registers the AWE tile with the IAM staff portal.
 
-See `helm/openg2p-awe/values.yaml` for the full config surface and `helm/openg2p-awe/questions.yaml` for the Rancher UI-visible operator knobs.
+Key operator-visible config knobs surfaced in `questions.yaml`: webhook timeout, max attempts, SLA check interval, notification enable/disable, notification provider URL, and staff portal base URL for notification deep-links.
 
 ## Where to read deeper
 
-- `raw/repos/awe/docs/openapi.json` — full endpoint list, request/response schemas, error codes
-- `raw/repos/awe/src/awe/controllers/__init__.py` — router manifest (six domain groups)
-- `raw/repos/awe/src/awe/controllers/_helpers.py` — model→schema mappers; most concise view of the full domain model
-- `raw/repos/awe/src/awe/controllers/admin.py` — admin, audit, and Keycloak proxy endpoints with inline role guards
-- `raw/repos/awe/helm/openg2p-awe/values.yaml` — full deployment config surface including notification workflow event-key map
-- `raw/repos/awe/helm/openg2p-awe/templates/virtualservice.yaml` — Istio routing split between backend and SPA
-- `raw/repos/awe/Dockerfile` — multi-stage build; shows optional notification connector install pattern
+- [`raw/repos/awe/docs/openapi.json`](https://github.com/OpenG2P/awe/blob/develop/docs/openapi.json) — full OpenAPI 3.1 spec: all paths, request/response schemas, error codes.
+- [`raw/repos/awe/src/awe/controllers/__init__.py`](https://github.com/OpenG2P/awe/blob/develop/src/awe/controllers/__init__.py) — controller registry (router names → domain groups).
+- [`raw/repos/awe/src/awe/controllers/_helpers.py`](https://github.com/OpenG2P/awe/blob/develop/src/awe/controllers/_helpers.py) — model-to-schema mappers; most informative single file for understanding the full data shape.
+- [`raw/repos/awe/src/awe/controllers/admin.py`](https://github.com/OpenG2P/awe/blob/develop/src/awe/controllers/admin.py) — admin and audit endpoints; illustrates the auth pattern and audit trail write pattern in full.
+- [`raw/repos/awe/helm/openg2p-awe/values.yaml`](https://github.com/OpenG2P/awe/blob/develop/helm/openg2p-awe/values.yaml) — canonical config surface including Keycloak wiring, notification workflow map, and database provisioning.
+- [`raw/repos/awe/helm/openg2p-awe/templates/virtualservice.yaml`](https://github.com/OpenG2P/awe/blob/develop/helm/openg2p-awe/templates/virtualservice.yaml) — VirtualService routing strategy (backend-first prefix ordering).
+- [`raw/repos/awe/Dockerfile`](https://github.com/OpenG2P/awe/blob/develop/Dockerfile) — multi-stage build; shows notification connector wheel build and soft-import pattern.

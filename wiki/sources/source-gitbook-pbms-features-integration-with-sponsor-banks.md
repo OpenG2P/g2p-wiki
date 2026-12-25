@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: ad3d3eeda078b60717b2706878b2eb132a199729fdead3949bcdcad30d283ee6
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/features/integration-with-sponsor-banks'
+  - https://docs.openg2p.org/products/pbms/features/integration-with-sponsor-banks
 ---
 ## Origin
 

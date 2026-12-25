@@ -18,8 +18,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 8fbc10c790fe89b253bd878c42b79a5725abd372e647f2c2019e92b222e1c254
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/how-to/sla-escalation
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/how-to/sla-escalation
 ---
 ## Origin
 

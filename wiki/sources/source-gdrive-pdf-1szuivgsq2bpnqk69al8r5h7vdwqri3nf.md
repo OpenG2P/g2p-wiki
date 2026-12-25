@@ -55,3 +55,7 @@ GHSC performed an initial penetration test of the OpenG2P G2P Bridge API between
 - No finding details are included in this report (all tables show "None") because all findings were remediated — the detail of what was found lives in the original assessment report or associated JIRA tickets.
 - The specific remediation for the 1 High-risk finding is not individually described; only aggregate remediation steps are listed.
 - The environment tested (`explore.openg2p.org`) is described as a client-provided environment, which may differ from production; the report notes this as a general constraint.
+
+## Links in the source
+
+- [OpenG2P/openg2p-g2p-bridge](https://github.com/OpenG2P/openg2p-g2p-bridge)

@@ -20,8 +20,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: f9b2db1e963988b8d801c77a2e3447aebfbfbb8c95cc8d63761fa5363d951418
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/set-up-slack-alerts-for-a-standalone-node-using-netdata
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/set-up-slack-alerts-for-a-standalone-node-using-netdata
 ---
 ## Origin
 

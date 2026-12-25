@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 2607f85f95bf15d7025547b5f72fb02864758983d96f128ac24be3f73e5e97d6
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/wallet-handover
+  - https://docs.openg2p.org/platform/platform-services/vc-issuance/wallet-handover
 ---
 ## Origin
 

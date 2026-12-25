@@ -17,8 +17,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 30b210b05245f85ed01d29dc92e394ac1afbcf8f9b418bcc5ef7bad93c82a81f
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-extensions
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts/registry-extensions
 ---
 ## Origin
 

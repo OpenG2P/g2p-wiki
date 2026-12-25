@@ -23,8 +23,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 476cf518a849303ec4dcbf1a17fbdab6a18471aa2b276797f4342b0c3d5f131b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/privacy-and-security/pyjwtcryptohelper
+  - https://docs.openg2p.org/platform/platform-services/privacy-and-security/pyjwtcryptohelper
 ---
 ## Origin
 

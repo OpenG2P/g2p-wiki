@@ -19,8 +19,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 21e33dfc304efb874d20ed12b12827e6295e79e068b1d1d33cdc41b0a7b12a0b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/reporting-and-analytics/row-level-security
+  - https://docs.openg2p.org/platform/platform-services/reporting-and-analytics/row-level-security
 ---
 ## Origin
 

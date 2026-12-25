@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 53d80b700ae46a4fbb04796de0d1c49f06e9b3f3cda11edff27136ce97b8087f
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides/registry-connectors/key-components
+  - https://docs.openg2p.org/products/pbms/developer-zone/tech-guides/registry-connectors/key-components
 ---
 ## Origin
 

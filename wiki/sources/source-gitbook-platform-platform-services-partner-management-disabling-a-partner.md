@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 97e86a6bf55af9f46f89811c58e53ff1ad582dbd4ebf944999006036b63b796a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/partner-management/disabling-a-partner
+  - https://docs.openg2p.org/platform/platform-services/partner-management/disabling-a-partner
 ---
 ## Origin
 

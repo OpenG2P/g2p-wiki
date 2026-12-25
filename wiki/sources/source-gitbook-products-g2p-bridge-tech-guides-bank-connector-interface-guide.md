@@ -16,8 +16,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: medium
 source_hash: b87b4608d9e07067fdc6baa47abbd7b691c89ed32a60ee9a5a233d5187ccc3e2
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/tech-guides/bank-connector-interface-guide
+  - https://docs.openg2p.org/products/g2p-bridge/tech-guides/bank-connector-interface-guide
 ---
 ## Origin
 

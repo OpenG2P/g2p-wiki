@@ -14,8 +14,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: bdcda537ee8eb492a366837ab0f91e878cffe2a20cce7a0cf4e1f946def71e8d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/partner-management/versions
+  - https://docs.openg2p.org/platform/platform-services/partner-management/versions
 ---
 ## Origin
 
@@ -51,3 +50,7 @@ Partner Management ships all its artefacts — source code, Docker images, and H
 ## Notes for synthesis
 
 The page explicitly states Partner Management is a single shared platform service, which is architecturally significant — entity pages for modules like g2p-bridge and consent-manager should reflect that they depend on a shared Partner Management instance rather than deploying their own. The three-image, single-version model is a useful signal for the entity page's deployment shape section.
+
+## Links in the source
+
+- [partner-management](https://github.com/OpenG2P/partner-management)

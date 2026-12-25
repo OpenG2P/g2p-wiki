@@ -15,7 +15,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: 78492ce6006dd1035e43c247c69bd920be17a1cd73144bca6a6c7360c8fd86cf
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/features/monitoring-and-reporting'
+  - https://docs.openg2p.org/products/spar/features/monitoring-and-reporting
 ---
 ## Origin
 

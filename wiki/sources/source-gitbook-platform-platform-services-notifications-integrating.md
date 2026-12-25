@@ -17,12 +17,11 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: efbc13e9763e820ff91a3d65c8f2dd10c48698bf3ea5d5546163b18dc7cb3cfa
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/notifications/integrating
+  - https://docs.openg2p.org/platform/platform-services/notifications/integrating
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/notifications/integrating.md` — developer guide for wiring a new OpenG2P application into the notifications system using the `connector/` (backend) and `client/` (UI) libraries from the OpenG2P/notifications repository.
+GitBook page at `gitbook/platform/platform-services/notifications/integrating.md` — developer guide for wiring a new OpenG2P application into the notifications system using the [`connector/`](https://github.com/OpenG2P/notifications/tree/develop/connector) (backend) and [`client/`](https://github.com/OpenG2P/notifications/tree/develop/client) (UI) libraries from the OpenG2P/notifications repository.
 
 ## Summary
 
@@ -30,7 +29,7 @@ This document is a step-by-step integration guide for adding notification suppor
 
 ## Key claims
 
-- Both the backend connector and the UI client live in the `OpenG2P/notifications` repository (`connector/` and `client/` subdirectories) and do not import each other.
+- Both the backend connector and the UI client live in the [`OpenG2P/notifications`](https://github.com/OpenG2P/notifications) repository ([`connector/`](https://github.com/OpenG2P/notifications/tree/develop/connector) and [`client/`](https://github.com/OpenG2P/notifications/tree/develop/client) subdirectories) and do not import each other.
 - Subscriber id rules: staff → `preferred_username` from the Keycloak access token; registrant → `person:{internal_record_id}`. Mismatch between backend and UI causes silent send success with empty bell.
 - The connector is installed via `pip install openg2p-notification`; the client via a tarball URL from the GitHub repository.
 - Event keys must be dotted lowercase (e.g. `grievance.assigned`). Workflow ids on the provider must use hyphens, not dots or underscores.
@@ -53,7 +52,7 @@ This document is a step-by-step integration guide for adding notification suppor
 ## Cross-references
 
 - Novu notification provider (setup, workflow creation, secrets)
-- OpenG2P notifications repository (`connector/` and `client/` packages)
+- OpenG2P notifications repository ([`connector/`](https://github.com/OpenG2P/notifications/tree/develop/connector) and [`client/`](https://github.com/OpenG2P/notifications/tree/develop/client) packages)
 - OpenG2P Registry platform staff UI (`getNotificationHmac`, `NotificationInbox` components)
 - AWE (Adaptive Workflow Engine) — cited as an existing adopter of the same send pattern
 - Keycloak — source of `preferred_username` used as the staff subscriber id
@@ -64,3 +63,8 @@ This document is a step-by-step integration guide for adding notification suppor
 - The document cross-links heavily to sibling pages (`connector.md`, `client.md`, `architecture.md`, `notification-provider/novu.md`, `workflows-and-payloads.md`, `deployment.md`) that should be ingested to fully cover the notifications subsystem.
 - The common-mistakes table is unusually complete and actionable; entity synthesis for a notifications entity should capture the subscriber-id mismatch and secret-leakage failure modes explicitly.
 - No version pins are given for either package; the client tarball URL targets the `develop` branch, which is a moving target — worth flagging as a gap.
+
+## Links in the source
+
+- [getNotificationHmac](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/src/app/api/_lib/notification-hmac.ts)
+- [NotificationInbox](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/src/components/layout/NotificationInbox.tsx)

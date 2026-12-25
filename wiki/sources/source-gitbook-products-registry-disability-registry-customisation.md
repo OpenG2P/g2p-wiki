@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 95471b959c6375271bf92531335cfc3fa54a9c1953147ab5427d323c08426206
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/disability-registry/customisation
+  - https://docs.openg2p.org/products/registry/disability-registry/customisation
 ---
 ## Origin
 

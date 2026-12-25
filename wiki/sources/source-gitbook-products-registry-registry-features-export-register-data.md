@@ -17,8 +17,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 72d95c23688046375df231cb5651f9e1c99b51fc6b5b133fe7e8a072f9a98891
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/features/export-register-data
+  - https://docs.openg2p.org/products/registry/registry/features/export-register-data
 ---
 ## Origin
 
@@ -72,3 +71,21 @@ The Staff Portal's Export Register Data feature allows operators to download a r
 - The source explicitly states that `last_processed_offset` in the worker is a progress indicator for operators, not a resume checkpoint — every retry starts from offset 0. This contradicts what a naive reader might assume from the field name.
 - The bucket name `export-files` is a hard-coded enum, not a Helm key — this is easy to miss and worth flagging in the entity page.
 - Performance data is from a specific NSR installation; numbers are indicative, not guaranteed for all deployments.
+
+## Links in the source
+
+- [registry-platform](https://github.com/OpenG2P/registry-platform)
+- [registry-platform ui/staff-ui](https://github.com/OpenG2P/registry-platform/tree/develop/ui/staff-ui)
+- [src/features/export/register/](https://github.com/OpenG2P/registry-platform/tree/develop/ui/staff-ui/src/features/export/register)
+- [src/app/locale/register/type/page.tsx](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/src/app/\[locale]/register/\[type]/page.tsx)
+- [export-register-records/route.ts](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/src/app/api/register/export-register-records/route.ts)
+- [get-export-queue-records/route.ts](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/src/app/api/register/get-export-queue-records/route.ts)
+- [helm/openg2p-registry/values.yaml](https://github.com/OpenG2P/registry-platform/blob/develop/helm/openg2p-registry/values.yaml)
+- [g2p_register.py](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_register.py)
+- [National Social Registry](https://github.com/OpenG2P/national-social-registry)
+- [OpenG2P/registry-platform/blob/develop/apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_register_data_controller.py](https://github.com/OpenG2P/registry-platform/blob/develop/apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_register_data_controller.py)
+- [OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_register_export_service.py](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_register_export_service.py)
+- [OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_register_export_data_queue.py](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_register_export_data_queue.py)
+- [OpenG2P/registry-platform/blob/develop/celery/openg2p-registry-celery-beat/src/openg2p_registry_celery_beat/tasks/register_export_beat_producer.py](https://github.com/OpenG2P/registry-platform/blob/develop/celery/openg2p-registry-celery-beat/src/openg2p_registry_celery_beat/tasks/register_export_beat_producer.py)
+- [OpenG2P/registry-platform/blob/develop/celery/openg2p-registry-celery-worker/src/openg2p_registry_celery_worker/tasks/register_export_worker.py](https://github.com/OpenG2P/registry-platform/blob/develop/celery/openg2p-registry-celery-worker/src/openg2p_registry_celery_worker/tasks/register_export_worker.py)
+- [OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/helpers/register_export.py](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/helpers/register_export.py)

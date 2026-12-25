@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: eb77f44ba3442fec9f4c3bc25ad136b7aadd203e87e56f6dd1a29fed5a80c3a4
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/crop-sown-registry/data-scopes
+  - https://docs.openg2p.org/products/registry/crop-sown-registry/data-scopes
 ---
 ## Origin
 
@@ -60,3 +59,7 @@ This page defines the eight data scopes shipped with the Crop Sown Registry — 
 - The prohibition on renaming/reusing scope IDs is a strong constraint worth surfacing in any entity page for the Crop Sown Registry or the data-scopes concept page.
 - The gap between cluster scopes being catalogued but not DCI-searchable is an explicit known limitation; it should be noted in any entity page covering the registry's search surface.
 - The `global.consentDataController` config value is the coupling point between consent records and scope IDs — a change there is a breaking migration. This warrants a callout in any playbook covering registry deployment or variant customisation.
+
+## Links in the source
+
+- [crop-sown-registry](https://github.com/openg2p/crop-sown-registry)

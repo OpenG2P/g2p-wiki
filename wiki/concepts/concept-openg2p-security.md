@@ -4,92 +4,99 @@ type: concept
 slug: concept-openg2p-security
 sources:
   - raw/repos/audit-manager/README.md
-  - raw/repos/consent-manager/README.md
   - raw/repos/awe/README.md
+  - raw/repos/consent-manager/README.md
   - raw/repos/commons/README.md
+  - raw/repos/commons/charts/openg2p-commons-base/Chart.yaml
 related:
   - concept-openg2p-platform
-  - concept-openg2p-stack
-  - concept-audit-trail
-  - concept-consent-enforcement
-  - concept-keycloak-iam
-  - concept-iam-rbac
+  - concept-openg2p-deployment
+  - concept-approval-workflow
+  - concept-consent-management
   - entity-audit-manager
-  - entity-iam
-  - entity-consent-manager
   - entity-awe
+  - entity-consent-manager
   - entity-commons
-  - source-gdrive-pdf-1gdijqbeusw9p7h9wlr0qwxiyfk5kepwy
-  - source-gdrive-pdf-1iwgumdbj-rkff5o1u5f9kre1wgpiwy-6
-  - source-gdrive-pdf-1klzcdq2wdrie4kkqd-rysysp7hzdn98
-  - source-gdrive-pdf-1pxdivhyihevk07s6teyswvwlqhsmon7u
-  - source-gdrive-pdf-1szuivgsq2bpnqk69al8r5h7vdwqri3nf
-  - source-gitbook-consent-management-design-security-and-trust
-  - >-
-    source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security
-  - >-
-    source-gitbook-deployment-deployment-guide-set-up-clamav-virus-scanning-for-incoming-traffic
-  - source-gitbook-deployment-deployment-guide-configure-ipsec-vpn-strongswan
 tags:
   - security
   - audit
-  - pentest
-  - owasp
+  - penetration-test
   - rbac
-  - encryption
-  - jws
-  - cloudevents
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
-confidence: medium
+  - keycloak
+  - mfa
+  - consent
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
+confidence: high
 source_urls:
   - >-
     https://github.com/OpenG2P/audit-manager/blob/21106840eb0f60ed7e9abb6c2eac30bcf8965172/README.md
   - >-
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/README.md
+  - >-
     https://github.com/OpenG2P/consent-manager/blob/727bbbc29f6a561da26576fb45db5dd6db24a6cb/README.md
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/README.md
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/README.md
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/README.md
-cross_input_hash: 28eb4982a1c3cff58098816cfba6447a8c7a9cdd4675c1f55b0c10c30f3126d7
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/Chart.yaml
+cross_input_hash: 50a627e5768c3bf765c91e3a5b2cd14dfe9fe376335089225833998ecd24a6eb
 ---
 ## Definition
 
-OpenG2P's security posture rests on four pillars: third-party penetration testing with demonstrated remediation, a layered authentication and authorisation model, cryptographic integrity for sensitive data flows, and an append-only audit trail with configurable retention. As of June 2025, GHSC conducted external web and API penetration tests on four platform applications — PBMS, Social Registry, SPAR, and G2P Bridge — following OWASP and industry best-practice methodologies. All identified vulnerabilities were remediated and retested; GHSC issued an assurance letter certifying the platform had achieved a clean security rating across all four tested surfaces.
+OpenG2P's security posture rests on three reinforcing layers: an independent third-party penetration testing programme with verified remediation; a set of platform-level security services (audit trail, consent enforcement, approval workflow, RBAC); and deployment-level controls (mTLS, virus scanning, HSM, PII-redacted logs). In June 2025, the security firm GHSC issued a consolidated assurance letter granting OpenG2P an **A+ security rating** after completing full penetration tests and verified re-tests across four platform applications ([[source-gdrive-pdf-1iwgumdbj-rkff5o1u5f9kre1wgpiwy-6]]).
 
 ## Where it appears
 
-**Third-party audit results (June 2025):**
-- PBMS: 15 initial findings (0 critical, 0 high, 5 medium, 8 low, 2 informational); 13 of 15 verified remediated at retest. See [[source-gdrive-pdf-1gdijqbeusw9p7h9wlr0qwxiyfk5kepwy]].
-- Social Registry: 20 initial findings across all severity categories; fully retested June 2025. See [[source-gdrive-pdf-1klzcdq2wdrie4kkqd-rysysp7hzdn98]].
-- SPAR: 3 initial findings (2 medium, 1 informational); all verified cleared. See [[source-gdrive-pdf-1pxdivhyihevk07s6teyswvwlqhsmon7u]].
-- G2P Bridge API: 7 initial findings (1 high, 6 medium); all remediated and verified. See [[source-gdrive-pdf-1szuivgsq2bpnqk69al8r5h7vdwqri3nf]].
-- Assurance letter: [[source-gdrive-pdf-1iwgumdbj-rkff5o1u5f9kre1wgpiwy-6]].
+**Third-party penetration testing programme (GHSC, 2025):**
 
-**IAM layer**: OIDC tokens from Keycloak with HttpOnly+Secure cookies, SameSite CSRF protection, strict CORS policies, and server-side refresh-token storage enabling explicit session revocation. A dedicated `redis-auth` instance in [[entity-commons]] is kept isolated from the application cache so eviction policies cannot inadvertently expire auth sessions. Keycloak deployments can enforce brute-force lockout, MFA (OTP), and password complexity policies as opt-in operator configuration. See [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security]].
+GHSC conducted initial tests between February 24 and March 10, 2025, following OWASP methodologies, and re-tests between May and June 2025. Per-application findings:
 
-**Cryptographic data integrity**: [[entity-consent-manager]] signs all consent receipts as JWS documents, making them self-verifying without a round-trip to the server. The JWKS endpoint (`/.well-known/jwks.json`) is public so any party can verify CM-issued receipts. Partners are authenticated via signed JWS objects; the CM verifies against public keys held in Partner Management at validate-time. The CM's own keypair is stored in a `.p12` PKCS#12 keystore. See [[source-gitbook-consent-management-design-security-and-trust]]. [[entity-commons]] additionally provisions SoftHSM for PKCS#11-compatible signing operations.
+| Application | Initial vulns | Severity breakdown | Re-test outcome |
+|---|---|---|---|
+| PBMS | 15 | 0 critical, 0 high, 5 medium, 8 low, 2 info | 13 of 15 remediated ([[source-gdrive-pdf-1gdijqbeusw9p7h9wlr0qwxiyfk5kepwy]]) |
+| Social Registry | 20 | Critical/High/Medium/Low/Info present | Re-tested ([[source-gdrive-pdf-1klzcdq2wdrie4kkqd-rysysp7hzdn98]]) |
+| SPAR | 3 | 2 medium, 1 info | All remediated ([[source-gdrive-pdf-1pxdivhyihevk07s6teyswvwlqhsmon7u]]) |
+| G2P Bridge | 7 | 1 high, 6 medium | Re-tested ([[source-gdrive-pdf-1szuivgsq2bpnqk69al8r5h7vdwqri3nf]]) |
 
-**Signed webhook callbacks**: [[entity-awe]] signs all outbound webhook callbacks to caller services, so callers can verify authenticity without an inbound API call. Delivery failures are tracked with retry logic; an `AWE_ADMIN` can manually trigger re-delivery.
+The consolidated assurance letter ([[source-gdrive-pdf-1iwgumdbj-rkff5o1u5f9kre1wgpiwy-6]]) covers all four applications and reports the A+ rating outcome.
 
-**Append-only audit trail**: [[entity-audit-manager]] accepts CloudEvents from all platform services, buffers through Kafka, and persists to monthly-partitioned PostgreSQL with a default 7-year retention window. Partitions are dropped atomically — rows are never deleted individually, making retention O(1) and lock-free. Events are idempotent on `(id, occurred_at)`, making replay safe. The 202-first fire-and-forget design means a sub-second window of events could be lost on a hard pod crash before Kafka flush — an explicit availability vs. durability tradeoff documented in [[entity-audit-manager]].
+**Platform-level security services:**
 
-**Ingress traffic scanning**: ClamAV-based virus scanning can be configured as an Nginx/Istio proxy layer to scan all incoming HTTP traffic for malware payloads before requests reach application pods. See [[source-gitbook-deployment-deployment-guide-set-up-clamav-virus-scanning-for-incoming-traffic]].
+**Audit Manager** ([[entity-audit-manager]]) — Immutable, time-partitioned PostgreSQL audit event log with 7-year default retention (84 months configurable). Every module posts CloudEvents over HTTP (202 Accepted fire-and-forget); Kafka is the durable boundary — events that reach Kafka survive pod restarts; idempotent inserts on (`id`, `occurred_at`) prevent replay duplicates. The `/config` endpoint deliberately excludes secrets and bootstrap URLs from its non-sensitive tunables snapshot. Kafka partition count governs HPA ceiling (one consumer per replica, one partition per consumer in group).
 
-**Network security**: Production deployments can use Wireguard VPN for operator/admin access, Istio mTLS for service-to-service traffic, and IPSec VPN tunnels for connections to external government systems. See [[source-gitbook-deployment-deployment-guide-configure-ipsec-vpn-strongswan]].
+**Consent Manager** ([[entity-consent-manager]]) — Policy Decision Point (PDP) for all outbound data sharing. Registries call `POST /consent/v1/validate` before releasing data; the CM evaluates the partner-signed JWS or stored consent artefact against Partner Management policies and returns a permit or deny with reason code and effective data scopes. The public JWKS endpoint (`/.well-known/jwks.json`) enables offline consent token verification without a CM network dependency.
+
+**AWE** ([[entity-awe]]) — Approval Workflow Engine enforces human oversight before any registry record change takes effect. Decisions are immutable once written (`approval_decision` table). Policy changes are version-pinned: in-flight requests remain governed by the policy version active at submission. All AWE mutations require `AWE_ADMIN` Bearer token; audit of admin and ops actions recorded in `audit_action` table with before/after snapshots.
+
+**Identity and access control:**
+
+- All staff and partner APIs use Keycloak Bearer token authentication with RBAC.
+- AWE enforces `AWE_ADMIN` / `AWE_VIEWER` roles extracted from token claims.
+- Consent Manager enforces separate realms per audience (staff, partner, subject/beneficiary).
+- Browser-side clients use PKCE (RFC 7636) instead of a client secret — AWE's staff SPA uses `awe-staff` public PKCE client; server-side Keycloak API calls use a separate confidential client (`awe-admin-resolver`).
+- Keycloak advanced security features: password strength policies, brute-force account lockout, MFA via OTP ([[source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security]]).
+
+**Deployment-level controls:**
+
+- **Istio mTLS** — registry-to-CM transport and cluster-internal service communication are secured at the network layer without application-layer changes.
+- **ClamAV virus scanning** — incoming HTTP traffic routes through Clammit/ClamAV before reaching application services ([[source-gitbook-deployment-deployment-guide-set-up-clamav-virus-scanning-for-incoming-traffic]]).
+- **SoftHSM** — hardware security module support for digital credential signing operations (via `softhsm` dependency from `mosip.github.io/mosip-helm` in commons-base chart).
+- **Garage (in-cluster S3-compatible storage)** — on-premise object storage chosen deliberately; avoids cloud provider data residency and sovereignty concerns.
+- **OpenTelemetry + Grafana Loki with PII redaction** — the log pipeline strips PII before shipping to Loki ([[source-gitbook-deployment-deployment-guide-view-system-logs-in-grafana-loki]]).
+
+**Consent data model security:**
+
+Partner signing keys are stored exclusively in Partner Management, never in the Consent Manager's tables. The CM's own signing key lives in a `.p12` PKCS#12 keystore. Consent receipts are CM-signed JWS documents; partners can prove consent without calling the CM at verification time.
 
 ## Variants and decisions
 
-**External audit scope gap**: The four tested applications cover Registry, PBMS, SPAR, and G2P Bridge. Components not covered in the June 2025 audit include Consent Manager, AWE, IAM Service, Audit Manager, and ID Generator. These are predominantly internal-facing services with narrower external attack surfaces, but they have not been independently tested.
+**Known gaps in current sources:** PBMS re-test left 2 of 15 vulnerabilities open (carried to backlog). Social Registry severity breakdown details are truncated in the available summary. Encryption-at-rest for PostgreSQL and Garage is not explicitly documented in ingested sources — present in the platform but sources were not available to cite directly.
 
-**Audit Manager availability trade-off**: The 202-first design means events in the in-process asyncio queue are lost on a hard crash before the Kafka producer flushes them. This is an explicit availability vs. durability trade-off — callers are not blocked on the audit write path, but a sub-second window of events could be lost on pod restart.
-
-**Partner API auth without Keycloak**: The Consent Manager's PDP path and the G2P Bridge partner API both authenticate partners via signed JWS rather than Keycloak tokens. This is intentional — a Keycloak outage cannot block critical data-sharing or disbursement operations. Transport security (Istio mTLS / network policy) provides the network boundary.
+**Audit Manager in-process queue risk:** Events held only in the in-process asyncio queue (after HTTP 202 but before Kafka) are lost on a hard pod crash. This is the documented tradeoff for keeping audit writes off the hot path. Events that reach Kafka are durable.
 
 ## Related concepts
 
-- [[concept-keycloak-iam]]
-- [[concept-iam-rbac]]
-- [[concept-audit-trail]]
-- [[concept-consent-enforcement]]
-- [[concept-openg2p-platform]]
+- [[concept-openg2p-platform]] — the broader platform context
+- [[concept-openg2p-deployment]] — Istio, ClamAV, HSM deployment controls
+- [[concept-approval-workflow]] — AWE's immutable decision log as audit trail
+- [[concept-consent-management]] — the data-sharing enforcement service

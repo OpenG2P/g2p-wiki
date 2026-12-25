@@ -10,61 +10,68 @@ tags:
   - deployment
   - helm
   - kubernetes
-  - platform-services
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - commons-services
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: 315e995c5f48cd9b6a57d3f6cea5cbe3a06570c8d300b730ea90a47713b3e14a
+source_hash: 7658f1267853b4e03f773e10ecc395298b6a6c6b98adcaf5eadd64cc9de35c25
 source_urls:
   - >-
-    https://docs.openg2p.org/latest/platform/platform-services/partner-management/deployment
+    https://docs.openg2p.org/platform/platform-services/partner-management/deployment
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/partner-management/deployment.md`, documenting the Helm chart, images, routing, migrations, uninstall procedure, and configuration reference for Partner Management.
+GitBook documentation page at `gitbook/platform/platform-services/partner-management/deployment.md`, part of the OpenG2P platform services documentation covering Partner Management installation and configuration.
 
 ## Summary
 
-Partner Management ships a single Helm chart (`partner-management`) containing three components — staff-portal-api, partner-api, and staff-portal-ui — plus standard OpenG2P init dependencies (postgres-init, keycloak-init, common). In practice it is not installed standalone but is embedded as a subchart of `openg2p-commons-services`, where its components are prefixed `commons-services-pm-*`. Images and the chart are built and published by a stub GitHub workflow that delegates all versioning policy to the central `openg2p/openg2p-packaging` reusable pipeline. The APIs read a `PARTNER_MANAGER_*` env-var namespace and optionally integrate with an external catalogue of scopes/use-cases and a Master Data Service for purposes and subject ID types. Migrations run inline at pod startup; uninstall requires a dedicated script because the database lives in the shared commons Postgres and is not removed by `helm uninstall`.
+Partner Management ships a single Helm chart (`partner-management`) containing three components: `staff-portal-api`, `partner-api`, and `staff-portal-ui`. In production OpenG2P environments it is deployed as a subchart of `openg2p-commons-services` rather than standalone, where component names are prefixed with `commons-services-pm-`. The chart depends on shared Bitnami helpers, `postgres-init`, and `keycloak-init` (which registers the `partner_manager` role in the staff realm). Images and the chart are built by a reusable `openg2p-packaging` pipeline. Key optional features — catalogue sources for scope/use-case validation and Master Data Service integration for purpose and subject ID type checklists — are opt-in via Helm values and fall back to free-text when unreachable.
 
 ## Key claims
 
-- Partner Management is deployed as a **subchart of `openg2p-commons-services`**, not as a standalone release; in that context its components are named `commons-services-pm-staff-portal-api`, `commons-services-pm-partner-api`, and `commons-services-pm-staff-portal-ui`.
-- The standalone chart lives at `deployment/charts/partner-management` and is intended for local/dev or isolated installs only.
-- All build and versioning logic (image tags per branch, `FASTAPI_COMMON_REF` pin, changelog) is centralised in `openg2p/openg2p-packaging@v1`; the repo itself carries only a stub declaring image names and chart image-tag paths.
-- The Helm chart has three dependencies: `common` (Bitnami-style helpers), `postgres-init` (creates the DB and user secret), and `keycloak-init` (registers the `<release>-staff-portal` Keycloak client and `partner_manager` role in the staff realm).
-- A `db-password-sync` pre-install/pre-upgrade hook re-syncs the DB role password before pods start, matching the pattern used by g2p-bridge.
-- Catalogue sources (`staffPortalApi.catalogueSources`) are optional; without them scope/use-case fields are free text. Each source is a `scopes` or `use_cases` kind, read with an unsigned `GET` from the staff-portal-api; PM has no signing key so it cannot use the registry's signed `POST`.
-- If a registry running Registry Platform ≤ 1.3.0-rc.894 has "Allow Unsigned Read of Data Scope Catalogue" disabled, the catalogue source shows an error and the **Allowed scopes** field degrades to a text box, flagging the request with a warning for the approver.
-- The staff-portal-api reads Master Data lists (purposes, subject ID types) using a client-credentials token of its own Keycloak client; a missing list or unreachable MDS leaves the field free text and never blocks a request.
-- `staffPortalApi.bootstrapPartners` onboards and auto-approves partners (with JWKS keys, no policy) on startup; Commons Services populates this from its Exchange Role for OpenAgriStack.
-- Each component has an Istio `VirtualService` on the internal gateway; in-cluster consumers reach the partner-api directly via its Service DNS — it is not intended for the public internet.
-- Migrations run as `migrate && gunicorn …`; a failed migration crashes the pod rather than serving against an un-migrated schema. `ALTER TABLE … ADD COLUMN IF NOT EXISTS` is used for additive column changes.
-- `helm uninstall` does **not** clean up the PostgreSQL database, role, or hook Jobs; a dedicated uninstall script (`deployment/scripts/uninstall-partner-management.sh`) must be used. It supports `--dry-run`, `--yes` (non-interactive), and flags for custom release/postgres names.
-- Policy-fetch cache max-age defaults to `60` s (`PARTNER_MANAGER_POLICY_FETCH_CACHE_MAX_AGE`); catalogue cache TTL defaults to `300` s; MDS cache TTL defaults to `300` s.
+- Partner Management is **not installed standalone** in a commons environment; it runs as a subchart of `openg2p-commons-services` with component names `commons-services-pm-staff-portal-api`, `commons-services-pm-partner-api`, and `commons-services-pm-staff-portal-ui`.
+- Three Docker images are built: `openg2p/partner-management-staff-portal-api`, `openg2p/partner-management-partner-api`, and `openg2p/partner-management-staff-portal-ui`; all versioning logic lives in the central `openg2p-packaging` reusable pipeline (`@v1`).
+- The Helm chart lives at `deployment/charts/partner-management` and declares three dependencies: `common`, `postgres-init`, and `keycloak-init`.
+- A `db-password-sync` pre-install/pre-upgrade hook re-syncs the DB role password before app pods start, matching the pattern used by `g2p-bridge`.
+- `keycloak-init` registers the `<release>-staff-portal` Keycloak client and the `partner_manager` role in the **staff** realm.
+- The `PARTNER_MANAGER_POLICY_FETCH_CACHE_MAX_AGE` default is `60` seconds (keys use `300`); this bounds how long callers may use a fetched policy before re-reading it.
+- Catalogue sources (`staffPortalApi.catalogueSources`) are optional; when empty, scope and use-case fields are free text with no server-side checks. Sources of `kind: scopes` require a `data_controller` field matching the registry's reported value exactly.
+- PM reads scope catalogues via an unsigned `GET` because it holds no signing key; registries must have "Allow Unsigned Read of Data Scope Catalogue" enabled (available from Registry Platform `1.3.0-rc.894`+). If a read fails, the **Allowed scopes** field degrades to a text box and the request carries a warning for the approver.
+- Master Data Service integration is on by default if `staffPortalApi.masterData.url` is set; the staff-portal-api authenticates with client-credentials using its own Keycloak client. An unreachable MDS or missing dataset leaves the field as free text without blocking requests.
+- `staffPortalApi.bootstrapPartners` onboards and auto-approves partners at startup by reading their keys from a JWKS URL; Commons Services populates this for Exchange Role partners.
+- Each API container runs migrations before starting (`migrate && gunicorn`); a failed migration crashes the pod rather than serving against an un-migrated schema. Schema changes use `ALTER TABLE … ADD COLUMN IF NOT EXISTS`.
+- `helm uninstall` does **not** clean up the PostgreSQL database and role (shared `commons-postgresql`) or hook Jobs; a dedicated uninstall script (`deployment/scripts/uninstall-partner-management.sh`) is required for a full teardown. It preserves other components' databases and the shared Keycloak client.
+- Routing uses Istio `VirtualService` on the internal gateway; in-cluster consumers reach the partner-api directly via its Service DNS, bypassing the VirtualService.
+- Configuration env vars follow the `PARTNER_MANAGER_*` prefix; the staff-portal-api additionally reads `COMMON_AUTH_*` for staff-realm JWT validation; the UI reads `IAM_URL`, `STAFF_PORTAL_API_URL`, `LOGIN_PROVIDER_ID`, `COOKIE_DOMAIN`, `REDIRECT_URL`, and `KEYCLOAK_LOGOUT_URL`.
 
 ## Terminology introduced
 
-- **commons-services** — the shared platform services Helm release that embeds Partner Management as a subchart alongside IAM staff-portal API, Audit Manager, and AWE.
-- **catalogue sources** — configurable external endpoints (registries' scope catalogues or exchanges' use-case lists) the staff-portal-api reads to validate policy requests.
-- **bootstrap partners** — partners onboarded and auto-approved at startup via `staffPortalApi.bootstrapPartners`, without a policy, using keys from their JWKS URL.
-- **db-password-sync hook** — a pre-install/pre-upgrade Helm hook that re-syncs the DB role password into its Secret before pods start (shared-Postgres pattern).
-- **Exchange Role** — an OpenAgriStack concept by which Commons Services fills `bootstrapPartners` automatically.
+- **commons-services** — the shared platform services Helm umbrella chart (`openg2p-commons-services`) that embeds Partner Management as a subchart alongside IAM staff-portal API, Audit Manager, and AWE.
+- **catalogue sources** — optional URL-based configuration that supplies registries' scopes and exchanges' use cases as validated choices in the staff portal policy form.
+- **bootstrap partners** — partners auto-onboarded and approved at startup from a Helm-configured list (`bootstrapPartners`), with keys read from JWKS URLs.
+- **db-password-sync hook** — a Helm pre-install/pre-upgrade hook that re-syncs the database role password into Kubernetes Secrets before pods start, used consistently across OpenG2P services sharing a commons PostgreSQL instance.
+- **openg2p-packaging** — the central reusable GitHub Actions pipeline (`openg2p/openg2p-packaging/.github/workflows/build-publish.yml@v1`) that owns all versioning, image tagging, and changelog logic for OpenG2P repos.
+- **Exchange Role** — an OpenAgriStack concept whereby Commons Services populates `bootstrapPartners` for pre-approved exchange partners.
 
 ## Cross-references
 
-- Commons Services Helm chart (`openg2p-commons-services`) — parent chart that embeds Partner Management.
-- `openg2p/openg2p-packaging` reusable pipeline — central versioning and build logic.
-- Audit Manager — receives non-blocking audit events from the staff-portal-api (`global.auditEnabled`).
-- IAM staff-portal API — shared IAM the Partner Management UI logs in against (`global.iamServiceUrl`).
-- Master Data Service — provides purposes and subject ID type lists for the policy form.
-- Registry (data-scopes catalogue) — exposes an unsigned GET for scope catalogue reads.
-- g2p-bridge — referenced as the model for the db-password-sync hook and the uninstall script pattern.
-- OpenAgriStack — context for the Exchange Role / bootstrap-partners integration.
+- Commons Helm Chart (`openg2p-commons-services`) — parent chart that embeds Partner Management in production.
+- Helm & Docker Versioning and CI — central `openg2p-packaging` pipeline that drives Partner Management's build/publish.
+- Partner Management functional specifications — referenced for how catalogue sources and Master Data datasets work at the application level.
+- g2p-bridge — referenced as the model for the `db-password-sync` hook and uninstall script pattern.
+- national-social-registry — same Keycloak client/role shape as Partner Management.
+- Audit Manager (`commons-services-auditmanager`) — receives non-blocking audit events from the staff-portal-api.
+- Master Data Service (`commons-services-master-data-api`) — supplies purpose and subject ID type lists to the staff portal.
+- OpenAgriStack deployment — determines `bootstrapPartners` configuration via Exchange Role.
+- Registry Platform data-scopes — governs whether unsigned GET of scope catalogue is permitted.
 
 ## Notes for synthesis
 
-- The distinction between the standalone chart (dev/isolated) and the commons-services subchart (production) is operationally significant — entity pages for Partner Management and Commons Services should capture this clearly.
-- The catalogue-source degradation path (unsigned read failing on older registries → free-text fallback + approver warning) is a nuanced runtime behaviour that the deployment doc describes but functional-specifications.md elaborates; synthesis should cross-reference both.
-- The uninstall script's preservation of the Keycloak client (`<release>-staff-portal`) across uninstalls is intentional (reused idempotently on reinstall) — worth noting in an entity page on lifecycle.
-- No version numbers are pinned in this document; versioning details live entirely in `openg2p-packaging`.
+- The document describes two overlapping deployment modes (standalone chart vs. commons-services subchart) without fully enumerating the differences in DB names and Keycloak issuer split; the entity page should note this duality and that the standalone chart is for dev/local only.
+- The Keycloak issuer split mentioned in the info box is referenced but not elaborated; this is a gap worth flagging for the entity synthesis pass.
+- Policy fetch cache max-age discrepancy (60s default for fetch API vs 300s for keys) may need clarification — the note in the values table says "keys use 300" but doesn't specify which keys or where that 300 is configured.
+- The uninstall script flag `--keep-pvs` and what PVCs Partner Management creates is not explained; entity synthesis may want to surface this.
+
+## Links in the source
+
+- [docker/staff-portal-ui/Dockerfile](https://github.com/OpenG2P/partner-management/blob/develop/docker/staff-portal-ui/Dockerfile)

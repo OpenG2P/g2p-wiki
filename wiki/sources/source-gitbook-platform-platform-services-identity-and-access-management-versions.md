@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 55789953f1a30f06b5c4965261f727c059aecebefe7317b7543d662c32d45f3c
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/identity-and-access-management/versions
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/versions
 ---
 ## Origin
 
@@ -64,3 +63,11 @@ This page catalogues IAM service releases from v1.0.0 (17-Apr-2026) through v1.3
 - The repository rename from `iam-service` to `iam` is a breaking provenance change — any entity page referencing the old repo name should be updated.
 - The removal of `user_type` in v1.1.0 is a potentially significant schema/API break; entity pages covering IAM data model or integrations should note this if they predate v1.1.0.
 - The FastAPI 0.137+ `AuthMiddleware` fix in v1.2.1 implies a minimum FastAPI version dependency that may affect other OpenG2P services using the same middleware pattern.
+
+## Links in the source
+
+- [iam](https://github.com/OpenG2P/iam)
+- [OpenG2P/iam/tree/v1.3.0/deployments/charts/openg2p-iam-service](https://github.com/OpenG2P/iam/tree/v1.3.0/deployments/charts/openg2p-iam-service)
+- [OpenG2P/iam/tree/v1.2.1](https://github.com/OpenG2P/iam/tree/v1.2.1)
+- [OpenG2P/iam/tree/v1.2.0](https://github.com/OpenG2P/iam/tree/v1.2.0)
+- [OpenG2P/openg2p-iam-service-deployment/tree/1.0.0](https://github.com/OpenG2P/openg2p-iam-service-deployment/tree/1.0.0)

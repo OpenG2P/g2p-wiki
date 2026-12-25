@@ -14,7 +14,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 8c691b363689b83d9bb6561325a3504f58486725ffd5f9dfaab01195bd754856
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/registry/features'
+  - https://docs.openg2p.org/products/registry/registry/features
 ---
 ## Origin
 

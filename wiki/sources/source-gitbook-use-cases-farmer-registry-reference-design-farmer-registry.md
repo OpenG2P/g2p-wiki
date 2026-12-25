@@ -17,8 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 3f7e77e6a638ca6808d55d3a9bb01037191afe982d6c19bbabe23cb1c3d07de9
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/use-cases/farmer-registry/reference-design-farmer-registry
+  - https://docs.openg2p.org/resources/use-cases/farmer-registry/reference-design-farmer-registry
 ---
 ## Origin
 
@@ -63,3 +62,8 @@ This source describes the reference implementation of the OpenG2P Farmer Profile
 - The source states that some fields are "inherited from the OpenG2P core" without naming them precisely; entity synthesis should flag this dependency on the core registrant model.
 - No version pinning or compatibility constraints are mentioned; the setup guide references a `develop` branch, which may introduce instability assumptions.
 - The `g2p_lock_unlock` module is described only by name; its locking semantics (who can lock, what it prevents) are not explained in this source.
+
+## Links in the source
+
+- [repository](https://github.com/OpenG2P/openg2p-reference-designs/tree/develop/farmer-registry)
+- [OpenG2P/openg2p-reference-designs.git](https://github.com/OpenG2P/openg2p-reference-designs.git)

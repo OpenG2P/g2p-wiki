@@ -20,8 +20,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 691839feba6308164e94d7cf178714dd4dc122a4964dc1f2dafb30753b67fc1d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/run-in-a-sandbox
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/run-in-a-sandbox
 ---
 ## Origin
 

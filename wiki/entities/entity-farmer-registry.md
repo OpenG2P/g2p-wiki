@@ -86,7 +86,7 @@ The Farmer Registry is a production-ready, installable registry for agricultural
 
 The Farmer Registry inherits its full API surface from the `openg2p-registry` platform (staff API, partner API, beneficiary API, agent portal API). This repo adds no new API routes or controllers — the domain model and seed metadata are injected via the `REGISTRY_EXTENSION_MODULE` environment variable (Option C), which causes the platform to load the farmer extension at startup.
 
-The only farmer-owned endpoints are those the platform's agent portal API exposes after the farmer extension registers its VC view (`farmer_vc_view`) and functional ID pool. The credential card the agent portal renders is controlled by an SVG template shipped by this chart (`files/pdf-templates/farmer-card.svg`), not by code.
+The only farmer-owned endpoints are those the platform's agent portal API exposes after the farmer extension registers its VC view (`farmer_vc_view`) and functional ID pool. The credential card the agent portal renders is controlled by an SVG template shipped by this chart ([`files/pdf-templates/farmer-card.svg`](https://github.com/OpenG2P/farmer-registry/blob/develop/helm/openg2p-farmer-registry/files/pdf-templates/farmer-card.svg)), not by code.
 
 Where to read the full API surface: the platform repository (`registry-platform`) holds the OpenAPI spec and controller stubs; this repo holds no spec file of its own.
 
@@ -100,7 +100,7 @@ The farmer domain data lives in the platform's PostgreSQL database under the far
 - **Geography** — unpacked positionally into `geo_N`/`geo_N_id` columns (N = 2, 3, 4 at reporting level). Positional naming is deliberate: it makes the views country-pack-agnostic. The actual level names (region, zone, woreda) are labels, not column names.
 - **Reporting views** — four materialized views (`fr_rpt_farmer`, `fr_rpt_land`, `fr_rpt_farmer_main_crop`, and a generated set of entity-node views) that back the dashboards, maps, and Ask tab. These are owned by this chart, not the platform.
 
-Attribute code lists (crop types, source-of-income, etc.) are **not** copied into the farmer registry's tables. They are read live from Master Data Service at runtime — the registry has no attribute tables of its own (this is the state as of 2026-10-03; see `docs/seeding-vs-configuration-analysis.md` for the history of the transition).
+Attribute code lists (crop types, source-of-income, etc.) are **not** copied into the farmer registry's tables. They are read live from Master Data Service at runtime — the registry has no attribute tables of its own (this is the state as of 2026-10-03; see [`docs/seeding-vs-configuration-analysis.md`](https://github.com/OpenG2P/farmer-registry/blob/develop/docs/seeding-vs-configuration-analysis.md) for the history of the transition).
 
 Point at the farmer-extension schema files in `farmer-extension/` for column-level detail.
 
@@ -114,7 +114,7 @@ Point at the farmer-extension schema files in `farmer-extension/` for column-lev
 
 **Why materialized views, not live queries?** The dashboards and maps are read-heavy aggregations over the entire farmer population. Materializing avoids full-table scans on every dashboard load, at the cost of staleness between refresh cycles. The refresh CronJob runs `CONCURRENTLY` to avoid blocking active readers, and resolves the dependency order at runtime from `pg_depend` rather than a hand-maintained list — preventing the silent half-update that occurs when a child view is refreshed before the parent it reads.
 
-**Why are "db-seed" steps mostly configuration?** The analysis in `docs/seeding-vs-configuration-analysis.md` documents that what is called "seeding" is predominantly required configuration (register schema SQL, AWE policy, reporting views, Superset dashboards) that must run on every install including production. Only `load_sample_data.py` and profile images are genuinely optional demo data. The naming is baked into image names and Job names across four repos, so correction is deferred to a deliberate breaking-change release; the doc page can be corrected cheaply.
+**Why are "db-seed" steps mostly configuration?** The analysis in [`docs/seeding-vs-configuration-analysis.md`](https://github.com/OpenG2P/farmer-registry/blob/develop/docs/seeding-vs-configuration-analysis.md) documents that what is called "seeding" is predominantly required configuration (register schema SQL, AWE policy, reporting views, Superset dashboards) that must run on every install including production. Only `load_sample_data.py` and profile images are genuinely optional demo data. The naming is baked into image names and Job names across four repos, so correction is deferred to a deliberate breaking-change release; the doc page can be corrected cheaply.
 
 ## State and lifecycle
 
@@ -125,7 +125,7 @@ The dashboard bundle includes a "Record status" chart, confirming that multiple 
 ## Dependencies
 
 **Internal (OpenG2P):**
-- `registry-platform` (`openg2p-registry`) — provides all services, base images, IAM/Keycloak wiring, db-seed machinery, and the shared Helm chart. The pinned version is in `helm/openg2p-farmer-registry/Chart.yaml` under `dependencies`.
+- `registry-platform` (`openg2p-registry`) — provides all services, base images, IAM/Keycloak wiring, db-seed machinery, and the shared Helm chart. The pinned version is in [`helm/openg2p-farmer-registry/Chart.yaml`](https://github.com/OpenG2P/farmer-registry/blob/develop/helm/openg2p-farmer-registry/Chart.yaml) under `dependencies`.
 - Master Data Service (MDS) — source of geography hierarchy (read via API at runtime), attribute code lists (read live by dropdowns), and the agriculture domain (crop commodity codes loaded via `geoSeed.domains: [agriculture]` on the MDS chart, not this one).
 - AWE (Approval Workflow Engine) — farmer-specific policy seeded into AWE's database at install time.
 - Consent / Partner Management — the partner API uses `consentSubjectIdTypes` to resolve consent when a DCI search carries no explicit token.
@@ -168,16 +168,16 @@ helm install farmer-registry ./helm/openg2p-farmer-registry \
   --set global.registryHostname=farmer-registry.example.org
 ```
 
-The `questions.yaml` file for the Rancher catalog form is **generated at package time** from the platform's inherited questions plus the farmer-specific questions in `questions.own.yaml`; it is never committed to the repo. See `helm/openg2p-farmer-registry/.gitignore`.
+The `questions.yaml` file for the Rancher catalog form is **generated at package time** from the platform's inherited questions plus the farmer-specific questions in `questions.own.yaml`; it is never committed to the repo. See [`helm/openg2p-farmer-registry/.gitignore`](https://github.com/OpenG2P/farmer-registry/blob/develop/helm/openg2p-farmer-registry/.gitignore).
 
 ## Where to read deeper
 
-- `raw/repos/farmer-registry/README.md` — inverted build model, lockstep versioning, and deploy instructions.
-- `raw/repos/farmer-registry/docs/seeding-vs-configuration-analysis.md` — detailed classification of db-seed steps; explains what is configuration vs. genuine sample data, and the history of the attributes-direct-read transition.
-- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml` — pinned platform dependency version; analytics template inventory.
-- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/values.yaml` — full values overlay; global wiring for MDS, Keycloak, S3, and PostgreSQL.
-- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/reporting-views-refresh.yaml` — the materialized-view refresh CronJob with its dependency-ordering logic.
+- [`raw/repos/farmer-registry/README.md`](https://github.com/OpenG2P/farmer-registry/blob/develop/README.md) — inverted build model, lockstep versioning, and deploy instructions.
+- [`raw/repos/farmer-registry/docs/seeding-vs-configuration-analysis.md`](https://github.com/OpenG2P/farmer-registry/blob/develop/docs/seeding-vs-configuration-analysis.md) — detailed classification of db-seed steps; explains what is configuration vs. genuine sample data, and the history of the attributes-direct-read transition.
+- [`raw/repos/farmer-registry/helm/openg2p-farmer-registry/Chart.yaml`](https://github.com/OpenG2P/farmer-registry/blob/develop/helm/openg2p-farmer-registry/Chart.yaml) — pinned platform dependency version; analytics template inventory.
+- [`raw/repos/farmer-registry/helm/openg2p-farmer-registry/values.yaml`](https://github.com/OpenG2P/farmer-registry/blob/develop/helm/openg2p-farmer-registry/values.yaml) — full values overlay; global wiring for MDS, Keycloak, S3, and PostgreSQL.
+- [`raw/repos/farmer-registry/helm/openg2p-farmer-registry/templates/reporting-views-refresh.yaml`](https://github.com/OpenG2P/farmer-registry/blob/develop/helm/openg2p-farmer-registry/templates/reporting-views-refresh.yaml) — the materialized-view refresh CronJob with its dependency-ordering logic.
 - `raw/repos/farmer-registry/helm/openg2p-farmer-registry/files/maps/sources/` — four SQL files defining the geo-aggregation views backing the Evidence maps surface.
-- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/files/maps/pages/index.md` — the Evidence map page template, showing the drill-down UI structure.
-- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/files/pdf-templates/farmer-card.svg` — the printed farmer credential card design; placeholder variables are listed in comments.
-- `raw/repos/farmer-registry/helm/openg2p-farmer-registry/questions.own.yaml` — the Rancher form questions this chart owns (analytics toggles only; VC questions come from the platform).
+- [`raw/repos/farmer-registry/helm/openg2p-farmer-registry/files/maps/pages/index.md`](https://github.com/OpenG2P/farmer-registry/blob/develop/helm/openg2p-farmer-registry/files/maps/pages/index.md) — the Evidence map page template, showing the drill-down UI structure.
+- [`raw/repos/farmer-registry/helm/openg2p-farmer-registry/files/pdf-templates/farmer-card.svg`](https://github.com/OpenG2P/farmer-registry/blob/develop/helm/openg2p-farmer-registry/files/pdf-templates/farmer-card.svg) — the printed farmer credential card design; placeholder variables are listed in comments.
+- [`raw/repos/farmer-registry/helm/openg2p-farmer-registry/questions.own.yaml`](https://github.com/OpenG2P/farmer-registry/blob/develop/helm/openg2p-farmer-registry/questions.own.yaml) — the Rancher form questions this chart owns (analytics toggles only; VC questions come from the platform).

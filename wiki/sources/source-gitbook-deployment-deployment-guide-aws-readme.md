@@ -16,7 +16,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 2882e9b8fd54623c2fe09f1a87126a46aaa76dfc4042fcfce1e5f388680d7a91
 source_urls:
-  - 'https://docs.openg2p.org/latest/deployment/deployment-guide/aws'
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/aws
 ---
 ## Origin
 

@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: bbf52cbf0d0baedfc8417b7815fef482499cf4f827739e413f5b21f1f9bf397f
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/developer-install/celery-beat-producers
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/developer-install/celery-beat-producers
 ---
 ## Origin
 

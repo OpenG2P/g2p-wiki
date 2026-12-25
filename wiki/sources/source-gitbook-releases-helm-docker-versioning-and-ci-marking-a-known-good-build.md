@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 2aad5f5fb5ff707c912e706f4e1ed973c23e7810514b8c4dd6739ec55d0ecb0f
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/releases/helm-docker-versioning-and-ci/marking-a-known-good-build
+  - https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/marking-a-known-good-build
 ---
 ## Origin
 

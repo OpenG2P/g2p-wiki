@@ -18,8 +18,7 @@ updated: 2026-06-10T00:00:00.000Z
 confidence: high
 source_hash: bbaeb84ea00ddb00fd2f369bab8cce235b8fd6fede631b2b2ee15101514d7334
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/versions/registry-release-notes-v4.1.0
+  - https://docs.openg2p.org/products/registry/registry/versions/registry-release-notes-v4.1.0
 ---
 ## Origin
 

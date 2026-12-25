@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: b304f5cf78c8bc6e089fb75ccfe04eec44895561460e1d493a0e9a15322bb7da
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/disability-registry/deployment/rancher
+  - https://docs.openg2p.org/products/registry/disability-registry/deployment/rancher
 ---
 ## Origin
 

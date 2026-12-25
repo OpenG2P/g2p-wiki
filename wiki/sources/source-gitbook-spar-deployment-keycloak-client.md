@@ -20,7 +20,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: 299bf4f10ca0b2904634279c07aebc6ce4fb2f68b3d2d448af2e10515f136b8c
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/deployment/keycloak-client'
+  - https://docs.openg2p.org/products/spar/deployment/keycloak-client
 ---
 ## Origin
 

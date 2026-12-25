@@ -17,7 +17,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 27670a71bf4e3b51e350448ff2e1f276278e19c51f078326681266c624815db4
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/deployment/helm-charts'
+  - https://docs.openg2p.org/products/spar/deployment/helm-charts
 ---
 ## Origin
 
@@ -73,3 +73,7 @@ The entire SPAR subsystem installs from a single Helm chart (`openg2p-spar`) in 
 - The strategy seeding mechanism (ConfigMap of SQL + hook Job with idempotent inserts) is a pattern worth noting for the entity page, as it implies strategies can only be added via Helm upgrade, not through the running system.
 - The `local` crypto backend for partner key storage is described as a legacy option; synthesis should flag this as a deprecated path.
 - The bare API base paths (`/api/mapper/`, `/api/bene-portal/`) return 404 by design — a non-obvious behaviour worth capturing in the entity page.
+
+## Links in the source
+
+- [openg2p-spar](https://github.com/OpenG2P/spar/tree/develop/deployment/charts/openg2p-spar)

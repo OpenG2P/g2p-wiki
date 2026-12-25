@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: abd4750e2d16bc17ea8f5721e7ad0a6b5da7e4ebdb3c73317fe04448b83bc66b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/deployment/testing-and-sanity-suite
+  - https://docs.openg2p.org/products/registry/registry/deployment/testing-and-sanity-suite
 ---
 ## Origin
 

@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: 878f06542bdfe5707da63aa38ed4e9bad7ffc0b344acd7f4a6c64bafee2efd7e
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/development/testing/performance-testing'
+  - https://docs.openg2p.org/products/spar/development/testing/performance-testing
 ---
 ## Origin
 

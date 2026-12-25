@@ -19,7 +19,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: 3aee6553255898774087bfed670e71ae7abd13a325b29657fd706ddaeafbda38
 source_urls:
-  - 'https://docs.openg2p.org/latest/platform/roadmap'
+  - https://docs.openg2p.org/platform/roadmap
 ---
 ## Origin
 

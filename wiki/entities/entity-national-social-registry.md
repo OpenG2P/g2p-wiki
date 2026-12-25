@@ -81,7 +81,7 @@ The National Social Registry (NSR) is a production-ready, country-deployable Soc
 
 NSR exposes no API endpoints of its own. The staff portal API and partner API are entirely inherited from the `openg2p-registry` platform subchart, loaded via the `REGISTRY_EXTENSION_MODULE` environment variable (Option C extension pattern). The only public-facing configuration surface NSR owns is an analytics configuration set — two Helm `questions.own.yaml` questions: whether to build reporting views and on what refresh schedule.
 
-For the platform API surface (staff portal, partner ingest, DCI sync-search), read the `openg2p-registry` subchart's OpenAPI spec. For NSR's analytics configuration surface, see `helm/openg2p-nsr/questions.own.yaml`.
+For the platform API surface (staff portal, partner ingest, DCI sync-search), read the `openg2p-registry` subchart's OpenAPI spec. For NSR's analytics configuration surface, see [`helm/openg2p-nsr/questions.own.yaml`](https://github.com/OpenG2P/national-social-registry/blob/develop/helm/openg2p-nsr/questions.own.yaml).
 
 ## Data model
 
@@ -152,14 +152,14 @@ Single Helm release (`helm install nsr ./helm/openg2p-nsr`). The chart owns no s
 
 The release runs 5 NSR-built images (staff-api, partner-api, celery, celery-beat, db-seed/sanity) all at the same lockstep tag, plus the platform's staff-ui and beneApi images unchanged from subchart defaults. One PostgreSQL database per release (`{{ .Release.Name }}` with `_` substituted for `-`).
 
-See `helm/openg2p-nsr/Chart.yaml` for the subchart dependency and `helm/openg2p-nsr/values.yaml` for the full values overlay.
+See [`helm/openg2p-nsr/Chart.yaml`](https://github.com/OpenG2P/national-social-registry/blob/develop/helm/openg2p-nsr/Chart.yaml) for the subchart dependency and [`helm/openg2p-nsr/values.yaml`](https://github.com/OpenG2P/national-social-registry/blob/develop/helm/openg2p-nsr/values.yaml) for the full values overlay.
 
 ## Where to read deeper
 
-- `raw/repos/national-social-registry/README.md` — repo layout, extension model, deploy steps, lockstep versioning mechanics
-- `raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml` — subchart dependency pin, analytics template ownership rationale
-- `raw/repos/national-social-registry/helm/openg2p-nsr/values.yaml` — full values overlay: images, MDS wiring, ID generator pools, analytics config
-- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/analytics-jobs.yaml` — hook weight chain, bulk sample generator, reporting view creation, dashboard import
-- `raw/repos/national-social-registry/helm/openg2p-nsr/templates/reporting-views-refresh.yaml` — materialized view refresh CronJob, dependency ordering via `pg_depend`, CONCURRENTLY/fallback logic
+- [`raw/repos/national-social-registry/README.md`](https://github.com/OpenG2P/national-social-registry/blob/develop/README.md) — repo layout, extension model, deploy steps, lockstep versioning mechanics
+- [`raw/repos/national-social-registry/helm/openg2p-nsr/Chart.yaml`](https://github.com/OpenG2P/national-social-registry/blob/develop/helm/openg2p-nsr/Chart.yaml) — subchart dependency pin, analytics template ownership rationale
+- [`raw/repos/national-social-registry/helm/openg2p-nsr/values.yaml`](https://github.com/OpenG2P/national-social-registry/blob/develop/helm/openg2p-nsr/values.yaml) — full values overlay: images, MDS wiring, ID generator pools, analytics config
+- [`raw/repos/national-social-registry/helm/openg2p-nsr/templates/analytics-jobs.yaml`](https://github.com/OpenG2P/national-social-registry/blob/develop/helm/openg2p-nsr/templates/analytics-jobs.yaml) — hook weight chain, bulk sample generator, reporting view creation, dashboard import
+- [`raw/repos/national-social-registry/helm/openg2p-nsr/templates/reporting-views-refresh.yaml`](https://github.com/OpenG2P/national-social-registry/blob/develop/helm/openg2p-nsr/templates/reporting-views-refresh.yaml) — materialized view refresh CronJob, dependency ordering via `pg_depend`, CONCURRENTLY/fallback logic
 - `raw/repos/national-social-registry/helm/openg2p-nsr/files/maps/sources/` — reporting SQL for maps: poverty scoring, quintile composition, payment readiness, counts-not-rates design decision
-- `raw/repos/national-social-registry/helm/openg2p-nsr/files/maps/pages/index.md` — Evidence drill-down map page and the depth-not-level-name convention
+- [`raw/repos/national-social-registry/helm/openg2p-nsr/files/maps/pages/index.md`](https://github.com/OpenG2P/national-social-registry/blob/develop/helm/openg2p-nsr/files/maps/pages/index.md) — Evidence drill-down map page and the depth-not-level-name convention

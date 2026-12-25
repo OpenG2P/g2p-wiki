@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 2783f128ff271ed60dd4c4123e6d5c81cf33c10dec6eef11a436af0d71cc3385
 source_urls:
-  - 'https://docs.openg2p.org/latest/platform/platform-services/id-generator'
+  - https://docs.openg2p.org/platform/platform-services/id-generator
 ---
 ## Origin
 
@@ -57,3 +57,8 @@ The ID Generator is a FastAPI/PostgreSQL service that produces unique random num
 - The README is an overview hub; the authoritative details for pool management, filter rules, API contracts, and deployment config live in the five linked sub-pages — entity synthesis should draw from those pages rather than this one alone.
 - The two-state ID lifecycle (`AVAILABLE → TAKEN`) is explicitly terminal with no reclaim path; this is a strong invariant worth surfacing in any entity page for this service.
 - Version 1.0.0 predates the changelog (which starts at 1.1.0), so changelog-driven synthesis will miss the initial release; the table in this README is the only record of 1.0.0.
+
+## Links in the source
+
+- [1.0.0](https://github.com/OpenG2P/id-generator/tree/1.0.0)
+- [https://github.com/OpenG2P/id-generator](https://github.com/OpenG2P/id-generator)

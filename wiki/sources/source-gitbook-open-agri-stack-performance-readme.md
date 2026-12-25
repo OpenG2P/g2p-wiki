@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 14044c0666596ae2e17c5835433dd4582438632b87d177d57a6c77c45486a195
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/performance'
+  - https://docs.openg2p.org/products/open-agri-stack/performance
 ---
 ## Origin
 

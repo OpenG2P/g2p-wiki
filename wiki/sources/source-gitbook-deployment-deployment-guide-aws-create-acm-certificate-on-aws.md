@@ -17,8 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 6849bdb04e6b222df22caa881250e1ebae5a296d0b7e9a9596cefc87b1506c6a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/aws/create-acm-certificate-on-aws
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/aws/create-acm-certificate-on-aws
 ---
 ## Origin
 

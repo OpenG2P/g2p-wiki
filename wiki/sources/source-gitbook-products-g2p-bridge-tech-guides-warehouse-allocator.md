@@ -16,8 +16,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: medium
 source_hash: 3df67d1cb921ce2c7a45fb65602d166ee0e0b8f193c3bfdb566ea064dcdb79fc
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/tech-guides/warehouse-allocator
+  - https://docs.openg2p.org/products/g2p-bridge/tech-guides/warehouse-allocator
 ---
 ## Origin
 

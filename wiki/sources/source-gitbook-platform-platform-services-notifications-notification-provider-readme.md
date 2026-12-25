@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: db644a026cc896b680d80b368bd0d1acc785dbe9cbc1b9069b2227748e3b4730
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/notifications/notification-provider
+  - https://docs.openg2p.org/platform/platform-services/notifications/notification-provider
 ---
 ## Origin
 

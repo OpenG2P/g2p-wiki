@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: e09078bbcf25a0761393328301b575d7185b2dc74832f410010ff46342326b3a
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/composite/console'
+  - https://docs.openg2p.org/products/open-agri-stack/composite/console
 ---
 ## Origin
 

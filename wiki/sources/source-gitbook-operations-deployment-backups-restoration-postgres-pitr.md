@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 2ac998ea6ed21508f36db2f09a19663a3853014783b839f8bac8ba25d043c6c7
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/backups/restoration/postgres-pitr
+  - https://docs.openg2p.org/operations/deployment/infrastructure-setup/backups/restoration/postgres-pitr
 ---
 ## Origin
 

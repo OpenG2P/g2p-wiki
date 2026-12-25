@@ -19,7 +19,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 8ea5022d1355758ba3e6dae7804edcd4c3f14f1493978d6801fc2ec46b63e74c
 source_urls:
-  - 'https://docs.openg2p.org/latest/blogs/why-odoo'
+  - https://docs.openg2p.org/resources/blogs/why-odoo
 ---
 ## Origin
 

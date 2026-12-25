@@ -16,7 +16,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: deb26f09c35a81ab6c56b9f8f73d997c4487460967fa72960071c19996884c2c
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/registry'
+  - https://docs.openg2p.org/products/registry/registry
 ---
 ## Origin
 
@@ -24,7 +24,7 @@ GitBook page at `gitbook/products/registry/registry/README.md` — the top-level
 
 ## Summary
 
-OpenG2P Registry is an open-source platform for building functional registries of individuals, groups, and non-human entities, designed to fit into a country's digital public infrastructure (DPI). A single deployment can host multiple named Registers (e.g., Farmer Register, Household Register) across any domain, all governed by the same core capabilities: change-management workflows, version history, column-level encryption, and consent-aware data sharing. The platform is architecturally organised into data-entry channels (Staff Portal, Beneficiary Portal, Agency App), system-integration channels (Partner API, Ingestion Pipeline), and downstream capabilities (event publishing via WebSub, outgestion pipeline). It is a complete rewrite from the prior Social Registry built on Odoo; Gen 2 is built on FastAPI with a metadata-driven design. Development has moved to `github.com/OpenG2P/registry-platform`.
+OpenG2P Registry is an open-source platform for building functional registries of individuals, groups, and non-human entities, designed to fit into a country's digital public infrastructure (DPI). A single deployment can host multiple named Registers (e.g., Farmer Register, Household Register) across any domain, all governed by the same core capabilities: change-management workflows, version history, column-level encryption, and consent-aware data sharing. The platform is architecturally organised into data-entry channels (Staff Portal, Beneficiary Portal, Agency App), system-integration channels (Partner API, Ingestion Pipeline), and downstream capabilities (event publishing via WebSub, outgestion pipeline). It is a complete rewrite from the prior Social Registry built on Odoo; Gen 2 is built on FastAPI with a metadata-driven design. Development has moved to [`github.com/OpenG2P/registry-platform`](https://github.com/OpenG2P/registry-platform).
 
 ## Key claims
 
@@ -38,7 +38,7 @@ OpenG2P Registry is an open-source platform for building functional registries o
 - An **outgestion pipeline** proactively pushes data to partner systems on defined schedules and filters.
 - The platform is deployed via **Helm charts on Kubernetes** (cloud-native).
 - Gen 2 is a major architectural departure from the previous Social Registry (Odoo-based); Gen 2 uses FastAPI services with a metadata-driven design.
-- The repository has moved to `github.com/OpenG2P/registry-platform` on GitHub.
+- The repository has moved to [`github.com/OpenG2P/registry-platform`](https://github.com/OpenG2P/registry-platform) on GitHub.
 
 ## Terminology introduced
 
@@ -67,6 +67,6 @@ OpenG2P Registry is an open-source platform for building functional registries o
 
 - The page explicitly positions the Registry as DPI-grade shared infrastructure, not application-specific storage — this rationale is load-bearing for the entity page.
 - The Gen 2 vs. legacy Social Registry distinction is architecturally significant: FastAPI + metadata-driven vs. Odoo. Entity synthesis should flag that the old Social Registry pages (under `_archive/`) describe a deprecated system.
-- The repository location (`github.com/OpenG2P/registry-platform`) is stated as the "new home" — synthesis should verify this against `raw/repos/` manifest if that repo has been ingested.
+- The repository location ([`github.com/OpenG2P/registry-platform`](https://github.com/OpenG2P/registry-platform)) is stated as the "new home" — synthesis should verify this against `raw/repos/` manifest if that repo has been ingested.
 - The source does not describe internal data-model specifics or API surface details — those will come from deeper feature pages and the repo itself.
 - "Programme Register" is introduced in the capabilities table without definition; synthesis should look for a definition in `features/unified-registry-model.md`.

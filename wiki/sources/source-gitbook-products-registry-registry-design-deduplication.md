@@ -16,8 +16,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 9e496f513b2abe5929dda1869a30d630b11b34bf6bad1cf345da15e0245cf680
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/deduplication
+  - https://docs.openg2p.org/products/registry/registry/design/deduplication
 ---
 ## Origin
 

@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: c7225a142ce27aace1bd6113d65d0ccdf4735b61c384d5af4f5158f0bfd4783a
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/versions/1.0.0'
+  - https://docs.openg2p.org/products/open-agri-stack/versions/1.0.0
 external_refs:
   - kind: jira
     key: G2P-6022
@@ -51,7 +51,7 @@ OpenAgriStack 1.0.0 is the first production release of OpenG2P's agricultural da
 - UI extensibility is achieved without forking: each registry adds screens over a pinned Registry Platform, and deployments restyle the catalogue admin UI from their own repositories.
 - The commons stack ships as two Helm charts: `openg2p-commons-base` and `openg2p-commons-services`, both at 2.4.1.
 - Third-party dependencies include PostgreSQL 16.4, Keycloak 24.0.5, Redis 7.2.5, Kafka 3.7.1, Novu 3.19.0, MongoDB 6.0.10, Superset 4.0.1, ODK Central v2025.2.1, eSignet 1.4.1, WebSub 1.3.2, Artifactory 1.4.1-ES, MOSIP Mock Identity System 0.9.3, and Keymanager 1.2.1.0.
-- End-to-end testing uses `scripts/test_install.py` in the `open-agri-stack` repo, which sends a signed partner query for one farmer through every registry in a use case and verifies the signed response.
+- End-to-end testing uses [`scripts/test_install.py`](https://github.com/OpenG2P/open-agri-stack/blob/1.0.1/scripts/test_install.py) in the `open-agri-stack` repo, which sends a signed partner query for one farmer through every registry in a use case and verifies the signed response.
 - All modules are open source under Mozilla Public License 2.0.
 - Known issues at release: navigation to Crop Seasons from Registry Section broken (G2P-6022), Livestock Registry document upload broken (G2P-6023), activity register screens from widget-driven configuration incomplete (G2P-6031), and Composite console staff session token refresh rejected by Keycloak on the Exchange (G2P-6056; partner queries unaffected).
 - Postgres Init (1.2.0) publishes via its own workflow rather than the shared release pipeline.
@@ -105,3 +105,37 @@ OpenAgriStack 1.0.0 is the first production release of OpenG2P's agricultural da
 - Known issue G2P-6056 (Composite console staff token refresh) affects the Staff Portal experience on the Exchange but does not affect partner (machine-to-machine) queries; this is a behavioural nuance relevant to any entity page on the Composite or Staff Portal.
 - The QA testing report is noted as "to be added" in the Testing section — this is a gap in the release documentation.
 - Postgres Init and the notifications packages publish via their own pipelines rather than the shared OAS release pipeline, which may affect version tracking in automated tooling.
+
+## Links in the source
+
+- [farmer-registry @ 1.4.2](https://github.com/OpenG2P/farmer-registry/tree/1.4.2)
+- [crop-sown-registry @ 1.0.2](https://github.com/OpenG2P/crop-sown-registry/tree/1.0.2)
+- [live-stock-registry @ 1.0.2](https://github.com/OpenG2P/live-stock-registry/tree/1.0.2)
+- [agents-registry @ 1.0.2](https://github.com/OpenG2P/agents-registry/tree/1.0.2)
+- [open-agri-stack @ 1.0.1](https://github.com/OpenG2P/open-agri-stack/tree/1.0.1)
+- [commons @ 2.4.1](https://github.com/OpenG2P/commons/tree/2.4.1)
+- [registry-platform @ 1.3.2](https://github.com/OpenG2P/registry-platform/tree/1.3.2)
+- [iam @ 1.5.0](https://github.com/OpenG2P/iam/tree/1.5.0)
+- [staff-portal @ 1.3.0](https://github.com/OpenG2P/staff-portal/tree/1.3.0)
+- [consent-manager @ 1.1.0](https://github.com/OpenG2P/consent-manager/tree/1.1.0)
+- [partner-management @ 1.1.0](https://github.com/OpenG2P/partner-management/tree/1.1.0)
+- [audit-manager @ 1.3.1](https://github.com/OpenG2P/audit-manager/tree/1.3.1)
+- [master-data-service @ 1.2.0](https://github.com/OpenG2P/master-data-service/tree/1.2.0)
+- [awe @ 1.3.0](https://github.com/OpenG2P/awe/tree/1.3.0)
+- [id-generator @ 1.1.2](https://github.com/OpenG2P/id-generator/tree/1.1.2)
+- [registry-connector @ 1.1.0](https://github.com/OpenG2P/registry-connector/tree/1.1.0)
+- [verifiable-credentials @ 1.0.1](https://github.com/OpenG2P/verifiable-credentials/tree/1.0.1)
+- [keycloak-themes @ 4d49e41](https://github.com/OpenG2P/keycloak-themes/tree/4d49e41d6687af6e36b2589be900e10cec48d60a)
+- [1.2.0](https://github.com/OpenG2P/postgres-init/releases/tag/v1.2.0)
+- [postgres-init @ v1.2.0](https://github.com/OpenG2P/postgres-init/tree/v1.2.0)
+- [keycloak-init @ 1.3.0](https://github.com/OpenG2P/keycloak-init/tree/1.3.0)
+- [openg2p-fastapi-common @ 1.4.0](https://github.com/OpenG2P/openg2p-fastapi-common/tree/1.4.0)
+- [iam @ 1.5.0, iam-core](https://github.com/OpenG2P/iam/tree/1.5.0/iam-core)
+- [1.0.0](https://github.com/OpenG2P/notifications/releases/tag/1.0.0)
+- [notifications @ 1.0.0, connector](https://github.com/OpenG2P/notifications/tree/1.0.0/connector)
+- [notifications @ 1.0.0, client](https://github.com/OpenG2P/notifications/tree/1.0.0/client)
+- [registry-platform @ 1.3.1, ui/ui-widgets](https://github.com/OpenG2P/registry-platform/tree/1.3.1/ui/ui-widgets)
+- [openg2p-g2pconnect-common @ v2.0.0](https://github.com/OpenG2P/openg2p-g2pconnect-common/tree/v2.0.0)
+- [openg2p-data @ 1.0.0](https://github.com/OpenG2P/openg2p-data/tree/1.0.0)
+- [mock-id-system @ 1.0.0](https://github.com/OpenG2P/mock-id-system/tree/1.0.0)
+- [github.com/OpenG2P/open-agri-stack/issues](https://github.com/OpenG2P/open-agri-stack/issues)

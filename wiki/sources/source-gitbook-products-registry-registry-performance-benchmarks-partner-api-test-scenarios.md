@@ -20,8 +20,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 865e9e51398879eee8046e261ff74f9157cd5efbd32153e4296fad88d2c7f396
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/performance-benchmarks/partner-api/test-scenarios
+  - https://docs.openg2p.org/products/registry/registry/performance-benchmarks/partner-api/test-scenarios
 ---
 ## Origin
 

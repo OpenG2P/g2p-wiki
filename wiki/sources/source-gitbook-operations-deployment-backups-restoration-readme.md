@@ -19,7 +19,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 7b1c29e148b8162b51417183374b1aec7adc3d11a8abd918c2cc395e825c0d86
 source_urls:
-  - 'https://docs.openg2p.org/latest/operations/deployment/backups/restoration'
+  - https://docs.openg2p.org/operations/deployment/infrastructure-setup/backups/restoration
 ---
 ## Origin
 

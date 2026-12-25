@@ -16,7 +16,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: 6d136efdb4c15d9148bff8430113ae18bcf6331e2e6f908208c8603f148a40ab
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/g2p-bridge/tech-guides/geo-resolver'
+  - https://docs.openg2p.org/products/g2p-bridge/tech-guides/geo-resolver
 ---
 ## Origin
 

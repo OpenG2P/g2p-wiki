@@ -22,8 +22,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 5f9b353211d7f02d0c038f44abd2bb066fa802fd7d969677d029fe434031028d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/creating-a-new-service
+  - https://docs.openg2p.org/platform/platform-services/creating-a-new-service
 ---
 ## Origin
 

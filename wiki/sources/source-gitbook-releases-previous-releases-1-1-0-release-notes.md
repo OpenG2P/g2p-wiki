@@ -21,8 +21,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: dd00ad7d7ba4c91e9eb0d5e4a56035dd9feceec14792384cb4e381b2a679b97e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/releases/previous-releases/1.1.0/release-notes
+  - https://docs.openg2p.org/operations/deployment/previous-releases/1.1.0/release-notes
 external_refs:
   - kind: jira
     key: G2P-1011
@@ -110,3 +109,24 @@ OpenG2P 1.1.0 is a public benefits delivery platform built on Odoo 15.0, release
 - Known bugs (G2P-1060, G2P-1041) reveal design gaps in state lifecycle management: entitlement approval and application status are decoupled from actual payment dispatch in this version, and program deletion enforces no automated cleanup of configuration managers.
 - The test report is linked to an external Google Sheets document (`source-gdrive-sheet-1ifbrcoybotczyd-yqz-kcglzrxll4qnczmidh9xqs1a` if that sheet corresponds to the same tracker URL).
 - Build/deploy guide links in the source are broken (`/broken/pages/...`), so no authoritative deployment instructions are recoverable from this page alone.
+
+## Links in the source
+
+- [Reporting](https://github.com/OpenG2P/openg2p-reporting/tree/1.1.0)
+- [Voucher scan Android app](https://github.com/OpenG2P/openg2p-voucher-scanner-app/releases/tag/v0.5.0)
+- [Helm charts](https://github.com/OpenG2P/openg2p-helm/tree/1.1.0)
+- [Scripts](https://github.com/OpenG2P/openg2p-deployment/tree/1.1.0)
+- [OpenG2P/openg2p-program/tree/v1.1.0](https://github.com/OpenG2P/openg2p-program/tree/v1.1.0)
+- [OpenG2P/openg2p-registry/tree/v1.1.0](https://github.com/OpenG2P/openg2p-registry/tree/v1.1.0)
+- [OpenG2P/openg2p-self-service-portal/tree/v1.1.0](https://github.com/OpenG2P/openg2p-self-service-portal/tree/v1.1.0)
+- [OpenG2P/openg2p-auth/tree/v1.1.0](https://github.com/OpenG2P/openg2p-auth/tree/v1.1.0)
+- [OpenG2P/openg2p-theme/tree/v1.1.0](https://github.com/OpenG2P/openg2p-theme/tree/v1.1.0)
+- [OpenG2P/openg2p-notifications/tree/v1.1.0](https://github.com/OpenG2P/openg2p-notifications/tree/v1.1.0)
+- [OpenG2P/openg2p-documents/tree/v1.1.0](https://github.com/OpenG2P/openg2p-documents/tree/v1.1.0)
+- [OpenG2P/odoo-json-field/tree/v1.1.0](https://github.com/OpenG2P/odoo-json-field/tree/v1.1.0)
+- [OpenG2P/openg2p-mts/tree/v1.1.0](https://github.com/OpenG2P/openg2p-mts/tree/v1.1.0)
+- [OpenG2P/openg2p-security/tree/v1.1.0](https://github.com/OpenG2P/openg2p-security/tree/v1.1.0)
+- [OpenG2P/openg2p-packaging](https://github.com/OpenG2P/openg2p-packaging)
+- [OpenG2P/openg2p-helm/tree/v1.1.0](https://github.com/OpenG2P/openg2p-helm/tree/v1.1.0)
+- [OpenG2P/openg2p-deployment/tree/v1.1.0](https://github.com/OpenG2P/openg2p-deployment/tree/v1.1.0)
+- [OpenG2P/openg2p-reporting/tree/v1.1.0](https://github.com/OpenG2P/openg2p-reporting/tree/v1.1.0)

@@ -20,8 +20,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: b6e86054b558871aca58b9704910dfb759a29483cf721118aa07686d5da28c05
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/deployment-guide/add-node/aws-provisioning
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/add-node/aws-provisioning
 ---
 ## Origin
 
@@ -29,11 +28,11 @@ GitBook page at `gitbook/operations/deployment/deployment-guide/add-node/aws-pro
 
 ## Summary
 
-This source documents an optional AWS EC2 provisioning script (`automation/add-node/aws/`) that creates a single Ubuntu 24.04 LTS instance in an existing VPC as a preparatory step before joining a new node to an OpenG2P RKE2 cluster. The provisioner is entirely separate from the cluster-join workflow: it only creates the VM and writes a `provision-output.yaml` handoff file consumed by the main `openg2p-add-node.sh` script. Users who already have a VM (on-prem or pre-existing EC2) skip this step entirely. The script supports interactive menus for placement/key/sizing selection, a `--dry-run` mode, a `--force` mode to replace failed launches, and a companion destroy script. All resources are tagged with `ManagedBy=openg2p-aws-add-node` to distinguish them from cluster-level infrastructure.
+This source documents an optional AWS EC2 provisioning script ([`automation/add-node/aws/`](https://github.com/OpenG2P/openg2p-deployment/tree/main/automation/add-node/aws)) that creates a single Ubuntu 24.04 LTS instance in an existing VPC as a preparatory step before joining a new node to an OpenG2P RKE2 cluster. The provisioner is entirely separate from the cluster-join workflow: it only creates the VM and writes a `provision-output.yaml` handoff file consumed by the main `openg2p-add-node.sh` script. Users who already have a VM (on-prem or pre-existing EC2) skip this step entirely. The script supports interactive menus for placement/key/sizing selection, a `--dry-run` mode, a `--force` mode to replace failed launches, and a companion destroy script. All resources are tagged with `ManagedBy=openg2p-aws-add-node` to distinguish them from cluster-level infrastructure.
 
 ## Key claims
 
-- The provisioner lives at `automation/add-node/aws/` in the `openg2p-deployment` repository.
+- The provisioner lives at [`automation/add-node/aws/`](https://github.com/OpenG2P/openg2p-deployment/tree/main/automation/add-node/aws) in the `openg2p-deployment` repository.
 - It creates exactly one EC2 instance (Ubuntu 24.04 LTS, gp3 encrypted root volume) and writes `provision-output.yaml`; it never creates VPCs, subnets, security groups, or Elastic IPs.
 - Default instance size is `t3a.2xlarge` (8 vCPU, 32 GB RAM) with a 128 GiB gp3 root disk.
 - Resources are tagged `Project=<project>` and `ManagedBy=openg2p-aws-add-node`; `--force` only touches instances with the add-node managed-by tag, not general cluster instances.

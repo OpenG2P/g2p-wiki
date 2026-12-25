@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 7c797d639bb4f6886c233048a93ef6517ae53833ecaa73f41ecce5583f4a844e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/master-data-service/consumers
+  - https://docs.openg2p.org/platform/platform-services/master-data-service/consumers
 ---
 ## Origin
 

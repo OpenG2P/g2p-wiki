@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: dc9d36830ad514e5d52134de128dbd480e01c6c14a8eb6faf9c7d7b047f4a2c1
 source_urls:
-  - 'https://docs.openg2p.org/latest/consent-management/design/security-and-trust'
+  - https://docs.openg2p.org/platform/platform-services/consent-management/design/security-and-trust
 ---
 ## Origin
 

@@ -17,8 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 0468c08d6ff9eeaf1756c8aff976739396bdb0aa3d8e7a9221bb789b8a6ba930
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/design-specifications/example-bank
+  - https://docs.openg2p.org/products/g2p-bridge/design-specifications/example-bank
 ---
 ## Origin
 

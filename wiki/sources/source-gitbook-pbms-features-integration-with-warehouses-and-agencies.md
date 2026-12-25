@@ -16,8 +16,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: needs-review
 source_hash: 81926f5f7fcd06c088e116b89860ad3d97439133a5168433d62cf5206bf3a317
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/features/integration-with-warehouses-and-agencies
+  - https://docs.openg2p.org/products/pbms/features/integration-with-warehouses-and-agencies
 ---
 ## Origin
 

@@ -19,8 +19,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 73ae639f98d66de53f0d2dfdee592255e27f7a07e3f8216e9e9b39a796b9bad9
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/g2p-bridge/development/developer-install/installing-openg2p-bridge-on-linux
+  - https://docs.openg2p.org/products/g2p-bridge/development/developer-install/installing-openg2p-bridge-on-linux
 ---
 ## Origin
 
@@ -65,3 +64,7 @@ This guide describes how to install and run G2P Bridge on a Linux developer mach
 - The guide is Linux-specific (Ubuntu/Debian `apt`); separate guides may exist for other OSes.
 - The `G2P_BRIDGE_CELERY_BEAT_PROCESS_FUTURE_DISBURSEMENT_SCHEDULES=true` env var in Celery Beat suggests a feature flag controlling whether future-dated disbursement schedules are processed — worth surfacing in entity/concept pages covering the disbursement lifecycle.
 - Bank-specific URL env vars (`*_EXAMPLE_BANK`) suggest a pluggable bank-connector pattern where each bank gets its own set of funds-check/block/disbursement URLs; the `extensions/bank-connectors` package likely defines the connector interface.
+
+## Links in the source
+
+- [OpenG2P/g2p-bridge](https://github.com/OpenG2P/g2p-bridge)

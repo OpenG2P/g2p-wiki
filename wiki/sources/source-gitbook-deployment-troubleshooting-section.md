@@ -14,7 +14,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: needs-review
 source_hash: b435cd06fadd8c192cf84d65a39250983098638487cabece34dcbd49c08ab13d
 source_urls:
-  - 'https://docs.openg2p.org/latest/deployment/troubleshooting-section'
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/troubleshooting-section
 ---
 ## Origin
 

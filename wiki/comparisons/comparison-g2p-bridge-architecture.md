@@ -12,6 +12,13 @@ related:
   - concept-openg2p-deployment
   - concept-openg2p-stack
   - concept-disbursement-lifecycle
+  - source-gitbook-g2p-bridge-readme
+  - source-gitbook-g2p-bridge-features-readme
+  - source-gitbook-g2p-bridge-deployment-helm-charts
+  - source-gitbook-g2p-bridge-deployment-onboarding-partners
+  - source-gitbook-g2p-bridge-deployment-partner-signing-key
+  - source-gitbook-g2p-bridge-development-technology-stack
+  - source-gitbook-g2p-bridge-versions
 tags:
   - bridge
   - connectors
@@ -21,16 +28,16 @@ tags:
   - bank
   - payment
 created: 2026-09-13T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
     https://github.com/OpenG2P/g2p-bridge-connectors/blob/2ff7e8ba2f3d1f7e15ca37c482383ba2e256d64b/README.md
-cross_input_hash: 28eb4982a1c3cff58098816cfba6447a8c7a9cdd4675c1f55b0c10c30f3126d7
+cross_input_hash: 50a627e5768c3bf765c91e3a5b2cd14dfe9fe376335089225833998ecd24a6eb
 ---
 ## Purpose
 
-This page answers: how do G2P Bridge core and G2P Bridge Connectors divide responsibilities, and how does a deployer customise a Bridge deployment for a national bank or local SPAR without forking the versioned platform? Note: entity-g2p-bridge was not in this synthesis batch; the core-side description draws on the existing entity page and gitbook source summaries.
+This page answers: how do G2P Bridge core and G2P Bridge Connectors divide responsibilities, and how does a deployer customise a Bridge deployment for a national bank or local SPAR without forking the versioned platform? The core-side description draws on existing entity page and gitbook source summaries; entity-g2p-bridge was not in this synthesis batch.
 
 ## Cluster
 
@@ -42,7 +49,7 @@ This page answers: how do G2P Bridge core and G2P Bridge Connectors divide respo
 The Bridge core defines connector interfaces as abstract Python base classes. `g2p-bridge-connectors` ships six reference implementations packaged as separate Python wheels. The Celery worker image is the integration point: a standard Bridge Celery image is extended per deployment with chosen connector packages installed via pip. Active implementations are selected by environment variable (dotted class path, e.g. `BANK_CONNECTOR_IMPLS={"EXAMPLE_BANK": "openg2p_g2p_bridge_connectors.bank.ExampleBankConnector"}`), not by code changes. Custom connectors depend only on the interface package from this repo, not on Bridge core.
 
 ```
-PBMS  →  Bridge Partner API  (programme JWT auth)
+PBMS  →  Bridge Partner API  (programme JWT + JWS signature auth)
                 ↓
         Bridge Celery Beat   (scheduler)
                 ↓
@@ -68,14 +75,19 @@ Registering a new implementation is purely additive — no code changes to core 
 |---|---|---|
 | **Versioning** | Stable tagged releases; adopters consume by Docker tag | Reference implementations; adopters fork or write derived packages |
 | **Extension model** | Not forked | Derived Docker image: `pip install <custom-connector>` atop the standard Celery image |
-| **Source location** | `g2p-bridge` monorepo (consolidated from previously separate repos) | `g2p-bridge-connectors` sister repo |
+| **Source location** | `g2p-bridge` monorepo | `g2p-bridge-connectors` sister repo |
 | **Deployment unit** | Three processes: Bridge API, Celery Beat, Celery Worker | Installed into Celery Worker image only |
 | **Config surface** | `values.yaml`: envelope/disbursement config, auth, DB, Redis | Environment variables: dotted class paths per connector type |
 | **Auth model** | Partner API: `JWTSignatureValidator`; Bene Portal: `AuthFactory` user auth | No auth — internal Celery task calls only |
 | **PyPI publication** | Not published | Not published |
+| **Statefulness** | Owns all disbursement lifecycle tables | Stateless translators; DTOs are the wire format; no tables |
 
 ## Open questions
 
-- The `SPARMapper` connector is the reference SPAR integration. Can a deployer swap in a custom mapper that calls a national ID registry instead of SPAR? The `MapperInterface` interface contract suggests yes, but the implications for the Bridge's signing keypair configuration are not documented in the connectors README alone.
-- The `GeoResolver` dispatches by target registry (e.g., `FarmerGeoResolverImpl` for Farmer Registry). How is geo resolution used downstream in the disbursement flow — does it affect bank routing, agency assignment, or reporting only?
-- The `WarehouseAllocator` and `AgencyAllocator` reference implementations exist but their integration points within the disbursement Celery tasks require reading the Bridge core task implementations to understand fully.
+- **Custom mapper replacing SPAR**: The `SPARMapper` connector is the reference SPAR integration. The `MapperInterface` abstract base class exists specifically to allow a deployer to substitute a different ID-to-account resolution service (e.g., a national ID registry or a custom account mapper) without touching Bridge core. Whether any production deployment has done so is not visible in the source materials.
+
+- **Multiple mapper implementations**: The mapper connector uses the single-impl dispatch pattern — only one configured implementation handles all calls. It is unclear whether the Bridge supports simultaneous use of two ID-to-account resolution services (e.g., SPAR for one programme, a national mapper for another) within a single Celery worker, or whether this would require separate Bridge deployments.
+
+- **Connector versioning contract**: The interfaces are defined in this repo and consumed by both the reference implementations and custom connector packages. The source materials do not specify whether breaking changes to an interface require a major version bump or simply a simultaneous update to all known consumers. The Python-wheel-based distribution means there is no formal published contract analogous to a versioned API spec.
+
+- **Geo resolver target registry configuration**: The `GeoResolver` uses the keyed dispatch pattern with `target registry` as the key. The source materials show `FarmerGeoResolverImpl` as the reference. How the target-registry key maps to a specific geo resolver implementation — and whether a deployment with no Farmer Registry would configure a no-op implementation or simply omit the env var — is not documented in the available sources.

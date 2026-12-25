@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: bd5cae6a97e026a7c7d22d993f6c04ca771400fe97d68e772402c096c5900682
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/partner-management/api-reference
+  - https://docs.openg2p.org/platform/platform-services/partner-management/api-reference
 ---
 ## Origin
 

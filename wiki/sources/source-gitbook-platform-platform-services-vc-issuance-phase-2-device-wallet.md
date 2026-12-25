@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: c792c3858303da06ab9bd354d15b9386f0e4fd379f1a4303cbe83fe25620c2ee
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/phase-2-device-wallet
+  - https://docs.openg2p.org/platform/platform-services/vc-issuance/phase-2-device-wallet
 ---
 ## Origin
 

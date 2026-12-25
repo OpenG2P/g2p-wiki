@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 33ff541887c25a5e9f86e5491ff11f9d50ab00afed070d60a0cf4cd1b330c22b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/design-specifications/connectors-and-extensibility
+  - https://docs.openg2p.org/products/g2p-bridge/design-specifications/connectors-and-extensibility
 ---
 ## Origin
 
@@ -68,3 +67,8 @@ The G2P Bridge achieves deployment-specific variation through a two-repo split: 
 - The source is clear and internally consistent; no contradictions detected.
 - The `G2P_BRIDGE_GEO_RESOLVER_IMPLS` default (`{"farmer": "…FarmerGeoResolverImpl"}`) suggests the in-kind path is currently scoped to a farmer/agricultural programme — worth flagging as a domain assumption in the entity page.
 - Connector selection is described as needing "no code edit — not in core, not even in the connectors repo" when adding a new implementation, which is a strong extensibility claim worth surfacing in the entity rationale.
+
+## Links in the source
+
+- [g2p-bridge](https://github.com/OpenG2P/g2p-bridge)
+- [g2p-bridge-connectors](https://github.com/OpenG2P/g2p-bridge-connectors)

@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_hash: f86cee1a58055093fdcaabf1864ed2169698bc676fc6612b42896520498ce95b
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/features/verification-workflows'
+  - https://docs.openg2p.org/products/pbms/features/verification-workflows
 ---
 ## Origin
 

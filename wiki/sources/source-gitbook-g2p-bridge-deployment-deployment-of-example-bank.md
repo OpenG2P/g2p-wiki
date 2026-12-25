@@ -21,8 +21,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 41c86919698934897425cf9624ece3fda1c9f2a2991e6fb736cbe5b842504a70
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/g2p-bridge/deployment/deployment-of-example-bank
+  - https://docs.openg2p.org/products/g2p-bridge/deployment/deployment-of-example-bank
 ---
 ## Origin
 

@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: ed1769a104fa39c2178efe807649e6561e0f1c11a7c2a746c5a5e2eba64720f2
 source_urls:
-  - 'https://docs.openg2p.org/latest/consent-management/api/subject-api'
+  - https://docs.openg2p.org/platform/platform-services/consent-management/api/subject-api
 ---
 ## Origin
 

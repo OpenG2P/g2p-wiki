@@ -19,8 +19,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: dcf91a9a137f890ce769c3eea6bdb2daa3f9ef54bc76adc0696c074dc395232f
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/how-to/client-role-rule
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/how-to/client-role-rule
 ---
 ## Origin
 

@@ -60,7 +60,7 @@ Two registers in one deployment:
 
 The assignment relationship (agent → geographic area and service point) references entities managed elsewhere, not stored in this registry's tables. Version history of every agent record change is preserved by AWE's change-request log rather than by versioned rows in this database.
 
-See `raw/repos/agents-registry/helm/openg2p-agents-registry/app-readme.md` for the domain vocabulary, and the openg2p-registry platform's migration files for the actual schema.
+See [`raw/repos/agents-registry/helm/openg2p-agents-registry/app-readme.md`](https://github.com/OpenG2P/agents-registry/blob/develop/helm/openg2p-agents-registry/app-readme.md) for the domain vocabulary, and the openg2p-registry platform's migration files for the actual schema.
 
 ## Rationale
 
@@ -108,11 +108,11 @@ A single Helm release deploys: staff API, partner API, Registry Connector, Celer
 
 The chart owns no Kubernetes templates — all manifests are rendered by the openg2p-registry subchart. This repository contributes five custom image repositories (`-staff-api`, `-partner-api`, `-celery`, `-db-seed`, `-agent-portal-api`) plus optional `-staff-ui`, `-agent-portal-ui`, and `-agent-portal-api` UI images; an 8-digit Agent ID pool; the agriculture domain Master Data configuration; and the SVG credential card artwork shipped as a ConfigMap.
 
-See `raw/repos/agents-registry/helm/openg2p-agents-registry/values.yaml` for the full configuration surface.
+See [`raw/repos/agents-registry/helm/openg2p-agents-registry/values.yaml`](https://github.com/OpenG2P/agents-registry/blob/develop/helm/openg2p-agents-registry/values.yaml) for the full configuration surface.
 
 ## Where to read deeper
 
-- `raw/repos/agents-registry/helm/openg2p-agents-registry/Chart.yaml` — dependency declaration and the thin-package architecture note
-- `raw/repos/agents-registry/helm/openg2p-agents-registry/values.yaml` — full config overlay: images, ID pool, consent flags, portal switches, VC prerequisites, sample data toggles
-- `raw/repos/agents-registry/helm/openg2p-agents-registry/app-readme.md` — domain vocabulary: what an Agent record and AgentTraining record contain
-- `raw/repos/agents-registry/helm/openg2p-agents-registry/files/pdf-templates/agent-card.svg` — VC credential card template with all claim placeholders and their source (agent_vc_view)
+- [`raw/repos/agents-registry/helm/openg2p-agents-registry/Chart.yaml`](https://github.com/OpenG2P/agents-registry/blob/develop/helm/openg2p-agents-registry/Chart.yaml) — dependency declaration and the thin-package architecture note
+- [`raw/repos/agents-registry/helm/openg2p-agents-registry/values.yaml`](https://github.com/OpenG2P/agents-registry/blob/develop/helm/openg2p-agents-registry/values.yaml) — full config overlay: images, ID pool, consent flags, portal switches, VC prerequisites, sample data toggles
+- [`raw/repos/agents-registry/helm/openg2p-agents-registry/app-readme.md`](https://github.com/OpenG2P/agents-registry/blob/develop/helm/openg2p-agents-registry/app-readme.md) — domain vocabulary: what an Agent record and AgentTraining record contain
+- [`raw/repos/agents-registry/helm/openg2p-agents-registry/files/pdf-templates/agent-card.svg`](https://github.com/OpenG2P/agents-registry/blob/develop/helm/openg2p-agents-registry/files/pdf-templates/agent-card.svg) — VC credential card template with all claim placeholders and their source (agent_vc_view)

@@ -17,11 +17,11 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 492e16a453e4b88c5e3fc8e412289e8c748d0d0222ee38cc4b0c951b1038e2ee
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/farmer-registry'
+  - https://docs.openg2p.org/products/registry/farmer-registry
 ---
 ## Origin
 
-GitBook page at `products/registry/farmer-registry/README.md`, sourced from the `openg2p-documentation` repository; the canonical code lives at `github.com/OpenG2P/farmer-registry`.
+GitBook page at `products/registry/farmer-registry/README.md`, sourced from the `openg2p-documentation` repository; the canonical code lives at [`github.com/OpenG2P/farmer-registry`](https://github.com/OpenG2P/farmer-registry).
 
 ## Summary
 
@@ -80,3 +80,9 @@ Farmer Registry is a thin domain extension of the OpenG2P Registry Platform, add
 - The chart's CronJob for view refresh introduces a reporting lag (up to one hour); operators should be aware of this when interpreting dashboards post-registration.
 - The source says the Agent Portal and VC issuance are "off by default on the bare platform" and activated by this registry — a configuration boundary worth noting in the platform entity page.
 - Sample data numbering convention (`ETH-IND-0007` → `FR-0007`) is shared with Crop Sown Registry by design; this coordination is implicit and not enforced by any shared library.
+
+## Links in the source
+
+- [farmer-extension](https://github.com/OpenG2P/farmer-registry/tree/develop/farmer-extension)
+- [registry platform models](https://github.com/OpenG2P/registry-platform/tree/develop/core/openg2p-registry-core/src/openg2p_registry_core/models)
+- [score_compute/services/poverty.py](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/score_compute/services/poverty.py)

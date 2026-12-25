@@ -18,7 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: b9b83e858c4f6831182bb2741d0eba90a2292112074abbab21a00cafca1f2aa0
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/deployment/production'
+  - https://docs.openg2p.org/products/open-agri-stack/deployment/production
 ---
 ## Origin
 

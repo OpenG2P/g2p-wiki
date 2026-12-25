@@ -15,8 +15,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: cd7f9d0868e8985fe6a67a04ac55c4720b21b56882469f926e05655733b4e487
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/architecture/security-architecture/partner-apis
+  - https://docs.openg2p.org/platform/architecture/security-architecture/partner-apis
 ---
 ## Origin
 

@@ -20,8 +20,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 209c8d82f7d6f87bf85be4c8a29e791b1e901326f005aa25f0bbb424327f3068
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/features/multi-level-approval-workflow
+  - https://docs.openg2p.org/products/registry/registry/features/multi-level-approval-workflow
 ---
 ## Origin
 

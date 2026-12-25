@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: ea5ce1940e852de8cebe4222ae7bb293dbf7fc1b12aa18e4bae1979bd4637175
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/master-data-service/deployment
+  - https://docs.openg2p.org/platform/platform-services/master-data-service/deployment
 ---
 ## Origin
 
@@ -27,7 +26,7 @@ GitBook page at `gitbook/platform/platform-services/master-data-service/deployme
 
 ## Summary
 
-The Master Data Service (MDS) is never deployed standalone; it ships inside the `commons-services` umbrella Helm chart (`github.com/OpenG2P/commons`), and version updates to MDS only take effect when the pinned version in `commons-services` is changed. Each deployment is seeded with exactly one country pack — there is no country field on the data itself, so a second country requires a second deployment. Install-time configuration controls what data is loaded (codelists, geography, sample people), how publication approval works (direct permission check vs. AWE), and whether a public DCAT/SKOS catalogue endpoint is exposed. Boundary files (GeoJSON) are stored in the commons S3 object store; the database holds only the S3 key. Approval-workflow integration with AWE is on by default in Commons Services and requires assigning the Keycloak client role `MASTER_DATA_APPROVER` before any draft can be approved.
+The Master Data Service (MDS) is never deployed standalone; it ships inside the `commons-services` umbrella Helm chart ([`github.com/OpenG2P/commons`](https://github.com/OpenG2P/commons)), and version updates to MDS only take effect when the pinned version in `commons-services` is changed. Each deployment is seeded with exactly one country pack — there is no country field on the data itself, so a second country requires a second deployment. Install-time configuration controls what data is loaded (codelists, geography, sample people), how publication approval works (direct permission check vs. AWE), and whether a public DCAT/SKOS catalogue endpoint is exposed. Boundary files (GeoJSON) are stored in the commons S3 object store; the database holds only the S3 key. Approval-workflow integration with AWE is on by default in Commons Services and requires assigning the Keycloak client role `MASTER_DATA_APPROVER` before any draft can be approved.
 
 ## Key claims
 
@@ -77,3 +76,8 @@ The Master Data Service (MDS) is never deployed standalone; it ships inside the 
 - The `iamRegister.runAsHook` behavioural difference between the standalone MDS chart (`true`) and `commons-services` (`false`) is subtle and could confuse operators upgrading from standalone to commons-services — worth flagging in the entity page.
 - The public catalogue's default-internal-only exposure (despite being "on" in Commons Services) is a potential operator surprise; it belongs in a "common pitfalls" or deployment notes section.
 - No contradiction with other known sources detected; confidence is high throughout.
+
+## Links in the source
+
+- [MDS repository](https://github.com/OpenG2P/master-data-service/tree/develop/deployments/charts/openg2p-master-data)
+- [openg2p-data](https://github.com/OpenG2P/openg2p-data)

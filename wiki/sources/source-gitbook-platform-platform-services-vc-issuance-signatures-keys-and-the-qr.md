@@ -21,8 +21,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: f7a52db108e08df2bb8572284e16e1d9b3a8613ad29e8a8c5c9dac1f2b17c763
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/signatures-keys-and-the-qr
+  - https://docs.openg2p.org/platform/platform-services/vc-issuance/signatures-keys-and-the-qr
 ---
 ## Origin
 

@@ -17,8 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_hash: d1db653891087f28f77ab0763cde47f45c83b2487686e50c3fd45d993bd2e6c1
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/features/funds-management
+  - https://docs.openg2p.org/products/g2p-bridge/features/funds-management
 ---
 ## Origin
 

@@ -171,12 +171,12 @@ Point at `helm/openg2p-disability-registry/` for the chart; `docker/` for the fi
 
 ## Where to read deeper
 
-- `raw/repos/disability-registry/README.md` — purpose, design decisions, three failure modes, working-on-it commands
-- `raw/repos/disability-registry/helm/openg2p-disability-registry/Chart.yaml` — platform pin version, alias, Rancher catalog annotations
-- `raw/repos/disability-registry/helm/openg2p-disability-registry/values.yaml` — full overlay: DCI expression allow-list, image references, ID pool config, analytics settings
-- `raw/repos/disability-registry/helm/openg2p-disability-registry/app-readme.md` — production values set, analytics component descriptions, dashboard rebuild instructions
-- `raw/repos/disability-registry/helm/openg2p-disability-registry/templates/analytics-jobs.yaml` — hook chain ordering, rationale for no bulk-sample job, geography sourcing from MDS
-- `raw/repos/disability-registry/helm/openg2p-disability-registry/templates/reporting-views-refresh.yaml` — CronJob design, `pg_depend`-based dependency-order refresh algorithm, counts-vs-lock tradeoff
+- [`raw/repos/disability-registry/README.md`](https://github.com/OpenG2P/disability-registry/blob/develop/README.md) — purpose, design decisions, three failure modes, working-on-it commands
+- [`raw/repos/disability-registry/helm/openg2p-disability-registry/Chart.yaml`](https://github.com/OpenG2P/disability-registry/blob/develop/helm/openg2p-disability-registry/Chart.yaml) — platform pin version, alias, Rancher catalog annotations
+- [`raw/repos/disability-registry/helm/openg2p-disability-registry/values.yaml`](https://github.com/OpenG2P/disability-registry/blob/develop/helm/openg2p-disability-registry/values.yaml) — full overlay: DCI expression allow-list, image references, ID pool config, analytics settings
+- [`raw/repos/disability-registry/helm/openg2p-disability-registry/app-readme.md`](https://github.com/OpenG2P/disability-registry/blob/develop/helm/openg2p-disability-registry/app-readme.md) — production values set, analytics component descriptions, dashboard rebuild instructions
+- [`raw/repos/disability-registry/helm/openg2p-disability-registry/templates/analytics-jobs.yaml`](https://github.com/OpenG2P/disability-registry/blob/develop/helm/openg2p-disability-registry/templates/analytics-jobs.yaml) — hook chain ordering, rationale for no bulk-sample job, geography sourcing from MDS
+- [`raw/repos/disability-registry/helm/openg2p-disability-registry/templates/reporting-views-refresh.yaml`](https://github.com/OpenG2P/disability-registry/blob/develop/helm/openg2p-disability-registry/templates/reporting-views-refresh.yaml) — CronJob design, `pg_depend`-based dependency-order refresh algorithm, counts-vs-lock tradeoff
 - `raw/repos/disability-registry/helm/openg2p-disability-registry/files/maps/sources/` — reporting SQL with inline rationale for counts-vs-rates design and domain-breakdown query
 - `disability-extension/src/.../register_domain/models/dci_crosswalk.py` — SPDCI code-list tables (not in structural file set; located inside the Python extension package)
 - `disability-extension/src/.../templates/` — inbound and outbound DCI Jinja templates

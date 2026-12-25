@@ -18,8 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 2660bc48b39174c573158110329168d55cf59139e5d119cf9c2e6048e4c2ae30
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/features/reconciliation-with-warehouses-and-agencies
+  - https://docs.openg2p.org/products/pbms/features/reconciliation-with-warehouses-and-agencies
 ---
 ## Origin
 

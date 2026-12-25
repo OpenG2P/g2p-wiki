@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 71b4ea9addbd59d7368e9c134c7cce267b34bf0b0b95f77e2d06c2aa7efbb0cf
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/audit-manager/functional-specifications
+  - https://docs.openg2p.org/platform/platform-services/audit-manager/functional-specifications
 ---
 ## Origin
 

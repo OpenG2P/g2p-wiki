@@ -18,8 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 44f3429e91d2b3996ae57df062fa8d109d75073548cf17e199434e2814b52357
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/g2p-bridge/deployment/domain-names-and-certificates
+  - https://docs.openg2p.org/products/g2p-bridge/deployment/domain-names-and-certificates
 ---
 ## Origin
 

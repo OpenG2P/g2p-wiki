@@ -15,7 +15,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: 44125e43ed9f095ac94d42849ebc9c71a120ee28f51df4c2af91ed9e301b9ae3
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/development'
+  - https://docs.openg2p.org/products/spar/development
 ---
 ## Origin
 

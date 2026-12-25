@@ -6,72 +6,83 @@ sources:
   - gitbook/products/registry/agents-registry/README.md
 related: []
 tags:
-  - agents-registry
   - registry
-  - extension-agents
+  - agents
   - agriculture
+  - extension-agents
+  - activity-register
   - verifiable-credentials
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: 02b219d99268e35fa12281caa4b43b2093ff229b1be19df8cadff7024c9fef91
+source_hash: 4e8a08dae53294b73044943c248e160a3de6bf38b3f4d682db6353cfcf5124c7
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/agents-registry'
+  - 'https://docs.openg2p.org/products/registry/agents-registry'
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/agents-registry/README.md`, sourced from the OpenG2P documentation for the Agents Registry product (GitHub: `OpenG2P/agents-registry`).
+GitBook documentation page at `gitbook/products/registry/agents-registry/README.md`, sourced from the OpenG2P documentation repository. Corresponds to the GitHub repository [github.com/OpenG2P/agents-registry](https://github.com/OpenG2P/agents-registry).
 
 ## Summary
 
-The OpenG2P Agents Registry is a reference registry that tracks the agents who serve farmers — extension agents, development agents, and animal health workers — including their employment, current assignment, qualifications, and training history. It is built as a thin extension of the OpenG2P Registry Platform and ships two registers: an entity register (Agent) and an activity register (AgentTraining). Every change to an agent record is a change request approved through AWE, creating an audit trail of all postings, promotions, and status changes. Trainings can be recorded manually via the staff portal or pushed through the partner API by an external learning platform. The registry does not share data with external partners and has consent enforcement switched off; the partner API is deployed only for data ingestion, not data sharing.
+The OpenG2P Agents Registry is a reference registry for agents who serve farmers — extension agents, development agents, and animal health workers. It is built as a thin extension of the OpenG2P Registry Platform, combining an entity register (Agent) and an activity register (AgentTraining). The registry tracks each agent's identity, employment, current assignment, service status, specializations, qualifications, and training/certification history. All changes to agent records are managed as change requests approved through AWE. The registry is designed to be generic and country-customisable, with every coded field backed by a Master Data list. It does not share data with external partners, is not linked to farmer records at the data level, and optionally issues verifiable credentials to active agents.
 
 ## Key claims
 
-- The Agents Registry keeps an **Agent** entity register (identity, employment, current assignment, service status, specializations, qualifications) and an **AgentTraining** activity register (trainings completed and certifications awarded).
-- Specializations and qualifications are **not separate registers**; they are list sections of the agent record, stored in child tables (`AgentSpecialization`, `AgentQualification`) with platform purpose `TABLE`.
-- The current assignment is held as a single value on the record — not a list of postings; each transfer overwrites it, and version history preserves the full posting sequence.
-- Agent IDs are eight digits with no prefix, generated from pool `agent` on approval of the registration change request; length and prefix are customisable.
-- National IDs are **not verified** against an external system by default; the platform deduplication flags likely duplicates on national ID, name, and date of birth.
-- Every change to an agent (onboarding, transfer, promotion, leave, retirement) is a change request approved in AWE — there is no direct-edit path.
-- Trainings arrive through two channels: staff portal batch entry and signed partner API calls (`/partner/activity/append_activities`, `/partner/activity/correct_activities`).
-- The registry can issue a verifiable credential (ID card with signed QR) to active agents; the feature is **off by default** and requires eSignet authentication.
-- The registry has **no partner search output**, no data scopes, and consent enforcement is off — no agent data flows to banks, insurers, or OAN services.
-- The relationship between agents and the farmers they serve is **not stored** in the registry; it is derived at query time by joining the agent's assigned area with the farmer's location in the Farmer Registry.
-- The `agents-registry` repository packages five backend images and two UI images, each built `FROM` the matching platform image plus the `agents-extension` package.
-- Reporting is provided through three SQL views (`agents_rpt_agent`, `agents_rpt_agents_by_area`, `agents_rpt_training`) designed for Superset or Insights, with geography levels read positionally so they work for any country hierarchy.
+- The Agents Registry is a **reference registry** — it holds the authoritative record of agents, not a transactional or service-delivery record.
+- It is built on the OpenG2P Registry Platform, the same base used by the Farmer Registry and Crop Sown Registry.
+- Two registers exist: **Agent** (entity register) and **AgentTraining** (activity register). Specializations and qualifications are list sections on the Agent record, not separate registers, though they have their own tables (`AgentSpecialization`, `AgentQualification`) defined as `TABLE`-purpose children of Agent.
+- Agent ID is generated from pool `agent` on approval of registration — eight digits, no prefix by default (e.g. `48207193`); configurable per country.
+- National ID is a plain field, not verified against a national ID system by default, but deduplication flags likely duplicates on national ID, name, and date of birth.
+- **Current assignment is held directly on the agent record** (not as a posting history list); each transfer replaces it, and the platform's version history preserves prior values.
+- Every change to an agent — registration, transfer, promotion, leave, retirement — is a **change request** approved through AWE. The version history is the audit trail.
+- AgentTraining activities are **append-only**; corrections are a supersede or void with reason. Verification is off by default.
+- Trainings can be recorded via the staff portal (single or batch) or via the signed partner API (`/partner/activity/append_activities`, `/partner/activity/correct_activities`). Partner messages are idempotent.
+- The registry exposes **no partner search output** and has no data scopes; consent enforcement is off. The partner API accepts data in only.
+- Verifiable credentials (agent ID card with signed QR) are supported but **off by default**; only active, in-service agents qualify; credentials are issued through the Agent Portal (a separate Keycloak realm).
+- The relationship between agents and farmers is **not stored** in the registry; it is derived at query time from the agent's assigned area and the farmer's location in the Farmer Registry.
+- The `agents-registry` repo packages five backend images and two UI images, each a `FROM` of the corresponding platform image plus the extension. The chart is a values overlay over the platform's `openg2p-registry` chart.
+- Register definitions, sections, tabs, intake form, search configuration, approval bindings, activity types, and indicators are all declared in a single script ([`agents_definitions.py`](https://github.com/OpenG2P/agents-registry/blob/develop/scripts/agents_definitions.py)), from which seed SQL is generated. CI verifies the two match.
+- Three reporting views are defined (`agents_rpt_agent`, `agents_rpt_agents_by_area`, `agents_rpt_training`), designed to work for any country's geography hierarchy.
+- Dashboards and "areas with no active agent" reports are explicitly noted as **not yet built**.
 
 ## Terminology introduced
 
-- **Agents Registry** — the OpenG2P reference registry for agents who serve farmers; not to be confused with the Registry Platform it is built on.
-- **AgentTraining** — the activity register for trainings and certifications, used as the register name in definitions and API payloads.
-- **Agent ID** — the generated eight-digit identifier assigned to each agent on approval of their registration.
-- **Service status** — the agent's current operational state (active, on leave, suspended, retired, separated, deceased), held as a field on the record rather than derived from activity history.
-- **Current assignment** — the agent's active area posting and service point, stored as a single value that is replaced on transfer.
-- **agent intake form** — the structured form through which new agents are registered; maps to the same sections as the agent record (four tabs).
-- **Load Sample Data** — a flag/step that installs shipped sample AWE policies and demo approvers; not suitable for production use.
-- **`OpenG2PAgentCredential`** — the credential definition name for agent verifiable credentials.
-- **agent realm** — the Keycloak realm (`agent`) that governs access to the Agent Portal (VC issuance), distinct from the staff realm.
+- **Agents Registry** — reference registry for field agents (extension agents, development agents, animal health workers) in an agricultural ministry context.
+- **Agent ID** — generated identifier for each agent, eight digits, no prefix, from pool `agent`.
+- **Activity register** — a register that records append-only activities against an entity subject (here: trainings and certifications against an agent).
+- **Entity register** — a register holding one record per real-world entity (here: one record per agent).
+- **TABLE purpose** — a platform concept for child tables (like Specializations, Qualifications) that are list sections of a parent record rather than independent registers.
+- **AgentTraining** — the activity register for trainings completed and certifications awarded.
+- **AgentSpecialization** — child table storing specialization rows for an agent.
+- **AgentQualification** — child table storing qualification rows for an agent.
+- **Agent Portal** — a separate Keycloak realm and UI for agents (not staff), used for VC issuance.
+- **OpenG2PAgentCredential** — the credential definition used for agent verifiable credentials.
+- **Supersede / void** — the two allowed correction modes for activity register records.
+- **Load Sample Data** — a flag/step that loads sample approval policies (not production-ready); countries replace these with their own AWE configuration.
 
 ## Cross-references
 
-- OpenG2P Registry Platform (the base platform this registry extends)
-- Farmer Registry (sibling registry on the same platform; agents' assigned areas join to farmer locations)
-- Crop Sown Registry (sibling registry; its activities carry an agent ID as an external identifier)
-- AWE (Approval Workflow Engine — all agent changes are approved here)
-- eSignet (optional national ID authentication for agent portal / VC issuance)
-- VC Issuance / Agent Portal (verifiable credential issuance for agents)
-- OpenAgri Stack Exchange (explicitly excluded — no agent data flows through it)
-- Master Data (all coded fields in the registry are Master Data lists)
-- Superset / Insights (reporting consumers of the three registry views)
-- Activity register (platform concept realised by AgentTraining)
-- Version history (platform feature that preserves the posting audit trail)
-- Deduplication (platform feature applied on national ID, name, date of birth)
+- OpenG2P Registry Platform (base platform this registry extends)
+- Farmer Registry (sibling registry on the same platform; agent-farmer link is derived, not stored)
+- Crop Sown Registry (sibling registry; references agent ID as an external identifier by format check only)
+- AWE (Approval Workflow Engine) — used for all change request approvals
+- eSignet — referenced as an example national ID authentication service for VC issuance and optional registrant authentication
+- Exchange (Open Agri Stack) — explicitly excluded: agents are not searchable through the Exchange
+- VC Issuance platform service — used for agent credential issuance
+- Superset / Insights — reporting tools for the defined views
+- Master Data — backing store for all coded/list fields
+- Keycloak — identity platform; the Agent Portal uses a separate `agent` realm from the staff realm
 
 ## Notes for synthesis
 
-- The source is explicit that the partner API is **ingest-only** and consent enforcement is off, which is a meaningful architectural decision — the entity synthesis pass should capture this as a distinguishing trait relative to other registries that do share data.
-- The description of specializations and qualifications as "list sections, not registers" is a nuanced platform concept (purpose `TABLE`) worth capturing in an entity or concept page to avoid confusion with the two named registers.
-- The shipped AWE policies are described as **sample data** only, not production defaults — this is easy to miss and worth flagging in any deployment-oriented page.
-- The source mentions "Not built yet: dashboards, and areas with no active agent" — this is a known gap at time of writing and may be resolved in later versions; synthesis should not treat this as permanent.
-- The VC issuance path uses a separate Keycloak realm (`agent`) from the staff portal, which has multi-realm deployment implications not elaborated here.
+- The document describes Specializations and Qualifications as "list sections" (child rows on the agent record), but they appear in the register list with names `AgentSpecialization` and `AgentQualification` and have their own tables. The source explicitly clarifies they are **not registers** but are defined as `TABLE`-purpose children. An entity page should be careful not to list them as independent registers.
+- The statement "the partner API is deployed only to take data in" but "partner signatures are still checked" clarifies that the inbound-only restriction is a data policy, not an authentication bypass. Worth noting in an entity page.
+- The reporting section notes that dashboards and "areas with no active agent" are not yet built — a gap that should be flagged if an entity page covers reporting completeness.
+- The VC issuance feature is off by default and requires specific deployment steps; entity synthesis should not describe it as a standard feature without that qualifier.
+- The source says the platform's version history "keeps every earlier [assignment] with its dates" — this implies the version history stores field-level diffs or snapshots, not just metadata; worth clarifying in an entity or concept page about version history.
+- No API surface (endpoint paths, OpenAPI spec location) is documented in this README. The source mentions [`scripts/agents_definitions.py`](https://github.com/OpenG2P/agents-registry/blob/develop/scripts/agents_definitions.py) as the canonical definition source for register/form/approval configuration.
+
+## Links in the source
+
+- [scripts/build_seed_sql.py](https://github.com/OpenG2P/agents-registry/blob/develop/scripts/build_seed_sql.py)

@@ -17,8 +17,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 610fa13a253a30e36f6639cc12751e1d9bd4e5fb4186ccfe82b93a839d2a1e8d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/how-to/segregation-of-duties
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/how-to/segregation-of-duties
 ---
 ## Origin
 

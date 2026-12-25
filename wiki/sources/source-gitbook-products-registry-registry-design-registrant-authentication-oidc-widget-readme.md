@@ -20,8 +20,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 937c6e7f3c6b7dcc68550646a520e9a53e1157011160e18aaf8434539a6daacd
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/registrant-authentication-oidc-widget
+  - https://docs.openg2p.org/products/registry/registry/design/registrant-authentication-oidc-widget
 ---
 ## Origin
 

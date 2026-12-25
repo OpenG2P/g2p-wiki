@@ -20,8 +20,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 78ea5bdb4a677b7a6df76716122709cc21335cb6f7b295c3c22d683859c0d6bb
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/postgres-init-helm-chart
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/postgres-init-helm-chart
 external_refs:
   - kind: jira
     key: G2P-5186
@@ -65,3 +64,12 @@ The `postgres-init` Helm chart was created to provision databases on an existing
 - The version table lists 1.2.0 with a "Last modified" date of 23-Jun-2026, which is after the current date of 2026-07-07 only by a few weeks — plausible for a recently released version; no contradiction flagged.
 - The chart's idempotency claim is reinforced by the 1.2.0 changelog ("re-syncs the DB user password on every run → idempotent"), suggesting earlier versions may not have been fully idempotent for the password sync case — worth noting if entity pages discuss upgrade behaviour.
 - The hint block distinguishing in-cluster vs production host configuration is an important operational nuance that synthesis passes covering deployment topology should surface.
+
+## Links in the source
+
+- [postgres-init](https://github.com/openg2p/postgres-init)
+- [values.yaml](https://github.com/OpenG2P/postgres-init/blob/develop/chart/values.yaml)
+- [secret](https://github.com/OpenG2P/postgres-init/blob/develop/chart/templates/secret.yaml)
+- [OpenG2P/postgres-init/tree/v1.2.0](https://github.com/OpenG2P/postgres-init/tree/v1.2.0)
+- [OpenG2P/postgres-init/tree/v1.1.0](https://github.com/OpenG2P/postgres-init/tree/v1.1.0)
+- [OpenG2P/postgres-init/tree/v1.0.0](https://github.com/OpenG2P/postgres-init/tree/v1.0.0)

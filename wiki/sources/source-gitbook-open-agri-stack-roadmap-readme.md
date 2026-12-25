@@ -18,7 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 6d721979e024f0f16510ad95a1ce0bf9c6ef4af9a672e1c026d83ff152d1ded1
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/roadmap'
+  - https://docs.openg2p.org/products/open-agri-stack/roadmap
 external_refs:
   - kind: jira
     key: G2P-6026
@@ -133,3 +133,8 @@ This roadmap document details post-1.0.0 planned work for OpenAgriStack (OAS), s
 - Consent scenario numbering (scenario 3 in 1.1.0) implies earlier scenarios exist elsewhere in the docs but are not defined in this document.
 - The 1.2.0 multi-department work ("Across departments") is entirely "not designed yet" and touches fundamental networking and API versioning architecture.
 - The "To decide or explore" section contains unassigned items spanning activity register gaps, plot geography consistency, agricultural data standards, and API gateway decisions — these are open questions, not committed roadmap items.
+
+## Links in the source
+
+- [openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common)
+- [openg2p-packaging](https://github.com/openg2p/openg2p-packaging)

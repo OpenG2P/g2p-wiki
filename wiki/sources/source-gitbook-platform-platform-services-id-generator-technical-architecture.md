@@ -19,8 +19,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 51128e21a8d1f8f5586857239143a9e1f4b9e6c974604dde627f7c4a436f0a08
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/id-generator/technical-architecture
+  - https://docs.openg2p.org/platform/platform-services/id-generator/technical-architecture
 ---
 ## Origin
 

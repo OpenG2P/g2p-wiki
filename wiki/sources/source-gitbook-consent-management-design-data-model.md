@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: c34a5bfd1f3a6719e629311fdbf67f2f1fafdf96d7833d8a0feab571b07759d8
 source_urls:
-  - 'https://docs.openg2p.org/latest/consent-management/design/data-model'
+  - https://docs.openg2p.org/platform/platform-services/consent-management/design/data-model
 ---
 ## Origin
 

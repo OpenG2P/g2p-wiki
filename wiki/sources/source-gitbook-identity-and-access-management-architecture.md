@@ -15,7 +15,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: low
 source_hash: 7e146ec6cc73e533e3b66f320703f94e308578ef3230d307362a1ece34be3dbd
 source_urls:
-  - 'https://docs.openg2p.org/latest/identity-and-access-management/architecture'
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/architecture
 ---
 ## Origin
 

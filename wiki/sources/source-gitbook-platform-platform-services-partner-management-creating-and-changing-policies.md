@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: fa7b19a72a7955e7fe378e9686586e721f7c21a75a70a8dda343a5e788b8aaa3
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/partner-management/creating-and-changing-policies
+  - https://docs.openg2p.org/platform/platform-services/partner-management/creating-and-changing-policies
 ---
 ## Origin
 

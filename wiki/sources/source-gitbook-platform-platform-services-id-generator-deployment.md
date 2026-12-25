@@ -4,74 +4,70 @@ type: source
 slug: source-gitbook-platform-platform-services-id-generator-deployment
 sources:
   - gitbook/platform/platform-services/id-generator/deployment.md
-related:
-  - entity-id-generator
-  - entity-openg2p-helm
+related: []
 tags:
   - id-generator
   - deployment
   - helm
-  - kubernetes
   - docker
+  - kubernetes
   - platform-services
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: a292440ba62d48b193ad374ff0227596e5d3d1142b134c0a86db6db33eae4ee6
+source_hash: ccea7f9c9322e20f17a60af562e4938b47493ef704dcb15c70b53ede39cb27b4
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/id-generator/deployment
+  - 'https://docs.openg2p.org/platform/platform-services/id-generator/deployment'
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/id-generator/deployment.md` — the official deployment guide for the OpenG2P ID Generator service, covering Helm chart installation, Docker/Docker Compose setup, and local Python development.
+GitBook documentation page at `gitbook/platform/platform-services/id-generator/deployment.md` — the deployment guide for the OpenG2P ID Generator service.
 
 ## Summary
 
-The ID Generator is deployed via the `openg2p-id-generator` Helm chart on Kubernetes, requiring Kubernetes 1.24+, Helm 3.x, and PostgreSQL (typically the shared `commons-postgresql` instance). ID types and pool behaviour are configured via `appConfig.idTypes` in Helm values; the pool replenishment thresholds and intervals are tunable. Startup is sequenced through a `postgres-init` Job, an init container waiting for DB readiness, and a startup probe that allows up to five minutes before the main container is declared ready. For local development, Docker Compose is the recommended path; a bare Python 3.11+/uvicorn path is also documented. Images are published automatically to Docker Hub via GitHub Actions, delegating to the `openg2p-packaging` reusable workflow for versioning and Helm chart publishing; multi-arch (`linux/amd64`, `linux/arm64`) builds are supported.
+This document provides comprehensive deployment instructions for the `openg2p-id-generator` service across three modes: Helm chart on Kubernetes, Docker/Docker Compose for local use, and bare Python for local development. It documents the full Helm values reference including ID type configuration, pool management parameters, scaling (HPA), and optional Istio VirtualService routing. The service requires PostgreSQL and uses a postgres-init Job for database setup. CI/CD image publishing is automated via GitHub Actions delegating to the `openg2p-packaging` reusable workflow; multi-arch images support both `linux/amd64` and `linux/arm64`.
 
 ## Key claims
 
-- The Helm chart is hosted at `https://openg2p.github.io/openg2p-helm` under the chart name `openg2p/openg2p-id-generator`.
-- ID types are defined as a map under `idGenerator.appConfig.idTypes`, each with an `idLength` field (valid range 2–32 digits). Default types are `farmer` (12 digits) and `household` (10 digits).
-- Pool management defaults: `poolMinThreshold: 1000`, `poolGenerationBatchSize: 5000`, `poolCheckIntervalSeconds: 30`.
-- Startup sequence is strictly ordered: postgres-init Job → init container (waits for DB) → main container (creates tables, fills initial pool) → startup probe (up to 5 minutes).
-- The `postgres-init` Job carries `resource-policy: keep`, so the database and its data are preserved when `helm uninstall` is run.
-- The Kubernetes Service exposes the pod on port 8000 via ClusterIP on port 80.
-- Auto-generated DB password is stored in a Kubernetes Secret; no manual credential provisioning is required.
-- Istio integration is enabled by default (`idGenerator.istio.enabled: true`), with a VirtualService routing under the prefix `/v1/idgenerator/` to an internal gateway.
-- HPA is disabled by default; when enabled, it scales between 1 and 5 replicas.
-- Default replica count is 1.
-- CI/CD publishes images automatically on push via GitHub Actions, delegating to `openg2p-packaging` for versioning, Helm chart publishing, and changelog generation.
-- Multi-arch Docker images support both `linux/amd64` and `linux/arm64`.
-- Local development requires Python 3.11+ and PostgreSQL 14+; the service is served via `uvicorn`.
-- Configuration is loaded from a YAML file pointed to by `CONFIG_PATH` (default: `config/default.yaml`).
+- The Helm chart is `openg2p/openg2p-id-generator`, available from `https://openg2p.github.io/openg2p-helm`.
+- Kubernetes prerequisites: Kubernetes 1.24+, Helm 3.x, PostgreSQL (typically `commons-postgresql`), and optionally Istio.
+- ID types are configured via `idGenerator.appConfig.idTypes` as a name-to-config map; each type requires an `idLength` (2–32 digits). Default types are `farmer` (12 digits) and `household` (10 digits).
+- Pool management parameters: `poolMinThreshold` (default 1000), `poolGenerationBatchSize` (default 5000), `poolCheckIntervalSeconds` (default 30).
+- The postgres-init Job carries a `resource-policy: keep` annotation — the database and data are preserved on `helm uninstall`.
+- Startup sequence: postgres-init Job → init container waits for DB → main container starts, creates tables, fills initial pool → startup probe waits up to 5 minutes.
+- Kubernetes resources created: ConfigMap, Deployment, Service (ClusterIP, port 80 → 8000), Secret (auto-generated DB password), Job (postgres-init), VirtualService (optional), HPA (optional).
+- Default Istio VirtualService prefix is `/v1/idgenerator/`; default hostname is `idgenerator.trial.openg2p.org`.
+- Docker Compose starts PostgreSQL 16 with a persistent volume alongside the service on port 8000.
+- Multi-arch Docker images (`linux/amd64`, `linux/arm64`) are built with `docker buildx`; `--load` is incompatible with multi-arch builds and requires `--push` to a registry.
+- CI publishing is handled by [`.github/workflows/build-publish.yml`](https://github.com/OpenG2P/id-generator/blob/main/.github/workflows/build-publish.yml) which delegates to the `openg2p-packaging` reusable workflow.
+- Local development requires Python 3.11+ and PostgreSQL 14+; runs via `uvicorn id_generator.main:app`.
+- Config file path is controlled by `CONFIG_PATH` env var, defaulting to [`config/default.yaml`](https://github.com/OpenG2P/id-generator/blob/develop/config/default.yaml).
 
 ## Terminology introduced
 
-- `openg2p-id-generator` — the Helm chart name for the ID Generator service.
-- `idTypes` — the Helm/app config key mapping named ID type identifiers to their configuration (primarily `idLength`).
-- `poolMinThreshold` — the minimum count of pre-generated IDs in the pool before a replenishment cycle triggers.
-- `poolGenerationBatchSize` — the number of IDs generated in a single replenishment cycle.
-- `poolCheckIntervalSeconds` — how often (in seconds) the service checks whether the pool needs replenishment.
-- `postgres-init` — a Kubernetes Job that provisions the database and user before the main service starts; persists beyond `helm uninstall` via `resource-policy: keep`.
-- `commons-postgresql` — the shared PostgreSQL instance conventionally used within an OpenG2P cluster.
-- `openg2p-packaging` — the central GitHub repository housing reusable CI workflows for versioning, Docker publishing, and Helm chart releases across OpenG2P services.
+- **poolMinThreshold** — minimum number of available pre-generated IDs in the pool before a replenishment cycle is triggered.
+- **poolGenerationBatchSize** — number of IDs generated in each replenishment cycle.
+- **poolCheckIntervalSeconds** — interval in seconds between pool size checks.
+- **postgres-init Job** — a Kubernetes Job that creates the database and user in PostgreSQL during initial deployment; uses `resource-policy: keep` to preserve data on uninstall.
+- **openg2p-packaging** — a centralised GitHub repository providing reusable CI/CD workflows for versioning, Helm chart publishing, and changelog generation across OpenG2P repos.
 
 ## Cross-references
 
-- ID Generator service (the service this guide deploys)
-- openg2p-helm (Helm chart repository hosting the chart)
-- openg2p-packaging (reusable CI/CD workflow repository)
-- commons-postgresql (shared PostgreSQL dependency in OpenG2P clusters)
-- Istio (optional service mesh for VirtualService routing)
-- GitHub Actions (CI/CD platform used for automated image builds and Helm publishing)
-- Docker Hub (image registry target for published images)
+- `commons-postgresql` — shared PostgreSQL instance conventionally used in OpenG2P clusters
+- Istio — referenced as optional service mesh for VirtualService routing
+- `openg2p-packaging` repository — reusable CI/CD workflow provider
+- GitHub Actions workflow at `OpenG2P/id-generator` [`.github/workflows/build-publish.yml`](https://github.com/OpenG2P/id-generator/blob/main/.github/workflows/build-publish.yml)
+- [`config/default.yaml`](https://github.com/OpenG2P/id-generator/blob/develop/config/default.yaml) in the `id-generator` repo — default configuration file
+- OpenG2P CI onboarding guide at `https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/onboarding-a-new-repo`
 
 ## Notes for synthesis
 
-- The `resource-policy: keep` annotation on the `postgres-init` Job is a notable operational behaviour — it means uninstalling the Helm release does not drop the database, which is intentional for safety but must be understood by operators doing clean teardowns.
-- The default replica count of 1 with HPA disabled suggests the service is not expected to be high-traffic by default; the entity page should note this for production sizing guidance.
-- The `idLength` range of 2–32 is stated in the values reference table but is not validated in any code visible in this document; synthesis should flag this as unverified unless the source code confirms it.
-- The document links to a CI onboarding guide at `docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/onboarding-a-new-repo` — this URL is external and not ingested; worth adding to the research queue if the CI/CD pattern is important for the entity page.
-- The startup probe's 5-minute window implies initial pool fill (default batch size 5000) may be slow on cold starts; this is an operational concern worth surfacing on the entity page.
+- The document is self-contained and unambiguous. No contradictions detected.
+- The entity page for the ID Generator service should point at this source for all deployment/configuration details rather than duplicating Helm values tables.
+- The `resource-policy: keep` annotation on the postgres-init Job is a notable operational detail worth surfacing in an entity page — data persists even after Helm uninstall.
+- Scaling is disabled by default (`replicaCount: 1`, HPA disabled) — worth noting in an entity page as a production consideration.
+- The `CONFIG_PATH` env var is the primary mechanism for injecting custom ID type configurations in non-Helm deployments; Helm uses a generated ConfigMap instead.
+
+## Links in the source
+
+- [openg2p-packaging](https://github.com/OpenG2P/openg2p-packaging)

@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 4db267496cd4948473fc0b6ca30b66dba3eeeaaf02c832b31b696c7eec882197
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/keycloak/keycloak-custom-docker-image
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/keycloak/keycloak-custom-docker-image
 ---
 ## Origin
 
@@ -60,3 +59,10 @@ OpenG2P maintains a custom Keycloak Docker image based on Bitnami Keycloak 24.0.
 
 - The source references `agent-portal` and `partner-portal` as selectable login themes in the Keycloak Admin Console dropdown, but these are not described as bundled themes in the "Included themes" table — they may come from a different image layer or be added in a build not documented here. Worth flagging if an entity page for those portals is synthesised.
 - Tag history is sparse (only `g2p1` and `g2p4` documented); intermediate tags `g2p2` and `g2p3` are not described. The full changelog is at an external URL (`openg2p.github.io/versions/keycloak-themes/CHANGELOG.html`), not in `raw/`.
+
+## Links in the source
+
+- [https://github.com/OpenG2P/keycloak-themes](https://github.com/OpenG2P/keycloak-themes)
+- [keycloak-themes/Dockerfile](https://github.com/OpenG2P/keycloak-themes/blob/main/Dockerfile)
+- [keycloak-themes/.github/workflows/docker-build.yml](https://github.com/OpenG2P/keycloak-themes/blob/main/.github/workflows/docker-build.yml)
+- [Actions tab](https://github.com/OpenG2P/keycloak-themes/actions)

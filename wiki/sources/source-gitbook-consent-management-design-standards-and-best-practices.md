@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 916f6e41fa6ecaef4b78f613ff2e5e04cff5ccae7ebf9d5f9d7c8e6d63244992
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/consent-management/design/standards-and-best-practices
+  - https://docs.openg2p.org/platform/platform-services/consent-management/design/standards-and-best-practices
 ---
 ## Origin
 

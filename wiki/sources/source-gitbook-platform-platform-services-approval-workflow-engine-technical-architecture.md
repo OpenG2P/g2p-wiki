@@ -23,8 +23,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: b2706f7f7f4ccc2322939fdc33e6e26d7d1201a78ce12c734b2fe937bfbfa89e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/technical-architecture
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/technical-architecture
 ---
 ## Origin
 

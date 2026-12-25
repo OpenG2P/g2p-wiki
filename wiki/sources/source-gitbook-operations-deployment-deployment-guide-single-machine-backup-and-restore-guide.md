@@ -22,8 +22,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: b856f51be0dd43f7cd4ab3d37a3835cbf8012d8ff6ddfa5e33ab985383683914
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/deployment-guide/single-machine-backup-and-restore-guide
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/single-machine-backup-and-restore-guide
 ---
 ## Origin
 

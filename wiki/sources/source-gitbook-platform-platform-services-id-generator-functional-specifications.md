@@ -17,8 +17,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 3472e0069b99c56cc269eeb0bbb8b4b718a8e15c5539fa26ad905b9ba1473e48
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/id-generator/functional-specifications
+  - https://docs.openg2p.org/platform/platform-services/id-generator/functional-specifications
 ---
 ## Origin
 
@@ -59,7 +58,7 @@ The ID Generator service issues cryptographically random, checksum-validated num
 ## Cross-references
 
 - MOSIP UIN Generator — the source of inspiration for the 10 ID generation filters.
-- OpenG2P ID Generator repository (`github.com/OpenG2P/id-generator`) — referenced for `scripts/space_estimator.py`.
+- OpenG2P ID Generator repository (`github.com/OpenG2P/id-generator`) — referenced for [`scripts/space_estimator.py`](https://github.com/OpenG2P/id-generator/blob/main/scripts/space_estimator.py).
 - ID Generator API Reference — companion page listed as `api-reference.md` in the same GitBook section.
 
 ## Notes for synthesis

@@ -19,8 +19,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_hash: cadc9128b980bc61f63185ac537d2315bfd8ebeddafd2c938166f14246814a65
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/features/reconciliation-with-sponsor-bank
+  - https://docs.openg2p.org/products/pbms/features/reconciliation-with-sponsor-bank
 ---
 ## Origin
 

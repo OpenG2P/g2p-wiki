@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 5c85b767b5d9e3f2cbcd80e81ffd352017f7b8bc219c1e61ffafcb8a65d95529
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/partner-management/integration
+  - https://docs.openg2p.org/platform/platform-services/partner-management/integration
 ---
 ## Origin
 

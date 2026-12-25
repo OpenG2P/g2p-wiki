@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: aac90558606fc4c25336bee359e3914d1cc992d53b4757cbee39c95d44b85af8
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/anatomy-of-an-extension
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/anatomy-of-an-extension
 ---
 ## Origin
 
@@ -80,3 +79,8 @@ This reference document maps every folder and file in an OpenG2P registry extens
 - The sample-data loader customisation requirement is an operational trap that should appear in any playbook covering registry deployment.
 - `translation/domain.json` being advisory-only is a known source of confusion (the document says so explicitly); worth flagging in a concept or entity page on localisation.
 - The document references `Contracts that fail silently` as a separate page covering silent key-drop behaviour in inbound templates — that page likely warrants its own source summary.
+
+## Links in the source
+
+- [Farmer Registry](https://github.com/OpenG2P/farmer-registry)
+- [National Social Registry](https://github.com/OpenG2P/national-social-registry)

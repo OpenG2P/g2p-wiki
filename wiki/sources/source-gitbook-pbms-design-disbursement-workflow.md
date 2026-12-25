@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: d34b5bbfe3120f5fa15efa5681f8476f73a143e1f939ca0a691096a1265b2dd3
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/design/disbursement-workflow'
+  - https://docs.openg2p.org/products/pbms/design/disbursement-workflow
 ---
 ## Origin
 

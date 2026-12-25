@@ -19,8 +19,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 7aed4b810a6f6fb8efe49215a1cf961311db6b514913f2aafdb6c2e42edf32bd
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/backups/restoration/full-rebuild
+  - https://docs.openg2p.org/operations/deployment/infrastructure-setup/backups/restoration/full-rebuild
 ---
 ## Origin
 

@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: needs-review
 source_hash: faa6a92ba6da9be61ad5d1919921605de70d71b6250c3a24a5d29e411b9b1bf1
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/identity-and-access-management/product-apis/apis-serving-staff-portal-users
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/product-apis/apis-serving-staff-portal-users
 ---
 ## Origin
 

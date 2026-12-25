@@ -11,10 +11,15 @@ let cached: string | null = null;
  * Synthesis passes inject it into every system prompt so the model always
  * works against the current spec — there is no schema duplicated in
  * synthesis code.
+ *
+ * `<!-- tools-only -->` blocks describe steps the scripts do without an LLM.
+ * They are left out: the prompt is part of the pages' input hashes, so a note
+ * about tooling would otherwise regenerate every entity page.
  */
 export async function getClaudeMd(): Promise<string> {
   if (cached === null) {
-    cached = await readFile(resolve(WIKI_ROOT, "CLAUDE.md"), "utf8");
+    const text = await readFile(resolve(WIKI_ROOT, "CLAUDE.md"), "utf8");
+    cached = text.replace(/^<!-- tools-only -->\n[\s\S]*?^<!-- \/tools-only -->\n/gm, "");
   }
   return cached;
 }

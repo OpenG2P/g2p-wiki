@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 4179725b1b0ead4dc4a4a316f5053bdf6da323133b354958f6946c3ac3c6b1bd
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/features/change-management-and-approval-workflow
+  - https://docs.openg2p.org/products/registry/registry/features/change-management-and-approval-workflow
 ---
 ## Origin
 

@@ -20,7 +20,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: de8ed164b04f35d17522f995b8aca48797f3255a8503d11c3213493b92c435ff
 source_urls:
-  - 'https://docs.openg2p.org/latest/use-cases/farmer-registry'
+  - https://docs.openg2p.org/resources/use-cases/farmer-registry
 ---
 ## Origin
 

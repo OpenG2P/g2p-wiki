@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 1ab1a06863e9aa5f6adf7ca5c6168ef10031a158369c1e4b83435e6c58eaf5d1
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/features/rule-driven-processing'
+  - https://docs.openg2p.org/products/pbms/features/rule-driven-processing
 ---
 ## Origin
 

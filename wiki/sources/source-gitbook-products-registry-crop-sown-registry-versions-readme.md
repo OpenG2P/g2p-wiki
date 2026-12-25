@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: b55dbcb29778d874bea75b21c88f5007cdefe7b86f790928770411d88fdb185e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/crop-sown-registry/versions
+  - https://docs.openg2p.org/products/registry/crop-sown-registry/versions
 ---
 ## Origin
 
@@ -61,3 +60,7 @@ This page documents where Crop Sown Registry releases and changelogs are publish
 - The three-location pin pattern for Registry Platform version (Dockerfiles, chart dependency, UI deps.json) is a notable operational constraint — the script only automates two of the three, leaving the UI pin as a manual step prone to drift.
 - The `staff-ui` Docker image variant implies a UI component distinct from an API-only deployment; synthesis of a Crop Sown Registry entity page should note this multi-image deployment shape.
 - No version numbers are given in this source; it describes the versioning scheme, not the current version.
+
+## Links in the source
+
+- [crop-sown-registry](https://github.com/OpenG2P/crop-sown-registry)

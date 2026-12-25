@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 68a39d99f966bff8bdf30123cc8fa27db3670184fb2f184a539438aee7a682f8
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/releases/helm-docker-versioning-and-ci/cutting-a-release
+  - https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/cutting-a-release
 ---
 ## Origin
 

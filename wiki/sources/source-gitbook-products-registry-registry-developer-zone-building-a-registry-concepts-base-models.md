@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: e61510b9152c3270f8000a400504c25cd5f2701b53d0cdf60529a1959b2a281a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/base-models
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts/base-models
 ---
 ## Origin
 
@@ -76,3 +75,11 @@ The OpenG2P Registry platform provides a set of base ORM models (`G2PRegister`, 
 - The `G2PTable` and `G2PProgramRegister` models are named but their specific attributes are not documented here — only `G2PRegister` attributes are detailed. The entity synthesis pass should flag this gap.
 - History model examples in the source table contain a naming inconsistency (`G2PGeoHistory` example shows `G2PRegistryHistoryIndividuals` and `G2PPersonHistory` example also shows `G2PRegistryHistoryIndividuals`) — likely a copy-paste error in the source; flag for review.
 - The source links directly to GitHub (`openg2p/registry-platform` and `openg2p/farmer-registry`) for schema files; the entity page should point at these raw paths rather than duplicating schema contents.
+
+## Links in the source
+
+- [g2p_register_domain_service](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_register_domain_service.py)
+- [g2p_register_domain_service_farmer](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/register_domain/services/g2p_register_domain_service_farmer.py)
+- [G2PRegisterBaseSchema](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/schemas/g2p_register.py)
+- [G2PRegisterHistorySchema](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/schemas/g2p_register_history.py)
+- [Farmer Registry reference implementation](https://github.com/OpenG2P/farmer-registry/tree/develop/farmer-extension/src/openg2p_registry_farmer_extension/register_domain/schemas)

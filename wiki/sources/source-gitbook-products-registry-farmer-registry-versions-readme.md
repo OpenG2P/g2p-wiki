@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: d5812938782b769eff1d8ea22f05efa67ab5c88564cb4024d677008a64a514fe
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/farmer-registry/versions'
+  - https://docs.openg2p.org/products/registry/farmer-registry/versions
 ---
 ## Origin
 
@@ -57,3 +57,7 @@ The Farmer Registry follows a tagged release scheme (`N.N.N`) in its GitHub repo
 - The three-location pin for Registry Platform version is an operationally important invariant worth surfacing in any entity page for Farmer Registry — a mismatch causes CI failure.
 - The existence of three separate historical catalogues (current GitHub, former GitLab, earlier GitHub) may cause confusion when looking up older builds; worth noting in a Farmer Registry entity page.
 - The source does not describe what changed between releases; the changelog URL is external and not mirrored in `raw/`.
+
+## Links in the source
+
+- [farmer-registry](https://github.com/OpenG2P/farmer-registry)

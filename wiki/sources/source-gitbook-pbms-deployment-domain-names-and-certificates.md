@@ -18,8 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 0f534489b0fe8411b6459cd782ce077c85b1a7b40e62919464c3fdb7aecd6fc1
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/deployment/domain-names-and-certificates
+  - https://docs.openg2p.org/products/pbms/deployment/domain-names-and-certificates
 ---
 ## Origin
 

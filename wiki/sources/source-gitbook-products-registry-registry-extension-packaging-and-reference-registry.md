@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 4a662f580855934eb794cee0965e38f76dcb2518b41a680ec8710dd4258ba09d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/extension/packaging-and-reference-registry
+  - https://docs.openg2p.org/products/registry/registry/extension/packaging-and-reference-registry
 ---
 ## Origin
 

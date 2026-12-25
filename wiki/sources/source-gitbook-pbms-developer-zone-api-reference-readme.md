@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 5af23295b7e7cdb6cf00a362bed03423fe7c536094b244a3ff523a66c79c05c6
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/developer-zone/api-reference'
+  - https://docs.openg2p.org/products/pbms/developer-zone/api-reference
 ---
 ## Origin
 

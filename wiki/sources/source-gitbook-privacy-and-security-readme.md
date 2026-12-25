@@ -17,7 +17,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: 4de790aabf4fc886d51cc4157e67ff6872456fbd538cbd06068898cfc1e7f63b
 source_urls:
-  - 'https://docs.openg2p.org/latest/privacy-and-security'
+  - https://docs.openg2p.org/platform/platform-services/privacy-and-security
 ---
 ## Origin
 
@@ -68,3 +68,7 @@ This document outlines the privacy and security posture of the OpenG2P platform 
 - Consent withdrawal is explicitly flagged as a future feature — entity or concept pages on consent should note this gap.
 - The claim that "data is stored within the deploying country's chosen infrastructure by default" is a deployment-time commitment, not a platform-enforced technical control; this distinction matters for compliance-oriented synthesis.
 - The broken internal link (`/broken/pages/tDNeRfLR3IBWdGnZI5X1`) in the Secure Deployment section suggests the referenced deployment architecture page was either archived or not yet migrated — the synthesis pass should not treat it as a valid cross-reference.
+
+## Links in the source
+
+- [privacy module](https://github.com/OpenG2P/openg2p-security)

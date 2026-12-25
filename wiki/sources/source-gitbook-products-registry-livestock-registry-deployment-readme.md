@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 5fa1ca109aedcb1ff9e768307eb4b870b00f33a0d3195fc6d33d687b3c3c3d2d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/livestock-registry/deployment
+  - https://docs.openg2p.org/products/registry/livestock-registry/deployment
 ---
 ## Origin
 

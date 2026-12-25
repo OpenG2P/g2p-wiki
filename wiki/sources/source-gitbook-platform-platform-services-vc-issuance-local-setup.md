@@ -16,8 +16,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 27423d200e23b9b19cbb1c1d64240bc218c5d521774068103829ea34d7f91f2b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/local-setup
+  - https://docs.openg2p.org/platform/platform-services/vc-issuance/local-setup
 ---
 ## Origin
 

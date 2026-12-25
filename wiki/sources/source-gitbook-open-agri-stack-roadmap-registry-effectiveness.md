@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: e45f3eba635118345927b289f647bc76e05ffbe571c4fe92e116bdcf41f6a4a6
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/open-agri-stack/roadmap/registry-effectiveness
+  - https://docs.openg2p.org/products/open-agri-stack/roadmap/registry-effectiveness
 ---
 ## Origin
 

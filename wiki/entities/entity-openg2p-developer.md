@@ -55,7 +55,7 @@ This repo exposes no API or network surface of its own. Its interface is a Makef
 
 This repo owns no data model. Configuration state lives in two places:
 
-- **`.env`** (developer-local, copied from `.env.example`) — the primary config surface: port assignments, workspace paths, Git ref pins, feature flags, registry variant, PBMS connector mode. `.env.example` is the canonical reference; it is extensively commented. Full surface: `raw/repos/openg2p-developer/.env.example`.
+- **`.env`** (developer-local, copied from `.env.example`) — the primary config surface: port assignments, workspace paths, Git ref pins, feature flags, registry variant, PBMS connector mode. `.env.example` is the canonical reference; it is extensively commented. Full surface: [`raw/repos/openg2p-developer/.env.example`](https://github.com/OpenG2P/openg2p-developer/blob/main/.env.example).
 - **`generated/`** (gitignored, machine-generated) — derived configs written by scripts at bring-up time. The most important are `generated/pbms/celery-workers.env`, `generated/pbms/staff-portal-api.env`, and `generated/pbms/celery-beat.env`, which carry `REGISTRY_ADAPTERS_<REGISTER>_CONNECTOR` and `REGISTRY_ADAPTERS_<REGISTER>_CONNECTION_STRING` derived from `.env` values. These are what PBMS Celery actually reads; they must be regenerated whenever registry connection details change.
 
 ## Rationale
@@ -109,8 +109,8 @@ A `make sync-images` pre-pull step pulls all referenced Docker images from `regi
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-developer/.env.example` — complete config surface with inline explanations for every variable, including historical notes on dead variables and platform quirks.
-- `raw/repos/openg2p-developer/docs/extension-stack-runbook.md` — per-piece bring-up sequences, flags, health check URLs, restart recipes, and the full `EXT=` variant table.
-- `raw/repos/openg2p-developer/docs/adding-a-register-or-field.md` — the authoritative guide to the code-vs-UI boundary: what must be in extension code (ORM model, Alembic migration, seed SQL) vs what can be done in the Staff Portal UI alone. Critical for understanding why the developer setup includes SQL seeding steps.
-- `raw/repos/openg2p-developer/docs/extension-stack-setup.md` — three-piece architecture overview and the `SR ↔ PBMS` wiring explanation, including the two connector kinds.
-- `raw/repos/openg2p-developer/docs/vsss-pbms-connect.md` — step-by-step VSSS-to-PBMS wiring, including the diagnostic table for empty beneficiary lists.
+- [`raw/repos/openg2p-developer/.env.example`](https://github.com/OpenG2P/openg2p-developer/blob/main/.env.example) — complete config surface with inline explanations for every variable, including historical notes on dead variables and platform quirks.
+- [`raw/repos/openg2p-developer/docs/extension-stack-runbook.md`](https://github.com/OpenG2P/openg2p-developer/blob/main/docs/extension-stack-runbook.md) — per-piece bring-up sequences, flags, health check URLs, restart recipes, and the full `EXT=` variant table.
+- [`raw/repos/openg2p-developer/docs/adding-a-register-or-field.md`](https://github.com/OpenG2P/openg2p-developer/blob/main/docs/adding-a-register-or-field.md) — the authoritative guide to the code-vs-UI boundary: what must be in extension code (ORM model, Alembic migration, seed SQL) vs what can be done in the Staff Portal UI alone. Critical for understanding why the developer setup includes SQL seeding steps.
+- [`raw/repos/openg2p-developer/docs/extension-stack-setup.md`](https://github.com/OpenG2P/openg2p-developer/blob/main/docs/extension-stack-setup.md) — three-piece architecture overview and the `SR ↔ PBMS` wiring explanation, including the two connector kinds.
+- [`raw/repos/openg2p-developer/docs/vsss-pbms-connect.md`](https://github.com/OpenG2P/openg2p-developer/blob/main/docs/vsss-pbms-connect.md) — step-by-step VSSS-to-PBMS wiring, including the diagnostic table for empty beneficiary lists.

@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: f87a7e4836079ce7e2b1a51854072d0f91f26ba3a6b3600f1919f4d8ded10264
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/national-social-registry/versions
+  - https://docs.openg2p.org/products/registry/national-social-registry/versions
 ---
 ## Origin
 

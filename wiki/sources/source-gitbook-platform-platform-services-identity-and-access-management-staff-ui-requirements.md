@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: be2e539088e3f54fa65280608bb43db5945ad24fb0a6c56e96148b631367908c
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/identity-and-access-management/staff-ui/requirements
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/staff-ui/requirements
 ---
 ## Origin
 

@@ -22,8 +22,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 041f1fc3ba47cf9eae304c2213e7b15d98a47c3de1778343aa1c9c06ad4365fc
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/tech-guides/address-resolver/account-mapper-resolution
+  - https://docs.openg2p.org/products/g2p-bridge/tech-guides/address-resolver/account-mapper-resolution
 ---
 ## Origin
 

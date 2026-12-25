@@ -1,6 +1,6 @@
 org: openg2p
-pulled_at: '2026-12-19T03:41:06.777Z'
-total_repos: 169
+pulled_at: '2026-12-25T00:35:38.791Z'
+total_repos: 170
 eligible_repos: 41
 summary:
   - name: openg2p-packaging
@@ -10,7 +10,7 @@ summary:
     sha: c87f82f6592fef2d8dad441ad93375b0e3cf74c6
     file_count: 354
   - name: openg2p-helm
-    sha: 217fc890ed215035819ea29616c435f55868a7a5
+    sha: e67c2860be2da4f74eac2ff143362b2d5d6709bc
     file_count: 2
   - name: openg2p-fastapi-common
     sha: 54c541345e866b884be5525b243bf96527acb150
@@ -40,7 +40,7 @@ summary:
     sha: 21106840eb0f60ed7e9abb6c2eac30bcf8965172
     file_count: 20
   - name: awe
-    sha: 934912dbd7dae04ce5e91851973b1483228d73f5
+    sha: dc4d45a260d19270d34aaa4b285d3d8dfb5c1229
     file_count: 34
   - name: farmer-registry
     sha: e5cb02d149b674c073fe4181af9c7ef0a3efcbaa
@@ -49,7 +49,7 @@ summary:
     sha: f5518e6a5bede140f180a9777b587a9bbee56e31
     file_count: 36
   - name: registry-platform
-    sha: 144a0e725535d3f69ca51536f7ce42037c60bbf1
+    sha: 561566608cbbbc4845d7e51330b3df05c1809821
     file_count: 109
   - name: g2p-bridge
     sha: 6abdcb4aab0b75f1cd4238de7c366d07bd7a7554
@@ -67,10 +67,10 @@ summary:
     sha: 59ed0264b6eb71c654c79d054b23e8ac01a9b3a3
     file_count: 7
   - name: pbms
-    sha: 5b5e6f76c18989b9ea034e36ef458eaea383eae0
+    sha: b708a1468e3747d5ec4480f62a2e0ed3938e2e3a
     file_count: 30
   - name: versions
-    sha: e52b4ff3bce4cddb550d046e4ca092a35886c110
+    sha: 35f77850aa09b32efa6155c66c24ed4f5d118efa
     file_count: 0
   - name: iam
     sha: e2b8d0ca91367f6a6f852a16391fd744de2f1f4e
@@ -88,7 +88,7 @@ summary:
     sha: 8b7b65438bcd400963620796ea8d1b4a20ba7a95
     file_count: 31
   - name: commons
-    sha: 86b31a0a5376c1d2abddc79e7f07d2807298c69b
+    sha: 13238efb5c91b52b7152af62109b440c5f2f773d
     file_count: 65
   - name: staff-portal
     sha: 5747354f14c0bc6418c963e0f64f604d2f642400
@@ -109,10 +109,10 @@ summary:
     sha: f7059e5512125b09922bb69085e14b6fe6a8f741
     file_count: 9
   - name: registry-connector
-    sha: 38332e8e5320d4651e511a123997018157d194be
+    sha: 8f4eb9722b9b3c6351371822458241092f51214e
     file_count: 7
   - name: pbms-connectors
-    sha: 7449cbfac3239083c7f6e285cbc9e7b8b2c9bba5
+    sha: fc31d49ca903ac20dbf759f6d8da031491c4b43e
     file_count: 11
   - name: spa-registry
     sha: 35fbdc724b1c5ce926f7ed14e2f9eb5261714607

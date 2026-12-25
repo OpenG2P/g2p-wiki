@@ -16,7 +16,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: a2bd33b217417695ce0bb92625d45887be6fe1cd25a172f60aab3976d409976d
 source_urls:
-  - 'https://docs.openg2p.org/latest/operations/deployment/backups/drills'
+  - https://docs.openg2p.org/operations/deployment/infrastructure-setup/backups/drills
 ---
 ## Origin
 

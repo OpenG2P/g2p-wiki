@@ -15,8 +15,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: cdf513d7c91938e3517617ede3cb17c7380b0f8cad4eb9e05c79052342c8b8b6
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/application-reference
+  - https://docs.openg2p.org/products/registry/registry/design/application-reference
 ---
 ## Origin
 

@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 6b66a4c4fb45f685bb66e3ce5ee88d28995972e060c1bb9b57143493fa96d992
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/go-to-production
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/go-to-production
 ---
 ## Origin
 

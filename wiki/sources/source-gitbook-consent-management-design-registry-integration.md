@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: f2781c84f533edd512ab7a30bb14097b88d47969d2c51e4d549152955fc3acd6
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/consent-management/design/registry-integration
+  - https://docs.openg2p.org/platform/platform-services/consent-management/design/registry-integration
 ---
 ## Origin
 

@@ -36,33 +36,23 @@ created: 2026-12-19T00:00:00.000Z
 updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_urls:
-  - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/README.md
-  - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/docs/openapi.json
-  - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/src/awe/controllers/__init__.py
-  - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/src/awe/controllers/admin.py
-  - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/helm/openg2p-awe/Chart.yaml
-  - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/helm/openg2p-awe/values.yaml
-  - >-
-    https://github.com/OpenG2P/agents-registry/blob/c031adc92e42c8c6f9817185c5bd1d03bc2f2933/README.md
-  - >-
-    https://github.com/OpenG2P/farmer-registry/blob/e5cb02d149b674c073fe4181af9c7ef0a3efcbaa/README.md
-  - >-
-    https://github.com/OpenG2P/crop-sown-registry/blob/f7059e5512125b09922bb69085e14b6fe6a8f741/README.md
-  - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/README.md
+  - https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/README.md
+  - https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/docs/openapi.json
+  - https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/src/awe/controllers/__init__.py
+  - https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/src/awe/controllers/admin.py
+  - https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/helm/openg2p-awe/Chart.yaml
+  - https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/helm/openg2p-awe/values.yaml
+  - https://github.com/OpenG2P/agents-registry/blob/c031adc92e42c8c6f9817185c5bd1d03bc2f2933/README.md
+  - https://github.com/OpenG2P/farmer-registry/blob/e5cb02d149b674c073fe4181af9c7ef0a3efcbaa/README.md
+  - https://github.com/OpenG2P/crop-sown-registry/blob/f7059e5512125b09922bb69085e14b6fe6a8f741/README.md
+  - https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/README.md
 cross_input_hash: 28eb4982a1c3cff58098816cfba6447a8c7a9cdd4675c1f55b0c10c30f3126d7
 ---
 ## Definition
 
 AWE (Approval Workflow Engine) is the OpenG2P generic multi-stage approval service. Any OpenG2P module that needs human approval for a business operation — a registry change request, a programme enrolment, an intake form submission — posts an artifact reference to AWE, specifying which policy governs it. AWE resolves approver stages from the named policy, dispatches tasks to individual approvers or groups, tracks decisions and quorum, and fires signed webhook callbacks to the caller on each state change. AWE is intentionally domain-agnostic: it knows nothing about registries or programmes; it only knows policies, stages, tasks, and decisions.
 
-One AWE instance is deployed per module so that policy sets, database, and audit trails remain isolated — a Registry policy change cannot affect PBMS workflows and vice versa.
+One shared AWE instance is deployed per environment and serves all modules, which keep their policies apart by prefixing each `policy_key` (`registry.*`, `pbms.*`). A dedicated instance per module is possible but not the default.
 
 ## Where it appears
 

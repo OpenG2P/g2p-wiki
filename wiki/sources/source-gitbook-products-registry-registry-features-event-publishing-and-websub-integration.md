@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 80fcef2bbe74fa83e866145d7d08df10fcefbd47d3b33f629d5c8ca920233073
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/features/event-publishing-and-websub-integration
+  - https://docs.openg2p.org/products/registry/registry/features/event-publishing-and-websub-integration
 ---
 ## Origin
 

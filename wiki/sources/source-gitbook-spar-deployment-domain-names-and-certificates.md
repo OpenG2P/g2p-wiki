@@ -18,8 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: de8fac93a57c4915013671f91e47e739a67425e4dd67ac5bc68d0652f3e42268
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/spar/deployment/domain-names-and-certificates
+  - https://docs.openg2p.org/products/spar/deployment/domain-names-and-certificates
 ---
 ## Origin
 

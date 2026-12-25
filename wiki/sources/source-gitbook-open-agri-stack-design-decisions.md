@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 81e56a33e59b423cc65a428452a4a5eb3514acf6b6b4550fd60f2a196a2f2da8
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/design-decisions'
+  - https://docs.openg2p.org/products/open-agri-stack/design-decisions
 ---
 ## Origin
 

@@ -20,8 +20,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 25f998ef9f605933c550428ea0ffa07927d8b8713880015ab594bee126e584ad
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/how-to-update-an-environment-from-one-domain-to-another
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/how-to-update-an-environment-from-one-domain-to-another
 ---
 ## Origin
 

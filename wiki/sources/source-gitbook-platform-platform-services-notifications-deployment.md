@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 02ab788418436ae9542517dbbb39eb69a6e508268c1e4ecc450df11a9b33256b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/notifications/deployment
+  - https://docs.openg2p.org/platform/platform-services/notifications/deployment
 ---
 ## Origin
 
@@ -66,3 +65,13 @@ The notification connector is deployed via shared Helm values under the `global.
 - The staff UI `NOTIFICATION_SECRET_KEY` is described as server-only HMAC; the trust model (why HMAC is needed here) is not explained in this source — a gap worth noting for the security/trust synthesis pass.
 - The source notes that `Locale /en` is fixed in the notification provider workflow — this hard-coding may be a known limitation worth flagging in a concept page on notifications.
 - Relationship between Registry and variant images is briefly mentioned but not elaborated; synthesis of the Registry entity should note the base/variant layering pattern.
+
+## Links in the source
+
+- [values.yaml](https://github.com/OpenG2P/registry-platform/blob/develop/helm/openg2p-registry/values.yaml)
+- [questions.yaml](https://github.com/OpenG2P/registry-platform/blob/develop/helm/openg2p-registry/questions.yaml)
+- [values.yaml](https://github.com/OpenG2P/awe/blob/develop/helm/openg2p-awe/values.yaml)
+- [questions.yaml](https://github.com/OpenG2P/awe/blob/develop/helm/openg2p-awe/questions.yaml)
+- [Staff API Dockerfile](https://github.com/OpenG2P/registry-platform/blob/develop/docker/staff-api/Dockerfile)
+- [Celery Dockerfile](https://github.com/OpenG2P/registry-platform/blob/develop/docker/celery/Dockerfile)
+- [AWE Dockerfile](https://github.com/OpenG2P/awe/blob/develop/Dockerfile)

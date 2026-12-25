@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: dde33e22fdd0f7b13251cc178898efe82056bab71ad8bd57a82df4b53bc33d38
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/releases/release-notes'
+  - https://docs.openg2p.org/products/spar/releases/release-notes
 ---
 ## Origin
 
@@ -60,3 +60,14 @@ SPAR 1.0.0 is the first production release of OpenG2P's ID Account Mapper, align
 - The source uses "openg2p-spar-self-service" as the GitHub repo name but "openg2p-spar-self-service-api" as the Docker image name — synthesis should confirm the canonical repo name to avoid ambiguity.
 - No mention of a 1.1.0 release in this document; whether that release shipped and what it resolved is an open question.
 - Scale/performance characteristics are entirely absent from this release; any entity page asserting throughput figures for SPAR would need a different source.
+
+## Links in the source
+
+- [OpenG2P/openg2p-spar-mapper-api/releases/tag/v1.0.0](https://github.com/OpenG2P/openg2p-spar-mapper-api/releases/tag/v1.0.0)
+- [OpenG2P/openg2p-spar-self-service/releases/tag/v1.0.0](https://github.com/OpenG2P/openg2p-spar-self-service/releases/tag/v1.0.0)
+- [OpenG2P/openg2p-spar-self-service-ui/releases/tag/v1.0.0](https://github.com/OpenG2P/openg2p-spar-self-service-ui/releases/tag/v1.0.0)
+- [OpenG2P/openg2p-spar-deployment/releases/tag/v1.0.0](https://github.com/OpenG2P/openg2p-spar-deployment/releases/tag/v1.0.0)
+- [OpenG2P/openg2p-spar-mapper-test/releases/tag/v1.0.0](https://github.com/OpenG2P/openg2p-spar-mapper-test/releases/tag/v1.0.0)
+- [OpenG2P/openg2p-spar-self-service-test/releases/tag/v1.0.0](https://github.com/OpenG2P/openg2p-spar-self-service-test/releases/tag/v1.0.0)
+- [OpenG2P/openg2p-spar-deployment/tree/v1.0.0/charts](https://github.com/OpenG2P/openg2p-spar-deployment/tree/v1.0.0/charts)
+- [OpenG2P/openg2p-spar-deployment/tree/v1.0.0/deployment](https://github.com/OpenG2P/openg2p-spar-deployment/tree/v1.0.0/deployment)

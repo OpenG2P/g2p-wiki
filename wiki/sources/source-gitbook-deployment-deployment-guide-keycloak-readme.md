@@ -19,7 +19,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: aa82c931e2eb3afc440bc3152b231c20315df9e5d5497a63bea1f8f5388644a8
 source_urls:
-  - 'https://docs.openg2p.org/latest/deployment/deployment-guide/keycloak'
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/keycloak
 ---
 ## Origin
 

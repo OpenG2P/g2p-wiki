@@ -15,7 +15,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: needs-review
 source_hash: c465489bdb6076f82014bcabbddaed7848494783f73e6bc5227bf0ac725c4623
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/development/testing'
+  - https://docs.openg2p.org/products/spar/development/testing
 ---
 ## Origin
 

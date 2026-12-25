@@ -15,7 +15,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: 35bdcf5924d2958feef50fb61ebac635edc6d6233c9f495a346a7f240a295107
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/developer-zone'
+  - https://docs.openg2p.org/products/pbms/developer-zone
 ---
 ## Origin
 

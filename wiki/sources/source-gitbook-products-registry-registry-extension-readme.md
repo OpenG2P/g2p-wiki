@@ -1,5 +1,5 @@
 ---
-title: 'Registry Extension: Packaging and Extension Model'
+title: Registry Extension README (GitBook)
 type: source
 slug: source-gitbook-products-registry-registry-extension-readme
 sources:
@@ -8,57 +8,66 @@ related: []
 tags:
   - registry
   - extension
+  - packaging
   - helm
   - docker
-  - ci
-  - versioning
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - deployment
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: 59662b130495530887a0d1079cfb99b1a10ef3064fc22b23ce415b0e0c20112a
+source_hash: a329fa97a8b7ec2b75dd3f470aeff7c30135923bd43994ca92e2e929ce5c0f4d
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/registry/extension'
+  - 'https://docs.openg2p.org/products/registry/registry/extension'
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/extension/README.md`, sourced from the OpenG2P documentation repo, covering how `registry-platform` is packaged and how domain registries extend it.
+GitBook documentation page at `gitbook/products/registry/registry/extension/README.md`, sourced from the OpenG2P documentation repository. Corresponds to the Extension section of the Registry product docs, referencing [`github.com/OpenG2P/registry-platform`](https://github.com/OpenG2P/registry-platform).
 
 ## Summary
 
-The document describes an inverted architecture model for `registry-platform`: previously it was a library that each domain registry (Farmer, NSR, etc.) embedded and re-assembled; now it is a complete, runnable registry that publishes Docker images and a Helm chart, and domain registries are thin extensions layered on top. The platform ships a reference registry (Individual + Household), a single shared Helm chart (`openg2p-registry`), runtime Docker images, a `db-seed` image for seeding, and smoke-check tests. A domain registry contributes only its domain model, seed data, tests, and a small deployment overlay. All Docker images and the Helm chart are built by a single CI workflow and carry one version per commit, so images and chart never drift relative to each other.
+This page explains how the OpenG2P Registry is packaged and extended into domain-specific registries under the current model. The key architectural shift is that `registry-platform` is now a **complete, runnable registry** (not a library) that publishes Docker images, a Helm chart, seed data, and smoke tests. Domain registries (farmer, social, disability, etc.) are thin extensions built on top of these shared artifacts rather than re-assembling the platform. The platform ships a reference registry (Individual + Household) as a canonical working example. A single CI workflow builds all images and the Helm chart in lockstep so they never drift.
 
 ## Key claims
 
-- `registry-platform` previously acted as a library; each domain registry owned its own Dockerfiles, Helm chart, and CI — this led to drift across registries.
-- The current model inverts this: `registry-platform` is a complete, installable registry that publishes all build artifacts; domain registries extend it rather than re-assemble it.
-- The platform includes a reference registry (Individual + Household) intended for demos, CI, and as a canonical extension example.
-- One shared Helm chart (`openg2p-registry`) deploys any registry — there is no per-registry chart copy.
-- Docker images are published to Docker Hub under the `openg2p/openg2p-registry-*` namespace.
-- A `db-seed` image and seeding machinery are included; the reference registry's seed ships with the platform.
-- A `sanity-tests` image provides smoke checks verifying a running registry's APIs are up and wired.
-- All images and the Helm chart are versioned together via a single CI workflow — one version per commit.
-- The authoritative versioning and CI documentation lives at the org-wide Helm & Docker versioning page (not in this document).
+- The model was **inverted** from the previous design: `registry-platform` was formerly a library repo that each domain registry included and built on; it now owns all Dockerfiles, the full Helm chart, build/publish CI, and seeding.
+- `registry-platform` ships a **reference registry** (Individual + Household) that runs as-is for demos, CI, and as a copy template.
+- A single Helm chart, `openg2p-registry`, is shared across all domain registries — there is no per-registry chart copy.
+- Docker images are published under the `openg2p/openg2p-registry-*` namespace on Docker Hub.
+- A `db-seed` image and machinery are included; the reference registry's seed ships with the platform.
+- Smoke tests are provided via a `sanity-tests` image that verifies a running registry's APIs are up and wired.
+- All Docker images and the Helm chart carry **one version per commit** — built by a single CI workflow — ensuring images and chart never drift apart.
+- A domain registry extension supplies only: its domain model, seed data, tests, and a small deploy overlay.
+- The Helm chart is published to the OpenG2P Helm repository at `openg2p.github.io/openg2p-helm`.
+- Versioning and CI rules are documented org-wide in a separate "Helm & Docker versioning and CI" reference page.
 
 ## Terminology introduced
 
-- **registry-platform** — the upstream, complete registry that publishes artifacts; previously a library, now the canonical base.
-- **reference registry** — the minimal Individual + Household registry shipped with `registry-platform`; serves as demo, CI target, and extension example.
-- **domain registry** — a thin extension of `registry-platform` that adds only domain model, seed, tests, and deploy overlay (e.g., Farmer Registry, National Social Registry).
-- **db-seed image** — Docker image carrying seeding machinery; the reference registry's seed is bundled here.
-- **sanity-tests image** — smoke-check image that validates a deployed registry's APIs are live and correctly wired.
+- **registry-platform** — the central repo (`OpenG2P/registry-platform`) that is the complete, runnable registry platform; publishes all shared artifacts.
+- **reference registry** — the minimal but real registry (Individual + Household model) that ships with the platform and serves as a canonical example.
+- **domain registry** — a thin extension (e.g., Farmer Registry, National Social Registry, Disability Registry) built on top of `registry-platform` artifacts; contributes only domain model, seed, tests, and deploy overlay.
+- **extension** — the pattern/model by which a domain registry customises the platform without re-assembling it.
+- **db-seed image** — Docker image carrying database seed data and seeding machinery.
+- **sanity-tests image** — Docker image with smoke checks verifying a deployed registry's APIs are up.
 - **openg2p-registry** — the name of the shared Helm chart that deploys any registry.
 
 ## Cross-references
 
-- Registry Platform GitHub repository (`OpenG2P/registry-platform`)
-- OpenG2P Helm repository (`openg2p.github.io/openg2p-helm`)
-- Registry Deployment section (sibling GitBook page)
-- "Extending into a new registry" page (sibling GitBook page)
-- "Building a Registry" developer guide (three-phase guide)
-- Org-wide Helm & Docker versioning and CI reference
+- Registry Platform GitHub repository ([`github.com/OpenG2P/registry-platform`](https://github.com/OpenG2P/registry-platform))
+- Helm chart: `openg2p-registry`, hosted at `openg2p.github.io/openg2p-helm`
+- Docker Hub repositories under `openg2p/openg2p-registry-*`
+- OpenG2P Registry Deployment section (sibling GitBook section)
+- "Extending into a new registry" page (child page under this Extension section)
+- "Building a Registry" developer zone guide (three-phase guide from empty repo to production)
+- "Helm & Docker versioning and CI" org-wide reference (separate GitBook section under Releases)
+- Registry Platform changelog at `openg2p.github.io/versions/registry-platform/CHANGELOG.html`
 
 ## Notes for synthesis
 
-- The "model inversion" (library → complete platform) is a significant architectural decision that entity pages for the registry should capture under Rationale.
-- The document explicitly cross-references a versioning/CI page not included in this source; entity synthesis should note that the CI/versioning details are elsewhere.
-- The reference registry (Individual + Household) is both a usable registry and an extension template — worth flagging in any entity page as dual-purpose.
+- The architectural inversion (library → complete platform) is a significant design change worth capturing on any entity page for `registry-platform` or the Registry entity; it explains why domain registries are thin and why the chart is centralised.
+- The page explicitly defers versioning/CI details to a separate org-wide reference — the entity synthesis pass should link to that page rather than duplicate versioning rules here.
+- The page does not describe the content or structure of a domain extension in detail — that is in the child page "Extending into a new registry"; the entity page should reference both.
+- No contradiction with other known sources detected, but the previous "library repo" model may still be described in older pages or changelogs — worth flagging for the cross-repo pass.
+
+## Links in the source
+
+- [ui/staff-ui/Dockerfile](https://github.com/OpenG2P/registry-platform/blob/develop/ui/staff-ui/Dockerfile)

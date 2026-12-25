@@ -17,8 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 70a8664adcc3c0d87db68594de469922198435c5989a56a377c25f8e08e6ceed
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/finding-urls-in-the-system
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/finding-urls-in-the-system
 ---
 ## Origin
 

@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 8ac6aedfabfe0a64e4b8113bf87973684fe96d19758c9dfcaf5803601b6adb70
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/infrastructure-setup/production-automation/aws-provisioning
+  - https://docs.openg2p.org/operations/deployment/infrastructure-setup/provisioning/aws-provisioning
 ---
 ## Origin
 

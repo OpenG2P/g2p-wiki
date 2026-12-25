@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 5ebcbacf288e8d274e24dcf8cf8266ff6dacdbb6597ff6132207619e1d0922b3
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/open-agri-stack/administration/releasing-data-to-the-composite
+  - https://docs.openg2p.org/products/open-agri-stack/administration/releasing-data-to-the-composite
 ---
 ## Origin
 

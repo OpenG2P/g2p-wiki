@@ -53,4 +53,4 @@ Unknown. No Dockerfile, Helm chart, or docker-compose file was present.
 
 ## Where to read deeper
 
-- `raw/repos/janai-grm/README.md` — the only ingested file; currently an unmodified GitLab template with no project content.
+- [`raw/repos/janai-grm/README.md`](https://github.com/OpenG2P/janai-grm/blob/develop/README.md) — the only ingested file; currently an unmodified GitLab template with no project content.

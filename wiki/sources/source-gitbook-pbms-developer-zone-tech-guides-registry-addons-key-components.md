@@ -17,8 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: e03e929a385d426f9a0daf491f96294b7b6345d9867178ac06afaaadc36d3177
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides/registry-addons/key-components
+  - https://docs.openg2p.org/products/pbms/developer-zone/tech-guides/registry-addons/key-components
 ---
 ## Origin
 
@@ -30,7 +29,7 @@ This source documents the two Odoo addon modules that together form the registry
 
 ## Key claims
 
-- The repository contains two relevant sub-directories: `g2p_registry_addon` and `g2p_registry_type_addon`, both under `odoo/extensions/` in the PBMS repo.
+- The repository contains two relevant sub-directories: `g2p_registry_addon` and `g2p_registry_type_addon`, both under [`odoo/extensions/`](https://github.com/OpenG2P/pbms/tree/develop/odoo/extensions/) in the PBMS repo.
 - `g2p_registry_addon` declares a dependency on `g2p_pbms` and other modules via its `__manifest__.py`.
 - All core registry ORM models inherit from a base `g2p.registry` ORM class.
 - Security access groups for the registry addon must reference the main PBMS module (`g2p_pbms.<group_name>`), not define their own.

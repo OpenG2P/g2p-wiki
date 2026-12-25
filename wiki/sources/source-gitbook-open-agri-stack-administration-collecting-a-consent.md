@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 43010b543cfcacef4fb7d6e2a84246fd8878361e6fe10fe9c6e759fb2e832987
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/open-agri-stack/administration/collecting-a-consent
+  - https://docs.openg2p.org/products/open-agri-stack/administration/collecting-a-consent
 ---
 ## Origin
 

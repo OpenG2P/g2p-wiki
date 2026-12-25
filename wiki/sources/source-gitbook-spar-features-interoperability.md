@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 65b09669d37363c3e5cce9ca1966f4499e28f78a736229c84ea3137d727d531e
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/features/interoperability'
+  - https://docs.openg2p.org/products/spar/features/interoperability
 ---
 ## Origin
 

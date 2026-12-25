@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: low
 source_hash: 9246beca7fd3a70aa4d26d8c06a6ac729aef598f86207f359f03fbf811b87c3a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/identity-and-access-management/product-apis/apis-serving-partner-systems
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/product-apis/apis-serving-partner-systems
 ---
 ## Origin
 

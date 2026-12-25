@@ -19,8 +19,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: c3c26f191efba6c9eb0d533888cb92c576c8aaab2cdc9c80c46de49bef6b6d06
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/resizing-persistent-volume-claim-in-kubernetes-cluster
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/resizing-persistent-volume-claim-in-kubernetes-cluster
 ---
 ## Origin
 

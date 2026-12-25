@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 5f2bf3abee49ccb6787ec04a2cfe34a87a594a538abc1b8ef3a615e8d3ba24b5
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/data-scopes
+  - https://docs.openg2p.org/products/registry/registry/design/data-scopes
 ---
 ## Origin
 

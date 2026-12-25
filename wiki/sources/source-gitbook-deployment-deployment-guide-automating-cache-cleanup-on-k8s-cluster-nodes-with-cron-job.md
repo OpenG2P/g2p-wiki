@@ -20,8 +20,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: d67940af95baf88b519edd8241b76f92666a1107e16e243a8660da696ce2799c
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/automating-cache-cleanup-on-k8s-cluster-nodes-with-cron-job
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/automating-cache-cleanup-on-k8s-cluster-nodes-with-cron-job
 ---
 ## Origin
 

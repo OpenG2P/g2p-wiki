@@ -18,7 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 614eebf0ccd40fd2beebd1fc05f7db18ad7d5b858a18c2005e309f24ed9efb84
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/design/roles-and-privileges'
+  - https://docs.openg2p.org/products/pbms/design/roles-and-privileges
 ---
 ## Origin
 

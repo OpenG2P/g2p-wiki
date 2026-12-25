@@ -1,5 +1,5 @@
 ---
-title: Agent Portal API
+title: Agent Portal API — Registry Developer Zone
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-api-documentation-agent-portal-api
@@ -9,57 +9,65 @@ sources:
 related: []
 tags:
   - registry
-  - api
   - agent-portal
+  - api
   - openapi
   - vc-issuance
-  - intake-forms
+  - intake-form
   - change-requests
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: 886868507d5b1ee7be37f1f42da6ed234810a11e7d39521eb7aac1e2a1dac3e9
+source_hash: 274b84f74a8a613923a0573528cefa82a35afaf35bcd3c96299393fb6fd92f90
 source_urls:
   - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/api-documentation/agent-portal-api
+    https://docs.openg2p.org/products/registry/registry/developer-zone/api-documentation/agent-portal-api
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/api-documentation/agent-portal-api.md`, referencing the OpenAPI spec hosted at `https://raw.githubusercontent.com/OpenG2P/registry-platform/develop/apis/docs/openapi/openapi-agent-portal.json`.
+GitBook page at `products/registry/registry/developer-zone/api-documentation/agent-portal-api.md` in the OpenG2P documentation repository. The underlying OpenAPI spec is published at `https://raw.githubusercontent.com/OpenG2P/registry-platform/1.3/apis/docs/openapi/openapi-agent-portal.json`.
 
 ## Summary
 
-This source documents the Agent Portal API — the backend API surface consumed by the Agent Portal UI for the OpenG2P Registry. The API is entirely POST-based (with one GET `/ping` health check) and groups operations into seven functional domains: register metadata retrieval, tab and section metadata, register data querying, change request submission, intake form metadata, intake form data operations, and verifiable credential (VC) issuance and verification. The source is a GitBook page that embeds individual OpenAPI operation blocks by reference — the canonical specification lives in the `openapi-agent-portal.json` file in the `registry-platform` repository. All meaningful endpoint detail is deferred to that spec.
+This page documents the Agent Portal API — the backend surface consumed by the Agent Portal UI of the OpenG2P Registry platform (version 1.3). The API spans approximately 55 POST endpoints plus one GET `/ping` health check, grouped across eleven controller namespaces. It covers reading register metadata and schemas, browsing versioned register data, submitting and searching change requests, managing intake form submissions through their lifecycle, and issuing and verifying verifiable credentials. All operation definitions delegate to the OpenAPI JSON spec rather than repeating request/response schemas inline.
 
 ## Key claims
 
-- The Agent Portal API serves the Agent Portal UI for searching registers, submitting change requests and intake forms, and issuing/verifying credentials.
-- The entire API is RPC-shaped (all POST), with one exception: `GET /ping` for health checks.
-- Endpoints group into seven controller domains: `register-metadata`, `register-tab-metadata`, `register-section-metadata`, `register-data`, `change-requests`, `intake-form-metadata`, `intake-form-data`, `vc-issuance`, and `vc-verification`.
-- Register data operations include versioned record history (get_number_of_versions, get_record_history, get_version_dates, get_versions_for_a_date, get_version_section_data) — indicating the registry supports temporal/audit views of records.
-- Intake form data operations include deduplication checks (`get_deduplication_intake_form_register_results`, `get_deduplication_intake_form_intake_form_results`) and searching across both in-flight intake and committed register records simultaneously.
-- VC issuance follows a multi-step flow: lookup beneficiary → start authentication → poll authentication status → create wallet offer or issue VC directly.
-- The canonical OpenAPI spec is `openapi-agent-portal.json` in the `registry-platform` repo on the `develop` branch.
+- The Agent Portal API is purpose-built for the Agent Portal UI; it supports searching registers, submitting change requests and intake forms, and issuing/verifying credentials.
+- All substantive endpoints use POST; only the health-check `/ping` uses GET.
+- The OpenAPI spec is versioned at registry-platform tag `1.3` and hosted on GitHub: `openapi-agent-portal.json`.
+- Eleven controller groups are present: `register-metadata`, `register-tab-metadata`, `register-section-metadata`, `register-data`, `change-requests`, `change-requests-core-data`, `intake-form-metadata`, `intake-form-data`, `vc-issuance`, `vc-verification`, and a top-level `ping`.
+- The `register-data` group exposes record history, versioning by date, section-level data retrieval, summary data, and search — indicating the registry supports temporal/versioned records.
+- The `intake-form-data` group includes lifecycle operations: `save_intake_form_submission`, `finalize_intake_form_submission`, `delete_intake_form_submission`, `validate_intake_form_submission`, and two deduplication-check endpoints (against register records and against other in-flight intake submissions).
+- The `vc-issuance` group follows a multi-step flow: `get_vc_types` → `lookup_beneficiary` → `start_authentication` → `get_authentication_status` → `create_wallet_offer` → `issue_vc`, suggesting an async authentication step before credential issuance.
+- A `search_in_register_and_inflight_intake` endpoint exists, implying agents can search across both committed register records and pending (in-flight) intake submissions simultaneously.
+- The `change-requests-core-data` group has a single endpoint `create_change_request_for_core_data`, distinct from the general `change-requests` group, suggesting core identity data has a separate change-request pathway.
 
 ## Terminology introduced
 
-- **Agent Portal** — the UI through which field agents interact with the registry (search, enroll via intake forms, submit change requests, issue credentials).
-- **Register** — a named data store within the registry platform; registers have metadata (schema, fields, tabs, sections) and data (versioned records).
-- **Intake form** — a structured form used by agents to submit new registrations; has its own metadata (tabs, sections) and data lifecycle (save → validate → finalize → deduplicate).
-- **Change request** — a structured submission to modify existing registry data, routed through an approval workflow.
-- **VC issuance** — issuance of a verifiable credential to a beneficiary, requiring beneficiary lookup, authentication, and wallet offer or direct issue steps.
-- **In-flight intake** — an intake form submission that has been saved but not yet finalized; searchable separately from committed register records.
+- **Agent Portal** — the UI (and its backing API) used by field agents to interact with registry data, as distinct from a staff portal or self-service portal.
+- **Register** — a named, structured dataset within the registry; the API treats registers as first-class objects with metadata, schema, tabs, and sections.
+- **Intake form** — a structured form used to capture new registrations; submissions pass through save → finalize/validate states before entering the register.
+- **In-flight intake** — an intake form submission that has been saved but not yet finalised; searchable alongside committed register records.
+- **Change request** — a structured request to modify existing register data; the API distinguishes between changes to general section data and changes to core data.
+- **Core data** — a distinct category of register data (likely identity-critical fields) that requires a separate change-request endpoint.
+- **VC issuance** — verifiable credential issuance workflow; the API supports wallet-offer-based delivery and direct issuance.
+- **Wallet offer** — a credential issuance offer compatible with a digital wallet, created before the actual `issue_vc` call.
+- **Tab / Section** — hierarchical UI structural units within a register or intake form used to partition fields.
 
 ## Cross-references
 
-- Registry Platform (`registry-platform` GitHub repository) — hosts the OpenAPI spec this page embeds.
-- Agent Portal UI — the frontend consumer of this API.
-- Registry (OpenG2P Registry module) — the backend service implementing these endpoints.
-- Verifiable Credentials / VC Issuance — referenced via the `vc-issuance` and `vc-verification` endpoint groups.
+- Registry Platform (OpenG2P registry-platform repository, version 1.3)
+- Agent Portal UI
+- Staff Portal API (implied sibling API surface)
+- Verifiable Credentials / VC issuance subsystem
+- Deduplication subsystem (referenced via deduplication endpoints in intake-form-data)
+- Change Request workflow
 
 ## Notes for synthesis
 
-- This GitBook page contains no prose explanation of the API — it is entirely composed of embedded OpenAPI operation blocks. The source content's informational value is the endpoint groupings and the pointer to the canonical spec; synthesis of an entity page for the Agent Portal API or Registry should reference `openapi-agent-portal.json` as the authoritative source for endpoint details.
-- The deduplication endpoints suggest the registry platform has built-in deduplication logic for intake form submissions (checking against both existing register records and other in-flight submissions), which is a non-obvious architectural detail worth surfacing in an entity page.
-- The versioned record history endpoints (seven distinct operations) suggest temporal data is a first-class concern in the registry data model.
-- The VC issuance multi-step flow (lookup → authenticate → offer/issue) implies an external identity verification step before credential issuance — the authentication mechanism is not specified in this source.
+- The page contains no inline request/response schema detail — all semantics must be read from the linked OpenAPI JSON spec. Any entity page for the Agent Portal or Registry Platform should point at `openapi-agent-portal.json` rather than duplicating endpoint details.
+- The two-track change-request design (general vs. core-data) is architecturally significant and worth capturing in an entity or concept page — the source does not explain the rationale.
+- The VC issuance multi-step flow (authentication → wallet offer → issue) implies async state; this is not explained in the page and warrants a flow page once the spec is inspected.
+- The deduplication endpoints check both against the register and against other in-flight submissions, suggesting the system prevents duplicate enrolments before data is committed — a noteworthy business rule.
+- No authentication or authorisation information is present in this source; the auth pattern for the Agent Portal API is unknown from this page alone.

@@ -161,14 +161,14 @@ The backchannel logout endpoint (`POST /auth/backchannel-logout`) enables IdP-in
 
 ## Deployment shape
 
-Four FastAPI services sharing one PostgreSQL database (schema owned by `iam-core`). Each service is independently deployable. All services reference the same Keycloak realm and share cookie context for SSO when deployed under a common parent domain. The current cookie implementation uses no explicit `domain` attribute (host cookies), so cross-subdomain SSO requires either a shared parent domain config extension or frontend-held bearer tokens — this is documented as a known constraint in `docs/staff-portal-sso-login-flow.md`. No Dockerfile or helm chart was present in the provided structural files.
+Four FastAPI services sharing one PostgreSQL database (schema owned by `iam-core`). Each service is independently deployable. All services reference the same Keycloak realm and share cookie context for SSO when deployed under a common parent domain. The current cookie implementation uses no explicit `domain` attribute (host cookies), so cross-subdomain SSO requires either a shared parent domain config extension or frontend-held bearer tokens — this is documented as a known constraint in [`docs/staff-portal-sso-login-flow.md`](https://github.com/OpenG2P/iam/blob/develop/docs/staff-portal-sso-login-flow.md). No Dockerfile or helm chart was present in the provided structural files.
 
 ## Where to read deeper
 
-- `raw/repos/iam/docs/staff-portal-sso-login-flow.md` — full sequence diagram, cookie strategy options, and cross-service SSO constraint analysis
-- `raw/repos/iam/iam-core/src/iam_core/controllers/auth.py` — shared `AuthController` including backchannel logout and issuer-scoped logout redirect
-- `raw/repos/iam/iam-core/src/iam_core/controllers/access.py` — service-to-service permission evaluation and data policy expression endpoints
-- `raw/repos/iam/iam-staff-api/src/iam_staff_api/controllers/user_access.py` — self-registration endpoint with upsert logic and ID sequence sync
-- `raw/repos/iam/iam-staff-api/src/iam_staff_api/controllers/data_policy.py` — AGC_/AGT_/DP_ mnemonic scoping logic for agency-scoped policies
-- `raw/repos/iam/iam-partner-api/src/iam_partner_api/controllers/agencies.py` — partner signature auth and agency admin bootstrap
-- `raw/repos/iam/iam-agent-api/src/iam_agent_api/controllers/users.py` — agency context extraction from token and agent user lifecycle
+- [`raw/repos/iam/docs/staff-portal-sso-login-flow.md`](https://github.com/OpenG2P/iam/blob/develop/docs/staff-portal-sso-login-flow.md) — full sequence diagram, cookie strategy options, and cross-service SSO constraint analysis
+- [`raw/repos/iam/iam-core/src/iam_core/controllers/auth.py`](https://github.com/OpenG2P/iam/blob/develop/iam-core/src/iam_core/controllers/auth.py) — shared `AuthController` including backchannel logout and issuer-scoped logout redirect
+- [`raw/repos/iam/iam-core/src/iam_core/controllers/access.py`](https://github.com/OpenG2P/iam/blob/develop/iam-core/src/iam_core/controllers/access.py) — service-to-service permission evaluation and data policy expression endpoints
+- [`raw/repos/iam/iam-staff-api/src/iam_staff_api/controllers/user_access.py`](https://github.com/OpenG2P/iam/blob/develop/iam-staff-api/src/iam_staff_api/controllers/user_access.py) — self-registration endpoint with upsert logic and ID sequence sync
+- [`raw/repos/iam/iam-staff-api/src/iam_staff_api/controllers/data_policy.py`](https://github.com/OpenG2P/iam/blob/develop/iam-staff-api/src/iam_staff_api/controllers/data_policy.py) — AGC_/AGT_/DP_ mnemonic scoping logic for agency-scoped policies
+- [`raw/repos/iam/iam-partner-api/src/iam_partner_api/controllers/agencies.py`](https://github.com/OpenG2P/iam/blob/develop/iam-partner-api/src/iam_partner_api/controllers/agencies.py) — partner signature auth and agency admin bootstrap
+- [`raw/repos/iam/iam-agent-api/src/iam_agent_api/controllers/users.py`](https://github.com/OpenG2P/iam/blob/develop/iam-agent-api/src/iam_agent_api/controllers/users.py) — agency context extraction from token and agent user lifecycle

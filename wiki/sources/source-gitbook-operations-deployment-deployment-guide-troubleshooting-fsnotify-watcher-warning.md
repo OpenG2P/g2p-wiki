@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: needs-review
 source_hash: 4413c8ae3ad11823af58736eaaf735658e5acb75958a637561afce6551ff4382
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/deployment-guide/troubleshooting-fsnotify-watcher-warning
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/troubleshooting-fsnotify-watcher-warning
 ---
 ## Origin
 

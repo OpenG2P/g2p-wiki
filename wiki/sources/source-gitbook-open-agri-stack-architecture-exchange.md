@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 30041cf397af801a0fbed2ab792a7a563e7c8a73fdda39f1e212b02250e502e3
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/architecture/exchange'
+  - https://docs.openg2p.org/products/open-agri-stack/architecture/exchange
 ---
 ## Origin
 

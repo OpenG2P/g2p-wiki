@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 870fb5604f47dfb2d29ee7650b6190f3e0abc0476c9d9db1b70e114c74a25ce7
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/agents-registry/deployment'
+  - https://docs.openg2p.org/products/registry/agents-registry/deployment
 ---
 ## Origin
 

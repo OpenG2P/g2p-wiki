@@ -17,8 +17,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 8a08148c64d48b1dd92f74883797ecd05882bc97d9669d75f9d81ed8fbd4bf72
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/blogs/dynamic-registry-a-foundation-for-effective-g2p-delivery
+  - https://docs.openg2p.org/resources/blogs/dynamic-registry-a-foundation-for-effective-g2p-delivery
 ---
 ## Origin
 

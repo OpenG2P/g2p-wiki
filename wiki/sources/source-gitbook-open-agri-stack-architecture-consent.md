@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: ed29221e308e047fd5cb1d2e430b32dad52d72626e151e80199ab7a5c469a653
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/architecture/consent'
+  - https://docs.openg2p.org/products/open-agri-stack/architecture/consent
 ---
 ## Origin
 
@@ -75,3 +75,7 @@ OpenAgriStack requires a partner (e.g. a bank) to obtain the farmer's consent be
 - The claim that scenario 2 (in-person, digital) is "not planned" in favour of scenario 3 is a deliberate product decision worth carrying into the Consent Manager entity page.
 - The Partner Consent Portal behaviour differs between Exchange and department deployments (off by default in departments); this distinction should be noted in any entity page covering the CM's deployment shape.
 - The `GET /composite/v1/internal/consent-templates` endpoint is cluster-internal only — relevant for any entity page covering the Composite's API surface.
+
+## Links in the source
+
+- [openg2p-data](https://github.com/openg2p/openg2p-data)

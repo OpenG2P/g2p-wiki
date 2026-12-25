@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 79ec4e4c9a6d2b096252132162b8f003a00839edb545feff749193b20557ff21
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/features/activity-register
+  - https://docs.openg2p.org/products/registry/registry/features/activity-register
 ---
 ## Origin
 

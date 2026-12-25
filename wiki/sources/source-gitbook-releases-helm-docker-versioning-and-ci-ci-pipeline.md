@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: d18b4df288fc48cc4ae127171ea1e3a244db6c2d3833f90adbc4bd4852ec5dbc
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/releases/helm-docker-versioning-and-ci/ci-pipeline
+  - https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/ci-pipeline
 ---
 ## Origin
 
@@ -67,3 +66,7 @@ All CI/CD logic for building, versioning, and publishing OpenG2P services lives 
 - The no-path-filter policy is a deliberate architectural choice explained here (prevents image/chart version drift); entity pages covering CI should reference this rationale.
 - The `@v1` moving-tag mechanism means pipeline policy changes are fleet-wide and instant — relevant to any entity page discussing deployment or release cadence.
 - The re-run idempotency property (same commit → no-op) and its boundary condition (picking up a moved branch requires a new commit, even an empty one) are operationally important and not obvious from the code.
+
+## Links in the source
+
+- [openg2p-packaging](https://github.com/openg2p/openg2p-packaging)

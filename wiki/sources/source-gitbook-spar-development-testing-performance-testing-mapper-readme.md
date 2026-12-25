@@ -18,8 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: 448e338a97f14ff3d6f6eed7cdb576618ec05e682ba34b01711d758a890a6ffc
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/spar/development/testing/performance-testing/mapper
+  - https://docs.openg2p.org/products/spar/development/testing/performance-testing/mapper
 ---
 ## Origin
 

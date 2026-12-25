@@ -18,7 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: dca6ceecc8dae5aeb0b539312acfc1dc4d5ab4059534bb548207247bffba39b6
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/features/warehouses-and-agencies'
+  - https://docs.openg2p.org/products/pbms/features/warehouses-and-agencies
 ---
 ## Origin
 

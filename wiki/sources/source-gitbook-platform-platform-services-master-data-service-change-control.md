@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 7aa7e399f33f59edc5ccfc3854835242b70e46bd15958a72f7ba189b18807009
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/master-data-service/change-control
+  - https://docs.openg2p.org/platform/platform-services/master-data-service/change-control
 ---
 ## Origin
 

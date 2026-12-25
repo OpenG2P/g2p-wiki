@@ -56,5 +56,5 @@ This repository is not itself deployed. It is a tooling repository: running its 
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-packaging/README.md` — the only structural file provided; points to docs.openg2p.org for full packaging instructions.
+- [`raw/repos/openg2p-packaging/README.md`](https://github.com/OpenG2P/openg2p-packaging/blob/main/README.md) — the only structural file provided; points to docs.openg2p.org for full packaging instructions.
 - OpenG2P documentation (docs.openg2p.org) — canonical packaging and installation guide per the README.

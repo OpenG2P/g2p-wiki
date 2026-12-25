@@ -108,7 +108,7 @@ The chart is published to `openg2p-helm` (https://openg2p.github.io/openg2p-helm
 
 ## Where to read deeper
 
-- `raw/repos/mock-id-system/helm/mock-identity-system/templates/identitySeed/job.yaml` — the most informative file in the repo; contains the design rationale for identity seeding in inline comments and the full SQL that constructs seed payloads from MDS.
-- `raw/repos/mock-id-system/helm/mock-identity-system/values.yaml` — full config surface including `identitySeed.*`, `postgresInit.*`, `springConfig.*`, and `istio.*` blocks.
-- `raw/repos/mock-id-system/helm/mock-identity-system/questions.yaml` — the four top-level operator questions (hostname, Spring profile, Spring config source).
-- `raw/repos/mock-id-system/helm/mock-identity-system/Chart.yaml` — chart metadata and upstream image version pin.
+- [`raw/repos/mock-id-system/helm/mock-identity-system/templates/identitySeed/job.yaml`](https://github.com/OpenG2P/mock-id-system/blob/develop/helm/mock-identity-system/templates/identitySeed/job.yaml) — the most informative file in the repo; contains the design rationale for identity seeding in inline comments and the full SQL that constructs seed payloads from MDS.
+- [`raw/repos/mock-id-system/helm/mock-identity-system/values.yaml`](https://github.com/OpenG2P/mock-id-system/blob/develop/helm/mock-identity-system/values.yaml) — full config surface including `identitySeed.*`, `postgresInit.*`, `springConfig.*`, and `istio.*` blocks.
+- [`raw/repos/mock-id-system/helm/mock-identity-system/questions.yaml`](https://github.com/OpenG2P/mock-id-system/blob/develop/helm/mock-identity-system/questions.yaml) — the four top-level operator questions (hostname, Spring profile, Spring config source).
+- [`raw/repos/mock-id-system/helm/mock-identity-system/Chart.yaml`](https://github.com/OpenG2P/mock-id-system/blob/develop/helm/mock-identity-system/Chart.yaml) — chart metadata and upstream image version pin.

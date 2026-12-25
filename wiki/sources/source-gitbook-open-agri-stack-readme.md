@@ -18,7 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: d7be13bd1e692ec0b2d125dd80a2b621e9dd48f7005de952ce40e66514bca02f
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack'
+  - https://docs.openg2p.org/products/open-agri-stack
 ---
 ## Origin
 

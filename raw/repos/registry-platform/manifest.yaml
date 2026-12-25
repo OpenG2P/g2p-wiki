@@ -4,11 +4,11 @@ description: Core libraries, APIs and installation artifacts of OpenG2P Gen2 reg
 url: https://github.com/OpenG2P/registry-platform
 clone_url: https://github.com/OpenG2P/registry-platform.git
 default_branch: develop
-sha: 144a0e725535d3f69ca51536f7ce42037c60bbf1
-pulled_at: '2026-12-19T03:40:21.595Z'
+sha: 561566608cbbbc4845d7e51330b3df05c1809821
+pulled_at: '2026-12-25T00:35:07.710Z'
 license: Mozilla Public License 2.0
 language: Python
-pushed_at: '2026-12-19T02:40:01Z'
+pushed_at: '2026-12-23T06:30:39Z'
 file_count: 109
 files:
   - LICENSE

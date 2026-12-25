@@ -10,73 +10,82 @@ tags:
   - country-implementation
   - registry
   - connectors
-  - deployment
-  - developer-guide
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - odoo
+  - helm
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: abe837063eb70c94dd6d95cae59c3ef8fcc5962706f43f2939f79f766dc8836f
+source_hash: 140f5518985411edbdc40606d68eefac081df263a792e8e50a63e82843e39c70
 source_urls:
   - >-
-    https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides/country-implementation-guide
+    https://docs.openg2p.org/products/pbms/developer-zone/tech-guides/country-implementation-guide
 ---
 ## Origin
 
-GitBook page at `pbms/developer-zone/tech-guides/country-implementation-guide.md` in the OpenG2P documentation repository — the top-level spine guide for building a country-specific PBMS deployment.
+GitBook documentation page at `gitbook/pbms/developer-zone/tech-guides/country-implementation-guide.md`, part of the PBMS developer zone tech guides.
 
 ## Summary
 
-The guide describes the end-to-end process for taking the generic PBMS platform and wiring it to a country's own registry, branding, and deployment. PBMS is split into two repos: `pbms` (the platform, never modified) and `pbms-connectors` (the registry layer, forked per country). A country implementation is defined by a new `target_registry` string that threads through Odoo model definitions, Python adapter classes, Helm chart values, and connector configuration. The guide presents a seven-step sequence — exposing the register, adding the Odoo add-on, adding the Python registry adapter, defining summary views, optionally extending the theme, building Docker images, and installing and configuring the Helm chart — with an end-to-end checklist tying every artefact to its location in `pbms-connectors`.
+This guide is the end-to-end spine for a country-specific PBMS implementation, explaining how to take the generic PBMS platform and wire it to a country's own registry type, branding, and deployment. PBMS is split into two repos: `pbms` (the platform, not modified per country) and `pbms-connectors` (the country-specific registry layer, intended to be forked). The central abstraction is the `target_registry` string, which flows from Odoo rule definitions through Python factory classes to the correct connector, model, and computation classes. Three built-in register types (`farmer`, `household`, `disability`) serve as reference examples. The guide sequences seven ordered steps — exposing the register, adding an Odoo model, adding registry adapters, defining summary views, optional branding, building images, and deploying the Helm chart — and ties each step to its focused sub-guide.
 
 ## Key claims
 
-- `pbms` (platform) is never modified by a country implementation; all country-specific code lives in a fork of `pbms-connectors`.
-- Three registers ship out of the box: `farmer`, `household`, and `disability`; a new register type follows the same pattern.
-- PBMS reads from three data stores: the PBMS core DB (Odoo), the source registries, and the Bg-task DB (beneficiary lists and computed summaries).
-- The `target_registry` string is the single thread binding Odoo model, Python adapter, connector, and Helm chart together; selecting it on a rule in Odoo drives `RegistryFactory.get_registry_class()` to the correct Python classes.
-- Two connector modes exist: `db` (direct SQL against a registry table or view) and `dci` (DCI sync search via the registry's Partner API). The connector must be fixed before programs begin building beneficiary lists — different connectors store different registrant IDs.
-- The Odoo model's field names must match the register's column names exactly, because registry adapters evaluate eligibility/entitlement/priority domains against those columns.
-- `test/test_register_config.py` enforces consistency across enums, `registers.py`, and the Helm chart values; CI fails if they disagree.
-- For a `dci` register, partner signature validation and consent enforcement must be turned off on the registry side.
-- pbms-connectors builds three thin Docker images (`openg2p-pbms-odoo`, `openg2p-pbms-celery`, `openg2p-pbms-staff-api`) on top of pbms base images, with the pbms version pinned in each Dockerfile.
-- CI builds and publishes images and the chart on every push to `develop` in a fork.
+- **Two-repo split**: `pbms` is the unmodified platform (Odoo core, background tasks, APIs, base images, `openg2p-pbms-platform` Helm chart); `pbms-connectors` is the country layer (registry add-ons, theme extension, registry adapters, images, `openg2p-pbms` Helm chart) and is what a country forks.
+- **Three data stores**: PBMS core DB (Odoo — programs, eligibility/entitlement/priority rules, register type definitions), registers (source registries, one per connector/connection string), and a bg-task DB (beneficiary lists and computed summaries).
+- **`target_registry` is the central thread**: selected on a rule in Odoo, it selects the register's Odoo model via `MODEL_MAPPING` and its Python computation classes via `REGISTERS` in `registers.py` through `RegistryFactory.get_registry_class()`.
+- **Two connector kinds**: `db` (reads a table or view in a registry database with an `internal_record_id` primary column) and `dci` (calls the registry's Partner API via DCI sync search).
+- **Column names are the contract**: the column names settled on when exposing the register (Step 1) are referenced by every subsequent step — the Odoo model fields, the SQLAlchemy model, the adapter schema, and the summary computations must all agree.
+- **Odoo registry add-on requirements**: a concrete model inheriting `g2p.registry`, its type registered in `MODEL_MAPPING` and the `G2PRegistryType` enum in [`registry_type.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/odoo/g2p_registry_type_addon/models/registry_type.py), and read/write security rules in [`ir.model.access.csv`](https://github.com/OpenG2P/pbms-connectors/blob/develop/odoo/g2p_registry_addon/security/ir.model.access.csv).
+- **Registry adapters requirements**: a parallel `G2PRegistryType` enum (values must match Odoo's), a SQLAlchemy model, a search-result schema, a `computations/<type>.py` with `RegistryDB` and `RegistryDCI` subclasses, entry in `REGISTERS`, summary table in `migrate.py`, and chart values in [`helm/openg2p-pbms/values.yaml`](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/values.yaml).
+- **CI consistency check**: [`test/test_register_config.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/test/test_register_config.py) fails CI if the adapters enum, `registers.py`, and the Helm chart disagree.
+- **Three container images** are built in `pbms-connectors`: `openg2p-pbms-odoo` (Odoo with add-ons), `openg2p-pbms-celery` (registry adapters for workers and beat producers), `openg2p-pbms-staff-api` (registry adapters for beneficiary search and summaries). All pin the pbms platform version via `ARG PBMS_VERSION`.
+- **Connector choice is permanent per beneficiary list**: switching a register's connector type after beneficiary lists are built causes ID mismatch because the two connectors store different registrant IDs.
+- **DCI registers require disabling partner signature validation and consent enforcement** on the upstream registry.
+- **Branding step is independent**: the `pbms_theme_extension` Odoo module (login-page templates, favicon/logo, fonts, `res.company`/`res.users` overrides) can be done at any time, decoupled from registry work.
 
 ## Terminology introduced
 
-- **`pbms`** — the platform repo (Odoo core, background tasks, APIs, base images, `openg2p-pbms-platform` Helm chart); not modified by country implementations.
-- **`pbms-connectors`** — the registry-layer repo (Odoo add-ons, theme extension, registry adapters, images, `openg2p-pbms` Helm chart); forked per country.
-- **`target_registry`** — the string key that identifies a register type end-to-end, from Odoo rule definitions through Python adapter dispatch to Helm chart configuration.
-- **Registry add-on** — an Odoo module in pbms-connectors that defines a concrete `g2p.register.<types>` model inheriting `g2p.registry`.
-- **Registry adapter** — the Python extension (`extensions/registry-adapters`) that runs eligibility, entitlement, search, and summary computations against a register over its connector.
-- **`db` connector** — connector mode that reads a register by querying a table or view in a PostgreSQL database; requires an `internal_record_id` primary column.
-- **`dci` connector** — connector mode that reads a register via DCI sync search over the registry's Partner API.
-- **`REGISTERS`** — the dict in `registers.py` mapping each `target_registry` type to its `(DB, DCI)` adapter pair; consumed by `RegistryFactory`.
-- **`RegistryFactory`** — the factory class that resolves a `target_registry` string to its concrete adapter class via `get_registry_class()`.
-- **`MODEL_MAPPING`** — dict in `g2p_registry_type_addon` mapping `target_registry` string to Odoo model name.
-- **`G2PRegistryType`** — enum appearing in both the Odoo add-on and the registry-adapters extension; values must match.
-- **Summary views** — computed aggregate summaries per register type (eligibility and entitlement flavours), stored in the Bg-task DB.
-- **`<Type>Summaries`** mixin — shared computation class in `computations/_summary.py` used by both DB and DCI adapter classes of a register type.
-- **`pbms_theme_extension`** — the Odoo module for country-specific branding (login page, favicon, logo, fonts, `res.company`/`res.users` overrides).
-- **Bg-task DB** — the background-task database that holds beneficiary lists and computed summaries.
+- **`target_registry`** — the string key that ties an Odoo rule definition to a specific register's model and computation classes.
+- **Register type** — a named kind of register (e.g., `farmer`, `household`, `disability`); its string value must be consistent across the Odoo `G2PRegistryType` enum, the adapters `G2PRegistryType` enum, `MODEL_MAPPING`, `REGISTERS`, and the Helm chart.
+- **`db` connector** — registry adapter mode that reads from a PostgreSQL table or view in the registry database.
+- **`dci` connector** — registry adapter mode that queries the registry's Partner API via DCI sync-search protocol.
+- **`internal_record_id`** — the mandatory primary column name in the `db` connector's table or view, used as the registrant identifier stored in beneficiary lists.
+- **`REGISTERS`** — the `dict` in `registers.py` mapping each `(G2PRegistryType, connector_kind)` pair to the DB and DCI computation class pair; consumed by `RegistryFactory`.
+- **`<Type>Summaries`** — a mixin class in [`computations/_summary.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/computations/_summary.py) that both the DB and DCI classes for a register type share, implementing summary statistics (e.g., age quartiles, gender splits).
+- **`openg2p-pbms` Helm chart** — the country-layer chart in `helm/openg2p-pbms/` of `pbms-connectors`; wraps the platform chart (`openg2p-pbms-platform`) as a dependency.
+- **`pbms_theme_extension`** — Odoo module in `pbms-connectors` for country-specific branding.
 
 ## Cross-references
 
-- PBMS platform (`pbms` repo)
-- PBMS connectors (`pbms-connectors` repo)
-- Registry Database Contract sub-guide
-- Registry Add-ons sub-guide (`g2p_registry_addon` Odoo module)
-- Registry Connectors sub-guide (DCI sync search, `extensions/registry-adapters`)
-- Summary Views sub-guide (eligibility and entitlement summary views)
-- Theme Extension sub-guide (`pbms_theme_extension`)
-- Odoo (as the PBMS core platform)
-- DCI sync search protocol
-- `openg2p-pbms` Helm chart
-- `openg2p-pbms-platform` Helm chart
+- pbms repository (`github.com/OpenG2P/pbms`) — the unmodified platform
+- pbms-connectors repository (`github.com/OpenG2P/pbms-connectors`) — the country implementation layer
+- Registry Database Contract sub-guide — specifies the `db` connector table/view schema
+- Registry Add-ons sub-guide — Odoo model and type mapping details
+- Registry Connectors sub-guide — DCI connector and configuration details
+- Summary Views sub-guide — eligibility and entitlement summary computation
+- Theme Extension sub-guide — branding customisation
+- Example Implementation Workflow — step-by-step registry adapter walkthrough
+- Odoo (platform component for program management and rule definitions)
+- DCI sync-search protocol (used by `dci` connector)
+- Celery (background task workers running registry adapters)
+- Rancher (referenced as the UI for configuring chart register values)
 
 ## Notes for synthesis
 
-- The guide is written from the perspective of a developer forking `pbms-connectors`; entity pages for `pbms` and `pbms-connectors` should capture this fork-not-modify pattern prominently.
-- The `target_registry` string is a cross-cutting key that the entity pages for the Odoo add-on, the registry adapters, and the Helm chart should each reference — a concept page may be warranted.
-- The two-connector-mode design (`db` vs `dci`) has a critical operational constraint (IDs differ by connector) that belongs in the entity page for the registry-adapters extension and any playbook covering PBMS deployment.
-- The guide references four sub-guides by relative path; those sub-guides should each have their own source pages for full traceability.
-- The end-to-end checklist table is authoritative for which artefact lives in which directory of `pbms-connectors`; entity synthesis should use it to map module locations.
+- The guide explicitly states the `db` and `dci` connectors produce different registrant IDs — this is a critical operational constraint that belongs on any entity page for PBMS or the registry adapters.
+- The enum values must match across two independent enums (Odoo's `G2PRegistryType` in `odoo/g2p_registry_type_addon` and the adapters' `G2PRegistryType` in `extensions/registry-adapters`); the CI test [`test_register_config.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/test/test_register_config.py) enforces this, but the duplication is a known coupling point worth flagging in an entity page.
+- The guide does not describe how to handle register schema evolution (adding/removing columns) after a country goes live — this is a gap.
+- DCI connector requires disabling partner signature validation and consent enforcement on the upstream registry; this is an upstream registry configuration requirement that could conflict with registry security posture.
+- The `flat()` method on `RegistryDCI` subclasses maps DCI outgoing template field names to column names — the guide mentions it but does not specify the mapping format in detail; the sub-guide is the authoritative source.
+
+## Links in the source
+
+- [pbms](https://github.com/OpenG2P/pbms)
+- [pbms-connectors](https://github.com/OpenG2P/pbms-connectors)
+- [odoo/g2p_registry_addon/models/farmer_registry.py](https://github.com/OpenG2P/pbms-connectors/blob/develop/odoo/g2p_registry_addon/models/farmer_registry.py)
+- [models/enum.py](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/models/enum.py)
+- [helm/openg2p-pbms/questions.own.yaml](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/questions.own.yaml)
+- [docker/odoo/Dockerfile](https://github.com/OpenG2P/pbms-connectors/blob/develop/docker/odoo/Dockerfile)
+- [docker/celery/Dockerfile](https://github.com/OpenG2P/pbms-connectors/blob/develop/docker/celery/Dockerfile)
+- [docker/staff-portal-api/Dockerfile](https://github.com/OpenG2P/pbms-connectors/blob/develop/docker/staff-portal-api/Dockerfile)
+- [helm/openg2p-pbms/Chart.yaml](https://github.com/OpenG2P/pbms-connectors/blob/develop/helm/openg2p-pbms/Chart.yaml)

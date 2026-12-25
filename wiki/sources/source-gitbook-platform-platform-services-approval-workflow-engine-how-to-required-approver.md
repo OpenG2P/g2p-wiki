@@ -16,8 +16,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: d5073f8da30fbc6d18b8e5d959c010356686727fc85aacd16a75869301b52084
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/how-to/required-approver
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/how-to/required-approver
 ---
 ## Origin
 

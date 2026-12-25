@@ -5,10 +5,10 @@ url: https://github.com/OpenG2P/g2p-insights
 clone_url: https://github.com/OpenG2P/g2p-insights.git
 default_branch: develop
 sha: f5518e6a5bede140f180a9777b587a9bbee56e31
-pulled_at: '2026-12-19T03:40:17.591Z'
+pulled_at: '2026-12-25T00:35:05.939Z'
 license: Mozilla Public License 2.0
 language: Python
-pushed_at: '2026-12-10T13:52:16Z'
+pushed_at: '2026-12-24T05:12:29Z'
 file_count: 36
 files:
   - LICENSE

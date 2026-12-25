@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 501ccf096c8c9fc69c8142756d1c689f67b622f9079fb5a36c8d925b262cbe6b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/partner-register-search/dci-search
+  - https://docs.openg2p.org/products/registry/registry/design/partner-register-search/dci-search
 ---
 ## Origin
 

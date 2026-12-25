@@ -16,7 +16,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 44ca68eaf7686d23b98fd3bde47a041e463540d8fc6229a7d55d9411e433c15e
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar'
+  - https://docs.openg2p.org/products/spar
 ---
 ## Origin
 
@@ -59,3 +59,7 @@ SPAR (Social Payments Account Registry) is an OpenG2P module that extends the ID
 - The source does not describe the G2P-Connect API surface in detail; the partner API section merely states the standard is followed.
 - No versioning or release information is present in this README; version details must come from other sources (e.g., CHANGELOG or `versions` page).
 - The statement that SPAR "may be housed centrally… as a building block of DPI" versus departmentally is presented as two valid deployment topologies without guidance on when to choose each — worth flagging as an open design question for the entity page.
+
+## Links in the source
+
+- [spar](https://github.com/OpenG2P/spar)

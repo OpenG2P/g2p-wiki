@@ -20,8 +20,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 148aabeaef7553e73d6837c73dd9430b35134587ea2019575c531913e794e2c1
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/activity-register
+  - https://docs.openg2p.org/products/registry/registry/design/activity-register
 ---
 ## Origin
 

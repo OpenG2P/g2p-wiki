@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: ae82839b72d0f34f1dd0eedc5442334aa554d5dd248f7a899e8947ffcf5bc3f4
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/deployment/sample-data'
+  - https://docs.openg2p.org/products/open-agri-stack/deployment/sample-data
 ---
 ## Origin
 
@@ -64,5 +64,9 @@ A demo install of OpenAgriStack can load sample data into each registry so that 
 
 - The document draws a sharp distinction between *configuration* (geography, crop lists, season lists, `AGENT_*` values) and *sample data* (individual records), but does not define the boundary exhaustively; the canonical per-switch breakdown is in a separate page (`products/registry/registry/deployment/country-data-and-seeding.md`).
 - The cross-registry sample alignment is maintained by naming convention and shared source files rather than any runtime synchronisation; it is a fragile coupling that the document acknowledges explicitly — synthesis of an entity page for any of these registries should flag this as a known operational constraint.
-- The document references `test_install.yaml` in `openg2p/open-agri-stack` (GitHub) as the source for the test query against the linked sample data; this file is not in `raw/` and may be worth ingesting for the testing source page.
+- The document references [`test_install.yaml`](https://github.com/openg2p/open-agri-stack/blob/develop/scripts/test_install.yaml) in `openg2p/open-agri-stack` (GitHub) as the source for the test query against the linked sample data; this file is not in `raw/` and may be worth ingesting for the testing source page.
 - The `XKM` fictitious pack is mentioned but not explained — it may exist as a minimal scaffolding pack for integration testing without real country data; this is not confirmed by the source.
+
+## Links in the source
+
+- [openg2p-data](https://github.com/OpenG2P/openg2p-data)

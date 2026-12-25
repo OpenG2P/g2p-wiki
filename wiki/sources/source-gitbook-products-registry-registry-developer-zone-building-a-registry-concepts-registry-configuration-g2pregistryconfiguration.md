@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 255ced7e4a4326b81c5e66ca2d1c6900966f398db523a675dc17c236ec1f1a56
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-configuration/g2pregistryconfiguration
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts/registry-configuration/g2pregistryconfiguration
 ---
 ## Origin
 
@@ -57,3 +56,8 @@ The `g2p_registry_configuration` table holds the identity and branding configura
 - The table is intentionally minimal (3 columns). Entity synthesis should not infer additional config fields exist — this table is solely for branding/identity, not operational configuration.
 - The source does not describe how multiple registry configurations are handled if more than one exists in the table; it implies a one-to-one relationship between a deployment and a configuration record, but this is not stated explicitly.
 - The Base64 logo storage approach (column, not object storage) is a design choice worth capturing in any entity or concept page covering the Registry data model — it may have size implications.
+
+## Links in the source
+
+- [g2p_registry_configuration](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_registry_configuration.py)
+- [here](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/db_scripts/registry-configurations/g2p_registry_configuration.sql)

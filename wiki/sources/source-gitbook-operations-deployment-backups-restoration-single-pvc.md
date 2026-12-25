@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 6f01f064f0a01a858c9c2f6681e6ba5c02959e6fecde4057191d34dceb15d9ed
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/backups/restoration/single-pvc
+  - https://docs.openg2p.org/operations/deployment/infrastructure-setup/backups/restoration/single-pvc
 ---
 ## Origin
 

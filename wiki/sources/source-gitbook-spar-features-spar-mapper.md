@@ -16,7 +16,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: 5316a846129a0fa5e19692747fd95d8e59b66a5dd8d6907d7be171c5ed48410a
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/features/spar-mapper'
+  - https://docs.openg2p.org/products/spar/features/spar-mapper
 ---
 ## Origin
 

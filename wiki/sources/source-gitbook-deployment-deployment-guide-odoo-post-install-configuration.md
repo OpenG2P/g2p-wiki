@@ -16,8 +16,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: a959050cbf5676372c24e3038480f09777975cc49efca90d2e27fda285d13a4d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/odoo-post-install-configuration
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/odoo-post-install-configuration
 ---
 ## Origin
 

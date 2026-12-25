@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 66e80960001002edbcda420e2b4d1be160ee37065a6971dbd7d211e4a1c54779
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/developer-install/celery-workers
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/developer-install/celery-workers
 ---
 ## Origin
 

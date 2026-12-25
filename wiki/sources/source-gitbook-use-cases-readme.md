@@ -13,7 +13,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: e46a4c3856e52f950105ac1c8c1ecf3ba2a91b2248e042daf1e02f1370eb2e00
 source_urls:
-  - 'https://docs.openg2p.org/latest/use-cases'
+  - https://docs.openg2p.org/resources/use-cases
 ---
 ## Origin
 

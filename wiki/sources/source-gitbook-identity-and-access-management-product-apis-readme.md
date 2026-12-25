@@ -15,7 +15,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: low
 source_hash: 1ffb89a1631adf2ee226cd3145149efa2f0f14c2972d4923dbf47631419c0b59
 source_urls:
-  - 'https://docs.openg2p.org/latest/identity-and-access-management/product-apis'
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/product-apis
 ---
 ## Origin
 

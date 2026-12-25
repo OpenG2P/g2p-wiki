@@ -15,7 +15,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: 78733eae1717201f3d39714daa5bbace3b71bae39687317260c3147aa6194bd9
 source_urls:
-  - 'https://docs.openg2p.org/latest/deployment/deployment-guide'
+  - https://docs.openg2p.org/operations/deployment/deployment-guide
 ---
 ## Origin
 

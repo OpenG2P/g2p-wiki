@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: cbd77958e99e5fb038ce3ea2d507e4abffbf1a53f77aaceaee0434467c0d98c5
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisteruitab
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisteruitab
 ---
 ## Origin
 
@@ -38,7 +37,7 @@ This document describes the `g2p_register_tabs` table, which stores tab definiti
 - Setting `is_active = FALSE` retires a tab without deleting its configuration row.
 - Legacy intake-form fields (`used_for_new_intake_form`, `intake_form_name`, `intake_form_description`, `no_of_verifications_required`, `intake_form_auto_approve`) exist on the tab table but new deployments should seed `g2p_intake_form_*` metadata via G2PIntakeFormDefinition instead.
 - Sections within a tab are linked through the G2PRegisterUITabSection join table, not stored directly on the tab row.
-- A reference implementation for the Farmer Registry is available in the farmer-registry repository under `farmer-extension/src/openg2p_registry_farmer_extension/db_scripts/register-metadata/g2p_register_ui_tabs.sql`.
+- A reference implementation for the Farmer Registry is available in the farmer-registry repository under [`farmer-extension/src/openg2p_registry_farmer_extension/db_scripts/register-metadata/g2p_register_ui_tabs.sql`](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/db_scripts/register-metadata/g2p_register_ui_tabs.sql).
 
 ## Terminology introduced
 
@@ -49,7 +48,7 @@ This document describes the `g2p_register_tabs` table, which stores tab definiti
 
 ## Cross-references
 
-- Registry platform core (`openg2p-registry-core`, `g2p_register_metadata.py`)
+- Registry platform core (`openg2p-registry-core`, [`g2p_register_metadata.py`](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_register_metadata.py))
 - G2PRegisterUITabSection (links sections to tabs)
 - G2PRegisterSection
 - G2PIntakeFormDefinition (preferred replacement for legacy intake-form fields on tabs)

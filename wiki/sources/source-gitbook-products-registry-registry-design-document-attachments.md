@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 72e69664646d857da8a6c739461dddd2849836536f9e4158584023812971e2e7
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/document-attachments
+  - https://docs.openg2p.org/products/registry/registry/design/document-attachments
 ---
 ## Origin
 
@@ -71,3 +70,15 @@ This source describes how uploaded files (stored in S3 and catalogued in `g2p_re
 - The label matching convention (snake_case of `widget-data-path` last segment) is an implicit contract between the UI schema and the document storage layer with no schema enforcement; a mismatch is silent data loss (file saved, never shown).
 - The migration note for `event_type` indicates this feature was added after initial deployment; synthesis should flag that existing registry deployments may need this migration applied.
 - Intake ingest never emits REMOVE; files dropped from a draft before ingest are silently excluded from the live set, which may surprise operators expecting a full audit trail.
+
+## Links in the source
+
+- [G2PSectionDocumentReconcileService](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_section_document_reconcile_service.py)
+- [OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_document_service.py](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_document_service.py)
+- [OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_register_change_request_service.py](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_register_change_request_service.py)
+- [OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_change_request_section_payload_service.py](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_change_request_section_payload_service.py)
+- [OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/change_request_payload_utils.py](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/change_request_payload_utils.py)
+- [OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_change_request_worker_service.py](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_change_request_worker_service.py)
+- [OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/intake_form_data_service.py](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/intake_form_data_service.py)
+- [OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_register_service.py](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_register_service.py)
+- [OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_register_hierarchical_service.py](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_register_hierarchical_service.py)

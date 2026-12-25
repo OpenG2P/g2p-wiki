@@ -24,6 +24,9 @@ import yaml from "js-yaml";
 import { RAW_DIR } from "../config.js";
 
 const GITBOOK_BASE = "https://docs.openg2p.org/latest";
+/** Live address per docs page, written by ingest/docsUrls.ts. */
+export const DOCS_URLS_FILE = resolve(RAW_DIR, "docs-urls.yaml");
+let docsUrls: Promise<Record<string, string | null>> | undefined;
 const GITHUB_BASE = "https://github.com/OpenG2P";
 
 /**
@@ -128,10 +131,23 @@ async function githubUrl(normalisedPath: string): Promise<string | null> {
 }
 
 async function gitbookUrl(normalisedPath: string): Promise<string | null> {
+  docsUrls ??= readFile(DOCS_URLS_FILE, "utf8").then(
+    (t) => yaml.load(t) as Record<string, string | null>,
+    () => ({}),
+  );
+  const known = (await docsUrls)[normalisedPath.replace(/^gitbook\//, "")];
+  if (known !== undefined) return known;
+  // Not in the list yet: fall back to the address derived from the path.
+  const path = await gitbookPath(normalisedPath);
+  return path ? `${GITBOOK_BASE}/${path}` : GITBOOK_BASE;
+}
+
+/** Address path GitBook derives from a docs file path (rules above); "" for the home page. */
+export async function gitbookPath(normalisedPath: string): Promise<string> {
   // 1 + 2: strip prefix and `.md` suffix.
   const stripped = normalisedPath.replace(/^gitbook\//, "").replace(/\.md$/i, "");
   let segments = stripped.split("/").filter((s) => s.length > 0);
-  if (segments.length === 0) return GITBOOK_BASE;
+  if (segments.length === 0) return "";
 
   // 3: honour an optional frontmatter `slug:` override on the source file.
   // No OpenG2P GitBook page currently uses this (zero matches at the time of
@@ -157,10 +173,7 @@ async function gitbookUrl(normalisedPath: string): Promise<string | null> {
   }
 
   // 5: URL-encode each segment to handle spaces and special characters.
-  const encoded = segments.map((s) => encodeURIComponent(s)).join("/");
-
-  // 6: prepend the public base.
-  return encoded ? `${GITBOOK_BASE}/${encoded}` : GITBOOK_BASE;
+  return segments.map((s) => encodeURIComponent(s)).join("/");
 }
 
 /**

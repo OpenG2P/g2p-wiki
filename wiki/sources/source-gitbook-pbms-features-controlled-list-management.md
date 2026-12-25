@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 90cbd5f511cd69c9d9328d3826d066f413a06341dfd6962b9094b96c374159a7
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/features/controlled-list-management'
+  - https://docs.openg2p.org/products/pbms/features/controlled-list-management
 ---
 ## Origin
 

@@ -19,7 +19,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 3744caadda9404f792ad0d12c160ee732e0197563420cec0392d1a6e085e161e
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/development/tech-guides'
+  - https://docs.openg2p.org/products/spar/development/tech-guides
 ---
 ## Origin
 

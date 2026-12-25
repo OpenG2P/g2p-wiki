@@ -15,8 +15,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: e97ac404bca57498bee6061cd0db4e383f269fda47ef730420ed8775bfcd368a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/open-agri-stack/deployment/livestock-registry
+  - https://docs.openg2p.org/products/open-agri-stack/deployment/livestock-registry
 ---
 ## Origin
 

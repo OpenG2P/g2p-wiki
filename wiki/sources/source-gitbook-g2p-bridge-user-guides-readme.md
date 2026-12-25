@@ -16,7 +16,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: a82ac42f10e4187fc27dba48687bb5e16dc28eafd140acabf6d2067c70d04f74
 source_urls:
-  - 'https://docs.openg2p.org/latest/g2p-bridge/user-guides'
+  - https://docs.openg2p.org/products/g2p-bridge/user-guides
 ---
 ## Origin
 

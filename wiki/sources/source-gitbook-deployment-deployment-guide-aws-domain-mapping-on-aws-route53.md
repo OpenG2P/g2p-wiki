@@ -17,8 +17,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: 9ac9929b5510d391cd1c9042ef8aeb53204c813e4ad31e281071348db46e8016
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/aws/domain-mapping-on-aws-route53
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/aws/domain-mapping-on-aws-route53
 ---
 ## Origin
 

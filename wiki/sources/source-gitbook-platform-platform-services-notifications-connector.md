@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 47c726e430b3e031e07fd3c65993429bec4d9bf84cc159bdb71763bff2f272d6
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/notifications/connector
+  - https://docs.openg2p.org/platform/platform-services/notifications/connector
 ---
 ## Origin
 
@@ -67,3 +66,10 @@ GitBook page at `gitbook/platform/platform-services/notifications/connector.md`,
 - The `send_bulk` 100-item cap is a hard limit; AWE is explicitly called out as splitting lists — worth capturing in any AWE entity page.
 - The `NotificationFactory` provider-swap mechanism is designed so that neither Registry nor AWE ever reference a provider class directly, making the swap purely operational (env var + image).
 - The source does not describe the full catalog of event keys — it states that catalog lives in the host app. This is a gap worth tracking if a synthesised entity page needs to enumerate supported events.
+
+## Links in the source
+
+- [openg2p-notification](https://github.com/OpenG2P/notifications/tree/develop/connector)
+- [config.py](https://github.com/OpenG2P/notifications/blob/develop/connector/src/openg2p_notification/config.py)
+- [interface.py](https://github.com/OpenG2P/notifications/blob/develop/connector/src/openg2p_notification/core/interface.py)
+- [NotificationFactory](https://github.com/OpenG2P/notifications/blob/develop/connector/src/openg2p_notification/core/factory.py)

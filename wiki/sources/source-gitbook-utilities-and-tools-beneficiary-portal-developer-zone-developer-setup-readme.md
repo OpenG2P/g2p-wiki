@@ -16,8 +16,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: ff786ecdb3a5a548d27cfc8295015230406d864d5a65c1048ade0f5224c05b5c
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/utilities-and-tools/beneficiary-portal/developer-zone/developer-setup
+  - https://docs.openg2p.org/platform/portals-and-apps/beneficiary-portal/developer-zone/developer-setup
 ---
 ## Origin
 

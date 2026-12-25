@@ -19,8 +19,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: c11a186caeddb2c017355655fc99144b7e6672d7b6532364960dd770b2f2833b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/utilities-and-tools/beneficiary-portal/developer-zone/developer-setup/openg2p-portal-server
+  - https://docs.openg2p.org/platform/portals-and-apps/beneficiary-portal/developer-zone/developer-setup/openg2p-portal-server
 ---
 ## Origin
 
@@ -64,3 +63,8 @@ This source documents the local developer installation procedure for the OpenG2P
 - The source lists both `psycopg2` and `SQLAlchemy` twice in the dependency list (apparent duplication in the source doc).
 - No information is given about how the portal server integrates with the Social Registry or other OpenG2P backend services — the source is purely a developer setup guide.
 - The `PORTAL_AUTH_COOKIE_SECURE="false"` default suggests this setup is explicitly for local dev, not production.
+
+## Links in the source
+
+- [OpenG2P/openg2p-fastapi-common.git](https://github.com/OpenG2P/openg2p-fastapi-common.git)
+- [OpenG2P/openg2p-portal-server.git](https://github.com/OpenG2P/openg2p-portal-server.git)

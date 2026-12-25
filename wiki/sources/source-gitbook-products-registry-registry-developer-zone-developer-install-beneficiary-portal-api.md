@@ -19,8 +19,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 894bd43353a7d30e9f26463e1d1cf991857db5e1d081b9933eefd27d21d75397
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/developer-install/beneficiary-portal-api
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/developer-install/beneficiary-portal-api
 ---
 ## Origin
 

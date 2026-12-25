@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 7004c6ba99a9dc03c83d10969704d88864e95aa702e893e81cdf722457f338a2
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/open-agri-stack/deployment/upgrades-and-uninstall
+  - https://docs.openg2p.org/products/open-agri-stack/deployment/upgrades-and-uninstall
 ---
 ## Origin
 
@@ -79,3 +78,10 @@ Upgrades in OpenAgriStack are per-install operations performed through Rancher's
 - The absence of a platform-wide upgrade coordinator (each install upgrades independently) is an architectural characteristic worth capturing in any OpenAgriStack overview or comparison page.
 - The Partner Management JWKS URL update via raw SQL (no UI path) is a usability gap worth noting in an entity page for Partner Management.
 - The object-store host issue (commons-garage vs. public garage hostname) affects registries on Registry Platform versions before 1.3.0; this is version-bound behaviour that entity pages for those registries should reference.
+
+## Links in the source
+
+- [scripts/uninstall-agri-composite.sh](https://github.com/openg2p/open-agri-stack/blob/develop/scripts/uninstall-agri-composite.sh)
+- [scripts/uninstall-registry.sh](https://github.com/OpenG2P/crop-sown-registry/blob/develop/scripts/uninstall-registry.sh)
+- [scripts/uninstall-registry.sh](https://github.com/OpenG2P/live-stock-registry/blob/develop/scripts/uninstall-registry.sh)
+- [scripts/uninstall-registry.sh](https://github.com/OpenG2P/farmer-registry/blob/develop/scripts/uninstall-registry.sh)

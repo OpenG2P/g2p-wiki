@@ -18,8 +18,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 86a99156add21892f0995a7d67afd8ea796706362a48e1c658882cbf3ca1113d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/keycloak/keycloak-client-creation
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/keycloak/keycloak-client-creation
 ---
 ## Origin
 

@@ -18,8 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_hash: 232f520602229e74493d64317065060a90b3585ec66dd0b1e20d9b3edc2ad114
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/features/reconciliation-with-sponsor-bank
+  - https://docs.openg2p.org/products/g2p-bridge/features/reconciliation-with-sponsor-bank
 ---
 ## Origin
 

@@ -33,7 +33,7 @@ input_hash: 4522f15852ecd412089b71d0769387a2c507aee85b6087787eb3d703ed3fee90
 
 ## Public surface
 
-No HTTP endpoints. The tool's entire interface is its environment variable contract (see `raw/repos/postgres-init/.env.example`) and its Docker/Helm invocation pattern. Seven environment variables cover two concerns: server connection (`POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`) and target provisioning (`DB_NAME`, `DB_USER`, `DB_PASSWORD`). An optional `DB_EXTENSIONS` variable (defaulted to empty in the Dockerfile) allows extension installation to be passed in at run time without rebuilding the image.
+No HTTP endpoints. The tool's entire interface is its environment variable contract (see [`raw/repos/postgres-init/.env.example`](https://github.com/OpenG2P/postgres-init/blob/develop/.env.example)) and its Docker/Helm invocation pattern. Seven environment variables cover two concerns: server connection (`POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`) and target provisioning (`DB_NAME`, `DB_USER`, `DB_PASSWORD`). An optional `DB_EXTENSIONS` variable (defaulted to empty in the Dockerfile) allows extension installation to be passed in at run time without rebuilding the image.
 
 ## Data model
 
@@ -83,6 +83,6 @@ Config surface is exactly the seven environment variables listed in `.env.exampl
 
 ## Where to read deeper
 
-- `raw/repos/postgres-init/README.md` — complete usage guide for both Docker and Helm paths.
-- `raw/repos/postgres-init/Dockerfile` — base image, psql client install, `DB_EXTENSIONS` default.
-- `raw/repos/postgres-init/.env.example` — canonical env var surface.
+- [`raw/repos/postgres-init/README.md`](https://github.com/OpenG2P/postgres-init/blob/develop/README.md) — complete usage guide for both Docker and Helm paths.
+- [`raw/repos/postgres-init/Dockerfile`](https://github.com/OpenG2P/postgres-init/blob/develop/Dockerfile) — base image, psql client install, `DB_EXTENSIONS` default.
+- [`raw/repos/postgres-init/.env.example`](https://github.com/OpenG2P/postgres-init/blob/develop/.env.example) — canonical env var surface.

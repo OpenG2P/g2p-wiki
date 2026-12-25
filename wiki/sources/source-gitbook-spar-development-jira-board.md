@@ -16,7 +16,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: 3d39e055ce7ec337ab3364a1bc620248fbb049220c7203bdf6b6be8185cd7b0f
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/development/jira-board'
+  - https://docs.openg2p.org/products/spar/development/jira-board
 ---
 ## Origin
 

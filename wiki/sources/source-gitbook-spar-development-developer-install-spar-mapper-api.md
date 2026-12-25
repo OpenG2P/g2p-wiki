@@ -16,8 +16,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 5ef2c5c17e93393da8b4946e08fc4acfbf4e4a43f4e8bbc8afec31eb0880cd51
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/spar/development/developer-install/spar-mapper-api
+  - https://docs.openg2p.org/products/spar/development/developer-install/spar-mapper-api
 ---
 ## Origin
 

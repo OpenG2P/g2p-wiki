@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 677286d586722b3cf00f8e850d989c5bddf6c9e951d196168269834f18f2bb37
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/phase-1-paper-credential
+  - https://docs.openg2p.org/platform/platform-services/vc-issuance/phase-1-paper-credential
 ---
 ## Origin
 

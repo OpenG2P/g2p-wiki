@@ -17,8 +17,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: needs-review
 source_hash: d44b74bcac32b59b7aefc6650fd85a30fb6324ecbc1cd058042923ee21e980b0
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/identity-and-access-management/staff-ui
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/staff-ui
 ---
 ## Origin
 

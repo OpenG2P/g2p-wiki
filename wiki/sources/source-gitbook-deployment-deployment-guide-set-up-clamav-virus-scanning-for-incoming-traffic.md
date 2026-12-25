@@ -20,8 +20,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 26d114346e29dc0df691e98388dfd5b7b4ef541c805654974f84b517697b03d8
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/set-up-clamav-virus-scanning-for-incoming-traffic
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/set-up-clamav-virus-scanning-for-incoming-traffic
 ---
 ## Origin
 
@@ -59,3 +58,7 @@ This guide describes how to enable ClamAV-based virus scanning for HTTP ingress 
 - The guide is purely operational/deployment-focused; it does not describe which OpenG2P modules have virus scanning enabled by default or whether it is recommended to enable it everywhere.
 - No mention of performance impact or recommended resource sizing for the ClamAV/Clammit deployment, which may be a gap for operators planning capacity.
 - The `x-clammit-backend` header format in the example (`http://social-registry-odoo.dev`) omits the port number, while the prose describes including `{destination_port}`; this minor inconsistency may confuse operators.
+
+## Links in the source
+
+- [Helm chart & Docker source code](https://github.com/openg2p/clammit-k8s)

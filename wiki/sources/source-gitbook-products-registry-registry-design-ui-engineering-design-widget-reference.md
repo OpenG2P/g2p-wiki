@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: b122b4751fda3954041188ea62721bfdf50e6f981a94c49d9796906633480597
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/ui-engineering-design/widget-reference
+  - https://docs.openg2p.org/products/registry/registry/design/ui-engineering-design/widget-reference
 ---
 ## Origin
 

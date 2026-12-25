@@ -13,7 +13,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: needs-review
 source_hash: 04d77e8d7ff988bd7ce1d075b15b279b6da36f453f192f193ce100bcebe3f401
 source_urls:
-  - 'https://docs.openg2p.org/latest/data-share'
+  - https://docs.openg2p.org/platform/platform-services/data-share
 ---
 ## Origin
 

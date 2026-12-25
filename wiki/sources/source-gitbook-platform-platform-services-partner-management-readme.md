@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: e407b33b1c0cafbb11ddd326a3f92ea7759fd8981ce8750b881a858ebf2d0ff0
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/partner-management
+  - https://docs.openg2p.org/platform/platform-services/partner-management
 ---
 ## Origin
 
@@ -64,3 +63,7 @@ Partner Management is OpenG2P's centralised registry of partners, their public k
 - v1 approval is a simple built-in step with no AWE; the `awe_request_id` reservation signals intentional future work. Entity page should note this is a known gap, not an oversight.
 - The source says keys are served only while a partner is `active`, but does not explicitly state what happens to in-flight requests when a partner is `disabled` — a gap worth tracking.
 - `openg2p-commons-services` is mentioned as the deployment umbrella but not defined in this source; synthesis of a commons-services entity page should cross-reference this.
+
+## Links in the source
+
+- [openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common)

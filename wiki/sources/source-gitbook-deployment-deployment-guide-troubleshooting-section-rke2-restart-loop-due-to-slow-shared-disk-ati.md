@@ -20,8 +20,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 0c7c48ebaef90d5abd8c17ea1a1f7391468d04e420d6c8f8d9275fc11cdbdeb6
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/troubleshooting-section/rke2-restart-loop-due-to-slow-shared-disk-ati
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/troubleshooting-section/rke2-restart-loop-due-to-slow-shared-disk-ati
 ---
 ## Origin
 

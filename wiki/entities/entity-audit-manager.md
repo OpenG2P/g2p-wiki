@@ -50,7 +50,7 @@ Two `POST` ingest endpoints — single-event and batch (up to `max_batch_size`, 
 
 Three `GET` operational endpoints: `/health` (combined liveness + readiness, used by all three Kubernetes probes), `/version` (commit SHA and build timestamp baked into the image — useful for confirming which image is deployed), `/config` (non-sensitive tunables snapshot — Kafka topic names, ingest queue sizes, retention settings; secrets and bootstrap URLs are deliberately excluded).
 
-Error codes `AUD-004` through `AUD-007` are part of the public contract: queue-full (503), service starting/stopping (503), DB unhealthy (503), and batch-too-large (400). Full schema, response shapes, and error catalogue in `raw/repos/audit-manager/docs/openapi.json`.
+Error codes `AUD-004` through `AUD-007` are part of the public contract: queue-full (503), service starting/stopping (503), DB unhealthy (503), and batch-too-large (400). Full schema, response shapes, and error catalogue in [`raw/repos/audit-manager/docs/openapi.json`](https://github.com/OpenG2P/audit-manager/blob/develop/docs/openapi.json).
 
 ## Data model
 
@@ -107,8 +107,8 @@ The constraint that HPA `maxReplicas` must not exceed the Kafka partition count 
 
 ## Where to read deeper
 
-- `raw/repos/audit-manager/docs/openapi.json` — full CloudEvent schema, error code catalogue (`AUD-004`–`AUD-007`), response shapes.
-- `raw/repos/audit-manager/helm/openg2p-audit-manager/values.yaml` — all configurable tunables with defaults and inline rationale comments (retention, Kafka producer/consumer tuning, drain timeouts).
-- `raw/repos/audit-manager/helm/openg2p-audit-manager/questions.yaml` — operator-facing configuration surface (groups: General, Ingest & Buffering, Kafka, Retention, Scaling).
-- `raw/repos/audit-manager/Dockerfile` — runtime environment variables, non-root user setup, health check command, multi-stage build.
-- `raw/repos/audit-manager/pyproject.toml` — Python dependency set (FastAPI, SQLAlchemy async, asyncpg, aiokafka, pydantic-settings).
+- [`raw/repos/audit-manager/docs/openapi.json`](https://github.com/OpenG2P/audit-manager/blob/develop/docs/openapi.json) — full CloudEvent schema, error code catalogue (`AUD-004`–`AUD-007`), response shapes.
+- [`raw/repos/audit-manager/helm/openg2p-audit-manager/values.yaml`](https://github.com/OpenG2P/audit-manager/blob/develop/helm/openg2p-audit-manager/values.yaml) — all configurable tunables with defaults and inline rationale comments (retention, Kafka producer/consumer tuning, drain timeouts).
+- [`raw/repos/audit-manager/helm/openg2p-audit-manager/questions.yaml`](https://github.com/OpenG2P/audit-manager/blob/develop/helm/openg2p-audit-manager/questions.yaml) — operator-facing configuration surface (groups: General, Ingest & Buffering, Kafka, Retention, Scaling).
+- [`raw/repos/audit-manager/Dockerfile`](https://github.com/OpenG2P/audit-manager/blob/develop/Dockerfile) — runtime environment variables, non-root user setup, health check command, multi-stage build.
+- [`raw/repos/audit-manager/pyproject.toml`](https://github.com/OpenG2P/audit-manager/blob/develop/pyproject.toml) — Python dependency set (FastAPI, SQLAlchemy async, asyncpg, aiokafka, pydantic-settings).

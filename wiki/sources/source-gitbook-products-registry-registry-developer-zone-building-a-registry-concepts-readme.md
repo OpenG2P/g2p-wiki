@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: e89567a143c09851da32950b212787414b10e27e92881ff284864ccb70e2bd6a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts
 ---
 ## Origin
 
@@ -75,3 +74,7 @@ This page is the vocabulary and orientation guide for the registry developer zon
 - The `ON_ERROR_STOP=0` behaviour in the db-seed job is a known footgun — a failed seed looks like success. This is worth flagging in any playbook or concept page about registry deployment or upgrades.
 - The AWE shared-database collision risk for `awe_meta_data/` policy keys is a cross-registry operational hazard not obvious from any single registry's codebase.
 - The aliasing mechanism (`sys.modules`) for `openg2p_registry_extensions` is the key extensibility seam; understanding it is prerequisite to understanding why the reference extension exists and how `REGISTRY_EXTENSION_MODULE` works.
+
+## Links in the source
+
+- [registry-platform](https://github.com/OpenG2P/registry-platform)

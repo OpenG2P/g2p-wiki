@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: dedf4682a438de56781f52c9cf760c10748457bc75e24c93cdaf7295bb12a92d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/open-agri-stack/administration/managing-partners
+  - https://docs.openg2p.org/products/open-agri-stack/administration/managing-partners
 ---
 ## Origin
 

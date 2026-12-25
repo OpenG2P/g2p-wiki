@@ -1,8 +1,8 @@
 source_id: gitbook
 source_kind: gitbook
 source_path: /Users/puneet/Documents/OpenG2P/repos/openg2p-documentation
-sha: a5c3a67e1eed4f8f74a5ad6de76eb5c0a0fd4208
-pulled_at: '2026-12-19T03:33:30.884Z'
+sha: 6352cff8b0d0d311609ad91441f2ac6fc724cfe5
+pulled_at: '2026-12-25T00:32:29.615Z'
 file_count: 641
 excluded_patterns:
   - _Archive
@@ -18,7 +18,6 @@ include_sections:
   - platform/roadmap.md
   - platform/architecture/README.md
   - platform-services/README.md
-  - platform/country-data-architecture.md
   - portals-and-apps/README.md
   - deployment/README.md
   - use-cases/README.md

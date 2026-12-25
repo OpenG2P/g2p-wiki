@@ -18,8 +18,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: db2a0709d89dae76fde1eb440a509e9339d96fe3a488fc424276531f1117cd2c
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/deployment-guide/dns-and-certificates
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/dns-and-certificates
 ---
 ## Origin
 

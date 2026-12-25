@@ -16,7 +16,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: ff786ecdb3a5a548d27cfc8295015230406d864d5a65c1048ade0f5224c05b5c
 source_urls:
-  - 'https://docs.openg2p.org/latest/g2p-bridge/development/developer-install'
+  - https://docs.openg2p.org/products/g2p-bridge/development/developer-install
 ---
 ## Origin
 

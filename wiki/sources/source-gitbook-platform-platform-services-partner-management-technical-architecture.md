@@ -20,8 +20,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 421c540ea78198d5ff8c4e948d95265f2df2ec8d43e4cd4ea98bb299d931e2c5
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/partner-management/technical-architecture
+  - https://docs.openg2p.org/platform/platform-services/partner-management/technical-architecture
 ---
 ## Origin
 
@@ -79,3 +78,7 @@ Partner Management is split into two deployables — `staff-portal-api` and `par
 - Consent Manager key handling is explicitly carved out: "consent-manager keys on `audience` and uses its own model, so it is a separate integration." Entity synthesis for Consent Manager should not assume it uses `PartnerMgmtKeyStore`.
 - The `FASTAPI_COMMON_REF` defaulting to `develop` is a notable build-time coupling — a potential risk if `develop` is updated between releases.
 - The source cross-references `functional-specifications.md#access-policies` and `integration.md` in the same directory, and `../../architecture/openg2p-fastapi-common/README.md#jws-crypto` — these should be ingested as companion sources.
+
+## Links in the source
+
+- [openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common)

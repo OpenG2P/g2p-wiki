@@ -17,8 +17,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 0f4047b8f1554c484b822b70e06d3a22ac94721d364c328e779961136db730ec
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/scenarios
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/scenarios
 ---
 ## Origin
 

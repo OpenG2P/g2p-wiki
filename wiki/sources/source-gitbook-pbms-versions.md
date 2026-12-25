@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 43148b8bda3bd86391b65a3269a30185e6b63fea48c4ee59bc4f86c375a9ea86
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/versions'
+  - https://docs.openg2p.org/products/pbms/versions
 ---
 ## Origin
 
@@ -24,7 +24,7 @@ GitBook page at `gitbook/pbms/versions.md` in the OpenG2P documentation repo, co
 
 ## Summary
 
-This page documents the version history of PBMS (Programme and Beneficiary Management System), covering both the current generation (3.x/4.x) and the previous generation (1.x/2.x). The current generation was released in September 2025 as a complete architectural overhaul with an entirely new codebase, incompatible with all prior versions. PBMS is maintained in the single `OpenG2P/pbms` repository; the `openg2p-pbms` Helm chart and five Docker images (`openg2p-pbms-core`, `-staff-portal-api`, `-bene-portal-api`, `-bg-task-celery-workers`, `-bg-task-celery-beat-producers`) all share the same version. The live changelog is hosted at `openg2p.github.io/versions/pbms/CHANGELOG.html` and tracks `0.0.0-develop.N` pre-release builds only, with no frozen release entry yet.
+This page documents the version history of PBMS (Programme and Beneficiary Management System), covering both the current generation (3.x/4.x) and the previous generation (1.x/2.x). The current generation was released in September 2025 as a complete architectural overhaul with an entirely new codebase, incompatible with all prior versions. PBMS is maintained in the single [`OpenG2P/pbms`](https://github.com/OpenG2P/pbms) repository; the `openg2p-pbms` Helm chart and five Docker images (`openg2p-pbms-core`, `-staff-portal-api`, `-bene-portal-api`, `-bg-task-celery-workers`, `-bg-task-celery-beat-producers`) all share the same version. The live changelog is hosted at `openg2p.github.io/versions/pbms/CHANGELOG.html` and tracks `0.0.0-develop.N` pre-release builds only, with no frozen release entry yet.
 
 ## Key claims
 
@@ -58,3 +58,27 @@ This page documents the version history of PBMS (Programme and Beneficiary Manag
 - The changelog currently only lists `0.0.0-develop.N` builds; there is no frozen release entry yet for the 3.x/4.x generation. Any entity page about the current PBMS generation cannot cite a stable version from the changelog.
 - The 3.0.0 / 4.0.0 boundary represents two distinct deployment repositories: `openg2p-pbms-gen2-deployment` (current) vs `openg2p-pbms-deployment` (previous generation). Synthesis of an entity page should distinguish these clearly.
 - The source does not describe what changed between Helm 3.0.0 and 4.0.0 at the code level beyond the cycle workflow and menu restructuring — further detail would need to come from the deployment or design docs.
+
+## Links in the source
+
+- [OpenG2P/openg2p-pbms-gen2-deployment/tree/4.0.0](https://github.com/OpenG2P/openg2p-pbms-gen2-deployment/tree/4.0.0)
+- [OpenG2P/openg2p-pbms-gen2-deployment/releases/tag/v3.0.0](https://github.com/OpenG2P/openg2p-pbms-gen2-deployment/releases/tag/v3.0.0)
+- [OpenG2P/openg2p-pbms-deployment/tree/v1.2.0](https://github.com/OpenG2P/openg2p-pbms-deployment/tree/v1.2.0)
+- [OpenG2P/openg2p-pbms-deployment/tree/v1.2.2](https://github.com/OpenG2P/openg2p-pbms-deployment/tree/v1.2.2)
+- [OpenG2P/openg2p-pbms-deployment/tree/v1.2.3](https://github.com/OpenG2P/openg2p-pbms-deployment/tree/v1.2.3)
+- [OpenG2P/openg2p-pbms-deployment/tree/v2.0.0](https://github.com/OpenG2P/openg2p-pbms-deployment/tree/v2.0.0)
+- [OpenG2P/openg2p-pbms-deployment/tree/v2.0.1](https://github.com/OpenG2P/openg2p-pbms-deployment/tree/v2.0.1)
+- [OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.0.txt](https://github.com/OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.0.txt)
+- [OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.1.txt](https://github.com/OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.1.txt)
+- [OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.2.txt](https://github.com/OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.2.txt)
+- [OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.3.txt](https://github.com/OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.3.txt)
+- [OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.4.txt](https://github.com/OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.4.txt)
+- [OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.5.txt](https://github.com/OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.5.txt)
+- [OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.6.txt](https://github.com/OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.6.txt)
+- [OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.7.txt](https://github.com/OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.2.7.txt)
+- [OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.3.0.txt](https://github.com/OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.3.0.txt)
+- [OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.3.1.txt](https://github.com/OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.3.1.txt)
+- [OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.3.2.txt](https://github.com/OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.3.2.txt)
+- [OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.3.3.txt](https://github.com/OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.3.3.txt)
+- [OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.3.4.txt](https://github.com/OpenG2P/openg2p-packaging/blob/main/packaging/packages/pbms/1.3.4.txt)
+- [OpenG2P/openg2p-pbms-docker/tree/3.0/openg2p-pbms-odoo](https://github.com/OpenG2P/openg2p-pbms-docker/tree/3.0/openg2p-pbms-odoo)

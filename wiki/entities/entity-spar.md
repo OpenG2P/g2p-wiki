@@ -111,8 +111,8 @@ The monorepo contains at minimum two deployable FastAPI services (`bene-portal-a
 
 ## Where to read deeper
 
-- `raw/repos/spar/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/mapper_controller.py` — bene-portal link/resolve/unlink/update with ID injection from auth
-- `raw/repos/spar/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/dfsp_controller.py` — DFSP reference endpoints
-- `raw/repos/spar/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/mapper_controller.py` — partner-API link/resolve/unlink/update with JWT signature validation
-- `raw/repos/spar/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/__init__.py` — bene-portal controller registration
-- `raw/repos/spar/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/__init__.py` — partner-API controller registration
+- [`raw/repos/spar/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/mapper_controller.py`](https://github.com/OpenG2P/spar/blob/develop/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/mapper_controller.py) — bene-portal link/resolve/unlink/update with ID injection from auth
+- [`raw/repos/spar/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/dfsp_controller.py`](https://github.com/OpenG2P/spar/blob/develop/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/dfsp_controller.py) — DFSP reference endpoints
+- [`raw/repos/spar/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/mapper_controller.py`](https://github.com/OpenG2P/spar/blob/develop/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/mapper_controller.py) — partner-API link/resolve/unlink/update with JWT signature validation
+- [`raw/repos/spar/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/__init__.py`](https://github.com/OpenG2P/spar/blob/develop/core/bene-portal-api/src/openg2p_spar_bene_portal_api/controllers/__init__.py) — bene-portal controller registration
+- [`raw/repos/spar/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/__init__.py`](https://github.com/OpenG2P/spar/blob/develop/core/mapper-partner-api/src/openg2p_spar_mapper_partner_api/controllers/__init__.py) — partner-API controller registration

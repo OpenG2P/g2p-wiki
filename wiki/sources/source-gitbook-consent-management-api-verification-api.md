@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: cbcb7b685ec21a7b1ea6d111385eb3209922d8f65d9f19736632ae0351dff7a0
 source_urls:
-  - 'https://docs.openg2p.org/latest/consent-management/api/verification-api'
+  - https://docs.openg2p.org/platform/platform-services/consent-management/api/verification-api
 ---
 ## Origin
 

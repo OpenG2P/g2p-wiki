@@ -20,12 +20,11 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 26d01913ad40101acc0f641f63994bca628fc25af8c4ffe468059c9d18975159
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/g2p-bridge/development/testing/regression-sanity-suite
+  - https://docs.openg2p.org/products/g2p-bridge/development/testing/regression-sanity-suite
 ---
 ## Origin
 
-GitBook page at `g2p-bridge/development/testing/regression-sanity-suite.md`, documenting the black-box regression and sanity test suite shipped in the G2P Bridge monorepo at `test/sanity/`.
+GitBook page at `g2p-bridge/development/testing/regression-sanity-suite.md`, documenting the black-box regression and sanity test suite shipped in the G2P Bridge monorepo at [`test/sanity/`](https://github.com/OpenG2P/g2p-bridge/tree/develop/test/sanity).
 
 ## Summary
 
@@ -33,7 +32,7 @@ The G2P Bridge Regression Sanity Suite is a Python (pytest) black-box test suite
 
 ## Key claims
 
-- The suite lives at `test/sanity/` in the `g2p-bridge` monorepo and is packaged as the Docker image `openg2p/openg2p-g2p-bridge-sanity`.
+- The suite lives at [`test/sanity/`](https://github.com/OpenG2P/g2p-bridge/tree/develop/test/sanity) in the `g2p-bridge` monorepo and is packaged as the Docker image `openg2p/openg2p-g2p-bridge-sanity`.
 - Three test levels: `smoke` (L0 — pings every service, no side effects), `contract` (L1 — every endpoint responds for basic input, no side effects), `e2e` (L2 — full cash lifecycle, creates `TEST_SANITY_*` data).
 - L1 includes business-rule negative tests (`test_l1_partner_negatives`) asserting the Bridge returns graceful `ERROR` envelopes for invalid disbursement input.
 - L1 also tests MT940 reconciliation error handling (`test_l2_mt940_recon`): uploads a crafted MT940 with an unknown reconciliation id and asserts the Bridge records an `INVALID_RECONCILIATION_ID` error.

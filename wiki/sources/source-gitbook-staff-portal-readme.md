@@ -15,7 +15,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 420e6887029657119eb4597b8dfc35e8aa1292602017b88d7b8cf3ab6d0475c2
 source_urls:
-  - 'https://docs.openg2p.org/latest/staff-portal'
+  - https://docs.openg2p.org/platform/portals-and-apps/staff-portal
 ---
 ## Origin
 
@@ -50,3 +50,7 @@ The Staff Portal is described as a centralised gateway that provides staff membe
 ## Notes for synthesis
 
 The source is sparse on what specific modules are accessible through the portal and how the dynamic add/remove of applications is implemented (configuration file, database, feature flags?). The entity page should note this gap. The claim that applications are shown based on user permissions implies integration with an IAM/RBAC system but the source does not name it.
+
+## Links in the source
+
+- [OpenG2P/openg2p-staff-portal-ui/tree/v1.1.0](https://github.com/OpenG2P/openg2p-staff-portal-ui/tree/v1.1.0)

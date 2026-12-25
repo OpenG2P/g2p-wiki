@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: b76bc17d23d99fb4b55456471cbb58bacbc16265fbffef90a25bac9d24b58c2f
 source_urls:
-  - 'https://docs.openg2p.org/latest/consent-management/partner-portal'
+  - https://docs.openg2p.org/platform/platform-services/consent-management/partner-portal
 ---
 ## Origin
 

@@ -20,7 +20,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: dbe40ad3c71f038a81501e974f2ea9b8b42759746a3d74c3bbf08c14e80c121f
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/design/pbms-odoo'
+  - https://docs.openg2p.org/products/pbms/design/pbms-odoo
 ---
 ## Origin
 

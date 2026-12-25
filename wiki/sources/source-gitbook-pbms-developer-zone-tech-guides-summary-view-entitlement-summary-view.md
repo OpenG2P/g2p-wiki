@@ -19,8 +19,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 417adf851dcb4c7425f01754e9561bc41aa59c7c1bdc7a82ed65d6e1fa4438f0
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides/summary-view/entitlement-summary-view
+  - https://docs.openg2p.org/products/pbms/developer-zone/tech-guides/summary-view/entitlement-summary-view
 ---
 ## Origin
 

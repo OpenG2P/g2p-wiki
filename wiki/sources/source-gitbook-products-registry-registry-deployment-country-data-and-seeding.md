@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: da19e6b84d0fcb08ec941d74b928100c3956d4587b669e7101e66ea4a52d0716
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/deployment/country-data-and-seeding
+  - https://docs.openg2p.org/products/registry/registry/deployment/country-data-and-seeding
 ---
 ## Origin
 
@@ -83,3 +82,8 @@ A registry instance carries no country-specific data of its own; all geography a
 - The ordering constraint (MDS geography before registry db-seed) is load-bearing for deployment playbooks; it should be captured in any deployment or playbook page covering registry installation.
 - Registry Platform version `0.0.0-develop.847` is a named cutover point: before it, policies loaded on every install and missing-policy submissions were saved silently; after it, missing policies cause an explicit AWE error. Any entity or playbook page touching AWE policy seeding should note this version boundary.
 - The object-store rename (MinIO → S3/Garage, platform 1.3) is a silent migration hazard; synthesis passes covering deployment should surface it.
+
+## Links in the source
+
+- [openg2p-data](https://github.com/OpenG2P/openg2p-data)
+- [openg2p-data](https://github.com/openg2p/openg2p-data)

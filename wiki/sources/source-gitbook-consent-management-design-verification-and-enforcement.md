@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 1274608e35020ed6c39a3ae964d3fd4ae32a6e72ef2633f1ebc4c7d3fe4e8be5
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/consent-management/design/verification-and-enforcement
+  - https://docs.openg2p.org/platform/platform-services/consent-management/design/verification-and-enforcement
 ---
 ## Origin
 

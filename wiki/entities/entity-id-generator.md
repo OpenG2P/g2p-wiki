@@ -51,7 +51,7 @@ The ID Generator is a standalone FastAPI microservice that pre-generates pools o
 
 ## Public surface
 
-5 endpoints under `/v1/idgenerator`, auto-documented at `/docs` and `/openapi.json`. No auth scheme is visible in the OpenAPI spec; the service is deployed as a Kubernetes ClusterIP and relies on network policy rather than application-layer auth. Full spec in `raw/repos/id-generator/docs/openapi.json`.
+5 endpoints under `/v1/idgenerator`, auto-documented at `/docs` and `/openapi.json`. No auth scheme is visible in the OpenAPI spec; the service is deployed as a Kubernetes ClusterIP and relies on network policy rather than application-layer auth. Full spec in [`raw/repos/id-generator/docs/openapi.json`](https://github.com/OpenG2P/id-generator/blob/develop/docs/openapi.json).
 
 Each endpoint's semantic role:
 
@@ -65,7 +65,7 @@ Each endpoint's semantic role:
 
 One PostgreSQL table per ID type, named `id_pool_{id_type}`. The table name is the type — there is no `id_type` discriminator column. Each table holds two meaningful columns: `id_value` (the numeric string, primary key) and `status` (`AVAILABLE` or `TAKEN`), plus `created_at` and `issued_at` timestamps. A partial index on `status = 'AVAILABLE'` keeps pool draws fast as the AVAILABLE population shrinks.
 
-The choice to encode the type in the table name rather than in a column is load-bearing: at 50M IDs per type, a single shared table's index would be proportionally larger and VACUUM would run across all types simultaneously. The table-per-type strategy keeps each table at a PostgreSQL performance sweet spot and makes DROP TABLE the O(1) path for removing an ID type. See `raw/repos/id-generator/docs/technical-architecture.md` §3.2 for the documented tradeoff table.
+The choice to encode the type in the table name rather than in a column is load-bearing: at 50M IDs per type, a single shared table's index would be proportionally larger and VACUUM would run across all types simultaneously. The table-per-type strategy keeps each table at a PostgreSQL performance sweet spot and makes DROP TABLE the O(1) path for removing an ID type. See [`raw/repos/id-generator/docs/technical-architecture.md`](https://github.com/OpenG2P/id-generator/blob/develop/docs/technical-architecture.md) §3.2 for the documented tradeoff table.
 
 Alembic manages structural schema migrations. Per-ID-type table creation happens at startup via `CREATE TABLE IF NOT EXISTS`, not via Alembic versions.
 
@@ -129,9 +129,9 @@ Point at: `raw/repos/id-generator/charts/openg2p-id-generator/` for Helm values 
 
 ## Where to read deeper
 
-- `raw/repos/id-generator/docs/openapi.json` — machine-readable spec; all endpoint schemas and response envelopes.
-- `raw/repos/id-generator/docs/api.md` — API reference with error codes (IDG-001 through IDG-006) and HTTP status semantics.
-- `raw/repos/id-generator/docs/technical-architecture.md` — concurrency design (`SELECT FOR UPDATE SKIP LOCKED`), table-per-ID-type rationale, pool replenishment algorithm, and project structure.
-- `raw/repos/id-generator/docs/functional-specs.md` — ID generation filter rules, estimated ID space by length, ID type config lifecycle (add/remove), and pool management parameters.
-- `raw/repos/id-generator/charts/openg2p-id-generator/templates/id-generator/configmap.yaml` — canonical mapping between Helm values and the YAML config the service reads.
-- `raw/repos/id-generator/Dockerfile` — multi-stage build, runtime environment variables, health check configuration.
+- [`raw/repos/id-generator/docs/openapi.json`](https://github.com/OpenG2P/id-generator/blob/develop/docs/openapi.json) — machine-readable spec; all endpoint schemas and response envelopes.
+- [`raw/repos/id-generator/docs/api.md`](https://github.com/OpenG2P/id-generator/blob/develop/docs/api.md) — API reference with error codes (IDG-001 through IDG-006) and HTTP status semantics.
+- [`raw/repos/id-generator/docs/technical-architecture.md`](https://github.com/OpenG2P/id-generator/blob/develop/docs/technical-architecture.md) — concurrency design (`SELECT FOR UPDATE SKIP LOCKED`), table-per-ID-type rationale, pool replenishment algorithm, and project structure.
+- [`raw/repos/id-generator/docs/functional-specs.md`](https://github.com/OpenG2P/id-generator/blob/develop/docs/functional-specs.md) — ID generation filter rules, estimated ID space by length, ID type config lifecycle (add/remove), and pool management parameters.
+- [`raw/repos/id-generator/charts/openg2p-id-generator/templates/id-generator/configmap.yaml`](https://github.com/OpenG2P/id-generator/blob/develop/charts/openg2p-id-generator/templates/id-generator/configmap.yaml) — canonical mapping between Helm values and the YAML config the service reads.
+- [`raw/repos/id-generator/Dockerfile`](https://github.com/OpenG2P/id-generator/blob/develop/Dockerfile) — multi-stage build, runtime environment variables, health check configuration.

@@ -118,7 +118,7 @@ Five crop-sown-specific container images, each built `FROM` the matching openg2p
 - `openg2p-crop-sown-registry-celery` — shared image for both Celery Worker and Celery Beat
 - `openg2p-crop-sown-registry-db-seed` — database seed job
 
-The Superset dashboard bundle (`files/csr-dashboards.zip`, built by `scripts/build_dashboards.py`) ships as a binary ConfigMap applied as a Helm post-install/post-upgrade hook (weight 49, before the import Job at weight 50). The ConfigMap is deleted on success, preserved on failure for inspection.
+The Superset dashboard bundle ([`files/csr-dashboards.zip`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/helm/openg2p-crop-sown-registry/files/csr-dashboards.zip), built by `scripts/build_dashboards.py`) ships as a binary ConfigMap applied as a Helm post-install/post-upgrade hook (weight 49, before the import Job at weight 50). The ConfigMap is deleted on success, preserved on failure for inspection.
 
 The chart exposes one additional Helm UI question beyond the inherited ones: a toggle for loading sample crop seasons (`REGISTRY_CELERY_WORKERS_ACTIVITY_LOAD_SAMPLE_DATA`), shown only when the platform's "Load Sample Data" toggle is also on.
 
@@ -126,8 +126,8 @@ Cluster functional-ID pool (`cluster`, `CL-` prefix, 10-digit length) is provisi
 
 ## Where to read deeper
 
-- `raw/repos/crop-sown-registry/helm/openg2p-crop-sown-registry/values.yaml` — primary configuration surface; comments document every design decision visible in the structural files
-- `raw/repos/crop-sown-registry/helm/openg2p-crop-sown-registry/Chart.yaml` — subchart dependency and version pinning
-- `raw/repos/crop-sown-registry/helm/openg2p-crop-sown-registry/questions.own.yaml` — the one Helm UI question this chart adds beyond the inherited set
-- `raw/repos/crop-sown-registry/helm/openg2p-crop-sown-registry/templates/dashboard-bundle-configmap.yaml` — dashboard delivery mechanism
+- [`raw/repos/crop-sown-registry/helm/openg2p-crop-sown-registry/values.yaml`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/helm/openg2p-crop-sown-registry/values.yaml) — primary configuration surface; comments document every design decision visible in the structural files
+- [`raw/repos/crop-sown-registry/helm/openg2p-crop-sown-registry/Chart.yaml`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/helm/openg2p-crop-sown-registry/Chart.yaml) — subchart dependency and version pinning
+- [`raw/repos/crop-sown-registry/helm/openg2p-crop-sown-registry/questions.own.yaml`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/helm/openg2p-crop-sown-registry/questions.own.yaml) — the one Helm UI question this chart adds beyond the inherited set
+- [`raw/repos/crop-sown-registry/helm/openg2p-crop-sown-registry/templates/dashboard-bundle-configmap.yaml`](https://github.com/OpenG2P/crop-sown-registry/blob/develop/helm/openg2p-crop-sown-registry/templates/dashboard-bundle-configmap.yaml) — dashboard delivery mechanism
 - openg2p-registry subchart (not in this repo) — all templates, service definitions, gateway configuration, and migration files

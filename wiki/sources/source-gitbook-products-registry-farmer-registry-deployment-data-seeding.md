@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: a47b1608c2716523e5b1707b9ce1d00d9abb7d019c21d82df4b2c86d7fa38cdd
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/farmer-registry/deployment/data-seeding
+  - https://docs.openg2p.org/products/registry/farmer-registry/deployment/data-seeding
 ---
 ## Origin
 
@@ -71,3 +70,7 @@ The Farmer Registry's `db-seed` Job unconditionally seeds the registry's own con
 - The livestock herds migration note (old installs keep old herds until reinstall) implies a data-consistency risk when both Farmer Registry and Livestock Registry coexist and the Farmer Registry has not been reinstalled since the herds change. Synthesis should flag this if a Livestock Registry entity page exists.
 - The document cross-references several sibling pages (`country-data-and-seeding.md`, `README.md#kubernetes-jobs`) for Job weight ordering and the full switch table — those pages carry the authoritative install-sequence detail; this page is intentionally a summary.
 - The `XKM` pack reference (a pack without sample people) is an unnamed country code; synthesis should not treat it as a known geography without further corroboration.
+
+## Links in the source
+
+- [openg2p-data](https://github.com/OpenG2P/openg2p-data)

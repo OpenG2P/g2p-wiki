@@ -84,11 +84,11 @@ Two routing decisions in the VirtualService template are non-obvious and operati
 - `/.well-known/did.json` and `/.well-known/jwks.json` are rewritten to their servlet-path equivalents (`/v1/certify/.well-known/...`) by an Istio VirtualService rule. Without this, the issuer DID stamped into every credential does not resolve — a verifier can fetch the credential but cannot verify it.
 - OpenID4VCI wallet discovery endpoints (`/.well-known/openid-credential-issuer`, `/.well-known/oauth-authorization-server`) are rewritten the same way, so wallets can redeem credential offers.
 
-Full property surface: `raw/repos/verifiable-credentials/helm/openg2p-inji-certify/files/config/certify-base.properties` and the ConfigMap template at `helm/openg2p-inji-certify/templates/certify/configmap.yaml`.
+Full property surface: [`raw/repos/verifiable-credentials/helm/openg2p-inji-certify/files/config/certify-base.properties`](https://github.com/OpenG2P/verifiable-credentials/blob/develop/helm/openg2p-inji-certify/files/config/certify-base.properties) and the ConfigMap template at [`helm/openg2p-inji-certify/templates/certify/configmap.yaml`](https://github.com/OpenG2P/verifiable-credentials/blob/develop/helm/openg2p-inji-certify/templates/certify/configmap.yaml).
 
 ## Data model
 
-The `certify` PostgreSQL schema owns six tables. Full column definitions are in `raw/repos/verifiable-credentials/helm/openg2p-inji-certify/files/db-init/01-certify-init.sql`.
+The `certify` PostgreSQL schema owns six tables. Full column definitions are in [`raw/repos/verifiable-credentials/helm/openg2p-inji-certify/files/db-init/01-certify-init.sql`](https://github.com/OpenG2P/verifiable-credentials/blob/develop/helm/openg2p-inji-certify/files/db-init/01-certify-init.sql).
 
 - **`key_alias`** — registry of all cryptographic key pairs managed by Certify's keymanager (app ID, ref ID, expiry, status). The soft-delete pattern (`is_deleted`, `del_dtimes`) is used here and in every other table.
 - **`key_policy_def`** — rotation policy per application (`ROOT`, `CERTIFY_SERVICE`, `CERTIFY_PARTNER`, `CERTIFY_VC_SIGN_RSA`, `CERTIFY_VC_SIGN_ED25519`). Seeds at schema init time; determines how long each key class is valid and how early to alert on expiry.
@@ -147,14 +147,14 @@ Two Helm charts, published to the `openg2p/charts` registry by CI:
 
 **`openg2p-inji-verify`** — one Deployment (stateless by default: Spring `local` profile, in-memory HSQLDB). No PostgreSQL dependency. No `postgres-init`. Deliberately no `verify-ui` — this chart deploys only the `verify-service` backend.
 
-Helm values: `raw/repos/verifiable-credentials/helm/openg2p-inji-certify/values.yaml` and `raw/repos/verifiable-credentials/helm/openg2p-inji-verify/values.yaml`.
+Helm values: [`raw/repos/verifiable-credentials/helm/openg2p-inji-certify/values.yaml`](https://github.com/OpenG2P/verifiable-credentials/blob/develop/helm/openg2p-inji-certify/values.yaml) and [`raw/repos/verifiable-credentials/helm/openg2p-inji-verify/values.yaml`](https://github.com/OpenG2P/verifiable-credentials/blob/develop/helm/openg2p-inji-verify/values.yaml).
 
 ## Where to read deeper
 
-- `raw/repos/verifiable-credentials/README.md` — phase-by-phase design overview, issuer identity backup guidance, what is and is not in this repo.
-- `raw/repos/verifiable-credentials/helm/openg2p-inji-certify/files/db-init/01-certify-init.sql` — full Certify schema (keymanager tables, `credential_config`, key policies).
-- `raw/repos/verifiable-credentials/helm/openg2p-inji-certify/files/config/certify-base.properties` — full Spring property surface; auth URL patterns, keymanager config, cache config.
-- `raw/repos/verifiable-credentials/helm/openg2p-inji-certify/templates/virtualservice.yaml` — `.well-known` rewrite rules; critical for DID resolution and wallet discovery.
-- `raw/repos/verifiable-credentials/helm/openg2p-inji-certify/templates/certify/deployment.yaml` — initContainer logic and the rationale comment for why it is not a Job.
-- `raw/repos/verifiable-credentials/helm/openg2p-inji-certify/values.yaml` — keystore persistence modes, `vcExpiryDuration` limitation note, `credential_config` ownership note.
-- `raw/repos/verifiable-credentials/helm/openg2p-inji-certify/questions.yaml` — Rancher-compatible operator UI; best single-file summary of what an operator must configure.
+- [`raw/repos/verifiable-credentials/README.md`](https://github.com/OpenG2P/verifiable-credentials/blob/develop/README.md) — phase-by-phase design overview, issuer identity backup guidance, what is and is not in this repo.
+- [`raw/repos/verifiable-credentials/helm/openg2p-inji-certify/files/db-init/01-certify-init.sql`](https://github.com/OpenG2P/verifiable-credentials/blob/develop/helm/openg2p-inji-certify/files/db-init/01-certify-init.sql) — full Certify schema (keymanager tables, `credential_config`, key policies).
+- [`raw/repos/verifiable-credentials/helm/openg2p-inji-certify/files/config/certify-base.properties`](https://github.com/OpenG2P/verifiable-credentials/blob/develop/helm/openg2p-inji-certify/files/config/certify-base.properties) — full Spring property surface; auth URL patterns, keymanager config, cache config.
+- [`raw/repos/verifiable-credentials/helm/openg2p-inji-certify/templates/virtualservice.yaml`](https://github.com/OpenG2P/verifiable-credentials/blob/develop/helm/openg2p-inji-certify/templates/virtualservice.yaml) — `.well-known` rewrite rules; critical for DID resolution and wallet discovery.
+- [`raw/repos/verifiable-credentials/helm/openg2p-inji-certify/templates/certify/deployment.yaml`](https://github.com/OpenG2P/verifiable-credentials/blob/develop/helm/openg2p-inji-certify/templates/certify/deployment.yaml) — initContainer logic and the rationale comment for why it is not a Job.
+- [`raw/repos/verifiable-credentials/helm/openg2p-inji-certify/values.yaml`](https://github.com/OpenG2P/verifiable-credentials/blob/develop/helm/openg2p-inji-certify/values.yaml) — keystore persistence modes, `vcExpiryDuration` limitation note, `credential_config` ownership note.
+- [`raw/repos/verifiable-credentials/helm/openg2p-inji-certify/questions.yaml`](https://github.com/OpenG2P/verifiable-credentials/blob/develop/helm/openg2p-inji-certify/questions.yaml) — Rancher-compatible operator UI; best single-file summary of what an operator must configure.

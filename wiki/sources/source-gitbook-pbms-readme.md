@@ -16,7 +16,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 1ab0612b60a518bf41d389c077d3efc5e49e5242f8f81d21c9d3ab0f57521c7b
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms'
+  - https://docs.openg2p.org/products/pbms
 ---
 ## Origin
 

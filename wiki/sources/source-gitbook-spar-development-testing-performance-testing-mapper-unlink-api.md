@@ -17,8 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: 3e1590bb8d3b332669c1cb795a750bae96d436f4ecfc1450859d7c25f0b147e3
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/spar/development/testing/performance-testing/mapper/unlink-api
+  - https://docs.openg2p.org/products/spar/development/testing/performance-testing/mapper/unlink-api
 ---
 ## Origin
 

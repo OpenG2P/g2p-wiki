@@ -15,7 +15,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: 6ac1f0b52f612a532849943319b7564891084883210367d3605615adb66a5a40
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides'
+  - https://docs.openg2p.org/products/pbms/developer-zone/tech-guides
 ---
 ## Origin
 

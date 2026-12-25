@@ -19,8 +19,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: 63ba1a8053d3a875a2bca9a6ac3c630a9f9e43e252fae1761856152993451a9e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/backups/what-gets-backed-up
+  - https://docs.openg2p.org/operations/deployment/infrastructure-setup/backups/what-gets-backed-up
 ---
 ## Origin
 

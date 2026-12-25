@@ -20,7 +20,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 009f6dde354838bb13ae346971ceb62ac27f5a6fd6b062f4feb0c1304cf8f41e
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/deployment/configurations'
+  - https://docs.openg2p.org/products/pbms/deployment/configurations
 ---
 ## Origin
 

@@ -18,7 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: fbe0b27e31b5dca56f94c87487aa439c873da14f10c205e5b1ecad467e725469
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/design/rule-definitions'
+  - https://docs.openg2p.org/products/pbms/design/rule-definitions
 ---
 ## Origin
 

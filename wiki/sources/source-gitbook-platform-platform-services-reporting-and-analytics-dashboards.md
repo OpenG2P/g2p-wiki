@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 6c5d447f362a687337ed96573538dc957dbb01fd21bcdaa8696077786d34836e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/reporting-and-analytics/dashboards
+  - https://docs.openg2p.org/platform/platform-services/reporting-and-analytics/dashboards
 ---
 ## Origin
 

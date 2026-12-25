@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 6ca049bde697422b01f2d26b06eed00bd2b9f62ec55387116d3bcf5cf97d03ae
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/api-documentation/partner-api
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/api-documentation/partner-api
 ---
 ## Origin
 

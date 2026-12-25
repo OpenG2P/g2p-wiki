@@ -15,7 +15,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 9b5d98528b2605213de14210e7c8bcb1b885f6c87a3e59815131b9aa3a59ff3a
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/composite/running-locally'
+  - https://docs.openg2p.org/products/open-agri-stack/composite/running-locally
 ---
 ## Origin
 
@@ -23,11 +23,11 @@ GitBook page at `gitbook/open-agri-stack/composite/running-locally.md` in the Op
 
 ## Summary
 
-This page describes how to run the Open Agri Stack Composite backend service locally for development and testing. The service lives in `composite/backend`, requires Python 3.11+, and depends on `openg2p-fastapi-common` (for crypto and partner key management) and `iam-core` (for staff login). Local startup requires a signing key, a reachable Partner Management (PM) partner API, and a registry URL per use case; without the console (default outside the Helm chart), the service has no database and simply loads use cases on startup. The page also documents how to build the Docker image and the CI trigger rule.
+This page describes how to run the Open Agri Stack Composite backend service locally for development and testing. The service lives in [`composite/backend`](https://github.com/openg2p/open-agri-stack/tree/develop/composite/backend), requires Python 3.11+, and depends on `openg2p-fastapi-common` (for crypto and partner key management) and `iam-core` (for staff login). Local startup requires a signing key, a reachable Partner Management (PM) partner API, and a registry URL per use case; without the console (default outside the Helm chart), the service has no database and simply loads use cases on startup. The page also documents how to build the Docker image and the CI trigger rule.
 
 ## Key claims
 
-- The Composite backend is at `composite/backend` in the `open-agri-stack` repo and uses Python 3.12 in the image (3.11 minimum to run).
+- The Composite backend is at [`composite/backend`](https://github.com/openg2p/open-agri-stack/tree/develop/composite/backend) in the `open-agri-stack` repo and uses Python 3.12 in the image (3.11 minimum to run).
 - `openg2p-fastapi-common` from `develop` branch supplies crypto, including `PartnerMgmtKeyStore` for partner keys fetched from Partner Management.
 - `iam-core` from the IAM repo `develop` branch provides the console's staff login.
 - Tests run with `pytest` and require no network access.
@@ -67,3 +67,9 @@ This page describes how to run the Open Agri Stack Composite backend service loc
 - The `loan-profile` use case's tolerance of a missing `livestock` registry (graceful `error` rather than hard failure) is a notable resilience behaviour worth capturing in an entity page for the Composite.
 - The distinction between console-off (stateless, no DB) and console-on (requires DB + IAM + Redis) represents two distinct runtime modes; this affects deployment complexity and should be surfaced in any entity or comparison page.
 - The requirement that both the partner's and the Composite's public keys be pre-registered in PM, and that a policy exist for the use case, implies a multi-step onboarding flow not fully detailed here — a gap worth tracking.
+
+## Links in the source
+
+- [openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common)
+- [IAM](https://github.com/OpenG2P/iam)
+- [composite/docker/agri-composite-api/Dockerfile](https://github.com/openg2p/open-agri-stack/blob/develop/composite/docker/agri-composite-api/Dockerfile)

@@ -15,7 +15,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: a4f164f5d2add4f750519260f1e59ad7e472e3ae9b73e00b9c7cab3af97bf4cd
 source_urls:
-  - 'https://docs.openg2p.org/latest/g2p-bridge/features'
+  - https://docs.openg2p.org/products/g2p-bridge/features
 ---
 ## Origin
 

@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 39855993523864c9ef9537fa22c298e7a30e49f17e7c0b673e79bd46e3c6585b
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/features/decoupled-yet-registry-aware'
+  - https://docs.openg2p.org/products/pbms/features/decoupled-yet-registry-aware
 ---
 ## Origin
 

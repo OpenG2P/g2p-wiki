@@ -18,8 +18,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 9aec0eb7b17bfd03f522763ac913d73ffe2ae2d4242010111fd0817a210d6361
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/national-social-registry/pmt-score
+  - https://docs.openg2p.org/products/registry/national-social-registry/pmt-score
 ---
 ## Origin
 

@@ -17,8 +17,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 2aa3cdf821e147186a92d9779fd92da1ce55f9f8af2272e1b4155ff7ae1c20dd
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/releases/helm-docker-versioning-and-ci/withdrawing-a-version
+  - https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/withdrawing-a-version
 ---
 ## Origin
 

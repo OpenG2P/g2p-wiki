@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 81610a8f294c4318fbd2184003fd847c9b81cac42d8b3ba5b65209a91ed39c2f
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/performance-benchmarks/celery/test-scenarios
+  - https://docs.openg2p.org/products/registry/registry/performance-benchmarks/celery/test-scenarios
 ---
 ## Origin
 
@@ -69,3 +68,7 @@ This document defines the performance test scenarios for the Registry's Celery-b
 - The document treats staff-api read latency as out of scope, drawing a clear boundary: Celery scenarios measure the cost of *producing* results; staff-api scenarios measure the cost of *reading* them.
 - The `import_file_process` scenario uses record counts (not queue rows) as its unit, making its CSV columns semantically different from all other scenarios — a subtle inconsistency worth flagging in any cross-scenario analysis.
 - The blend configuration table (§7) is the most authoritative statement of which pipeline stages are considered production-representative together and which are excluded for structural reasons.
+
+## Links in the source
+
+- [id-generator](https://github.com/OpenG2P/id-generator)

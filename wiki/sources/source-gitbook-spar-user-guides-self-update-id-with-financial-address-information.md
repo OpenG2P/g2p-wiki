@@ -19,8 +19,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 227417b606cf665778f97c01024dbc7e0428cc7e6d9bd7a86cdc4d59b695770b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/spar/user-guides/self-update-id-with-financial-address-information
+  - https://docs.openg2p.org/products/spar/user-guides/self-update-id-with-financial-address-information
 ---
 ## Origin
 

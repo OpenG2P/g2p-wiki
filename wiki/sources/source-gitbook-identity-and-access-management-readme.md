@@ -21,7 +21,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 518843121bcea7bd8017534b72764023af4ea1a3afa61d0e8306af1e730b973f
 source_urls:
-  - 'https://docs.openg2p.org/latest/identity-and-access-management'
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management
 ---
 ## Origin
 

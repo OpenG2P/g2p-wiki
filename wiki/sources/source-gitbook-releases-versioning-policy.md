@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: e7f458eafb7c6cdb23a7faec66c278ba1a62cc3bedf31160759b493b24bff94c
 source_urls:
-  - 'https://docs.openg2p.org/latest/releases/versioning-policy'
+  - https://docs.openg2p.org/operations/deployment/versioning-policy
 ---
 ## Origin
 

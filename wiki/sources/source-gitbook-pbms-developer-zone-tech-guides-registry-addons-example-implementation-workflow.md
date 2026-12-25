@@ -22,8 +22,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 0f9622cc24f99a01a2523110b6744940f714195b116ccadf9039dea42ec09781
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides/registry-addons/example-implementation-workflow
+  - https://docs.openg2p.org/products/pbms/developer-zone/tech-guides/registry-addons/example-implementation-workflow
 ---
 ## Origin
 
@@ -31,7 +30,7 @@ GitBook page at `gitbook/pbms/developer-zone/tech-guides/registry-addons/example
 
 ## Summary
 
-This guide describes how to implement custom registry add-ons for PBMS by first defining database views in the registry database, then modelling those views as Odoo Python models inside the `g2p_registry_addons` module. The models inherit from `g2p.registry` and are registered in a static type-mapping class (`G2PTargetModelMapping`) that maps string keys (e.g. `"farmer"`, `"households"`) to Odoo model names. XML views are defined for the Odoo UI, covering menu entries, tree/form views, eligibility/entitlement rule domain widgets, and a background-task beneficiary search section. Frontend behaviour (beneficiary search widget) is implemented as an Owl component in the `/static` folder. The guide uses a concrete `farmer` and `households` registry example drawn from the `openg2p/pbms` repository's `odoo/extensions` directory.
+This guide describes how to implement custom registry add-ons for PBMS by first defining database views in the registry database, then modelling those views as Odoo Python models inside the `g2p_registry_addons` module. The models inherit from `g2p.registry` and are registered in a static type-mapping class (`G2PTargetModelMapping`) that maps string keys (e.g. `"farmer"`, `"households"`) to Odoo model names. XML views are defined for the Odoo UI, covering menu entries, tree/form views, eligibility/entitlement rule domain widgets, and a background-task beneficiary search section. Frontend behaviour (beneficiary search widget) is implemented as an Owl component in the `/static` folder. The guide uses a concrete `farmer` and `households` registry example drawn from the `openg2p/pbms` repository's [`odoo/extensions`](https://github.com/OpenG2P/pbms/tree/develop/odoo/extensions) directory.
 
 ## Key claims
 
@@ -62,10 +61,17 @@ This guide describes how to implement custom registry add-ons for PBMS by first 
 - Registry connectors example implementation workflow — defines the response structure that the `/static` beneficiary info template must match.
 - PBMS Docker creation guide — referenced for deployment of the custom add-on.
 - Summary View tech guide — covers eligibility and entitlement summary view screens (not registry-specific, handled separately).
-- `openg2p/pbms` repository, `odoo/extensions` directory — canonical source code location for the `farmer` and `households` example.
+- `openg2p/pbms` repository, [`odoo/extensions`](https://github.com/OpenG2P/pbms/tree/develop/odoo/extensions) directory — canonical source code location for the `farmer` and `households` example.
 
 ## Notes for synthesis
 
 - The guide assumes the registry database views are already designed before starting the Odoo add-on; it does not describe the view design process itself.
 - The `G2PTargetModelMapping` pattern implies that adding a new registry type requires code changes in at least three places: the mapping class, the enum, and the XML views — a potential maintenance surface worth noting in a concept page on extensibility.
 - The instruction to use `create="0"` on views (because these are read-only mirrors of external registry views) is an important design invariant not obvious from the model definitions alone.
+
+## Links in the source
+
+- [G2PBeneficiariesComponent](https://github.com/OpenG2P/pbms/blob/develop/odoo/extensions/g2p_registry_addon/static/src/js/beneficiaries_widget.js)
+- [g2p_beneficiaries_info_tpl](https://github.com/OpenG2P/pbms/blob/develop/odoo/extensions/g2p_registry_addon/static/src/xml/g2p_beneficiaries_info_tpl.xml)
+- [head](https://github.com/OpenG2P/pbms/blob/develop/odoo/extensions/g2p_registry_addon/static/src/xml/g2p_beneficiaries_info_tpl.xml#L30)
+- [data](https://github.com/OpenG2P/pbms/blob/develop/odoo/extensions/g2p_registry_addon/static/src/xml/g2p_beneficiaries_info_tpl.xml#L57)

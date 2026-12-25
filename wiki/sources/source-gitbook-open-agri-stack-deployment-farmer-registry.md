@@ -15,7 +15,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 8d1c4e22734928b7fc3b67aaab7accbbdddff15cc3d3d6c658b73de47694c7ff
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/deployment/farmer-registry'
+  - https://docs.openg2p.org/products/open-agri-stack/deployment/farmer-registry
 ---
 ## Origin
 

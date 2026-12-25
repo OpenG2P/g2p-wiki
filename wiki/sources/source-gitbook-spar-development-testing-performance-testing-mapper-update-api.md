@@ -16,8 +16,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: needs-review
 source_hash: a11494d01d695cf2e7ed7ec8bea68ce5f7790db479516b0267d55770d00bde12
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/spar/development/testing/performance-testing/mapper/update-api
+  - https://docs.openg2p.org/products/spar/development/testing/performance-testing/mapper/update-api
 ---
 ## Origin
 

@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: 26c5d41a1e03f8d7906b3af23c4dd7f607f1abf6245b2c872235601321b31cd0
 source_urls:
-  - 'https://docs.openg2p.org/latest/pbms/design/enrolment-workflow'
+  - https://docs.openg2p.org/products/pbms/design/enrolment-workflow
 ---
 ## Origin
 

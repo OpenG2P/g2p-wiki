@@ -126,9 +126,9 @@ Prometheus scraping is wired via optional `ServiceMonitor` CRDs (Prometheus Oper
 
 ## Where to read deeper
 
-- `raw/repos/openg2p-deployment/README.md` — automation tier overview
-- `raw/repos/openg2p-deployment/charts/esignet/values.yaml` — full esignet config surface including Istio, Spring config, OIDC UI toggles
-- `raw/repos/openg2p-deployment/charts/esignet/questions.yaml` — Rancher-facing config surface (what an operator is asked to supply)
-- `raw/repos/openg2p-deployment/charts/idgenerator/values.yaml` — Spring Cloud Config sidecar pattern
-- `raw/repos/openg2p-deployment/charts/artifactory/templates/configmap-share.yaml` — the cross-chart env var sharing mechanism
+- [`raw/repos/openg2p-deployment/README.md`](https://github.com/OpenG2P/openg2p-deployment/blob/main/README.md) — automation tier overview
+- [`raw/repos/openg2p-deployment/charts/esignet/values.yaml`](https://github.com/OpenG2P/openg2p-deployment/blob/main/charts/esignet/values.yaml) — full esignet config surface including Istio, Spring config, OIDC UI toggles
+- [`raw/repos/openg2p-deployment/charts/esignet/questions.yaml`](https://github.com/OpenG2P/openg2p-deployment/blob/main/charts/esignet/questions.yaml) — Rancher-facing config surface (what an operator is asked to supply)
+- [`raw/repos/openg2p-deployment/charts/idgenerator/values.yaml`](https://github.com/OpenG2P/openg2p-deployment/blob/main/charts/idgenerator/values.yaml) — Spring Cloud Config sidecar pattern
+- [`raw/repos/openg2p-deployment/charts/artifactory/templates/configmap-share.yaml`](https://github.com/OpenG2P/openg2p-deployment/blob/main/charts/artifactory/templates/configmap-share.yaml) — the cross-chart env var sharing mechanism
 - `raw/repos/openg2p-deployment/automation/production/README.md` — production 3-node setup detail (not extracted in this ingest; worth reading)

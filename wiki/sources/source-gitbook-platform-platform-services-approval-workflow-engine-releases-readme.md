@@ -16,8 +16,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: needs-review
 source_hash: ed11c89ab41657b379cac19bec4bcf32c885268a8a96dfcc6229680beefdd0ad
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/releases
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/releases
 ---
 ## Origin
 

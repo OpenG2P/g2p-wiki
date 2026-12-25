@@ -21,8 +21,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 72bdca41815e90b3b23b4cd131348ef004b0d4414d98855e5c2560c644d9219e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/troubleshooting-section/mowsa-kube-proxy-authentication-errors
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/troubleshooting-section/mowsa-kube-proxy-authentication-errors
 ---
 ## Origin
 

@@ -14,7 +14,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: low
 source_hash: 686a89e7b8e1865064710c01bdd97f850ba720fa908ba10f3c696483a53933c9
 source_urls:
-  - 'https://docs.openg2p.org/latest/platform/architecture/platform-architecture'
+  - https://docs.openg2p.org/platform/architecture/platform-architecture
 ---
 ## Origin
 

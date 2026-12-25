@@ -15,7 +15,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: needs-review
 source_hash: e457ec0c5f321fd6f8071ff808724871523b274016969e3df786d3d98ccfe336
 source_urls:
-  - 'https://docs.openg2p.org/latest/identity-and-access-management/data-policies'
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/data-policies
 ---
 ## Origin
 

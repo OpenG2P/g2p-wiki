@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 9cd6129d0653a92ddab7c531f396f1b73d673bd2775df68a7a200bc90b4facf7
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/extension/extending-into-a-new-registry
+  - https://docs.openg2p.org/products/registry/registry/extension/extending-into-a-new-registry
 ---
 ## Origin
 
@@ -64,3 +63,10 @@ A domain registry (National Social Registry, Farmer Registry, etc.) is not a for
 ## Notes for synthesis
 
 The page is authoritative on the extension model's design rationale (avoid N-way drift from forking) and the current activation mechanism (`REGISTRY_EXTENSION_MODULE`), including an explicit deprecation warning against the prior `pyproject.toml` alias approach. Entity synthesis for the registry platform should capture the coexistence model and the single-pin constraint. The three named domain registry repos are concrete references worth linking to entity pages once those are written.
+
+## Links in the source
+
+- [openg2p-packaging](https://github.com/OpenG2P/openg2p-packaging)
+- [Farmer Registry](https://github.com/OpenG2P/farmer-registry)
+- [Crop Sown Registry](https://github.com/OpenG2P/crop-sown-registry)
+- [National Social Registry](https://github.com/OpenG2P/national-social-registry)

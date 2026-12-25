@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 172c5cf72b67627cbf66614b335f267d69b060840e66a3a457fbc3dd1627b7f1
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/open-agri-stack/architecture/data-sharing-policies
+  - https://docs.openg2p.org/products/open-agri-stack/architecture/data-sharing-policies
 ---
 ## Origin
 
@@ -33,7 +32,7 @@ Data released through the OpenAgriStack Exchange is determined by the intersecti
 - The released data formula for path B (via Composite) is: `released = what the use case reads ∩ what the farmer consented to ∩ what the department allows the Composite`.
 - A **scope** is a named group of registry fields in the format `<controller>.<name>` (e.g. `farmer-registry.personal_details`); each registry publishes its list at `/partner/data_scopes`.
 - For path A (partner using a registry directly), `released = the partner's scope policy in that registry's PM ∩ the farmer's consent`.
-- Use cases are defined by the OAS platform team and stored in the Composite as YAML configuration files (e.g. `loan-profile.yaml`); they are not a policy change requiring approval.
+- Use cases are defined by the OAS platform team and stored in the Composite as YAML configuration files (e.g. [`loan-profile.yaml`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/use-cases/loan-profile.yaml)); they are not a policy change requiring approval.
 - Partner's use-case policies are kept and approved in the Exchange's Partner Management; they carry no data or purposes — those come from the use case itself.
 - Departments receive a consent token that carries the use case's **purpose** (e.g. `credit-assessment`), not its name — a single scope policy entry covers every use case sharing that purpose.
 - If a department's scope policy does not cover a new use case's scopes, those scopes are withheld; if a mandatory registry is fully uncovered, the entire request fails.

@@ -20,7 +20,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: c8dc67a59e66a0bc18d5db059a6371fbad966bbaa4c16313433301d9d4a6ec21
 source_urls:
-  - 'https://docs.openg2p.org/latest/g2p-bridge/deployment/partner-signing-key'
+  - https://docs.openg2p.org/products/g2p-bridge/deployment/partner-signing-key
 ---
 ## Origin
 

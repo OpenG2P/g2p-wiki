@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: e4ff889834230beb81f23632fb3c10a314fe0dbd5113fe7eadd510d735157697
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/contracts-that-fail-silently
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/contracts-that-fail-silently
 ---
 ## Origin
 
@@ -81,3 +80,7 @@ This page catalogues 11 "silent contracts" in the OpenG2P registry platform — 
 - The `ON_ERROR_STOP=0` behaviour (§6) and its upgrade-idempotency implications should be reflected in any entity page covering the registry deployment or db-seed process.
 - The distinction between AWE's shared-database seed pattern and the per-registry seed pattern (§6 sidebar) is an architectural nuance not obvious from code alone — worth capturing in a comparison or concept page for AWE integration.
 - The check suite table at the end is the most synthesis-ready artefact on the page; an entity page for registry development tooling or the developer zone could point directly at it as the canonical pre-ship checklist.
+
+## Links in the source
+
+- [openg2p-data](https://github.com/openg2p/openg2p-data)

@@ -3,89 +3,117 @@ title: OpenG2P Technology Stack
 type: concept
 slug: concept-openg2p-stack
 sources:
-  - raw/repos/commons/README.md
   - raw/repos/audit-manager/README.md
   - raw/repos/audit-manager/pyproject.toml
+  - raw/repos/audit-manager/Dockerfile
   - raw/repos/awe/README.md
   - raw/repos/consent-manager/README.md
+  - raw/repos/commons/README.md
+  - raw/repos/commons/charts/openg2p-commons-base/Chart.yaml
   - raw/repos/g2p-bridge-connectors/README.md
+  - raw/repos/farmer-registry/README.md
+  - raw/repos/disability-registry/README.md
 related:
   - concept-openg2p-platform
   - concept-openg2p-deployment
+  - concept-openg2p-modules
+  - concept-openg2p-security
   - entity-commons
   - entity-audit-manager
+  - entity-awe
+  - entity-consent-manager
 tags:
+  - stack
   - python
   - fastapi
   - celery
-  - helm
   - kubernetes
+  - helm
   - keycloak
-  - stack
-  - technology
-  - odoo
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
-confidence: medium
+  - postgresql
+  - kafka
+  - redis
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
+confidence: high
 source_urls:
-  - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/README.md
   - >-
     https://github.com/OpenG2P/audit-manager/blob/21106840eb0f60ed7e9abb6c2eac30bcf8965172/README.md
   - >-
     https://github.com/OpenG2P/audit-manager/blob/21106840eb0f60ed7e9abb6c2eac30bcf8965172/pyproject.toml
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/README.md
+    https://github.com/OpenG2P/audit-manager/blob/21106840eb0f60ed7e9abb6c2eac30bcf8965172/Dockerfile
+  - >-
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/README.md
   - >-
     https://github.com/OpenG2P/consent-manager/blob/727bbbc29f6a561da26576fb45db5dd6db24a6cb/README.md
   - >-
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/README.md
+  - >-
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/Chart.yaml
+  - >-
     https://github.com/OpenG2P/g2p-bridge-connectors/blob/2ff7e8ba2f3d1f7e15ca37c482383ba2e256d64b/README.md
-cross_input_hash: 28eb4982a1c3cff58098816cfba6447a8c7a9cdd4675c1f55b0c10c30f3126d7
+  - >-
+    https://github.com/OpenG2P/farmer-registry/blob/e5cb02d149b674c073fe4181af9c7ef0a3efcbaa/README.md
+  - >-
+    https://github.com/OpenG2P/disability-registry/blob/1208a6fed5d2e69fed09636406b76c92339afec5/README.md
+cross_input_hash: 50a627e5768c3bf765c91e3a5b2cd14dfe9fe376335089225833998ecd24a6eb
 ---
 ## Definition
 
-The OpenG2P platform uses a consistent technology baseline across all backend services: Python 3.11+/3.12 with FastAPI as the HTTP framework, Pydantic for schema validation, SQLAlchemy (async) + asyncpg for PostgreSQL access, and Celery + Redis for asynchronous background work. All services deploy as container images on Kubernetes, packaged as Helm charts with a subchart composition pattern (see [[concept-openg2p-deployment]]). Keycloak serves as the universal identity provider. Kafka and PostgreSQL are shared platform services provisioned once via [[entity-commons]]. Apache Superset provides dashboards; Novu provides notification delivery. The PBMS module is built on Apache Odoo (Community Edition) rather than FastAPI — it is architecturally isolated from the FastAPI services and communicates via API calls, not shared schema.
+OpenG2P backend services are uniformly built in **Python** on **FastAPI**, sharing a common library (`openg2p-fastapi-common`) that provides IAM integration, error handling, and OpenAPI scaffolding. Asynchronous workloads use **Celery** with **Redis** as the broker. The primary data store is **PostgreSQL**, accessed asynchronously via **SQLAlchemy** with `asyncpg`. **Keycloak** handles all identity and access management. The entire stack deploys on **Kubernetes** (using the **RKE2** distribution, managed by **Rancher**), packaged as **Helm** charts.
 
 ## Where it appears
 
-**Backend services — Python/FastAPI:**
-- [[entity-audit-manager]] — Python, FastAPI, asyncpg/SQLAlchemy async, Kafka consumer (manual offset commit) + PostgreSQL
-- [[entity-awe]] — FastAPI, Pydantic DTOs, JWT/Keycloak auth, PostgreSQL; optional Novu notification connector (soft-import)
-- [[entity-consent-manager]] — FastAPI built on `openg2p-fastapi-common`, async PostgreSQL, eSignet OIDC integration
-- G2P Bridge — Python 3.12, FastAPI (HTTP API), Celery + Redis for disbursement scheduling and execution ([[source-gitbook-g2p-bridge-development-technology-stack]])
+**Backend application layer:**
 
-**Shared infrastructure (via [[entity-commons]]):**
-- PostgreSQL 15.x — primary relational store for all application services
-- Kafka (Bitnami) — message broker; used by [[entity-audit-manager]] for async ingest buffering
-- Redis 7.x (×2) — one general-purpose cache, one dedicated auth/session cache (`redis-auth`) kept separate to prevent cache evictions from disrupting auth tokens
-- Keycloak 24.x — platform-wide IdP; custom branded Docker image (Bitnami-based, themes baked in)
-- Garage 0.9.x — in-cluster S3-compatible object storage for air-gapped environments
-- SoftHSM 12.x (MOSIP-maintained) — PKCS#11 software HSM for signing operations
+| Technology | Role | Evidence |
+|---|---|---|
+| Python ≥ 3.10 (3.12 for G2P Bridge) | All backend services | [[entity-audit-manager]], [[entity-awe]], [[entity-consent-manager]], [[source-gitbook-g2p-bridge-development-technology-stack]] |
+| FastAPI + Gunicorn/Uvicorn | REST API serving | All service entities |
+| `openg2p-fastapi-common` | Shared IAM + OpenAPI scaffolding framework | [[entity-consent-manager]] |
+| Celery (workers + beat scheduler) | Async task execution and scheduling | [[entity-g2p-bridge-connectors]], [[source-gitbook-g2p-bridge-development-technology-stack]] |
+| Redis | Celery broker; also cache and auth-token store | [[entity-commons]], [[source-gitbook-g2p-bridge-development-technology-stack]] |
+| Apache Kafka | Async event bus (audit events, inter-service) | [[entity-audit-manager]], [[entity-commons]] |
+| PostgreSQL | Primary relational store (async via asyncpg/SQLAlchemy async) | [[entity-audit-manager]], [[entity-consent-manager]] |
+| Garage (Rust, S3-compatible) | In-cluster object storage for documents and binary artefacts | [[entity-commons]] |
+| Keycloak (Bitnami 24.0.5 base, custom-themed image) | IAM — realms, clients, RBAC | [[entity-awe]], [[entity-commons]] |
+| Novu | Email/SMS notification delivery | [[entity-awe]], [[entity-commons]] |
+| SoftHSM (MOSIP ecosystem) | Hardware security module for credential signing | [[entity-commons]] |
 
-**Async processing (Celery):**
-Celery is used across multiple modules: [[entity-audit-manager]] (Kafka-to-Postgres consumer), [[entity-agents-registry]] (training record writes), [[entity-crop-sown-registry]] (sample task loading), G2P Bridge (disbursement scheduling and execution tasks).
+**Deployment layer:**
 
-**PBMS framework:**
-Apache Odoo (Community Edition) is the framework for PBMS. OpenG2P chose it because the platform originated as a UNDP Odoo extension, and successive evaluations confirmed Odoo's value for rapid configurability ([[source-gitbook-blogs-why-odoo]]).
+| Technology | Role |
+|---|---|
+| Kubernetes (RKE2 distribution) | Container orchestration |
+| Rancher | Cluster management UI and Helm release management |
+| Helm | Chart packaging, versioning, and deployment |
+| Istio | Service mesh (mTLS, VirtualService routing, ingress gateway) |
+| Nginx | Public-edge reverse proxy and ingress |
+| OpenTelemetry + Grafana Loki | Log aggregation with PII redaction pipeline |
+| Prometheus + Alertmanager | Metrics collection and alerting |
+| Apache Superset | Business intelligence dashboards |
 
-**Notifications:**
-Novu — notification delivery platform. Email templates for 13 workflow events (approval lifecycle, change request, intake form) are bundled in [[entity-commons]] and loaded at install time. The connector in [[entity-awe]] is a soft-import, absent from the Python path if Novu is not deployed.
+**Frontend layer:**
 
-**Analytics:**
-Apache Superset — dashboards for all registries. Dashboard ZIP files ship as Helm ConfigMaps and are imported at install time. Materialized PostgreSQL views back all dashboards; a CronJob refreshes them on a configurable schedule.
+Staff portals, agent portals, and beneficiary portals are web SPAs. IAM documentation ([[source-gitbook-identity-and-access-management-readme]]) describes authentication flows for each portal user type (staff, agent, beneficiary). TypeScript/React is the expected frontend stack per the wiki's operating contract, but no frontend entity pages were ingested in the current repo set — this area is thin and should be populated when frontend repos are ingested.
 
-**Testing:**
-pytest (unit and regression sanity suite for G2P Bridge and registries), Postman (API walkthrough and functional test cases for SPAR, G2P Bridge).
+**Key design choices worth calling out:**
+
+- **`openg2p-fastapi-common`** — the internal framework library that all Python services extend. Its consistent adoption means IAM decorators, OpenAPI generation, and error handling look the same across modules. It is what makes RBAC enforcement patterns portable.
+- **Redis dual-instance split** — commons-base deploys two always-on Redis instances: one for general caching (`redis`), one dedicated to auth tokens (`redis-auth`). Both are unconditionally deployed (no `condition:` gate), signalling that caching and auth-token isolation is a non-optional architectural guarantee. An optional third instance (`redis-bene-profile`) can be enabled for beneficiary profile caching.
+- **Garage over MinIO/cloud S3** — deliberate choice for on-premise and air-gapped deployments. Garage is a lightweight Rust-based S3-compatible store that runs entirely in-cluster with no cloud provider dependency.
+- **Kafka as the audit durability boundary** — the Audit Manager uses Kafka as the boundary between its in-process asyncio queue and PostgreSQL. HPA ceiling is coupled to Kafka partition count (one consumer per replica in the consumer group).
+- **SoftHSM from MOSIP helm** — the `softhsm` chart is sourced from `mosip.github.io/mosip-helm`, not the OpenG2P helm registry, signalling deliberate alignment with the MOSIP ecosystem for digital credential operations.
 
 ## Variants and decisions
 
-- **Kafka optional for most modules**: Only [[entity-audit-manager]] uses Kafka for high-throughput buffering. Other services use lighter async patterns; a deployment that skips Kafka can omit it at the cost of losing the audit service's fire-and-forget ingest guarantee.
-- **Novu optional**: AWE's notification connector is a soft-import. Deployments without Novu simply skip notification delivery with no other behavioural change.
-- **Odoo isolation**: PBMS (Odoo) and the FastAPI services run as separate processes with separate databases. No shared connection pool or in-process call crosses the boundary.
+**Odoo legacy coexistence**: Older OpenG2P components (some program management, self-service portal) were built on **Odoo** (Python), inherited from UNDP's system. The GitBook rationale page ([[source-gitbook-blogs-why-odoo]]) explains the choice. Newer modules (Registry platform, AWE, Consent Manager, G2P Bridge, Audit Manager) are pure FastAPI. Both stacks coexist in older deployments; new modules are FastAPI-only.
+
+**G2P Bridge Celery beat as a first-class service**: The Bridge runs three distinct processes — API server, Celery beat (cron scheduler), and Celery worker. This reflects its disbursement-pipeline nature where scheduled batch processing is the core loop, not incidental background work. ([[source-gitbook-g2p-bridge-development-developer-install-installing-openg2p-bridge-on-linux]])
 
 ## Related concepts
 
-- [[concept-openg2p-platform]]
-- [[concept-openg2p-deployment]]
-- [[entity-commons]]
-- [[entity-audit-manager]]
+- [[concept-openg2p-deployment]] — Kubernetes/Helm packaging of this stack
+- [[concept-openg2p-platform]] — what the stack serves
+- [[concept-openg2p-security]] — security controls at the stack layer

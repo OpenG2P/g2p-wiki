@@ -18,8 +18,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: cab6d3b9bae1350bf366d99327392c6a311ff7275a8627164432a969a4405cdc
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/features/extensibility-connect-to-sponsor-banks
+  - https://docs.openg2p.org/products/g2p-bridge/features/extensibility-connect-to-sponsor-banks
 ---
 ## Origin
 

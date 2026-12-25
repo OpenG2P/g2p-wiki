@@ -18,8 +18,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: b9e2b4db33d54fdf55fe3ff991e5d2a64c806a274cf408fba0611d40b992e505
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/uninstalling-applications-from-rancher-ui
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/uninstalling-applications-from-rancher-ui
 ---
 ## Origin
 

@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 2e98e7e1e221e58b90f128839e4ed0fd1dc4a0611b48dfdb0f31fbbf5b23c7f0
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/development/api-reference'
+  - https://docs.openg2p.org/products/spar/development/api-reference
 ---
 ## Origin
 

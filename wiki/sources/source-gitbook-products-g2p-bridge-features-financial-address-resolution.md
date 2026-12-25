@@ -16,8 +16,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_hash: bc14252a9406f8a89ef8d941df6708f4656f410a7c2a23206dc33e9a7a7915dc
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/features/financial-address-resolution
+  - https://docs.openg2p.org/products/g2p-bridge/features/financial-address-resolution
 ---
 ## Origin
 

@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: c2cca67e89bd7b831eaafc4165761c8e6c94ba38fa13d0cbd47c62cf55faa2a2
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/score-computation-framework
+  - https://docs.openg2p.org/products/registry/registry/design/score-computation-framework
 ---
 ## Origin
 

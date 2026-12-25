@@ -89,7 +89,7 @@ G2P Bridge is the OpenG2P payment dispatch layer: it receives disbursement instr
 
 The bridge exposes two distinct HTTP APIs plus the example bank's own API surface.
 
-**Partner API** (`core/partner-api`) — the inbound face for PBMS callers. All ~10 endpoints are POST, grouped across five controllers: envelope lifecycle (create / amend / cancel), disbursement lifecycle (create / cancel), envelope-level status query, disbursement-level status query and batch-control query, and MT940 bank-statement upload. All disbursement/envelope endpoints require a `JWTSignatureValidator` dependency; the MT940 upload endpoint does not (it is called by the bank's statement-push process, not the PBMS). The naming convention is verb-first: `create_disbursement_envelopes`, `cancel_disbursement_envelope`, `upload_mt940`. Full path list: `raw/repos/g2p-bridge/core/api-docs/generated/openapi.json`.
+**Partner API** (`core/partner-api`) — the inbound face for PBMS callers. All ~10 endpoints are POST, grouped across five controllers: envelope lifecycle (create / amend / cancel), disbursement lifecycle (create / cancel), envelope-level status query, disbursement-level status query and batch-control query, and MT940 bank-statement upload. All disbursement/envelope endpoints require a `JWTSignatureValidator` dependency; the MT940 upload endpoint does not (it is called by the bank's statement-push process, not the PBMS). The naming convention is verb-first: `create_disbursement_envelopes`, `cancel_disbursement_envelope`, `upload_mt940`. Full path list: [`raw/repos/g2p-bridge/core/api-docs/generated/openapi.json`](https://github.com/OpenG2P/g2p-bridge/blob/develop/core/api-docs/generated/openapi.json).
 
 **Bene Portal API** (`core/bene-portal-api`) — the beneficiary self-service face. Two endpoints under `/disbursement`: retrieve all disbursements for the authenticated beneficiary, and retrieve a date-range summary. Gated by `AuthFactory` (OIDC bearer), not the JWT-signature scheme used by the partner API — different trust model for the beneficiary vs. PBMS caller.
 
@@ -169,8 +169,8 @@ Point at: `deployment/charts/openg2p-bridge/` (helm values), `docker/` (Dockerfi
 
 ## Where to read deeper
 
-- `raw/repos/g2p-bridge/core/api-docs/generated/openapi.json` — full partner API endpoint list, request/response schemas, auth requirements
-- `raw/repos/g2p-bridge/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/__init__.py` — controller inventory for partner API
-- `raw/repos/g2p-bridge/core/bene-portal-api/src/openg2p_g2p_bridge_bene_portal_api/controllers/__init__.py` — controller inventory for bene portal API
-- `raw/repos/g2p-bridge/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/__init__.py` — example bank controller inventory
-- `raw/repos/g2p-bridge/README.md` — monorepo layout, connector split rationale, CI workflow structure
+- [`raw/repos/g2p-bridge/core/api-docs/generated/openapi.json`](https://github.com/OpenG2P/g2p-bridge/blob/develop/core/api-docs/generated/openapi.json) — full partner API endpoint list, request/response schemas, auth requirements
+- [`raw/repos/g2p-bridge/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/__init__.py`](https://github.com/OpenG2P/g2p-bridge/blob/develop/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/__init__.py) — controller inventory for partner API
+- [`raw/repos/g2p-bridge/core/bene-portal-api/src/openg2p_g2p_bridge_bene_portal_api/controllers/__init__.py`](https://github.com/OpenG2P/g2p-bridge/blob/develop/core/bene-portal-api/src/openg2p_g2p_bridge_bene_portal_api/controllers/__init__.py) — controller inventory for bene portal API
+- [`raw/repos/g2p-bridge/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/__init__.py`](https://github.com/OpenG2P/g2p-bridge/blob/develop/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/__init__.py) — example bank controller inventory
+- [`raw/repos/g2p-bridge/README.md`](https://github.com/OpenG2P/g2p-bridge/blob/develop/README.md) — monorepo layout, connector split rationale, CI workflow structure

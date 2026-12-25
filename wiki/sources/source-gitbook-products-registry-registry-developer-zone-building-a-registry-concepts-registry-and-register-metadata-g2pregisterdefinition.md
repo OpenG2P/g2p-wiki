@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: dc571b07cb24e6b3b5b8380eb66b0fa9026f1d2b7cf163e111819a346f3c5800
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisterdefinition
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pregisterdefinition
 ---
 ## Origin
 
@@ -68,3 +67,9 @@ GitBook page under OpenG2P Registry developer zone: `products/registry/registry/
 - The deduplication configuration is split across two tables (`g2p_register_definitions` for on/off + threshold, `g2p_register_schemas` for attribute selection); synthesis of a deduplication concept page should reflect this split.
 - The source does not explain what happens if a mnemonic-derived class is absent at runtime — whether it errors hard or degrades gracefully is an open question worth tracking.
 - `register_rank` ordering (lower = higher in UI) is a counter-intuitive convention worth flagging in any UI-facing documentation.
+
+## Links in the source
+
+- [g2p_register_definitions](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_register_metadata.py)
+- [OpenG2P Registry Extensions repository](https://github.com/OpenG2P/farmer-registry/tree/develop/farmer-extension)
+- [here](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/db_scripts/register-metadata/g2p_register_definitions.sql)

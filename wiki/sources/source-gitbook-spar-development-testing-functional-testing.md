@@ -16,7 +16,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 37d402fe623faddb0094c5857d732315704b77198a773a0b37c1140de3d11e31
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/development/testing/functional-testing'
+  - https://docs.openg2p.org/products/spar/development/testing/functional-testing
 ---
 ## Origin
 
@@ -46,3 +46,7 @@ This page describes where to find artefacts for SPAR functional testing. Test pl
 ## Notes for synthesis
 
 The page is minimal — it only points to external artefacts (Google Drive folder, GitHub repo) without describing what scenarios are tested, what coverage exists, or how tests are run in CI. Any synthesis of SPAR testing depth would need to read the linked Google Spreadsheet and the Postman collections directly. No contradiction with other sources, but the page provides no substantive testing detail on its own.
+
+## Links in the source
+
+- [openg2p-spar-mapper-test](https://github.com/OpenG2P/openg2p-spar-mapper-test.git)

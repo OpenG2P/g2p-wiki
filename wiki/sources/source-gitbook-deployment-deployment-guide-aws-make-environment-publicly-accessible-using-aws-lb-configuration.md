@@ -19,8 +19,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: b84e669d8b70492f04fc8bf89b4e9f52ffe2b6d8fbb57bfedd9aef22e3402cd6
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/aws/make-environment-publicly-accessible-using-aws-lb-configuration
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/aws/make-environment-publicly-accessible-using-aws-lb-configuration
 ---
 ## Origin
 

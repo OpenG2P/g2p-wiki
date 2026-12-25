@@ -20,8 +20,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: f887dc3165588babcd83fd9903d0206546e7567200325c737117a64f63e380af
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/reporting-and-analytics/setting-up-reporting
+  - https://docs.openg2p.org/platform/platform-services/reporting-and-analytics/setting-up-reporting
 ---
 ## Origin
 

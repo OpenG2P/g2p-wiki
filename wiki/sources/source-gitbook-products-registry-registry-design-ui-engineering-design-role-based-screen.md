@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 07d8b3b96b2d20700b72d96552cc9fe96599029f7f8922748edc85822e8cc764
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/ui-engineering-design/role-based-screen
+  - https://docs.openg2p.org/products/registry/registry/design/ui-engineering-design/role-based-screen
 ---
 ## Origin
 

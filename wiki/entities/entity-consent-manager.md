@@ -170,9 +170,9 @@ No Helm chart or Kubernetes manifests were present in the ingested files; produc
 
 ## Where to read deeper
 
-- `raw/repos/consent-manager/backend/src/openg2p_consent_manager/controllers/verification_controller.py` — the most information-dense file: the full normative PDP spec is in the `_VALIDATE_DESCRIPTION` docstring. Read this first to understand the validation logic.
-- `raw/repos/consent-manager/backend/src/openg2p_consent_manager/controllers/partner_portal_controller.py` — full route table for the assisted consent scenarios; comments on each `route()` call clarify scenario semantics.
-- `raw/repos/consent-manager/backend/src/openg2p_consent_manager/controllers/lifecycle_controller.py` — origination flow state machine visible from route/method structure.
-- `raw/repos/consent-manager/docker-compose.yml` — runtime shape, environment variables, and service dependencies.
+- [`raw/repos/consent-manager/backend/src/openg2p_consent_manager/controllers/verification_controller.py`](https://github.com/OpenG2P/consent-manager/blob/develop/backend/src/openg2p_consent_manager/controllers/verification_controller.py) — the most information-dense file: the full normative PDP spec is in the `_VALIDATE_DESCRIPTION` docstring. Read this first to understand the validation logic.
+- [`raw/repos/consent-manager/backend/src/openg2p_consent_manager/controllers/partner_portal_controller.py`](https://github.com/OpenG2P/consent-manager/blob/develop/backend/src/openg2p_consent_manager/controllers/partner_portal_controller.py) — full route table for the assisted consent scenarios; comments on each `route()` call clarify scenario semantics.
+- [`raw/repos/consent-manager/backend/src/openg2p_consent_manager/controllers/lifecycle_controller.py`](https://github.com/OpenG2P/consent-manager/blob/develop/backend/src/openg2p_consent_manager/controllers/lifecycle_controller.py) — origination flow state machine visible from route/method structure.
+- [`raw/repos/consent-manager/docker-compose.yml`](https://github.com/OpenG2P/consent-manager/blob/develop/docker-compose.yml) — runtime shape, environment variables, and service dependencies.
 - `raw/repos/consent-manager/backend/.env.example` (not ingested) — full configuration surface for production auth and signing key setup.
 - GitBook `openg2p-documentation/consent-management/` — design, API, development, and deployment documentation (the README explicitly defers to it).

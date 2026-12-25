@@ -53,7 +53,7 @@ OpenAgriStack is a Digital Public Infrastructure bundle for agriculture. Its pri
 
 Three distinct trust surfaces, each with a different authentication model:
 
-**Partner API** (signed envelopes, no Keycloak): Five endpoints grouped under `/composite/v1/use-cases`. The two `GET` describe endpoints need no signature and return use-case configuration only. The `POST /…/query` endpoint requires a detached JWS envelope: the partner signs `{header, message}` with a key registered in Partner Management, and the Composite signs every response — including error responses — with its own key. Trust is rooted in Partner Management, not in a session token. Full spec in `raw/repos/open-agri-stack/composite/docs/openapi/openapi-composite.json`.
+**Partner API** (signed envelopes, no Keycloak): Five endpoints grouped under `/composite/v1/use-cases`. The two `GET` describe endpoints need no signature and return use-case configuration only. The `POST /…/query` endpoint requires a detached JWS envelope: the partner signs `{header, message}` with a key registered in Partner Management, and the Composite signs every response — including error responses — with its own key. Trust is rooted in Partner Management, not in a session token. Full spec in [`raw/repos/open-agri-stack/composite/docs/openapi/openapi-composite.json`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/docs/openapi/openapi-composite.json).
 
 **Console API** (IAM session, `composite:view`): Seven read-only `GET` routes under `/composite/v1/admin/` (overview, use-cases listing with PM grants, registries and their data-scope catalogues, partners, call activity log). Gated by an IAM session cookie or `Authorization: Bearer` with the `composite:view` permission. Only present when the console is enabled and a database is configured.
 
@@ -120,7 +120,7 @@ Single service (`composite/backend`), optional staff console UI (`composite/ui/`
 
 ## Where to read deeper
 
-- `raw/repos/open-agri-stack/composite/docs/openapi/openapi-composite.json` — full partner and console API spec; canonical source for all endpoint shapes and envelope schemas
-- `raw/repos/open-agri-stack/composite/backend/src/openg2p_agri_composite/controllers/api_docs.py` — Pydantic models for the signed envelope protocol; defines `QueryRequest`, `QueryMessage`, `UseCaseDescription`, and source-status semantics
-- `raw/repos/open-agri-stack/composite/backend/src/openg2p_agri_composite/controllers/consent_template_controller.py` — internal consent template surface and its network-isolation logic
-- `raw/repos/open-agri-stack/composite/backend/src/openg2p_agri_composite/controllers/admin_controller.py` — console API: PM grant aggregation, data-scope catalogue, activity log shape
+- [`raw/repos/open-agri-stack/composite/docs/openapi/openapi-composite.json`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/docs/openapi/openapi-composite.json) — full partner and console API spec; canonical source for all endpoint shapes and envelope schemas
+- [`raw/repos/open-agri-stack/composite/backend/src/openg2p_agri_composite/controllers/api_docs.py`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/backend/src/openg2p_agri_composite/controllers/api_docs.py) — Pydantic models for the signed envelope protocol; defines `QueryRequest`, `QueryMessage`, `UseCaseDescription`, and source-status semantics
+- [`raw/repos/open-agri-stack/composite/backend/src/openg2p_agri_composite/controllers/consent_template_controller.py`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/backend/src/openg2p_agri_composite/controllers/consent_template_controller.py) — internal consent template surface and its network-isolation logic
+- [`raw/repos/open-agri-stack/composite/backend/src/openg2p_agri_composite/controllers/admin_controller.py`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/backend/src/openg2p_agri_composite/controllers/admin_controller.py) — console API: PM grant aggregation, data-scope catalogue, activity log shape

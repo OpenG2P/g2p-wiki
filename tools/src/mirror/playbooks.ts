@@ -72,21 +72,24 @@ export async function mirrorPlaybooks(): Promise<void> {
 
   for (const m of PLAYBOOK_MAP) {
     const sourceAbs = resolve(RAW_DIR, m.source);
+    const targetAbs = resolve(PLAYBOOKS_DIR, `${m.slug}.md`);
+    // Expected even when its source is missing: the page is then kept as it is.
+    // The MCP server and the workflows read it. To retire a playbook, remove it
+    // from PLAYBOOK_MAP.
+    expected.add(targetAbs);
     if (!(await fileExists(sourceAbs))) {
-      warn(`Playbook source not found: raw/${m.source}. Run ingest:gitbook first.`);
+      warn(`Playbook source not found: raw/${m.source}. Keeping the existing wiki page, if any.`);
       skipped++;
       continue;
     }
 
     const sourceText = await readFile(sourceAbs, "utf8");
-    const targetAbs = resolve(PLAYBOOKS_DIR, `${m.slug}.md`);
     const sourceRel = `raw/${m.source}`;
 
     // Inject frontmatter ABOVE the verbatim playbook body. The body's H1 is
     // preserved as-is; the frontmatter is the only thing we add.
     const content = buildFrontmatter(m, sourceRel) + sourceText;
     await writeFileEnsured(targetAbs, content);
-    expected.add(targetAbs);
     mirrored++;
     info(`mirrored playbook → wiki/playbooks/${m.slug}.md (from raw/${m.source})`);
   }

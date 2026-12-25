@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: f234287e871c0df5471f3c17748d6ecae18553976fda0a1c95f0ed31c94ea67b
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/architecture/request-flow'
+  - https://docs.openg2p.org/products/open-agri-stack/architecture/request-flow
 ---
 ## Origin
 

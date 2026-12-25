@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 190df809f3065ea5a3aa703663770b1fb5a1c7f6005453ee8e431c1c7a9f790a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/audit-manager/integration-with-registry/local-install
+  - https://docs.openg2p.org/platform/platform-services/audit-manager/integration-with-registry/local-install
 ---
 ## Origin
 

@@ -19,8 +19,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 3281b572e05fbf6fb6c8550f367ad41a997676e5856eb89116760f6c8b14c9ba
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/how-to/reassign-task
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/how-to/reassign-task
 ---
 ## Origin
 

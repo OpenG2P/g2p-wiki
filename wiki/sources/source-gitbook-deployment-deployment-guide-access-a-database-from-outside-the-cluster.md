@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 85ab688e76bce9d8b900e85142963432ae70cf59980107d0af4f5aa6980cf71a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/access-a-database-from-outside-the-cluster
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/access-a-database-from-outside-the-cluster
 ---
 ## Origin
 

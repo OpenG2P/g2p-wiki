@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 51788ab577692dea241ba33a726800fb3829fb995515466621a842a50ba8553b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/audit-manager/integration-with-registry/verification
+  - https://docs.openg2p.org/platform/platform-services/audit-manager/integration-with-registry/verification
 ---
 ## Origin
 

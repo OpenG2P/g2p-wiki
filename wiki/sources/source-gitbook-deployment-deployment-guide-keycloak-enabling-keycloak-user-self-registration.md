@@ -20,8 +20,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 2cdca6be6825220589eecc677b218b7eab462a17b22539824febb1fd09a848fb
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/keycloak/enabling-keycloak-user-self-registration
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/keycloak/enabling-keycloak-user-self-registration
 ---
 ## Origin
 
@@ -35,7 +34,7 @@ This guide describes how to enable self-registration for end users in a Keycloak
 
 - Self-registration can be enabled per-realm in Keycloak Admin Console under Realm Settings → Login tab.
 - Four login options must be enabled: User registration, Verify email, Forgot password, and Login with email.
-- Email notifications require an SMTP server deployed within the same Kubernetes cluster; the `openg2p/mail` helm chart (`openg2p-deployment/charts/mail`) is the reference chart.
+- Email notifications require an SMTP server deployed within the same Kubernetes cluster; the [`openg2p/mail`](https://github.com/OpenG2P/openg2p-deployment/tree/main/charts/mail) helm chart (`openg2p-deployment/charts/mail`) is the reference chart.
 - reCAPTCHA is added by duplicating the default `registration` authentication flow, creating `registration2`, binding it to the Registration flow, and configuring Google reCAPTCHA site key and secret key.
 - Default roles for self-registered users are assigned via Realm Settings → User Registration by attaching the required client roles.
 - Self-registered users receive the same Keycloak credentials across all applications integrated with that Keycloak instance.

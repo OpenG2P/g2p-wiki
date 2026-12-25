@@ -20,8 +20,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: b3c68e7c974a45a53d68e55da954da0878ca9bb77a46f6edd38f71c54eb73e89
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/restore-a-pvc-from-an-nfs-folder-and-attach-it-to-a-pod
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/restore-a-pvc-from-an-nfs-folder-and-attach-it-to-a-pod
 ---
 ## Origin
 

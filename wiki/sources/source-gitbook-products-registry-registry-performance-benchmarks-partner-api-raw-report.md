@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 1c76d88a1acaf96b0c16f5bc532f25182155c5e74fcef08b0cf22d2719c3280f
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/performance-benchmarks/partner-api/raw-report
+  - https://docs.openg2p.org/products/registry/registry/performance-benchmarks/partner-api/raw-report
 ---
 ## Origin
 

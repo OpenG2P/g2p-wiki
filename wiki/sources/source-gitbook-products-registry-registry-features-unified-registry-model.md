@@ -16,8 +16,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 37e8032476c51a8501d42c3db440ec9eadc639da766091ba9e4ec8fc77d66774
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/features/unified-registry-model
+  - https://docs.openg2p.org/products/registry/registry/features/unified-registry-model
 ---
 ## Origin
 

@@ -17,8 +17,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: ea1cab28d0428223c962494730ef7ed13fd341b72f313e53a3a88da659d73e05
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/how-to/conditional-skip
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/how-to/conditional-skip
 ---
 ## Origin
 

@@ -18,7 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: f5d661e9fe7e7c975d353085d576f5fc9c594aae55b2ef47fe4e2bcd9cb7dfd5
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/registries'
+  - https://docs.openg2p.org/products/open-agri-stack/registries
 ---
 ## Origin
 

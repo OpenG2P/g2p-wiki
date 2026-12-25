@@ -16,7 +16,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 3f9b5836701a989d6bd500c70119667a5cdbb8256b85c1f4327878f205185452
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/deployment'
+  - https://docs.openg2p.org/products/spar/deployment
 ---
 ## Origin
 

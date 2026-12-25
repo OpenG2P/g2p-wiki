@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 3b060b0d824a43d9fa14ac9ab396871a66efd2899b872fdab9f5053dd6e93853
 source_urls:
-  - 'https://docs.openg2p.org/latest/deployment/openg2p-commons-helm-chart'
+  - https://docs.openg2p.org/operations/deployment/infrastructure-setup/environment-setup-multi-node/openg2p-commons-helm-chart
 ---
 ## Origin
 
@@ -86,3 +86,10 @@ The OpenG2P Commons deployment is split into two Helm charts: `openg2p-commons-b
 - The `agent` realm and its roles (`register:issue_credential`, `register:verify_credential`) are non-obvious; they gate the Agent Portal flow and should be captured in any entity page for registries that expose an agent interface.
 - Resource limit defaults are explicitly sandbox-only; a playbook or deployment entity page should flag this prominently to avoid production under-provisioning.
 - Keymanager's off-by-default status and the narrow set of consumers (PBMS for G2P Bridge signing, registry with `keymanager` partner key backend) is a common source of confusion and worth a prominent note in any PBMS or registry deployment entity page.
+
+## Links in the source
+
+- [source code](https://github.com/OpenG2P/openg2p-commons-deployment)
+- [2.0.1](https://github.com/OpenG2P/openg2p-commons-deployment/tree/v2.0.1)
+- [2.0.0](https://github.com/OpenG2P/openg2p-commons-deployment/tree/v2.0.0)
+- [2.0.0-develop](https://github.com/OpenG2P/openg2p-commons-deployment/tree/2.0)

@@ -18,8 +18,7 @@ updated: 2026-09-13T00:00:00.000Z
 confidence: high
 source_hash: 9dd4e3d287e9d731ae9521404b31dd378913ea95155a4dae8abe2a2f653d1203
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine
 ---
 ## Origin
 
@@ -78,3 +77,7 @@ AWE is a shared, caller-agnostic, multi-stage approval workflow engine built on 
 - The shared-per-environment default vs. per-module isolated deployment option is documented in the Technical Architecture sub-page; the entity page should reference that rather than resolve it here.
 - The five rule types and four decision modes together define AWE's configuration space; the Scenarios catalog page maps these to concrete patterns — both should be referenced from any entity page.
 - No contradiction with other known sources detected; AWE appears to be a new service not previously documented in the wiki.
+
+## Links in the source
+
+- [https://github.com/OpenG2P/awe](https://github.com/OpenG2P/awe)

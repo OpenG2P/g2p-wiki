@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: df2a85d233b8e1610e695edd42c515a556f6cb0ba0796ad3881fc1154ac44a51
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/releases/helm-docker-versioning-and-ci/changelogs
+  - https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/changelogs
 ---
 ## Origin
 

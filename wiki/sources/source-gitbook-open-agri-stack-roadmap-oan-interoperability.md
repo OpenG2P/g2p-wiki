@@ -19,7 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: f581c103e260ad73f8c41460f8ba8c2bc6c3ad87efb787295ed0a00b1d85b9fa
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/roadmap/oan-interoperability'
+  - https://docs.openg2p.org/products/open-agri-stack/roadmap/oan-interoperability
 ---
 ## Origin
 

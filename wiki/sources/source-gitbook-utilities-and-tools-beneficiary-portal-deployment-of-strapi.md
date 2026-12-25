@@ -17,8 +17,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 5d20f9d7adf46529d4bd1fb063defb843b0215fb2d85e66931714ad10700a5a7
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/utilities-and-tools/beneficiary-portal/deployment-of-strapi
+  - https://docs.openg2p.org/platform/portals-and-apps/beneficiary-portal/deployment-of-strapi
 ---
 ## Origin
 

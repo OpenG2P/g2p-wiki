@@ -18,8 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_hash: ac98fa29f3bfdbf6bdbe33066ed940072b0589549ff5c893f1cc5cef282677a9
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/deployment-of-novu
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/deployment-of-novu
 ---
 ## Origin
 
@@ -56,3 +55,7 @@ This page provides step-by-step instructions for deploying Novu (a notification 
 - The post-installation Novu configuration section is explicitly a TODO — any entity or concept page covering Novu's role in OpenG2P notifications should flag that operational configuration guidance is absent from this source.
 - The source does not explain *why* Novu is used or what notification use cases it serves within OpenG2P; synthesis passes covering the notification subsystem will need to draw from other sources.
 - No version numbers are pinned in this guide; the instruction to select "latest version" means the source cannot be used to derive a canonical Novu version for any given OpenG2P release.
+
+## Links in the source
+
+- [Novu helm chart](https://github.com/OpenG2P/openg2p-deployment/tree/main/charts/novu)

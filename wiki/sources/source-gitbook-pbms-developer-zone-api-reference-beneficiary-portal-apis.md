@@ -17,8 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 6d49d3a3c0d7c80c21ec3b953a8ab3c990bb1802d9a2001bd862f782da34c2ee
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/developer-zone/api-reference/beneficiary-portal-apis
+  - https://docs.openg2p.org/products/pbms/developer-zone/api-reference/beneficiary-portal-apis
 ---
 ## Origin
 

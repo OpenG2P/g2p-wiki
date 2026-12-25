@@ -6,6 +6,8 @@ import { sha256, writeFileEnsured } from "../util/files.js";
 import { info, logEvent, warn } from "../util/log.js";
 import { generate, stripFences } from "../util/llm.js";
 import { buildSystemPrompt } from "../util/claudeMd.js";
+import { linkPages } from "../linkPages.js";
+import { stripCodeLinks } from "../util/codeLinks.js";
 import { sourceUrlsFor } from "../util/sourceUrls.js";
 import { rebuildIndex } from "../rebuildIndex.js";
 import { detectContradictions } from "./contradictions.js";
@@ -175,7 +177,8 @@ export async function loadEntities(): Promise<EntitySummary[]> {
       slug: fm.slug ?? name.replace(/\.md$/, ""),
       title: fm.title ?? name,
       filepath: fp,
-      body: parsed.content,
+      // Without generated links, so they never change the input hash or the prompt.
+      body: stripCodeLinks(parsed.content),
       sources,
     });
   }
@@ -221,7 +224,7 @@ export async function loadSources(): Promise<SourceSummary[]> {
     out.push({
       slug: fm.slug ?? name.replace(/\.md$/, ""),
       title: fm.title ?? name,
-      oneLine: extractOneLineSummary(parsed.content),
+      oneLine: extractOneLineSummary(stripCodeLinks(parsed.content)),
     });
   }
   return out;
@@ -459,7 +462,7 @@ export async function synthesiseCross(): Promise<void> {
     for (const [bi, batch] of batches.entries()) {
       const current: string[] = [];
       for (const fp of batch) {
-        const text = await readFile(fp, "utf8");
+        const text = stripCodeLinks(await readFile(fp, "utf8"));
         current.push(
           `--- CURRENT PAGE ${relative(WIKI_DIR, fp)} ---\n${text.slice(0, 5000)}${text.length > 5000 ? "\n... [truncated]" : ""}`,
         );
@@ -561,5 +564,6 @@ export async function synthesiseCross(): Promise<void> {
     contradictionsHash,
   });
 
+  await linkPages();
   await rebuildIndex();
 }

@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: d276131c83a38b5024c95da6dea2fbde8d88aea7c54741892644cc1694019b23
 source_urls:
-  - 'https://docs.openg2p.org/latest/consent-management/design/consent-lifecycle'
+  - https://docs.openg2p.org/platform/platform-services/consent-management/design/consent-lifecycle
 ---
 ## Origin
 

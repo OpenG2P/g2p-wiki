@@ -18,7 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 2701966907b98bac77e57df3917a33432dcda6702063f1a5b7e4c63a84001f25
 source_urls:
-  - 'https://docs.openg2p.org/latest/g2p-bridge/development/technology-stack'
+  - https://docs.openg2p.org/products/g2p-bridge/development/technology-stack
 ---
 ## Origin
 

@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 3fa570dcefc877109a72552b776414ed32838996241d0d563baba2e762443e62
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/open-agri-stack/composite/use-case-configuration
+  - https://docs.openg2p.org/products/open-agri-stack/composite/use-case-configuration
 ---
 ## Origin
 
@@ -95,3 +94,7 @@ This page specifies the complete lifecycle and file format for use cases in the 
 - The document conflates two separate systems: the Exchange Consent Management (validates consent at request time) and the Partner Management (assigns use-case policies to partners). An entity synthesis pass should model these as distinct components.
 - The scope-grant interlock (use case defines scopes → Exchange CM validates → registry enforces) is a cross-cutting policy enforcement pattern worth a concept page.
 - The query template validation at load time (render against all subject ID types with defaults) is a non-obvious operational constraint: a template bug blocks the entire file from loading.
+
+## Links in the source
+
+- [composite/use-cases/loan-profile.yaml](https://github.com/openg2p/open-agri-stack/blob/develop/composite/use-cases/loan-profile.yaml)

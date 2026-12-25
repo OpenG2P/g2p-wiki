@@ -6,66 +6,72 @@ sources:
   - gitbook/operations/deployment/backups/alerting.md
 related: []
 tags:
-  - operations
-  - deployment
-  - backups
+  - backup
   - alerting
   - prometheus
   - monitoring
+  - operations
+  - deployment
+  - wal
   - smtp
   - slack
-created: 2026-09-13T00:00:00.000Z
-updated: 2026-09-13T00:00:00.000Z
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: 8213c63bacfccd93816a9bebc7ec96b207a347ee51e49af789bf337a708adab8
+source_hash: a1be6850ce7db45b34f7a916f392209eaaf5b670b512e644181a4ba62dc6f922
 source_urls:
-  - 'https://docs.openg2p.org/latest/operations/deployment/backups/alerting'
+  - >-
+    https://docs.openg2p.org/operations/deployment/infrastructure-setup/backups/alerting
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/backups/alerting.md`, part of the OpenG2P operations / deployment / backups section.
+GitBook page at `gitbook/operations/deployment/backups/alerting.md` — part of the OpenG2P operations / deployment / backups section.
 
 ## Summary
 
-This document describes the full alerting stack layered on top of OpenG2P's backup automation: Prometheus rules applied into Rancher Monitoring (`cattle-monitoring-system`), an independent WAL health probe that runs every 5 minutes, SMTP-based email reports for operators without SSH access, and Slack notifications routed through Alertmanager. The canonical state record is a JSON file at `/var/lib/openg2p-backup/.status.json` on the backup host. Email and Prometheus alerting are complementary channels — email works from the backup host alone once SMTP is configured, while Slack and cluster-level paging require the PrometheusRule and a working scrape path. Outbound TCP 25 is frequently blocked on AWS and similar clouds, so the document strongly recommends using an authenticated smarthost on port 587 over the in-cluster mail chart for backup emails.
+This source describes the full alerting stack for OpenG2P backup health monitoring. Prometheus metrics are emitted via textfile collector on the backup host (or optional Pushgateway), and a `PrometheusRule` manifest is applied into Rancher Monitoring (`cattle-monitoring-system`) during `install`. A dead-man's switch alert (`OpenG2PBackupMissed`) fires if no successful backup is recorded in over 26 hours. An independent WAL health probe runs every 5 minutes outside the nightly PostgreSQL backup job. Operator email (SMTP) and Slack (via Alertmanager) are complementary channels: email is configured on the backup host in `smtp.env` and covers daily summaries and script failures; Slack is configured on the platform Alertmanager and covers Prometheus-fired alerts. The source also details configuration pitfalls such as unquoted `SMTP_FROM`, blocked outbound TCP port 25 on AWS, and the distinction between ClusterIP SMTP and an external smarthost.
 
 ## Key claims
 
-- Status JSON at `/var/lib/openg2p-backup/.status.json` is the source of truth for per-component last-run and last-drill results.
-- `install` applies `manifests/prometheusrule-backup.yaml.template` into `cattle-monitoring-system` automatically when `monitoring.enabled: true` and `monitoring.apply_prometheusrule: true`; no manual `kubectl apply` is required.
-- Dead-man's switch: gauge `openg2p_backup_master_last_success_timestamp` advances on any `last_run_result=ok`; alert `OpenG2PBackupMissed` fires if the gauge is older than 26 hours.
-- Alert `OpenG2PBackupComponentStale` fires at warning severity when a component hasn't run in more than 48 hours.
-- Disk alerts trigger at <25 GiB (warning `OpenG2PBackupDiskLow`) and <10 GiB (critical `OpenG2PBackupDiskCritical`).
-- `openg2p-backup-wal-health` runs every 5 minutes, independent of the nightly `pg` backup job, SSHing to the storage node to measure `pg_wal` size and `pg_stat_archiver`.
-- Backup scripts do not post to Slack directly; Slack is handled entirely by Rancher Monitoring Alertmanager receiving fired PrometheusRules.
-- `MAIL_SENT` in the log indicates the backup host handed the message to the SMTP relay, but does not guarantee inbox delivery — relay logs must be checked if mail is missing.
-- The in-cluster OpenG2P `mail` chart exposes ClusterIP port 25 and allows relay only from the pod CIDR by default; the backup host (typically on VPC 172.x) cannot reach ClusterIP DNS and requires either a relay-network addition plus a NodePort exposure, or a 587 smarthost.
-- After upgrade, re-running `install` refreshes cron wrappers and re-applies the PrometheusRule; a Rancher/rancher-backup upgrade additionally requires `install --component rancher --force` to restore CRDs and the `openg2p-resource-set`.
-- `SMTP_FROM` must be quoted in `smtp.env` when it contains spaces or angle brackets, as the file is sourced by bash; unquoted `<…>` causes a syntax error.
+- Status JSON at `/var/lib/openg2p-backup/.status.json` is the source of truth for per-component last-run / last-drill results.
+- Eight distinct alert events are defined, ranging from critical (failed run, missed dead-man, WAL stalled) to warning (stale component, low disk, metrics absent) to informational (daily summary email).
+- The `install` command applies `manifests/prometheusrule-backup.yaml.template` into `cattle-monitoring-system` automatically when `monitoring.enabled: true` and `apply_prometheusrule: true`; no manual `kubectl apply` is required.
+- Textfile metrics are written under `$backup_repo_root/metrics/` (default `/var/lib/openg2p-backup/metrics/`) and require node_exporter configured with `--collector.textfile.directory` on the backup host.
+- The dead-man's switch uses gauge `openg2p_backup_master_last_success_timestamp`; `OpenG2PBackupMissed` fires if the gauge is older than 26 hours.
+- `openg2p-backup-wal-health` runs every 5 minutes, SSH-ing to the storage node to measure `pg_wal` size and `pg_stat_archiver`, writing three WAL gauges.
+- Email alerting requires `alerting.email_enabled: true` and an `smtp.env` file (mode 0600); `SMTP_FROM` must be quoted when it contains spaces or angle brackets, or bash will raise a syntax error.
+- Outbound TCP port 25 is blocked on AWS and many clouds; authenticated smarthost on port 587 is the recommended SMTP path.
+- The in-cluster `mail` chart (Exim) uses ClusterIP port 25, which is unreachable from a backup host in a different VPC subnet (172.29.x); a NodePort exposure plus VPC CIDR relay is required to use it for backup emails.
+- Slack alerting is not done by backup scripts; it is configured on Rancher Monitoring Alertmanager via `alert_slack_webhook_url` / `alert_slack_channel` in `prod-config.yaml`.
+- After a Rancher / rancher-backup upgrade, `install --component rancher --force` must be re-run to restore CRDs, the operator, and `openg2p-resource-set`.
+- `MAIL_SENT` in the log confirms handoff to `SMTP_HOST` only — it does not guarantee inbox delivery.
+- Cluster / Slack alerts require both a PrometheusRule and a working scrape path; email works from the backup host alone.
 
 ## Terminology introduced
 
-- **Dead-man's switch** — Prometheus alert pattern (`OpenG2PBackupMissed`) that fires when a heartbeat gauge has not advanced within a time window (here 26 hours).
-- **`openg2p-backup-wal-health`** — independent 5-minute WAL health probe service, separate from the nightly `pg` backup run.
-- **Textfile metrics** — Prometheus metric files written to `$backup_repo_root/metrics/` by the backup scripts and collected by `node_exporter --collector.textfile.directory`.
-- **`cattle-monitoring-system`** — Kubernetes namespace where Rancher Monitoring (Prometheus + Alertmanager) runs; the target namespace for the backup PrometheusRule.
-- **Pushgateway** — optional Prometheus Pushgateway path for backup hosts not scraped by node_exporter.
-- **`smtp.env`** — bash-sourceable file holding SMTP credentials; installed to `/etc/openg2p-backup/smtp.env` on the backup host by `install`.
-- **smarthost** — authenticated outbound SMTP relay (port 587 + STARTTLS), recommended over direct MX delivery to avoid TCP 25 blocking.
-- **`openg2p-resource-set`** — Rancher Backup CRD resource set restored by `install --component rancher --force` after a Rancher upgrade.
+- **Dead-man's switch** — alert pattern where `OpenG2PBackupMissed` fires if the success timestamp gauge has not advanced within 26 hours.
+- **`openg2p-backup-wal-health`** — independent 5-minute WAL health probe, separate from the nightly `pg` backup job.
+- **`cattle-monitoring-system`** — Kubernetes namespace used by Rancher Monitoring where the `PrometheusRule` is applied.
+- **PrometheusRule** — Kubernetes CRD (from Rancher Monitoring) that declares alerting rules; applied by `install` from a template.
+- **Pushgateway** — optional Prometheus push endpoint for environments where node_exporter cannot scrape the backup host directly.
+- **`smtp.env`** — bash-sourced file (mode 0600) holding SMTP credentials; must quote `SMTP_FROM` values containing angle brackets.
+- **smarthost** — authenticated SMTP relay (port 587) recommended over direct MX delivery on port 25.
+- **`openg2p/smtp` / `mail` chart** — in-cluster Exim-based SMTP chart exposed as ClusterIP port 25.
+- **`openg2p_backup_master_last_success_timestamp`** — Prometheus gauge advanced whenever any backup component reports `last_run_result=ok`; anchors the dead-man's switch.
+- **`daily-report` cron** — scheduled SMTP summary job (`schedules.daily_report`, default `0 7 * * *`) run on the backup host.
 
 ## Cross-references
 
-- Rancher Monitoring stack (`cattle-monitoring-system` namespace, Prometheus, Alertmanager)
-- OpenG2P backup automation (`openg2p-backup.sh`, nightly `pg` job, `openg2p-backup-run`)
-- OpenG2P `mail` chart (`openg2p/smtp`) — in-cluster Exim SMTP service
-- Rancher Backup operator and CRDs
-- RKE2 (version reference: 1.35+ for `rancher_backup_chart` version `110.0.1+up11.0.2` or newer)
-- Node exporter (textfile collector)
-- Prometheus Pushgateway
+- Rancher Monitoring (`cattle-monitoring-system`) — receives PrometheusRule manifests and routes alerts to Alertmanager.
+- Alertmanager — platform-level component that routes fired Prometheus alerts to Slack and other receivers.
+- OpenG2P deployment repository (`openg2p-deployment`) — hosts [`automation/backups/roles/backup-host/smtp.env.example`](https://github.com/OpenG2P/openg2p-deployment/blob/main/automation/backups/roles/backup-host/smtp.env.example) and `alerting/` Alertmanager secret patching patterns.
+- PostgreSQL WAL archiving (`pg_stat_archiver`, `pg_wal`) — monitored by the independent WAL health probe.
+- RKE2 / Rancher — referenced in operator checklist for Rancher 2.15 / RKE2 1.35 and `rancher-backup` chart version (`110.0.1+up11.0.2`).
+- Node exporter — must be configured with `--collector.textfile.directory` on the backup host to expose textfile metrics to Prometheus.
 
 ## Notes for synthesis
 
-- The document covers only the alerting layer; the backup scripts, schedule configuration, and drill procedures are described in sibling pages not included here — synthesis of the broader backup entity should draw those in.
-- The SMTP smarthost guidance (port 587 preferred) is a practical operational constraint driven by cloud provider TCP 25 blocking, not an OpenG2P architectural decision — worth noting in any operator-facing entity or playbook page for deployments.
-- Slack alerting is entirely delegated to Alertmanager; the backup config keys (`alert_slack_webhook_url`, `alert_slack_channel`) appear in `prod-config.yaml`, not `backup-config.yaml` — this split between configs may be a source of confusion for operators.
+- The document conflates two separate configuration files (`backup-config.yaml` for email/SMTP and `prod-config.yaml` for Slack/Alertmanager) without clearly stating the relationship between them or where `prod-config.yaml` is managed. Future synthesis should clarify this split.
+- The `versions.rancher_backup_chart` key mentioned in the upgrade checklist (`110.0.1+up11.0.2`) is version-specific and may become stale; entity pages should not hard-code it.
+- The `alerting/` directory in the deployment repo is referenced for Alertmanager secret patching patterns but not linked directly; synthesis should locate that path in `raw/` and cross-reference.
+- No information is given about how the WAL health probe's SSH credentials are managed or rotated — a gap worth flagging in the research queue.

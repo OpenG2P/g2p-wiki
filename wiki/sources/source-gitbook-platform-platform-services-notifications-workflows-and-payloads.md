@@ -20,8 +20,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 2a0124a961cdfcdd8193049e230bcc1896b6b5bb5f44c640ddc9d6f91fa958f4
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/notifications/workflows-and-payloads
+  - https://docs.openg2p.org/platform/platform-services/notifications/workflows-and-payloads
 ---
 ## Origin
 
@@ -83,3 +82,11 @@ The platform defines 16 notification workflows split evenly between Registry (8)
 - The source cross-references two sibling pages — `implementing.md` (how to add a send) and `novu.md` (workflow seeding and email/SMS provider setup) — which should be ingested to complete the notifications coverage.
 - `staff_portal_base_url` is inconsistently populated: present on export and AWE payloads, absent on change-request and intake payloads. The source states this explicitly for export but does not explain the absence for change-request/intake. This may be intentional (registrant notifications don't need a staff link) but is worth flagging.
 - The source says "Python does not render the copy" — meaning the copy described is template markup for Novu, not Python string formatting. This is non-obvious and relevant to anyone debugging notification content.
+
+## Links in the source
+
+- [resolve_registrant_contact](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/helpers/registrant_contact.py)
+- [G2PRegisterDomainService](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_register_domain_service.py)
+- [NSR household domain service](https://github.com/OpenG2P/national-social-registry/blob/develop/nsr-extension/src/openg2p_registry_nsr_extension/register_domain/services/g2p_register_domain_service_household.py)
+- [notification.py](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/helpers/notification.py)
+- [awe/src/awe/services/notification.py](https://github.com/OpenG2P/awe/blob/develop/src/awe/services/notification.py)

@@ -1,5 +1,5 @@
 ---
-title: Meta Data Seeding — Registry Design
+title: Meta Data Seeding
 type: source
 slug: source-gitbook-products-registry-registry-design-meta-data-seeding
 sources:
@@ -12,58 +12,61 @@ tags:
   - helm
   - docker
   - configuration
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: efd33899a5ad27321732b0a13be0805fa762425ecc8ba880d80a51d561ba7ac5
+source_hash: f50b7a25dbbb45d04971d31e1a86d1fdbf4ef1366449f41f586acd1f5f1316e0
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/meta-data-seeding
+  - 'https://docs.openg2p.org/products/registry/registry/design/meta-data-seeding'
 ---
 ## Origin
 
-GitBook page at `products/registry/registry/design/meta-data-seeding.md` in the OpenG2P documentation repository.
+GitBook documentation page under `products/registry/registry/design/meta-data-seeding.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-Every OpenG2P Registry deployment requires a set of meta data — register definitions, UI layouts, data-model definitions, verifiable-credential configurations, and message templates — to be seeded into its database before it can be used. Seeding runs as a Kubernetes post-install/post-upgrade hook Job (`db-seed`) after the application pods have started and created the tables. Two categories of data are seeded: mandatory configuration (SQL from the registry's extension package, Jinja templates, AWE callback secret) which applies on every install and upgrade, and optional sample data (sample records, approval policies, demo staff users, photos) which is off by default and must never be enabled in production. Datasets and geography are not seeded here — they are read live from Master Data loaded via the country pack. The platform publishes a base Docker image (`openg2p/openg2p-registry-db-seed`) containing shared seeding machinery; each registry builds its own image `FROM` it and packages its own SQL and loaders.
+Every OpenG2P Registry deployment requires a set of meta data — register definitions, UI layouts, data-model definitions, verifiable-credential configurations, and message templates — to be seeded into the database before the registry is usable. Seeding is performed by a Kubernetes `db-seed` Job that runs after application pods have started and created the tables. Meta data content is bundled directly into a Docker image (`openg2p/openg2p-<variant>-registry-db-seed`) built per registry variant, and applied via the platform Helm chart as a post-install/post-upgrade hook. Configuration seeding is mandatory and always enabled; sample data seeding is optional (off by default) and must never be enabled in production.
 
 ## Key claims
 
-- Seeding is mandatory for a usable registry; without it the registry has empty tables and no registers.
-- Two switches control seeding: `dbSeed.enabled` (configuration, must stay on in production) and `dbSeed.loadSampleData` (sample records/policies/users, off by default and off in production).
-- A third switch `dbSeed.loadImages` controls sample photos and requires `loadSampleData` to be enabled.
-- Configuration SQL, Jinja templates, and the AWE callback secret template live in the registry's own extension package (e.g., `farmer-extension/src/.../meta_data/`, `awe_meta_data/`, `templates/`).
-- Sample data loaders and seed files live in `docker/db-seed/` of the registry repository.
-- The base image applies SQL with `ON_ERROR_STOP=0`, so a single failed statement does not abort the entire seed; all SQL statements must therefore be idempotent.
-- Datasets and geography come from Master Data (country pack), not from the db-seed Job.
-- Changing seed content only requires publishing a new Docker image from the registry repository — no chart rebuild is needed.
-- The Farmer Registry's db-seed image is tagged `1.0.2` (released 19 Apr 2026) as the initial version.
+- Two categories of seeded content exist: **configuration** (registers, screens, form-to-policy bindings, Jinja templates, AWE callback secret) and **sample data** (approval policies, demo staff users, sample records, sample photos).
+- Configuration is applied on every install and upgrade; sample data is only loaded when `dbSeed.loadSampleData` is `true`.
+- Datasets and geography are NOT seeded by the db-seed job; they are loaded live from Master Data using the country pack.
+- SQL is sourced from each registry variant's extension package (e.g., `farmer-extension/src/openg2p_registry_farmer_extension/meta_data/`, `awe_meta_data/`, `templates/`).
+- The base image `openg2p/openg2p-registry-db-seed` provides the entrypoint, ordering logic, and shared machinery; each registry variant builds `FROM` it and copies in variant-specific content.
+- The entrypoint uses `ON_ERROR_STOP=0`, so a failed SQL statement does not abort the entire seed run; therefore all seed statements must be idempotent.
+- The Helm chart key `dbSeed.enabled` controls configuration seeding (must stay `true` in production); `dbSeed.loadSampleData` controls sample records; `dbSeed.loadImages` controls sample photos.
+- The seed image for Farmer Registry is `openg2p/openg2p-farmer-registry-db-seed`, tag `1.0.2`, dated 19 Apr 2026.
+- Changing seed content only requires a new Docker image rebuild, not a Helm chart rebuild.
 
 ## Terminology introduced
 
-- **meta data** — the configuration records (registers, screens, form-to-policy bindings, templates) that must exist in the database before the registry is usable; distinct from beneficiary/sample data.
-- **db-seed Job** — the Kubernetes post-install/post-upgrade hook Job that applies meta data to the registry database.
-- **Load Sample Data** (`dbSeed.loadSampleData`) — Helm value that enables seeding of sample records, sample approval policies, and demo staff users; off by default.
-- **Load Sample Images** (`dbSeed.loadImages`) — Helm value that additionally seeds sample photos; requires `loadSampleData`.
-- **Enable DB Seed** (`dbSeed.enabled`) — Helm value that enables the db-seed Job; must remain on in production.
-- **awe_meta_data** — subdirectory in the extension package holding sample approval-policy SQL and the AWE callback-secret template.
-- **openg2p-registry-db-seed** — the platform's base Docker image providing the seeding entrypoint, ordering logic, Master Data client, template upload, and demo-user creation machinery.
+- **meta data** — the configuration and optional sample data seeded into a registry database before first use (register definitions, UI layouts, data models, VC configs, templates).
+- **db-seed Job** — the Kubernetes Job that applies meta data to the registry database post-deployment.
+- **dbSeed.loadSampleData** — Helm value flag controlling whether sample records, demo staff users, and sample approval policies are loaded.
+- **dbSeed.loadImages** — Helm value flag controlling whether sample photos are loaded (requires `loadSampleData` to also be true).
+- **Enable DB Seed / dbSeed.enabled** — Helm value flag controlling whether configuration seeding runs; must remain `true` in production.
+- **ON_ERROR_STOP=0** — psql flag used by the seed entrypoint allowing the seed to continue past individual SQL failures.
+- **idempotent seed statements** — a contract required of all seed SQL so re-running on upgrade does not corrupt data.
 
 ## Cross-references
 
-- OpenG2P Registry (the product being seeded)
-- Farmer Registry (`farmer-registry` / `farmer-extension`) — used as the concrete example throughout
-- Master Data — provides datasets and geography; not seeded by db-seed
-- Country pack — the source of country-specific datasets loaded into Master Data
-- AWE (Approval Workflow Engine) — policies and callback secret are part of the seeded configuration
-- OpenG2P platform Helm chart (`openg2p-registry`) — hosts the db-seed hook Job
-- GitBook page "Country data & seeding" — covers dataset seeding, geography loading, and the full switch matrix
-- GitBook page "Contracts that fail silently" — covers the idempotency requirement for seed SQL
+- Farmer Registry (`openg2p/farmer-registry` repository)
+- OpenG2P Registry platform Helm chart (`openg2p-registry`)
+- Master Data service (provides datasets and geography; not seeded by db-seed)
+- Country pack (source of geography/dataset content loaded by Master Data)
+- AWE (Approval Workflow Engine) — callback secret is part of the seeded configuration
+- GitBook pages referenced: `deployment/country-data-and-seeding.md`, `developer-zone/building-a-registry/contracts-that-fail-silently.md`
 
 ## Notes for synthesis
 
-- The description of `ON_ERROR_STOP=0` combined with the idempotency requirement is a notable operational constraint: seed SQL failures are silent unless operators actively check Job logs. This is worth surfacing in an entity page on the Registry deployment shape.
-- The source cross-references "Country data & seeding" for the full switch matrix and seeding order; that page should be ingested to complete the picture of what runs and in what sequence.
-- The table of Docker image versions contains only one entry (`1.0.2`, Farmer Registry, 19 Apr 2026); it is unclear whether other registry variants (Individual, Group) have equivalent entries — this is a potential gap.
-- The Helm key path differs slightly depending on context: top-level `dbSeed.*` vs `registry.dbSeed.*` in the registry's own chart — synthesis should note this ambiguity when documenting deployment configuration.
+- The relationship between `dbSeed.enabled` (top-level chart) and `registry.dbSeed.*` (registry's own chart) is mentioned but not fully disambiguated — it is unclear whether `registry.dbSeed` nests under the platform chart or is specific to a standalone registry chart deployment.
+- The document describes the Farmer Registry as the exemplar; it is implied other registry variants follow the same pattern but this is not explicitly confirmed for all variants.
+- The step ordering for what runs and in what order is deferred to `deployment/country-data-and-seeding.md` — that page should be ingested to complete the full seeding lifecycle picture.
+- The `contracts-that-fail-silently.md` page is cross-referenced as the source for idempotency contract details; it should also be ingested.
+
+## Links in the source
+
+- [awe_meta_data/40_callback_secret.sql.tpl](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/awe_meta_data/40_callback_secret.sql.tpl)
+- [docker/db-seed/load_sample_data.py](https://github.com/OpenG2P/farmer-registry/blob/develop/docker/db-seed/load_sample_data.py)
+- [farmer-extension](https://github.com/OpenG2P/farmer-registry/tree/develop/farmer-extension)

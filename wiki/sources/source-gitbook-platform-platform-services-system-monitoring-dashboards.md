@@ -18,8 +18,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 8acada6bd5a202deb60f9907abaf5b9b11afcb03062bd198b76b8d15702ddbf3
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/system-monitoring/dashboards
+  - https://docs.openg2p.org/platform/platform-services/system-monitoring/dashboards
 ---
 ## Origin
 

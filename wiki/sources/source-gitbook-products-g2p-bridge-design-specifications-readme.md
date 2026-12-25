@@ -22,7 +22,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: fbe6a2b8eb5472c0859946c7b54cdf84cd8769556c856642312a761daec65096
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/g2p-bridge/design-specifications'
+  - https://docs.openg2p.org/products/g2p-bridge/design-specifications
 ---
 ## Origin
 

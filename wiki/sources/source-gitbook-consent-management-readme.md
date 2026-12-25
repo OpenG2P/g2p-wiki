@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 0220b70f4d18aa1b61cd5ce199ce808e3b2cc73c897b459de41f6eefcd776d99
 source_urls:
-  - 'https://docs.openg2p.org/latest/consent-management'
+  - https://docs.openg2p.org/platform/platform-services/consent-management
 ---
 ## Origin
 
@@ -70,3 +70,7 @@ The Consent Manager (CM) is OpenG2P's Policy Decision Point (PDP) for outbound d
 - The beneficiary API being shipped disabled is a significant operational fact; entity synthesis should flag this explicitly.
 - The CM is explicitly stated to not be a Partner Management partner itself, which is a subtle architectural boundary worth capturing.
 - No version or deployment chart reference is given in this README; deeper chart details should be sourced from deployment docs.
+
+## Links in the source
+
+- [https://github.com/OpenG2P/consent-manager](https://github.com/OpenG2P/consent-manager)

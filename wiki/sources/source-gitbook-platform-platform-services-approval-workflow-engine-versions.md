@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 8634bf4f36ed0c71a32de9e2149b30dde295af22cf8e7086648e958e7bd971b1
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/versions
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/versions
 ---
 ## Origin
 
@@ -57,3 +56,8 @@ This page documents the version history of the OpenG2P Approval Workflow Engine.
 - The changelog URL (`openg2p.github.io/versions/awe/CHANGELOG.html`) and Docker Hub tags are external live URLs — content not captured here; entity synthesis should point at these rather than duplicating release notes.
 - The per-caller-deployment pattern (each module gets its own AWE instance with isolated database and Keycloak clients) is architecturally significant and should be surfaced in the AWE entity page's Deployment shape section.
 - v1.0.0 release notes are described as living at `releases/v1.0.0.md` relative to the AWE gitbook section — a separate source page may be warranted if that page is ingested.
+
+## Links in the source
+
+- [awe](https://github.com/OpenG2P/awe)
+- [v1.0.0](https://github.com/OpenG2P/awe/tree/v1.0.0)

@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 52fa48bbac69909bdcb112e6c6c49e5bd051faf0c4256a1223b8f249717cdb40
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/master-data-service/country-packs
+  - https://docs.openg2p.org/platform/platform-services/master-data-service/country-packs
 ---
 ## Origin
 
@@ -78,3 +77,7 @@ A country pack is a self-contained folder in the `openg2p-data` repository that 
 - The `XKM` default-country design decision (fictitious country as default to protect against accidental real-data association) is a non-obvious rationale worth capturing in an MDS entity page's Rationale section.
 - The address storage rule (P-code + sub-unit parts only, never redundant unit names) is a data-modelling constraint that applies across any registry or form built on MDS; worth surfacing in a concept page on addressing or data modelling.
 - Two cross-references in the source point to pages not yet confirmed in the wiki (`geography.md`, `deployment.md`, `concepts.md`, `change-control.md`, `public-catalogue.md`, `consumers.md`, `admin-guide.md`); those pages should produce corresponding source pages when ingested.
+
+## Links in the source
+
+- [openg2p-data](https://github.com/OpenG2P/openg2p-data)

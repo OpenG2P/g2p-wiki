@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: cd9bf1dcb9a0d4579f87e293f43bb0fea9b7468bd21c0595e2969ec81b9ff28b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/intake-forms
+  - https://docs.openg2p.org/products/registry/registry/design/intake-forms
 ---
 ## Origin
 

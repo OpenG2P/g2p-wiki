@@ -125,7 +125,7 @@ Point at helm charts and Dockerfile (not present in structural input) for deploy
 
 ## Where to read deeper
 
-- `raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/key_fetch_controller.py` — fail-closed design, JWKS serving, cache-control strategy.
-- `raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/policy_fetch_controller.py` — policy versioning filter syntax, catalogue-driven policy forms.
-- `raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/admin_partner_controller.py` — catalogue endpoint and metadata discovery contract.
-- `raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/admin_request_controller.py` — request-review workflow, three request types.
+- [`raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/key_fetch_controller.py`](https://github.com/OpenG2P/partner-management/blob/develop/core/api/src/openg2p_partner_management_api/controllers/key_fetch_controller.py) — fail-closed design, JWKS serving, cache-control strategy.
+- [`raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/policy_fetch_controller.py`](https://github.com/OpenG2P/partner-management/blob/develop/core/api/src/openg2p_partner_management_api/controllers/policy_fetch_controller.py) — policy versioning filter syntax, catalogue-driven policy forms.
+- [`raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/admin_partner_controller.py`](https://github.com/OpenG2P/partner-management/blob/develop/core/api/src/openg2p_partner_management_api/controllers/admin_partner_controller.py) — catalogue endpoint and metadata discovery contract.
+- [`raw/repos/partner-management/core/api/src/openg2p_partner_management_api/controllers/admin_request_controller.py`](https://github.com/OpenG2P/partner-management/blob/develop/core/api/src/openg2p_partner_management_api/controllers/admin_request_controller.py) — request-review workflow, three request types.

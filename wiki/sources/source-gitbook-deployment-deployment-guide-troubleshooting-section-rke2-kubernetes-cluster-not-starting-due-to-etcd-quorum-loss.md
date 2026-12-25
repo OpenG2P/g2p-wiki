@@ -20,8 +20,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 6d21ff410b0f538b5585a94c1aa4cc17e400707c8859cae41de279e133ca8e14
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/troubleshooting-section/rke2-kubernetes-cluster-not-starting-due-to-etcd-quorum-loss
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/troubleshooting-section/rke2-kubernetes-cluster-not-starting-due-to-etcd-quorum-loss
 ---
 ## Origin
 

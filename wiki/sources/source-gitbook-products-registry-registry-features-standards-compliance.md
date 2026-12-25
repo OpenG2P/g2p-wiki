@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 1af1f76331dae2dcc79dbbec1fffa1add7e90cb5b9d7cdea0e4151125720c77c
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/features/standards-compliance
+  - https://docs.openg2p.org/products/registry/registry/features/standards-compliance
 ---
 ## Origin
 

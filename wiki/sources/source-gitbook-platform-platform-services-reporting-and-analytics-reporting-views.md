@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: c81226136e558a2ef4f86c0edfccd303365472350f00c6b6a1221f19c1b35b76
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/reporting-and-analytics/reporting-views
+  - https://docs.openg2p.org/platform/platform-services/reporting-and-analytics/reporting-views
 ---
 ## Origin
 
@@ -88,3 +87,8 @@ Reporting views are the sole read surface for all dashboards, map panels, and ad
 - `derived` column evaluation over the already-filtered view is a security property, not just an implementation detail — it prevents declared expressions from accidentally re-exposing withheld data.
 - The source does not name specific registry entities (column names, table counts beyond the "31 tables" aside) — synthesis should not infer schema details from this page.
 - No contradiction with other known sources detected; this is the primary documentation for the reporting view architecture.
+
+## Links in the source
+
+- [Farmer Registry](https://github.com/OpenG2P/farmer-registry/blob/develop/docker/db-seed/reporting.yaml)
+- [National Social Registry](https://github.com/OpenG2P/national-social-registry/blob/develop/docker/db-seed/reporting.yaml)

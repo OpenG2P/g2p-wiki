@@ -19,7 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: b0c0cbed4a7b34fa534051ca9af7d96374f704e96897dccfbdcf273f99d3abd8
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/registry/concepts'
+  - https://docs.openg2p.org/products/registry/registry/concepts
 ---
 ## Origin
 

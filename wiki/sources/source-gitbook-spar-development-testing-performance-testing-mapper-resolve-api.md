@@ -17,8 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_hash: 9f0d081df714ee44113f513a04197b3096420bfdb734c3784ac1e2b95cbed033
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/spar/development/testing/performance-testing/mapper/resolve-api
+  - https://docs.openg2p.org/products/spar/development/testing/performance-testing/mapper/resolve-api
 ---
 ## Origin
 

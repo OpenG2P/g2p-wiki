@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 7e237983c8d3234eddeafc68ca1f3af6246c47d9e5ebc84dad50b5259eb4a46e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/notifications/implementing
+  - https://docs.openg2p.org/platform/platform-services/notifications/implementing
 ---
 ## Origin
 
@@ -61,7 +60,7 @@ This page documents the developer contract for sending notifications from produc
 - Notification provider Novu (workflow registration, channel and copy configuration)
 - Workflows and payloads page (lists events Registry and AWE already send)
 - OpenG2P Registry (uses NotificationHelper pattern; `NotificationHelper` lives in `openg2p-registry-core`)
-- AWE — Automated Workflow Engine (uses collect/flush/discard pattern; implementation at `awe/src/awe/services/notification.py`)
+- AWE — Automated Workflow Engine (uses collect/flush/discard pattern; implementation at [`awe/src/awe/services/notification.py`](https://github.com/OpenG2P/awe/blob/develop/src/awe/services/notification.py))
 - Keycloak (used by AWE's `flush()` to resolve usernames to contact details)
 
 ## Notes for synthesis
@@ -69,3 +68,7 @@ This page documents the developer contract for sending notifications from produc
 - The page references a `connector.md` sibling page and a `workflows-and-payloads.md` sibling page that should also be ingested to fully cover the notifications subsystem.
 - The AWE `collect()` function ignores several specific engine event types by name; the rationale given is that `request_created` is superseded by a following `stage_started`, but the rationale for ignoring `stage_skipped` and plain `stage_completed` is not stated — this is a gap.
 - The page provides GitHub source links for both Registry's NotificationHelper and AWE's notification service, which are authoritative for the implementation details.
+
+## Links in the source
+
+- [NotificationHelper](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/helpers/notification.py)

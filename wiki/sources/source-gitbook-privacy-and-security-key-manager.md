@@ -19,7 +19,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_hash: d80f8eb455ad400da8558db58407c81f879aba340d47a5db06ed081c17efcc8b
 source_urls:
-  - 'https://docs.openg2p.org/latest/privacy-and-security/key-manager'
+  - https://docs.openg2p.org/platform/platform-services/privacy-and-security/key-manager
 ---
 ## Origin
 

@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 51c07adb6e99e9a0166b21fddac514d58e6a021733c4c31519318853844f7d7b
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/partner-management/functional-specifications
+  - https://docs.openg2p.org/platform/platform-services/partner-management/functional-specifications
 ---
 ## Origin
 

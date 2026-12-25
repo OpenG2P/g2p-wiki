@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: cedebd0d4b39b79906642396ca356a4c79109e965e6f5dbfd9ec576415e17666
 source_urls:
-  - 'https://docs.openg2p.org/latest/platform-services'
+  - https://docs.openg2p.org/platform/platform-services
 ---
 ## Origin
 
@@ -29,10 +29,10 @@ This page catalogues the shared, cross-cutting capabilities that underpin every 
 ## Key claims
 
 - OpenG2P platform services provide shared capabilities consumed by Registry, PBMS, G2P Bridge, SPAR, and OpenAgriStack.
-- Identity & Access Management (IAM) is built on Keycloak and covers users, roles, and logins for staff, agents, and partners; repository `OpenG2P/iam`.
-- Consent Management records consents and enforces them on every data request; includes the Partner Consent Portal; repository `OpenG2P/consent-manager`.
+- Identity & Access Management (IAM) is built on Keycloak and covers users, roles, and logins for staff, agents, and partners; repository [`OpenG2P/iam`](https://github.com/OpenG2P/iam).
+- Consent Management records consents and enforces them on every data request; includes the Partner Consent Portal; repository [`OpenG2P/consent-manager`](https://github.com/OpenG2P/consent-manager).
 - `openg2p-fastapi-common` is the foundational Python library used by most services: IAM, Consent Manager, Partner Management, Master Data, G2P Insights, Registry Platform, PBMS, G2P Bridge, SPAR, and the OAS Composite.
-- `iam-core` (from `OpenG2P/iam`) is the auth library consumed by Registry Platform, Master Data, G2P Bridge, and the OAS Composite.
+- `iam-core` (from [`OpenG2P/iam`](https://github.com/OpenG2P/iam)) is the auth library consumed by Registry Platform, Master Data, G2P Bridge, and the OAS Composite.
 - PostgreSQL, Keycloak, Redis, Kafka, Garage (S3-compatible), Novu, Superset, ODK Central, eSignet, Keymanager, Inji Certify/Verify, WebSub, and Artifactory are the third-party services; most are installed via Commons Helm charts.
 - `postgres-init` and `keycloak-init` are infrastructure bootstrap libraries used by almost every service.
 - G2P Bridge Models (`openg2p-g2p-bridge-models`) are consumed by PBMS; SPAR Models (`openg2p-spar-models`) are consumed by G2P Bridge.
@@ -44,7 +44,7 @@ This page catalogues the shared, cross-cutting capabilities that underpin every 
 - **IAM Core** (`iam-core`) — the Python auth/permission library extracted from the IAM service.
 - **FastAPI Common** (`openg2p-fastapi-common`) — the shared Python base library for OpenG2P's FastAPI services.
 - **Commons Helm charts** — the umbrella Helm chart that installs most third-party dependencies.
-- **G2P Insights** — OpenG2P's reporting and analytics service (dashboards and map drill-down), repository `OpenG2P/g2p-insights`.
+- **G2P Insights** — OpenG2P's reporting and analytics service (dashboards and map drill-down), repository [`OpenG2P/g2p-insights`](https://github.com/OpenG2P/g2p-insights).
 - **Garage** — the S3-compatible object storage used by OpenG2P (from Deuxfleurs).
 - **eSignet** — MOSIP's OpenID Connect national-ID login integration.
 - **Approval Workflow Engine (AWE)** — multi-stage approval service for registrations and changes.
@@ -77,3 +77,25 @@ This page catalogues the shared, cross-cutting capabilities that underpin every 
 - Keymanager's "off by default" flag for registries is a notable conditional dependency that entity pages for Registry and G2P Bridge should capture.
 - No versioning information is provided inline; versions are deferred to `https://openg2p.github.io/versions/index.html`.
 - The Notification service has two distinct artefacts: `openg2p-notification` (server-side connector) and `@openg2p/notification` (front-end client) — synthesis passes should not conflate them.
+
+## Links in the source
+
+- [OpenG2P/staff-portal](https://github.com/OpenG2P/staff-portal)
+- [OpenG2P/partner-management](https://github.com/OpenG2P/partner-management)
+- [OpenG2P/audit-manager](https://github.com/OpenG2P/audit-manager)
+- [OpenG2P/master-data-service](https://github.com/OpenG2P/master-data-service)
+- [OpenG2P/awe](https://github.com/OpenG2P/awe)
+- [OpenG2P/id-generator](https://github.com/OpenG2P/id-generator)
+- [OpenG2P/registry-connector](https://github.com/OpenG2P/registry-connector)
+- [OpenG2P/verifiable-credentials](https://github.com/OpenG2P/verifiable-credentials)
+- [OpenG2P/keycloak-themes](https://github.com/OpenG2P/keycloak-themes)
+- [OpenG2P/mock-id-system](https://github.com/OpenG2P/mock-id-system)
+- [OpenG2P/openg2p-fastapi-common](https://github.com/OpenG2P/openg2p-fastapi-common)
+- [OpenG2P/notifications](https://github.com/OpenG2P/notifications)
+- [OpenG2P/registry-platform](https://github.com/OpenG2P/registry-platform)
+- [OpenG2P/g2p-bridge-connectors](https://github.com/OpenG2P/g2p-bridge-connectors)
+- [OpenG2P/spar](https://github.com/OpenG2P/spar)
+- [OpenG2P/g2p-bridge](https://github.com/OpenG2P/g2p-bridge)
+- [OpenG2P/postgres-init](https://github.com/OpenG2P/postgres-init)
+- [OpenG2P/keycloak-init](https://github.com/OpenG2P/keycloak-init)
+- [OpenG2P/openg2p-data](https://github.com/OpenG2P/openg2p-data)

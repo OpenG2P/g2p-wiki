@@ -19,8 +19,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 3ab77f71cee9d8a3da322435ffea96fe539ac2c7e31c38f157afc2d44f0adc92
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/versions/registry-platform-release-notes-v1.1.0
+  - https://docs.openg2p.org/products/registry/registry/versions/registry-platform-release-notes-v1.1.0
 ---
 ## Origin
 
@@ -28,7 +27,7 @@ GitBook page at `gitbook/products/registry/registry/versions/registry-platform-r
 
 ## Summary
 
-Registry Platform v1.1.0 is a tagged release dated 06-Jul-2026, building on v1.0.0 across all platform modules (core, Staff Portal API, Partner API, Beneficiary Portal API, Celery beat producers, Celery workers, Staff Portal UI), each at version 1.1.0; the UI widget library ships at 1.1.4. The primary themes are: full AWE (Approval Workflow Engine) integration into Staff Portal and APIs, a major document handling refactor (unified controller, abstract MinIO client, upload profiles), Partner Management repointed to commons-services, and Staff Portal security hardening covering CSRF, cookie domain, and CSP. Supporting changes include attribute/reference data search APIs, intake-form application-reference generation, and record-level access via `BaseRepository` generics. Ongoing 1.1.x fixes land on the `1.1` branch ahead of patch tags.
+Registry Platform v1.1.0 is a tagged release dated 06-Jul-2026, building on v1.0.0 across all platform modules (core, Staff Portal API, Partner API, Beneficiary Portal API, Celery beat producers, Celery workers, Staff Portal UI), each at version 1.1.0; the UI widget library ships at 1.1.4. The primary themes are: full AWE (Approval Workflow Engine) integration into Staff Portal and APIs, a major document handling refactor (unified controller, abstract MinIO client, upload profiles), Partner Management repointed to commons-services, and Staff Portal security hardening covering CSRF, cookie domain, and CSP. Supporting changes include attribute/reference data search APIs, intake-form application-reference generation, and record-level access via `BaseRepository` generics. Ongoing 1.1.x fixes land on the [`1.1`](https://github.com/OpenG2P/registry-platform/tree/1.1) branch ahead of patch tags.
 
 ## Key claims
 
@@ -40,7 +39,7 @@ Registry Platform v1.1.0 is a tagged release dated 06-Jul-2026, building on v1.0
 - Attribute labels were renamed to "reference data" across UI and APIs; attribute and attribute-value search APIs were added.
 - Record-level access is implemented via `BaseRepository` with generics.
 - Application reference field added to intake forms with a configurable reference generator and a generation API.
-- The source repository migrated from GitHub to GitLab; the GitHub repository at `github.com/OpenG2P/registry-platform` is now read-only.
+- The source repository migrated from GitHub to GitLab; the GitHub repository at [`github.com/OpenG2P/registry-platform`](https://github.com/OpenG2P/registry-platform) is now read-only.
 
 ## Terminology introduced
 
@@ -64,5 +63,9 @@ Registry Platform v1.1.0 is a tagged release dated 06-Jul-2026, building on v1.0
 ## Notes for synthesis
 
 - The repository migration from GitHub to GitLab is noted inline but not elaborated; the canonical source is now GitLab, and the GitHub URL is read-only. Entity pages for registry-platform should reflect this.
-- The `develop` branch carries one commit ahead of the `1.1` support line (a permission decorator on one API); this signals the branching/release model for the 1.1.x line.
+- The `develop` branch carries one commit ahead of the [`1.1`](https://github.com/OpenG2P/registry-platform/tree/1.1) support line (a permission decorator on one API); this signals the branching/release model for the 1.1.x line.
 - The rename of "attribute labels" to "reference data" is a terminology change that may surface as inconsistency in older source pages still using the old name — worth flagging for contradiction detection.
+
+## Links in the source
+
+- [registry-platform](https://github.com/OpenG2P/registry-platform/tree/1.1.0)

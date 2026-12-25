@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 3b98b059328c3ab751100bf31c1ada19ff8384dc935d9f1762f6689825e2b8c8
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/supporting-vc-2-0
+  - https://docs.openg2p.org/platform/platform-services/vc-issuance/supporting-vc-2-0
 ---
 ## Origin
 

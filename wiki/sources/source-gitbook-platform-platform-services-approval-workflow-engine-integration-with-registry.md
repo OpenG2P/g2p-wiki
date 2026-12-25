@@ -19,8 +19,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: d4d92b04c55b2af8b6fe4e197cbd7393a146517411132ad3c1f868696db3ede5
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/integration-with-registry
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/integration-with-registry
 ---
 ## Origin
 

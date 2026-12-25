@@ -18,8 +18,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: f8e5215471824aa7aab4e20eef030ab7d02a98870a4eaf96ffbbb2addb9f8914
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/disability-registry/dashboards
+  - https://docs.openg2p.org/products/registry/disability-registry/dashboards
 ---
 ## Origin
 

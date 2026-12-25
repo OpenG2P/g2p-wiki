@@ -21,8 +21,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 2353167d4510eee86f81240339427e39869eb581b49a885a9af9c5de35871671
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/set-up-slack-alerts-for-a-kubernetes-cluster
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/set-up-slack-alerts-for-a-kubernetes-cluster
 ---
 ## Origin
 
@@ -62,3 +61,7 @@ This guide describes how to configure Slack alerting for a Kubernetes cluster us
 - The guide explicitly marks the manual procedure as the "legacy / self-managed" path, signalling that the automation path is the production norm. Entity or deployment pages should reflect this distinction.
 - The three supported notification channels (Slack, Email, Telegram) and their exact `prod-config.yaml` key names are authoritative config-surface details worth surfacing in any deployment entity page.
 - No version pins are given for Prometheus, Alertmanager, or Loki — synthesis passes cannot assume specific versions.
+
+## Links in the source
+
+- [repository](https://github.com/OpenG2P/openg2p-deployment/tree/main/alerting)

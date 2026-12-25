@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: c5cce6d72d2f0d8afd0688b2ee7cadbfae0259a1ddf70b07b6276d3b42ff4979
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides/registry-connectors
+  - https://docs.openg2p.org/products/pbms/developer-zone/tech-guides/registry-connectors
 ---
 ## Origin
 
@@ -64,4 +63,11 @@ PBMS reads beneficiaries from registries via registry connectors, implemented in
 - The warning about disabling signature validation and consent enforcement on the registry side is security-sensitive: the entity page for the PBMS registry connector or the Social Registry should surface this operational risk prominently.
 - The ID incompatibility between `db` and `dci` connectors is a non-obvious operational constraint that must be captured in any entity or playbook page covering PBMS program setup — switching connectors mid-program is destructive.
 - The source links to two sibling pages (`key-components.md` and `example-implementation-workflow.md`) not yet ingested; synthesis should flag these as candidates for follow-up ingestion.
-- The source does not cover how the `RegistryInterface` contract is extended for new register types; that detail is in `computations/farmer.py` (GitHub source, not ingested).
+- The source does not cover how the `RegistryInterface` contract is extended for new register types; that detail is in [`computations/farmer.py`](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/computations/farmer.py) (GitHub source, not ingested).
+
+## Links in the source
+
+- [registry-adapters](https://github.com/OpenG2P/pbms-connectors/tree/develop/extensions/registry-adapters)
+- [pbms-connectors](https://github.com/OpenG2P/pbms-connectors)
+- [RegistryInterface](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/interface/registry_interface.py)
+- [computations/_base.py](https://github.com/OpenG2P/pbms-connectors/blob/develop/extensions/registry-adapters/src/openg2p_bg_task_registry_adapters/computations/_base.py)

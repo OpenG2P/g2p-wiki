@@ -21,8 +21,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 33c67b667d0ea63b77e2e5baa43407505a5afe999e08d2af743573e793ef27c5
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/infrastructure-setup/production-automation
+  - https://docs.openg2p.org/operations/deployment/infrastructure-setup/production-automation
 ---
 ## Origin
 
@@ -88,3 +87,8 @@ This page documents the production deployment automation that provisions OpenG2P
 - The two-layer idempotency model (laptop markers + node markers) is a cross-cutting design pattern also present in Single-Node Automation per the document's own claim; entity synthesis should capture this as a shared pattern.
 - The ufw `FORWARD` chain insertion bug (old installs using `-A` instead of `-I`) is documented as a known historical issue with an in-place hot-fix; relevant to any entity page covering Wireguard or RP configuration.
 - Rancher's local-auth-only stance (no SSO, separate from Keycloak) is a potentially surprising design decision worth calling out explicitly in any comparison or concept page covering identity/authentication in OpenG2P deployments.
+
+## Links in the source
+
+- [openg2p-deployment](https://github.com/OpenG2P/openg2p-deployment)
+- [production README](https://github.com/OpenG2P/openg2p-deployment/blob/main/automation/production/README.md)

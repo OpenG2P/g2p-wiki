@@ -16,7 +16,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 763034825cceeba90e0032e991a86ea896bbe78cbe2cfa96d1049043b29bf581
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/registry/design/data-model'
+  - https://docs.openg2p.org/products/registry/registry/design/data-model
 ---
 ## Origin
 

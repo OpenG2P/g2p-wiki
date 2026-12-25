@@ -19,8 +19,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 45c51df9ebb9f7d6891db83cbefc0af71bdd594e7aeb006b2ceb82f57bd36154
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/developer-zone/api-reference/staff-portal-apis-for-odoo
+  - https://docs.openg2p.org/products/pbms/developer-zone/api-reference/staff-portal-apis-for-odoo
 ---
 ## Origin
 

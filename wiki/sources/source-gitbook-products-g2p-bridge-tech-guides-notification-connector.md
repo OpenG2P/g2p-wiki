@@ -17,8 +17,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: f6e757543edaaadcfdc5d4b90f69be32bf0455aba1896d3b736a0ce98e3c5c36
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/g2p-bridge/tech-guides/notification-connector
+  - https://docs.openg2p.org/products/g2p-bridge/tech-guides/notification-connector
 ---
 ## Origin
 

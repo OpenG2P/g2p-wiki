@@ -19,8 +19,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: efa39b850da9efc1218e9243be657fbf821da35fc0fc9531bbf47ef05369aeb1
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/importing-dashboards-on-the-superset-ui-for-openg2p-applications
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/importing-dashboards-on-the-superset-ui-for-openg2p-applications
 ---
 ## Origin
 
@@ -52,3 +51,7 @@ This source is a step-by-step operational guide for importing dashboards into Ap
 ## Notes for synthesis
 
 The guide is purely procedural; it does not explain which OpenG2P services or modules have dashboards, nor which databases correspond to which service. A synthesis pass linking specific dashboards to their source modules (e.g., Social Registry, PBMS) would add significant value. The database-password requirement during import implies dashboards are exported with embedded credentials or connection metadata that must be re-authenticated on import — this nuance is not explained in the source.
+
+## Links in the source
+
+- [repository](https://github.com/OpenG2P/openg2p-superset-reports/tree/develop)

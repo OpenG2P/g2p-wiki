@@ -18,8 +18,7 @@ updated: 2026-09-13T00:00:00.000Z
 confidence: high
 source_hash: 6bab1d2769922c318f1af24c32e7137e5f96e18354aa4e378816879c59496343
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/operations/deployment/environment-setup-multi-node
+  - https://docs.openg2p.org/operations/deployment/infrastructure-setup/environment-setup-multi-node
 ---
 ## Origin
 
@@ -76,3 +75,7 @@ This guide describes how to create OpenG2P environments (namespace + services) o
 - The strict prohibition on Let's Encrypt for production government deployments is an explicit policy claim — worth cross-referencing if a concept or playbook covers TLS/PKI choices.
 - The document distinguishes SSH-tunnel vs Wireguard access patterns for different purposes (scaffolding vs Rancher UI); this nuance is easy to miss and relevant to operator onboarding docs.
 - Commons chart versions are tracked at an external changelog URL (`openg2p.github.io/versions/commons/CHANGELOG.html`) — not in this document; synthesis passes should not assume version numbers from here.
+
+## Links in the source
+
+- [openg2p-deployment](https://github.com/OpenG2P/openg2p-deployment)

@@ -17,8 +17,7 @@ updated: 2026-09-08T00:00:00.000Z
 confidence: high
 source_hash: 700b50996b510acda694738c0e2702ffbd751803c7415844e1467955c427e598
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/system-monitoring/operations
+  - https://docs.openg2p.org/platform/platform-services/system-monitoring/operations
 ---
 ## Origin
 

@@ -1,8 +1,8 @@
 ---
-title: OpenG2P Commons — Shared Platform Charts
+title: OpenG2P Commons
 type: entity
 slug: entity-commons
-commit_sha: 86b31a0a5376c1d2abddc79e7f07d2807298c69b
+commit_sha: 13238efb5c91b52b7152af62109b440c5f2f773d
 sources:
   - raw/repos/commons/README.md
   - raw/repos/commons/charts/openg2p-commons-base/Chart.yaml
@@ -30,137 +30,146 @@ sources:
     raw/repos/commons/charts/openg2p-commons-base/files/novu/email/intake-form-submission-approved.html
   - >-
     raw/repos/commons/charts/openg2p-commons-base/files/novu/email/intake-form-submission-created.html
-  - >-
-    raw/repos/commons/charts/openg2p-commons-base/files/novu/email/intake-form-submission-rejected.html
 related: []
 tags:
-  - deployment
-  - helm
   - infrastructure
+  - helm
+  - deployment
+  - shared-services
   - notifications
-  - keycloak
-  - kafka
-  - novu
-  - rancher
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - platform
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/README.md
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/README.md
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/Chart.yaml
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/Chart.yaml
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/approval-request-approved.html
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/approval-request-approved.html
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/approval-request-cancelled.html
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/approval-request-cancelled.html
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/approval-request-rejected.html
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/approval-request-rejected.html
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/approval-stage-escalated.html
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/approval-stage-escalated.html
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/approval-stage-started.html
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/approval-stage-started.html
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/approval-task-expired.html
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/approval-task-expired.html
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/approval-task-reassigned.html
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/approval-task-reassigned.html
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/change-request-approved.html
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/change-request-approved.html
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/change-request-created.html
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/change-request-created.html
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/change-request-rejected.html
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/change-request-rejected.html
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/intake-form-submission-approved.html
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/intake-form-submission-approved.html
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/intake-form-submission-created.html
-  - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/charts/openg2p-commons-base/files/novu/email/intake-form-submission-rejected.html
-input_hash: 55aae02ed95fb67b25fa0f9fdc95749a51198e42220788e6d0543616add2219b
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/intake-form-submission-created.html
+input_hash: 8de0488b375d6e97f85a2311deecc9f25b3fc87b29493bb7e9e2fa58580f61fe
 ---
 ## Purpose
 
-`openg2p-commons` is the shared platform infrastructure layer for OpenG2P deployments. It delivers the databases, message broker, object storage, identity provider, HSM, caching, and notification service that all OpenG2P application charts (registry, SPAR, etc.) depend on. Rather than each application chart pulling its own copy of Postgres or Keycloak, they all reference a single `commons` release. The repo exposes two Helm charts: `openg2p-commons-base` (infrastructure primitives) and `openg2p-commons-services` (shared application-level services; chart files not present in this ingest). Both are packaged for deployment via Rancher.
+OpenG2P Commons is the shared infrastructure deployment layer for the entire OpenG2P platform. It is not application code — it is a Helm chart repository that packages every backing service (databases, message queues, identity/auth, object storage, HSM, notifications) that OpenG2P application modules depend on. It must be deployed before any application-layer component and runs as a single Helm release (always named `commons`) per environment. The repository's GitHub description names two charts — `commons-base` and `commons-services` — though only `commons-base` structural files were available for this synthesis.
 
 ## Public surface
 
-This entity has no HTTP API surface of its own. Its "public surface" is the set of Kubernetes services and credentials it creates — the endpoints that other charts consume via Helm values (`postgresql.host`, `kafka.brokers`, `keycloak.authServerUrl`, etc.). The Novu notification service is the one sub-component that accepts external push from application services: application-side code fires Novu workflow triggers by name, and Novu dispatches the pre-bundled HTML email templates.
+There is no HTTP API surface. The public interface is the Helm values API: operators configure which sub-charts to enable (almost all are conditional) and tune per-service parameters. The installed services — PostgreSQL, Kafka, Redis, Keycloak, Novu, etc. — expose their own APIs to application modules via in-cluster DNS names derived from the fixed release name `commons`.
 
-The bundled Novu email templates constitute a **notification contract**: any application service that fires one of the named workflow events must supply the payload fields the template expects. Thirteen templates are bundled, grouped into three workflow families: approval-stage/task lifecycle, change-request lifecycle, and intake-form-submission lifecycle. See `Where to read deeper` for the template directory.
+The one meaningful "content surface" is the Novu email template library bundled inside the chart under `charts/openg2p-commons-base/files/novu/email/`. These 12 HTML templates are provisioned into the Novu notification service on deployment and constitute the canonical email notification vocabulary for the entire platform. They are split into two audiences:
+
+- **Staff/approver-facing (7 templates)** — approval-stage-started, approval-stage-escalated, approval-task-expired, approval-task-reassigned, approval-request-approved, approval-request-rejected, approval-request-cancelled
+- **Citizen/registrant-facing (5 templates)** — change-request-created, change-request-approved, change-request-rejected, intake-form-submission-created, intake-form-submission-approved
+
+All templates use Novu's Liquid-style `{{payload.xxx}}` interpolation and `{% if %}...{% endif %}` conditionals. They share a consistent OpenG2P brand identity (logo, orange accent `#ED7C22`) and always deep-link back to the staff portal via `{{payload.staff_portal_base_url}}/en{{payload.task_path}}`.
 
 ## Data model
 
-This chart ships no application data model. It provisions the data stores that upstream entities own:
+Commons-base owns no application data model of its own; it provisions the data stores that other OpenG2P entities own. The key stores it brings up:
 
-- **PostgreSQL** — primary relational store for all OpenG2P application services; initialized by `postgres-init` jobs that run once at install time to seed databases and roles.
-- **Keycloak** — holds realm configuration, client registrations, role assignments, and user federation rules; initialized by `keycloak-init` jobs.
-- **Kafka** — message broker; topics and ACLs are owned by the consuming application charts.
-- **Redis (×2)** — one general-purpose cache instance; one aliased `redis-auth` for auth/session caching, kept separate so auth-token TTL management does not interfere with application cache evictions.
-- **Garage** — S3-compatible object storage, for self-hosted environments where managed object storage is unavailable.
-- **SoftHSM** — software HSM for cryptographic key storage, sourced from the MOSIP helm registry; enables PKCS#11-compatible signing operations without dedicated hardware.
+- **PostgreSQL** — the primary relational store for all application data across the platform
+- **Redis (default + redis-auth)** — always-on dual Redis instances; the split between general cache and auth token storage is reflected in the aliased sub-chart entries
+- **Redis (redis-bene-profile)** — an optional third Redis instance, conditionally enabled, dedicated to beneficiary profile caching
+- **Kafka** — platform-wide async event bus for inter-service communication
+- **Garage** — S3-compatible object storage for documents and binary artefacts
+- **Keycloak** — identity and access management; `keycloak-init` runs as a one-shot job to seed realms and clients on first install
+
+The two always-on Redis instances (no `condition:` gate on either `redis` or `redis-auth`) reveal that caching and auth-token separation is treated as a non-optional architectural guarantee, while beneficiary profile caching is considered an optional performance enhancement.
 
 ## Rationale
 
-**Release name lock.** The `catalog.cattle.io/release-name: "commons"` annotation in `Chart.yaml` forces Rancher to deploy this chart under the name `commons` and disallows any other name. This is intentional: downstream application charts hard-code service DNS names like `commons-postgresql`, `commons-kafka`, `commons-keycloak`. If the release name changes, every cross-chart reference breaks silently. Operators must know not to override this name.
+**Single release name constraint.** The chart annotation `catalog.cattle.io/release-name: "commons"` locks the Rancher release name. This is load-bearing: application charts resolve in-cluster service names like `commons-postgresql`, `commons-kafka`, etc. Renaming the release would break all cross-chart DNS references. The constraint is unusual and worth knowing before attempting a multi-environment name differentiation strategy.
 
-**Two Redis instances.** Separating `redis` and `redis-auth` guards against a common failure mode where application cache evictions knock out in-flight auth tokens, or auth-side key-rotation flushes application cache. The separation lets each Redis be sized, evicted, and secured independently.
+**Infrastructure chart vs. application chart split.** Separating shared infrastructure into `commons-base` (and `commons-services`) from application charts allows infrastructure to be upgraded or scaled independently of application-layer releases. It also allows a single commons deployment to serve multiple application releases in the same cluster.
 
-**SoftHSM from the MOSIP registry.** OpenG2P shares cryptographic infrastructure conventions with MOSIP. Using the MOSIP-maintained SoftHSM chart preserves compatibility with MOSIP-sourced signing libraries without requiring dedicated HSM hardware.
+**Conditional enabling.** Most sub-charts are gated by `condition:` flags, letting operators deploy a minimal footprint (e.g., without Kafka for simpler deployments, or without Keycloak if an external IdP is used). The two Redis instances and their aliases being always-on is the only deliberate exception, reflecting the platform's reliance on session and auth token caching everywhere.
 
-**Novu templates co-deployed with infrastructure.** Bundling Novu email HTML into the `commons-base` chart rather than into individual application charts ensures there is a single canonical version of each notification template across all services. When a notification's look or wording changes, only `commons` needs updating; application services fire the same workflow name without change.
+**SoftHSM from MOSIP helm.** The `softhsm` dependency is sourced from `mosip.github.io/mosip-helm`, not from the OpenG2P helm registry. This signals deliberate MOSIP ecosystem alignment for hardware security module support — particularly relevant for digital credential signing operations.
 
-**Garage over managed S3.** OpenG2P targets air-gapped and resource-constrained national deployments where cloud object storage is unavailable. Garage provides an S3-compatible API in-cluster.
+**Garage over cloud object storage.** The choice of [Garage](https://garagehq.deuxfleurs.fr/) (a lightweight Rust-based S3-compatible store) rather than a cloud-managed S3 bucket reflects the platform's on-premise / air-gapped deployment target. Garage can run inside the same Kubernetes cluster without cloud provider dependencies.
+
+**Novu templates bundled in the chart.** Keeping notification templates inside the commons chart — rather than in each application module — enforces a single visual identity across all citizen and staff notifications and ensures templates are provisioned at infrastructure time, not at application deploy time. It also means template changes require a commons chart upgrade, which is an operational consideration.
 
 ## State and lifecycle
 
-The Novu email templates expose the lifecycle states that application services are expected to report via notification events:
+The email templates reveal the lifecycle states for two platform-wide workflows that cross into the commons notification layer:
 
-**Approval workflow:**
-`STAGE_STARTED → (STAGE_ESCALATED | TASK_EXPIRED | TASK_REASSIGNED) → REQUEST_APPROVED | REQUEST_REJECTED | REQUEST_CANCELLED`
+**Approval workflow (staff-facing):**
+```
+Stage STARTED
+  → SLA timer running
+  → if SLA breached and no decision: EXPIRED
+      on_breach action: notify | escalate | auto-approve | auto-reject
+  → if escalated: ESCALATED (new approver assigned)
+  → if reassigned manually: REASSIGNED
+  → terminal states: APPROVED | REJECTED | CANCELLED
+```
 
-An approval stage can breach its SLA, triggering an escalation or expiry notification. The `on_breach` payload field controls what happens after breach: `notify`, `escalate`, `auto-approve`, or `auto-reject`. The escalation path adds a new approver without removing the original.
+**Self-service citizen workflows:**
+```
+Change request:  CREATED → APPROVED | REJECTED
+Intake form:     CREATED → APPROVED  (rejection template not present in provided files)
+```
 
-**Change request:**
-`CREATED → APPROVED | REJECTED`
-
-Change requests are submitted by beneficiaries against a specific register and section. The notification templates carry `register_mnemonic` and `section_mnemonic` as routing context.
-
-**Intake form submission:**
-`CREATED → APPROVED | REJECTED`
-
-Intake form submissions carry `application_reference` and `intake_form_mnemonic`. Approval grants registry entry; rejection invites resubmission.
-
-All three workflows link back to the staff portal via `{{payload.staff_portal_base_url}}/en{{payload.task_path}}` — a deep link that lets email recipients land directly on the relevant task. The `staff_portal_base_url` must be supplied at workflow-trigger time by the application service.
+The approval workflow's SLA breach handling is notably sophisticated: the `on_breach` field in templates accepts `notify`, `escalate`, `auto-approve`, or `auto-reject`, meaning the commons notification layer must receive and render all four outcomes.
 
 ## Dependencies
 
-**Internal (other OpenG2P entities):**
-- All OpenG2P application charts depend on this entity — registry platform, SPAR, consent management, etc. The dependency is implicit: they consume the services this chart creates.
+**Internal (OpenG2P stack):**
+- Consumed by all OpenG2P application modules that need PostgreSQL, Kafka, Redis, Keycloak, or Novu — this entity is upstream of everything else.
 
 **External (provisioned by this chart):**
 - PostgreSQL 15.x — relational database
-- Kafka (Bitnami) — message broker
-- Redis 7.x (×2) — cache
-- Garage 0.9.x — S3-compatible object store
-- SoftHSM 12.x — software HSM (MOSIP-maintained chart)
-- Novu 3.19 — notification service with email channel
-- Keycloak 21.4 — identity and access management
-- `postgres-init`, `keycloak-init` — one-shot initialization jobs
+- Kafka — async event bus
+- Redis — caching and auth token store (two mandatory instances, one optional)
+- Garage 0.9.x — S3-compatible object storage
+- SoftHSM 12.x (from MOSIP helm) — HSM emulation for cryptographic operations
+- Novu 3.19.x — multi-channel notification service
+- Keycloak 21.4.x — identity provider and OAuth2/OIDC server
+- keycloak-init, postgres-init — one-shot init jobs for first-run configuration
 
-All chart dependencies are pulled from `https://openg2p.github.io/openg2p-helm` (OpenG2P's own Helm registry) except SoftHSM, which comes from `https://mosip.github.io/mosip-helm`.
+All dependencies are pulled from `https://openg2p.github.io/openg2p-helm` except SoftHSM which comes from `https://mosip.github.io/mosip-helm`.
 
 ## Cross-layer flows
 
-No flow pages exist yet for the notification dispatch path (application service → Novu → email → staff portal deep link) — no flow page exists yet.
+No existing flow pages reference commons directly. Commons is the infrastructure substrate that all other flows run on top of.
+
+- Approval workflow notifications (staff portal approver actions triggering Novu email delivery) — no flow page exists yet
+- Citizen self-service notifications (change request and intake form lifecycle emails via Novu) — no flow page exists yet
 
 ## Deployment shape
 
-One Helm release (`commons`) deploys the full infrastructure stack into a single Kubernetes namespace. The number of running pods scales with which sub-charts are enabled — each dependency has a `<name>.enabled` condition flag, so operators can disable components not needed in a given environment (e.g., `softhsm.enabled: false` for deployments not using MOSIP cryptography, `garage.enabled: false` when managed S3 is available). The `keycloak-init` and `postgres-init` jobs run as Kubernetes Jobs at install/upgrade time and are not long-running services.
+Single Helm release per environment, **release name must be `commons`** (Rancher catalog annotation enforces this). All backing services run as pods within the commons release. Application charts discover them via standard Kubernetes DNS derived from the release name (e.g., `commons-postgresql`, `commons-kafka`, `commons-redis-master`).
 
-Detailed values and sizing configuration are not present in this ingest. See the helm chart source for defaults.
+The chart dependencies are not committed to git (`.gitignore` excludes `charts/*` and `Chart.lock`); they are resolved at deploy time via `helm dependency update`. This is standard Helm practice.
+
+The description notes a second chart (`commons-services`) beyond `commons-base`, but no structural files for it were available for this synthesis.
 
 ## Where to read deeper
 
-- `raw/repos/commons/charts/openg2p-commons-base/Chart.yaml` — full dependency list with versions and conditions
-- `raw/repos/commons/charts/openg2p-commons-base/files/novu/email/` — all 13 Novu email templates; together they define the payload contract application services must honour when firing notification events
-- `raw/repos/commons/README.md` — minimal; confirms licence (MPL-2.0) and purpose
+- [`raw/repos/commons/charts/openg2p-commons-base/Chart.yaml`](https://github.com/OpenG2P/commons/blob/develop/charts/openg2p-commons-base/Chart.yaml) — full sub-chart list with versions, conditions, and the load-bearing release-name annotation
+- `raw/repos/commons/charts/openg2p-commons-base/files/novu/email/` — all 12 Novu email templates; the payload variable names are the most direct documentation of what fields the application layer must populate when triggering notifications

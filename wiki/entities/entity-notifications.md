@@ -72,4 +72,4 @@ No Dockerfile, helm chart, or docker-compose file is present in the ingested sou
 
 ## Where to read deeper
 
-- `raw/repos/notifications/README.md` — directory map, lists the two package roots and their responsibilities
+- [`raw/repos/notifications/README.md`](https://github.com/OpenG2P/notifications/blob/develop/README.md) — directory map, lists the two package roots and their responsibilities

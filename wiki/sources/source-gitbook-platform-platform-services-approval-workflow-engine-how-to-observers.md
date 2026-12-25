@@ -17,8 +17,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 1f8170e1cf7386ca4d56d8139494854b22ab1458b25cee2657a04ef472e139f1
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/how-to/observers
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/how-to/observers
 ---
 ## Origin
 

@@ -15,8 +15,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: needs-review
 source_hash: dacdbd663d93596b351eada327a5c0faed78dcee27d1232ffbed1f81fb4cb1f9
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/identity-and-access-management/data-policies/staff-portal-users
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/data-policies/staff-portal-users
 ---
 ## Origin
 

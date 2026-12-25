@@ -18,8 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: medium
 source_hash: fdacc520246647d7afbae99537c0a8da20a77c22534efd6cf342894295429111
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides/registry-addons
+  - https://docs.openg2p.org/products/pbms/developer-zone/tech-guides/registry-addons
 ---
 ## Origin
 
@@ -36,7 +35,7 @@ This page introduces two Odoo addon modules — `g2p_registry_addon` and `g2p_re
 - They abstract registry-specific views, models, security, and static files away from the main Odoo module.
 - Custom implementations allow new registry types (farmer, student, worker) to be integrated without modifying PBMS core logic.
 - Registry addons do NOT reflect data stored in G2P Registry; they are present in PBMS for viewing and ideation only.
-- Reference implementations for `farmer` and `households` registries exist under `odoo/extensions/g2p_registry_addon/models` in the `pbms` repo.
+- Reference implementations for `farmer` and `households` registries exist under [`odoo/extensions/g2p_registry_addon/models`](https://github.com/OpenG2P/pbms/tree/develop/odoo/extensions/g2p_registry_addon/models) in the `pbms` repo.
 - The full addon set is in the `pbms` repo at `odoo/extensions/` (develop branch).
 
 ## Terminology introduced
@@ -59,3 +58,7 @@ This page introduces two Odoo addon modules — `g2p_registry_addon` and `g2p_re
 - The hint block explicitly states these addons are for viewing/ideation only — not a live sync with the G2P Registry data store. Entity pages for PBMS and the Social/G2P Registry should reflect this distinction.
 - The page is an overview; substantive technical detail lives in the two child pages (`key-components.md` and `example-implementation-workflow.md`), which should be ingested separately to complete the picture.
 - Confidence is medium because this page is introductory prose with no schema, API surface, or implementation detail — claims about behaviour are sourced from the overview text alone.
+
+## Links in the source
+
+- [Registry Addon Odoo Modules](https://github.com/OpenG2P/pbms/tree/develop/odoo/extensions)

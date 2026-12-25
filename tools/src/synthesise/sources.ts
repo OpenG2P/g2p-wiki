@@ -6,6 +6,7 @@ import { rel, sha256, walk, writeFileEnsured } from "../util/files.js";
 import { info, logEvent, warn } from "../util/log.js";
 import { generate, stripFences } from "../util/llm.js";
 import { buildSystemPrompt } from "../util/claudeMd.js";
+import { linkPages } from "../linkPages.js";
 import { sourceUrlsFor } from "../util/sourceUrls.js";
 import { extractExternalRefs } from "../util/externalRefs.js";
 import { rebuildIndex } from "../rebuildIndex.js";
@@ -258,5 +259,6 @@ export async function synthesiseSources(): Promise<void> {
 
   info(`Sources synthesis: ${written} written, ${skipped} skipped (unchanged), ${failed} failed, ${stale} stale removed.`);
   await logEvent("synthesise", `sources → wiki/sources/ (${written} written, ${skipped} skipped, ${stale} removed)`);
+  await linkPages();
   await rebuildIndex();
 }

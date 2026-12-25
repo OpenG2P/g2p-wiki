@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 2b3b461c136fbaf098898dcdef088a27b173ef19ad12763896880790b5f729d0
 source_urls:
-  - 'https://docs.openg2p.org/latest/SUMMARY'
+  - null
 ---
 ## Origin
 

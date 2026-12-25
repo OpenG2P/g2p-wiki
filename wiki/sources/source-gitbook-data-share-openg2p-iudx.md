@@ -19,7 +19,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: medium
 source_hash: 9237305d17778465c9fa15bb2e20999624519e7f580a852a6ab5f711f1e30f1d
 source_urls:
-  - 'https://docs.openg2p.org/latest/data-share/openg2p-iudx'
+  - https://docs.openg2p.org/platform/platform-services/data-share/openg2p-iudx
 ---
 ## Origin
 
@@ -60,3 +60,8 @@ OpenG2P has integrated with IUDX (India Urban Data Exchange), an urban data shar
 - The conceptual overview and demo setup diagrams are referenced but their content is image-only; no textual description of the architecture hierarchy is provided, leaving the data flow partially opaque.
 - It is unclear whether the IUDX integration is used in production deployments or is demonstration/reference only — the source says "ready-to-use implementation to demonstrate this integration," which suggests it may be a reference implementation rather than a production-grade deployment pattern.
 - The source links to `openg2p-registry` and `openg2p-program` repos as the adaptor locations, but does not specify which subdirectory or module within those repos contains the IUDX-specific code beyond the connector module names.
+
+## Links in the source
+
+- [OpenG2P Social Registry Adapter](https://github.com/OpenG2P/openg2p-registry/)
+- [OpenG2P PBMS Adapter](https://github.com/OpenG2P/openg2p-program/)

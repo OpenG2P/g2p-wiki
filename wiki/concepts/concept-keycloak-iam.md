@@ -36,20 +36,20 @@ tags:
   - session
   - commons
 created: 2026-09-13T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
-    https://github.com/OpenG2P/awe/blob/934912dbd7dae04ce5e91851973b1483228d73f5/README.md
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/README.md
   - >-
-    https://github.com/OpenG2P/commons/blob/86b31a0a5376c1d2abddc79e7f07d2807298c69b/README.md
+    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/README.md
   - >-
     https://github.com/OpenG2P/agents-registry/blob/c031adc92e42c8c6f9817185c5bd1d03bc2f2933/README.md
   - >-
     https://github.com/OpenG2P/crop-sown-registry/blob/f7059e5512125b09922bb69085e14b6fe6a8f741/README.md
   - >-
     https://github.com/OpenG2P/farmer-registry/blob/e5cb02d149b674c073fe4181af9c7ef0a3efcbaa/README.md
-cross_input_hash: 28eb4982a1c3cff58098816cfba6447a8c7a9cdd4675c1f55b0c10c30f3126d7
+cross_input_hash: 50a627e5768c3bf765c91e3a5b2cd14dfe9fe376335089225833998ecd24a6eb
 ---
 ## Definition
 
@@ -60,28 +60,30 @@ OpenG2P uses Keycloak as its Identity Provider (IdP) and a dedicated `iam-servic
 - [[entity-iam]] — IAM monorepo: `iam-core` library + three portal API thin shells; self-registration endpoint `POST /user-access/staff_portal_applications`; server-side refresh token sessions with revocation; session backed by `redis-auth`
 - [[entity-keycloak-init]] — Helm Job that bootstraps Keycloak at install time; confidential client secrets materialised as Kubernetes Secrets with `resource-policy: keep` to survive `helm upgrade`; versioned Job name ensures re-execution on each upgrade
 - [[entity-commons]] — Keycloak is provisioned by `openg2p-commons-base`; a dedicated `redis-auth` instance is kept separate from the general application cache so auth-token TTL management does not interfere with application cache evictions; `keycloak-init` Jobs initialise Keycloak as part of commons setup
-- [[entity-awe]] — `AWE_VIEWER` / `AWE_ADMIN` Keycloak roles gate all AWE endpoints; `awe-admin-resolver` service account holds `view-users` and `query-groups` realm-management roles needed to resolve `role:` and `group:` approver rules against Keycloak at runtime; `awe-admin-portal` is a public PKCE client (RFC 8252/7636) since a browser-hosted SPA cannot safely hold a client secret
+- [[entity-awe]] — `AWE_VIEWER` / `AWE_ADMIN` Keycloak roles gate all AWE endpoints; `awe-admin-resolver` service account holds `view-users`, `view-clients`, and `query-groups` realm-management roles needed to resolve `role:` and `group:` approver rules against Keycloak at runtime; `awe-admin-portal` is a public PKCE client (RFC 8252/7636) since a browser-hosted SPA cannot safely hold a client secret
 - [[entity-agents-registry]], [[entity-crop-sown-registry]], [[entity-farmer-registry]] — all run IAM registration as a standard Kubernetes Job (`runAsHook: false`) rather than a Helm hook to avoid Rancher aborting releases when post-install hooks fail; this is the established cross-registry convention
 - [[source-gitbook-identity-and-access-management-readme]] — four-caller-group IAM architecture overview
 - [[source-gitbook-deployment-deployment-guide-keycloak-readme]] — Keycloak installed as part of the commons layer, not per module; not the cluster IdP
 - [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-init-automation]] — `keycloak-init` tool documentation; idempotency behaviour; versioned Job name ensures re-run on `helm upgrade`
 - [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security]] — MFA (OTP), brute-force detection, password strength policies; all opt-in, not enforced by default
 - [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-custom-docker-image]] — custom Bitnami-based Keycloak image with baked-in OpenG2P branding themes
-- [[source-gitbook-deployment-openg2p-commons-helm-chart]] — `commons-base` chart houses Keycloak alongside PostgreSQL, Kafka, Redis, SoftHSM, and Garage
+- [[source-gitbook-deployment-openg2p-commons-helm-chart]] — Keycloak is part of `openg2p-commons-base` (infrastructure layer); `openg2p-commons-services` adds the IAM Service, Superset, eSignet, and Audit Manager on top
 
 ## Variants and decisions
 
-**Self-registration over hardcoded catalog**: Modules push their tile metadata, permission mnemonics, and role-to-permission mappings to IAM at install time. The staff portal navigation is populated dynamically. Adding a new module requires no IAM schema migration or code change — only the registering module's Job.
+**keycloak-init versioned Job name ensures re-execution on upgrade**: The Job name includes the chart version, so each `helm upgrade` creates a new Job rather than finding the old completed one. This is the idempotency mechanism — it trades a small accumulation of completed Jobs for guaranteed re-execution of realm/client/user bootstrapping on every upgrade. The tradeoff is that completed Jobs accumulate in the namespace; operators should periodically clean them.
 
-**Cookie-based sessions with server-side refresh token storage**: Chosen over stateless JWT-only to enable explicit revocation. Both user-initiated logout and backchannel logout (IdP-initiated) can immediately invalidate sessions. `redis-auth` backs this session store and is kept separate from the application cache (`redis`) to prevent cache-eviction policies from expiring in-flight auth tokens.
+**Confidential client secrets with `resource-policy: keep`**: Client secrets materialised as Kubernetes Secrets carry the annotation `resource-policy: keep`. This prevents Helm from deleting them on `helm upgrade --cleanup-on-fail` or uninstall. If the chart is re-installed, the same secrets remain, so application pods don't lose connectivity. The implication is that manual cleanup is required if secrets need to be rotated — `helm uninstall` will not remove them.
 
-**Single Keycloak instance per commons namespace**: Keycloak is installed once per environment via `commons-base`; all application modules in that namespace share it. This avoids per-module Keycloak installs and simplifies cross-module SSO.
+**redis-auth isolation from application cache**: The commons chart runs two always-on Redis instances — `redis` (application cache) and `redis-auth` (session/token store). The split prevents application cache eviction policies from accidentally invalidating auth tokens. Both instances are non-optional (no `condition:` gate on either `redis` or `redis-auth`), making the split a first-class architectural guarantee rather than an optional configuration.
 
-**Branding baked into the image**: The OpenG2P Keycloak image is a Bitnami-based custom image with themes pre-baked at the image layer rather than mounted via ConfigMaps. This avoids theme-serving issues documented in Bitnami's guidance for persistent-volume-less setups.
+**Keycloak as application IdP, not cluster IdP**: Keycloak manages OpenG2P application users and service accounts. It is not wired to cluster management (Rancher/kubectl). This scoping limits blast radius if Keycloak is misconfigured or compromised; cluster access credentials remain independent.
 
-**Public PKCE clients for SPAs**: Browser-hosted admin UIs are registered as public PKCE clients (RFC 8252/7636). They rely on PKCE as the authorization code binding mechanism instead of a client secret. Server-side services use confidential clients with secrets materialised by `keycloak-init` with `resource-policy: keep`.
+**Advanced security via Keycloak configuration only**: Password strength policies, brute-force account lockout, and OTP-based MFA are available through the Keycloak admin UI (documented in [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security]]) but not enforced by any platform-layer application code. All security hardening in this area is a deployment-time operator decision.
 
-**Advanced security is opt-in**: MFA (OTP), brute-force lockout, and password complexity policies are supported but require explicit operator configuration per realm. The base install does not enforce these; [[source-gitbook-deployment-deployment-guide-keycloak-keycloak-advanced-security]] documents the steps.
+**Custom Docker image bakes in themes**: The OpenG2P-branded Keycloak image (Bitnami 24.0.5 base) bakes login and admin themes into the image layer rather than mounting them via ConfigMaps at runtime. This avoids a known Keycloak caveat where ConfigMap-mounted themes can break on cache-related restarts; the tradeoff is that branding changes require a new image build rather than a ConfigMap update.
+
+**Keycloak not on the partner hot path**: Partners (data-sharing callers, G2P Bridge SPAR resolution, Consent Manager partner portal) authenticate via signed JWS rather than Keycloak tokens. This means Keycloak availability is not a dependency for disbursement processing or consent enforcement, only for staff, agent, and beneficiary user flows.
 
 ## Related concepts
 

@@ -19,8 +19,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 6a3b8523581e99aa7d2fee37e85af7563da83718585067dcc1bda64b526b8a68
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/nfs-migration-migrating-pvcs-to-a-new-nfs-server
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/nfs-migration-migrating-pvcs-to-a-new-nfs-server
 ---
 ## Origin
 

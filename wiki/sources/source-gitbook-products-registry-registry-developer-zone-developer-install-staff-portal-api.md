@@ -18,8 +18,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: b3bac7d6db088db61719bbc71ba072bb61277f1bc6174c6250da6042c4c6f739
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/developer-zone/developer-install/staff-portal-api
+  - https://docs.openg2p.org/products/registry/registry/developer-zone/developer-install/staff-portal-api
 ---
 ## Origin
 

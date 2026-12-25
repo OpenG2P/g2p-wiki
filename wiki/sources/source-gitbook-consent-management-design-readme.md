@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: ed1304bec81825d2ed5c962c2578dff10691915e179bd0c764bd1f2a36be17d3
 source_urls:
-  - 'https://docs.openg2p.org/latest/consent-management/design'
+  - https://docs.openg2p.org/platform/platform-services/consent-management/design
 ---
 ## Origin
 

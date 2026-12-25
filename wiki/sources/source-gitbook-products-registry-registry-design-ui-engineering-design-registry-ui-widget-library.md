@@ -20,8 +20,7 @@ updated: 2026-09-13T00:00:00.000Z
 confidence: high
 source_hash: 210d95c24546e87b70c4527dd38e01b3f3dd6b4b4fd46e786482c431ac3d1747
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/ui-engineering-design/registry-ui-widget-library
+  - https://docs.openg2p.org/products/registry/registry/design/ui-engineering-design/registry-ui-widget-library
 ---
 ## Origin
 

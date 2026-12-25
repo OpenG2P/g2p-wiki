@@ -19,8 +19,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 25d8bfbf19d81cd018779ced7b7f32a3f009e47ce4bd9466e62ec90972db9683
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/pulling-docker-from-private-repository-on-docker-hub
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/pulling-docker-from-private-repository-on-docker-hub
 ---
 ## Origin
 

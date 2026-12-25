@@ -5,10 +5,10 @@ url: https://github.com/OpenG2P/iam
 clone_url: https://github.com/OpenG2P/iam.git
 default_branch: develop
 sha: e2b8d0ca91367f6a6f852a16391fd744de2f1f4e
-pulled_at: '2026-12-19T03:40:40.236Z'
+pulled_at: '2026-12-25T00:35:19.208Z'
 license: Mozilla Public License 2.0
 language: Python
-pushed_at: '2026-12-15T10:40:55Z'
+pushed_at: '2026-12-23T06:30:13Z'
 file_count: 20
 files:
   - LICENSE

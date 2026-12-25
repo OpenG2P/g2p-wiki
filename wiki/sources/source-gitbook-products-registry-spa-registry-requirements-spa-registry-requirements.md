@@ -20,8 +20,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 628e8a809af68bb0e3f2085375feed0d619cd291a8ace36e224e48810e0fa556
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/spa-registry/requirements/spa-registry-requirements
+  - https://docs.openg2p.org/products/registry/spa-registry/spa-registry-requirements
 ---
 ## Origin
 

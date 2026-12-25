@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: f8e1fb339a636bef20d1cdfa81048e5cd4e507b5e5e21837667325dbc15d9e5a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/reporting-and-analytics/map-drill-down
+  - https://docs.openg2p.org/platform/platform-services/reporting-and-analytics/map-drill-down
 ---
 ## Origin
 

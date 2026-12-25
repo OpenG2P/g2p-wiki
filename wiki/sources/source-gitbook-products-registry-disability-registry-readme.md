@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 266a4a20ccef2679455da416071039ec6827bb7e9a12e5f938b15a1ecea2f946
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/disability-registry'
+  - https://docs.openg2p.org/products/registry/disability-registry
 ---
 ## Origin
 
@@ -40,7 +40,7 @@ The OpenG2P Disability Registry is a country-agnostic administrative system for 
 - Nothing in the registry names a country, administrative level, or national programme; geography and code lists come from an environment-specific Master Data Service.
 - Communication needs are multi-valued (not single-choice) because co-occurring needs (e.g. tactile signing and large print for a deafblind person) are the norm.
 - Legal capacity follows UNCRPD Article 12; at most one legal guardian and one primary caregiver are enforced.
-- The source code is at `github.com/OpenG2P/disability-registry`.
+- The source code is at [`github.com/OpenG2P/disability-registry`](https://github.com/OpenG2P/disability-registry).
 
 ## Terminology introduced
 
@@ -70,4 +70,4 @@ The OpenG2P Disability Registry is a country-agnostic administrative system for 
 - The triage score's explicit non-eligibility status is a business-rule nuance worth surfacing in both the entity page and any concept page about eligibility.
 - DO.DR.05 (`DisabilitySupport`) being a grouping-only object with no backing table is a non-obvious implementation detail that entity synthesis should capture.
 - The "country pack" mechanism for geography and code lists overlaps with how the base Registry Platform handles localisation; synthesis should check whether this is a disability-registry-specific concept or a platform-wide one and avoid duplicating it.
-- The source does not describe the API surface or deployment shape; those details need to come from the repository itself (`github.com/OpenG2P/disability-registry`).
+- The source does not describe the API surface or deployment shape; those details need to come from the repository itself ([`github.com/OpenG2P/disability-registry`](https://github.com/OpenG2P/disability-registry)).

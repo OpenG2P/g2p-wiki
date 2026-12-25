@@ -16,7 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 255ea0d1a248d99fee4bdbd74786773397e67401b228ba428918860a2aca8d84
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/versions/alpha'
+  - https://docs.openg2p.org/products/open-agri-stack/versions/alpha
 ---
 ## Origin
 
@@ -43,7 +43,7 @@ OpenAgriStack (OAS) Alpha was released on 2 November 2026 as the first version o
 
 - **OpenAgriStack (OAS)** — the OpenG2P agricultural data-exchange platform; this document describes its first Alpha release.
 - **The Exchange** — the central hub component of OAS, hosting the Composite, Partner Management, and Consent Manager.
-- **Composite** — the OAS orchestration module, deployed to The Exchange; source at `OpenG2P/open-agri-stack`.
+- **Composite** — the OAS orchestration module, deployed to The Exchange; source at [`OpenG2P/open-agri-stack`](https://github.com/OpenG2P/open-agri-stack).
 - **Commons Services** (`openg2p-commons-services`) — the chart that installs and pins the versions of shared services (Consent Manager, Partner Management, IAM, AWE, etc.).
 - **loan-profile** — the single reference use case shipped in Alpha; a partner-facing use case consuming farmer data.
 - **AWE (Approval Workflow Engine)** — handles approval workflows for registries.
@@ -55,18 +55,18 @@ OpenAgriStack (OAS) Alpha was released on 2 November 2026 as the first version o
 
 - OpenAgriStack architecture overview (referenced as `../architecture/README.md`)
 - OpenAgriStack deployment testing guide (referenced as `../deployment/testing.md`)
-- OpenG2P Commons module (`OpenG2P/commons`)
-- Partner Management module (`OpenG2P/partner-management`)
-- Consent Manager module (`OpenG2P/consent-manager`)
-- Farmer Registry (`OpenG2P/farmer-registry`)
-- Crop Sown Registry (`OpenG2P/crop-sown-registry`)
-- Livestock Registry (`OpenG2P/live-stock-registry`)
-- Master Data Service (`OpenG2P/master-data-service`)
-- Audit Manager (`OpenG2P/audit-manager`)
-- IAM module (`OpenG2P/iam`)
-- Approval Workflow Engine (`OpenG2P/awe`)
-- keycloak-init (`OpenG2P/keycloak-init`)
-- Mock Identity System (`OpenG2P/mock-id-system`)
+- OpenG2P Commons module ([`OpenG2P/commons`](https://github.com/OpenG2P/commons))
+- Partner Management module ([`OpenG2P/partner-management`](https://github.com/OpenG2P/partner-management))
+- Consent Manager module ([`OpenG2P/consent-manager`](https://github.com/OpenG2P/consent-manager))
+- Farmer Registry ([`OpenG2P/farmer-registry`](https://github.com/OpenG2P/farmer-registry))
+- Crop Sown Registry ([`OpenG2P/crop-sown-registry`](https://github.com/OpenG2P/crop-sown-registry))
+- Livestock Registry ([`OpenG2P/live-stock-registry`](https://github.com/OpenG2P/live-stock-registry))
+- Master Data Service ([`OpenG2P/master-data-service`](https://github.com/OpenG2P/master-data-service))
+- Audit Manager ([`OpenG2P/audit-manager`](https://github.com/OpenG2P/audit-manager))
+- IAM module ([`OpenG2P/iam`](https://github.com/OpenG2P/iam))
+- Approval Workflow Engine ([`OpenG2P/awe`](https://github.com/OpenG2P/awe))
+- keycloak-init ([`OpenG2P/keycloak-init`](https://github.com/OpenG2P/keycloak-init))
+- Mock Identity System ([`OpenG2P/mock-id-system`](https://github.com/OpenG2P/mock-id-system))
 - eSignet (`mosip/esignet`)
 - OpenG2P versions/changelog index at `openg2p.github.io/versions/index.html`
 - MPL-2.0 licence file (referenced as `../../license.md`)

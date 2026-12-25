@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 23bc854585c2d7c9308dd3b0a02b03056795e5698e0f752e08b1ae6a094c4a17
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/registries/adding-a-registry'
+  - https://docs.openg2p.org/products/open-agri-stack/registries/adding-a-registry
 ---
 ## Origin
 

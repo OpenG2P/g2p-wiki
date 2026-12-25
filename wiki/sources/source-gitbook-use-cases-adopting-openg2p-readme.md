@@ -18,7 +18,7 @@ updated: 2026-09-13T00:00:00.000Z
 confidence: high
 source_hash: f87462c94067b5be5acc05da0d76f366d762944fc267f093e6db36f693a1e933
 source_urls:
-  - 'https://docs.openg2p.org/latest/use-cases/adopting-openg2p'
+  - https://docs.openg2p.org/resources/use-cases/adopting-openg2p
 ---
 ## Origin
 

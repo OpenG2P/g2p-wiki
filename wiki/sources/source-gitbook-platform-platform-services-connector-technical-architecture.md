@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 0efc45525ffbf0e0a08c650c8d5a636b68bb1ddea7de6c00ae854cf5c6d7cd0a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/connector/technical-architecture
+  - https://docs.openg2p.org/platform/platform-services/connector/technical-architecture
 ---
 ## Origin
 

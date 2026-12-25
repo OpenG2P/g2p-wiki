@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 27cff0104c26768e6dc1830084f6968dad47e6c38f311be9fd5509eb116d66c9
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/identity-and-access-management/authentication-flow
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/authentication-flow
 ---
 ## Origin
 

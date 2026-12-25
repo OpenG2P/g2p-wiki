@@ -22,8 +22,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: d83d878ff818945bdd4467548ed7f84c36ac2a86d7944fad1d15a63db0c6e41a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/privacy-and-security/security-audits/security-audit-2025-march
+  - https://docs.openg2p.org/platform/platform-services/privacy-and-security/security-audits/security-audit-2025-march
 ---
 ## Origin
 

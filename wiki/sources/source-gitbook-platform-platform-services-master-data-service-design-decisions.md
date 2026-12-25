@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: df4c617133ee19f5ff3e036b5ad2a9b04f3c0aecde51cdb0f474532ffa1ef6fa
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/master-data-service/design-decisions
+  - https://docs.openg2p.org/platform/platform-services/master-data-service/design-decisions
 ---
 ## Origin
 

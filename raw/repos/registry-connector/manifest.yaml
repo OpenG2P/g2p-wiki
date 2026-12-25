@@ -4,11 +4,11 @@ description: Connector for fetching and publishing data from external systems to
 url: https://github.com/OpenG2P/registry-connector
 clone_url: https://github.com/OpenG2P/registry-connector.git
 default_branch: develop
-sha: 38332e8e5320d4651e511a123997018157d194be
-pulled_at: '2026-12-19T03:40:59.162Z'
+sha: 8f4eb9722b9b3c6351371822458241092f51214e
+pulled_at: '2026-12-25T00:35:33.074Z'
 license: null
 language: Python
-pushed_at: '2026-12-16T19:41:44Z'
+pushed_at: '2026-12-22T05:29:37Z'
 file_count: 7
 files:
   - README.md

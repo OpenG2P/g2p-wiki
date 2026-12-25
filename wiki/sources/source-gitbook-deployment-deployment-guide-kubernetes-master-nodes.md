@@ -18,8 +18,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: b23e91ac0791e458b596de9a3754350c527358c5939cc539874f5ef20e7969eb
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/deployment/deployment-guide/kubernetes-master-nodes
+  - https://docs.openg2p.org/operations/deployment/deployment-guide/kubernetes-master-nodes
 ---
 ## Origin
 

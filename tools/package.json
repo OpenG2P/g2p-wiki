@@ -16,6 +16,8 @@
     "synthesise:cross": "tsx src/cli.ts synthesise cross",
     "mirror:playbooks": "tsx src/cli.ts mirror playbooks",
     "discover:gdrive": "tsx src/cli.ts discover gdrive",
+    "ingest:docs-urls": "tsx src/cli.ts ingest docs-urls",
+    "link:pages": "tsx src/cli.ts link-pages",
     "index": "tsx src/cli.ts index",
     "lint": "tsx src/cli.ts lint",
     "usage": "tsx src/cli.ts usage",

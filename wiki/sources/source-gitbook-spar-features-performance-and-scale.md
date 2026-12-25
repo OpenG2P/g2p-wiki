@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 4db30263da91e27831e5288613b4f6bdd4c664c265e69087c3e72d97cb4a5f46
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/features/performance-and-scale'
+  - https://docs.openg2p.org/products/spar/features/performance-and-scale
 ---
 ## Origin
 

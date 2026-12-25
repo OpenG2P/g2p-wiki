@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: cda2249a85f4b00bc24c289e7b9c44ea1914a1b8ded11230a66aea706ca62031
 source_urls:
-  - 'https://docs.openg2p.org/latest/platform/platform-services/notifications'
+  - https://docs.openg2p.org/platform/platform-services/notifications
 ---
 ## Origin
 
@@ -25,7 +25,7 @@ GitBook documentation page at `gitbook/platform/platform-services/notifications/
 
 ## Summary
 
-OpenG2P's notification system comprises three parts: a **Connector** library that product services use to emit business events, a **Notification Provider** (default: self-hosted Novu) that runs notification workflows with channel orchestration (email, SMS) and an in-app inbox, and a **Client** library that UI components use to display the in-app inbox. Both the Connector and Client live in the `OpenG2P/notifications` GitHub repository. The Connector maps event keys to Novu workflow IDs and calls `send` or `send_bulk`; failed sends are logged and swallowed so that the originating business operation (change request, intake submission, export, approval) still succeeds. An allow-list environment variable `NOTIFICATION_WORKFLOWS` gates which events are forwarded, and `NOTIFICATION_ENABLED=false` disables all sends.
+OpenG2P's notification system comprises three parts: a **Connector** library that product services use to emit business events, a **Notification Provider** (default: self-hosted Novu) that runs notification workflows with channel orchestration (email, SMS) and an in-app inbox, and a **Client** library that UI components use to display the in-app inbox. Both the Connector and Client live in the [`OpenG2P/notifications`](https://github.com/OpenG2P/notifications) GitHub repository. The Connector maps event keys to Novu workflow IDs and calls `send` or `send_bulk`; failed sends are logged and swallowed so that the originating business operation (change request, intake submission, export, approval) still succeeds. An allow-list environment variable `NOTIFICATION_WORKFLOWS` gates which events are forwarded, and `NOTIFICATION_ENABLED=false` disables all sends.
 
 ## Key claims
 
@@ -40,8 +40,8 @@ OpenG2P's notification system comprises three parts: a **Connector** library tha
 
 ## Terminology introduced
 
-- **Connector** — the `connector/` library in `OpenG2P/notifications`; used by a service to send a notification by mapping event keys to provider workflow IDs.
-- **Client** — the `client/` library (`@openg2p/notification`) in the same repository; used by a UI to show the in-app inbox and open a live socket.
+- **Connector** — the [`connector/`](https://github.com/OpenG2P/notifications/tree/develop/connector) library in [`OpenG2P/notifications`](https://github.com/OpenG2P/notifications); used by a service to send a notification by mapping event keys to provider workflow IDs.
+- **Client** — the [`client/`](https://github.com/OpenG2P/notifications/tree/develop/client) library (`@openg2p/notification`) in the same repository; used by a UI to show the in-app inbox and open a live socket.
 - **Notification Provider** — the component that runs notification workflows, handles channel orchestration (email, SMS), retries, and maintains in-app inbox state. Novu is the default.
 - **Novu** — the default self-hosted notification provider for OpenG2P.
 - **NOTIFICATION_WORKFLOWS** — environment variable that serves as the allow-list mapping event keys to provider workflow IDs.

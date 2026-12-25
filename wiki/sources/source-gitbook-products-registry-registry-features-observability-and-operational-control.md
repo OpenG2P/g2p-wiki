@@ -17,8 +17,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: medium
 source_hash: 38c069b43e85e92af5171d920b60b89af35cb339d3b08756e36e2c0d2c96ad72
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/features/observability-and-operational-control
+  - https://docs.openg2p.org/products/registry/registry/features/observability-and-operational-control
 ---
 ## Origin
 

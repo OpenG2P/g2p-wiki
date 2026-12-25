@@ -20,8 +20,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 8ecaae79005fd62a85865c19bb59c3a1d2fa3a7e2fa54682b81858a9ee1fad77
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/developer-zone/tech-guides/summary-view/eligibility-summary-view
+  - https://docs.openg2p.org/products/pbms/developer-zone/tech-guides/summary-view/eligibility-summary-view
 ---
 ## Origin
 

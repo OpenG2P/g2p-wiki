@@ -17,7 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: 0a606eb6a3b6d32da3ed5390dbd740adbbb4fba9290c8d5a5f03161a6672e2fe
 source_urls:
-  - 'https://docs.openg2p.org/latest/g2p-bridge/features/scaling-for-high-volumes'
+  - https://docs.openg2p.org/products/g2p-bridge/features/scaling-for-high-volumes
 ---
 ## Origin
 

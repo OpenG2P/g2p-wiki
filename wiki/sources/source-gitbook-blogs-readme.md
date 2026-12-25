@@ -14,7 +14,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: low
 source_hash: 7ab4f7baf10bafd3968e0fc9ac6ae1e0a16dcf210fd30ff8e3c0ea4941201a70
 source_urls:
-  - 'https://docs.openg2p.org/latest/blogs'
+  - https://docs.openg2p.org/resources/blogs
 ---
 ## Origin
 

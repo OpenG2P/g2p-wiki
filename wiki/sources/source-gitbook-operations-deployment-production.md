@@ -23,7 +23,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 8ee9c4adebfeca1a2cdc66814ebdab84c38bedd30015071fe31d49c499c09ab6
 source_urls:
-  - 'https://docs.openg2p.org/latest/operations/deployment/production'
+  - https://docs.openg2p.org/operations/deployment/infrastructure-setup/production
 ---
 ## Origin
 

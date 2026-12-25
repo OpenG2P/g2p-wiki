@@ -14,7 +14,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: low
 source_hash: f13bc8f7d73f8ea5d5fffe56effaf7f973c68612d6b8a008cad8d0c3849af8af
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/user-guides'
+  - https://docs.openg2p.org/products/spar/user-guides
 ---
 ## Origin
 

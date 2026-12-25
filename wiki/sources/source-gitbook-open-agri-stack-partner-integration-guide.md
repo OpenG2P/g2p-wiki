@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 0cd167a17ea51963a6ec80d26163b9e9c033e3060e060299f60f1a192a5ec7c0
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/partner-integration-guide'
+  - https://docs.openg2p.org/products/open-agri-stack/partner-integration-guide
 ---
 ## Origin
 
@@ -72,7 +72,7 @@ The guide describes an end-to-end integration pattern for external partners cons
 - Livestock Registry — optional source in `loan-profile`.
 - DCI (Data and Credential Interoperability) — the envelope and search protocol used for all registry calls.
 - Partner Consent Portal — UI for recording CM-held farmer consents.
-- `scripts/test_install.py` in the `open-agri-stack` GitHub repo — a working Python reference implementation for `make_consent`, `build_query`, and `verify_response`.
+- [`scripts/test_install.py`](https://github.com/openg2p/open-agri-stack/blob/develop/scripts/test_install.py) in the `open-agri-stack` GitHub repo — a working Python reference implementation for `make_consent`, `build_query`, and `verify_response`.
 
 ## Notes for synthesis
 

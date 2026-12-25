@@ -17,7 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 76247b8b47c6156f5ea66f457c7a46cb156e658b3161015f720e632c65ac1ca1
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/roadmap/generic-exchange'
+  - https://docs.openg2p.org/products/open-agri-stack/roadmap/generic-exchange
 ---
 ## Origin
 

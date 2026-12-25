@@ -17,8 +17,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 86c7dae9fe63abd482e525f46bfe2d1bec3ca70613ec1731ef8711c8fbc6a855
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/performance-benchmarks/staff-api
+  - https://docs.openg2p.org/products/registry/registry/performance-benchmarks/staff-api
 ---
 ## Origin
 

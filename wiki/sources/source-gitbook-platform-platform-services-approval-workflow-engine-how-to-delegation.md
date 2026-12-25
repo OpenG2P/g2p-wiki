@@ -18,8 +18,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 090e2ea29d6cfaf8d14ca7bc846dadac8fcd3868fdf30c2708d4688141dca74e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/how-to/delegation
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/how-to/delegation
 ---
 ## Origin
 

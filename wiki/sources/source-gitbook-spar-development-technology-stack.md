@@ -18,7 +18,7 @@ updated: 2026-07-20T00:00:00.000Z
 confidence: high
 source_hash: cbf75d8eaf91f88e5a340202014175f713cea7e7487fd5af237ca07baf23e5c6
 source_urls:
-  - 'https://docs.openg2p.org/latest/spar/development/technology-stack'
+  - https://docs.openg2p.org/products/spar/development/technology-stack
 ---
 ## Origin
 

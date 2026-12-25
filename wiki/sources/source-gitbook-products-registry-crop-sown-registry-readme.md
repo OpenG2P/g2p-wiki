@@ -11,85 +11,82 @@ tags:
   - registry
   - openagristack
   - dci
-  - odk
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - activity-register
+created: 2026-12-25T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 confidence: high
-source_hash: 51c45bac4ea119eecbdc40378aca560eb78b7f4a14de7c590b8c8dded4b20efa
+source_hash: 2f76ea5ce27609921f939551647f67db6851320d0a82d5c4754ea3d3e4925e27
 source_urls:
-  - 'https://docs.openg2p.org/latest/products/registry/crop-sown-registry'
+  - 'https://docs.openg2p.org/products/registry/crop-sown-registry'
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/crop-sown-registry/README.md`, sourced from the OpenG2P documentation repo; corresponds to the GitHub repository at `github.com/OpenG2P/crop-sown-registry`.
+GitBook documentation page at `gitbook/products/registry/crop-sown-registry/README.md`, sourced from the OpenG2P documentation repo. The product source code is at github.com/OpenG2P/crop-sown-registry.
 
 ## Summary
 
-The Crop Sown Registry (CSR) is an OpenG2P product that records crop-level events — plan, land preparation, sowing, field observations, pests, damage, and harvest — for each farmer-plot-season combination. It is built as a thin extension of the OpenG2P Registry Platform, adding only the crop domain on top of the platform's activity-register and entity-register infrastructure. The registry derives four outputs from its activity stream: crop season status, farmer season summary, area and yield indicators, and two Superset reporting views. Data enters through the staff portal, a signed partner API, or ODK Central. Partners and downstream programmes (banks, insurers, subsidy systems) can search crop seasons and season summaries over the DCI protocol with consent enforcement. Within OpenAgriStack the CSR is the crop department's registry, read alongside the Farmer Registry by the OAS Composite.
+The OpenG2P Crop Sown Registry (CSR) is a domain-specific extension layered on top of the OpenG2P Registry Platform. It records the lifecycle of a crop on a plot within a season — from planning through land preparation, sowing, field observations, pest and damage reports, through to harvest — using an append-only activity register. The registry derives four computed outputs from these activities: a per-crop-season status, a per-farmer seasonal summary, area/yield indicators, and reporting SQL views. Partners and downstream programmes (banks, insurers, subsidy systems) access data via DCI-protocol search with consent enforcement. It ships with an Ethiopian configuration (calendar, seasons, administrative levels, crop lists) but all country-specific settings are customisable via a country pack.
 
 ## Key claims
 
-- A crop season is identified by four values: `<plot ID>|<crop year>|<season>|<crop>`; intercropping means two crop seasons on the same plot.
-- The CSR uses an activity register (append-only; mistakes corrected by new entries, never overwrites) for the `CropSown` register, and a standard entity register for the `Cluster` register.
-- Eight activity types are defined: Crop planned, Land prepared, Sown, Joined a cluster, Growth observed, Pest/disease/weed reported, Crop damage reported, Harvested; Sown and Harvested require supervisor verification.
-- Activity field definitions follow the FAO World Programme for the Census of Agriculture 2020 crop module and Ethiopia's CSA Agricultural Sample Survey.
-- All coded fields (crop, season, variety, fertiliser, pest, etc.) are validated against Master Data at entry time; the registry keeps no lists of its own.
-- Plausibility warnings exist for area, yield, and quantity anomalies, but never block entry.
-- The farmer season summary is recomputed within ~20 seconds of any change and becomes **final** only when an administrator locks the period.
-- DCI search supports three record types: `CropActivity`, `CropSeason`, and `ActivityAggregate` (season summary with `is_final` flag).
-- An allow-listed partner can search season summaries across all farmers (batch mode), not only by individual farmer ID.
-- The CSR and Farmer Registry share identifiers (farmer ID, plot ID) but not code or databases; the CSR checks ID format only and never looks up IDs in the Farmer Registry.
-- Farmer and plot IDs must match a format (letters, digits, dashes, 3–64 characters); unknown IDs are accepted.
-- The CSR is packaged as four Docker images, each a `FROM` of the matching platform image plus the `crop-sown-extension` package: `staff-api`, `partner-api`, `celery`, `db-seed`.
-- The staff portal UI (`staff-ui`) is the platform UI with registry-specific overrides using the platform's UI extendability mechanism.
-- Two Superset dashboards ship out of the box: "Crop Area, Production and Yield" and "Season Progress and Crop Health"; both are importable at install time and use a reporting connection named after the release to support multiple installs on one Superset.
-- Reporting views (`csr_rpt_crop_season`, `csr_rpt_crop_performance_region/zone/woreda`) bypass data policies; they should be restricted to roles that may see all locations.
-- ODK Central integration (via `crop_sowing` form, pulled every 5 minutes) is off by default.
-- The CSR can run standalone without the Farmer Registry; it requires commons-services: Master Data (agriculture domain), Keycloak, AWE (for clusters), Partner Management, and Consent Manager.
-- Insights maps on reporting views are planned for OpenAgriStack 1.1.0 but not yet built.
+- CSR is a **thin extension** of the OpenG2P Registry Platform, adding only the crop domain on top of platform images using `FROM` layering.
+- It has two registers: **Crop Sown** (activity register — append-only, no functional IDs, no change requests) and **Cluster** (entity register with approval workflow via AWE).
+- A **crop season** is uniquely identified by the combination of plot ID, crop year, season, and crop; intercropping creates two crop seasons on the same plot.
+- Activities are ordered and constrained: `Sown` requires a plan (warning only); `Harvested` requires a **verified** sowing; a once-only activity that was rejected must be corrected or voided before a new one of the same type is accepted.
+- Verification of sowings and harvests is a supervisor responsibility; unverified sowings generate warnings on downstream activities but do not block them.
+- The registry cross-references the Farmer Registry by **format check only** — it validates that farmer ID and plot ID match the expected format but does not look them up, because the Farmer Registry may run on a separate installation.
+- Season summaries are recomputed within ~20 seconds of any change (including corrections), and become **final** only when an administrator locks the period — programmes paying on seasonal figures should read final summaries.
+- DCI search supports three record types: `CropActivity` (raw activities with verification status), `CropSeason` (current crop season state), `ActivityAggregate` (farmer's season summaries with `is_final` flag).
+- An allow-listed partner can search season summaries **across all farmers** for a given season (e.g. for a subsidy run), not just by individual farmer ID.
+- Plausibility warnings are non-blocking; they flag entries for review but never prevent submission.
+- All coded fields (crop, season, variety, fertiliser, pest, damage cause, etc.) are validated against **Master Data** at entry time; the registry keeps no lists of its own.
+- The CSR ships four Docker images (staff-api, partner-api, celery, db-seed) each built as a `FROM` of the matching platform image plus the `crop-sown-extension` package.
+- Two Superset dashboards are included out of the box: "Crop Area, Production and Yield" and "Season Progress and Crop Health"; they operate on SQL views and bypass the registry's data policies.
+- The ODK Central integration (pulls `crop_sowing` form submissions every five minutes as Sown activities) is **off by default**.
+- Activity fields follow the FAO World Programme for the Census of Agriculture 2020 crop module and Ethiopia's CSA Agricultural Sample Survey.
+- A correction to a plan or sowing that changes the district moves the entire crop season to the new district.
 
 ## Terminology introduced
 
-- **Crop Sown Registry (CSR)** — the OpenG2P product for recording crop-level seasonal events per farmer-plot.
-- **Crop season** — one crop on one plot in one season, identified by `<plot ID>|<crop year>|<season>|<crop>`.
-- **Activity register** — an append-only register type where entries are never overwritten; corrections are new entries.
-- **Crop season status** — the derived, up-to-date state of a crop season computed from all its activities.
-- **Farmer season summary** — an aggregated view across all a farmer's plots and crops for one season.
-- **Final (season summary)** — a season summary locked by an administrator; downstream programmes should read final summaries before making payments.
-- **Cluster** — a group of smallholders farming one crop together in a district; registered via entity register with its own intake and change-request flow.
-- **Programme Cluster Code** — the cluster programme's own identifier (e.g. `CL-ET0406-001`), distinct from the generated Cluster ID (e.g. `CL-4729318560`).
-- **Plausibility warnings** — non-blocking flags raised when activity data falls outside configured thresholds.
-- **Master Data** — the country-pack-managed reference lists for all coded fields; CSR has none of its own.
-- **CropActivity / CropSeason / ActivityAggregate** — the three DCI `reg_record_type` values supported by the CSR's DCI search endpoint.
-- **`is_final`** — a flag on `ActivityAggregate` responses indicating the season summary has been locked.
-- **crop-sown-extension** — the Python package containing the CSR's domain additions, layered on top of the Registry Platform images.
-- **OpenAgriStack (OAS)** — the OpenG2P agricultural sector stack; the CSR is the crop department's registry within it.
-- **OAS Composite** — the OpenAgriStack component that reads CSR and Farmer Registry data together.
+- **Crop season** — one crop, on one plot, in one season; the atomic unit of the registry, identified by `<plot ID>|<crop year>|<season>|<crop>`.
+- **Activity register** — an append-only register where entries are never overwritten; a mistake is corrected by adding a new correction entry.
+- **Plausibility warning** — a non-blocking flag on an activity that falls outside configured plausibility thresholds (e.g. area sown > 1.5× area planned).
+- **Cluster** — a production cluster: a named group of smallholders farming one crop together in a district, maintained as an entity register.
+- **Final (summary)** — a season summary is marked final when an administrator locks the period; programmes should rely only on final summaries for payments.
+- **Country pack** — the country-specific configuration bundle (calendar, seasons, administrative hierarchy, crop lists, etc.); ETH (Ethiopia) ships with the product.
+- **Programme Cluster Code** — the cluster-programme's own identifier for a cluster (distinct from the system-generated Cluster ID).
+- **DCI record types** — `CropActivity`, `CropSeason`, `ActivityAggregate` — the three data shapes the CSR exposes via DCI search.
+- **Meher / Belg / Irrigation** — the three crop seasons in the shipped Ethiopian configuration, each with defined calendar windows.
+- **CSR** — abbreviation for Crop Sown Registry used throughout the product documentation.
 
 ## Cross-references
 
-- OpenG2P Registry Platform (the base product the CSR extends)
-- Farmer Registry (shares farmer IDs and plot IDs with CSR)
-- Activity Register (feature of the Registry Platform, the register type CSR uses for `CropSown`)
-- Cluster register (entity register within CSR)
-- Partner API / Partner Management (used for signed partner data submission and DCI search)
-- Consent Manager (enforces consent on DCI searches, holds consent on behalf of farmers)
-- ODK Central (optional field data collection integration)
-- Apache Superset (analytics and dashboard layer consuming CSR reporting views)
-- Approval Workflow Engine (AWE) (used for Cluster registration and change requests)
-- Master Data (country pack providing all coded field lists)
-- OpenAgriStack (OAS) and OAS Composite (consumers of CSR data)
-- DCI (Digital Convergence Initiative) search protocol
-- Keycloak (IAM)
-- FAO World Programme for the Census of Agriculture 2020 (data field standard)
-- Ethiopia's CSA Agricultural Sample Survey (data field standard)
-- OpenAgriStack 1.1.0 roadmap (planned Insights maps feature)
+- OpenG2P Registry Platform — the base layer CSR extends
+- Farmer Registry — provides farmer IDs and plot IDs (land record IDs) used as references in CSR
+- OpenAgriStack (OAS) — the broader agricultural stack in which CSR acts as the crop department's registry
+- OAS Composite — reads CSR crop seasons and season summaries with OAS Exchange consent tokens
+- Partner Management — partner allow-listing for DCI search access
+- Consent Manager — holds farmer consents; CSR delegates consent lookup to it for DCI searches
+- Approval Workflow Engine (AWE) — used for Cluster registration and change requests
+- Master Data — external service providing all coded lists (crops, seasons, varieties, pests, etc.) under the agriculture domain
+- Keycloak — IAM provider
+- ODK Central — optional field data collection integration for sowing submissions
+- Apache Superset — reporting and dashboard service; CSR ships a dashboard bundle
+- DCI (Data and Credential Interoperability) search protocol — the partner-facing search interface
+- OpenAgriStack Registries documentation — describes CSR's role within OAS
 
 ## Notes for synthesis
 
-- The "not built yet" note on Insights maps is an explicit gap: the reporting views exist in the database, but the UI map layer targeting OpenAgriStack 1.1.0 is undelivered as of the document's writing date.
-- The CSR's claim that it "checks ID format only and never looks up" farmer/plot IDs is a deliberate design choice for loose coupling across potentially separate installations; synthesis of an entity page should surface this as a constraint on data integrity guarantees.
-- The shipped reference configuration is Ethiopia-specific (Ethiopian calendar, Meher/Belg/Irrigation seasons, Fayda FAN national ID, ETH country pack); synthesis should note this is configurable rather than fixed.
-- The batch DCI search (season summaries across all farmers) requires explicit operator allow-listing; this is a privileged mode not available to ordinary partners by default.
-- ODK Central integration being off by default, combined with the registry shipping only the field mapping not the form itself, is a notable deployment consideration.
-- The season summary recomputation cycle (every 20 seconds by default) means there is a brief eventual-consistency window between an activity being saved and the summary reflecting it; synthesis of a concept page on activity registers should note this.
+- The CSR is explicitly documented as requiring no Farmer Registry to run — farmer and plot IDs can be arbitrary operator-defined strings matching the format rule (letters, digits, dashes, 3–64 chars). This "format-only" validation approach is a key architectural decision worth capturing in an entity page.
+- The activity constraint system (once-only vs. repeatable, verification gating, correction/void lifecycle) is non-trivial and would warrant a state machine description in an entity page.
+- The claim that Superset dashboard views "bypass the registry's data policies" is a security-relevant note operators must be aware of; worth flagging in an entity page.
+- The page notes "Insights maps on the reporting views" are **not built yet** (planned for OpenAgriStack 1.1.0) — this is a known gap that should be reflected in any entity page to avoid overstating capabilities.
+- The two-stage approval for cluster registration via AWE is consistent with how other entity registers in the Registry Platform work, suggesting a shared pattern worth capturing in a concept page on approval workflows.
+- The season-summary recomputation timing (every 20 seconds by default, configurable) is an implementation detail relevant to latency expectations for downstream consumers.
+
+## Links in the source
+
+- [github.com/OpenG2P/crop-sown-registry](https://github.com/OpenG2P/crop-sown-registry)
+- [files/csr-dashboards.zip](https://github.com/OpenG2P/crop-sown-registry/blob/develop/helm/openg2p-crop-sown-registry/files/csr-dashboards.zip)
+- [scripts/build_dashboards.py](https://github.com/OpenG2P/crop-sown-registry/blob/develop/scripts/build_dashboards.py)
+- [scripts/activity_definitions.py](https://github.com/OpenG2P/crop-sown-registry/blob/develop/scripts/activity_definitions.py)

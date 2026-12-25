@@ -20,7 +20,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 80c43a052dd5f0e8cf235975b195f8d7a6c5899ea40627e092e01f13f36f8d4e
 source_urls:
-  - 'https://docs.openg2p.org/latest/open-agri-stack/roadmap/registry-data-sync'
+  - https://docs.openg2p.org/products/open-agri-stack/roadmap/registry-data-sync
 ---
 ## Origin
 

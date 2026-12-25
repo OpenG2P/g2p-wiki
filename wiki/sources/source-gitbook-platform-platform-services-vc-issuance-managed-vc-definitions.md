@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: f9329b64566c0df6d1041eded39a3f546fce092a9d9ff2850a4e27ec7b698a2e
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/vc-issuance/managed-vc-definitions
+  - https://docs.openg2p.org/platform/platform-services/vc-issuance/managed-vc-definitions
 ---
 ## Origin
 

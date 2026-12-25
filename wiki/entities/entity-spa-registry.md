@@ -161,12 +161,12 @@ The Helm chart owns one template: an `account-lookup-configmap.yaml` that render
 
 Seed data is off by default (`loadGeoData`, `loadSampleData`, `loadImages`, `loadTemplates` all false); demo environments opt in individually.
 
-Point at `helm/openg2p-spa-registry/Chart.yaml` for subchart version pinning and `helm/openg2p-spa-registry/values.yaml` for the full config surface.
+Point at [`helm/openg2p-spa-registry/Chart.yaml`](https://github.com/OpenG2P/spa-registry/blob/develop/helm/openg2p-spa-registry/Chart.yaml) for subchart version pinning and [`helm/openg2p-spa-registry/values.yaml`](https://github.com/OpenG2P/spa-registry/blob/develop/helm/openg2p-spa-registry/values.yaml) for the full config surface.
 
 ## Where to read deeper
 
-- `raw/repos/spa-registry/helm/openg2p-spa-registry/values.yaml` — complete env-var config surface for all five components; the definitive reference for tuning lookup/validation/penny-drop behaviour.
-- `raw/repos/spa-registry/helm/openg2p-spa-registry/Chart.yaml` — subchart version pin and dependency alias (`registry`).
-- `raw/repos/spa-registry/spa-extension/src/openg2p_registry_spa_extension/handlers/factory.py` — the full set of registered financial address types and their handler dispatch.
-- `raw/repos/spa-registry/spa-extension/src/openg2p_registry_spa_extension/handlers/base.py` — the `AddressTypeHandler` protocol; defines the contract every type must implement.
+- [`raw/repos/spa-registry/helm/openg2p-spa-registry/values.yaml`](https://github.com/OpenG2P/spa-registry/blob/develop/helm/openg2p-spa-registry/values.yaml) — complete env-var config surface for all five components; the definitive reference for tuning lookup/validation/penny-drop behaviour.
+- [`raw/repos/spa-registry/helm/openg2p-spa-registry/Chart.yaml`](https://github.com/OpenG2P/spa-registry/blob/develop/helm/openg2p-spa-registry/Chart.yaml) — subchart version pin and dependency alias (`registry`).
+- [`raw/repos/spa-registry/spa-extension/src/openg2p_registry_spa_extension/handlers/factory.py`](https://github.com/OpenG2P/spa-registry/blob/develop/spa-extension/src/openg2p_registry_spa_extension/handlers/factory.py) — the full set of registered financial address types and their handler dispatch.
+- [`raw/repos/spa-registry/spa-extension/src/openg2p_registry_spa_extension/handlers/base.py`](https://github.com/OpenG2P/spa-registry/blob/develop/spa-extension/src/openg2p_registry_spa_extension/handlers/base.py) — the `AddressTypeHandler` protocol; defines the contract every type must implement.
 - `meta_data/g2p_register_definitions.sql` and `meta_data/financial_address_seed.sql` (not included in structural extract) — seed the type catalogue and register definitions.

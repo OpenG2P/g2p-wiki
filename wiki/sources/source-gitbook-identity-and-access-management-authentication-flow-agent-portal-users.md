@@ -19,8 +19,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 6bc1fbb71bf0d14b4615d30c675ad0a9bac262931d6083ccad9467c8b56cf96d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/identity-and-access-management/authentication-flow/agent-portal-users
+  - https://docs.openg2p.org/platform/platform-services/identity-and-access-management/authentication-flow/agent-portal-users
 ---
 ## Origin
 

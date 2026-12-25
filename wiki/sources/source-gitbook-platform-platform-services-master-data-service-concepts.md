@@ -16,8 +16,7 @@ updated: 2026-12-19T00:00:00.000Z
 confidence: high
 source_hash: 93fb138ba64555d5c2938987111b70e21e03a0a810a61ef45738f005b17dc049
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/master-data-service/concepts
+  - https://docs.openg2p.org/platform/platform-services/master-data-service/concepts
 ---
 ## Origin
 

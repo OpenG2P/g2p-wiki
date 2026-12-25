@@ -16,8 +16,7 @@ updated: 2026-09-13T00:00:00.000Z
 confidence: high
 source_hash: 89a670a48f388854fbecc397c303ea67eb18e014ab8dc3ad54d0086b77be4eb0
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/products/registry/registry/design/file-attachments
+  - https://docs.openg2p.org/products/registry/registry/design/file-attachments
 ---
 ## Origin
 
@@ -31,7 +30,7 @@ Binary files (identity proofs, certificates, photos, templates, import payloads)
 
 - S3 object key (`document_store_id`) is an opaque hex UUID; the catalog primary key (`document_id`) is the identifier used on all API payloads and junction tables.
 - `DocumentBucket` enum values are the S3 bucket names; they are not runtime-configurable.
-- Upload validation (MIME type, extension, byte size) runs before the object is stored; profiles live in `file_validation_profiles.py`.
+- Upload validation (MIME type, extension, byte size) runs before the object is stored; profiles live in [`file_validation_profiles.py`](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/helpers/file_validation_profiles.py).
 - `data_import_files` bucket has no upload-time validation profile — the import pipeline owns format checking.
 - `export-files` bucket is written by the export worker, not by the upload endpoint.
 - The catalog table (`g2p_registry_documents`) does not store a display label; labels live on junction and history rows.
@@ -62,7 +61,7 @@ Binary files (identity proofs, certificates, photos, templates, import payloads)
 - Intake form subsystem (attaches `document_id` values to intake submissions)
 - Register records (store `record_image_document_id` resolved at read time)
 - S3-compatible object storage (external dependency)
-- `file_validation_profiles.py` (bucket validation profiles)
+- [`file_validation_profiles.py`](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/helpers/file_validation_profiles.py) (bucket validation profiles)
 
 ## Notes for synthesis
 
@@ -70,3 +69,11 @@ Binary files (identity proofs, certificates, photos, templates, import payloads)
 - The `export-files` bucket is written by an export worker, not by the upload endpoint — the export worker is not described in this source; its relationship to the document service is a gap.
 - "Document attachments" and "Documents" are mentioned as separate concepts (the former for how catalog ids are bound to sections; the latter for staff usage), but the linked pages are not present in this source. The synthesis pass should look for those sibling design pages.
 - The source includes a column-level description of `g2p_registry_documents` — the entity page should characterise the table's role and point at the migration file rather than reproducing these columns.
+
+## Links in the source
+
+- [DocumentHandler](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/helpers/document/document_handlers.py)
+- [get_document_handler()](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/helpers/document/document_factory.py)
+- [G2PDocumentController](https://github.com/OpenG2P/registry-platform/blob/develop/apis/openg2p-registry-staff-api/src/openg2p_registry_staff_api/controllers/g2p_document_controller.py)
+- [G2PDocumentService](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/services/g2p_document_service.py)
+- [DocumentBucket](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/enum.py)

@@ -17,8 +17,7 @@ updated: 2026-07-07T00:00:00.000Z
 confidence: high
 source_hash: 5223845cc6d34a1ca0650b5d656089b9d27f220573227c5a24bbe9ceccaee81d
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/pbms/design/enrolment-and-disbursement-cycles
+  - https://docs.openg2p.org/products/pbms/design/enrolment-and-disbursement-cycles
 ---
 ## Origin
 

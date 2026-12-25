@@ -17,8 +17,7 @@ updated: 2026-06-09T00:00:00.000Z
 confidence: high
 source_hash: 49e72ed6d8db2e5b702847a14bb3439358409fd9840ec56de90a9df7444e954a
 source_urls:
-  - >-
-    https://docs.openg2p.org/latest/platform/platform-services/approval-workflow-engine/how-to
+  - https://docs.openg2p.org/platform/platform-services/approval-workflow-engine/how-to
 ---
 ## Origin
 
