@@ -13,6 +13,14 @@ updates:
       tools:
         patterns: ["*"]
 
+  - package-ecosystem: "npm"
+    directory: "/mcp-server"
+    schedule:
+      interval: "weekly"
+    groups:
+      mcp-server:
+        patterns: ["*"]
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

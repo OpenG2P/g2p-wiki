@@ -5,14 +5,16 @@
 #
 #   docker build -f mcp-content/Dockerfile -t openg2p/openg2p-wiki-content:develop .
 
-# Search embeddings must come from the same model the server queries with, so
-# they are computed with the server image (published by g2p-advisor).
-ARG MCP_SERVER_IMAGE=openg2p/openg2p-mcp-server:develop
-FROM ${MCP_SERVER_IMAGE} AS embeddings
-USER root
+# Search embeddings, computed with the server's own code and model so that they
+# match the queries it makes.
+FROM node:22-bookworm-slim AS embeddings
+WORKDIR /app
+COPY mcp-server/package.json mcp-server/package-lock.json ./
+RUN npm ci --no-audit --no-fund && npm cache clean --force
+COPY mcp-server/tsconfig.json ./
+COPY mcp-server/src ./src
 COPY wiki /wiki/wiki
-RUN mkdir -p /out && WIKI_PATH=/wiki WIKI_EMBEDDINGS_PATH=/out/wiki-embeddings.json \
-    node_modules/.bin/tsx --conditions=react-server scripts/build-embeddings.ts
+RUN WIKI_PATH=/wiki WIKI_EMBEDDINGS_PATH=/out/wiki-embeddings.json node_modules/.bin/tsx src/build-embeddings.ts
 
 FROM busybox:1.37
 COPY wiki /content/wiki

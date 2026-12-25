@@ -33,15 +33,16 @@ import { readFileSafe, writeFileEnsured } from "../util/files.js";
 import { info, warn } from "../util/log.js";
 import { generate } from "../util/llm.js";
 import type { GapRecord, GapSink } from "./gapRecord.js";
+import { MCP_FIELD_GAPS_DIR } from "./fieldGaps.js";
 
 const GAPS_DIR = resolve(WIKI_ROOT, "elicitation", "gaps");
 const LEDGER_PATH = resolve(GAPS_DIR, "gap-records.json");
 const REPORT_PATH = resolve(GAPS_DIR, "gap-report.md");
 const ADVISOR_ROOT = process.env.ADVISOR_PATH || resolve(WIKI_ROOT, "..", "g2p-advisor");
 const PERSONA_GAPS_DIR = resolve(ADVISOR_ROOT, "data", "persona-gaps");
-/** Real-usage gaps (advisor feedback, MCP feedback/gap reports, search struggles),
- *  written by `npm run export:gaps` in the advisor. */
-const FIELD_GAPS_DIR = resolve(ADVISOR_ROOT, "data", "field-gaps");
+/** Real-usage gaps, written by `npm run export:gaps` here (MCP feedback, gap
+ *  reports, search struggles) and in the advisor (chat feedback). */
+const FIELD_GAPS_DIRS = [MCP_FIELD_GAPS_DIR, resolve(ADVISOR_ROOT, "data", "field-gaps")];
 const DOCS_EPIC = process.env.DOCS_EPIC || "Documentation";
 
 interface Args {
@@ -87,19 +88,23 @@ async function collectPersonaGaps(): Promise<GapRecord[]> {
   return out;
 }
 
-/** Producers #2-#4: real usage, exported by the advisor's `npm run export:gaps`. */
+/** Producers #2-#4: real usage, exported by `npm run export:gaps`. */
 async function collectFieldGaps(): Promise<GapRecord[]> {
+  return (await Promise.all(FIELD_GAPS_DIRS.map(collectFieldGapsFrom))).flat();
+}
+
+async function collectFieldGapsFrom(dir: string): Promise<GapRecord[]> {
   let files: string[];
   try {
-    files = (await readdir(FIELD_GAPS_DIR)).filter((f) => f.endsWith(".json"));
+    files = (await readdir(dir)).filter((f) => f.endsWith(".json"));
   } catch {
-    info(`No field-gaps dir at ${FIELD_GAPS_DIR} — run \`npm run export:gaps\` in the advisor to include real-usage gaps.`);
+    info(`No field-gaps dir at ${dir} — run \`npm run export:gaps\` to include real-usage gaps.`);
     return [];
   }
   const out: GapRecord[] = [];
   for (const f of files) {
     try {
-      const doc = JSON.parse(await readFile(resolve(FIELD_GAPS_DIR, f), "utf8")) as { gaps?: GapRecord[] };
+      const doc = JSON.parse(await readFile(resolve(dir, f), "utf8")) as { gaps?: GapRecord[] };
       if (Array.isArray(doc.gaps)) out.push(...doc.gaps);
     } catch (e) {
       warn(`  skipped ${f}: ${(e as Error).message}`);

@@ -17,6 +17,7 @@ import { elicitGuide } from "./elicit/guide.js";
 import { elicitSynthesise } from "./elicit/synthesise.js";
 import { elicitPersonaGenerate } from "./elicit/persona.js";
 import { elicitTriage } from "./elicit/triage.js";
+import { elicitFieldGaps } from "./elicit/fieldGaps.js";
 import { summariseUsage } from "./usage.js";
 import { error } from "./util/log.js";
 
@@ -28,7 +29,7 @@ Usage:
   wiki discover <gdrive>
   wiki index
   wiki link-pages                   (add exact GitHub and docs links to pages; also runs after each synthesis; no LLM)
-  wiki elicit <scan|guide|synthesise>
+  wiki elicit <scan|guide|synthesise|field-gaps|triage>
   wiki lint
   wiki usage [--runs N | --run ID]  (claude calls, tokens, API-equivalent cost per run)
   wiki backfill-related-links       (one-shot — populate source-page \`related:\` arrays via alias matching; no LLM)
@@ -115,6 +116,7 @@ async function main(): Promise<void> {
     if (sub === "synthesise" || sub === "synthesize") return await elicitSynthesise();
     if (sub === "persona-generate") return await elicitPersonaGenerate();
     if (sub === "triage") return await elicitTriage();
+    if (sub === "field-gaps") return await elicitFieldGaps();
     error(`Unknown elicit target: ${sub}`);
     console.log(USAGE);
     process.exitCode = 1;

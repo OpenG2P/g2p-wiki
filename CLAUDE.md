@@ -40,6 +40,10 @@ g2p-wiki/
 | `lessons/` | Admin-curated, anonymised. Promoted from advisor sessions; never raw. | Admin via PR |
 
 Operational state (active sessions, message logs, working_case JSON) lives in the advisor's Postgres, **not here**. This repo holds only the durable knowledge artefact.
+<!-- tools-only -->
+
+The repo also holds the MCP server that serves the wiki to AI tools: `mcp-server/` (code), `mcp-content/` (wiki content image), `helm/openg2p-mcp-server/` (chart) and `workflows/` (the guided workflows it offers). Its usage logs (`mcp-server/data/`) may hold user queries and are never committed.
+<!-- /tools-only -->
 
 ## Page conventions
 

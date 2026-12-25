@@ -32,3 +32,7 @@ __MACOSX/
 .obsidian/
 # Per-call claude CLI usage log (npm run usage)
 tools/logs/
+
+# MCP server local data: search index, call/gap/feedback logs, key hashes.
+# The logs may hold user queries, so they must never be committed.
+mcp-server/data/

@@ -1,0 +1,6 @@
+# Build context is the repo root; send only what the image needs.
+*
+!mcp-server/package.json
+!mcp-server/package-lock.json
+!mcp-server/tsconfig.json
+!mcp-server/src/**

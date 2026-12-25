@@ -3,8 +3,8 @@ name: Build & Publish
 # Thin caller: all versioning/build/publish logic lives in
 # openg2p/openg2p-packaging@v1. This file declares only what THIS repo contains.
 #
-# Publishes the wiki as a content image for the OpenG2P MCP server. The chart
-# lives in g2p-advisor, so none is published here.
+# Publishes the OpenG2P MCP server: its image, the wiki content image it serves,
+# and its Helm chart.
 
 on:
   push:
@@ -31,11 +31,23 @@ jobs:
       images: |
         [
           {
+            "name": "openg2p-mcp-server",
+            "repo": "openg2p/openg2p-mcp-server",
+            "dockerfile": "mcp-server/Dockerfile"
+          },
+          {
             "name": "openg2p-wiki-content",
             "repo": "openg2p/openg2p-wiki-content",
             "dockerfile": "mcp-content/Dockerfile"
           }
         ]
+
+      chart-path: helm/openg2p-mcp-server
+
+      # Only the server image. wiki.image stays on "develop", so that a wiki
+      # update reaches the server by a restart, without a chart upgrade.
+      chart-image-paths: |
+        [".image.tag"]
 
       packaging-ref: v1
 

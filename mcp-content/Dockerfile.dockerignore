@@ -1,5 +1,10 @@
-# Build context is the repo root; send only the content the MCP server reads.
+# Build context is the repo root; send only the content the MCP server reads and
+# the server code that computes the search embeddings.
 *
 !wiki/**
 !raw/**
 !workflows/**
+!mcp-server/package.json
+!mcp-server/package-lock.json
+!mcp-server/tsconfig.json
+!mcp-server/src/**
