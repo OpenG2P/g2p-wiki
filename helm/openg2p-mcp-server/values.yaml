@@ -167,7 +167,7 @@ keycloak-init:
     existingSecretKey: 'admin-password'
   realms:
     '{{ tpl .Values.global.keycloakRealm $ }}':
-      displayName: OpenG2P Partners
+      displayName: MCP
       # Keycloak 24+ drops user attributes that are not declared.
       userProfileAttributes:
         - name: tenant
