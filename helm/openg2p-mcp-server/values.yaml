@@ -187,6 +187,8 @@ keycloak-init:
           redirectUris:
             - 'https://claude.ai/api/mcp/auth_callback'
             - 'https://claude.com/api/mcp/auth_callback'
+            - 'https://chatgpt.com/connector_platform_oauth_redirect'
+            - 'https://chatgpt.com/connector/oauth/*'
             # Local tools (Claude Code, Cursor, VS Code) listen on a random port.
             # Keycloak ignores the port for these two hosts. Keep the "/": without
             # it, "http://localhost*" would also accept http://localhost.evil.com.
