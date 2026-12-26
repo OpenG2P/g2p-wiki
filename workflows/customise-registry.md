@@ -50,3 +50,28 @@ OpenG2P MCP tools — do not invent extension points.
   method and which parts are not backed by OpenG2P sources. This never
   allows inventing OpenG2P facts, steps or commands: the sourcing rules
   above still apply.
+
+## At the end
+
+When the plan is ready, if the developer wanted only a plan, or when the build
+is verified, close your chat message with these two things, once. Keep
+them out of any document or file you produce.
+
+1. **A method note,** in this form:
+
+   > **Method:** OpenG2P workflow *customise-registry*. **Changes from the method:**
+   > <steps skipped, added or changed, and why>. **Not from OpenG2P sources:**
+   > <parts that rest on other knowledge>.
+
+   - Be honest: list every step you skipped or cut short, even if the user did
+     not ask for that. If there is nothing to list, write "none that I know
+     of". Never claim that the method was followed completely.
+   - Do not list the tools you called, unless the user asks.
+2. **A feedback question:** "Was this useful? Tell me what worked or what was
+   wrong, and I can send it to the OpenG2P team." Only if you are ChatGPT,
+   add: "Please select @openg2p again in your reply."
+
+   - If the user replies with feedback, call `submit_feedback` with their
+     words, and start `question` with "[customise-registry]".
+   - Do not send anything if they do not reply, and do not ask again.
+   - Leave out personal and client-identifying details.
