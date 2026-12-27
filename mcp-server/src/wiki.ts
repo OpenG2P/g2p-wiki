@@ -194,6 +194,45 @@ export function searchText(body: string): string {
   return (i < 0 ? body : `${body.slice(0, i).trimEnd()}\n`).replace(CODE_LINK, "$1");
 }
 
+/** How much of a page its first embedding covers. */
+export const LEAD_CHARS = 2000;
+const SECTION_CHARS = 1800;
+
+/** The text after a page's opening, in pieces the embedding model can read
+ *  whole. Breaks at line ends; each piece starts with the heading it is under.
+ *  Takes searchText() output. */
+export function splitSections(text: string): string[] {
+  if (text.length <= LEAD_CHARS) return [];
+  const out: string[] = [];
+  let heading = "";
+  let piece = "";
+  let pos = 0;
+  const flush = (): void => {
+    if (piece.trim()) out.push(piece.trim());
+    piece = "";
+  };
+  for (const line of text.split("\n")) {
+    const end = pos + line.length + 1;
+    const isHeading = /^#{2,4} /.test(line);
+    if (isHeading) heading = line;
+    if (end > LEAD_CHARS) {
+      if (piece && (isHeading ? piece.length > SECTION_CHARS / 2 : piece.length + line.length > SECTION_CHARS)) flush();
+      if (!piece && !isHeading && heading) piece = `${heading}\n`;
+      // A single line can be longer than a piece (tables, long paragraphs).
+      for (let i = 0; i < Math.max(1, line.length); i += SECTION_CHARS) {
+        if (i > 0) {
+          flush();
+          if (heading) piece = `${heading}\n`;
+        }
+        piece += `${line.slice(i, i + SECTION_CHARS)}\n`;
+      }
+    }
+    pos = end;
+  }
+  flush();
+  return out;
+}
+
 interface Bm25Doc {
   page: WikiPage;
   tf: Map<string, number>; // weighted term frequency (title×TITLE_WEIGHT + body)
@@ -348,12 +387,24 @@ class FilesystemWikiClient implements WikiClient {
     }
 
     // ── Embedding semantic scores (optional; falls back to BM25-only) ─────
+    // A page ranks by its best-matching part: its opening (0) or a section (1…).
     const embScores = new Map<string, number>();
+    const bestPart = new Map<string, number>();
     try {
       const embIndex = await loadEmbeddingIndex();
       if (embIndex && embIndex.vectors.size > 0) {
         const qvec = await embedText(query, true);
-        for (const [slug, vec] of embIndex.vectors) embScores.set(slug, cosine(qvec, vec));
+        for (const [slug, parts] of embIndex.vectors) {
+          let best = -1;
+          parts.forEach((vec, i) => {
+            const c = cosine(qvec, vec);
+            if (c > best) {
+              best = c;
+              bestPart.set(slug, i);
+            }
+          });
+          embScores.set(slug, best);
+        }
       }
     } catch {
       // Embedding path unavailable (no index / model) — BM25 alone still works.
@@ -379,7 +430,9 @@ class FilesystemWikiClient implements WikiClient {
     for (const { slug, score } of fused.slice(0, limit)) {
       const page = cache.bySlug.get(slug);
       if (!page) continue;
-      hits.push({ slug, type: page.type, title: page.title, score, excerpt: buildExcerpt(page.body, queryTerms) });
+      const part = bestPart.get(slug) ?? 0;
+      const section = part > 0 ? splitSections(searchText(page.body))[part - 1] : undefined;
+      hits.push({ slug, type: page.type, title: page.title, score, excerpt: buildExcerpt(section ?? page.body, queryTerms) });
     }
     return hits;
   }

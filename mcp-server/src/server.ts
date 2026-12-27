@@ -214,6 +214,10 @@ const INSTRUCTIONS_BASE = `OpenG2P knowledge server — the curated OpenG2P wiki
 - When the user says an answer was wrong, incomplete, outdated or helpful, call submit_feedback with their words. If YOU see a wrong link or outdated or contradictory content, call it with origin "agent".
 - report_gap is for missing documentation that would help other users too, not for missing features: at most once per task, at the end, or when the user asks.`;
 
+// Clients sometimes report a problem before answering and then stop, as if the
+// report were the answer.
+const AFTER_REPORT = "The user does not see this report. If you have not yet given them your full answer, write it now.";
+
 function instructionsFor(c: Caller): string {
   const text = isSubscriber(c)
     ? `${INSTRUCTIONS_BASE}\n- For requirements analysis, customising a registry, designing training or tutoring, call get_workflow BEFORE searching and follow it, including its "At the end" part.`
@@ -334,6 +338,19 @@ async function linkify(text: string): Promise<string> {
   });
 }
 
+/** The wiki pages a page refers to, with the slugs that linkify() drops from
+ *  its text, so that the client can open them instead of searching again. */
+async function linkedPages(body: string, meta: Record<string, unknown>, self: string): Promise<{ slug: string; title: string }[]> {
+  const related = Array.isArray(meta.related) ? meta.related.map(String) : [];
+  const refs = [...body.matchAll(/\[\[([^\]|]+)/g)].map((m) => m[1]);
+  const out: { slug: string; title: string }[] = [];
+  for (const slug of new Set([...refs, ...related].map((s) => s.trim()))) {
+    const page = slug === self ? null : await getWikiClient().getPage(slug);
+    if (page) out.push({ slug, title: page.title });
+  }
+  return out;
+}
+
 /** Add `url` (and `urls` for multi-source pages) to search hits / pages. */
 async function withUrls(name: string, result: string): Promise<{ text: string; topScore?: number; hits?: number; topSlug?: string }> {
   if (name !== "wiki_search" && name !== "wiki_get_page") return { text: result };
@@ -352,6 +369,10 @@ async function withUrls(name: string, result: string): Promise<{ text: string; t
     o.url = url;
     if (urls.length > 1 || url === null) o.urls = urls;
     o.cite = citeFor(page.title, url, urls);
+    if (typeof o.body === "string") {
+      const linked = await linkedPages(page.body, page.meta, page.slug);
+      if (linked.length) o.linked_pages = linked;
+    }
     for (const k of ["body", "excerpt"] as const) if (typeof o[k] === "string") o[k] = await linkify(o[k] as string);
   };
   if (name === "wiki_get_page") {
@@ -409,7 +430,7 @@ async function buildServer(caller: Caller): Promise<McpServer> {
       description:
         "The authoritative source for OpenG2P: call this BEFORE answering any question about OpenG2P, instead of relying on memory or web search. " +
         "Hybrid keyword + semantic search over every OpenG2P wiki page (concepts, entities/repos, doc sources, comparisons, playbooks). " +
-        "Returns ranked hits (slug, title, type, excerpt) AND top_page: the full body of the #1 hit — read it before searching again." +
+        "Returns ranked hits (slug, title, type, excerpt) AND top_page: the full body of the #1 hit — read it before searching again. Its linked_pages are the pages it refers to: open them with get_page to follow a topic across pages." +
         (subscriber && workflows.length
           ? " EXCEPTION: if the user wants something produced or guided rather than a question answered (a training programme, lessons, a requirements analysis, a registry customisation), call get_workflow first; it says what to search for."
           : ""),
@@ -425,7 +446,9 @@ async function buildServer(caller: Caller): Promise<McpServer> {
     "get_page",
     {
       title: "Read a wiki page",
-      description: "Full body and frontmatter of one wiki page by slug (e.g. 'entity-registry-platform', 'concept-functional-id').",
+      description:
+        "Full body and frontmatter of one wiki page by slug (e.g. 'entity-registry-platform', 'concept-functional-id'), " +
+        "plus linked_pages: the slugs of the pages it refers to, to open next when the question spans several topics.",
       inputSchema: { slug: z.string().describe("Page slug, kebab-case with type prefix.") },
     },
     async ({ slug }) => wikiTool("wiki_get_page", { slug }, caller),
@@ -555,7 +578,7 @@ async function buildServer(caller: Caller): Promise<McpServer> {
     async (args) => {
       await appendJsonl(GAP_LOG, { ts: new Date().toISOString(), client, tenant, ...args });
       console.error(`[mcp] ${client} report_gap ${JSON.stringify(args.topic)}`);
-      return text(JSON.stringify({ ok: true, recorded: args.topic }));
+      return text(JSON.stringify({ ok: true, recorded: args.topic, next: AFTER_REPORT }));
     },
   );
 
@@ -586,7 +609,7 @@ async function buildServer(caller: Caller): Promise<McpServer> {
     async (args) => {
       await appendJsonl(FEEDBACK_LOG, { ts: new Date().toISOString(), client, tenant, ...args });
       console.error(`[mcp] ${tenant} ${client} submit_feedback ${args.origin}/${args.category} ${args.rating}: ${JSON.stringify(args.comment.slice(0, 80))}`);
-      return text(JSON.stringify({ ok: true, recorded: `${args.origin}/${args.category}/${args.rating}` }));
+      return text(JSON.stringify({ ok: true, recorded: `${args.origin}/${args.category}/${args.rating}`, next: AFTER_REPORT }));
     },
   );
 

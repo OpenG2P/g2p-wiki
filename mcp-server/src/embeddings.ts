@@ -64,8 +64,8 @@ export async function embedText(text: string, isQuery: boolean): Promise<number[
 export interface EmbeddingIndex {
   model: string;
   dim: number;
-  /** slug → unit vector. */
-  vectors: Map<string, number[]>;
+  /** slug → unit vectors: the page's opening, then its sections (if indexed). */
+  vectors: Map<string, number[][]>;
   /** slug → content hash the vector was built from (for staleness checks). */
   hashes: Map<string, string>;
 }
@@ -73,7 +73,7 @@ export interface EmbeddingIndex {
 interface EmbeddingFile {
   model: string;
   dim: number;
-  pages: { slug: string; hash: string; vector: number[] }[];
+  pages: { slug: string; hash: string; vector: number[]; sections?: number[][] }[];
 }
 
 /** Load the on-disk embedding index (memoised). Returns null if absent — the
@@ -83,10 +83,10 @@ export async function loadEmbeddingIndex(): Promise<EmbeddingIndex | null> {
   try {
     const raw = await readFile(embeddingsPath(), "utf8");
     const file = JSON.parse(raw) as EmbeddingFile;
-    const vectors = new Map<string, number[]>();
+    const vectors = new Map<string, number[][]>();
     const hashes = new Map<string, string>();
     for (const p of file.pages) {
-      vectors.set(p.slug, p.vector);
+      vectors.set(p.slug, [p.vector, ...(p.sections ?? [])]);
       hashes.set(p.slug, p.hash);
     }
     const index: EmbeddingIndex = { model: file.model, dim: file.dim, vectors, hashes };

@@ -1,7 +1,7 @@
 /**
  * Build the wiki embedding index for semantic search (Stage 2).
  *
- * Embeds every wiki page (title + body) with bge-small-en-v1.5 via
+ * Embeds every wiki page (its opening, then the rest in sections) with bge-small-en-v1.5 via
  * Transformers.js and writes data/wiki-embeddings.json. Incremental: pages
  * whose content hash is unchanged since the last build keep their existing
  * vector, so re-runs after a small wiki change are cheap.
@@ -18,26 +18,31 @@ import "dotenv/config";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { getAllSearchablePages, searchText } from "./wiki";
+import { getAllSearchablePages, LEAD_CHARS, searchText, splitSections } from "./wiki";
 import { embedText, embeddingsPath, EMBED_DIM, EMBED_MODEL } from "./embeddings";
 
 interface EmbeddingFile {
   model: string;
   dim: number;
   built_at: string;
-  pages: { slug: string; hash: string; vector: number[] }[];
+  // `vector` is the page's opening; `sections` the rest, in splitSections()
+  // order. Servers that predate `sections` read only `vector`.
+  pages: { slug: string; hash: string; vector: number[]; sections: number[][] }[];
 }
+
+/** Five decimals are plenty for ranking and halve the file. */
+const round = (v: number[]): number[] => v.map((x) => Math.round(x * 1e5) / 1e5);
 
 function contentHash(title: string, body: string): string {
   return createHash("sha256").update(`${title}\n${body}`).digest("hex").slice(0, 16);
 }
 
-async function loadPrior(path: string): Promise<Map<string, { hash: string; vector: number[] }>> {
-  const prior = new Map<string, { hash: string; vector: number[] }>();
+async function loadPrior(path: string): Promise<Map<string, EmbeddingFile["pages"][number]>> {
+  const prior = new Map<string, EmbeddingFile["pages"][number]>();
   try {
     const file = JSON.parse(await readFile(path, "utf8")) as EmbeddingFile;
     if (file.model === EMBED_MODEL) {
-      for (const p of file.pages) prior.set(p.slug, { hash: p.hash, vector: p.vector });
+      for (const p of file.pages) if (p.sections) prior.set(p.slug, p); // else: built before sections
     }
   } catch {
     // no prior index — build fresh
@@ -58,19 +63,21 @@ async function main(): Promise<void> {
   for (let i = 0; i < pages.length; i++) {
     const page = pages[i];
     if (!page.slug) continue;
-    // Cap body length fed to the model — bge handles ~512 tokens; the lead of
-    // a page carries its topic. Title + first ~2000 chars is plenty for recall.
+    // bge reads ~512 tokens (~2000 chars) at a time, so longer pages take
+    // several vectors: the opening, which carries the topic, then each section.
     const body = searchText(page.body);
-    const text = `${page.title}\n\n${body.slice(0, 2000)}`;
+    const text = `${page.title}\n\n${body.slice(0, LEAD_CHARS)}`;
     const hash = contentHash(page.title, body);
     const cached = prior.get(page.slug);
     if (cached && cached.hash === hash) {
-      outPages.push({ slug: page.slug, hash, vector: cached.vector });
+      outPages.push(cached);
       reused++;
       continue;
     }
-    const vector = await embedText(text, false);
-    outPages.push({ slug: page.slug, hash, vector });
+    const vector = round(await embedText(text, false));
+    const sections: number[][] = [];
+    for (const s of splitSections(body)) sections.push(round(await embedText(`${page.title}\n\n${s}`, false)));
+    outPages.push({ slug: page.slug, hash, vector, sections });
     embedded++;
     if (embedded % 25 === 0) console.error(`  embedded ${embedded} (reused ${reused}) …`);
   }

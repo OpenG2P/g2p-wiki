@@ -4,6 +4,8 @@ import { getWikiClient, type PageType } from "./wiki";
 
 const PAGE_BODY_TRUNCATE = 30_000;
 const RAW_BODY_TRUNCATE = 30_000;
+// Most pages fit whole; the few longer ones are read with wiki_get_page.
+const TOP_PAGE_TRUNCATE = 12_000;
 const GREP_MAX_HITS = 60;
 
 /** Execute one wiki tool by name. */
@@ -54,7 +56,7 @@ export async function dispatchTool(name: string, argsJson: string): Promise<stri
       if (hits.length > 0) {
         const page = await wiki.getPage(hits[0].slug);
         if (page) {
-          const CAP = 4000;
+          const CAP = TOP_PAGE_TRUNCATE;
           const body = page.body.length > CAP ? `${page.body.slice(0, CAP)}\n…[truncated — wiki_get_page for full body]` : page.body;
           top_page = { slug: page.slug, title: page.title, body };
         }
