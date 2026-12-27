@@ -48,9 +48,6 @@ export interface GrepHit {
 }
 
 export interface WikiClient {
-  /** Returns the playbook page text + frontmatter for a given product. */
-  getPlaybook(product: string): Promise<WikiPage | null>;
-
   /** Fetch a wiki page by slug. Returns null if not found. */
   getPage(slug: string): Promise<WikiPage | null>;
 
@@ -67,7 +64,7 @@ export interface WikiClient {
   grep(pattern: string, opts?: { pathPrefix?: string; maxHits?: number; contextLines?: number }): Promise<GrepHit[]>;
 
   /**
-   * Read a file from raw/ by relative path (e.g. "gitbook/products/registry/registry/use-case-implementation.md").
+   * Read a file from raw/ by relative path (e.g. "gitbook/products/registry/README.md").
    * Path-traversal protected — only files under raw/ are accessible. Returns null if not found.
    */
   readRaw(relPath: string): Promise<{ path: string; body: string } | null>;
@@ -353,12 +350,6 @@ export async function getAllSearchablePages(): Promise<WikiPage[]> {
 }
 
 class FilesystemWikiClient implements WikiClient {
-  async getPlaybook(product: string): Promise<WikiPage | null> {
-    // Convention: playbooks are mirrored as wiki/playbooks/playbook-<product>-use-case-implementation.md
-    const slug = `playbook-${product}-use-case-implementation`;
-    return this.getPage(slug);
-  }
-
   async getPage(slug: string): Promise<WikiPage | null> {
     const cache = await loadAllPages();
     return cache.bySlug.get(slug) ?? null;

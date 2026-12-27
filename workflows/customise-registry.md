@@ -23,9 +23,12 @@ OpenG2P MCP tools — do not invent extension points.
    - `get_page("entity-registry-platform")` and the entity page of the closest
      existing registry (`list_pages("entity")` → e.g. `entity-farmer-registry`)
      as a reference implementation.
-2. **Requirements.** If the developer has requirements, walk the playbook:
-   `get_playbook_phase("registry", 1)` and record answers to its discovery
-   items. Unanswered items are questions for the developer, not assumptions.
+2. **Requirements.** Read what the developer already has, then check that it
+   covers: registers and their fields, foundational and functional IDs,
+   registration channels and devices, existing data to migrate, required documents, edits and approvals,
+   agents and beneficiary portal, integrations and data feeds, credentials and
+   cards, notifications, languages, and expected scale. Anything missing is a
+   question for the developer, not an assumption. Ask only what the task needs.
 3. **Design.** Map each requirement to an extension mechanism the wiki
    documents (data model / metadata, UI configuration, workflows and
    approvals, IAM roles, master data, seeding). Show the plan and the pages it
@@ -34,8 +37,9 @@ OpenG2P MCP tools — do not invent extension points.
    implementation's layout. Keep platform code untouched; put domain changes
    where the wiki says extensions live.
 5. **Deploy and verify.** Use the deployment and testing pages
-   (`search_wiki("<registry> deployment")`, sanity-testing pages) and
-   `get_playbook_phase("registry", 2|3)` for build and sandbox steps.
+   (`search_wiki("<registry> deployment")`, sanity-testing pages) and the
+   "Building a Registry" pages (`search_wiki("building a registry")`) for the
+   build, sandbox and production steps.
 6. **Close.** End your final message with the method note and the feedback
    question from "At the end" below. The task is not finished without them.
 

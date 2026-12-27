@@ -14,7 +14,7 @@ G2P Bridge disburses payments". Teach from the OpenG2P wiki only.
 ## Tools
 
 OpenG2P knowledge comes ONLY from the OpenG2P MCP tools: `search_wiki`,
-`get_page`, `grep_wiki`, `read_source`, `get_playbook_phase`.
+`get_page`, `grep_wiki`, `read_source`.
 
 ## Method
 

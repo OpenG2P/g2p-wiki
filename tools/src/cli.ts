@@ -11,7 +11,6 @@ import { rebuildIndex } from "./rebuildIndex.js";
 import { backfillRelatedLinks } from "./backfillRelatedLinks.js";
 import { linkPages } from "./linkPages.js";
 import { discoverGdrive } from "./discoverGdrive.js";
-import { mirrorPlaybooks } from "./mirror/playbooks.js";
 import { elicitScan } from "./elicit/scan.js";
 import { elicitGuide } from "./elicit/guide.js";
 import { elicitSynthesise } from "./elicit/synthesise.js";
@@ -25,7 +24,6 @@ const USAGE = `
 Usage:
   wiki ingest <gitbook|repos|docs-urls|sites|gdrive>
   wiki synthesise <sources|entities|cross>
-  wiki mirror <playbooks>
   wiki discover <gdrive>
   wiki index
   wiki link-pages                   (add exact GitHub and docs links to pages; also runs after each synthesis; no LLM)
@@ -37,7 +35,6 @@ Usage:
 Examples:
   npx tsx src/cli.ts ingest gitbook
   npx tsx src/cli.ts ingest gdrive
-  npx tsx src/cli.ts mirror playbooks
   npx tsx src/cli.ts synthesise entities
   npx tsx src/cli.ts discover gdrive
   npx tsx src/cli.ts lint
@@ -93,14 +90,6 @@ async function main(): Promise<void> {
   if (cmd === "discover") {
     if (sub === "gdrive") return await discoverGdrive();
     error(`Unknown discover target: ${sub}`);
-    console.log(USAGE);
-    process.exitCode = 1;
-    return;
-  }
-
-  if (cmd === "mirror") {
-    if (sub === "playbooks") return await mirrorPlaybooks();
-    error(`Unknown mirror target: ${sub}`);
     console.log(USAGE);
     process.exitCode = 1;
     return;

@@ -7,7 +7,7 @@ related: []
 tags:
   - meta
 created: '2026-06-09'
-updated: '2026-12-25'
+updated: '2026-12-27'
 confidence: high
 ---
 # Wiki Index
@@ -765,4 +765,4 @@ Auto-generated catalog of every wiki page, grouped by type. Rebuild with `npm ru
 
 ## Playbooks
 
-- [[playbook-registry-use-case-implementation]] **OpenG2P Registry — Use Case Implementation** — Capture the implementer's social-protection objectives, registry structure, integration constraints, infrastructure preferences, and operational characteristics. Map the captured requirements again…
+_(none yet)_

@@ -31,10 +31,9 @@ areas:
         tacit_likely: false
         axes: [program-type, owner]
         keywords: [use case, programme, registry typology, implementing organisation]
-        expect_tags: [playbook, registry]
-        expect_slugs: [playbook-registry-use-case-implementation]
+        expect_tags: [registry]
         elicit:
-          - What questions, beyond the playbook's Phase-1 items, do you always end up asking a new client that aren't written down?
+          - What questions do you always end up asking a new client that aren't written down?
         artifacts: [a filled requirements doc from a real past engagement]
       - id: requirements-elicitation.scale-volumetrics
         question: How do current and 5-year record volumes, user counts, and traffic translate into topology and sizing?

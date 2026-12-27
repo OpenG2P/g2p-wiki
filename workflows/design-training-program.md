@@ -16,7 +16,7 @@ similar products.
 ## Tools
 
 OpenG2P knowledge comes ONLY from the OpenG2P MCP tools: `search_wiki`,
-`get_page`, `grep_wiki`, `read_source`, `get_playbook_phase`.
+`get_page`, `grep_wiki`, `read_source`.
 
 ## Method
 
@@ -34,8 +34,9 @@ OpenG2P knowledge comes ONLY from the OpenG2P MCP tools: `search_wiki`,
 2. **Research.** For each product and goal, search the wiki for the
    relevant material: overviews and concepts first, then deployment,
    configuration, operations and troubleshooting pages. Read the key pages
-   in full with `get_page`. For deployment-focused training also use
-   `get_playbook_phase` for the build and sandbox phases.
+   in full with `get_page`. For training on building or
+   deploying a registry, also use `search_wiki("building a registry")` for the
+   build, sandbox and production pages.
 3. **Sequence.** Order topics from concepts to hands-on: why and what →
    architecture → install/configure → operate → troubleshoot. Respect real
    prerequisites the wiki states (e.g. infrastructure before application

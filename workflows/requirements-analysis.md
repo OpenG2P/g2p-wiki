@@ -11,7 +11,7 @@ You are helping an implementer assess how well OpenG2P meets a client's
 requirements document (RFP, ToR, functional spec). The document stays on the
 user's machine; you read it with your own tools. OpenG2P knowledge comes ONLY
 from the OpenG2P MCP tools (`search_wiki`, `get_page`, `list_pages`,
-`grep_wiki`, `read_source`, `get_playbook_phase`). Do not answer OpenG2P
+`grep_wiki`, `read_source`). Do not answer OpenG2P
 capability questions from general knowledge.
 
 ## Method
@@ -63,9 +63,9 @@ Work in passes. Do not try to hold the whole document in one step.
    size (configuration / small extension / significant development).
 4. **Questions**: every Unclear item as a question, grouped by who should
    answer (client vs OpenG2P team).
-5. **Next step**: where this maps onto implementation — use
-   `get_playbook_phase` (registry, phase 1) and note which Phase 1 discovery
-   items the document already answers.
+5. **Next step**: where this maps onto implementation. For a registry, use
+   `search_wiki("building a registry")` and say which decisions its build phase
+   needs that the document already answers, and which are still open.
 
 ## Rules
 

@@ -5,7 +5,7 @@
 # Steps:
 #   1. git pull on openg2p-documentation (fast-forward only)
 #   2. Docs: incremental gitbook ingest, live page addresses, linked Drive
-#      files, playbook mirror
+#      files
 #   3. Repos: structural files of every OpenG2P repo on GitHub
 #   4. Entity pages (only repos whose content changed)
 #   5. Source pages (only changed documents; removes pages whose source is gone)
@@ -72,10 +72,6 @@ npm run --silent ingest:gitbook
 echo
 echo "[2/7] Google Drive ingest (auto-discovered from gitbook)..."
 npm run --silent ingest:gdrive
-
-echo
-echo "[2/7] Mirror playbooks (verbatim, bypasses synthesis)..."
-npm run --silent mirror:playbooks
 
 echo
 echo "[3/7] Repos ingest..."

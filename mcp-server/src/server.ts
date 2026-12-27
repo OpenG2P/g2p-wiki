@@ -12,8 +12,7 @@
  *
  * Exposes:
  *   tools     search_wiki, get_page, list_pages, grep_wiki, read_source,
- *             get_playbook_phase, list_workflows, get_workflow, report_gap,
- *             submit_feedback
+ *             list_workflows, get_workflow, report_gap, submit_feedback
  *   prompts   one per workflow in g2p-wiki/workflows/ (slash commands where
  *             the client supports MCP prompts)
  *   server instructions — how to use OpenG2P knowledge
@@ -38,7 +37,7 @@ import { z } from "zod";
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { dispatchTool, sliceByPhaseHeader } from "./tools";
+import { dispatchTool } from "./tools";
 import { getWikiClient } from "./wiki";
 
 const PORT = Number(process.env.MCP_PORT ?? 3333);
@@ -86,7 +85,7 @@ const jwks = KC.issuer ? createRemoteJWKSet(new URL(KC.jwksUrl || `${KC.issuer}/
  * (401 otherwise). Set MCP_PUBLIC_ACCESS=1 to re-open the keyless public tier.
  *
  * Access tiers (when the public tier is enabled).
- *   public      no key: wiki search and reading, playbooks, gap reports, feedback,
+ *   public      no key: wiki search and reading, gap reports, feedback,
  *               and the workflow *catalogue* (names only).
  *   subscriber  valid key: everything above plus workflow bodies (get_workflow)
  *               and workflow prompts (slash commands).
@@ -429,7 +428,7 @@ async function buildServer(caller: Caller): Promise<McpServer> {
       title: "Search the OpenG2P wiki",
       description:
         "The authoritative source for OpenG2P: call this BEFORE answering any question about OpenG2P, instead of relying on memory or web search. " +
-        "Hybrid keyword + semantic search over every OpenG2P wiki page (concepts, entities/repos, doc sources, comparisons, playbooks). " +
+        "Hybrid keyword + semantic search over every OpenG2P wiki page (concepts, entities/repos, doc sources, comparisons). " +
         "Returns ranked hits (slug, title, type, excerpt) AND top_page: the full body of the #1 hit — read it before searching again. Its linked_pages are the pages it refers to: open them with get_page to follow a topic across pages." +
         (subscriber && workflows.length
           ? " EXCEPTION: if the user wants something produced or guided rather than a question answered (a training programme, lessons, a requirements analysis, a registry customisation), call get_workflow first; it says what to search for."
@@ -460,8 +459,8 @@ async function buildServer(caller: Caller): Promise<McpServer> {
       title: "List wiki pages of one type",
       description:
         "Slug + title of every page of a type. entity = one per OpenG2P repo/service; concept = cross-cutting ideas; " +
-        "comparison = how a cluster fits together; source = one per documentation page; playbook; flow.",
-      inputSchema: { type: z.enum(["concept", "entity", "source", "comparison", "playbook", "flow"]) },
+        "comparison = how a cluster fits together; source = one per documentation page; flow.",
+      inputSchema: { type: z.enum(["concept", "entity", "source", "comparison", "flow"]) },
     },
     async ({ type }) => wikiTool("wiki_list_by_type", { type }, caller),
   );
@@ -493,26 +492,6 @@ async function buildServer(caller: Caller): Promise<McpServer> {
       inputSchema: { path: z.string() },
     },
     async ({ path }) => wikiTool("wiki_read_raw", { path: path.replace(/^raw\//, "") }, caller),
-  );
-
-  server.registerTool(
-    "get_playbook_phase",
-    {
-      title: "Get one phase of an implementation playbook",
-      description:
-        "The phased implementation playbook for a product (currently 'registry'): phase 1 Requirements Analysis (discovery items to answer), " +
-        "2 Build, 3 Sandbox, 4 Pilot, 5 Full Rollout.",
-      inputSchema: {
-        product: z.string().default("registry"),
-        phase: z.number().int().min(1).max(5),
-      },
-    },
-    async ({ product, phase }) => {
-      const page = await getWikiClient().getPlaybook(product);
-      await appendJsonl(CALL_LOG, { ts: new Date().toISOString(), client, tenant, tool: "get_playbook_phase", args: { product, phase } });
-      if (!page) return text(JSON.stringify({ found: false, product }), true);
-      return text(await linkify(sliceByPhaseHeader(page.body, phase)));
-    },
   );
 
   server.registerTool(

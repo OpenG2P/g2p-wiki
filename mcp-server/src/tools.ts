@@ -104,18 +104,3 @@ export async function dispatchTool(name: string, argsJson: string): Promise<stri
     return JSON.stringify({ error: `tool execution failed: ${(e as Error).message}` });
   }
 }
-
-/**
- * Slice a playbook to one phase: "## Phase N:" up to "## Phase N+1:". Falls
- * back to the full document if the phase header isn't found.
- */
-export function sliceByPhaseHeader(text: string, phase: number): string {
-  const startRe = new RegExp(`^## Phase ${phase}:`, "m");
-  const start = text.match(startRe);
-  if (!start || start.index === undefined) return text;
-  const after = text.slice(start.index);
-  const nextRe = new RegExp(`^## Phase ${phase + 1}:`, "m");
-  const next = after.match(nextRe);
-  if (!next || next.index === undefined) return after;
-  return after.slice(0, next.index);
-}

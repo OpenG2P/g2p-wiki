@@ -22,10 +22,10 @@ _(short paragraph — to be filled in once entities are populated)_
 
 _(reference the main entity pages once they exist: Social Registry, PBMS, SPAR, Identity & Access, etc.)_
 
-## Implementation playbooks
+## Implementation guides
 
-- Registry use-case implementation — see `wiki/playbooks/registry/`
+- Building a registry: [[source-gitbook-products-registry-registry-developer-zone-building-a-registry-readme]]
 
 ## How to navigate
 
-Start at `wiki/index.md` for a complete catalog. Drill into entities for a specific module, concepts for an idea, comparisons for cross-cutting analyses, and playbooks for procedural guides.
+Start at `wiki/index.md` for a complete catalog. Drill into entities for a specific module, concepts for an idea, and comparisons for cross-cutting analyses.
