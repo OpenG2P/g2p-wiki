@@ -238,7 +238,8 @@ function areaOf(g: GapRecord): string {
 }
 
 function writeReport(ledger: Map<string, GapRecord>): string {
-  const all = [...ledger.values()];
+  // Closed gaps stay in the ledger but leave the report.
+  const all = [...ledger.values()].filter((g) => g.status !== "resolved" && g.status !== "not-applicable");
   const bySink = (s: GapSink | null) => all.filter((g) => g.sink === s).sort((a, b) => b.priority - a.priority);
   const L: string[] = [];
   L.push(`# Gap triage report`, "");

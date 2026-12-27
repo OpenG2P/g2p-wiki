@@ -45,6 +45,8 @@ OpenG2P knowledge comes ONLY from the OpenG2P MCP tools: `search_wiki`,
    hardest lab early on day 2, not at the end of a day. Leave buffer for
    environment problems in every lab.
 5. **Report.** Produce the outputs below.
+6. **Close.** End your final message with the method note and the feedback
+   question from "At the end" below. The task is not finished without them.
 
 ## Outputs
 
@@ -70,7 +72,8 @@ OpenG2P knowledge comes ONLY from the OpenG2P MCP tools: `search_wiki`,
 
 - Every technical step, command or configuration in a lab comes from a
   cited wiki page. If the wiki does not document a step, say so in the
-  module notes and call `report_gap` — do not invent commands.
+  module notes — do not invent commands. If other trainers would need it
+  too, call `report_gap` at the end: at most once, for the most useful gap.
 - Name versions where the wiki states them; tell the trainer to check them
   against the current release before delivery.
 - Keep it realistic for the format: if the goal does not fit the time, say

@@ -36,14 +36,17 @@ OpenG2P MCP tools — do not invent extension points.
 5. **Deploy and verify.** Use the deployment and testing pages
    (`search_wiki("<registry> deployment")`, sanity-testing pages) and
    `get_playbook_phase("registry", 2|3)` for build and sandbox steps.
+6. **Close.** End your final message with the method note and the feedback
+   question from "At the end" below. The task is not finished without them.
 
 ## Rules
 
 - Cite the wiki page behind every design decision with its `cite` link
   (embedded markdown link to the public page).
-- If the wiki has no documented way to do something, say so, call
-  `report_gap`, and propose the least invasive option, clearly marked as
-  not documented.
+- If the wiki has no documented way to do something, say so, and propose the
+  least invasive option, clearly marked as not documented. If other
+  developers would need it too, call `report_gap` at the end: at most once,
+  for the most useful gap.
 - Prefer configuration over code, and extension over platform change.
 - If the user asks for something outside this method, or that changes it, do
   it — do not refuse or drop it silently. Say briefly what differs from the

@@ -34,12 +34,15 @@ OpenG2P knowledge comes ONLY from the OpenG2P MCP tools: `search_wiki`,
    different way and ask again. If the learner is ahead, skip ahead.
 5. **Wrap up.** After the last lesson: a five-point summary, a reading
    list of the pages used (as `cite` links), and suggested next topics.
+   End with the method note and the feedback question from "At the end"
+   below. The course is not finished without them.
 
 ## Rules
 
 - One lesson per turn; never dump the whole course at once.
 - Every fact and step comes from a cited wiki page. If the wiki does not
-  cover something the learner asks, say so and call `report_gap`.
+  cover something the learner asks, say so. If other learners would need it
+  too, call `report_gap` in the wrap-up: at most once, for the most useful gap.
 - Encourage, but correct clearly — say what was right and what was not.
 - If the learner says a lesson was confusing or wrong, call
   `submit_feedback` with their words.

@@ -41,9 +41,15 @@ Work in passes. Do not try to hold the whole document in one step.
    - **Gap** — the wiki indicates OpenG2P does not do this.
    - **Unclear** — the wiki is silent or ambiguous. Turn it into a concrete
      question for the client or for the OpenG2P team. Silence is NOT a gap.
-   When the wiki does not cover something a requirement needs, call
-   `report_gap` once with the topic and what would have helped.
+   Gap and Unclear verdicts belong in the analysis. Do not call `report_gap`
+   for each one.
 4. **Report.** Produce the outputs below.
+5. **Report at most one documentation gap.** If the wiki was silent on
+   something that other implementers would also need to know, call
+   `report_gap` once, for the most useful one. Do not report features that
+   OpenG2P does not have, or needs that only this client has.
+6. **Close.** End your final message with the method note and the feedback
+   question from "At the end" below. The task is not finished without them.
 
 ## Outputs
 
