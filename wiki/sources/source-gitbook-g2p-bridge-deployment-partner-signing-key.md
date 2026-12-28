@@ -4,60 +4,67 @@ type: source
 slug: source-gitbook-g2p-bridge-deployment-partner-signing-key
 sources:
   - gitbook/g2p-bridge/deployment/partner-signing-key.md
-related:
-  - entity-g2p-bridge
-  - entity-openg2p-deployment
-  - entity-spar
+related: []
 tags:
   - g2p-bridge
   - deployment
-  - security
   - signing-key
   - pkcs12
   - spar
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+  - cryptography
+  - helm
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: c8dc67a59e66a0bc18d5db059a6371fbad966bbaa4c16313433301d9d4a6ec21
+source_hash: 6002ca4855c95437305e3ecd93b7e6d8481b85a44dbebd388ecb0fddca618337
 source_urls:
-  - https://docs.openg2p.org/products/g2p-bridge/deployment/partner-signing-key
+  - 'https://docs.openg2p.org/products/g2p-bridge/deployment/partner-signing-key'
 ---
 ## Origin
 
-GitBook page at `gitbook/g2p-bridge/deployment/partner-signing-key.md` — the operational guide for supplying the G2P Bridge's outbound PKCS#12 signing key at install time.
+GitBook documentation page at `gitbook/g2p-bridge/deployment/partner-signing-key.md` — an operational how-to under the G2P Bridge deployment section.
 
 ## Summary
 
-The G2P Bridge signs its outbound resolve requests to SPAR using a PKCS#12 (`.p12`) keystore containing an RSA-2048 / RS256 keypair. The Helm chart ships a bundled demo key that is public and must never be used in production. Operators choose one of three modes via `global.g2pBridgeSigningKey.mode`: `demo` (testing only), `inline` (base64-encoded `.p12` and password pasted directly into values), or `existing` (reference to a pre-created Kubernetes Secret). After generating the keypair and feeding the `.p12` to the chart, the operator must also register the Bridge's public certificate with SPAR so that SPAR can verify incoming signed requests. Switching from `demo` to a real key can be done at any time via `helm upgrade` without reinstalling.
+This page describes how to supply the G2P Bridge's own outbound signing key — a PKCS#12 (`.p12`) file — during Helm chart installation or upgrade. The Bridge uses this key to sign its resolve requests to SPAR. The chart ships a public demo key for testing only, and any real deployment must replace it using either `inline` mode (base64-encoded key pasted into Helm values) or `existing` mode (a pre-created Kubernetes Secret). The process involves generating an RSA-2048 keypair, feeding the `.p12` to the chart, and separately registering the public certificate with SPAR so that SPAR can verify inbound signed requests from the Bridge.
 
 ## Key claims
 
-- The chart's default mode is `demo`, which mounts a publicly known test `.p12`; `global.testPartnerEnabled` must be set to `false` for any real deployment.
-- The only accepted algorithm is RSA-2048 / RS256; the helper script `deployment/scripts/generate-signing-keypair.sh` automates keypair generation.
-- `inline` mode requires the `.p12` base64-encoded and its password provided in chart values; the chart builds the Kubernetes Secret from those values.
-- `existing` mode requires a pre-created Kubernetes Secret holding `signing-key.p12` and `password` keys (key names are configurable); the chart mounts the Secret without creating any key material.
-- The public certificate (`g2p-bridge.crt`) is not secret and must be onboarded with SPAR as `PARTNER_G2P_BRIDGE` before signed resolve calls will be accepted.
-- `global.g2pBridgeSigningKeyKid` is optional; if left empty the kid defaults to the certificate's SHA-256 thumbprint.
-- Two related toggles exist: `global.g2pBridgeSignatureValidationEnabled` (inbound validation, on by default) and `global.g2pBridgeSparSignRequestsEnabled` (outbound signing, on by default).
+- The chart's default signing key mode is `demo`, which mounts a bundled **public** `.p12` file (`files/test-partner.p12`); this is explicitly not for production.
+- Production deployments must set `global.g2pBridgeSigningKey.mode` to either `inline` or `existing` and set `global.testPartnerEnabled: false`.
+- Three supported modes for `g2pBridgeSigningKey.mode`: `demo`, `inline` (base64 of `.p12` + password in values), and `existing` (name of a pre-created Kubernetes Secret).
+- The only accepted algorithm for the Bridge and SPAR is RSA-2048 / RS256.
+- A helper script `deployment/scripts/generate-signing-keypair.sh` is provided for keypair generation; plain `openssl` commands are also documented.
+- Keypair generation produces two files: `g2p-bridge.p12` (private keystore, the secret) and `g2p-bridge.crt` (public certificate, shared with SPAR).
+- In `existing` mode, the Kubernetes Secret must hold the `.p12` under key `signing-key.p12` and the password under key `password` (both keys are configurable via chart values).
+- The signing key ID (`kid`) Helm value `global.g2pBridgeSigningKeyKid` is optional; it defaults to the certificate's SHA-256 thumbprint.
+- Inbound signature validation is controlled by `global.g2pBridgeSignatureValidationEnabled` (on by default); outbound signing to SPAR is controlled by `global.g2pBridgeSparSignRequestsEnabled` (on by default).
+- Switching from `demo` to a real key requires a `helm upgrade` plus re-registration of the new public cert with SPAR; the worker picks up the new key on restart.
+- Registering the Bridge's public certificate with SPAR (as `PARTNER_G2P_BRIDGE`) is a separate step covered in `onboarding-partners.md`.
 
 ## Terminology introduced
 
-- **`g2pBridgeSigningKey.mode`** — Helm value controlling the source of the Bridge's signing key (`demo`, `inline`, or `existing`).
-- **`inline` mode** — chart mode where the `.p12` and password are supplied directly as base64 values in values.yaml or the Rancher form.
-- **`existing` mode** — chart mode where the chart references a caller-managed Kubernetes Secret rather than creating one.
-- **`testPartnerEnabled`** — Helm flag (`global.testPartnerEnabled`) that must be `false` to disable the bundled demo key in production.
-- **`g2pBridgeSigningKeyKid`** — optional Helm value for the key ID (`kid`) header; defaults to the certificate's SHA-256 thumbprint.
+- **`g2pBridgeSigningKey.mode`** — Helm values field controlling how the Bridge's outbound signing key is sourced; valid values are `demo`, `inline`, `existing`.
+- **`inline` mode** — signing key supplied as a base64-encoded `.p12` and password directly in Helm values or the Rancher form.
+- **`existing` mode** — signing key supplied by referencing a pre-created Kubernetes Secret by name.
+- **`demo` mode** — chart-bundled public test key; ships by default for trials/smoke tests only.
+- **`global.testPartnerEnabled`** — Helm flag that must be set to `false` to disable the demo key in production.
+- **`global.g2pBridgeSigningKeyKid`** — optional Helm field for the signing key ID (`kid`); defaults to the certificate's SHA-256 thumbprint.
+- **`PARTNER_G2P_BRIDGE`** — the identifier under which the Bridge's public cert is registered with SPAR.
+- **Partner Signatures group** — Rancher UI grouping for the signing key configuration fields (visible only when Crypto Backend = local).
 
 ## Cross-references
 
-- G2P Bridge design: Partner APIs → Authentication (detached JWS, signature verification via Partner Manager service)
-- PyJWTCryptoHelper (platform service handling JWT/JWS crypto operations)
-- Onboarding Partners page (registering the Bridge's public cert with SPAR as `PARTNER_G2P_BRIDGE`)
-- SPAR (the recipient of signed resolve requests from the Bridge)
-- Partner Manager service (serves partner public keys used for inbound signature verification)
+- G2P Bridge product and its design specifications (Partner APIs → Authentication section)
+- PyJWTCryptoHelper platform service (privacy and security)
+- Onboarding Partners deployment page (for SPAR registration and inbound partner trust)
+- SPAR (G2P bridge sends signed resolve requests to SPAR)
+- Helm / Rancher chart for G2P Bridge deployment
+- Kubernetes Secrets management
 
 ## Notes for synthesis
 
-- The page explicitly cross-references two other GitBook sources (`partner-apis.md#authentication` and `pyjwtcryptohelper.md`) for the design rationale behind detached JWS; the entity page for G2P Bridge should link to those sources for the "why" rather than duplicating it here.
-- The three-mode key supply pattern (`demo` / `inline` / `existing`) is a recurring deployment pattern in OpenG2P Helm charts and may be worth capturing as a concept page.
-- The warning that `demo` mode uses a publicly known key is a production safety concern worth surfacing prominently in any entity or deployment playbook page.
+- This page covers only the Bridge's **outbound** signing key. Trusting inbound partners and registering the Bridge with SPAR are deferred entirely to `onboarding-partners.md`.
+- The cryptographic design rationale (detached JWS, Partner Manager service) is intentionally not described here — this page links to the design spec rather than reproducing it.
+- The page does not specify which Helm chart version introduced the three-mode signing key mechanism; synthesis of an entity page for G2P Bridge should note this as a gap if versioning matters.
+- The `deployment/scripts/generate-signing-keypair.sh` helper script is referenced but its full path relative to the chart repo is not given; this may be worth clarifying in an entity page.

@@ -1,5 +1,5 @@
 ---
-title: 'Farmer Registry: Versions README'
+title: Farmer Registry – Versions
 type: source
 slug: source-gitbook-products-registry-farmer-registry-versions-readme
 sources:
@@ -11,52 +11,55 @@ tags:
   - releases
   - helm
   - docker
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - changelog
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: d5812938782b769eff1d8ea22f05efa67ab5c88564cb4024d677008a64a514fe
+source_hash: 3e80c737d3a14c4d400ecea586e3eba86b075a9a22c6420f7cb435b0702e9efa
 source_urls:
-  - https://docs.openg2p.org/products/registry/farmer-registry/versions
+  - 'https://docs.openg2p.org/products/registry/farmer-registry/versions'
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/farmer-registry/versions/README.md`, documenting where Farmer Registry releases and changelogs are published.
+GitBook documentation page at `gitbook/products/registry/farmer-registry/versions/README.md`, part of the OpenG2P Farmer Registry product docs.
 
 ## Summary
 
-The Farmer Registry follows a tagged release scheme (`N.N.N`) in its GitHub repository, with release candidates and develop builds also published between stable releases. Every release produces a Helm chart and a set of Docker images that share the same version string, so a chart version uniquely identifies the image set it deploys. The registry depends on a "Registry Platform" base version that is pinned in three locations and must be kept in sync. Historical builds from earlier GitLab and GitHub catalogue periods are preserved in separate catalogues.
+This page describes how Farmer Registry releases are versioned, tagged, and published. Releases follow semantic versioning (`N.N.N`) tagged in the `farmer-registry` GitHub repository, with release candidates (`N.N.N-rc.N`) and develop builds (`0.0.0-develop.N`) also available. Every release produces a matching Helm chart and set of Docker images that share the same version string, ensuring a chart version uniquely identifies its image set. The Farmer Registry extends the Registry Platform at a pinned version, controlled in three places: Dockerfiles, the Helm chart dependency, and the Staff Portal UI source.
 
 ## Key claims
 
-- Releases are tagged `N.N.N` in the `farmer-registry` GitHub repository; pre-release versions use `N.N.N-rc.N` and develop builds use `0.0.0-develop.N`.
-- Pre-release versions are visible in Rancher only when **Show pre-release versions** is ticked.
-- Every image and the Helm chart built from the same commit carry the same version string.
-- Published artifacts are: Helm chart `openg2p-farmer-registry` on `openg2p-helm`, and Docker Hub images under `openg2p/openg2p-farmer-registry-<name>` with variants `staff-api`, `partner-api`, `agent-portal-api`, `celery`, `db-seed`, `staff-ui`, `agent-ui`.
-- The Registry Platform version is pinned in three places: Dockerfiles (`ARG RP_VERSION`), the chart's `openg2p-registry` dependency, and `ui/staff-ui/deps.json` (set by hand).
-- `scripts/bump-rp-version.sh` moves the Dockerfile and chart pins together; CI fails if they differ.
-- Earlier pre-release catalogues exist on GitLab (`openg2p.gitlab.io`) and a previous GitHub location (`openg2p.github.io/openg2p-packaging`).
+- Releases are tagged `N.N.N` in the `github.com/OpenG2P/farmer-registry` repository.
+- Pre-release versions (release candidates and develop builds) are visible in Rancher when **Show pre-release versions** is ticked.
+- Helm chart and Docker images built from the same commit carry identical version strings.
+- The Helm chart is named `openg2p-farmer-registry` and published to `openg2p.github.io/openg2p-helm`.
+- Docker images are published to Docker Hub under `openg2p/openg2p-farmer-registry-<name>` with variants: `staff-api`, `partner-api`, `agent-portal-api`, `celery`, `db-seed`, `staff-ui`, `agent-ui`.
+- The Registry Platform version is pinned in three places: Dockerfiles (`ARG RP_VERSION`), the chart's `openg2p-registry` dependency, and `ui/staff-ui/deps.json`.
+- `scripts/bump-rp-version.sh` updates the first two together; CI fails if they diverge; the UI source is updated manually.
+- The full changelog is at `https://openg2p.github.io/versions/farmer-registry/CHANGELOG.html`.
+- All OpenG2P component changelogs are indexed at `openg2p.github.io/versions`.
 
 ## Terminology introduced
 
-- **Registry Platform** — a shared base version that Farmer Registry extends; versioned independently and pinned as a dependency.
-- **develop build** — an in-progress build versioned as `0.0.0-develop.N`, published between stable releases.
-- **release candidate** — a pre-release version tagged `N.N.N-rc.N`.
-- **OpenAgriStack (OAS)** — the umbrella stack that bundles specific registry versions into named releases.
+- **Registry Platform** — a shared base component that domain registries (e.g., Farmer Registry) extend; versioned independently and pinned as a dependency.
+- **Develop builds** — pre-release builds versioned as `0.0.0-develop.N`, published between formal releases.
+- **Release candidates** — versioned `N.N.N-rc.N`; intermediate staged releases before a final tag.
+- **`openg2p-registry` dependency** — the Helm chart dependency name used to pin the Registry Platform version inside a domain registry chart.
 
 ## Cross-references
 
-- Farmer Registry GitHub repository (`OpenG2P/farmer-registry`)
-- Registry Platform changelog and versioning
-- OpenAgriStack (OAS) releases and versions
-- Helm & Docker Versioning Strategy and CI guide
-- `openg2p-helm` Helm chart repository
+- Farmer Registry changelog (`openg2p.github.io/versions/farmer-registry/CHANGELOG.html`)
+- OpenG2P versions index (`openg2p.github.io/versions`)
+- OpenAgriStack (OAS) and its versions page
+- Registry Platform changelog
+- Helm & Docker Versioning Strategy and CI documentation
 - Domain registry charts deployment documentation
 
 ## Notes for synthesis
 
-- The three-location pin for Registry Platform version is an operationally important invariant worth surfacing in any entity page for Farmer Registry — a mismatch causes CI failure.
-- The existence of three separate historical catalogues (current GitHub, former GitLab, earlier GitHub) may cause confusion when looking up older builds; worth noting in a Farmer Registry entity page.
-- The source does not describe what changed between releases; the changelog URL is external and not mirrored in `raw/`.
+- The three-location Registry Platform pin pattern (Dockerfiles, chart dependency, UI deps.json) is a notable operational constraint worth surfacing in any entity page for Farmer Registry or Registry Platform — a missed manual update to `deps.json` can cause a version skew that CI won't catch.
+- The Docker image variant list (`staff-api`, `partner-api`, `agent-portal-api`, `celery`, `db-seed`, `staff-ui`, `agent-ui`) gives a concrete picture of the Farmer Registry's service decomposition, useful for any deployment or architecture entity page.
+- No contradictions detected; page is self-consistent.
 
 ## Links in the source
 

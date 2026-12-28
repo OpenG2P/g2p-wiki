@@ -32,14 +32,13 @@ tags:
   - shared-services
   - commons
   - audit
-  - id-generator
   - master-data
   - keycloak
   - iam
   - awe
   - infrastructure
 created: 2026-09-08T00:00:00.000Z
-updated: 2026-12-25T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
@@ -66,83 +65,89 @@ source_urls:
     https://github.com/OpenG2P/catalogue-customisations/blob/ac1796f1e8307e8c2cc5234fd732405409059521/README.md
   - >-
     https://github.com/OpenG2P/catalogue-customisations/blob/ac1796f1e8307e8c2cc5234fd732405409059521/helm/commons-services-values.yaml
-cross_input_hash: 50a627e5768c3bf765c91e3a5b2cd14dfe9fe376335089225833998ecd24a6eb
+cross_input_hash: bd19de396765923143f249919d25a770aaf0917da7bd76f5984934951e58cb39
 ---
 ## Purpose
 
-This page describes the supporting services that underpin the OpenG2P platform and are shared across domain modules (Registry, PBMS, SPAR, G2P Bridge). These services are not part of the delivery chain themselves — they provide identity, audit, workflow, reference data, ID, and notification functions that individual modules consume rather than own.
+This page describes the supporting services that underpin the OpenG2P platform and are shared across domain modules (Registry, PBMS, SPAR, G2P Bridge). These services are not part of the delivery chain themselves — they provide identity, audit, workflow, reference data, and notification functions that individual modules consume rather than own.
 
 ## Cluster
 
 Entities confirmed in this synthesis batch:
 
-- [[entity-commons]] — shared infrastructure deployment layer; two Helm charts (`openg2p-commons-base` and `openg2p-commons-services`) delivering PostgreSQL, Kafka, Redis (×2 always-on + optional beneficiary-profile Redis), Garage (S3-compatible), SoftHSM, Keycloak, and Novu with 12 bundled notification email templates; the release name `commons` is locked by chart annotation so downstream DNS names (`commons-postgresql`, `commons-kafka`, etc.) never break silently.
-- [[entity-audit-manager]] — centralised audit event sink; all platform services submit CloudEvents here; async Kafka buffer (HTTP → in-process asyncio queue → Kafka → PostgreSQL); 7-year retention via monthly PostgreSQL partitioning; five endpoints under `/v1/auditmanager/`; dead-letter queue for failed events.
-- [[entity-awe]] — approval workflow engine; deployed as **one shared instance per environment** (dedicated per module is optional); owns policy versioning (DRAFT → ACTIVE), multi-stage approval with configurable quorum, signed webhook callbacks, and a nine-entity audit data model; six REST controller groups under `/v1/awe/`.
-- [[entity-catalogue-customisations]] — UI overlay layer for the Master Data Service (catalogue) admin interface; build-only repo (no runtime service); overlay-without-forking pattern that lets a deployment inject UI customisations without touching the upstream `master-data-service` repo; `ui-protected-paths.txt` prevents overriding security-critical UI components.
+- **[[entity-commons]]** — shared infrastructure deployment layer; two Helm charts (`openg2p-commons-base` and `openg2p-commons-services`) delivering PostgreSQL, Kafka, Redis (×2 always-on + optional beneficiary-profile Redis), Garage (S3-compatible object storage), SoftHSM, Keycloak, and Novu with 12 bundled notification email templates; the release name `commons` is locked by chart annotation (`catalog.cattle.io/release-name: "commons"`) so downstream DNS names (`commons-postgresql`, `commons-kafka`, etc.) never break silently.
+- **[[entity-audit-manager]]** — centralised audit event sink; all platform services submit CloudEvents here; async Kafka buffer (HTTP → in-process asyncio queue → Kafka → PostgreSQL); 7-year retention via monthly PostgreSQL partitioning; five endpoints under `/v1/auditmanager/`; dead-letter queue for failed events.
+- **[[entity-awe]]** — approval workflow engine; deployed as one shared instance per environment via `commons-services` (dedicated per module is architecturally possible but not the default); owns policy versioning (DRAFT → ACTIVE), multi-stage approval with configurable quorum, signed webhook callbacks, and a nine-table data model; six REST controller groups under `/v1/awe/`.
+- **[[entity-catalogue-customisations]]** — UI overlay layer for the Master Data Service (catalogue) admin interface; build-only repo (no runtime service); overlay-without-forking pattern that lets a deployment inject UI customisations without touching the upstream `master-data-service` repo; `ui-protected-paths.txt` prevents overriding security-critical UI components.
 
-Entities referenced in this cluster but **not present in this synthesis batch** (content sourced from prior wiki pages; treat as lower-confidence):
+Entities referenced in this cluster but **not present in this synthesis batch** (treat as lower-confidence):
 
-- entity-id-generator — pre-generated unique ID pools; independent pool per ID type (farmer, household, national ID, etc.); registry modules claim IDs at enrollment.
-- entity-master-data-service — shared geo hierarchy (country → region → district → block → village) and domain reference data; consumed by all registries, PBMS, G2P Bridge, and SPAR.
-- entity-keycloak-init — one-shot IAM bootstrapping Job; creates Keycloak realms, clients, roles, and seed users; runs once per Helm release revision.
-- entity-iam — authentication backbone; three portal APIs (staff, agent, beneficiary) sharing one `iam-core` library; owns OIDC provider config, session storage, and staff portal application catalog.
+- `entity-id-generator` — pre-generated unique ID pools; independent pool per ID type (farmer, household, national ID, etc.); registry modules claim IDs at enrolment time.
 
 ## How they fit together
 
-These services form two logical sublayers based on runtime behaviour and deployment origin.
+The commons charts establish the deployment order and dependency graph for the entire platform:
 
-**Infrastructure layer — deployed by `openg2p-commons-base`, always long-lived:**
+```
+commons-base  (infrastructure layer, deployed first)
+  → PostgreSQL, Kafka, Redis ×2 always-on + optional redis-bene-profile,
+    Garage (S3), SoftHSM, Keycloak (with keycloak-init seed job), Novu
 
-[[entity-commons]] provisions PostgreSQL, Kafka, two Redis instances, Garage, SoftHSM, and Keycloak as the shared substrate. The two-Redis design (`redis` for application cache, `redis-auth` for auth/session tokens) prevents auth-token evictions from colliding with application cache management. Both Redis instances are always-on with no `condition:` gate, reflecting the platform's reliance on session and auth token caching everywhere. An optional third Redis instance (`redis-bene-profile`) is conditionally enabled for beneficiary profile caching.
+commons-services  (application layer, deployed second)
+  → Superset, eSignet, IAM Service, Audit Manager, AWE, ID Generator, ...
+  → Catalogue Customisations image wired in here (masterData.masterDataUi.image)
+```
 
-SoftHSM is sourced from `mosip.github.io/mosip-helm` rather than the OpenG2P Helm registry, signalling deliberate MOSIP ecosystem alignment for PKCS#11-compatible signing operations. Garage (a lightweight Rust-based S3-compatible store) is chosen over cloud-managed S3 to support on-premise and air-gapped deployments without cloud-provider dependencies.
+**DNS name coupling**: the commons release name is locked to `commons` by the Helm chart annotation. Application charts resolve in-cluster service names like `commons-postgresql`, `commons-kafka`, `commons-redis`, `commons-keycloak` by convention. Renaming the release would silently break all cross-chart DNS references — this is a known, load-bearing constraint operators must understand before attempting a multi-environment name differentiation strategy.
 
-The fixed release name `commons` is a load-bearing constraint: downstream application charts resolve in-cluster service names like `commons-postgresql` and `commons-kafka`. Renaming the release breaks all cross-chart DNS references. The `catalog.cattle.io/release-name: "commons"` annotation enforces this in Rancher. See [[source-gitbook-deployment-openg2p-commons-helm-chart]] for the full two-chart deployment structure.
+**Audit Manager's Kafka coupling**: Audit Manager connects to `commons-kafka` in the same namespace. The HPA ceiling is architecturally coupled to Kafka partition count: each replica runs one consumer, and Kafka assigns at most one partition per consumer in the group. Setting `maxReplicas` above the Kafka partition count wastes pods without increasing throughput.
 
-**Notification vocabulary bundled at infrastructure time:**
+**AWE's shared ownership model**: AWE is deployed once and serves all caller modules (Registry, PBMS, etc.). Each module must prefix its `policy_key` values (`registry.*`, `pbms.*`) to avoid collisions. Each caller module registers its own callback secret with AWE at install time via `db-seed`. **Important**: the AWE repository README still describes a one-deployment-per-module model; that description is out of date — see [[entity-awe]] for the current model and [[source-gitbook-deployment-openg2p-commons-helm-chart]] for the deployment guide that confirms the shared model.
 
-The Novu notification service provisioned by `commons-base` is populated by 12 HTML email templates bundled inside the chart, split across two workflows:
+**Catalogue Customisations**: its output (a Docker image) is consumed by commons-services at deploy time; there is no runtime dependency in the other direction. The image replaces one specific field (`masterData.masterDataUi.image`) in the commons-services values; all other catalogue components (API, seed job) run from the standard chart unmodified. Upgrading the upstream MDS UI requires a deliberate action (updating `ui-source.json` and rebuilding the image).
 
-- **Approval workflow (staff/approver-facing, 7 templates):** approval-stage-started, approval-stage-escalated, approval-task-expired, approval-task-reassigned, approval-request-approved, approval-request-rejected, approval-request-cancelled
-- **Self-service citizen workflows (5 templates):** change-request-created, change-request-approved, change-request-rejected, intake-form-submission-created, intake-form-submission-approved
+**Novu notification templates**: the 12 email templates bundled in commons-base are the canonical platform-wide notification vocabulary, provisioned at infrastructure-deploy time rather than at application-deploy time. They cover two workflows split across two audiences:
 
-All templates share the OpenG2P brand identity (logo, orange accent) and deep-link to the staff portal via `{{payload.staff_portal_base_url}}`. Keeping templates inside the commons chart — rather than in each application module — enforces a single visual identity and means template changes require a commons chart upgrade.
+- **Staff/approver-facing (7 templates)**: approval-stage-started, approval-stage-escalated, approval-task-expired, approval-task-reassigned, approval-request-approved, approval-request-rejected, approval-request-cancelled
+- **Citizen/registrant-facing (5 templates)**: change-request-created, change-request-approved, change-request-rejected, intake-form-submission-created, intake-form-submission-approved
 
-**Cluster-wide vs. per-module deployment pattern:**
-
-[[entity-audit-manager]] is a shared service: all modules post CloudEvents to it. [[entity-awe]] is shared too: one instance per environment, installed by `commons-services`, serves all modules, which prefix their `policy_key` values to avoid collisions. A dedicated AWE per module is possible but not the default.
-
-**Audit write decoupling:**
-
-[[entity-audit-manager]]'s fire-and-forget design (HTTP 202 on receipt, in-process asyncio queue, Kafka buffer, async PostgreSQL write) keeps audit writes off every caller's hot path. The in-process queue means the HTTP handler returns 202 with zero network I/O; Kafka is the durable boundary — once an event is on Kafka, it survives pod restarts. The `at-least-once delivery + idempotent insert` pattern (keyed on `id` + `occurred_at`) closes the gap. The HPA ceiling is architecturally coupled to Kafka partition count: each replica runs one consumer, and Kafka assigns at most one partition per consumer in the group.
+All 12 share consistent OpenG2P brand identity (logo, `#ED7C22` orange accent) and deep-link back to the staff portal via `{{payload.staff_portal_base_url}}/en{{payload.task_path}}`.
 
 ## Distinctions
 
-| Service | Deployment pattern | Per-module or cluster-wide | State owned |
+The four entities fall into three fundamentally different roles:
+
+| Entity | Runtime role | Owns persistent state? | Scales with volume? |
 |---|---|---|---|
-| [[entity-commons]] | Helm release (name locked to `commons`), must precede all others | Cluster-wide | None — provisions other services |
-| [[entity-audit-manager]] | Independent Helm chart | Cluster-wide | CloudEvent rows in time-partitioned PostgreSQL; DLQ |
-| [[entity-awe]] | One instance per environment (dedicated per module optional) | Shared | Policies, requests, tasks, decisions, events, webhook deliveries, audit actions |
-| [[entity-catalogue-customisations]] | Build-time Docker image; deployed via `openg2p-commons-services` values override | Cluster-wide | None — UI build layer only |
-| entity-id-generator | Independent service | Cluster-wide (pool per ID type) | Pre-generated ID pools in PostgreSQL |
-| entity-master-data-service | Independent service | Cluster-wide | Geo hierarchy + domain reference data |
-| entity-keycloak-init | One-shot Kubernetes Job | Per-release | None — bootstraps Keycloak then exits |
-| entity-iam | FastAPI service(s) | Cluster-wide | OIDC config, session storage, application catalog |
+| Commons | Infrastructure provisioner | No app state; provisions state stores for others | Statically sized at deploy time |
+| Audit Manager | Event ingest sink | Yes — audit events, monthly-partitioned table | Yes — HPA + Kafka consumer group (bounded by partition count) |
+| AWE | Workflow orchestrator | Yes — policies, tasks, decisions, events, deliveries | Limited — Keycloak admin API calls are a throughput ceiling |
+| Catalogue Customisations | Build artefact | No | N/A — not a runtime service |
 
-**[[entity-catalogue-customisations]]** is the only entry that is not a runtime service. Its output is a Docker image that replaces one image block (`masterData.masterDataUi.image`) in the `openg2p-commons-services` Helm values. The `ui-protected-paths.txt` file enforces a hard boundary that prevents customisations from inadvertently replacing sign-in pages, CSRF handlers, or API proxy configuration. The `ui-source.json` pin gives deployment teams explicit control over when they absorb a new upstream catalogue UI version.
+**Audit Manager vs. AWE audit trail**: both contribute to the platform's audit posture but are distinct. Audit Manager holds the platform-wide immutable event log — a fire-and-forget CloudEvent stream, 7-year retention, designed for compliance. AWE holds the approval-chain audit trail — a structured record of who approved what, with before/after snapshots in `audit_action`, designed for governance. They are complementary, not duplicated; a single platform action can appear in both (once as a CloudEvent in Audit Manager, once as an `audit_action` row in AWE).
 
-**[[entity-awe]]** uses three mechanisms that distinguish it from simpler workflow services:
+**AWE's nine-table data model** in full:
+- **Workflow engine proper (8 tables)**: `approval_policy`, `approval_stage`, `approver_rule`, `approval_request`, `approval_task`, `approval_decision`, `approval_event`, `webhook_delivery`
+- **Admin audit log (1 table)**: `audit_action` — records ops and admin actions (delivery retries, policy activations, cancellations) with before/after snapshots
 
-1. **Policy versioning with request pinning** — a request is pinned to the policy version active at submission. In-flight requests continue against the old rules even after a new version activates, which is a correctness guarantee important when approval rules change mid-batch.
-2. **Keycloak-native approver resolution** — policy rules reference Keycloak role names, group names, and usernames directly. AWE resolves them at task-creation time against the Keycloak admin API via a dedicated `awe-admin-resolver` service account with `view-users`, `view-clients`, and `query-groups` realm-management roles. Policy authors think in IAM vocabulary, and approver lists stay current as group membership changes.
-3. **Signed webhook callbacks rather than polling** — caller services register a `callback_url` at submission; AWE dispatches signed HTTP POSTs as state changes occur, with exponential backoff and a configurable maximum attempt count. The admin UI surfaces delivery history for integration debugging.
+The `webhook_delivery` table is operationally important: it surfaces the full delivery history for each outbound callback in the admin UI, which is the primary debugging surface when a caller module reports missing approval notifications.
 
-**[[entity-audit-manager]]** partition management is O(1) and lock-free: a background loop pre-creates a configurable number of future partitions and drops partitions older than the retention threshold (default 84 months = 7 years). This avoids the operationally untenable `DELETE` on an unpartitioned table at multi-year audit-log volumes.
+**Audit Manager's fire-and-forget guarantee**: HTTP callers receive `202 Accepted` the moment an event lands in the in-process asyncio queue; Kafka and Postgres latency are hidden. The tradeoff is that events held only in the queue at the moment of a hard crash are lost. Kafka is the durable boundary — once an event reaches Kafka, it survives pod restarts. Idempotent Postgres inserts (keyed on `id` + `occurred_at`) absorb Kafka redelivery without duplicates. Batch acceptance is non-atomic: if the queue fills mid-batch, the response reports only the events actually accepted.
+
+**Commons: infrastructure vs. application chart split**: `commons-base` holds everything that must exist before any OpenG2P application can start (databases, brokers, auth, storage, HSM). `commons-services` holds application-layer shared services (Superset, eSignet, IAM Service, Audit Manager, AWE, ID Generator). The split allows infrastructure to be upgraded or scaled independently of application-layer releases, and allows a single commons deployment to serve multiple application releases in the same cluster.
+
+**Conditional enabling in commons-base**: most sub-charts are gated by `condition:` flags (Kafka, Garage, SoftHSM, Keycloak, Novu are all optional in principle). The two Redis instances (`redis` and `redis-auth`) are the only sub-charts deployed unconditionally, reflecting the platform's reliance on session and auth token caching everywhere. `redis-bene-profile` is the one additional conditional Redis instance.
+
+**SoftHSM sourced from MOSIP helm**: the SoftHSM dependency comes from `mosip.github.io/mosip-helm` rather than the OpenG2P registry — a deliberate alignment with the MOSIP ecosystem for HSM support, particularly relevant for digital credential signing operations.
+
+**Garage over cloud object storage**: Garage (a lightweight Rust-based S3-compatible store) is used rather than a cloud-managed S3 bucket, reflecting the platform's on-premise / air-gapped deployment target. Garage can run inside the same Kubernetes cluster without cloud provider dependencies.
+
+**AWE: Keycloak-native approver resolution**: policy rules reference Keycloak role names, group names, and usernames directly — not internal user IDs. AWE resolves them at task-creation time via a service account (`awe-admin-resolver`) with `view-users`, `view-clients`, and `query-groups` realm-management roles. This means policy authors think in IAM vocabulary, and approver lists stay current as Keycloak group membership changes — but it also means Keycloak availability is a dependency for every new AWE task.
 
 ## Open questions
 
-- Entity pages for entity-id-generator, entity-master-data-service, entity-keycloak-init, and entity-iam were not present in this synthesis batch. The cluster entries for those services are sourced from the prior wiki page and should be verified when their entity pages are next synthesised.
-- The `openg2p-commons-services` chart content (Superset, eSignet, IAM Service, Audit Manager wiring) was not directly available in this batch — only `openg2p-commons-base` structural files were ingested for [[entity-commons]]. The application-services layer of commons is documented at a high level in [[source-gitbook-deployment-openg2p-commons-helm-chart]] but not through entity-level synthesis.
-- [[entity-catalogue-customisations]]'s `ui-source.json` pins the upstream `master-data-service` UI ref. When the catalogue releases a UI update, the deployment team must manually bump this pin. No CI automation for upstream UI version tracking is described in the source files.
-- [[entity-awe]]'s soft-import of the Novu connector means AWE functions without it, but no documentation describes the fallback behaviour (silent no-op vs. logged warning vs. partial failure) when Novu is unavailable and an email notification is triggered.
+- **entity-id-generator**: the ID Generator service (mentioned as part of commons-services) was not present in this synthesis batch. The description above relies on prior wiki content and should be treated as lower-confidence until a fresh entity page is synthesised.
+- **AWE scalability ceiling**: the entity page notes that Keycloak admin API calls for approver resolution are a potential throughput bottleneck at high task volumes. The specific throughput threshold is not documented in the extracted structural files.
+- **commons-services chart full contents**: only `commons-base` structural files were available for direct synthesis of [[entity-commons]]. The full sub-chart list for `commons-services` (all services it bundles beyond Audit Manager, AWE, Superset, eSignet, and IAM Service) is not confirmed from first-hand canonical paths in this batch. [[source-gitbook-deployment-openg2p-commons-helm-chart]] provides the canonical reference.
+- **Catalogue Customisations version sync**: the entity page notes that keeping the customised UI and the catalogue API release in step is a responsibility of the deployment team. No automated check for version alignment is described; this is a potential operational gap.
+- **Audit Manager authentication**: the OpenAPI spec declares no authentication mechanism on the five `/v1/auditmanager/` endpoints. The assumed security boundary is Istio VirtualService routing (cluster-internal only). Whether this is enforced by network policy or solely by routing configuration is not confirmed in the extracted structural files.

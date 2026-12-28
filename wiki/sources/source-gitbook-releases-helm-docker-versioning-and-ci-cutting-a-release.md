@@ -11,55 +11,57 @@ tags:
   - ci-cd
   - helm
   - docker
-  - tagging
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - git
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 68a39d99f966bff8bdf30123cc8fa27db3670184fb2f184a539438aee7a682f8
+source_hash: 70f513d377e6593e82693ee39f4c139d4e04deec12bd624977ac4c7ce8870e3f
 source_urls:
-  - https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/cutting-a-release
+  - >-
+    https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/cutting-a-release
 ---
 ## Origin
 
-GitBook page at `releases/helm-docker-versioning-and-ci/cutting-a-release.md` in the OpenG2P documentation repository.
+GitBook documentation page at `gitbook/releases/helm-docker-versioning-and-ci/cutting-a-release.md`, part of the OpenG2P Helm & Docker versioning and CI section.
 
 ## Summary
 
-This page provides step-by-step instructions for tagging and publishing a release in an OpenG2P repository. It covers three scenarios: standard releases from a release line branch, one-off releases straight from `develop`, and patch releases. The core pattern is a promote-not-rebuild model: a CI pipeline must run green on the branch commit first, then a tag pipeline promotes the already-built RC image to the final version rather than rebuilding it. Tag names are bare semver (e.g., `1.1.0`, not `v1.1.0`), must be annotated, and must follow a no-gaps rule for patch numbers. The page also documents common failure modes and recovery procedures.
+This page provides step-by-step operational instructions for tagging and publishing a release in an OpenG2P repository. It covers three release scenarios: standard releases from a named release line branch (e.g., `1.1`), one-off releases tagged directly on `develop`, and patch releases on an existing release line. The core mechanism is "promote, don't rebuild" — a release tag pipeline promotes an already-tested release-candidate image digest to the final version, so the branch pipeline must go green before the tag is pushed. Libraries follow a simplified variant with no release-line branch. A "Do not do this" table codifies the most common failure modes and their consequences.
 
 ## Key claims
 
-- Tags must be pushed only after the branch pipeline goes green; pushing a branch and tag simultaneously causes the tag pipeline's promote step to fail with "nothing to promote."
-- Tag names are bare semver (`1.1.0`), never prefixed with `v`; a `v` prefix causes the pipeline to stop.
-- Tags must be annotated (`git tag -a … -m "…"`); lightweight tags result in no Release notes section on the changelog page.
-- Release lines use a `1.1` branch; a tag `1.1.0` is never a branch name. The same `1.1` branch is reused for all patches (`1.1.1`, `1.1.2`).
-- Patch numbers must have no gaps; skipping a patch (e.g., `1.1.3` after `1.1.1`) causes the pipeline to stop.
-- Tags must not be moved after the pipeline has published; a fix must be released as the next patch version.
-- A failed tag pipeline publishes nothing — no image, no chart, no changelog entry — leaving no half-released state to clean up.
-- Libraries (`openg2p-fastapi-common`, `notifications`, `openg2p-data`) are tagged directly on `develop` with no release line branch; a library tag does not automatically update services — services must be pinned to the library tag and rebuilt separately.
-- When several repositories are tagged simultaneously, pushing tags ~90 seconds apart avoids race conditions on the shared `gh-pages` Helm repository branch.
-- Recovery for a "nothing to promote" error: if the branch pipeline is now green, simply re-run the failed tag pipeline; if the commit was never built, delete the tag, push the branch, wait for green, then re-tag.
-- `git push origin refs/tags/1.1.0` (using the full ref path) is preferred over `git push origin 1.1.0` to avoid ambiguity in repos that have a branch with the same name.
+- The branch pipeline must complete successfully (green) **before** pushing the tag; pushing both simultaneously causes a race condition where the tag pipeline fails with "nothing to promote."
+- Tags must be annotated (`git tag -a … -m "…"`); lightweight tags result in a release page with no Release notes section.
+- Tag names must be bare semver (`1.1.0`), not prefixed with `v`; a `v` prefix causes the pipeline to stop.
+- Release-line branches are named after the minor version (`1.1`), not the patch (`1.1.0`); creating a branch named `1.1.0` stops the pipeline.
+- Patch numbers must be sequential with no gaps; skipping (e.g., `1.1.3` after `1.1.1`) stops the pipeline.
+- Tags must never be moved after their pipeline has published; fixes are released as the next patch version.
+- A failed tag pipeline publishes nothing — no image, no chart, no changelog entry — leaving no half-released state.
+- Libraries (`openg2p-fastapi-common`, `notifications`, `openg2p-data`) are tagged on `develop` with no release-line branch; their workflow runs on tags only and publishes a release page under Libraries in OpenG2P Versions.
+- A library tag does not update any service automatically; services must explicitly pin the library git ref in their Dockerfile and rebuild.
+- Concurrent chart publishes to the `gh-pages` branch can race; the job retries five times, and tagging multiple repositories should be spaced ~90 seconds apart.
+- Pushing `refs/tags/1.1.0` (full refspec) rather than `1.1.0` avoids ambiguity in repositories that have a same-named branch.
+- The recovery path for a "nothing to promote" error is to re-run the failed tag pipeline if the branch build has since gone green; delete and re-create the tag only if the commit was never built.
 
 ## Terminology introduced
 
-- **Release line** — a maintenance branch named after the minor version (e.g., `1.1`) from which one or more patch tags are cut.
-- **Promote-not-rebuild** — the tag pipeline's model: it re-tags an existing RC image digest to the final version rather than building a new image.
-- **RC image** — a release-candidate image published by the branch pipeline, named `1.1.0-rc.<n>` or `0.0.0-develop.<n>`; promoted to the final version tag by the tag pipeline.
-- **Annotated tag** — a git tag created with `git tag -a`, which carries a message that becomes the release notes on the changelog page.
-- **No-gaps rule** — the pipeline enforces that patch numbers are sequential; any skip causes a pipeline stop.
+- **Release line branch** — a git branch named after the minor version (e.g., `1.1`) from which one or more patch tags are cut; contrasted with a tag, which is `1.1.0`.
+- **Promote, don't rebuild** — the principle that a release tag pipeline re-tags and publishes an already-built release-candidate artefact rather than compiling from source again.
+- **RC image** (`1.1.0-rc.<n>`) — the release-candidate image published by the branch pipeline, later promoted to the final version by the tag pipeline.
+- **`[skip ci]` commit** — a commit whose message suppresses CI; tagging such a commit causes a "nothing to promote" failure because no image was ever built for it.
+- **OpenG2P Versions** (`openg2p.github.io/versions`) — the changelog site where release pages appear after a successful tag pipeline.
 
 ## Cross-references
 
-- Helm & Docker Versioning Strategy and CI (conceptual companion page explaining immutable versions, promote-not-rebuild, and release lines)
-- Changelogs page (release notes structure, editing release notes without moving the tag)
-- CI pipeline page (what each job does)
-- Creating a Release - Skills for AI (multi-repository release order and checks)
-- OpenG2P Versions site (`openg2p.github.io/versions`) where changelog pages appear
-- Libraries: `openg2p-fastapi-common`, `notifications`, `openg2p-data`
+- Helm & Docker Versioning Strategy and CI (README) — the conceptual foundation for immutable versions, promote-vs-rebuild, and release lines
+- Versioning policy — governs how to pick major/minor/patch based on what changed
+- Changelogs — describes the release notes pages published to openg2p.github.io/versions
+- CI pipeline — describes what each pipeline job does
+- Creating a Release - Skills for AI — covers multi-repository release ordering and checks
 
 ## Notes for synthesis
 
-- This page is strictly procedural; the rationale and versioning strategy live in the sibling README (`releases/helm-docker-versioning-and-ci/README.md`). Entity and concept pages for the CI/release system should source both.
-- The library tagging convention allows an optional `v` prefix (`v1.3.0`) whereas service tags explicitly forbid it — this inconsistency is documented in the source and should be surfaced if a concept page on versioning is written.
-- The `open-agri-stack` repository is mentioned as an example of a repo with path-filter CI that skips builds on empty trigger commits; this is a named variant that may warrant a note in any entity page covering that repo.
+- This page is explicitly scoped to *how* (operational steps), deferring *why* to the companion README and versioning policy pages; synthesis of the broader release strategy should draw from those sibling documents.
+- The "Do not do this" table is a compact, high-value reference for failure modes; entity or playbook pages covering CI/CD should surface these constraints rather than reproduce the table.
+- The library release variant (no release-line branch, tag on develop only) is a meaningful exception to the standard flow and should be noted distinctly in any entity page covering library repos.
+- The 90-second spacing recommendation for concurrent repo tagging is a practical operational constraint worth capturing in any playbook for multi-repo releases.

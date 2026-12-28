@@ -87,7 +87,7 @@ The pattern is instantiated by four entities in the current ingested set:
 
 **What the platform provides at zero cost to the overlay:**
 
-- Staff API (~50 RPC-shaped endpoints, `iam_core` permission decorators)
+- Staff API (173 RPC-shaped endpoints, `iam_core` permission decorators)
 - Partner API (DCI-compliant ingest, signature verification, consent check)
 - Registry Connector (ODK Central, webhooks, event bus bridging)
 - Beneficiary Portal API and Agent Portal API (both off by default)

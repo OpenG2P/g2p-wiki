@@ -13,69 +13,69 @@ tags:
   - registry
   - nsr
   - kubernetes
-  - charts
-  - consent-manager
-  - partner-management
-created: 2026-12-25T00:00:00.000Z
-updated: 2026-12-25T00:00:00.000Z
+  - packaging
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: d412adbf348b7b1754d8a31ad65ef1da318ee8ebb1a60c84a7451657df0626cc
+source_hash: 7e1ae9ad42afd10173eb0f112b8faaa783082b4775edfbb221ad1d9672c76a9b
 source_urls:
   - >-
     https://docs.openg2p.org/products/registry/national-social-registry/deployment/helm-chart
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/national-social-registry/deployment/helm-chart.md`, documenting the `openg2p-nsr` Helm chart found at [`helm/openg2p-nsr`](https://github.com/OpenG2P/national-social-registry/tree/develop/helm/openg2p-nsr) in the [`github.com/OpenG2P/national-social-registry`](https://github.com/OpenG2P/national-social-registry) repository.
+GitBook documentation page at `gitbook/products/registry/national-social-registry/deployment/helm-chart.md`, derived from source code at [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry), chart path [`helm/openg2p-nsr`](https://github.com/OpenG2P/national-social-registry/tree/develop/helm/openg2p-nsr).
 
 ## Summary
 
-The `openg2p-nsr` Helm chart is a deliberate thin-wrapper design: it pins the `openg2p-registry` platform chart as a subchart dependency and contributes only a values overlay plus a small set of templates for capabilities the platform has no concept of (analytics and reporting). Every API, worker, job and ingress is sourced from the subchart; NSR backend images are themselves thin extensions (`FROM <platform-image>; pip install nsr-extension`). The chart ships a deliberately small overlay covering images, the `nsr` registry variant flag, ingress hostname, DB seed loaders, IAM app title, ID generator pools, and sanity suite configuration. Two independent version lines coexist — the NSR line (chart + five NSR images, stamped together by CI) and the platform line (`RP_VERSION` in Dockerfiles and the subchart pin in `Chart.yaml`), which are hardcoded and changed deliberately as a pair. Both Consent Manager and Partner Management are integrated for DCI policy enforcement, with both switches defaulting to `true` (fail-closed).
+The `openg2p-nsr` Helm chart deploys the National Social Registry as a thin wrapper over the `openg2p-registry` platform chart. It owns no service templates — all APIs, workers, jobs, and ingresses come from the platform subchart — but carries a deliberately small values overlay (images, variant flag, ID generator pools, sanity settings) and its own analytics/reporting templates for capabilities the platform has no concept of. Both DCI signature validation and consent enforcement default to `true` (fail-closed). Two version lines move independently but must stay coupled via CI: the NSR version (chart + five NSR images) and the platform version (`RP_VERSION` in Dockerfiles + the pinned `openg2p-registry` dependency in `Chart.yaml`).
 
 ## Key claims
 
-- The NSR Helm chart (`openg2p-nsr`) is a thin wrapper; it owns **no** service, worker, job, or ingress templates — all come from the pinned `openg2p-registry` subchart.
-- The chart pin (`version: 0.0.0-develop.383`) is hardcoded and changed deliberately, never auto-updated; a CI check fails the build if the Dockerfile `RP_VERSION` and the `Chart.yaml` dependency pin ever drift.
-- Values split into two namespaces: `global.*` (shared, Helm auto-propagated into subcharts) and `registry.*` (subchart settings nested under the `registry` alias).
-- NSR backend images are built as `FROM <platform-image>; pip install nsr-extension; ENV REGISTRY_EXTENSION_MODULE=openg2p_registry_nsr_extension` — the platform code is never vendored.
-- The chart owns five analytics/reporting templates (`analytics-jobs.yaml`, `reporting-views-refresh.yaml`, `dashboard-bundle-configmap.yaml`, `maps-content-configmap.yaml`, `superset-service-account-secret.yaml`) because these depend on NSR-specific schema and dashboards.
-- `questions.yaml` for Rancher is **generated at packaging time** from the pinned subchart dependency (all non-`global.*` keys prefixed with `registry.`); it cannot drift from the pinned version. NSR-specific questions live in `questions.own.yaml` and are appended by CI.
-- Multiple registries (e.g., NSR and Farmer Registry) can coexist in a namespace because Keycloak clients, S3 buckets, keymanager app-ids, and AWE callback-secret IDs are all scoped to `{{ .Release.Name }}`.
-- Both `global.partnerSignatureValidationEnabled` and `global.consentEnforcementEnabled` default to `true` — the chart **fails closed**; bypassing either is recorded in the DCI response header meta (`signature_validation` / `consent_enforcement`).
-- CI builds chart and all five NSR images at **one version per commit** via `openg2p-packaging@v1`.
-- Platform chart (`openg2p-registry`) and the five NSR images are version-bumped together using [`./scripts/bump-rp-version.sh`](https://github.com/OpenG2P/national-social-registry/blob/develop/scripts/bump-rp-version.sh).
+- The chart is published to the OpenG2P Helm repository at `https://openg2p.github.io/openg2p-helm` and declares `openg2p-registry` as a pinned dependency aliased as `registry`; subchart values therefore nest under `.Values.registry.*`.
+- NSR backend images are intentionally thin: each is a `FROM <platform-image>` plus `pip install nsr-extension` plus the environment variable `REGISTRY_EXTENSION_MODULE=openg2p_registry_nsr_extension`; platform code is never vendored.
+- The five NSR-built images are: `openg2p-nsr-staff-api`, `openg2p-nsr-partner-api`, `openg2p-nsr-celery` (one image, role selected by `CELERY_APP`), `openg2p-nsr-db-seed`, and `openg2p-nsr-sanity-tests`. Staff Portal UI and Beneficiary Portal API use unmodified platform images.
+- The chart carries its own templates only for the analytics/reporting layer: `analytics-jobs.yaml`, `reporting-views-refresh.yaml`, `dashboard-bundle-configmap.yaml`, `maps-content-configmap.yaml`, and `superset-service-account-secret.yaml`; these are driven by `analytics.*` and `mapsContent.*` values not present in the platform chart.
+- The chart ships no `questions.yaml` directly; the Rancher configuration form is generated at packaging time from the pinned platform dependency — every non-`global.*` variable is prefixed with `registry.` — so the form cannot drift from the pinned version. NSR-only questions live in `questions.own.yaml` and are appended by CI.
+- `global.partnerSignatureValidationEnabled` and `global.consentEnforcementEnabled` both default to `true`; disabling either is a deliberate PII-egress risk and is stamped into every DCI response header.
+- `global.consentDataController` must match the `data_controller` identifier used in Partner Management scope policies for this registry; defaults to `global.registryVariant` (`nsr`).
+- Two version lines must move as a pair: `RP_VERSION` in the Dockerfiles and the `openg2p-registry` dependency version in `Chart.yaml`; CI fails if they drift. The helper script is [`./scripts/bump-rp-version.sh`](https://github.com/OpenG2P/national-social-registry/blob/develop/scripts/bump-rp-version.sh).
+- Multiple registry variants can coexist in one namespace because release-name scoping is applied to the Keycloak staff client, S3 buckets, keymanager app-id, and AWE callback-secret id.
+- Functional-ID pools configured by default: `individual` (12 digits) and `household` (10 digits) under `registry.idgenerator...idTypes`.
 
 ## Terminology introduced
 
-- **`openg2p-nsr`** — the NSR deployment Helm chart; a thin wrapper over the platform chart.
-- **`openg2p-registry`** — the platform Helm chart used as a pinned subchart dependency.
-- **`registry.*`** — the values namespace for subchart settings when installing via `openg2p-nsr`; a subchart key `dbSeed.loadSampleData` becomes `registry.dbSeed.loadSampleData` here.
-- **`global.*`** — the values namespace for shared settings automatically propagated by Helm into subcharts.
-- **`RP_VERSION`** — the platform version pinned in NSR Dockerfiles; must stay in sync with the `Chart.yaml` dependency pin.
-- **`questions.own.yaml`** — a file holding NSR-specific Rancher questions that cannot be inherited from the platform subchart; CI appends these to the generated `questions.yaml`.
-- **`nsr_rpt_*` views** — NSR reporting database views, refreshed by the `reporting-views-refresh.yaml` CronJob.
-- **`global.consentDataController`** — the data-controller ID sent on every Consent Manager `/validate` call; must match the `data_controller` of partners' scope policies in Partner Management.
-- **`global.consentSubjectIdTypes`** — mapping from DCI ID type to consent subject ID type, used when searching by identifier without an explicit consent token.
-- **`global.registryVariant`** — flag set to `nsr` to identify this deployment variant; used as the `consentDataController` default.
+- **`openg2p-nsr`** — the NSR-specific Helm chart; a thin wrapper over the platform chart.
+- **`openg2p-registry`** — the platform Helm chart declared as a subchart dependency.
+- **`registry` alias** — the Helm dependency alias; NSR's platform overrides nest under `.Values.registry.*`.
+- **`RP_VERSION`** — the platform image version pinned in NSR Dockerfiles; must stay in sync with the `openg2p-registry` chart version.
+- **[`bump-rp-version.sh`](https://github.com/OpenG2P/national-social-registry/blob/develop/scripts/bump-rp-version.sh)** — the script used to update the platform version across Dockerfiles and `Chart.yaml` together.
+- **`questions.own.yaml`** — NSR-specific Rancher questions for capabilities the platform chart does not own (analytics, map content); appended by CI to the generated `questions.yaml`.
+- **`nsr_rpt_*` views** — NSR-specific reporting views refreshed by the `reporting-views-refresh.yaml` CronJob.
+- **`global.registryVariant`** — Helm global flag identifying which registry variant is deployed; set to `nsr` by this chart.
+- **`global.consentDataController`** — the data-controller ID sent to the Consent Manager on every `/validate` call; must match the partner scope policies in Partner Management.
+- **`REGISTRY_EXTENSION_MODULE`** — environment variable read by the platform image to load the NSR extension at startup.
 
 ## Cross-references
 
-- National Social Registry repository: [`github.com/OpenG2P/national-social-registry`](https://github.com/OpenG2P/national-social-registry)
-- Platform chart: `openg2p-registry` (described in "Packaging & the reference registry" page)
-- Data seeding — referenced for the DB seed image and `registry.dbSeed.load*` values
-- Sanity testing — referenced for the NSR sanity image and `registry.sanity` values
-- Farmer Registry — cited as an example coexisting registry in the same namespace
-- Reporting views, Dashboards, Map drill-down — platform services whose analytics layer NSR owns templates for
-- Partner Management (commons-services) — provides partner public keys and access policies for DCI enforcement
-- Consent Manager (commons-services) — the `/validate` decision point for DCI requests
-- Helm & Docker Versioning Strategy and CI (`docs.openg2p.org`) — authoritative CI versioning rules
+- National Social Registry (the product being deployed)
+- Platform registry chart (`openg2p-registry`) — the subchart this chart wraps
+- Partner Management — commons-services component supplying partner public keys and access policies; called by the partner-api
+- Consent Manager — commons-services component providing the `/validate` endpoint; called by the partner-api to clamp DCI responses
+- Farmer Registry — sibling registry that can coexist in the same namespace
+- DCI (Data and Credential Infrastructure) — the protocol the partner-api implements
+- Keycloak / IAM — wired via subchart; this chart sets `registry.iamRegister.applicationDescription`
+- Superset — analytics/dashboard platform; credentials and import driven by the analytics templates this chart owns
+- Staff Portal API, Partner API, Celery worker, DB seed, Staff Portal UI, Beneficiary Portal UI — the deployed components
+- OpenG2P central CI pipeline and `openg2p-packaging@v1` — the versioning and build system
 
 ## Notes for synthesis
 
-- The thin-wrapper pattern is a deliberate architectural shift from an earlier self-sufficient chart with ~40 templates; entity or comparison pages for the NSR and registry platform should capture this evolution.
-- The analytics/reporting templates being chart-owned (not platform-owned) because of schema dependency is a meaningful design boundary worth surfacing in any entity page for NSR or the registry platform.
-- The fail-closed consent/signature defaults are a security design decision; the only outward signal of a bypass is the DCI response header — this is a potential gap worth noting for operator documentation.
-- The hardcoded platform pin pattern (changed deliberately, never auto-updated) is a release-engineering choice with tradeoffs; entity or playbook pages covering NSR deployment should explain the two-version-line model clearly.
+- The fail-closed default for both `consentEnforcementEnabled` and `partnerSignatureValidationEnabled` is a notable security design decision worth surfacing in any entity page for the NSR or the partner-api.
+- The thin-wrapper / extension-module pattern (platform image + `pip install <extension>`) is the canonical way NSR customises the platform; this pattern likely applies to other registry variants (Farmer Registry, etc.) and is worth capturing in a concept or comparison page.
+- The version-coupling enforcement (CI fails if `RP_VERSION` and the chart dependency drift) is an operational constraint that should appear in any deployment or CI documentation for NSR.
+- The generated `questions.yaml` pattern (derived from the pinned subchart at packaging time, not shipped statically) is architecturally unusual and worth noting in any entity page covering the packaging/release process.
+- The source references `packaging-and-reference-registry.md` and several reporting pages (`reporting-views.md`, `dashboards.md`, `map-drill-down.md`) as deeper reading; those documents may contain additional details about the platform chart's contents and analytics layer.
 
 ## Links in the source
 

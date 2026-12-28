@@ -10,13 +10,12 @@ tags:
   - deployment
   - automation
   - helm
-  - kubernetes
-  - oidc
   - identity
-created: 2026-12-25T00:00:00.000Z
-updated: 2026-12-25T00:00:00.000Z
+  - oidc
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: a1513684ca79d39e40f23313bcf32f312bc882fc9c4bfa1e0da97adbbb7e1a60
+source_hash: 4d4b8e7db7760bbebeaa230d6133b61aabd8d0dd4263ab9c686370f963f68ccb
 source_urls:
   - >-
     https://docs.openg2p.org/operations/deployment/deployment-guide/keycloak/keycloak-init-automation
@@ -27,61 +26,59 @@ external_refs:
 ---
 ## Origin
 
-GitBook deployment guide at `gitbook/deployment/deployment-guide/keycloak/keycloak-init-automation.md`, sourced from the OpenG2P documentation repository. Source code lives at https://github.com/OpenG2P/keycloak-init.
+GitBook documentation page at `gitbook/deployment/deployment-guide/keycloak/keycloak-init-automation.md`, sourced from the OpenG2P documentation repository. Source code at https://github.com/OpenG2P/keycloak-init.
 
 ## Summary
 
-The `keycloak-init` tool is a Python script packaged as a Docker image and Helm chart that automates idempotent creation of Keycloak realms, clients, roles, themes, and users during OpenG2P environment setup. It is driven entirely by a `realms` key in `values.yaml` with no built-in defaults, so the calling chart fully controls configuration. Generated client secrets are stored as Kubernetes Secrets in the installation namespace so that module Helm charts can read them without passing secrets as install parameters. The tool is idempotent: re-running it leaves existing realms, clients, roles, secrets, themes, and users unchanged.
+The `keycloak-init` tool automates bulk creation of Keycloak realms and clients during OpenG2P environment setup. It is a Python script packaged as a Docker image and deployed via a Helm chart into a Kubernetes namespace. The tool is fully idempotent: realms and clients that already exist are left untouched, and running it multiple times produces the same result. Client secrets are auto-generated and stored as Kubernetes secrets so that module Helm charts can read them without requiring secrets to be passed as installation parameters. The tool also supports optional creation of users with temporary passwords and role assignments, as well as applying per-realm login and admin themes.
 
 ## Key claims
 
-- The tool creates Keycloak realms if they do not exist and leaves them untouched if they do.
-- Client secrets are auto-generated (unless explicitly provided) and stored as Kubernetes Secrets in the installation namespace, enabling downstream Helm charts to consume them without inline secret parameters.
-- Composite client roles are supported: roles are created in a first pass, then composite relationships are established in a second pass, maintaining backward compatibility with simple string role lists.
-- Themes (`loginTheme`, `adminTheme`) are applied per realm and updated only when they differ from the current Keycloak setting.
-- Users are created after clients and roles to ensure role assignments succeed; if a user already exists, creation is skipped.
-- Initial user passwords are always set as temporary, requiring a password change on first login.
-- The Helm chart ships with no default realms or clients — all configuration must be supplied by the caller, preventing accidental merge of defaults with overrides.
-- Clients are confidential (`publicClient: false`) by default; setting `publicClient: true` disables client secrets and service accounts (intended for SPAs).
-- Uninstalling the Helm chart does **not** remove realms, clients, or Kubernetes Secrets — cleanup must be performed manually.
-- The Docker image tag corresponds to the Git branch name; CI publishes on every push to the `docker/` directory.
-- Helm chart changelog starts at version 1.2.0 (2026-09-01); earlier versions back to 0.0.0-develop (Mar 2026) are listed in the documentation.
+- The tool manages realms (create if absent, skip if present), clients with OIDC settings and protocol mappers, client secrets stored as Kubernetes secrets, client roles (including composite roles), realm/admin themes, and optional users.
+- Configuration is entirely caller-supplied via `values.yaml` under the `realms` key; the chart ships with no defaults, ensuring parent chart overrides fully replace rather than merge.
+- Client secrets are generated automatically and stored as Kubernetes secrets in the installation namespace; consuming module Helm charts reference these secrets directly.
+- Composite client roles are created in two passes: all roles first, then composite relationships — this is backward compatible with existing string-list `clientRoles` usage.
+- Users are created with temporary passwords; the user is forced to change the password on first login. If a user already exists, creation is skipped.
+- Themes (`loginTheme`, `adminTheme`) are only updated when they differ from the current Keycloak setting, preserving idempotency.
+- Available OpenG2P themes: `openg2p-admin` (login + admin), `staff-portal` (login + admin), `g2p-advisor` (login only), sourced from the `keycloak-themes` image.
+- The Helm chart must be installed in the same namespace where client secrets should reside; this may differ from the namespace where Keycloak itself runs.
+- The `publicClient: true` flag disables client secrets and service accounts (suitable for SPAs); the default is `false` (confidential client).
+- Uninstalling the Helm chart does not delete Keycloak realms, clients, or Kubernetes secrets — these must be removed manually.
+- Two GitHub Actions workflows are configured: Docker Publish (on push to `docker/`) and Helm Publish (on push to `helm/`).
+- The Docker image is published to `docker.io/openg2p/keycloak-init:<branch-name>`.
+- Changelog begins at version 1.2.0 (2026-09-01); 1.1.0 added user creation; 1.0.0 was the first stable release (2026-04-17).
 
 ## Terminology introduced
 
-- **keycloak-init** — the OpenG2P tool (Python script + Docker image + Helm chart) for automated, idempotent Keycloak configuration.
-- **realms key** — the top-level `values.yaml` key under which all realm and client configuration is declared for the keycloak-init chart.
-- **publicClient** — Helm/YAML parameter controlling whether a Keycloak client is confidential (default, `false`) or public (`true`, for SPAs).
-- **clientRoleMappings** — user configuration field mapping client IDs to lists of client roles to assign to a user.
-- **composite roles** — Keycloak roles that contain other roles; supported via an object format with a `composites` list.
-- **openg2p-admin** — an OpenG2P-branded Keycloak login and admin theme applied to the master realm.
-- **staff-portal** — a Keycloak login and admin theme for the staff realm.
-- **g2p-advisor** — a Keycloak login-only theme for the G2P Advisor application.
-- **keycloak-themes** — a companion OpenG2P repository/image that provides installable Keycloak themes.
+- **keycloak-init** — the OpenG2P tool (Python script + Docker image + Helm chart) for automated, idempotent Keycloak realm and client provisioning.
+- **realms key** — the top-level `values.yaml` key under which all realm and client configuration is defined for keycloak-init.
+- **composite roles** — Keycloak client roles that contain other roles as members; keycloak-init supports defining them via an object format with a `composites` list.
+- **openg2p-admin** — an OpenG2P-branded Keycloak login and admin theme.
+- **staff-portal** (theme) — a Keycloak login and admin theme for the OpenG2P staff portal.
+- **g2p-advisor** (theme) — a Keycloak login theme for the G2P Advisor application.
+- **keycloak-themes** — a separate OpenG2P image/repo that provides the custom Keycloak theme files referenced by keycloak-init.
 
 ## Cross-references
 
-- Keycloak (identity provider used across OpenG2P deployments)
-- Social Registry (`openg2p-sr` client referenced in example configuration)
-- Superset (`openg2p-superset` client referenced in example configuration)
-- Staff Portal (realm and theme referenced throughout)
-- G2P Advisor (login theme `g2p-advisor` listed as an available OpenG2P theme)
-- keycloak-themes repository (https://github.com/OpenG2P/keycloak-themes) — provides theme images consumed by keycloak-init
-- Helm chart publishing and versioning infrastructure (https://openg2p.github.io/versions/keycloak-init/)
-- Rancher (mentioned as an alternative to CLI for secret creation and cleanup)
+- Keycloak (identity and access management platform)
+- OpenG2P Social Registry (referenced as example client `openg2p-sr`)
+- Superset (referenced as example client `openg2p-superset`)
+- keycloak-themes repository (https://github.com/OpenG2P/keycloak-themes)
+- Module Helm charts that consume Kubernetes client secrets produced by keycloak-init
+- Rancher (mentioned as an alternative to CLI for secret creation)
 
 ## Notes for synthesis
 
-- The document references Helm chart version 1.2.0 dated 2026-09-01 as the start of the changelog, with the page itself apparently updated after that date — changelog URL should be verified for completeness during future synthesis.
-- The installation note states secrets are created in the same namespace where the Helm chart is installed, which may differ from where Keycloak itself runs. This cross-namespace secret topology is worth capturing in any entity page for the deployment infrastructure.
-- The `keycloak-init` tool is distinct from Keycloak itself and from the `keycloak-themes` image; a future entity page should disambiguate these three components clearly.
-- No mention of how existing client secrets are rotated — idempotency means secrets generated on first run are never refreshed unless deleted manually. This is a potential operational gap worth flagging.
-- The local test environment uses Keycloak 24.0.5 in dev mode, which may differ from production versions; synthesis passes should note this when discussing version compatibility.
+- The document is specific to Kubernetes/Helm deployment environments; there is no documented path for non-Kubernetes installations.
+- The Helm chart's requirement to be installed in the target namespace (not necessarily Keycloak's namespace) is a non-obvious constraint worth surfacing in any deployment guide entity page.
+- The changelog version history reveals this tool matured rapidly in early 2026 (0.0.0-develop in March 2026, 1.0.0 stable in April 2026), suggesting it is relatively new infrastructure.
+- No documentation is provided for how keycloak-init integrates with the broader OpenG2P deployment pipeline (e.g., whether it is called by a parent umbrella chart or run as a standalone step); this is a gap.
+- The `existingSecret`/`existingSecretKey` pattern for the Keycloak admin credential is worth noting as the standard pattern for sensitive values in this chart ecosystem.
 
 ## Links in the source
 
 - [https://github.com/OpenG2P/keycloak-init](https://github.com/OpenG2P/keycloak-init/tree/develop)
-- [1.1.1](https://github.com/OpenG2P/keycloak-init/tree/v1.1.1)
+- [1.1.1](https://github.com/OpenG2P/keycloak-init/tree/1.1.1)
 - [1.1.0](https://github.com/OpenG2P/keycloak-init/tree/1.1.0)
 - [1.0.0](https://github.com/OpenG2P/keycloak-init/tree/1.0.0)
 - [tests/local_clients.yaml](https://github.com/OpenG2P/keycloak-init/blob/develop/tests/local_clients.yaml)

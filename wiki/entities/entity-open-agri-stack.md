@@ -1,5 +1,5 @@
 ---
-title: OpenAgriStack
+title: OpenAgriStack — Agri Stack Composite
 type: entity
 slug: entity-open-agri-stack
 commit_sha: 6a091916bfe779acf6869a86e91f706c16a3e4df
@@ -18,15 +18,15 @@ sources:
     raw/repos/open-agri-stack/composite/backend/src/openg2p_agri_composite/controllers/use_case_controller.py
 related: []
 tags:
-  - agriculture
+  - agri
   - dpi
-  - composite-service
+  - composite
   - dci
-  - consent
   - registries
-  - signed-envelope
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - consent
+  - partner-api
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
@@ -43,84 +43,95 @@ source_urls:
     https://github.com/OpenG2P/open-agri-stack/blob/6a091916bfe779acf6869a86e91f706c16a3e4df/composite/backend/src/openg2p_agri_composite/controllers/jwks_controller.py
   - >-
     https://github.com/OpenG2P/open-agri-stack/blob/6a091916bfe779acf6869a86e91f706c16a3e4df/composite/backend/src/openg2p_agri_composite/controllers/use_case_controller.py
-input_hash: 93223d832b29d80d83297639cb2433d204803ea175ba58f1060c0427c01ffaaa
+input_hash: ffb33a8d95bef93a282d46aeaef8e3c5395f4ab5fa248d1133bead49494a6eba
 ---
 ## Purpose
 
-OpenAgriStack is a Digital Public Infrastructure bundle for agriculture. Its principal component is the **Composite service** — a consent-aware query broker that serves pre-declared *use cases* (e.g., `loan-profile`) by fanning out to multiple agricultural registries over DCI, checking the subject's consent, and returning a single signed response envelope. The service itself stores no subject data; it is a pure pass-through that aggregates registry answers under cryptographic accountability. Alongside the backend, the repository ships a staff console UI and a Helm chart (`composite/`), plus partner-test and one-time-exchange-setup scripts (`scripts/`).
+OpenAgriStack is a Digital Public Infrastructure bundle for agriculture. Its core artefact is the **Composite service**: a configuration-driven query orchestrator that serves approved use cases by querying multiple agricultural registries (farmer registry, crop-sown registry, land registry, etc.) under the subject's consent and returning a single signed response. The Composite holds no beneficiary data of its own — it is a privacy-preserving relay that resolves subject identities, fans out DCI-protocol queries to source registries, assembles the results, and signs the envelope before returning it to the requesting partner (e.g., a bank assessing a farmer's loan eligibility). New use cases are added as YAML configuration files, not code.
+
+The repository also contains a staff console UI, a Helm chart for deployment, test scripts, and an uninstall script.
 
 ## Public surface
 
-Three distinct trust surfaces, each with a different authentication model:
+12 operations across 4 groups (GET 11, POST 1):
 
-**Partner API** (signed envelopes, no Keycloak): Five endpoints grouped under `/composite/v1/use-cases`. The two `GET` describe endpoints need no signature and return use-case configuration only. The `POST /…/query` endpoint requires a detached JWS envelope: the partner signs `{header, message}` with a key registered in Partner Management, and the Composite signs every response — including error responses — with its own key. Trust is rooted in Partner Management, not in a session token. Full spec in [`raw/repos/open-agri-stack/composite/docs/openapi/openapi-composite.json`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/docs/openapi/openapi-composite.json).
+- **Use cases (3)** — public, unauthenticated read surface: list all published use cases, describe one by `name@major`, and POST a signed query. The describe endpoints return configuration only and need no signature. The query endpoint is the only POST; it accepts and returns a detached-JWS-signed envelope (`{signature, header, message}`).
+- **Keys (1)** — `GET /.well-known/jwks.json`: the Composite's own public signing key(s), consumed by Partner Management to verify Composite-signed responses.
+- **Console / staff (7)** — read-only introspection endpoints under `/composite/v1/admin`, gated by `composite:view` via `iam_core` permission decorator (IAM session cookie or Bearer token). Covers: system overview, use-case listing with PM grant status, per-use-case detail, registry list, registry data-scope catalogue, partner listing with keys, and paginated call log.
+- **Ping (1)** — standard health probe.
 
-**Console API** (IAM session, `composite:view`): Seven read-only `GET` routes under `/composite/v1/admin/` (overview, use-cases listing with PM grants, registries and their data-scope catalogues, partners, call activity log). Gated by an IAM session cookie or `Authorization: Bearer` with the `composite:view` permission. Only present when the console is enabled and a database is configured.
+**Auth model split**: the partner API authenticates via signed JWS envelopes verified against the partner's keys in Partner Management — there is no Keycloak token involved. The staff console uses the standard IAM session. An internal endpoint (`/composite/v1/internal/consent-templates`) is kept entirely off the public host by Istio VirtualService; requests that arrive via the public gateway are rejected with 404 at the application level.
 
-**Internal endpoint** (in-cluster only, no auth): `GET /composite/v1/internal/consent-templates` and `…/{code}`, not included in the public OpenAPI schema. Serves use-case consent templates to the Exchange Consent Manager's Partner Consent Portal. The Helm chart's VirtualService blocks `/composite/v1/internal` on the public host; the controller also checks for the `x-forwarded-host` header and returns 404 if the request arrived through the public gateway — a defence-in-depth layer against misconfigured routing.
-
-**JWKS endpoint**: `GET /.well-known/jwks.json` — the Composite's public signing key(s), read by Partner Management during onboarding. Rotating the signing key requires no re-entry anywhere; Partner Management re-reads from this URL.
+Full operation list: [`composite/docs/openapi/openapi-composite.json`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/docs/openapi/openapi-composite.json).
 
 ## Data model
 
-The Composite owns no subject data at rest — a deliberate privacy-by-design choice. What it does persist:
+The Composite itself owns very little durable state — most of its "data" is loaded from YAML files at startup and queried from external registries at runtime.
 
-- **Use-case definitions**: YAML files loaded at startup into an in-memory registry. Each specifies the use case name and major version (`name@major`), required subject ID types, parameters, source registries with mandatory/optional distinction and their data scopes, consent requirements, response field mapping, and optional rate limit per partner. These are configuration files, not database rows.
-- **Call log** (optional, requires a database): outcomes and per-source statuses with timings only. No request body or response payload is stored. The console's activity view reads this log; `total` is capped at 10 000.
+- **Published use cases** — compiled in-memory from YAML files in the Helm chart / config volume (`CompiledUseCase`). Each is versioned as `name@major.minor.patch` and referenced externally as `name@major`. Carries: input spec (accepted subject ID types, parameters, batch limits), source list (which registries, mandatory/optional, required data scopes, dependency order), consent requirements, output field set, rate limits per partner. No database table.
+- **Call log (activity)** — optional, stored in database when console is enabled. Records use case reference, partner ID, HTTP status, outcome code, failure reason, per-source statuses, and timing. **Explicitly stores no request or response payload** — privacy by design. Capped display at 10,000 rows; `total_capped` flag signals overflow.
+- **Registry data-scope catalogue** — fetched from each registry's catalogue URL at startup and on demand (`refresh=true`). Cached in memory. Maps data scope identifiers to field lists and current versions.
+- **Partner policies** — not owned here; read from Partner Management on demand. Used to validate that a requesting partner has an active policy for the queried use case, and to populate the console's partner and grant views.
 
-Consents and partner keys are owned externally (Exchange Consent Manager and Partner Management respectively) and fetched live per request.
+Point at [`composite/docs/openapi/openapi-composite.json`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/docs/openapi/openapi-composite.json) (schema section) and the `api_docs.py` controller file for the envelope and use-case description shapes.
 
 ## Rationale
 
-**Use cases as configuration, not code**: each agricultural query pattern (loan profile, subsidy eligibility, etc.) is a YAML file, not a code deployment. This lets operators add or version use cases without touching the service binary — a deliberate operability trade-off that accepts some runtime parsing overhead in exchange for far lower deployment friction for governments configuring new data-sharing programmes.
+**Configuration-driven use cases over code**: New agricultural lending or insurance products require different registry combinations and consent scopes. By encoding use cases as YAML (what registries, what scopes, what consent purpose, mandatory vs optional sources), the Composite can serve new use cases without a code deployment — only a config update and restart. This also allows versioned rollout of breaking use-case changes via `name@major` routing.
 
-**Signed envelope protocol instead of OAuth**: the partner API uses JWS-signed request/response envelopes rather than OAuth bearer tokens. This aligns with DCI protocol requirements and provides non-repudiation at the message level — the partner's signature and the Composite's response signature are both verifiable without a session. This is architecturally distinct from the console API (which uses IAM/Keycloak) and is an intentional split: partners are institutions operating DCI-compatible systems, not users with browser sessions.
+**Signed envelope protocol instead of token-based auth for partners**: Agricultural data consumers (banks, insurers, MFIs) are institutional partners operating at the API level, not end users with sessions. Using a detached JWS over the full `{header, message}` payload guarantees non-repudiation of the partner's query and means keys can be rotated in Partner Management without touching the partner's integration contract.
 
-**No subject data storage**: the Composite's privacy guarantee depends on being stateless with respect to subject data. Storing call outcomes (not data) enables the console's monitoring without creating a secondary registry of sensitive agricultural records. Sources are queried on demand; nothing is cached across requests.
+**No beneficiary data persistence**: The Composite is a relay, not a registry. Storing query results would create a secondary copy of sensitive agricultural records, multiplying privacy exposure. The call log records only outcomes and timings — enough to audit and debug, not enough to reconstruct the beneficiary's data.
 
-**Three-surface authentication split** (partner envelope / staff IAM / internal in-cluster) cleanly separates the security perimeters for three different callers. The internal surface being network-isolated rather than token-gated reflects that its caller (Consent Manager) is a co-deployed service, not an external institution.
+**Mandatory vs optional sources**: Agricultural queries often span registries with uneven availability (a land registry may be offline; the farmer registry is core). The mandatory/optional distinction at the use-case level lets partners receive partial answers when non-critical sources fail, rather than surfacing a hard error.
+
+**Internal consent template endpoint off public host**: The Exchange Consent Manager's Partner Consent Portal needs to know what consent scopes each use case requires for each partner, without exposing that catalogue publicly. Routing `composite/v1/internal` only within the cluster (Istio VirtualService + application-level `x-forwarded-host` check) achieves this without a separate internal service.
 
 ## State and lifecycle
 
-**Use-case lifecycle**: use cases carry a `status` field; `published` is the only status visible in the query surface. Versioned by `name@major` — the describe endpoint resolves the highest published major when no major is specified.
+**Use case publication lifecycle** (config-time, not runtime):
+`draft` YAML file → loaded at startup → `published` (in-memory registry) | `failed-to-load` (logged, excluded from registry)
 
-**Per-source query outcomes** (per request, not persisted as row state):
-`ok` → `no_record` / `denied` / `unavailable` / `error`
+Versioning: a use case at `name@major` is served; calling `name` without a major resolves to the highest published major. Breaking changes bump the major; patches and minors do not change the external reference.
 
-Mandatory sources: any non-`ok` outcome fails the whole request (`source_denied`, `source_unavailable`, `source_error`).
-Optional sources: non-`ok` leaves their output fields null; the response status is still 200.
+**Per-source status in a query** (runtime, per-request):
+`ok` | `no_record` | `denied` | `unavailable` | `error`
 
-**Consent modes** (determines how the Composite resolves consent on each query):
-- `exchange`: the Exchange Consent Manager holds consents; the partner sends a `consent_id`, or omits consent entirely and the CM looks up the consent it holds for this partner+subject+purpose combination.
-- Direct: the partner embeds a `consent_jws` — a compact JWS with grants and validity baked in, signed by the partner's key.
+A mandatory source in any non-`ok` state terminates the request with a corresponding top-level error code (`source_denied`, `source_unavailable`, `source_error`). An optional source in a non-`ok` state leaves its output fields `null`; the response is still HTTP 200.
 
-The consent mode is a deployment-time setting; a single deployment runs in one mode.
+**Response envelope status**:
+`succ` (success) | `rjct` (rejection) — carried in `header.status` of the signed response envelope. Even error responses are signed envelopes; the error body is in `message.error.{code, message}`.
 
 ## Dependencies
 
-**Internal (OpenG2P)**:
-- Partner Management — use-case policy checks (whether a partner is authorised for a use case) and partner key retrieval for signature verification
-- Exchange Consent Manager — consent lookup and template provisioning (exchange consent mode)
-- IAM (Keycloak) — console staff authentication, `composite:view` permission
-- Audit Manager — optional; the Composite checks `audit.enabled` before writing audit records
-- Agricultural registries (Farmer Registry, Crop-Sown Registry, and others) — queried per use-case source definition over DCI
+**Internal OpenG2P**:
+- Partner Management service — key lookup for signature verification, use-case policy checks per partner, rate limit metadata
+- Exchange Consent Manager (optional, exchange consent mode) — consent lookup by `consent_id`, or auto-lookup by partner + subject + purpose when neither `consent_id` nor `consent_jws` is provided
+- Agricultural source registries (farmer registry, crop-sown registry, land registry, etc.) — queried via DCI-protocol search endpoints
 
-**External**:
-- PostgreSQL or compatible — call log (optional; console activity view requires it)
-- Kubernetes + Istio (implied by VirtualService references in the chart) — network isolation for the internal endpoint
+**Framework**:
+- `openg2p_fastapi_common` — `BaseController`, `ErrorListResponse`
+- `iam_core` — `require_permissions` decorator for console endpoints
+
+**Infrastructure**:
+- PostgreSQL (optional) — for console activity log and use-case call history; the service runs stateless without it
+- Istio (expected) — VirtualService controls public vs in-cluster routing for the internal consent-template endpoint
 
 ## Cross-layer flows
 
-- Agri Composite query flow (partner signs request → Composite checks Partner Management policy → checks/resolves consent → fans out to registries over DCI → assembles and signs response) — no flow page exists yet
-- Consent template provisioning (Consent Manager's Partner Consent Portal reads `/internal/consent-templates` to offer use-case-based consent forms to subjects) — no flow page exists yet
+- Agri Composite use-case query flow (partner signs request → Composite verifies against Partner Management → Consent Manager checks/resolves consent → Composite fans out to registries via DCI → assembles and signs response) — no flow page exists yet
+- Consent template provisioning flow (Exchange Consent Manager reads `/composite/v1/internal/consent-templates` per partner to populate Partner Consent Portal) — no flow page exists yet
 
 ## Deployment shape
 
-Single service (`composite/backend`), optional staff console UI (`composite/ui/`), Helm chart under `composite/`. Scripts in `scripts/` cover partner smoke-testing and one-time Exchange setup. The database (call log) is optional; the service starts and operates without it. Signing keys are generated at install and exposed via `/.well-known/jwks.json`; no key material is embedded in config.
+Single Python service (`openg2p-agri-composite`) built on FastAPI via `openg2p_fastapi_common`. Four active controllers mount under a single router. The console and activity log are conditionally enabled — the service runs without a database when the console is off. Configuration (use-case YAML files, registry endpoints, Partner Management URL, signing key, consent mode) is injected via Helm values.
+
+Helm chart and UI for the staff console are co-located under `composite/`. Test and setup scripts are under `scripts/`.
 
 ## Where to read deeper
 
-- [`raw/repos/open-agri-stack/composite/docs/openapi/openapi-composite.json`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/docs/openapi/openapi-composite.json) — full partner and console API spec; canonical source for all endpoint shapes and envelope schemas
-- [`raw/repos/open-agri-stack/composite/backend/src/openg2p_agri_composite/controllers/api_docs.py`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/backend/src/openg2p_agri_composite/controllers/api_docs.py) — Pydantic models for the signed envelope protocol; defines `QueryRequest`, `QueryMessage`, `UseCaseDescription`, and source-status semantics
-- [`raw/repos/open-agri-stack/composite/backend/src/openg2p_agri_composite/controllers/consent_template_controller.py`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/backend/src/openg2p_agri_composite/controllers/consent_template_controller.py) — internal consent template surface and its network-isolation logic
-- [`raw/repos/open-agri-stack/composite/backend/src/openg2p_agri_composite/controllers/admin_controller.py`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/backend/src/openg2p_agri_composite/controllers/admin_controller.py) — console API: PM grant aggregation, data-scope catalogue, activity log shape
+- [`raw/repos/open-agri-stack/composite/docs/openapi/openapi-composite.json`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/docs/openapi/openapi-composite.json) — full OpenAPI spec: all operation shapes, envelope schemas, error codes
+- [`raw/repos/open-agri-stack/composite/backend/src/openg2p_agri_composite/controllers/api_docs.py`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/backend/src/openg2p_agri_composite/controllers/api_docs.py) — Pydantic models for the signed envelope, use-case description, and query request/response; the canonical definition of the wire format
+- [`raw/repos/open-agri-stack/composite/backend/src/openg2p_agri_composite/controllers/use_case_controller.py`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/backend/src/openg2p_agri_composite/controllers/use_case_controller.py) — partner API handler, showing how the signed body is passed raw to the engine for signing of error responses
+- [`raw/repos/open-agri-stack/composite/backend/src/openg2p_agri_composite/controllers/consent_template_controller.py`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/backend/src/openg2p_agri_composite/controllers/consent_template_controller.py) — in-cluster consent template logic and the `x-forwarded-host` guard pattern
+- [`raw/repos/open-agri-stack/composite/backend/src/openg2p_agri_composite/controllers/admin_controller.py`](https://github.com/OpenG2P/open-agri-stack/blob/develop/composite/backend/src/openg2p_agri_composite/controllers/admin_controller.py) — console read path; shows how Partner Management grants are resolved per use case

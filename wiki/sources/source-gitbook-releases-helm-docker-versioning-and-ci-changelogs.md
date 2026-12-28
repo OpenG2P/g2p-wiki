@@ -6,70 +6,71 @@ sources:
   - gitbook/releases/helm-docker-versioning-and-ci/changelogs.md
 related: []
 tags:
-  - ci
+  - ci-cd
   - changelog
   - versioning
   - helm
   - docker
-  - release
-  - ai-summary
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - releases
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: df2a85d233b8e1610e695edd42c515a556f6cb0ba0796ad3881fc1154ac44a51
+source_hash: 003a875754544585c2fdaa9a0187172e89d13beac70c8914ab5dab9eb7f5fa07
 source_urls:
-  - https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/changelogs
+  - >-
+    https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/changelogs
 ---
 ## Origin
 
-GitBook documentation page at `releases/helm-docker-versioning-and-ci/changelogs.md` in the OpenG2P documentation repo, describing the automated changelog generation system built into the OpenG2P CI/CD pipeline.
+GitBook documentation page at `gitbook/releases/helm-docker-versioning-and-ci/changelogs.md`, part of the OpenG2P release engineering documentation set covering changelog generation in the CI pipeline.
 
 ## Summary
 
-OpenG2P generates changelogs automatically as part of the same CI run that builds Docker images and Helm charts — no separate developer action required. The system collects commit messages in a version's range, lists them verbatim with short SHAs linked to GitHub, and optionally prepends a 2–5 bullet AI summary produced by OpenRouter (default model `openai/gpt-4o-mini`). AI is never load-bearing: if unavailable, the full commit list still publishes with a placeholder. Changelogs are written to the `openg2p/versions` repo (branch `develop`, served by GitHub Pages) with one folder per service repo. The system differentiates between develop builds (rolling, delta-only), release candidates (durable per-RC pages), and releases (durable, cumulative since previous release). Library repos (no image, no chart) use the same system in a `library` mode that runs on tags only.
+OpenG2P's changelog system is fully automated within the same CI run that builds images and Helm charts — no separate developer action is required beyond writing good commit messages. Each build collects commits in a version range, renders them verbatim with short SHAs, and prepends an AI-generated summary (via OpenRouter) derived from commit notes plus a bounded structural change digest. Changelogs are published to the `openg2p/versions` GitHub Pages repository, one folder per repo, served at `https://openg2p.github.io/versions/<repo>/CHANGELOG.html`. AI is explicitly non-load-bearing: if unavailable, the full commit list is still published with a placeholder summary. Develop and RC pages show per-build deltas; release pages are cumulative since the previous release tag and are kept permanently.
 
 ## Key claims
 
-- The changelog is generated in the same CI run as the image and chart build; developers write no separate changelog notes — only commit messages.
-- Commit messages must follow the `G2P-#### <subject>` style to produce meaningful entries; `G2P-####` references are automatically linkified to `https://openg2p.atlassian.net/browse/G2P-####`.
-- Changelogs are published to the `openg2p/versions` repo (branch `develop`), served at `https://openg2p.github.io/versions/<repo>/CHANGELOG.html`.
-- An annotated git tag (`git tag -a`) creates a "Release notes" section at the top of the release changelog page; a lightweight tag produces no such section.
-- On GitLab, a GitLab Release is auto-created from the annotated tag message; the Release description takes priority over the tag annotation for changelog content, so post-release edits should be made to the Release (not the tag).
-- On GitHub, Releases are not auto-created; the GitHub Release body takes priority over the tag annotation when both exist.
-- Develop and RC changelog pages are delta-only (changes since the previous build); release pages are cumulative (changes since previous release tag).
-- Develop builds retain the last 20 pages; RC builds retain the last 10 per release line; every release is kept forever; builds marked "known-good" are exempt from retention.
-- Feature branches publish no changelog (no chart, not deployable to Rancher); their commits appear in the develop Unreleased section upon merge.
-- Library repos (e.g. `openg2p-fastapi-common`, `notifications`, `openg2p-data`) use `kind: library` in the pipeline config and publish changelog entries on tags only.
-- AI summary uses a structural change digest (changed-file stats and signals, never raw diff) alongside commit messages; each summary costs roughly $0.0003–$0.001 at the default model.
-- If `OPENROUTER_API_KEY` is absent, the pipeline behaves as if `changelog_skip_ai` is set — human notes publish with a warning.
-- The `workflow_dispatch` interface exposes two manual knobs: a "Skip AI" checkbox and a version text box for backfilling a summary to a previously shipped release.
-- Develop builds with 0–1 new commits render no AI Summary section.
+- Commit messages are the sole developer input; CI collects them into changelog entries automatically with no additional note files or PR checks.
+- Each commit SHA in the changelog links to the GitHub diff; `G2P-####` references link to `https://openg2p.atlassian.net/browse/G2P-####`.
+- Annotated git tags (`git tag -a`) carry a release-notes message that appears as a `Release notes` section above the auto-generated summary; lightweight tags produce no such section.
+- GitHub Release descriptions take priority over annotated-tag messages for release notes; editing a GitHub Release and re-running the workflow on the tag rewrites only the changelog page — image and chart jobs are skipped as the version is already published.
+- Changelogs are published to the `openg2p/versions` repo (branch `develop`) under `<repo>/CHANGELOG.md` and `<repo>/versions/<version>.md`; the site root lists every onboarded repo.
+- Develop and RC changelog pages show **only the delta since the previous build** (not cumulative); release pages are cumulative since the previous release tag.
+- RC pages are kept permanently as an audit trail even after their release ships; develop builds retain the last 20; RCs retain the last 10 per release line; known-good builds are exempt from retention.
+- Library repos (no image, no chart) use the same catalogue with `changelog_kind: library` and appear under a separate "Libraries" heading; they receive durable release pages on tags only.
+- Feature branches publish no changelog (they publish images but no chart); their commits surface in the develop `Unreleased` section upon merge.
+- AI summary uses a single OpenRouter call of ~1,000–1,500 tokens; default model is `openai/gpt-4o-mini`; estimated cost $0.0003–$0.001 per build; a $10 credit covers ~10,000–30,000 check-ins.
+- If `OPENROUTER_API_KEY` is absent or OpenRouter fails, the job logs a warning and publishes the changelog with the commit list and a placeholder summary — the build succeeds regardless.
+- Two `workflow_dispatch` inputs are provided: `changelog_skip_ai` (skip the AI call) and `changelog_regenerate` (backfill AI summary for a named release version); they must not be combined.
+- Trivial deltas (0–1 commits) on develop/RC builds render no AI Summary section; releases always get one.
+- Withdrawn versions retain their changelog page (flagged with the reason) to preserve the chain of "changes since previous build" links.
+- Baseline for a release page is determined by: (1) previous release in HEAD's history, (2) merge-base with a diverged release line, or (3) start of history when no release tags exist.
 
 ## Terminology introduced
 
-- **Unreleased page** — rolling changelog page for the `develop` branch, regenerated each build, never grows cumulatively.
-- **Durable per-RC page** — permanent changelog page for each release candidate build (e.g. `1.0.0-rc.19.md`), showing only the delta since the previous RC.
-- **Release page** — permanent cumulative changelog page for a tagged release (`N.N.N.md`), covering all changes since the previous release tag.
-- **Library mode** (`kind: library`) — pipeline configuration variant for repos that have no Docker image or Helm chart; runs changelog on tags only.
-- **`changelog_skip_ai`** — workflow dispatch flag to publish the changelog without calling OpenRouter.
-- **`changelog_regenerate`** — workflow dispatch input to backfill an AI summary to an existing release page by version string.
-- **Structural change digest** — a bounded, pre-processed signal (changed-file stats, presence of migrations, config changes) fed to the AI instead of raw diff content.
-- **`openg2p/versions`** repo — the dedicated GitHub repository where all changelogs are published, one folder per service repo.
-- **Known-good build** — a build flagged as stable; exempt from develop/RC retention deletion.
+- **Annotated tag** — a git tag object carrying a message used as the `Release notes` section in the changelog; contrasted with a lightweight tag which carries no message.
+- **`changelog_kind: library`** — workflow parameter that activates library mode: skips image/chart jobs, runs only versioning and changelog on tags.
+- **`changelog_skip_ai`** — `workflow_dispatch` boolean input to publish changelog without an OpenRouter call.
+- **`changelog_regenerate`** — `workflow_dispatch` text input accepting a release version string to backfill an AI summary on an already-published release page.
+- **`openg2p/versions`** — the dedicated GitHub repository (branch `develop`, served by GitHub Pages) where all changelogs are published, one folder per repo.
+- **Unreleased page** — the rolling develop changelog page (`versions/unreleased.md`) regenerated on every build, never growing cumulatively.
+- **Known-good build** — a develop build marked as stable; exempt from the 20-build retention limit until unmarked.
+- **Structural change digest** — a bounded git-derived summary of changed-file stats and signals (new files, migrations, dependency changes) fed to the AI alongside commit notes; never raw diff content.
 
 ## Cross-references
 
-- OpenG2P packaging repo (`openg2p/openg2p-packaging`) — hosts the shared CI workflow (`build-publish.yml`) and changelog config (`ci/changelog/config.yml`).
-- `openg2p/versions` repository — the publish destination for all changelogs, served by GitHub Pages.
-- OpenRouter (`openrouter.ai`) — the AI gateway used for changelog summarisation; API key stored as `OPENROUTER_API_KEY` org-level secret.
-- Jira (`openg2p.atlassian.net`) — issue tracker; `G2P-####` references in commit messages are linkified to Jira tickets.
-- GitLab Releases / GitHub Releases — the release-management UI objects where post-ship changelog edits are made.
-- "Withdrawing a version" and "Marking a known-good build" — sibling GitBook pages referenced but not included here.
+- `openg2p-packaging` repository — hosts `ci/changelog/config.yml` where model, `jira_base`, `jira_project`, and fallback settings are defined; also hosts the reusable `build-publish.yml` workflow.
+- `openg2p/versions` repository — the publish target for all changelogs.
+- OpenRouter (`openrouter.ai`) — the AI gateway used for changelog summaries.
+- `OPENG2P_BOT_GITHUB_PAT` and `OPENROUTER_API_KEY` — org-level GitHub Actions secrets required by the pipeline.
+- Jira (`openg2p.atlassian.net`) — linked from `G2P-####` references in commit messages and AI summaries.
+- Withdrawing a version — cross-referenced page covering artifact deletion and its effect on changelog retention.
+- Marking a known-good build — cross-referenced page covering the known-good build retention exemption.
+- Library repos cited as examples: `openg2p-fastapi-common`, `notifications`, `openg2p-data`.
 
 ## Notes for synthesis
 
-- The two-source precedence (Release description beats tag annotation on GitLab; Release body beats tag annotation on GitHub) is a non-obvious operational rule that operators frequently get wrong — worth surfacing prominently in any entity or playbook page covering release operations.
-- The document gives exact OpenRouter costs and model names (`openai/gpt-4o-mini`); these are likely to change — treat as illustrative rather than authoritative.
-- The retention numbers (20 develop builds, 10 RCs per line) are stated as current policy but could be configurable; no config key is cited for them in this document.
-- The document references `ci/changelog/config.yml` as holding `jira_base`, `jira_project`, model selection, and fallbacks — synthesis of the packaging repo should check that file for the canonical values.
-- "Library repos" are named as examples (`openg2p-fastapi-common`, `notifications`, `openg2p-data`) without an exhaustive list — the full set would need to be derived from the `openg2p/versions` repo or the packaging config.
+- The document describes a custom internal CI/CD changelog system built on top of `openg2p-packaging`; entity or concept pages covering the release pipeline should capture that changelog generation is co-located with image/chart publication — not a separate step.
+- The baseline-selection algorithm for release pages (three-rule priority order including merge-base handling for diverged branches) is non-trivial and worth preserving in any entity page covering versioning logic.
+- The two-source priority for release notes (GitHub Release description over annotated-tag message) is easy to miss and could cause confusion if only one source is documented.
+- No contradictions detected internally; the document is internally consistent and detailed.

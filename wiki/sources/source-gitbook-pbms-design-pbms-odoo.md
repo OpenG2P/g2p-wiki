@@ -4,68 +4,71 @@ type: source
 slug: source-gitbook-pbms-design-pbms-odoo
 sources:
   - gitbook/pbms/design/pbms-odoo.md
-related:
-  - entity-pbms
-  - entity-spar
+related: []
 tags:
   - pbms
   - odoo
-  - benefit-codes
+  - benefit-management
   - programs
-  - geography
-  - agencies
-  - warehouses
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
-confidence: high
-source_hash: dbe40ad3c71f038a81501e974f2ea9b8b42759746a3d74c3bbf08c14e80c121f
+  - static-configuration
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
+confidence: medium
+source_hash: 27bd3e6d2d028c35d5c61e8a416c8c2a4d2632a8757028ac3658d6642a6199a7
 source_urls:
-  - https://docs.openg2p.org/products/pbms/design/pbms-odoo
+  - 'https://docs.openg2p.org/products/pbms/design/pbms-odoo'
 ---
 ## Origin
 
-GitBook page at `gitbook/pbms/design/pbms-odoo.md`, part of the PBMS design documentation describing the static reference-data entities that must be configured in the PBMS Odoo instance before programs can operate.
+GitBook documentation page at `gitbook/pbms/design/pbms-odoo.md`, part of the PBMS (Program and Benefit Management System) design section covering static/reference-data configuration within the Odoo-based PBMS platform.
 
 ## Summary
 
-This source documents the five categories of static configuration required in PBMS Odoo: benefit codes, program definitions, geographic administrative zones (large and small), warehouses, and agencies. Benefit codes classify the type of benefit being disbursed (cash digital, cash physical, commodity, service, or combination) and are referenced by programs. Program definitions bind a target registry, enrolment/disbursement frequencies, benefit codes, eligibility rules, and entitlement rules into a single configurable entity. Geographic zones (GAZ-Large and GAZ-Small) are used when physical distribution is involved; warehouses and agencies are then mapped to these zones and to specific benefit codes so that disbursement can automatically allocate them at runtime.
+This page documents the static (reference-data) definitions that must be configured before operating a PBMS benefit program. It covers five configuration domains: Benefit Codes (products/services disbursed), Program Definitions (rules governing a benefit program), Geographic Administrative Zones (large and small spatial units for physical distribution), Warehouses (goods storage points mapped to zones and benefit codes), and Agencies (empanelled service providers mapped to small zones and benefit codes). The configurations for warehouses and agencies are only relevant when a program involves physical distribution of goods or services; purely digital cash programs can omit those. The page lists the primary Odoo/PostgreSQL tables involved for the two most detailed entities (Benefit Codes and Program Definitions) but leaves warehouse and agency table names blank.
 
 ## Key claims
 
-- Benefit codes are classified into five types: CASH_DIGITAL, CASH_PHYSICAL, COMMODITY, SERVICE, and COMBINATION; CASH_DIGITAL and CASH_PHYSICAL are restricted to ISO currency codes as the measurement unit.
-- CASH_DIGITAL benefit distribution requires beneficiary financial addresses to be maintained in SPAR (ID-Account Mapper).
-- A program definition must reference a target registry, which must be exposed as an "ABSTRACT CLASS" in the PBMS Odoo instance to support eligibility and entitlement rule definition against registry attributes.
-- Programs have separate enrolment frequency and disbursement frequency settings; disbursement is typically more frequent than enrolment (e.g., annual enrolment, monthly disbursement).
-- Each benefit code associated with a program requires its own distinct entitlement rule.
-- A beneficiary address for physical distribution must contain both a GAZ-Large and a GAZ-Small component.
-- Warehouses are mapped to GAZ-Large zones and to benefit codes; the platform uses these mappings to auto-allocate warehouses during disbursement.
-- Agencies are mapped to GAZ-Small zones and to benefit codes; the platform uses these mappings to auto-allocate agencies during disbursement.
-- Key tables: `g2p_benefit_codes`, `g2p_program_definition`, `g2p_benefit_codes_g2p_program_definition_rel`, `g2p_eligibility_rule_definition`, `g2p_entitlement_rule_definition`.
+- Benefit Codes are classified into five types: `CASH_DIGITAL`, `CASH_PHYSICAL`, `COMMODITY`, `SERVICE`, and `COMBINATION`.
+- `CASH_DIGITAL` requires beneficiary financial addresses to be maintained in SPAR (ID-Account Mapper); measurement units are restricted to ISO currency codes.
+- `CASH_PHYSICAL` assumes an agency and field-agent chain; funds are transferred directly to agency bank accounts.
+- A Program Definition must reference a Target Registry; eligibility and entitlement rules are defined using that registry's attributes.
+- The Target Registry must be exposed as an "ABSTRACT CLASS" inside the PBMS Odoo instance for rule configuration to work.
+- Programs have separate Enrolment Frequency and Disbursement Frequency settings; disbursement is typically more frequent than enrolment (e.g., annual enrolment with monthly disbursement).
+- A program supports multiple Benefit Codes, and each Benefit Code must have its own entitlement rule within the program.
+- Geographic Administrative Zones are split into two levels: GAZ-Large (e.g., states, districts) and GAZ-Small (e.g., post codes, localities, streets). A beneficiary address must include both levels.
+- Warehouses are mapped to GAZ-Large zones and to specific Benefit Codes; the platform automatically allocates warehouses during disbursement based on these mappings.
+- Agencies are mapped to GAZ-Small zones and to specific Benefit Codes; the platform automatically allocates agencies during disbursement based on these mappings.
+- Primary tables: `g2p_benefit_codes`, `g2p_program_definition`, `g2p_benefit_codes_g2p_program_definition_rel`, `g2p_eligibility_rule_definition`, `g2p_entitlement_rule_definition`.
 
 ## Terminology introduced
 
-- **Benefit Code** — a configured product/service type that a program disburses, classified by distribution modality (CASH_DIGITAL, CASH_PHYSICAL, COMMODITY, SERVICE, COMBINATION).
-- **CASH_DIGITAL** — cash benefit distributed electronically into bank accounts or mobile wallets; requires SPAR financial address mapping.
-- **CASH_PHYSICAL** — cash distributed physically through an agency/field-agent chain; department transfers funds directly to agency bank accounts.
-- **COMBINATION** — benefit type bundling a commodity and a service (e.g., a vaccine vial plus administration service).
-- **Target Registry** — the registry whose beneficiary attributes are used to define eligibility and entitlement rules for a program; must be registered as an Abstract Class in PBMS Odoo.
-- **Enrolment Frequency** — how often the beneficiary list under a program is refreshed via a new enrolment cycle.
-- **Disbursement Frequency** — how often disbursements are made under a program; independent of enrolment frequency.
-- **GAZ-Large (Geographic Administrative Zone - Large)** — a coarse geographic unit (e.g., state, district) used to scope physical distribution.
-- **GAZ-Small (Geographic Administrative Zone - Small)** — a fine-grained zone within a GAZ-Large (e.g., post code, locality, street); used for agency allocation.
-- **Agency** — an empanelled third-party organisation with field presence that physically distributes goods/services on behalf of a program department; mapped to GAZ-Small zones and benefit codes.
-- **Warehouse** — a storage facility for physical goods; mapped to GAZ-Large zones and benefit codes for automatic allocation during disbursement.
+- **Benefit Code** — a product or service disbursed under a program; serves as a line item within a program, typed by disbursement mode.
+- **CASH_DIGITAL** — benefit type for electronically credited cash; requires SPAR/ID-Account Mapper integration.
+- **CASH_PHYSICAL** — benefit type for physically distributed cash via field agencies.
+- **COMMODITY** — benefit type for physical goods (staples, grains, books, fuel, etc.).
+- **SERVICE** — benefit type for government-provided services (e.g., health screenings).
+- **COMBINATION** — benefit type bundling a commodity with a service (e.g., vaccine vial + administration).
+- **Target Registry** — the beneficiary registry from which a program draws its eligible population; must be exposed as an abstract class in PBMS Odoo.
+- **Enrolment Frequency** — how often the beneficiary list is refreshed under a program.
+- **Disbursement Frequency** — how often benefits are paid/distributed under a program.
+- **Eligibility Rules** — rules defining which registrants qualify as beneficiaries.
+- **Entitlement Rules** — rules computing the entitlement quantity/value for a given beneficiary and benefit code.
+- **GAZ-Large** — Geographic Administrative Zone – Large (state, district level).
+- **GAZ-Small** — Geographic Administrative Zone – Small (post code, locality, street level); a sub-unit of a GAZ-Large.
+- **Abstract Class** — the Odoo mechanism by which a Target Registry's attributes are made available to PBMS for rule configuration.
 
 ## Cross-references
 
-- SPAR (ID-Account Mapper) — required for CASH_DIGITAL financial address resolution
-- Social Registry / Target Registry — the beneficiary data source referenced by program definitions
-- PBMS (Program and Benefit Management System) — the overall system this configuration belongs to
-- Odoo — the ERP platform on which PBMS is built
+- SPAR (ID-Account Mapper) — required for CASH_DIGITAL disbursement to resolve beneficiary financial addresses
+- PBMS (Program and Benefit Management System) — the Odoo-based platform this configuration belongs to
+- Social Registry / Target Registry — the beneficiary data source mapped to a program
+- Civil Registry — mentioned as a possible integration channel for enrolment updates
+- Warehouses and Agencies — operational entities involved in physical distribution programs
 
 ## Notes for synthesis
 
-- The source references an external link ("can be found in here") for instructions on making the Target Registry available as an Abstract Class in PBMS Odoo; this link is broken (`/broken/files/...`) and the content is unavailable — the Abstract Class registration mechanism is not documented in this source.
-- Tables for Geographic Administrative Zones and Warehouses are mentioned in "Tables involved" headers but left blank — table names for geo zones and warehouse entities are not captured here.
-- The source is UI-oriented (many screenshot references) and focuses on configuration flows rather than API or integration details; deeper schema information will require the migration files.
-- The COMBINATION benefit type example (vaccine vial + administration) implies a multi-line entitlement rule model, but the source does not detail how commodity and service sub-entitlements are structured within a COMBINATION code.
+- The page does not provide table names for Warehouses or Agencies despite listing "Tables involved" headings for both — these sections are empty in the source. This is a gap.
+- The description of how to make a Target Registry available as an "ABSTRACT CLASS" in PBMS Odoo is referenced as a separate document ("can be found in here") but no link or slug is given in this source.
+- The relationship between enrolment cycles and self-service portals / Civil Registry API integration is mentioned but not detailed here; synthesis passes should look for a companion page.
+- The automatic warehouse and agency allocation logic is described only at the configuration level; the disbursement-time allocation algorithm is not documented in this source.
+- `COMBINATION` benefit type is illustrated with a vaccine example but no additional constraints or rule-definition guidance are given beyond what COMMODITY and SERVICE each provide individually.

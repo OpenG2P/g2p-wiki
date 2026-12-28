@@ -304,7 +304,9 @@ platform/platform-services/id-generator/README.md: https://docs.openg2p.org/plat
 platform/platform-services/id-generator/api-reference.md: https://docs.openg2p.org/platform/platform-services/id-generator/api-reference
 platform/platform-services/id-generator/deployment.md: https://docs.openg2p.org/platform/platform-services/id-generator/deployment
 platform/platform-services/id-generator/functional-specifications.md: https://docs.openg2p.org/platform/platform-services/id-generator/functional-specifications
+platform/platform-services/id-generator/local-setup.md: https://docs.openg2p.org/platform/platform-services/id-generator/local-setup
 platform/platform-services/id-generator/technical-architecture.md: https://docs.openg2p.org/platform/platform-services/id-generator/technical-architecture
+platform/platform-services/id-generator/test-cases.md: https://docs.openg2p.org/platform/platform-services/id-generator/test-cases
 platform/platform-services/id-generator/testing.md: https://docs.openg2p.org/platform/platform-services/id-generator/testing
 platform/platform-services/identity-and-access-management/agency-high-level-design-document.md: https://docs.openg2p.org/platform/platform-services/identity-and-access-management/agency-high-level-design-document
 platform/platform-services/identity-and-access-management/staff-ui/README.md: https://docs.openg2p.org/platform/platform-services/identity-and-access-management/staff-ui
@@ -543,6 +545,7 @@ products/registry/registry/features/ingestion-pipeline.md: https://docs.openg2p.
 products/registry/registry/features/metadata-driven-extensibility.md: https://docs.openg2p.org/products/registry/registry/features/metadata-driven-extensibility
 products/registry/registry/features/multi-level-approval-workflow.md: https://docs.openg2p.org/products/registry/registry/features/multi-level-approval-workflow
 products/registry/registry/features/observability-and-operational-control.md: https://docs.openg2p.org/products/registry/registry/features/observability-and-operational-control
+products/registry/registry/features/offline-capabilities.md: https://docs.openg2p.org/products/registry/registry/features/offline-capabilities
 products/registry/registry/features/outgestion-pipeline.md: https://docs.openg2p.org/products/registry/registry/features/outgestion-pipeline
 products/registry/registry/features/partner-register-search.md: https://docs.openg2p.org/products/registry/registry/features/partner-register-search
 products/registry/registry/features/rbac-roles-and-permissions.md: https://docs.openg2p.org/products/registry/registry/features/rbac-roles-and-permissions

@@ -1,68 +1,71 @@
 ---
-title: PBMS Docker Images
+title: PBMS Docker Images — Build and Structure
 type: source
 slug: source-gitbook-pbms-developer-zone-pbms-docker
 sources:
   - gitbook/pbms/developer-zone/pbms-docker.md
-related:
-  - entity-g2p-bridge
-  - entity-openg2p-odoo-commons
-  - entity-pbms
+related: []
 tags:
   - pbms
   - docker
   - build
   - devops
-  - celery
-  - odoo
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 993da722b516e3a94aa32cd4ecaae823aecc6f377680d962b9134e960cc0dd82
+source_hash: e7bf8f5f4b37cdf2c4f682f2d8954b5bf25819aed0b104ad38b7dbd3a263344d
 source_urls:
-  - https://docs.openg2p.org/products/pbms/developer-zone/pbms-docker
+  - 'https://docs.openg2p.org/products/pbms/developer-zone/pbms-docker'
 ---
 ## Origin
 
-GitBook page at `gitbook/pbms/developer-zone/pbms-docker.md`, part of the PBMS developer zone documentation.
+GitBook documentation page under `pbms/developer-zone/pbms-docker.md` in the OpenG2P documentation repository, describing PBMS Docker image construction.
 
 ## Summary
 
-All PBMS Docker images are built from local source in the consolidated [`OpenG2P/pbms`](https://github.com/OpenG2P/pbms) monorepo — no separate package files are pulled at build time. Five images are produced: the Odoo core image, staff portal API, beneficiary portal API, Celery workers, and Celery beat producers. A small set of shared OpenG2P libraries are pulled via overridable build args. Images are tagged by branch name (e.g., `develop` → `:develop`) and built via three GitHub Actions workflows, with manual `workflow_dispatch` support for overriding dependency refs.
+PBMS produces five Docker images, all built from local source within the consolidated [`OpenG2P/pbms`](https://github.com/OpenG2P/pbms) monorepo (build context is the repository root). There are no separate package files — components are co-located rather than pulled from individual repositories at build time. Images are published via a single GitHub Actions workflow ([`build-publish.yml`](https://github.com/OpenG2P/pbms/blob/develop/.github/workflows/build-publish.yml)) triggered on push or manually via `workflow_dispatch`. Image tags follow a branch-based versioning scheme (branch name becomes the tag). A small set of shared OpenG2P libraries are injected at build time via overridable build arguments.
 
 ## Key claims
 
-- Five stable-named images are produced from the [`OpenG2P/pbms`](https://github.com/OpenG2P/pbms) monorepo: `openg2p-pbms-core`, `openg2p-pbms-staff-portal-api`, `openg2p-pbms-bene-portal-api`, `openg2p-pbms-bg-task-celery-workers`, `openg2p-pbms-bg-task-celery-beat-producers`.
-- All Dockerfiles live under [`docker/`](https://github.com/OpenG2P/pbms/tree/develop/docker) in the repository root; build context is the repository root.
-- PBMS code is copied from the local repo at build time — there are no separate component package files.
-- Four external dependencies are pulled at build time via build args: `FASTAPI_COMMON_REF` (default `develop`), `G2P_BRIDGE_REF`, `ODOO_COMMONS_REF` (default `v1.4.0`), and `BASE_VERSION` (upstream Odoo base image tag).
-- Three GitHub Actions workflows handle builds: [`docker-build-core.yml`](https://github.com/OpenG2P/pbms/blob/develop/.github/workflows/docker-build-core.yml) (Odoo), [`docker-build-apis.yml`](https://github.com/OpenG2P/pbms/blob/develop/.github/workflows/docker-build-apis.yml) (staff + bene portal APIs), [`docker-build-bg-tasks.yml`](https://github.com/OpenG2P/pbms/blob/develop/.github/workflows/docker-build-bg-tasks.yml) (Celery workers + beat producers).
-- Image tags are derived from the branch name; a push to `develop` publishes `:develop`.
-- Workflows can be triggered manually via `workflow_dispatch`, exposing the build-arg refs as inputs.
-- Local builds use `docker build` from the repository root with `-f` pointing at the relevant Dockerfile.
+- All five PBMS Docker images are built from the [`OpenG2P/pbms`](https://github.com/OpenG2P/pbms) monorepo root; there are no external package pulls for PBMS's own code.
+- The five images are: `openg2p-pbms-core` (Odoo), `openg2p-pbms-staff-portal-api`, `openg2p-pbms-bene-portal-api`, `openg2p-pbms-bg-task-celery-workers`, and `openg2p-pbms-bg-task-celery-beat-producers`.
+- Dockerfiles reside under [`docker/`](https://github.com/OpenG2P/pbms/tree/develop/docker) within the pbms repository.
+- Four external build-arg overrides exist: `FASTAPI_COMMON_REF` (default `develop`), `G2P_BRIDGE_REF`, `ODOO_COMMONS_REF` (default `v1.4.0`), and `BASE_VERSION` (upstream Odoo base image tag).
+- The Odoo core image (`openg2p-pbms-core`) bundles modules from `odoo/`, `odoo/extensions/`, and `odoo/community-addons/`.
+- The staff-portal-api and bene-portal-api images include `core/` models and `extensions/` in addition to their own API source.
+- The Celery workers image incorporates `g2p-bridge` models via the `G2P_BRIDGE_REF` build arg.
+- All five images are built by a single workflow ([`build-publish.yml`](https://github.com/OpenG2P/pbms/blob/develop/.github/workflows/build-publish.yml)); it runs automatically on relevant path pushes and supports manual dispatch with build-arg overrides.
+- Local builds are performed with `docker build` from the repository root, supplying the relevant `-f docker/...` Dockerfile path.
+- Image tag equals the branch name (e.g., `develop` → `:develop`).
 
 ## Terminology introduced
 
-- `FASTAPI_COMMON_REF` — build arg controlling which ref of `openg2p-fastapi-common` is pulled for API and Celery images.
-- `G2P_BRIDGE_REF` — build arg controlling which ref of `g2p-bridge` models is pulled for the Celery worker image.
-- `ODOO_COMMONS_REF` — build arg controlling which ref of `openg2p-odoo-commons` is cloned into the Odoo core image.
-- `BASE_VERSION` — build arg for the upstream `odoo:` base image tag.
-- Branch-based versioning — convention where Docker image tags mirror the branch name (e.g., `develop` → `:develop`).
+- **PBMS** — Programme and Beneficiary Management System; the OpenG2P module set built on Odoo.
+- **`openg2p-pbms-core`** — Docker image for the Odoo-based PBMS core modules.
+- **`openg2p-pbms-staff-portal-api`** — Docker image for the staff-facing FastAPI layer.
+- **`openg2p-pbms-bene-portal-api`** — Docker image for the beneficiary-facing FastAPI layer.
+- **`openg2p-pbms-bg-task-celery-workers`** — Docker image for Celery background task workers.
+- **`openg2p-pbms-bg-task-celery-beat-producers`** — Docker image for Celery beat (scheduler) producers.
+- **`FASTAPI_COMMON_REF`** — Build arg pinning the `openg2p-fastapi-common` library version used by API and Celery images.
+- **`G2P_BRIDGE_REF`** — Build arg pinning the `g2p-bridge` model library version used by the Celery worker image.
+- **`ODOO_COMMONS_REF`** — Build arg pinning the `openg2p-odoo-commons` library version cloned into the Odoo image.
+- **`BASE_VERSION`** — Build arg selecting the upstream `odoo:` base image tag.
+- **Branch-based versioning** — Tagging convention where the Docker image tag equals the source branch name.
 
 ## Cross-references
 
-- PBMS consolidated monorepo ([`OpenG2P/pbms`](https://github.com/OpenG2P/pbms))
-- `openg2p-fastapi-common` shared library
-- `g2p-bridge` (models used by Celery worker)
-- `openg2p-odoo-commons` (cloned into Odoo core image)
-- PBMS Versions page (branch-based versioning contract)
-- GitHub Actions CI/CD workflows
+- OpenG2P/pbms monorepo (GitHub)
+- openg2p-fastapi-common library (OpenG2P/openg2p-fastapi-common)
+- g2p-bridge models library (OpenG2P/g2p-bridge)
+- openg2p-odoo-commons library (OpenG2P/openg2p-odoo-commons)
+- PBMS Versions page (`pbms/versions.md`)
+- GitHub Actions workflow [`build-publish.yml`](https://github.com/OpenG2P/pbms/blob/develop/.github/workflows/build-publish.yml) in the pbms repository
 
 ## Notes for synthesis
 
-- The shift to a consolidated monorepo with no separate package files is architecturally significant — entity pages for PBMS should note this build consolidation as a rationale point.
-- `G2P_BRIDGE_REF` has no documented default, unlike the other three build args; this may be an omission worth flagging.
-- The staff portal API and bene portal API images both include `core/` models and `extensions/` at build time — the exact boundary between what is "core" and what is "extension" is not defined in this source.
+- The document states there are "no package files" for PBMS's own components, clarifying a previous multi-repo build pattern was retired in favour of the consolidated monorepo. Synthesis of PBMS entity pages should reflect this monorepo consolidation.
+- `G2P_BRIDGE_REF` has no stated default value in the source; this could be a gap or intentional (always required to be set explicitly for the Celery worker build).
+- The source cross-references a `versions.md` page that should be ingested to understand the full versioning contract.
 
 ## Links in the source
 

@@ -1,57 +1,59 @@
 ---
-title: 'Key Components: Registry Add-ons in PBMS'
+title: PBMS Registry Addons — Key Components
 type: source
 slug: source-gitbook-pbms-developer-zone-tech-guides-registry-addons-key-components
 sources:
   - gitbook/pbms/developer-zone/tech-guides/registry-addons/key-components.md
-related:
-  - entity-pbms
+related: []
 tags:
   - pbms
   - registry
   - odoo
   - addon
   - developer-guide
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: e03e929a385d426f9a0daf491f96294b7b6345d9867178ac06afaaadc36d3177
+source_hash: 9a134a95d40c47f350ffa725c775548e4d7dababc729a6c70ac12c037afb0ea0
 source_urls:
-  - https://docs.openg2p.org/products/pbms/developer-zone/tech-guides/registry-addons/key-components
+  - >-
+    https://docs.openg2p.org/products/pbms/developer-zone/tech-guides/registry-addons/key-components
 ---
 ## Origin
 
-GitBook page at `gitbook/pbms/developer-zone/tech-guides/registry-addons/key-components.md`, part of the PBMS developer zone tech guides for registry addons.
+GitBook documentation page at `pbms/developer-zone/tech-guides/registry-addons/key-components.md`, part of the OpenG2P PBMS developer zone tech guides. Source repository referenced: `github.com/OpenG2P/pbms-connectors`, path `odoo/`.
 
 ## Summary
 
-This source documents the two Odoo addon modules that together form the registry framework within PBMS: `g2p_registry_addon` (the core registry module) and `g2p_registry_type_addon` (the registry type/variant module). Both follow standard Odoo addon structure with manifest, models, views, security, and static asset directories. The core addon provides registrant ORM models, UI scaffolding, and access control, all inheriting from a base `g2p.registry` ORM, with access groups sourced from the parent `g2p_pbms` module. The type addon is intentionally minimal — it only stores model names and their target registry names to pre-register registry types with PBMS before the core addon's UI and model enhancements load.
+This page documents two Odoo addon modules within the `pbms-connectors` repository that together form the registry extension layer for PBMS. The first, `g2p_registry_addon`, is the core registry framework providing ORM models, XML views, security rules, and static UI assets; it declares a dependency on `g2p_pbms` and is the foundation for all registrant data handling. The second, `g2p_registry_type_addon`, is a lightweight companion that pre-registers registry type metadata with PBMS so the UI can be front-loaded with registry type information before the full core addon is activated. Both modules follow standard Odoo addon structure (`__manifest__.py`, `models/`, `views/`, `security/`, `static/`).
 
 ## Key claims
 
-- The repository contains two relevant sub-directories: `g2p_registry_addon` and `g2p_registry_type_addon`, both under [`odoo/extensions/`](https://github.com/OpenG2P/pbms/tree/develop/odoo/extensions/) in the PBMS repo.
-- `g2p_registry_addon` declares a dependency on `g2p_pbms` and other modules via its `__manifest__.py`.
+- `g2p_registry_addon` resides at [`odoo/g2p_registry_addon`](https://github.com/OpenG2P/pbms-connectors/tree/develop/odoo/g2p_registry_addon) in `pbms-connectors` and provides the baseline registry framework including registrant ORM models, list/form/search views, and access control rules.
 - All core registry ORM models inherit from a base `g2p.registry` ORM class.
-- Security access groups for the registry addon must reference the main PBMS module (`g2p_pbms.<group_name>`), not define their own.
-- `g2p_registry_type_addon` exists to front-load PBMS UI with registry type data before the core addon's enhancements are applied.
-- The type addon's models are standalone and minimal — they only store model names and their target registry names.
-- Security rules in `g2p_registry_type_addon` are generally not needed.
+- Security access groups in `g2p_registry_addon` must reference groups defined in the main PBMS module using the pattern `g2p_pbms.<group_name>`.
+- `g2p_registry_addon` declares a manifest dependency on `g2p_pbms` and other modules.
+- `g2p_registry_type_addon` resides at [`odoo/g2p_registry_type_addon`](https://github.com/OpenG2P/pbms-connectors/tree/develop/odoo/g2p_registry_type_addon) and stores only minimal ORM models mapping model names to their target registry names.
+- `g2p_registry_type_addon` exists specifically to allow PBMS to pre-load registry type data in the UI before the core registry addon performs its full model and UI enhancements.
+- The `static/` directory in `g2p_registry_type_addon` generally contains only an icon in the `/description` folder; JS/CSS is typically not needed.
+- Both addons may include an optional `data/` directory for seed data such as default ID type entries or registry tags.
 
 ## Terminology introduced
 
-- `g2p_registry_addon` — the core Odoo addon providing the baseline registry framework within PBMS.
-- `g2p_registry_type_addon` — a minimal Odoo addon that registers registry "types" or variants with PBMS ahead of the core addon loading.
-- `g2p.registry` — the base ORM model from which all core registry models inherit.
-- Registry type — a variant or category of registry that is pre-declared to PBMS to enable UI front-loading.
+- **`g2p_registry_addon`** — the core Odoo addon module providing the registry framework within PBMS.
+- **`g2p_registry_type_addon`** — a lightweight Odoo addon that registers registry type metadata with PBMS ahead of the core addon's model and view loading.
+- **Registry type** — a variant or category of registry used to categorise and present core registry modules within the PBMS UI.
+- **`g2p.registry`** — the base ORM class from which all core registry models inherit.
+- **`pbms-connectors`** — the repository hosting PBMS-specific Odoo addon extensions, including both registry addon modules.
 
 ## Cross-references
 
-- PBMS (Program and Beneficiary Management System) — the parent Odoo application that both addons depend on.
-- `g2p_pbms` Odoo module — the main PBMS module whose access groups the registry addon must reference.
-- Odoo addon structure — the architectural convention (manifest, models, views, security, static, data) that both modules follow.
+- PBMS (Payments and Benefits Management System) — the parent module that registry addons extend.
+- `g2p_pbms` Odoo module — declared dependency of `g2p_registry_addon`; provides the access groups referenced by the registry addon's security rules.
+- Odoo addon structure (`__manifest__.py`, models, views, security, static, data) — framework convention both addons follow.
 
 ## Notes for synthesis
 
-- The source does not specify which version of Odoo or PBMS these addons target; version context would be useful for entity pages.
-- The distinction between `g2p_registry_type_addon` (pre-registration of types) and `g2p_registry_addon` (actual registry implementation) reflects a load-order dependency — the type addon must be present first so PBMS can render the correct UI before the full registry addon initialises. This architectural rationale is worth capturing in an entity page.
-- No API surface or database schema is described; this is purely a structural/developer guide.
+- The document is developer-facing and describes internal file structure rather than user-facing behaviour; synthesis of an entity page for `pbms-connectors` or the PBMS registry should treat these as implementation details pointing at the source repo rather than enumerating them.
+- The stated purpose of `g2p_registry_type_addon` (front-loading PBMS UI before the core addon runs) implies a specific Odoo module loading sequence dependency that may warrant capture in a cross-module flow or deployment ordering note.
+- No version numbers or commit SHAs are cited; confidence in exact file-level details depends on the `develop` branch state at the time of documentation.

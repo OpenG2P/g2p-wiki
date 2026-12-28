@@ -1,5 +1,5 @@
 ---
-title: National Social Registry README
+title: National Social Registry — Product README
 type: source
 slug: source-gitbook-products-registry-national-social-registry-readme
 sources:
@@ -10,62 +10,65 @@ tags:
   - national-social-registry
   - social-protection
   - domain-model
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - gitbook
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: a3166bae114a8de3a820becdfa87e5f8ef108e1651133ae7eb92903f6c1c38b2
+source_hash: c9e11f62deec604b6778001409790d1f47ecc686a8decdf16bf921d056ef08b6
 source_urls:
-  - https://docs.openg2p.org/products/registry/national-social-registry
+  - 'https://docs.openg2p.org/products/registry/national-social-registry'
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/products/registry/national-social-registry/README.md`, part of the OpenG2P documentation mirror.
+GitBook documentation page at `gitbook/products/registry/national-social-registry/README.md`, sourced from the OpenG2P documentation repository. Source code referenced at [`github.com/OpenG2P/national-social-registry`](https://github.com/OpenG2P/national-social-registry).
 
 ## Summary
 
-The National Social Registry (NSR) is a dynamic, centrally-maintained repository of socio-economic information on poor and vulnerable individuals and households, serving as the single source of truth for government social-protection targeting, enrolment, and delivery. It is a thin extension of the OpenG2P Registry Platform, adding a domain model tuned to social protection — specifically two top-level registers (Individual and Household) plus eleven supporting tables. All NSR source lives in a single repository at github.com/OpenG2P/national-social-registry. The NSR inherits all platform capabilities (change-management workflows, ingestion/outgestion, consent-aware sharing, deduplication, RBAC, audit trails, cloud-native deployment) and adds only domain-specific fields and seed content. Every register and supporting table has a corresponding history twin used by the change-management workflow.
+The National Social Registry (NSR) is a dynamic, centrally-maintained repository of socio-economic information on poor and vulnerable individuals and households, intended as a single source of truth for government social-protection targeting, enrolment, and delivery. It is a thin extension of the OpenG2P Registry Platform, inheriting all platform features (change-management workflows, ingestion/outgestion pipelines, consent-aware data sharing, RBAC, deduplication, cloud-native deployment) while adding a domain model tuned to social protection. The NSR defines two top-level registers — Individual and Household — plus ten supporting tables for multi-valued or time-series data. The source repository contains only the NSR-specific extension package, seed content, thin Dockerfiles, a wrapper Helm chart, and a single CI workflow.
 
 ## Key claims
 
-- The NSR answers three questions across programmes: who is poor/vulnerable (and by what measure), where they are and their household, and what programmes they're on with consent/verification history.
-- The NSR defines two top-level registers: Individual (`g2p_register_individuals`) and Household (`g2p_register_households`).
-- An Individual may exist independently or belong to a Household, linked via `link_internal_record_id` on the Individual record.
-- There are eleven supporting tables covering individual programs, land, livelihoods, livestock, vulnerability, shocks, disabilities, household programs, housing/services, household assets, and computed scores.
-- The `IndividualDisability` table uses the Washington Group Short Set domains (VISION, HEARING, MOBILITY, COGNITION, SELF_CARE, COMMUNICATION) with one row per affected domain and a severity field.
-- Only the two registers (Individual, Household) receive auto-generated functional IDs with prefixes `IN-` and `HH-` respectively; supporting-table rows are not assigned functional-ID prefixes.
-- `foundational_id` is UNIQUE + INDEXED on the Individual register.
-- The NSR is packaged as a wrapper Helm chart that pins the platform chart and overlays NSR-specific values; nothing from the platform is copied or vendored.
-- Verification/audit trail is provided by the registry-core platform (`g2p_register_verifications`); NSR does not duplicate it.
-- Every concrete table has a `g2p_register_history_*` snapshot table with the same domain columns, used by the change-management workflow.
+- NSR is a manifestation of the OpenG2P Registry Platform with national social-protection specifics; it extends the platform without copying or vendoring any platform code.
+- It defines two registers: **Individual** (`g2p_register_individuals`) and **Household** (`g2p_register_households`), each with an auto-generated functional ID prefix (`IN-` and `HH-` respectively).
+- An Individual may exist independently or belong to a Household; linkage is via `link_internal_record_id` on the Individual record.
+- Supporting tables (e.g., `IndividualDisability`, `IndividualShock`, `HouseholdAsset`) are keyed by `internal_record_id` and linked to their parent register — they are not assigned functional-ID prefixes.
+- Every register and supporting table has a `*_history` twin snapshot table used by the change-management workflow; these are not listed as separate registers.
+- Disability detail is modelled using the Washington Group Short Set — six domains (VISION, HEARING, MOBILITY, COGNITION, SELF_CARE, COMMUNICATION) stored as one row per affected domain with severity in `IndividualDisability`.
+- The `foundational_id` field on Individual is UNIQUE + INDEXED; B-tree indexes are added elsewhere where query shapes warrant (e.g. `shock_date` for analytics).
+- Verification/audit-trail functionality is provided by the registry-core platform (`g2p_register_verifications`); NSR does not duplicate it.
+- Functional IDs are auto-generated only for the two top-level registers, not for supporting-table rows.
+- The NSR answers three recurring programme questions: who is poor/vulnerable and by what measure; where they are and what household they belong to; what programmes they are on, what they consented to, and when records were last verified.
 
 ## Terminology introduced
 
-- **National Social Registry (NSR)** — a dynamic, centrally-maintained repository of socio-economic data on poor and vulnerable individuals and households, used for social-protection targeting and delivery.
-- **Individual Register** — the NSR's primary person-level register (`g2p_register_individuals`), capturing demographics, identity evidence, vulnerability markers, and livelihoods.
-- **Household Register** — the NSR's group-level register (`g2p_register_households`), capturing household composition, dwelling conditions, and basic services.
-- **Supporting tables** — multi-valued or time-series tables linked to a parent register via `link_internal_record_id` (e.g. IndividualDisability, IndividualShock, HouseholdAsset).
-- **Washington Group Short Set** — the disability measurement framework used to classify individual disability domains in `IndividualDisability`.
-- **NSR extension** — the thin Python package, seed content, and wrapper chart that the NSR repository adds on top of the Registry Platform base.
-- **Functional ID** — auto-generated unique identifier assigned to register records; Individual uses `IN-` prefix, Household uses `HH-` prefix.
+- **National Social Registry (NSR)** — a dynamic, centrally-maintained repository of socio-economic information on poor/vulnerable individuals and households; serves as single source of truth for social-protection targeting, enrolment, and delivery.
+- **Register** — a top-level entity in the registry platform that drives registration, change-requests, and search in the staff portal; NSR defines Individual and Household registers.
+- **Supporting table** — a multi-valued or time-series data table linked to a register record via `link_internal_record_id`; not a register itself, not assigned a functional-ID prefix.
+- **`link_internal_record_id`** — the foreign-key mechanism used to link an Individual to a Household (and supporting-table rows to their parent register).
+- **Washington Group Short Set** — the disability measurement framework used in `IndividualDisability` to capture severity per domain (VISION, HEARING, MOBILITY, COGNITION, SELF_CARE, COMMUNICATION).
+- **Functional ID** — auto-generated identifier assigned to register-level records; Individual uses prefix `IN-`, Household uses `HH-`.
+- **Wrapper chart** — the NSR Helm chart, which pins the upstream `openg2p-registry` platform chart and overlays NSR-specific values, without copying platform content.
+- **NSR extension** — the thin Python extension package that adds the NSR domain model on top of the Registry Platform.
 
 ## Cross-references
 
 - OpenG2P Registry Platform — the base platform NSR extends
-- Farmer Registry — a sibling manifestation of the same platform for agricultural-extension use-cases
-- Registry Platform extension mechanism
-- Registry Platform Helm chart (`openg2p-registry`)
+- Farmer Registry — sibling manifestation of the same platform for agricultural-extension use-cases
 - Registry concepts (register, table, section, tab, change request)
-- Registry Platform data model (base classes `G2PRegister`, `G2PPerson`, `G2PGeo`, `G2PGeoShape`)
-- NSR repository at github.com/OpenG2P/national-social-registry
+- Registry features — full capability list NSR inherits
+- Registry Platform extension mechanism
+- Registry Platform data model (base classes `G2PRegister`, `G2PPerson`, `G2PGeo`, `G2PGeoShape` and their `*History` twins)
+- `openg2p-registry` Helm chart (platform chart wrapped by NSR)
+- Rancher deployment environment
 
 ## Notes for synthesis
 
-- The domain model section in the source enumerates NSR-specific fields per table in detail; synthesis of entity pages should characterise the domain additions thematically rather than re-enumerating columns, pointing at the NSR repository model files for the full schema.
-- The `Score` table (core table `g2p_register_scores`) is linked to Household and holds computed poverty/vulnerability scores — it is described as a "core table", suggesting it may be shared infrastructure rather than purely NSR-specific; worth investigating during cross-repo synthesis.
-- The source notes that the NSR repository is now on GitHub (moved from GitLab) at github.com/OpenG2P/national-social-registry — the hint block confirms this migration.
-- The relationship between individual-level vulnerability fields on the main Individual register and the separate `IndividualVulnerability` supporting table appears to overlap (e.g. `disability_status`, `orphanhood_flag` appear in both) — this may reflect a denormalisation pattern worth flagging for entity synthesis.
+- The domain model table in the source is detailed at the column level; entity synthesis for NSR should characterise the structure and point at the model files rather than re-enumerating columns.
+- The source explicitly scopes inherited fields out of its listing — synthesis should note that the full schema lives in the platform data model page, not here.
+- The NSR repository structure (single repo, thin extension + wrapper chart) is a deliberate architectural pattern that entity synthesis should capture as rationale.
+- The mermaid diagram in the source expresses the composition formula: Registry Platform + NSR Extensions = National Social Registry — worth capturing as a design principle rather than duplicating the diagram.
+- No version numbers are given in this README; version/changelog information lives separately at `versions/README.md` and an external changelog URL.
 
 ## Links in the source
 
-- [github.com/OpenG2P/national-social-registry](https://github.com/OpenG2P/national-social-registry)
 - [NSR repository](https://github.com/OpenG2P/national-social-registry/tree/develop/nsr-extension)

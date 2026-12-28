@@ -1,5 +1,5 @@
 ---
-title: 'GitBook Documentation: Table of Contents'
+title: GitBook SUMMARY.md — OpenG2P Documentation Table of Contents
 type: source
 slug: source-gitbook-summary
 sources:
@@ -7,79 +7,88 @@ sources:
 related: []
 tags:
   - gitbook
-  - navigation
+  - documentation
   - structure
   - registry
   - pbms
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - table-of-contents
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 2b3b461c136fbaf098898dcdef088a27b173ef19ad12763896880790b5f729d0
+source_hash: ead675cb49e9474352911a29f67026a8e7dbeec3ae7336b593eb7e1af90202df
 source_urls:
   - null
 ---
 ## Origin
 
-GitBook documentation root at `gitbook/SUMMARY.md` — the master table of contents for the OpenG2P documentation site.
+This is the top-level `SUMMARY.md` file from the OpenG2P GitBook documentation repository, located at `gitbook/SUMMARY.md`. It serves as the master table of contents for all published OpenG2P documentation.
 
 ## Summary
 
-This file is the structural index of the entire OpenG2P GitBook documentation. It enumerates every documented page across two major product areas — Registry and PBMS — along with their sub-products, design sections, developer zones, deployment guides, and archived content. The Registry section is the most extensive, covering the current Registry Platform (v1.x) in depth and archiving the legacy Social Registry (Gen1) and Registry 4.x. PBMS documentation covers current-generation design and deployment as well as a large archive of the previous generation's feature set. Several concrete registry variants (Farmer, National Social, Disability, Crop Sown, Livestock, Agents, SPA) are documented as distinct products built on the shared Registry Platform.
+The SUMMARY.md is the navigational spine of the OpenG2P documentation, hierarchically organising all documentation pages under two top-level product areas visible in the ingested portion: **Registry** and **PBMS** (Program & Beneficiary Management System). The Registry section is extensive, covering the current OpenG2P Registry Platform (v1.x), several domain-specific registry implementations (Farmer, National Social, Disability, Crop Sown, Livestock, Agents, SPA), and an `_Archive` section containing the previous-generation Social Registry (Gen1) and earlier Odoo-based modules. The PBMS section mirrors this pattern, covering current features, design, deployment, developer zone, and an `_Archive` for the pre-consolidation, Odoo-based previous generation. The document is authoritative for the full scope and structure of OpenG2P's published knowledge base.
 
 ## Key claims
 
-- The documentation is organized under two top-level products: **Registry** and **PBMS**.
-- The current Registry product is called **OpenG2P Registry (Platform)** and contains sections for Concepts, Features (~24 feature pages), Design (~35+ design pages), Developer Zone, Deployment, Extension, Versions, and Performance Benchmarks.
-- The Registry Platform ships performance benchmarks for Staff API, Partner API, and Celery workloads with dedicated raw and final report pages.
-- The Registry Platform has three developer-facing portals: Staff Portal API, Partner API, and Agent Portal API — each documented separately.
-- Six concrete registry variants are documented as distinct products: Farmer Registry, National Social Registry, Disability Registry, Crop Sown Registry, Livestock Registry, and Agents Registry; a seventh (SPA Registry) exists with only a requirements page.
-- The legacy Social Registry (Gen1) is archived under `_Archive` with its own full feature/developer/deployment tree.
-- Registry 4.x deployment is separately archived under `_Archive`.
-- PBMS documentation has a current-generation section (features, design, deployment, developer zone) and a large `_Archive` section covering the previous-generation feature set in granular detail (program management, enrolment, entitlement, disbursement, notifications, deduplication, ODK importer, MTS connector, etc.).
-- PBMS developer zone includes tech guides on Registry Database Contract, Registry Addons, Registry Connectors, and Summary Views — indicating tight coupling between PBMS and Registry.
-- The documentation includes a dedicated **Identity and Access Management** section (referenced in deleted source pages visible in git status) and a **Platform** section covering notification architecture and country data architecture.
-- Consent Management design pages exist covering partner onboarding, policy API, and approval workflow integration.
+- The documentation is divided into **Products** as the primary top-level category, with Registry and PBMS being the two major products documented.
+- The **OpenG2P Registry (Platform)** is the current-generation registry product, with sub-sections for Concepts, Features (~24 feature pages), Design (~40+ design pages), Developer Zone, Deployment, Extension, Versions, and Performance Benchmarks.
+- Current Registry Platform is at versions **v1.0.0** and **v1.1.0**, with earlier v4.x versions archived.
+- Domain-specific registries built on the platform include: **Farmer Registry**, **National Social Registry**, **Disability Registry**, **Crop Sown Registry**, **Livestock Registry**, **Agents Registry**, and **SPA Registry**.
+- The `_Archive` under Registry contains the **Social Registry (Gen1)**, which used an Odoo-based architecture and covered features such as individuals/households, ODK importer, deduplication, ID integration (eSignet, Fayda), verifiable credentials, SPAR integration, and WebSub data sharing.
+- PBMS current documentation covers Features (~14 feature pages), Design (high-level design through post-disbursement workflow), Deployment, Developer Zone (including Registry Addons, Registry Connectors, Country Implementation Guide), and Versions.
+- PBMS `_Archive` contains a **Previous Generation** section with extensive Odoo module documentation covering program management, beneficiary management, eligibility, deduplication, enrolment, entitlement, disbursement cycles (cash, in-kind, e-voucher), self-service portal, notifications, ODK importer, MTS connector, service provider portal, and audit logs.
+- Performance benchmarks are documented specifically for the Registry Platform, covering Staff API, Partner API, and Celery worker performance.
+- The Registry Platform Developer Zone includes a multi-phase "Building a Registry" guide (Phase 1: build, Phase 2: sandbox, Phase 3: production) and detailed API documentation for Staff Portal, Partner, and Agent Portal APIs.
+- The `_Archive` paths use the pattern `products/registry/registry/_archive/` and `products/pbms/_archive/`, signalling they should be excluded from primary synthesis per the ingest skip rule on `_Archive`.
 
 ## Terminology introduced
 
-- **OpenG2P Registry (Platform)** — the current-generation registry product, distinct from the legacy Social Registry
-- **Social Registry (Gen1)** — the first-generation registry product, now archived
-- **PBMS** — Programme and Benefit Management System, the disbursement/programme management product
-- **Registry Platform** — shorthand for the current OpenG2P Registry (Platform) product
-- **Farmer Registry / National Social Registry / Disability Registry / Crop Sown Registry / Livestock Registry / Agents Registry / SPA Registry** — concrete registry variants built on the Registry Platform
-- **Staff Portal** — the administrative UI/API for registry operators
-- **Partner API** — the API surface for external partner integrations with the registry
-- **Agent Portal** — a portal/API for field agents interacting with the registry
-- **MTS Connector** — a connector component referenced in the PBMS previous-generation architecture
-- **Intake Forms** — a Registry Platform feature for configuring data-entry forms
-- **Outgestion Pipeline** — a Registry Platform feature for exporting/pushing data out
-- **Ingestion Pipeline** — a Registry Platform feature for importing/pulling data in
-- **WebSub** — an event publishing integration referenced across Registry and legacy PBMS
-- **PMT / Proxy Means Test** — a scoring mechanism for eligibility, referenced in both Registry and PBMS
-- **Completion Score** — a Registry Platform feature for scoring record completeness
-- **DCI** — Data and Credential Interoperability, a partner search protocol variant
-- **AWE Integration** — a Registry Platform design item (purpose not elaborated in SUMMARY)
+- **OpenG2P Registry (Platform)** — the current-generation registry product, distinct from the older "Social Registry (Gen1)"
+- **Social Registry (Gen1)** — the archived previous-generation Odoo-based social registry
+- **PBMS** — Program & Beneficiary Management System, the benefits delivery product
+- **Staff Portal** — the administrative UI/API surface for registry and PBMS operations
+- **Partner API** — the API surface for external partners interacting with the registry
+- **Agent Portal** — a portal surface for field agents
+- **Beneficiary Portal** — a self-service portal for beneficiaries
+- **Registry vs Register** — a conceptual distinction documented in the Developer Zone
+- **Intake Forms** — a mechanism for data entry into registries
+- **Ingestion Pipeline / Outgestion Pipeline** — data import and export pipelines in the Registry Platform
+- **Data Scopes** — a configuration concept for controlling data visibility, documented for Farmer, Crop Sown, and the core Registry
+- **Completion Score** — a scoring mechanism for record completeness
+- **PMT Score** (Proxy Means Test) — a welfare scoring mechanism used in the National Social Registry
+- **WebSub** — an event publication and data-sharing mechanism
+- **MTS Connector** — a previous-generation component for data transfer (archived)
 - **G2P Bridge** — referenced in PBMS post-disbursement workflow design
+- **AWE Integration** — an integration referenced in Registry design docs
+- **Functional ID** — an identifier type with dedicated design and migration documentation
+- **DCI** — a standard referenced in partner register search (DCI partner search)
 
 ## Cross-references
 
-- OpenG2P Registry (Platform) — primary registry product
-- PBMS — programme benefit management system
-- Farmer Registry, National Social Registry, Disability Registry, Crop Sown Registry, Livestock Registry, Agents Registry, SPA Registry — concrete registry deployments
-- MOSIP / eSignet / Fayda — referenced in archived Social Registry ID integration pages
-- SPAR — referenced in archived Social Registry SPAR integration feature
-- Inji — referenced in Verifiable Credentials issuance pages (both Registry and PBMS archives)
-- Keycloak — referenced in PBMS admin RBAC user guides
-- ODK — referenced in both Registry and PBMS for offline data collection
-- Celery — background task worker mentioned in developer install and performance benchmarks
-- WebSub — event publishing integration referenced in multiple places
-- G2P Bridge — PBMS post-disbursement component
+- OpenG2P Registry Platform (entity)
+- PBMS / Program & Beneficiary Management System (entity)
+- Social Registry Gen1 (archived entity)
+- Farmer Registry (entity)
+- National Social Registry (entity)
+- Disability Registry (entity)
+- Crop Sown Registry (entity)
+- Livestock Registry (entity)
+- Agents Registry (entity)
+- SPA Registry (entity)
+- eSignet (external system, referenced in ID integration)
+- MOSIP / Fayda ID (external system, referenced in ID integration)
+- SPAR (referenced as integration target from Social Registry)
+- ODK (referenced as offline data collection tool)
+- Keycloak (referenced in PBMS RBAC configuration)
+- Inji (referenced in verifiable credentials issuance)
+- WebSub (data-sharing mechanism)
+- Celery (async task worker, referenced in Registry deployment and benchmarks)
+- DCI (Data & Credential Interoperability standard, referenced in partner search)
 
 ## Notes for synthesis
 
-- The SUMMARY.md is a navigation document, not a content document; its value is in revealing the **scope and structure** of the documentation rather than any substantive claim.
-- The sharp contrast between the current Registry Platform's structured developer-zone and design pages versus the archived Social Registry's user-guide-heavy structure signals a significant architectural generation shift.
-- The presence of `_Archive` sections for both Registry (4.x and Gen1) and PBMS (previous generation) means synthesis passes must be careful not to attribute archived feature descriptions to current-generation products.
-- Several pages referenced in the SUMMARY (IAM, consent management, platform notifications) correspond to source pages that appear deleted in the current git status — these may need re-ingestion or were removed from the documentation.
-- The SPA Registry has only a single requirements page, suggesting it is an early-stage or placeholder product.
-- The PBMS developer zone's Registry Database Contract and Registry Connector tech guides suggest PBMS reads directly from the Registry database — an important cross-layer dependency to flag for entity synthesis.
+- The file was truncated in the ingest; the PBMS `_Archive` Odoo modules section was cut mid-list. The full module list for the previous-generation PBMS is therefore incomplete in this summary.
+- The `_Archive` sections (both `products/registry/registry/_archive/` and `products/pbms/_archive/`) should be skipped per the ingest manifest rule excluding `_Archive` paths. Synthesis passes should not create primary entity pages from archived content.
+- The structure distinguishes **current-generation** (platform-based, Python/FastAPI) from **previous-generation** (Odoo-based) for both Registry and PBMS. This generational split is architecturally significant and should be surfaced in entity pages.
+- Performance benchmarks are a notable documentation area unique to the Registry Platform — they are not present for PBMS, suggesting Registry has undergone more systematic performance characterisation.
+- The "Building a Registry" developer guide implies a clear extension model — registries are built by extending the platform, not forking it. This is worth capturing in a concept page.
+- Several design topics are marked as "(Proposal)" (e.g., Verification and Correction, Activity Register UI Configuration), indicating in-flight or aspirational design work rather than shipped features.

@@ -1,64 +1,74 @@
 ---
-title: Audit Trail for Write Operations — Capture user_id from JWT Access Token
+title: Audit Trail for Write Operations (Registry Design)
 type: source
 slug: >-
   source-gitbook-products-registry-registry-design-audit-trail-for-write-operations
 sources:
   - >-
     gitbook/products/registry/registry/design/audit-trail-for-write-operations.md
-related:
-  - entity-iam
-  - entity-iam
+related: []
 tags:
   - registry
   - audit-trail
-  - security
-  - iam
-  - fastapi
   - jwt
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - middleware
+  - fastapi
+  - change-request
+  - intake-form
+  - verification
+  - security
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: e7138453aa1569be7333e80d27b20d67baa048194bff9b2d7637085998eee471
+source_hash: a86272a392d50b0815f64dd8d0c41bddc467fe8ea42b0d332356a9ee33785904
 source_urls:
-  - https://docs.openg2p.org/products/registry/registry/design/audit-trail-for-write-operations
+  - >-
+    https://docs.openg2p.org/products/registry/registry/design/audit-trail-for-write-operations
 ---
 ## Origin
 
-GitBook design document at `gitbook/products/registry/registry/design/audit-trail-for-write-operations.md`, dated April 2026, specifying the middleware approach for injecting authenticated user identity into all Registry Gen2 write operations.
+GitBook design document at `gitbook/products/registry/registry/design/audit-trail-for-write-operations.md`, dated April 2026, describing a middleware-based audit trail approach for the OpenG2P Registry Gen2 system.
 
 ## Summary
 
-This document specifies a four-layer design for automatically capturing the authenticated user's identity (extracted from the JWT `subject` claim) and injecting it into every write operation in the OpenG2P Registry Gen2 system. The pattern extends the existing `AuthMiddleware` to store `user_id` in request state, exposes it via a FastAPI dependency (`get_current_user_id`), threads it through endpoint handlers, and persists it in `created_by`, `verified_by`, and `approved_by` audit fields on the affected tables. A key motivation is fixing an existing TODO in the codebase where `G2PRegisterVerificationService.add_verification()` hardcodes `verified_by="system"`. The design requires no UI changes — the token already sent is sufficient — and relies entirely on the IAM service's JWT signature as the trust boundary.
+This design document specifies how the OpenG2P Registry Gen2 should capture authenticated user identity for all write operations without requiring UI clients to transmit user IDs explicitly. The approach extends the existing `AuthMiddleware` to extract the OIDC `subject` claim from already-validated JWT tokens and store it in FastAPI request state; a `get_current_user_id()` dependency then injects this value into write-operation handlers. The design covers change-request, intake-form, and verification-log operations, and directly resolves an existing codebase TODO where the `add_verification()` service hardcodes `verified_by="system"`. Affected database tables are `G2PChangeRequest`, `G2PIntakeForm`, and the existing `G2PRegisterVerification`, with audit fields (`created_by`, `verified_by`, `approved_by` and their `_at` counterparts) populated server-side from the token.
 
 ## Key claims
 
-- The JWT `subject` claim is the authoritative source of `user_id`; it is guaranteed present in all validated OIDC tokens and cannot be forged without the IAM private key.
-- The existing `AuthMiddleware` already validates tokens and populates `request.state.auth_principal`; the design extends it to also set `request.state.user_id = auth_principal.subject`.
-- A single FastAPI dependency `get_current_user_id()` reads from request state and raises HTTP 401 if absent, providing a single point of control for all write endpoints.
-- Seven write endpoints require modification: three on change-requests (create, verify, approve), three on intake-forms (create, verify, approve), and one on verifications (`POST /verifications/add_verification`).
-- The `G2PRegisterVerification` table already exists with the correct schema (including `verified_by`, `verified_at`); no migration is needed for it.
-- `G2PChangeRequest` and `G2PIntakeForm` may require new migration columns for `created_by`, `created_at`, `approved_by`, and `approved_at` if not already present.
-- FastAPI's per-request state object provides natural request-scope isolation with no cross-request leakage.
-- The design fixes a confirmed existing TODO: `verified_by="system"` hardcoded in `add_verification()` is replaced by the JWT-sourced `user_id`.
+- The `subject` claim in an OIDC/JWT token is the unique user identifier and is always present in a validated token; no additional validation of this field is needed.
+- Existing `AuthMiddleware` already validates tokens and populates `request.state.auth_principal`; the design extends it to also set `request.state.user_id = auth_principal.subject`.
+- A FastAPI dependency `get_current_user_id()` raises `HTTP 401` if `user_id` is absent from request state, providing defensive fail-fast behaviour.
+- Write endpoints requiring user_id injection: `POST /change-request`, `PATCH /change-request/{id}/verify`, `PATCH /change-request/{id}/approve`, `POST /intake-form`, `PATCH /intake-form/{id}/verify`, `PATCH /intake-form/{id}/approve`, and `POST /verifications/add_verification`.
+- `G2PRegisterVerification` already exists with all required audit columns (`verified_by`, `verified_at`, `verification_id`, `change_request_id`, `submission_id`, `is_approved`, `verification_observations`); no migration is needed for it.
+- `G2PChangeRequest` and `G2PIntakeForm` may require new migrations to add `created_by`, `created_at`, `approved_by`, `approved_at` fields if not already present.
+- The current `add_verification()` service hardcodes `verified_by="system"` with a TODO comment; the middleware design replaces this with the authenticated user's JWT subject.
+- FastAPI's per-request `request.state` provides natural isolation — no cross-request leakage of user IDs under concurrent load.
+- UI clients send zero additional data; user identity is always server-authoritative from the signed token.
+- `G2PChangeRequest` and `G2PIntakeForm` track verification progress via `no_of_verifications_required` and `no_of_verifications_done` counters; `add_verification()` increments `no_of_verifications_done` on each call.
 
 ## Terminology introduced
 
-- **AuthMiddleware** — existing middleware component that validates JWT tokens and populates `request.state.auth_principal`.
-- **`auth_principal.subject`** — the OIDC subject claim on the validated token object, used as `user_id`.
-- **`get_current_user_id()`** — the FastAPI dependency function that surfaces `user_id` from request state to endpoint handlers.
-- **`G2PRegisterVerification`** — the verification log table; stores one record per verification event with `verified_by` as the audit actor field.
-- **`no_of_verifications_required` / `no_of_verifications_done`** — counter fields on parent entities (`G2PChangeRequest`, `G2PIntakeForm`) tracking verification progress.
+- **AuthMiddleware** — existing FastAPI middleware that validates JWT tokens and populates `request.state.auth_principal`.
+- **`auth_principal.subject`** — the OIDC subject claim; used as the canonical `user_id` throughout the audit trail.
+- **`get_current_user_id()`** — proposed FastAPI dependency function that reads `user_id` from request state and raises 401 if absent.
+- **`G2PRegisterVerification`** — database table that stores per-verification audit records for change requests and intake forms; supports multiple verifications per parent record.
+- **`G2PChangeRequest`** — table representing a change request with lifecycle fields `created_by`, `verified_by`, `approved_by`.
+- **`G2PIntakeForm`** — table representing an intake form submission with equivalent audit fields.
+- **`no_of_verifications_required` / `no_of_verifications_done`** — counters on parent entities tracking multi-step verification progress.
 
 ## Cross-references
 
-- OpenG2P Registry Gen2 core (the FastAPI application hosting these endpoints)
-- IAM service (Keycloak/OIDC) for JWT issuance and signature validation
-- `G2PChangeRequest`, `G2PIntakeForm`, `G2PRegisterVerification` database models
-- Change-request and intake-form service classes (`ChangeRequestService`, `IntakeFormService`, `AddVerificationService`)
+- OpenG2P Registry Gen2 (the system this design applies to)
+- IAM service (Keycloak-based OIDC/OAuth2.0 provider that issues and signs JWT tokens)
+- Change-request workflow within the registry
+- Intake-form workflow within the registry
+- Verification log / `add_verification` operation
+- FastAPI dependency injection framework
 
 ## Notes for synthesis
 
-- The document is a design spec, not a record of completed implementation; the checklist format implies the work was planned but may or may not be merged as of the document date (April 2026). Entity pages should treat this as intended design, not confirmed deployed state, unless cross-referenced against repo code.
-- The spec assumes `G2PChangeRequest` audit fields (`created_by`, `approved_by`, etc.) may not yet exist in the schema — migrations are listed as conditional ("if not already present"). This ambiguity should be resolved by checking migration files in `raw/repos/`.
-- No contradiction with other known sources, but the hardcoded `verified_by="system"` TODO confirms the audit trail was incomplete in earlier code — entity pages covering Registry Gen2 should note this gap was identified and addressed here.
+- This is a design/specification document dated April 2026; it is unclear whether this design has been fully implemented in code at time of writing or is still a forward-looking specification. The implementation checklist items are unchecked `[ ]`, suggesting it was a planning document rather than a record of completed work.
+- The document identifies a concrete pre-existing bug/TODO (`verified_by="system"` hardcoded) which may still be present in the actual codebase; entity synthesis should flag this as a known gap to verify.
+- The document only covers write-operation endpoints listed explicitly; it does not address bulk ingest or any async/batch write paths — these may also need audit trail treatment.
+- No mention of soft-delete or purge operations; those may also be write paths that require audit trail coverage but are not addressed here.
+- The schema section lists column nullable constraints and types which could inform entity-level data model documentation for the registry, but the document itself notes that some migrations may still be needed, indicating the schema was not yet finalized.

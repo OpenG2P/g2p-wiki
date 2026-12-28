@@ -4,14 +4,15 @@ description: Unique functional ID generator
 url: https://github.com/OpenG2P/id-generator
 clone_url: https://github.com/OpenG2P/id-generator.git
 default_branch: develop
-sha: 6afff1cbaabc679c371cd66b3ebd7f3211a0bd3e
-pulled_at: '2026-12-25T00:34:56.838Z'
+sha: 27df3c02e70208816e8e271bd1e95069cc6c7995
+pulled_at: '2026-12-28T02:55:55.075Z'
 license: null
 language: Python
-pushed_at: '2026-12-18T11:16:12Z'
-file_count: 27
+pushed_at: '2026-12-28T02:09:57Z'
+file_count: 22
 files:
   - Dockerfile
+  - README.md
   - charts/openg2p-id-generator/.helmignore
   - charts/openg2p-id-generator/Chart.lock
   - charts/openg2p-id-generator/Chart.yaml
@@ -29,12 +30,6 @@ files:
   - charts/openg2p-id-generator/templates/id-generator/serviceaccount.yaml
   - charts/openg2p-id-generator/templates/id-generator/virtualservice.yaml
   - charts/openg2p-id-generator/values.yaml
-  - docs/api.md
-  - docs/functional-specs.md
-  - docs/helm-chart.md
-  - docs/local-setup.md
   - docs/openapi.json
-  - docs/technical-architecture.md
-  - docs/test-plan.md
   - pyproject.toml
   - requirements-test.txt

@@ -8,25 +8,23 @@ sources:
   - raw/repos/disability-registry/README.md
   - raw/repos/disability-registry/helm/openg2p-disability-registry/Chart.yaml
   - raw/repos/agents-registry/helm/openg2p-agents-registry/Chart.yaml
-  - raw/repos/awe/helm/openg2p-awe/Chart.yaml
-  - raw/repos/audit-manager/helm/openg2p-audit-manager/Chart.yaml
-  - raw/repos/crop-sown-registry/helm/openg2p-crop-sown-registry/Chart.yaml
+  - raw/repos/audit-manager/README.md
+  - raw/repos/audit-manager/docs/openapi.json
+  - raw/repos/awe/README.md
 related:
   - concept-openg2p-platform
-  - concept-openg2p-modules
   - concept-openg2p-deployment
-  - concept-registry-platform-pattern
   - concept-openg2p-security
+  - entity-farmer-registry
+  - entity-disability-registry
 tags:
   - releases
   - versioning
-  - semver
-  - helm
-  - quality-gates
   - testing
-  - lockstep
-created: 2026-12-25T00:00:00.000Z
-updated: 2026-12-25T00:00:00.000Z
+  - quality-gates
+  - semver
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
@@ -40,64 +38,64 @@ source_urls:
   - >-
     https://github.com/OpenG2P/agents-registry/blob/c031adc92e42c8c6f9817185c5bd1d03bc2f2933/helm/openg2p-agents-registry/Chart.yaml
   - >-
-    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/helm/openg2p-awe/Chart.yaml
+    https://github.com/OpenG2P/audit-manager/blob/21106840eb0f60ed7e9abb6c2eac30bcf8965172/README.md
   - >-
-    https://github.com/OpenG2P/audit-manager/blob/21106840eb0f60ed7e9abb6c2eac30bcf8965172/helm/openg2p-audit-manager/Chart.yaml
+    https://github.com/OpenG2P/audit-manager/blob/21106840eb0f60ed7e9abb6c2eac30bcf8965172/docs/openapi.json
   - >-
-    https://github.com/OpenG2P/crop-sown-registry/blob/f7059e5512125b09922bb69085e14b6fe6a8f741/helm/openg2p-crop-sown-registry/Chart.yaml
-cross_input_hash: 50a627e5768c3bf765c91e3a5b2cd14dfe9fe376335089225833998ecd24a6eb
+    https://github.com/OpenG2P/awe/blob/dc4d45a260d19270d34aaa4b285d3d8dfb5c1229/README.md
+cross_input_hash: bd19de396765923143f249919d25a770aaf0917da7bd76f5984934951e58cb39
 ---
 ## Definition
 
-OpenG2P uses **Semantic Versioning (SemVer)** for Helm chart releases and Docker images. Helm chart versions and Docker image tags are maintained in **lockstep** for modules that build on a shared base image. Quality gates include module-level test execution tracked in spreadsheets, platform-level penetration tests with verified re-tests, and CI-enforced lockstep checks. A named platform release (e.g., `1.1.0`) spans multiple modules and uses a cross-module test tracker.
+OpenG2P uses Semantic Versioning for Helm chart and Docker image releases. Domain-specific registry modules (Farmer, Disability, Agents, Crop Sown) maintain a lockstep constraint between their domain image version, the platform (`openg2p-registry`) subchart version, and their Docker base image — enforced by a CI test that fails the build on any divergence. Quality gates for each release include manual test-case spreadsheets (the primary QA artifact visible in available sources), regression suites for G2P Bridge, and penetration testing for major components. Release notes are published as GitBook pages for G2P Bridge and as QA spreadsheets for other modules.
 
 ## Where it appears
 
-**Helm chart vs Docker image lockstep:**
+**Lockstep versioning (registry modules):**
+- [[entity-farmer-registry]] — farmer extension images built `FROM openg2p/openg2p-registry-*`; wrapper Helm chart pins the same `openg2p-registry` platform chart version as a dependency. CI enforces this with `test/test_rp_pin_lockstep.py` — the build fails if the chart version and Dockerfile `ARG RP_VERSION` diverge. Silent drift is structurally impossible.
+- [[entity-disability-registry]] — same lockstep enforcement (`test/test_rp_pin_lockstep.py`); platform pin is hardcoded in `Chart.yaml`, not CI-rewritten.
+- [[entity-agents-registry]] — Helm chart pinned to `openg2p-registry` version `1.3.3-rc.932` at the ingested commit, showing pre-release (`rc`) versions of the platform chart are used in domain registries during active development.
 
-Domain registries that extend `openg2p-registry` demonstrate the lockstep pattern most clearly. The Farmer Registry chart pins a specific openg2p-registry chart version (e.g., `1.3.3-rc.932` in `Chart.yaml`) as a subchart dependency; the Farmer Registry Docker images are built `FROM openg2p/openg2p-registry-*` at the same platform version. If these two version references diverge, a CI test (`test/test_rp_pin_lockstep.py`) fails the build. This prevents silent drift where a pod runs code from one platform release against infrastructure provisioned by another. ([[entity-farmer-registry]], [[entity-disability-registry]])
+**G2P Bridge version catalogue:**
+- [[source-gitbook-g2p-bridge-versions]] — catalogues every released Helm chart version with matching Docker image tags. Documents a critical naming distinction: current chart is `openg2p-bridge`; the legacy incompatible chart is `openg2p-g2p-bridge`. Formal versioned releases began with `openg2p-bridge-1.0.0`.
 
-**RC versioning**: The crop-sown-registry `Chart.yaml` pins version `1.3.3-rc.932`, showing that domain registry charts can ship against release-candidate platform versions.
+**AWE policy version pinning (data-layer):**
+- [[entity-awe]] — approval requests are pinned to the exact policy version active at submission time. Policy authors can publish a new version while in-flight requests continue against the old rules. This is a data-layer correctness guarantee important when approval rules change mid-batch.
 
-**G2P Bridge versioning:**
+**Version endpoint:**
+- [[entity-audit-manager]] — `/version` endpoint returns commit SHA and build timestamp baked into the image at build time. This pattern (version introspection at `/version`) appears consistently across FastAPI services for confirming which image is deployed.
 
-G2P Bridge has a versioned release history at [[source-gitbook-g2p-bridge-versions]]. A critical naming distinction: the current chart is `openg2p-bridge`; the legacy incompatible chart is `openg2p-g2p-bridge`. Operators must distinguish these when upgrading.
+**QA test-case spreadsheets:**
+- [[source-gdrive-sheet-1bnkfyo0dai2m9mvath17tuaagkoaei-k-v9vggi-iw]] — Registry v4.0.0 test results (Staff Portal module); aggregate test case counts, pass/fail/pending.
+- [[source-gdrive-sheet-1ifbrcoybotczyd-yqz-kcglzrxll4qnczmidh9xqs1a]] — OpenG2P 1.1.0 release test results tracker: seven modules (Registry, MTS Connectors, Program Management, Self Service Portal, and others), test case counts, story IDs linked.
+- SPAR functional test cases: [[source-gdrive-sheet-1iw33x00sefw1eij5mcb9w0ran627fwv5ejmrv6mwo2u]] (48 test scenarios AM_001–AM_048 covering link/resolve/update/unlink), [[source-gdrive-sheet-1j0yzkklpoxuvdimnyt43jxrxujwtb2x4ltswoknhfta]] (92 test scenarios).
+- [[source-gdrive-sheet-1luiej9-uogewrr5ozs-dwr44jaykmn5awenz55wrpgq]] — SPAR Portal UI test cases; manual execution, March 2024.
+- [[source-gdrive-sheet-1tx9vzp2n2xqempljkzshaykeh9zda5zuc6snbzxv1s8]] — SPAR test execution summary: errors raised, fixed/retested/closed, carried to backlog.
+- [[source-gdrive-sheet-1oriwbf6yymgknvsvtelgucdgacaruri-uepocgovfde]] — SPAR G2P Connect self-service API test cases (25 scenarios across 5 endpoint groups).
 
-**Platform release quality gates:**
+**Performance testing:**
+- [[source-gdrive-sheet-14ahrtx-bht44ulzwgex3ewj3we9evrx4ltcvwezby-w]] — SPAR Mapper performance benchmark: 1/2/4 pods × fixed single PostgreSQL.
+- [[source-gdrive-sheet-1obbcjhrd7clkqm5uptc-5lqfzabgin0o3w-tmijmzig]] — SPAR Mapper Resolve API performance: records per request (1,000–20,000) × concurrent users.
 
-Named platform releases are tracked in cross-module QA spreadsheets:
+**G2P Bridge regression testing:**
+- [[source-gitbook-g2p-bridge-development-testing-readme]] — four testing layers: unit (white-box, CI-every-commit), regression sanity suite (black-box, deployed), Postman API walkthrough, and performance.
+- [[source-gitbook-g2p-bridge-development-testing-regression-sanity-suite]] — Python pytest black-box suite; L0 smoke, L1 contract, L2 end-to-end (cash flow + business-rule negatives + MT940 reconciliation). Runs against a live deployed Bridge instance.
 
-| Release | Modules covered | Source |
-|---|---|---|
-| OpenG2P 1.1.0 | Registry, MTS Connectors, Program Management, Self Service Portal + 3 more (7 total) | [[source-gdrive-sheet-1ifbrcoybotczyd-yqz-kcglzrxll4qnczmidh9xqs1a]] |
-| Registry v4.0.0 | Registry Staff Portal | [[source-gdrive-sheet-1bnkfyo0dai2m9mvath17tuaagkoaei-k-v9vggi-iw]] |
-
-The 1.1.0 tracker records test case counts, pass/fail/pending results, and linked story IDs per module.
-
-**SPAR-specific performance quality gates:**
-
-SPAR Mapper performance is benchmarked before each release using pod-count vs throughput matrices. Sources:
-- Resource configuration benchmark (1 / 2 / 4 pods): [[source-gdrive-sheet-14ahrtx-bht44ulzwgex3ewj3we9evrx4ltcvwezby-w]]
-- Mapper Resolve API latency/throughput matrix (1,000–20,000 records per request, varying concurrency): [[source-gdrive-sheet-1obbcjhrd7clkqm5uptc-5lqfzabgin0o3w-tmijmzig]]
-- Functional test cases (48 scenarios, link / resolve / update / unlink): [[source-gdrive-sheet-1iw33x00sefw1eij5mcb9w0ran627fwv5ejmrv6mwo2u]]
-- Extended functional test cases (92 scenarios): [[source-gdrive-sheet-1j0yzkklpoxuvdimnyt43jxrxujwtb2x4ltswoknhfta]]
-
-**G2P Bridge regression sanity suite:**
-
-The G2P Bridge ships a black-box `pytest` regression suite that runs against a live deployed Bridge instance at three levels: smoke (L0), contract (L1), and end-to-end (L2). It operates on live URLs rather than mocked environments. See [[source-gitbook-g2p-bridge-development-testing-regression-sanity-suite]].
-
-**Security penetration tests as a release quality gate:**
-
-Third-party GHSC penetration tests with verified re-tests form a release quality gate for the four main platform applications. See [[concept-openg2p-security]] for details.
+**Security gates:**
+- [[source-gdrive-pdf-1iwgumdbj-rkff5o1u5f9kre1wgpiwy-6]] — GHSC penetration test + retest for four components (PBMS, Social Registry, SPAR, G2P Bridge API); concluded June 2025. See [[concept-openg2p-security]].
 
 ## Variants and decisions
 
-**What is thin in the current wiki:** No CHANGELOG files were included in the ingested repo set. The relationship between git tags, Helm chart versions, and Docker image digest SHAs is implied by the lockstep pattern but not fully documented across all modules. Release notes format and changelog conventions are not visible from available sources.
+**Helm chart vs. Docker image tag relationship**: For domain registries, the Helm chart version and Docker image tag are kept in lockstep by CI. For standalone services (Audit Manager, AWE), the chart `values.yaml` pins the image tag explicitly (typical pattern: `image.tag: <semver>` matching the chart version).
 
-**db-seed vs demo data boundary:** The Farmer Registry documentation ([[entity-farmer-registry]], [`docs/seeding-vs-configuration-analysis.md`](https://github.com/OpenG2P/farmer-registry/blob/develop/docs/seeding-vs-configuration-analysis.md)) documents that most "db-seed" steps are required production configuration, not optional demo data. The naming is preserved for compatibility but the boundary is explicitly documented. This distinction is relevant to release validation — testers must distinguish required configuration runs from optional sample-data loads.
+**rc (release candidate) tags**: The Agents Registry chart pins `openg2p-registry` at `1.3.3-rc.932`, indicating the platform subchart has a frequent pre-release cadence. Domain registries can track `rc` versions during development; production deployments should pin stable releases.
+
+**Gap — platform-wide release versioning**: Whether OpenG2P has platform-level version numbers (i.e., a single `1.1.0` that encompasses all modules simultaneously) or purely per-module versions is not fully resolved by the available sources. The `1.1.0` release tracker suggests platform-level releases exist, but scope across modules is unclear. The G2P Bridge, Registry Platform, SPAR, and PBMS all appear to version independently.
+
+**Gap — CHANGELOG files**: CHANGELOG files were listed as ingested structural files in several repos, but their content was not available in the entity pages for this synthesis. The G2P Bridge GitBook page is the most detailed public version catalogue observed.
 
 ## Related concepts
 
-- [[concept-registry-platform-pattern]] — the lockstep versioning pattern for domain registries
-- [[concept-openg2p-deployment]] — how charts are deployed
-- [[concept-openg2p-security]] — penetration tests as release quality gates
+- [[concept-openg2p-platform]]
+- [[concept-openg2p-deployment]]
+- [[concept-openg2p-security]]

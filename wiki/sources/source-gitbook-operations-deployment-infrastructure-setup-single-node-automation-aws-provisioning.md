@@ -9,60 +9,58 @@ sources:
 related: []
 tags:
   - aws
-  - ec2
+  - provisioning
   - single-node
   - infrastructure
-  - provisioning
-  - wireguard
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+  - ec2
+  - deployment
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 14125e0e452a9eac0b0a5c8ab569761105c3c2d6ecce2cecf44dc8f7ecbb6f7b
+source_hash: 34426cff489d477477df1b23c08078d8bb2f460b62b05835babf6f70844eecde
 source_urls:
-  - https://docs.openg2p.org/operations/deployment/single-node-automation/aws-provisioning
+  - >-
+    https://docs.openg2p.org/operations/deployment/single-node-automation/aws-provisioning
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/infrastructure-setup/single-node-automation/aws-provisioning.md`, covering optional AWS EC2 provisioning for the OpenG2P single-node sandbox.
+GitBook documentation page at `gitbook/operations/deployment/infrastructure-setup/single-node-automation/aws-provisioning.md`, part of the OpenG2P operations deployment section covering the optional AWS provisioning step for single-node sandboxes.
 
 ## Summary
 
-This source documents the optional AWS provisioning step that creates the EC2 infrastructure required for an OpenG2P single-node sandbox installation. The provisioner lives at `automation/single-node/aws/` and is driven by `openg2p-aws-provision.sh` with an `aws-config.yaml` config file. It creates one Ubuntu 24.04 `m5a.4xlarge` instance (16 vCPU, 64 GB RAM, 128 GB gp3), a security group, and an Elastic IP, then writes `provision-output.yaml` for the laptop orchestrator (`openg2p-single-node.sh`) to consume. The Elastic IP is allocated for Wireguard endpoint stability — if EIP quota is exhausted the script falls back to the ephemeral public IP with a warning. All created resources are tagged `Project=<project>` and `ManagedBy=openg2p-aws-single-node` so the destroy script can scope deletions precisely.
+This page documents the optional AWS provisioning script (`automation/single-node/aws/openg2p-aws-provision.sh`) that creates a single Ubuntu 24.04 EC2 instance (`m5a.4xlarge` by default, 16 vCPU, 64 GB RAM, 128 GB gp3 disk) along with a key pair, security group, and Elastic IP, then writes `provision-output.yaml` consumed by the main single-node install orchestrator. The provisioner is intended for users who do not already have a VM; those with existing VMs (other clouds, on-prem, manual EC2) skip this step entirely. All created resources are tagged `ManagedBy=openg2p-aws-single-node` for clean teardown, and a matching `openg2p-aws-destroy.sh` script removes all provisioner-owned resources in a defined deletion order.
 
 ## Key claims
 
-- The AWS provisioning step is **optional** — users with an existing VM (any cloud or on-prem) skip it and go directly to `openg2p-single-node.sh`.
-- Default instance type is `m5a.4xlarge` (16 vCPU, 64 GB RAM, 128 GB gp3), matching OpenG2P single-node resource requirements.
-- The provisioner allocates an Elastic IP preferentially because the Wireguard `Endpoint` field in peer configs embeds the public IP; a dynamic IP would break peers on stop/start.
-- When EIP quota is exhausted, the script falls back to the ephemeral public IP and continues with a warning rather than failing.
-- `provision-output.yaml` is auto-detected by `openg2p-single-node.sh` and loaded as an overlay; AWS-derived keys (IP, SSH details) win over hand-edited values, but user preferences (`cluster_name`, `local_domain`) are never overwritten.
-- Source/destination check is **disabled** on the instance to support Wireguard routing.
-- The security group is reused if it already exists — missing ingress rules are added, but existing rules are never removed.
-- `openg2p-aws-destroy.sh` scopes deletion to resources tagged with both `Project` and `ManagedBy=openg2p-aws-single-node`; requires typing the project name as confirmation.
-- Rough cost for 24/7 operation in us-east-1: ~$512/month (`m5a.4xlarge` ~$502, EBS ~$10, EIP free while attached).
-- For CI / non-interactive use, pass `--non-interactive` and pre-fill all required config values; by default the script presents numbered menus for `vpc_id`, `subnet_id`, and `key_mode`.
-- Minimum IAM permissions documented explicitly; `AmazonEC2FullAccess` plus `sts:GetCallerIdentity` and `tag:GetResources` is the permissive alternative.
+- The provisioner is an **optional** pre-step; the single-node install workflow works with any VM, not just one created by this script.
+- Default instance type is `m5a.4xlarge` (16 vCPU, 64 GB RAM, 128 GB gp3); smaller instances will fail the infra script's prerequisite check.
+- An Elastic IP is allocated preferentially for Wireguard `Endpoint` stability; if EIP quota is exhausted the provisioner soft-falls back to the instance's ephemeral public IP and continues with a warning.
+- `provision-output.yaml` is written next to `single-node-config.yaml` and auto-detected by `openg2p-single-node.sh` as an overlay — AWS-derived keys win on conflict but hand-edited preferences (`cluster_name`, `local_domain`, etc.) in `single-node-config.yaml` are never overwritten.
+- The minimum IAM requirement is a specific set of `ec2:*` actions plus `sts:GetCallerIdentity` and `tag:GetResources`; `AmazonEC2FullAccess` plus those two extras also works.
+- Security group rules are only ever added, never removed — reusing an existing SG is safe and supported via `sg_name`.
+- When `vpc_id`, `subnet_id`, or `key_mode` are blank, the script presents an interactive numbered menu; `--non-interactive` mode requires all values pre-filled.
+- The destroy script confirms intent by prompting the user to type the project name back, then deletes resources in a defined order: instance → EIP → security group → key pair → stray volumes/snapshots/ENIs → `provision-output.yaml`.
+- Rough on-demand cost in us-east-1 is ~$512/month running 24/7; stopping the instance eliminates EC2 charges while EBS and EIP (if attached) incur minimal ongoing cost.
+- The EIP survives instance stop/start, preserving the Wireguard endpoint; stopping the instance and keeping the EIP attached is the recommended cost-saving posture.
 
 ## Terminology introduced
 
-- **`provision-output.yaml`** — YAML file auto-generated by the AWS provisioner; consumed by `openg2p-single-node.sh` as an overlay providing `node_ip`, `ssh_host`, `ssh_key`, `wireguard.endpoint`, and related fields.
-- **`aws-config.yaml`** — operator-edited config controlling region, VPC, subnet, instance type, disk, security group, EIP behaviour, `admin_cidr`, and `public_web` flag.
-- **`admin_cidr`** — optional CIDR to restrict SSH/ICMP ingress; defaults to `0.0.0.0/0` when blank.
-- **`public_web`** — boolean flag; when `true`, opens ports 80/443 to `0.0.0.0/0`; when false (default), restricts 80/443 to intra-VPC CIDR.
-- **`ManagedBy=openg2p-aws-single-node`** — AWS tag used to scope destroy operations to provisioner-created resources only.
+- **`provision-output.yaml`** — machine-generated YAML file written by `openg2p-aws-provision.sh` containing `node_ip`, `node_name`, `wireguard.endpoint`, `public_ip`, `private_ip`, `ssh_host`, `ssh_user`, and `ssh_key`; consumed as an overlay by the single-node orchestrator.
+- **`admin_cidr`** — config key controlling which CIDR is allowed SSH/ICMP access; defaults to `0.0.0.0/0` when blank.
+- **`public_web`** — boolean config key; when `false` (default), ports 80/443 are only open to the VPC CIDR; when `true`, open to `0.0.0.0/0`.
+- **`ManagedBy=openg2p-aws-single-node`** — AWS resource tag used to scope teardown to provisioner-created resources only.
+- **`--probe`** — flag for `openg2p-single-node.sh` that runs only the SSH connectivity check without proceeding to install.
 
 ## Cross-references
 
-- Single-node sandbox orchestrator (`openg2p-single-node.sh`) — the laptop-side script that consumes `provision-output.yaml` and SSHes into the VM to run the infra and environment install.
-- `openg2p-environment.sh` — the on-box environment installer driven by the orchestrator.
-- `openg2p-aws-destroy.sh` — teardown script for AWS resources created by this provisioner.
-- Wireguard VPN — the reason for allocating an Elastic IP; peer configs embed the public endpoint and break if it changes.
-- OpenG2P single-node resource requirements (`https://docs.openg2p.org/deployment/resource-requirements#single-node`) — spec the default instance type matches.
-- RKE2 — Kubernetes distribution implied by the infra setup (referenced in intra-VPC rule rationale).
+- Single-Node sandbox install page (the parent page, covering `openg2p-single-node.sh`, `openg2p-environment.sh`, and their uninstall counterparts)
+- OpenG2P single-node resource requirements (referenced for minimum sizing)
+- Wireguard (used for VPN mesh between nodes; EIP stability directly affects peer configs)
+- RKE2 (Kubernetes distribution implied by the single-node infra stack)
 
 ## Notes for synthesis
 
-- The page is narrowly scoped to AWS provisioning only; it explicitly defers all install details to the sandbox page. Entity or deployment pages should not conflate provisioning with installation.
-- The EIP soft-fallback behaviour (warning + continue rather than error) is a deliberate operator-experience decision worth capturing in a deployment entity page.
-- Teardown order is documented (instance → EBS/ENI → EIP → SG → key pair → stray volumes → provision-output.yaml) and is a meaningful operational detail for disaster-recovery or cost-management flows.
-- The `public_web` flag pairs with `public_access: true` in `single-node-config.yaml` — this cross-file coupling is non-obvious and worth surfacing if an entity page for the single-node automation is written.
+- This page covers only the AWS provisioning sub-step; the broader single-node install workflow lives in the parent directory page. Any entity page for the single-node deployment automation should treat this as a subordinate component.
+- The Elastic IP fallback behaviour (soft-warning, not hard-failure) is a deliberate UX decision worth capturing in a deployment entity or playbook — it means a sandbox can be created without raising quotas, but Wireguard endpoint stability is sacrificed.
+- Cost figures are rough estimates for us-east-1 on-demand pricing; they may become stale and should not be treated as authoritative in a synthesis page without a date qualifier.
+- The source does not describe the internals of `roles/infra/run.sh` or `openg2p-environment.sh`; those are referenced but not documented here.

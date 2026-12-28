@@ -10,28 +10,28 @@ sources:
   - raw/repos/registry-platform/apis/docs/openapi/openapi-staff-portal.json
   - raw/repos/registry-platform/helm/openg2p-registry/Chart.yaml
   - raw/repos/registry-platform/helm/openg2p-registry/questions.yaml
+  - raw/repos/registry-platform/helm/openg2p-registry/templates/_helpers.tpl
+  - raw/repos/registry-platform/helm/openg2p-registry/templates/_validate.tpl
+  - >-
+    raw/repos/registry-platform/helm/openg2p-registry/templates/activity-samples/job.yaml
+  - >-
+    raw/repos/registry-platform/helm/openg2p-registry/templates/agent-portal-api/credential-config-register.yaml
   - >-
     raw/repos/registry-platform/helm/openg2p-registry/files/iam-registration/agent-payload.json
   - >-
     raw/repos/registry-platform/helm/openg2p-registry/files/iam-registration/payload.json
-  - raw/repos/registry-platform/helm/openg2p-registry/templates/_helpers.tpl
-  - raw/repos/registry-platform/helm/openg2p-registry/templates/_validate.tpl
-  - >-
-    raw/repos/registry-platform/helm/openg2p-registry/templates/agent-portal-api/credential-config-register.yaml
-  - >-
-    raw/repos/registry-platform/helm/openg2p-registry/templates/activity-samples/job.yaml
 related: []
 tags:
   - registry
   - platform
-  - gen2
+  - api
+  - helm
   - verifiable-credentials
   - dci
-  - partner-api
-  - helm
-created: 2026-12-25T00:00:00.000Z
-updated: 2026-12-25T00:00:00.000Z
-confidence: high
+  - celery
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
+confidence: medium
 source_urls:
   - >-
     https://github.com/OpenG2P/registry-platform/blob/561566608cbbbc4845d7e51330b3df05c1809821/apis/docs/openapi/openapi-agent-portal.json
@@ -46,156 +46,130 @@ source_urls:
   - >-
     https://github.com/OpenG2P/registry-platform/blob/561566608cbbbc4845d7e51330b3df05c1809821/helm/openg2p-registry/questions.yaml
   - >-
-    https://github.com/OpenG2P/registry-platform/blob/561566608cbbbc4845d7e51330b3df05c1809821/helm/openg2p-registry/files/iam-registration/agent-payload.json
-  - >-
-    https://github.com/OpenG2P/registry-platform/blob/561566608cbbbc4845d7e51330b3df05c1809821/helm/openg2p-registry/files/iam-registration/payload.json
-  - >-
     https://github.com/OpenG2P/registry-platform/blob/561566608cbbbc4845d7e51330b3df05c1809821/helm/openg2p-registry/templates/_helpers.tpl
   - >-
     https://github.com/OpenG2P/registry-platform/blob/561566608cbbbc4845d7e51330b3df05c1809821/helm/openg2p-registry/templates/_validate.tpl
   - >-
+    https://github.com/OpenG2P/registry-platform/blob/561566608cbbbc4845d7e51330b3df05c1809821/helm/openg2p-registry/templates/activity-samples/job.yaml
+  - >-
     https://github.com/OpenG2P/registry-platform/blob/561566608cbbbc4845d7e51330b3df05c1809821/helm/openg2p-registry/templates/agent-portal-api/credential-config-register.yaml
   - >-
-    https://github.com/OpenG2P/registry-platform/blob/561566608cbbbc4845d7e51330b3df05c1809821/helm/openg2p-registry/templates/activity-samples/job.yaml
-input_hash: f160e8035b0c6e426e1923d19a4c583ad5219c13311ba2964b9c6d4753907f34
+    https://github.com/OpenG2P/registry-platform/blob/561566608cbbbc4845d7e51330b3df05c1809821/helm/openg2p-registry/files/iam-registration/agent-payload.json
+  - >-
+    https://github.com/OpenG2P/registry-platform/blob/561566608cbbbc4845d7e51330b3df05c1809821/helm/openg2p-registry/files/iam-registration/payload.json
+input_hash: 250d3bd680f67335f0d37ccf19da2f3e8c54a5b632b22849426ae69e43bd9431
 ---
 ## Purpose
 
-The registry-platform is the Gen2 core of OpenG2P's registry layer. It is not a single application but a *platform kit*: a set of Python-based API services, shared libraries, and a canonical Helm chart from which any OpenG2P registry (social, farmer, customer, or custom) is instantiated by supplying a values overlay. The platform owns the staff-facing portal, the external partner integration surface, a beneficiary self-service portal, and an agent-counter VC issuance portal. It is the source of truth for how a registry is configured, how records flow in through partners or staff, and how credentials are issued to beneficiaries against those records.
+The registry-platform is the Gen2 OpenG2P core that every registry deployment — social, farmer, customer, or domain-specific — is built from. It ships the core libraries, four independently deployable API services, background processing workers, and the single canonical Helm chart that any registry installs and customises through a values overlay. The platform does not contain programme logic or domain-specific rules; those live in extension packages. Its job is to provide the structural backbone: data model, four distinct portal surfaces (staff, partner, beneficiary, agent), async task processing, identity-gated VC issuance, DCI-compliant search, and consent-enforced data sharing.
 
 ## Public surface
 
-Four distinct API surfaces are deployed from this platform, each with its own OpenAPI spec.
+Four separate FastAPI services, each with its own OpenAPI spec:
 
-**Staff Portal API** (`openapi-staff-portal.json`) — ~50 POST endpoints across 9 controller groups: registry-config, data-model, ingestion-config, ingestion-data, documents, change-requests-core-data, completion-score, attributes, intake-form-data. All endpoints are gated by `iam_core` permission decorators using `<resource>:<action>` strings. There are no GET endpoints — the surface is RPC-shaped, not REST. Notable:
-- `POST /registry-config/get_number_of_requests_pending` — a live dashboard counter; exposes the pending change-request queue depth to the staff UI without opening the full change-request list.
+**Staff Portal API** (~174 operations, 22 controller groups) — the primary staff-facing management surface. Almost entirely POST-shaped (173 POST, 1 GET health ping); the API is RPC-oriented, not REST. Groups span registry configuration, theme, language, register metadata/tabs/sections, register-data (record CRUD), change requests, ingestion config and data, outgestion config, documents, templates, attributes, verifications, intake forms, completion score, and VC config. All operations are gated by IAM permission decorators using `<resource>:<action>` mnemonics. Full path list in `openapi-staff-portal.json`.
 
-**Partner API** (`openapi-partner.json`) — Two operational endpoints plus a health check:
-- `POST /partner/ingest_data?data_model=` — entry point for external system data push; dispatches to the right ingestion pipeline by the `data_model` query param. Partner identity is validated via signature verification against Partner Management (toggleable at deploy time).
-- `POST /dci/registry/sync/search` — synchronous DCI-protocol search. The request and response are both DCI signed envelopes (`DciSearchRequestEnvelope` / `DciSearchResponseEnvelope`), not standard CRUD. Responses are filtered through the Consent Manager before data leaves the system.
+**Partner API** (3 operations) — a deliberately small surface serving two distinct concerns:
+- `POST /partner/ingest_data` — data ingestion from certified partners; dispatches to the correct processing pipeline via the `?data_model=` query parameter. Partner signature is validated against keys in Partner Management before any data is accepted.
+- `POST /dci/registry/sync/search` — registry search following the DCI sync-search envelope protocol (`DciSearchRequestEnvelope` / `DciSearchResponseEnvelope`), not a typical CRUD query. Subject to consent enforcement before data is returned.
 
-**Beneficiary Portal API** (`openapi-bene-portal.json`) — Small RPC surface (~3 operational endpoints) letting a logged-in beneficiary discover which registers they appear in and retrieve their own record sections. Disabled by default.
+**Beneficiary Portal API** (4 operations) — self-service surface for enrolled beneficiaries. Three authenticated operations: get a named register's data for the caller, list all accessible registers, and retrieve a register's section structure. Lightweight; the beneficiary authenticates once and reads their own record.
 
-**Agent Portal API** (`openapi-agent-portal.json`) — VC issuance surface for agents operating a counter. Endpoints implement a polling workflow: `get_vc_types` → `lookup_beneficiary` → `start_authentication` → `get_authentication_status` → (issue). The agent authenticates via the Keycloak `agent` realm; the beneficiary authenticates independently through eSignet before any credential is emitted.
-
-Full path lists: see the four OpenAPI spec files listed in `Where to read deeper`.
+**Agent Portal API** (8 operations) — issues and verifies verifiable credentials at an agent counter. Agents authenticate against Keycloak's dedicated `agent` realm (separate from staff). Beneficiaries must separately authenticate in-the-moment through eSignet before anything is issued. The issuance flow is a multi-step state machine (see State and lifecycle). Full specs in `openapi-agent-portal.json`.
 
 ## Data model
 
-No migration files were present in the structural snapshot; the following is inferred from the API surface and Helm chart configuration.
+No migration files were present in the provided structural sources; the domain areas below are inferred from the Staff Portal API's controller groups and should be treated as characterisation, not authoritative schema.
 
-The platform organises data around **registers** — a register is a named list (e.g., "Farmer Register") within a registry deployment. Multiple registers can exist in one deployment. The data model groups are:
+The platform owns a single PostgreSQL database shared across all services for a given deployment. Domain areas:
 
-- **Registry Configuration** — deployment-level settings (enabled registers, approval policies, form layouts). The `registryVariant` value in Helm determines which configuration set is seeded at install.
-- **Data Models** — schema definitions describing what fields a record in a given register can carry. Drives the ingestion dispatch logic.
-- **Ingestion Config / Data** — ETL pipeline configuration and the raw inbound records before they are merged into the master register.
-- **Documents** — files attached to records; backed by object storage (Garage/S3).
-- **Change Requests** — staff-submitted edits awaiting approval. The pending count is surfaced to the dashboard. These feed the AWE approval workflow.
-- **Completion Scores** — a data-quality metric per record, computed after ingestion.
-- **Attributes** — dynamic field extensions beyond the base schema.
-- **Intake Form Data** — form submissions from beneficiaries or agents, prior to record creation.
-- **Credential Type Catalogue** — pushed to Inji Certify at deploy time by the `agent-vc-register` post-install Job; the runtime catalogue is owned by Certify, not by this platform's DB.
-
-The ID generator mints functional IDs against per-register pools. Pool configuration is in `idgenerator.idGenerator.appConfig.idTypes` (Helm values), not in the registry DB itself.
+- **Registry and register metadata** — multi-level hierarchy: one registry configuration → many registers → tabs → sections → fields (attributes). Registry theme and language are separately configurable. The `completion-score` area tracks field-population completeness per record.
+- **Register data** — the actual beneficiary/entity records stored per register. Supports intake-form ingestion paths alongside direct data writes.
+- **Change requests** — a durable audit trail for record mutations routed through approval workflows. The `change-requests-core-data` group handles the base fields; `change-requests` handles the full workflow surface. Records enter a pending state and are approved or rejected by staff or the approval workflow engine.
+- **Ingestion** — ingestion-config defines how data is mapped and classified; ingestion-data tracks individual inbound records as they are processed. Separate outgestion-config area manages how data is exported to partners.
+- **Documents and templates** — attachments and document-generation templates associated with records.
+- **VC config** — per-register credential configuration referencing Certify's credential_configuration_ids. Distinct from the deployment-time `agentPortalApi.vcDefinitions` values, which push configs into Certify at install.
+- **Verifications** — records of identity or eligibility verification events against beneficiary records.
 
 ## Rationale
 
-**Values-overlay, no forking.** The Helm chart is explicitly designed so that concrete registries (social, farmer, customer, etc.) install `openg2p-registry` and supply a small values overlay. They do not fork or wrap the chart. This means upgrades, security patches, and new features flow to all registry variants automatically without per-registry maintenance overhead. Everything variant-specific — extension images, hostnames, seed data, demo users — is a values concern.
+**Single chart, values overlay** — the central architectural decision is that concrete registries do not fork or wrap the Helm chart. They install `openg2p-registry` unmodified and supply a small values overlay specifying their extension images, `registryVariant`, hostname, and seed image. Everything variant-specific is values; templates are generic. This ensures platform improvements (security patches, new features) propagate to all deployments without per-fork merge effort.
 
-**AWE is excluded from the chart.** The Approval Workflow Engine is intentionally installed once per environment by `commons-services` and shared across registries. Bundling it would mean running a separate AWE instance per registry, which creates operational cost and divergence risk.
+**Four separate API services** — the services are separated by audience and trust model, not by domain. Staff have full CRUD access; partners have only consent-scoped read and consent-scoped ingest; beneficiaries can only read their own records; agents operate in a distinct Keycloak realm and issue credentials with a mandatory second-party eSignet authentication. Separating the services lets each be scaled, secured, and exposed independently — the partner API can be internet-facing while the staff API stays internal.
 
-**RPC-shaped staff API.** All staff portal endpoints are POST, none are GET. This reflects a server-action design: the API exposes domain operations (create, update, search) rather than resource state. This simplifies permission modelling — each named operation maps to exactly one `<resource>:<action>` IAM permission string.
+**RPC-shaped staff API** — the 173-POST staff surface reflects a data-model-driven code-generation pattern rather than hand-authored REST. The API surface is derived from the data model's structure, so operations are `create_X`, `get_X`, `update_X`, `delete_X` on each domain entity rather than REST verbs on resource paths. This is a known trade-off: exhaustive coverage at the cost of REST conventions.
 
-**Dual authentication for VC issuance.** The agent authenticates via Keycloak (staff/agent IAM), while the beneficiary authenticates via eSignet. These are separate identity systems serving different populations. Separating them avoids conflating operational access control with beneficiary identity verification, which is critical for credential integrity.
+**AWE is a shared environment dependency, not a bundled subchart** — the Approval Workflow Engine was previously bundled. It was deliberately moved to `commons-services` and installed once per environment, with all registries in that environment consuming it. The comment in `Chart.yaml` explicitly captures this: "AWE is no longer bundled here — it is installed once per environment by commons-services." This avoids multiple AWE instances per environment and centralises approval policy management.
 
-**Polling for auth status.** The agent UI polls `get_authentication_status` rather than waiting for a webhook callback. This keeps the agent browser client simple (no callback endpoint, no long-polling connection) and is appropriate for a counter-service context where the agent is watching the interaction locally.
+**Release name hard cap at 18 characters** — a non-obvious Kubernetes constraint. The chart's postgres-init Job names embed the release name twice (prefix + suffix), and the auto-injected `batch.kubernetes.io/job-name` Pod label has a 63-character limit. The `_validate.tpl` guard fails the install with a clear error rather than letting it succeed and produce a broken Job label mid-upgrade.
 
-**Release name capped at 18 characters.** The `_validate.tpl` pre-install validation guards enforce this hard limit due to Kubernetes label value length constraints (63 chars). Release names appear twice in postgres-init Job names, and labels must stay within budget. The chart fails install immediately with a clear message rather than failing mid-install with a cryptic label error.
-
-**Certify registration uses POST-then-PUT.** The `agent-vc-register` Job POSTs each credential config to Certify and falls back to PUT if Certify rejects it as a duplicate. Certify does not upsert, and failing to register a config leaves issuance broken at run time with no visible error. The Job now fails the hook (and thus the upgrade) if any config cannot be registered — previously all curl calls ended in `|| true`, silently losing failures.
+**Credential config registration as a post-install hook** — Certify is a generic signing service that only issues credential types it already knows about. The Agent Portal API pushes `credential_configuration_id` claims, so the Helm chart includes a post-install/post-upgrade Job that registers `agentPortalApi.vcDefinitions` with Certify. The Job uses POST-then-PUT (not upsert) because Certify rejects duplicate POSTs; the pattern makes it safe to re-run on every upgrade.
 
 ## State and lifecycle
 
-**VC issuance session (Agent Portal):**
-```
-IDLE
-  → agent selects VC type (get_vc_types)
-  → agent looks up beneficiary (lookup_beneficiary)
-  → AUTHENTICATION_PENDING: agent initiates eSignet flow (start_authentication → returns QR / OTP)
-  → beneficiary authenticates on their device (external to this system)
-  → AUTHENTICATION_COMPLETE: agent polls status (get_authentication_status)
-  → credential issued and returned to agent
-  → ISSUED
-  (or AUTHENTICATION_FAILED / TIMEOUT if polling exceeds session window)
-```
+**VC issuance (Agent Portal)** — a multi-step flow with explicit polling:
+1. `get_vc_types` — agent selects credential type for this counter
+2. `lookup_beneficiary` — locate the beneficiary record
+3. `start_authentication` — initiate eSignet authentication for the beneficiary; returns a session/transaction reference
+4. `get_authentication_status` — polled by the agent portal UI until the beneficiary completes eSignet authentication
+5. `issue_vc` (inferred from spec structure) — credential is issued once authentication is confirmed
+6. `get_issuance_status` (inferred) — polled until Certify completes signing
 
-**Change request lifecycle (Staff Portal, driven by AWE):**
-```
-PENDING (staff submits change via change-requests-core-data endpoints)
-  → IN_REVIEW (AWE routes to approver)
-  → APPROVED → record updated in register
-  → REJECTED → no record change; staff notified
-```
-The pending count is exposed by `get_number_of_requests_pending`; the lifecycle transitions are driven by AWE.
+**Change request lifecycle** — change requests against register data move through: `PENDING` → (staff or AWE action) → `APPROVED` or `REJECTED`. The `change-requests-core-data` group handles atomic mutations; the full `change-requests` group adds the workflow surface (listing, approving, rejecting, counting pending). The `/registry-config/get_number_of_requests_pending` endpoint on the staff surface feeds dashboard widgets.
 
-**Credential configuration registration (deploy time):**
-```
-NOT_REGISTERED (new install)
-  → post-install Job POSTs to Certify
-  → REGISTERED (config_id known to Certify)
-  (on upgrade: Job PUTs to update existing; idempotent)
-```
+**Ingestion pipeline** — an inbound data record flows: ingest-config defines the mapping → `POST /partner/ingest_data` accepts the payload → record is queued → Celery worker processes against the named data model → record appears in register-data. Sample data loading and activity loading follow the same Celery/beat path and are seeded by post-install Jobs with idempotency advisory locks.
+
+**Certify credential config** — `UNREGISTERED` → `POST /credential-configurations` → `REGISTERED` (or `PUT` on upgrade to update). The Job fails the release rather than leaving a type unregistered, since unregistered types fail silently at issuance time in the field.
 
 ## Dependencies
 
-**Internal (other OpenG2P services):**
-- AWE (Approval Workflow Engine) — shared from `commons-services`; drives change-request approval lifecycle
-- Consent Manager — queried by Partner API before returning data to a partner; shared from `commons-services`
-- Partner Management — holds partner keys for signature verification on Partner API calls
-- Inji Certify — VC signing service; registry pushes credential configs to it at deploy time
-- eSignet — beneficiary identity authentication during Agent Portal VC issuance
-- ID Generator — mints functional IDs per register; bundled as a sub-chart (optional)
-- Registry Connector — bundled sub-chart enabling cross-registry queries
+**Internal (other OpenG2P entities)**
+- OpenG2P ID Generator — mints functional IDs per register; bundled as a subchart, one pool per register, configured via `idgenerator.idTypes`
+- Partner Management — holds partner keys used to validate `partnerSignatureValidationEnabled` checks in the Partner API
+- Consent Manager (`commons-services-cm-partner-api`) — queried by the Partner API before returning any data when `consentEnforcementEnabled` is true
+- Inji Certify — VC signing service; registry pushes `credential_configuration_ids` to it at install; Agent Portal API sends signing requests at issuance time
+- eSignet — beneficiary authentication before VC issuance; external to this chart
+- AWE (Approval Workflow Engine) — shared environment-level service (`commons-services`), not a subchart
 
-**External infrastructure:**
-- PostgreSQL — primary data store
-- Redis — Celery task broker for async worker jobs
-- Keycloak — IAM for staff and agents (separate realms); bootstrapped by `keycloak-init` sub-chart
-- Garage / S3-compatible object storage — document and profile image storage
+**Infrastructure**
+- PostgreSQL — primary data store; host defaults to `commons-postgresql`
+- Redis — Celery broker for beat/worker async task processing
+- Keycloak — two realms: `staff` realm for portal users, `agent` realm for field agents (separate IAM registration payloads for each)
+- Garage / MinIO (S3-compatible) — object storage for documents and sample profile images; defaults to in-cluster `commons-garage:3900`
 
 ## Cross-layer flows
 
-- Partner data ingestion via `POST /partner/ingest_data` — data model dispatch, ingestion pipeline, record creation — no flow page exists yet
-- DCI synchronous search via `POST /dci/registry/sync/search` — DCI envelope unwrap, consent check, registry query, envelope response — no flow page exists yet
-- Agent counter VC issuance — agent auth (Keycloak) + beneficiary auth (eSignet) → Certify sign → credential delivery — no flow page exists yet
-- Staff change-request approval — staff submits edit → AWE routes to approver → approved change applied to register record — no flow page exists yet
+- Agent-counter VC issuance (agent authenticates via Keycloak agent realm, beneficiary via eSignet, credential signed by Certify) — no flow page exists yet
+- Partner data ingest (signed POST, signature validation, data model dispatch, Celery processing) — no flow page exists yet
+- DCI sync search (Partner API DCI envelope, consent check, registry query, response envelope) — no flow page exists yet
+- Change request approval (staff creates change request, AWE routes for approval, record updated on approval) — no flow page exists yet
+- Beneficiary self-service record read (Beneficiary Portal API, single-auth, own-record scope) — no flow page exists yet
 
 ## Deployment shape
 
-The platform deploys up to 7 long-running components, all individually togglable:
-- `staffApi` and `staffUi` — staff portal backend and frontend
-- `partnerApi` — partner integration surface (DCI + data ingest)
-- `beneApi` — beneficiary self-service (off by default)
-- `agentPortalApi` — agent counter VC issuance
-- `celeryBeat` — scheduled task producer
-- `celeryWorker` — async task executor (activity sync, sample data load, etc.)
+Runs as up to 8 Kubernetes workloads per registry installation:
+- `staffApi` — Staff Portal API service
+- `staffUi` — Staff Portal UI (front-end container)
+- `partnerApi` — Partner API service
+- `beneApi` — Beneficiary Portal API (optional, off by default)
+- `agentPortalApi` — Agent Portal API (optional)
+- `celeryBeat` — Celery beat producer (scheduled task dispatcher)
+- `celeryWorker` — Celery worker (async task executor)
+- `dbSeed` — post-install/post-upgrade Job that loads registry configuration and optionally sample data
 
-Plus post-install Kubernetes Jobs: `dbSeed` (seed registers/forms/approval-policies), `keycloak-init` bootstrap, `agent-vc-register` (push VC configs to Certify), and optionally `activity-samples` (load demo activity records).
+Post-install Helm hooks: `dbSeed` (weight 10), `keycloak-init` bootstrapping (weight 15), Certify credential config registration (weight 16), activity samples loading (weight 20).
 
-The chart bundles sub-chart dependencies for PostgreSQL init, Redis, the ID Generator, Keycloak init, and Registry Connector — each individually conditioned. AWE is explicitly excluded and consumed from a shared cluster-level install. Helm release names must be 18 characters or fewer due to Kubernetes label length constraints.
+Config surface is large: `questions.yaml` exposes ~50 Rancher UI variables across General, Infrastructure, Components, Partner API, Consent, Images, DB Seed, and VC Issuance groups. The most consequential toggles are `partnerSignatureValidationEnabled`, `consentEnforcementEnabled`, and the per-component `enabled` flags.
 
-Hostname convention: the staff portal sits at `<release>.<base-domain>`; derived API hostnames follow a `<release>-<api>-api.<base-domain>` pattern (e.g., staff API at `agents-staff-api.trial.openg2p.org` for release `agents`).
-
-See [`helm/openg2p-registry/Chart.yaml`](https://github.com/OpenG2P/registry-platform/blob/develop/helm/openg2p-registry/Chart.yaml) and `questions.yaml` for the full component and configuration surface.
+Helm release name must be **18 characters or fewer** — enforced at install time by `_validate.tpl` to prevent Kubernetes label value overflow in postgres-init Job names.
 
 ## Where to read deeper
 
-- [`raw/repos/registry-platform/apis/docs/openapi/openapi-staff-portal.json`](https://github.com/OpenG2P/registry-platform/blob/develop/apis/docs/openapi/openapi-staff-portal.json) — full staff portal endpoint catalogue (~50 RPC endpoints, 9 groups)
-- [`raw/repos/registry-platform/apis/docs/openapi/openapi-partner.json`](https://github.com/OpenG2P/registry-platform/blob/develop/apis/docs/openapi/openapi-partner.json) — DCI search envelope schema and partner ingest surface
-- [`raw/repos/registry-platform/apis/docs/openapi/openapi-agent-portal.json`](https://github.com/OpenG2P/registry-platform/blob/develop/apis/docs/openapi/openapi-agent-portal.json) — VC issuance polling flow and dual-auth pattern
-- [`raw/repos/registry-platform/apis/docs/openapi/openapi-bene-portal.json`](https://github.com/OpenG2P/registry-platform/blob/develop/apis/docs/openapi/openapi-bene-portal.json) — beneficiary self-service surface
-- [`raw/repos/registry-platform/helm/openg2p-registry/Chart.yaml`](https://github.com/OpenG2P/registry-platform/blob/develop/helm/openg2p-registry/Chart.yaml) — sub-chart dependency versions and the values-overlay architecture rationale
-- [`raw/repos/registry-platform/helm/openg2p-registry/questions.yaml`](https://github.com/OpenG2P/registry-platform/blob/develop/helm/openg2p-registry/questions.yaml) — full operator configuration surface (consent, signature validation, component toggles)
-- [`raw/repos/registry-platform/helm/openg2p-registry/templates/_validate.tpl`](https://github.com/OpenG2P/registry-platform/blob/develop/helm/openg2p-registry/templates/_validate.tpl) — release name length guard and VC definition duplicate guard with rationale comments
-- [`raw/repos/registry-platform/helm/openg2p-registry/templates/agent-portal-api/credential-config-register.yaml`](https://github.com/OpenG2P/registry-platform/blob/develop/helm/openg2p-registry/templates/agent-portal-api/credential-config-register.yaml) — Certify registration Job with POST-then-PUT logic and issuer DID stamping
-- [`raw/repos/registry-platform/helm/openg2p-registry/files/iam-registration/agent-payload.json`](https://github.com/OpenG2P/registry-platform/blob/develop/helm/openg2p-registry/files/iam-registration/agent-payload.json) — agent realm permission model (`register:issue_credential`, `register:verify_credential`)
+- [`raw/repos/registry-platform/apis/docs/openapi/openapi-staff-portal.json`](https://github.com/OpenG2P/registry-platform/blob/develop/apis/docs/openapi/openapi-staff-portal.json) — full 174-operation staff surface; authoritative for path names, request/response schemas
+- [`raw/repos/registry-platform/apis/docs/openapi/openapi-partner.json`](https://github.com/OpenG2P/registry-platform/blob/develop/apis/docs/openapi/openapi-partner.json) — DCI envelope schema (`DciSearchRequestEnvelope`) and ingest request shape
+- [`raw/repos/registry-platform/apis/docs/openapi/openapi-agent-portal.json`](https://github.com/OpenG2P/registry-platform/blob/develop/apis/docs/openapi/openapi-agent-portal.json) — VC issuance step sequence and authentication status polling contracts
+- [`raw/repos/registry-platform/apis/docs/openapi/openapi-bene-portal.json`](https://github.com/OpenG2P/registry-platform/blob/develop/apis/docs/openapi/openapi-bene-portal.json) — beneficiary portal request/response shapes
+- [`raw/repos/registry-platform/helm/openg2p-registry/Chart.yaml`](https://github.com/OpenG2P/registry-platform/blob/develop/helm/openg2p-registry/Chart.yaml) — subchart dependency versions and the AWE-removal rationale note
+- [`raw/repos/registry-platform/helm/openg2p-registry/questions.yaml`](https://github.com/OpenG2P/registry-platform/blob/develop/helm/openg2p-registry/questions.yaml) — full Rancher UI config surface with field descriptions and conditional visibility rules
+- [`raw/repos/registry-platform/helm/openg2p-registry/templates/_validate.tpl`](https://github.com/OpenG2P/registry-platform/blob/develop/helm/openg2p-registry/templates/_validate.tpl) — release-name length guard with arithmetic explanation; duplicate VC config_id guard
+- [`raw/repos/registry-platform/helm/openg2p-registry/templates/agent-portal-api/credential-config-register.yaml`](https://github.com/OpenG2P/registry-platform/blob/develop/helm/openg2p-registry/templates/agent-portal-api/credential-config-register.yaml) — Certify registration Job logic, POST-then-PUT upsert pattern, issuer DID stamping

@@ -1,5 +1,5 @@
 ---
-title: G2PIntakeFormUITabSections — UI Tab Section Junction Table
+title: 'G2PIntakeFormUITabSections: UI Tab Configuration (Sections) for Intake Forms'
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-registry-and-register-metadata-g2pintakeformuitabsections
@@ -11,44 +11,50 @@ tags:
   - registry
   - intake-form
   - data-model
-  - ui
-  - metadata
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - junction-table
+  - ui-configuration
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 5ed85f1fc187edfc3c23907776167f7e8720d21a6ffa83a07fcec7e0acf63520
+source_hash: 7aba1612a28ec02a2f3ffb3ee0735387a649d611379c7c33f42e6e0dcc5b9532
 source_urls:
-  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pintakeformuitabsections
+  - >-
+    https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pintakeformuitabsections
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-and-register-metadata/g2pintakeformuitabsections.md`, part of the Registry developer zone documentation on registry and register metadata.
+GitBook documentation page under the OpenG2P Registry developer zone, specifically the registry-and-register-metadata concepts section, describing the `g2p_intake_form_ui_tab_sections` junction table.
 
 ## Summary
 
-`G2PIntakeFormUITabSections` (table `g2p_intake_form_ui_tab_sections`) is a junction table that links G2PIntakeFormUITab records to G2PRegisterSection records, controlling which register sections appear on each intake form tab and in what display order. It holds four columns: a primary key (`tab_section_id`), a foreign key to the tab (`tab_id`), a foreign key to the section (`section_id`), and an integer ordering field (`section_order`). The design explicitly reuses section definitions from register metadata rather than duplicating them, meaning intake forms are composed from pre-existing register sections. Form submission against these sections creates change requests targeting the referenced sections.
+`G2PIntakeFormUITabSections` is a junction (associative) table that links `G2PRegisterSection` definitions with `G2PIntakeFormUITab` definitions. It controls which sections appear on each tab of an intake form and in what order. The table has four attributes: a primary key (`tab_section_id`), a foreign key to the intake form tab (`tab_id`), a foreign key to the register section (`section_id`), and a `section_order` integer that determines display order within the tab. Crucially, intake forms **reuse** existing section definitions from register metadata rather than defining their own; when an intake form is approved, records are written to the sections' underlying registers.
 
 ## Key claims
 
-- `g2p_intake_form_ui_tab_sections` is a pure junction table — it carries no content of its own beyond ordering, and all section semantics live in `g2p_register_sections`.
-- Section ordering within a tab is controlled by `section_order`; lower values appear first.
-- Intake form section definitions are **reused** from register metadata (`G2PRegisterSection`), not duplicated per form.
-- Submitting an intake form creates change requests against the sections referenced by this table.
-- The table sits two levels deep in the intake form hierarchy: `G2PIntakeFormDefinition` → `G2PIntakeFormUITab` → `G2PIntakeFormUITabSection` → `G2PRegisterSection`.
+- `G2PIntakeFormUITabSections` is a junction table joining `G2PIntakeFormUITab` and `G2PRegisterSection` with an ordering attribute.
+- `tab_id` references `g2p_intake_form_ui_tabs.tab_id`; `section_id` references `g2p_register_sections.section_id`.
+- `section_order` determines the display order of sections within a tab (lower values appear first).
+- Intake form sections are reused from register metadata rather than defined independently on the form.
+- On intake form approval, records are written directly to the registers corresponding to those sections.
+- The relationship hierarchy is: `G2PIntakeFormDefinition` → (has many) `G2PIntakeFormUITab` → (has many) `G2PIntakeFormUITabSection` ← (reuses) `G2PRegisterSection`.
 
 ## Terminology introduced
 
-- **G2PIntakeFormUITabSections** — the junction model/table (`g2p_intake_form_ui_tab_sections`) associating tabs with sections and their display order.
-- **tab_section_id** — primary key of the junction row.
-- **section_order** — integer field controlling the display sequence of sections within a tab.
+- **G2PIntakeFormUITabSections** (`g2p_intake_form_ui_tab_sections`) — junction table associating intake form tab definitions with register section definitions, with ordering.
+- **tab_section_id** — primary key of the junction table.
+- **section_order** — integer attribute controlling the display order of sections within a tab.
+- **Reuse (of section definitions)** — intake forms do not define their own sections; they reference sections that belong to the register metadata.
 
 ## Cross-references
 
-- G2PIntakeFormUITab — parent tab record that this junction links from.
-- G2PRegisterSection — the section definition record this junction links to; defined in register metadata.
-- G2PIntakeFormDefinition — top-level intake form definition, grandparent of this junction through the tab.
-- Change requests — the output created when an intake form is submitted; targeted at the sections referenced here.
+- G2PIntakeFormUITab — the tab entity this junction table links from.
+- G2PRegisterSection — the register section entity this junction table links to.
+- G2PIntakeFormDefinition — the parent form definition that owns tabs.
+- Intake workflow — the approval process described in G2PIntakeFormDefinition that triggers writes to register sections.
 
 ## Notes for synthesis
 
-The source is a concise schema reference page; it provides the ER diagram showing the four-entity chain but does not describe the lifecycle of junction rows (e.g., how sections are added/removed from tabs, or whether ordering can be changed after form activation). The relationship between intake forms and change requests is stated but not elaborated — the mechanism by which form submission maps to change request creation against specific sections would need to be sourced from other documents.
+- This page is tightly coupled to `g2pintakeformuitab.md` and `g2pregistersection.md`; those pages should be synthesised together to form a complete picture of intake form UI structure.
+- The mermaid ER diagram includes the full entity shapes for `G2PIntakeFormDefinition`, `G2PIntakeFormUITab`, `G2PIntakeFormUITabSection`, and `G2PRegisterSection` — useful for data model synthesis.
+- The statement that "records are written directly to those sections' registers" on approval is a key cross-layer behaviour linking intake forms to registry data storage; worth capturing in an entity or flow page.
+- No contradiction detected within the page; confidence is high.

@@ -1,5 +1,5 @@
 ---
-title: Phase 1 — Build Your Registry (Developer Zone)
+title: Phase 1 — Build your registry (Developer Zone)
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-building-a-registry-build-your-registry
@@ -9,93 +9,128 @@ sources:
 related: []
 tags:
   - registry
-  - developer-zone
-  - build
+  - developer-guide
   - helm
   - docker
-  - ci
-  - metadata
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - ci-cd
+  - extension
+  - build
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 017ab762bcae18e27062db53299fd64e05bf348527b837d1ed700c09c2d584f2
+source_hash: a14496ffe85dcb885dc581f2dcebf6b004de4900146af01cb1fa266653489bed
 source_urls:
-  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/build-your-registry
+  - >-
+    https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/build-your-registry
 ---
 ## Origin
 
-GitBook page at `products/registry/registry/developer-zone/building-a-registry/build-your-registry.md` — the Phase 1 guide for creating a custom OpenG2P registry from an empty repository through to published Docker images and a Helm chart.
+GitBook documentation page at `gitbook/products/registry/registry/developer-zone/building-a-registry/build-your-registry.md` — the Phase 1 build guide for creating a custom OpenG2P registry from an empty repository through to published Docker images and a Helm chart.
 
 ## Summary
 
-This source is an eight-step procedural guide for building a domain-specific registry extension on the OpenG2P registry platform. It starts from deciding register structure (registers vs sub-registers, mnemonics, frozen UUIDs, functional-ID requirements) and proceeds through repository scaffolding, domain code authoring, Docker image construction, Helm chart composition, CI pipeline wiring, and final publish verification. Each step ends with a shell-executable "Done when" block so both human readers and automated agents can verify completion. The guide emphasises a "copy, don't invent" principle — using `farmer-registry` or `national-social-registry` as the working reference — and flags a class of silent metadata mismatches as the platform's primary hazard.
+This guide walks a developer through eight ordered steps to build a custom OpenG2P registry extension: deciding register structure and mnemonics, creating the repository from the Farmer Registry reference, writing domain models/schemas/services/metadata, building four thin Docker images, writing a Helm chart that wraps the platform subchart, writing repository guard tests, wiring GitHub Actions CI, and publishing and verifying the artefacts. The authoritative reference implementation is the Farmer Registry (`develop` branch); specialist examples (Crop Sown, Disability, National Social registries) cover activity registers, single-register shapes, and partner-update patterns. Each step ends with a shell-based "Done when" block intended to be runnable by both humans and automated agents. The guide emphasises that most failures in this process are silent — name mismatches across files that never import each other — and mandates a metadata consistency test suite to catch them early.
 
 ## Key claims
 
-- A registry extension must install under its own Python package name (`openg2p_registry_<domain>_extension`); adding a `[tool.hatch.build.targets.wheel.sources]` alias onto `openg2p_registry_extensions` is explicitly forbidden.
-- The `<domain>` slug is a single decision point that propagates to the repo name, Python package, Docker image names, Helm chart, DB schema prefix, and Keycloak clients — it must be chosen once and used verbatim everywhere.
-- Registers are top-level entities (Farmer, Individual, Household); things that only hang off a register (land parcel, crop) are sub-registers; only registers that mint functional IDs need an ID pool, an `id_generator/` branch, and a chart pool entry.
-- Five Dockerfiles exist under `docker/` (staff-api, partner-api, celery, db-seed, plus the platform's sanity image used as-is); each is ~10 lines inheriting a platform base image; the build context must be the repository root, not the Dockerfile's directory.
-- Building an image is not the same as the image running: each Python image must have its own app module imported after aliasing the extension, exactly as the entrypoint does; cross-package imports that succeed in `staff-api` will `CrashLoopBackOff` in `partner-api` or `celery`.
-- The Helm chart declares the platform chart as a pinned dependency with `alias: registry`; overlay values for platform components must nest under `registry.`; Helm merges maps and a `null` cannot delete a subchart's default pool.
-- Functional-ID pool keys must be the register mnemonic lowercased; a key that does not match what `G2PIdGeneratorService.generate_prefix_suffix()` branches on produces records with no functional ID, silently.
-- Unused inherited ID pools (farmer, household, individual from the subchart defaults) accumulate in every install but cost nothing at runtime.
-- Analytics templates (reporting-view Jobs, Superset dashboard ConfigMap, maps content) cannot come from the platform subchart because they are written against the domain schema; a registry that ships none installs cleanly but has no reporting, with no indication that anything is missing.
-- The platform's CI pipeline uses `openg2p/packaging` via an include and declares exactly four stages: `version`, `build`, `chart`, `changelog`. There is no `test` stage; a job that names an undeclared stage causes the entire pipeline to fail instantly with zero jobs executed.
-- Repository guard tests (`test_rp_pin_lockstep.py`, `test_metadata_consistency.py`) must run in the `version` stage to block image and chart publishing on a broken repository.
-- Sample data loaders must call Master Data's `/samples` API (via `mds_client.py`) rather than inventing their own population; stopping with a non-zero exit when Master Data is unreachable is required, not optional.
-- Loaders that write directly to the database (bypassing the ORM) must explicitly write `search_text` and `geo_code_hierarchy_json`, read target columns from `information_schema`, and wrap optional inserts in a `SAVEPOINT`.
-- `helm dependency update` must be used (not `build`) after changing a platform pin, because `build` honours a stale `Chart.lock` and silently resolves the old version.
-- `scripts/uninstall-registry.sh` is expected by convention for every OpenG2P service; `helm uninstall` alone leaves PVCs, database, S3 buckets, and Keycloak clients behind.
+- The Farmer Registry on `develop` branch is the canonical reference; `reference-extension` in the platform repo is explicitly not recommended as a starting point.
+- A "register" is a top-level entity users search and raise change requests against; things that only hang off a register are "sub-registers."
+- Each register requires a CamelCase mnemonic, a frozen UUID, and a `register_purpose` value (`REGISTER`, `TABLE`, or `CORE_TABLE`); changing the mnemonic later requires touching code, SQL, and templates.
+- Only registers that mint functional IDs get `functional_id_generation_required = TRUE`, an ID pool in the chart, and a branch in `id_generator/`.
+- The package must install under its own name; a `[tool.hatch.build.targets.wheel.sources]` alias onto `openg2p_registry_extensions` is explicitly forbidden because the platform finds the extension through `REGISTRY_EXTENSION_MODULE`.
+- `README.md` must exist in the extension directory before the Docker build; its absence causes `OSError: Readme file does not exist` at build time.
+- Four Dockerfiles are required: `staff-api`, `partner-api`, `celery`, and `db-seed`; `staff-ui` and `bene-api` use the platform images as-is.
+- The `db-seed` image clears the reference registry's seed content and copies the extension's own metadata.
+- "It builds" is not "it runs" — each of the three Python images must be boot-tested by importing its own app module after aliasing the extension module.
+- The Celery image carries both `openg2p_registry_celery_worker` and `openg2p_registry_celery_beat`; which runs is selected at deploy time by `CELERY_APP`.
+- The Helm chart declares the platform chart (`openg2p-registry`) as a pinned dependency aliased to `registry`; all platform values must nest under `registry.` in the overlay.
+- Functional-ID pool keys must be the register mnemonic, lowercased, and must match the branch names in `G2PIdGeneratorService.generate_prefix_suffix()`.
+- Helm merges maps — a `null` in a parent `values.yaml` does not delete a subchart default pool; a single-register registry will still see the inherited `farmer`, `household`, and `individual` pools (they are harmless but expected).
+- `questions.yaml` is generated by CI from the pinned platform chart and must be gitignored; custom questions go in `questions.own.yaml`.
+- Analytics templates (`analytics-jobs.yaml`, `reporting-views-refresh.yaml`, `dashboard-bundle-configmap.yaml`, `maps-content-configmap.yaml`) must be copied from the Farmer Registry; a registry without them installs cleanly but has no reporting, with no indication anything is missing.
+- The Superset dashboard bundle (`dashboards.zip`) must be committed to the repo — CI has no database to build it from.
+- Build and publish logic is centralised in `openg2p-packaging`; the registry's CI workflow only declares what it has by copying [`build-publish.yml`](https://github.com/OpenG2P/farmer-registry/blob/develop/.github/workflows/build-publish.yml) from the Farmer Registry and changing image/chart inputs.
+- A failed checks workflow does not block publishing; the two workflows run side-by-side. To block publishing, place the guard job inside [`build-publish.yml`](https://github.com/OpenG2P/farmer-registry/blob/develop/.github/workflows/build-publish.yml) with `needs: guard`.
+- `scripts/uninstall-registry.sh` is a required artefact; `helm uninstall` alone leaves PVCs, database, S3 buckets, and Keycloak clients behind, causing stale state on reinstall.
+- `test/test_rp_pin_lockstep.py` enforces that the platform version in Dockerfiles and the chart dependency are always identical.
+- `helm dependency update` must be used (not `build`) after changing a pin; `build` honours a stale `Chart.lock` and silently resolves the old version.
+- Sample data loaders must stop with a non-zero exit if Master Data is unreachable or holds no geography/people; silently loading from another country's files is a documented failure mode to avoid.
+- Raw SQL loaders have four obligations the ORM does not handle: writing `search_text`, resolving and writing geography (`geo_lowest_level_value_id` and `geo_code_hierarchy_json`), reading target columns from `information_schema`, and wrapping optional inserts in a `SAVEPOINT`.
+- Partner-ingest classification requires `incoming_model_register_semantic_patterns` rows; without them every partner ingest for the data model is treated as an ADD.
+- Dataset (dropdown) values come from Master Data live; the extension ships no dataset SQL.
 
 ## Terminology introduced
 
-- **register** — a top-level entity a staff user searches for and raises change requests against; distinct from a sub-register.
-- **sub-register** — a child entity that only ever hangs off a register (e.g. land parcel, crop); does not have its own staff search or change-request flow.
-- **mnemonic** — a CamelCase one-word identifier per register that becomes the class-name suffix and the DCI `reg_type`; changing it later requires touching code, SQL and templates.
-- **functional ID** — an application-level identifier minted per record by the MOSIP ID generator; only registers explicitly marked for it receive one.
-- **functional-ID pool** — a per-register allocation table in the MOSIP ID generator subchart; keyed by the register mnemonic lowercased.
-- **`register_purpose`** — a metadata column distinguishing `REGISTER` (top-level), `TABLE` (sub-register), and `CORE_TABLE` (platform-owned sub-register).
-- **`master_register_id`** — a UUID FK in register metadata pointing to the parent register; `NULL` for a top-level register.
-- **db-seed image** — the Docker image that applies SQL seed data, runs the sample loader, and uploads templates; different in shape from the API images because it must clear platform reference content and substitute domain content.
-- **`REGISTRY_EXTENSION_MODULE`** — environment variable read by all platform entrypoints to alias the domain extension onto `openg2p_registry_extensions`.
-- **`bump-rp-version.sh`** — a script that updates the platform pin in both Dockerfiles and the Helm chart dependency simultaneously, with `-n` for preview.
-- **`test_rp_pin_lockstep.py`** — a CI guard that fails the build when the chart's platform-pin version differs from any Dockerfile's `RP_VERSION`.
-- **`questions.yaml`** — a Rancher UI form descriptor generated by CI from the pinned platform chart; not committed to the repository because it rots against the pin.
-- **`questions.own.yaml`** — a hand-authored file for Rancher questions specific to the domain registry's own chart keys; CI appends it to the generated `questions.yaml`.
-- **stage trap** — the CI failure mode where a job names a stage not declared by the included pipeline file, causing the entire config to be rejected with zero jobs and an empty `failure_reason`.
+- **Register** — a top-level entity a staff user searches for and raises change requests against; distinct from a "sub-register" which only exists as a child of a register.
+- **Sub-register** — a dependent entity (e.g., land parcel, crop) that only ever hangs off a register.
+- **Mnemonic** — the CamelCase single-word identifier for a register (e.g., `Farmer`, `IndividualLand`); becomes the class-name suffix and the DCI `reg_type`.
+- **`register_purpose`** — a metadata field with values `REGISTER`, `TABLE`, or `CORE_TABLE` that classifies each register.
+- **`master_register_id`** — the UUID of the parent register for sub-registers; `NULL` for top-level registers.
+- **Functional ID** — a system-generated identifier minted per record in registers configured with `functional_id_generation_required = TRUE`.
+- **Functional-ID pool** — a per-register MOSIP ID generator pool declared in the Helm chart under `idgenerator.idGenerator.appConfig.idTypes.<mnemonic-lowercase>`.
+- **`REGISTRY_EXTENSION_MODULE`** — the environment variable the platform uses to find the extension Python package.
+- **`__variant__`** — a variable in the extension's `__init__.py` that identifies the registry variant.
+- **`incoming_model_register_semantic_patterns`** — partner-ingest seed SQL that declares per-register classification rules; absence causes all ingests to be treated as ADD operations.
+- **`search_text`** — a denormalised field that must be written explicitly by raw SQL loaders; SQLAlchemy listeners that normally populate it do not fire for raw SQL.
+- **`geo_code_hierarchy_json`** — a geography hierarchy field built by an ORM `@validates` hook; must be written explicitly by raw SQL loaders.
+- **`questions.yaml`** — the Rancher UI form file, generated by CI from the pinned platform chart; must be gitignored.
+- **`questions.own.yaml`** — a hand-authored file for chart-specific Rancher questions not present in the platform chart; CI appends it to the generated `questions.yaml`.
+- **Activity register** — a register pattern for recording things that happen (visits, sowings, training) rather than facts about a person; built differently from a standard register.
+- **`SAVEPOINT`** — a SQL transaction savepoint required in raw loaders to prevent a failed optional insert from poisoning the entire transaction.
+- **`bump-rp-version.sh`** — a repository script that moves the platform pin in Dockerfiles and chart dependency together; `-n` previews without writing.
+- **`test_rp_pin_lockstep.py`** — a test that fails CI if the platform version in Dockerfiles drifts from the chart dependency pin.
 
 ## Cross-references
 
-- Registry platform extension contract (`openg2p_registry_extensions` module alias, factory classes)
-- farmer-registry and national-social-registry reference repositories
-- Anatomy of an extension (sibling GitBook page — describes folder contents)
-- Contracts that fail silently (sibling GitBook page — silent metadata mismatch catalogue)
-- Registry vs Register concept page (sibling GitBook page)
-- Base models and Extensions contract (sibling GitBook pages under concepts)
-- Register metadata documentation (sibling GitBook pages under concepts)
-- Master Data Service (MDS) — provides sample people, geography levels, and dataset attribute values
-- MOSIP ID generator — runs as a subchart; allocates functional IDs from per-register pools
-- Approval Workflow Engine (AWE) — receives `awe_meta_data/` seed content for approval policies
-- Superset — receives dashboard bundles via a Helm hook Job
-- G2P Insights — receives maps content via a ConfigMap template
-- OpenG2P packaging CI pipeline (`openg2p/openg2p-packaging`)
-- Creating a New Platform Service (platform docs — naming conventions a registry inherits)
-- Helm and Docker versioning and CI (operations docs)
-- Partner-ingest classification and Ingestion pipeline (design docs — governs `meta_data/registry-inbound-message-rules/`)
-- openg2p-data (country pack — source of Master Data codes, geography, and sample people)
+- Farmer Registry (`https://github.com/OpenG2P/farmer-registry`, `develop` branch) — primary reference implementation
+- Crop Sown Registry — reference for activity-register pattern
+- Disability Registry — reference for single-register shape and metadata consistency test suite
+- National Social Registry — reference for `incoming_model_register_semantic_patterns` (partners updating existing records)
+- `openg2p-packaging` — centralised CI/CD build and publish logic
+- OpenG2P platform registry chart (`openg2p-registry`) — the Helm subchart wrapped by each registry
+- MOSIP ID generator — subchart providing functional ID pools
+- Master Data Service (MDS) — provides datasets, geography levels, and sample people; registry reads from it live
+- Superset — dashboard platform; registry bundles are imported by the platform chart's dashboards Job
+- G2P Insights — maps content consumer
+- Keycloak — identity provider; left with stale clients if `helm uninstall` is used without the uninstall script
+- Activity Register Design (`../../design/activity-register.md`)
+- Registry vs Register concept page (`concepts/registry-vs-register.md`)
+- Anatomy of an Extension (`anatomy-of-an-extension.md`)
+- Contracts that fail silently (`contracts-that-fail-silently.md`)
+- Extensions contract (`concepts/registry-extensions/extensions-contract.md`)
+- Base models (`concepts/base-models.md`)
+- Register metadata (`concepts/registry-and-register-metadata/`)
+- Widget Reference (`../../design/ui-engineering-design/widget-reference.md`)
+- UI Extendability (`../../design/ui-engineering-design/ui-extendability.md`)
+- Ingestion pipeline (`../../design/ingestion-pipeline.md`)
+- Partner-ingest classification (Anatomy of an Extension)
+- Developer Install (`../developer-install/README.md`)
+- Testing and sanity suite (`../../deployment/testing-and-sanity-suite.md`)
+- Country data and seeding (`../../deployment/country-data-and-seeding.md`)
+- Helm and Docker versioning and CI (`../../../../../releases/helm-docker-versioning-and-ci/README.md`)
+- Onboarding a new repo (`../../../../../releases/helm-docker-versioning-and-ci/onboarding-a-new-repo.md`)
+- Creating a new platform service (`../../../../../platform/platform-services/creating-a-new-service.md`)
+- Reporting and analytics dashboards (`../../../../../platform/platform-services/reporting-and-analytics/dashboards.md`)
+- Phase 2 — Run it in a sandbox (`run-in-a-sandbox.md`)
+- `openg2p-data` — country pack repository containing Master Data codes
 
 ## Notes for synthesis
 
-- The guide is specifically for Phase 1 (repository to published artefacts); Phase 2 (sandbox deployment) is a separate page. Entity pages for the registry platform should cross-reference both phases.
-- The "copy, don't invent" instruction and the two reference repositories (farmer-registry, national-social-registry) are worth surfacing in any entity page about the registry developer workflow.
-- The silent-failure table in step 3 and the "Done when" shell blocks represent executable contracts — these are the most citable artefacts from this source for a playbook page about registry implementation.
-- The ID pool inheritance issue (unused inherited pools appearing in every install) is a known gotcha worth calling out in any comparison or concept page about functional IDs.
-- The GitLab CI stage trap (undeclared `test` stage causing zero-job failure) is specific to GitLab; the wiki should note this applies to all OpenG2P services that extend the shared packaging pipeline, not only registries.
-- The source references `openg2p.github.io/versions` as a changelog index but the CI section uses GitLab syntax (`include: project:`); there may be a migration in progress between GitLab CI and GitHub Actions — worth flagging for any synthesis pass that covers CI/CD.
-- Sample data sizing warning (a pack's fixture is tens of people, not thousands; applying a prevalence rate yields near-empty demos) is an operational lesson worth carrying into a playbook or concept page about demo/seed data.
+- This is a highly procedural, step-by-step developer guide. It is unusually explicit about silent failure modes and the specific contracts between files that never import each other — this pattern should be surfaced prominently in any entity page about the registry extension system.
+- The "Done when" shell blocks are machine-executable and serve a dual purpose (human checklist and agent verification); this is a notable design pattern in the documentation.
+- The guide repeatedly warns that the `reference-extension` in the platform repo is NOT the right starting point despite being named "reference" — this is an important gotcha worth highlighting in any entity page about the registry platform.
+- The ID pool inheritance/merging behaviour (four pools appearing even in a single-register registry) is a documented surprise that should be surfaced in any entity page about the ID generator integration.
+- The separation between `questions.yaml` (generated, gitignored) and `questions.own.yaml` (hand-authored) is a non-obvious convention.
+- The source is entirely forward-looking (how to build) rather than descriptive (how the existing platform works), so it complements rather than duplicates architectural description pages.
+- There is an implicit dependency on `openg2p-data` (country pack) for validating codes in CI — the relationship between registry extensions and country packs is a cross-cutting concern worth a concept or comparison page.
 
 ## Links in the source
 
-- [farmer-registry](https://github.com/OpenG2P/farmer-registry)
-- [national-social-registry](https://github.com/OpenG2P/national-social-registry)
+- [Farmer Registry, develop branch](https://github.com/OpenG2P/farmer-registry/tree/develop)
+- [Crop Sown Registry](https://github.com/OpenG2P/crop-sown-registry)
+- [Disability Registry](https://github.com/OpenG2P/disability-registry)
+- [National Social Registry](https://github.com/OpenG2P/national-social-registry)
+- [Farmer Registry](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/meta_data/register-metadata/g2p_register_sections.sql)
+- [Disability Registry's](https://github.com/OpenG2P/disability-registry/blob/develop/test/test_metadata_consistency.py)
+- [openg2p-packaging](https://github.com/OpenG2P/openg2p-packaging)
+- [checks.yml](https://github.com/OpenG2P/farmer-registry/blob/develop/.github/workflows/checks.yml)

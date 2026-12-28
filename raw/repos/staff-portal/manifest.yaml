@@ -5,10 +5,10 @@ url: https://github.com/OpenG2P/staff-portal
 clone_url: https://github.com/OpenG2P/staff-portal.git
 default_branch: develop
 sha: 5747354f14c0bc6418c963e0f64f604d2f642400
-pulled_at: '2026-12-25T00:35:26.123Z'
+pulled_at: '2026-12-28T02:56:25.900Z'
 license: Mozilla Public License 2.0
 language: TypeScript
-pushed_at: '2026-12-13T01:25:19Z'
+pushed_at: '2026-12-27T20:46:38Z'
 file_count: 17
 files:
   - Dockerfile

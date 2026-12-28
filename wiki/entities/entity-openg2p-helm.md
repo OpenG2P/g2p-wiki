@@ -1,72 +1,79 @@
 ---
-title: OpenG2P Published Helm Charts
+title: OpenG2P Helm Chart Repository
 type: entity
 slug: entity-openg2p-helm
-commit_sha: e67c2860be2da4f74eac2ff143362b2d5d6709bc
+commit_sha: c97dd24b58edd76441013c7fa57308076a0f424e
 sources:
   - raw/repos/openg2p-helm/README.md
 related: []
 tags:
   - helm
   - deployment
-  - kubernetes
   - infrastructure
-  - distribution
-created: 2026-12-25T00:00:00.000Z
-updated: 2026-12-25T00:00:00.000Z
+  - charts
+  - kubernetes
+  - publishing
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: low
 source_urls:
   - >-
-    https://github.com/OpenG2P/openg2p-helm/blob/e67c2860be2da4f74eac2ff143362b2d5d6709bc/README.md
-input_hash: 60a5855b7d8d8d80c03c3650731336142af00a2933561d55710f6a0965b671ee
+    https://github.com/OpenG2P/openg2p-helm/blob/c97dd24b58edd76441013c7fa57308076a0f424e/README.md
+input_hash: cd5511edd7d512cd734d0d19c3590ecb55387474b39000f58c3cedcebf6be941
 ---
 ## Purpose
 
-`openg2p-helm` is the **published Helm chart registry** for the OpenG2P platform — a GitHub Pages–hosted repository that acts as the distribution point for Kubernetes deployment artifacts. It does not contain chart source code; it is a downstream publishing target. Operators add this repository to their Helm client (`helm repo add openg2p https://openg2p.github.io/openg2p-helm`) and install charts from it. The source code for every chart lives in the respective OpenG2P module repository; CI/CD pipelines in those repos package and push versioned `.tgz` chart bundles here, regenerating the central `index.yaml`.
+`openg2p-helm` is the centralized Helm chart **publishing endpoint** for the entire OpenG2P stack. It does not contain chart source code — it is a distribution artefact repository. All Helm chart sources live inside their respective module repositories; packaged chart tarballs and a consolidated `index.yaml` are published here via GitHub Pages on the `gh-pages` branch. Any Kubernetes operator deploying OpenG2P adds this repository's GitHub Pages URL as a Helm repo (`helm repo add`), giving them access to every OpenG2P chart through a single URL.
 
 ## Public surface
 
-This is a static Helm chart repository, not a service API. Its public surface is the HTTP endpoint served by GitHub Pages on the `gh-pages` branch:
+The repository serves as a static Helm chart repository over HTTP (GitHub Pages). The surface is the GitHub Pages URL itself plus whatever `index.yaml` and `.tgz` chart packages are present on the `gh-pages` branch. The structural files available to this synthesis pass do not include the chart index or packaged charts — only the README and LICENSE. The actual chart catalog must be read directly from the `gh-pages` branch.
 
-- `index.yaml` — the Helm repository catalog listing every available chart, all published versions, and their checksums. This is what `helm repo update` fetches.
-- Packaged chart archives (`.tgz`) — one per chart version, downloaded when operators run `helm install` or `helm upgrade`.
-
-No authentication; the repository is public. Operators interact with it via the standard Helm CLI, not via any OpenG2P-specific tooling.
+There is no API, no service, and no executable in this repository.
 
 ## Data model
 
-No application data model. The only persistent structure is the Helm repository index (`index.yaml`) and the chart archive files. The `index.yaml` acts as an append-only manifest: each entry records chart name, app version, chart version, description, URL, and digest. The authoritative layout is the GitHub Pages branch itself; no migration files exist.
+Not applicable. This repository holds static files: a Helm `index.yaml` manifest and versioned chart tarballs. There is no database, no migrations, and no owned domain model.
 
 ## Rationale
 
-Separating the **publishing artifact** from the **chart source** is a standard Helm community pattern. It allows:
+The separation of chart **source** (living in each module's repo) from chart **distribution** (this repo) is a standard Helm pattern and a deliberate OpenG2P choice. Benefits:
 
-- Chart source to evolve with each module's own release cadence, in that module's repo.
-- Operators to consume charts via a stable, versioned registry URL without needing to clone any module repo.
-- GitHub Pages to serve as a zero-cost, CDN-backed, unauthenticated Helm registry without running a dedicated ChartMuseum or OCI registry.
+- Each module team owns and versions their chart alongside their application code, keeping chart changes in context with the code change that necessitated them.
+- A single distribution URL gives operators a stable `helm repo add` target regardless of how many modules exist or how they are organized internally.
+- GitHub Pages hosting on `gh-pages` is zero-infrastructure: no chart museum service to operate, no S3 bucket to maintain, no auth layer.
 
-The `gh-pages` branch being the only active branch confirms the repo is treated as a build artifact store, not a source tree. All other branches are explicitly discontinued per the README.
+The README explicitly notes that all branches other than `gh-pages` are discontinued, indicating the repository was originally structured differently and was later simplified to its current pure-publishing role.
 
 ## State and lifecycle
 
-Not applicable — this repository holds static distribution artifacts, not application state. Chart versions are immutable once published; updates appear as new versions in `index.yaml`.
+Not applicable — this repository is a static artifact store, not a stateful service.
 
 ## Dependencies
 
-- **GitHub Pages** — serves the static files as an HTTP endpoint.
-- **Helm CLI (client-side)** — operators must have Helm 3.x to consume this registry.
-- **Individual OpenG2P module repositories** — the actual chart sources and the CI pipelines that publish here. The registry is an empty container without them.
+- **GitHub Pages** — the hosting mechanism; the repository is served as a static site from the `gh-pages` branch.
+- **Individual module repositories** — each publishes its chart here as part of its own release pipeline. The sources of truth for chart values, templates, and versioning live in those repos, not here.
+
+The structural files do not reveal which CI system or tooling (GitHub Actions, scripts) drives the publish step. That logic lives in each module's repository.
 
 ## Cross-layer flows
 
-Helm-based deployment of OpenG2P services — no flow page exists yet.
+- OpenG2P module release → package chart → publish to this repo — no flow page exists yet.
 
 ## Deployment shape
 
-The repository itself is the deployment: a single GitHub Pages site serving static files from the `gh-pages` branch. No running services, no databases, no config surface. Operators interact with it entirely through the Helm CLI.
+This repository **is** the deployment artifact, not something that gets deployed itself. It runs as a GitHub Pages static site. Operators interact with it exclusively via the Helm CLI:
+
+```
+helm repo add openg2p <github-pages-url>
+helm repo update
+helm install <release> openg2p/<chart-name>
+```
+
+No containers, no Kubernetes workloads, no config surface beyond the chart tarballs and their `values.yaml` defaults.
 
 ## Where to read deeper
 
-- [`raw/repos/openg2p-helm/README.md`](https://github.com/OpenG2P/openg2p-helm/blob/gh-pages/README.md) — the full (brief) description of the repository's purpose.
-- The `gh-pages` branch of `github.com/OpenG2P/openg2p-helm` — the live `index.yaml` listing all published charts and versions. Not captured in the structural file extract; must be fetched directly.
-- Individual module repositories (e.g., `openg2p-social-registry`, `openg2p-pbms`) — the chart source directories and the CI workflows that drive publishing.
+- [`raw/repos/openg2p-helm/README.md`](https://github.com/OpenG2P/openg2p-helm/blob/gh-pages/README.md) — the only prose source; confirms publishing-only role and gh-pages branch convention.
+- The `gh-pages` branch of `github.com/OpenG2P/openg2p-helm` — contains the live `index.yaml` and all packaged chart `.tgz` files; this is the authoritative catalog of published charts and versions.
+- Individual module repositories — the canonical location for chart source templates, `Chart.yaml`, and `values.yaml` for each chart.

@@ -1,58 +1,60 @@
 ---
-title: 'Staff Portal UI: Developer Install'
+title: 'Developer Install: OpenG2P Staff Portal UI'
 type: source
 slug: source-gitbook-staff-portal-developer-install
 sources:
   - gitbook/staff-portal/developer-install.md
-related:
-  - entity-iam
-  - entity-iam
-  - entity-openg2p-staff-portal-ui
+related: []
 tags:
   - staff-portal
   - developer-setup
-  - frontend
   - nginx
-  - iam
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - frontend
+  - npm
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: dc9a840e0fa8b987b5221061649e8a5618a58c5710258c34791caff363ab4385
+source_hash: be84fd35ba8114d737d0358e572dde36224521c6dbe825951a7e6fa473df1e05
 source_urls:
-  - https://docs.openg2p.org/platform/portals-and-apps/staff-portal/developer-install
+  - >-
+    https://docs.openg2p.org/platform/portals-and-apps/staff-portal/developer-install
 ---
 ## Origin
 
-GitBook page at `gitbook/staff-portal/developer-install.md` — developer installation guide for the OpenG2P Staff Portal UI.
+GitBook documentation page at `gitbook/staff-portal/developer-install.md`, part of the OpenG2P Staff Portal UI developer documentation.
 
 ## Summary
 
-This source documents the steps to set up a local development environment for the OpenG2P Staff Portal UI (`openg2p-staff-portal-ui` repository). It covers cloning the repo, installing npm dependencies, configuring required environment variables via a `.env` file, setting up Nginx as a reverse proxy, and starting the development server. The guide assumes a Linux environment and requires the OpenG2P IAM service to be running before the portal can authenticate users.
+This source provides step-by-step developer installation instructions for the OpenG2P Staff Portal UI, a frontend application hosted at `github.com/OpenG2P/openg2p-staff-portal-ui`. The setup involves cloning the repository, installing npm dependencies, configuring environment variables for IAM and Keycloak integration, and setting up Nginx as a reverse proxy. The development server runs on port 3000, with Nginx proxying requests from the domain `staff-portal.openg2p.my`. The application depends on an Openg2p IAM service being available at runtime.
 
 ## Key claims
 
-- The Staff Portal UI is hosted at `github.com/OpenG2P/openg2p-staff-portal-ui` and uses npm for dependency management.
-- Five environment variables are required: `IAM_URL`, `KEYCLOAK_LOGOUT_URL`, `LOGIN_PROVIDER_ID`, `COOKIE_DOMAIN`, and `REDIRECT_URL`.
-- The development server runs on `http://localhost:3000` by default.
-- Nginx is used as a reverse proxy, forwarding traffic from the configured domain (`staff-portal.openg2p.my`) to `localhost:3000`.
-- The IAM service must be running for the portal to function; its URL is supplied via `IAM_URL`.
-- Keycloak is the authentication backend; logout is directed to a Keycloak realm endpoint (`openg2p-staff` realm).
-- `LOGIN_PROVIDER_ID` is set to `"2"` in the example configuration — its meaning is not explained in this source.
+- The Staff Portal UI repository is `git@github.com:OpenG2P/openg2p-staff-portal-ui.git`.
+- Dependencies are managed via npm (`npm install`); development server launched with `npm run dev`.
+- Required environment variables include: `IAM_URL`, `KEYCLOAK_LOGOUT_URL`, `LOGIN_PROVIDER_ID`, `COOKIE_DOMAIN`, and `REDIRECT_URL`.
+- Example configuration points to `iam.openg2p.my` as the IAM URL and uses a Keycloak realm named `openg2p-staff` for logout.
+- Nginx is used as a reverse proxy, forwarding traffic on port 80 for `staff-portal.openg2p.my` to `localhost:3000`.
+- The Nginx configuration includes WebSocket upgrade headers (`Upgrade`, `Connection: upgrade`) suggesting the UI may use WebSocket connections.
+- The application depends on the Openg2p IAM Service being up and running before the UI can function.
+- The development server is accessible at `http://localhost:3000` or via the configured Nginx domain.
 
 ## Terminology introduced
 
-- **IAM_URL** — environment variable pointing to the OpenG2P IAM service base URL.
-- **LOGIN_PROVIDER_ID** — a numeric identifier for the login provider; semantics not defined here.
-- **COOKIE_DOMAIN** — domain scope for authentication cookies (e.g., `.openg2p.my`).
+- **Openg2p Staff Portal UI** — the frontend web application for the OpenG2P staff portal.
+- **IAM_URL** — environment variable pointing to the OpenG2P Identity and Access Management service endpoint.
+- **LOGIN_PROVIDER_ID** — environment variable identifying the login provider (value `"2"` in example config).
+- **COOKIE_DOMAIN** — environment variable scoping session cookies across subdomains (e.g., `.openg2p.my`).
+- **openg2p-staff** — the Keycloak realm used for staff portal authentication.
 
 ## Cross-references
 
-- OpenG2P Staff Portal UI (frontend application)
-- OpenG2P IAM Service (identity and access management dependency)
-- Keycloak (authentication provider, `openg2p-staff` realm)
+- Openg2p IAM Service — the authentication/identity service the Staff Portal UI depends on; must be running before the UI starts.
+- Keycloak — used as the identity provider, specifically with the `openg2p-staff` realm.
+- OpenG2P Staff Portal (entity) — the frontend UI this install guide describes setting up.
 
 ## Notes for synthesis
 
-- `LOGIN_PROVIDER_ID` is set to `"2"` without explanation — synthesis should check whether this maps to a Keycloak identity provider configuration or an internal enum in the Staff Portal or IAM service.
-- The example domain (`openg2p.my`) is a placeholder; real deployments will differ.
-- The source does not describe how to run the portal against a local backend — all env vars point to external/hosted services, suggesting the dev setup assumes cloud-hosted APIs.
+- The example environment values use `.openg2p.my` as the domain, which appears to be a standard development/staging domain convention across OpenG2P components; this pattern may be worth noting in an entity page for the Staff Portal UI.
+- The Nginx proxy buffer configuration is unusually large (`proxy_buffers 8 512k`, `large_client_header_buffers 8 256k`), suggesting the Staff Portal may deal with large headers or responses — possibly JWT tokens or large API payloads.
+- The source does not describe the application's build process for production (`npm run build`), only the development workflow.
+- `LOGIN_PROVIDER_ID` value of `"2"` is unexplained; synthesis should flag this as needing clarification in an entity page.

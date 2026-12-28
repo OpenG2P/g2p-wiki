@@ -11,52 +11,55 @@ tags:
   - fastapi
   - postgresql
   - kubernetes
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 2783f128ff271ed60dd4c4123e6d5c81cf33c10dec6eef11a436af0d71cc3385
+source_hash: be03d0690e30666223961e48c88bbd0b833358b85ba1457f7d8d4d4538a7d400
 source_urls:
-  - https://docs.openg2p.org/platform/platform-services/id-generator
+  - 'https://docs.openg2p.org/platform/platform-services/id-generator'
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/platform/platform-services/id-generator/README.md`, serving as the top-level README for the OpenG2P ID Generator service.
+GitBook documentation page at `gitbook/platform/platform-services/id-generator/README.md`; the overview page for the OpenG2P ID Generator platform service.
 
 ## Summary
 
-The ID Generator is a FastAPI/PostgreSQL service that produces unique random numeric IDs for multiple consuming applications. Each application registers its own ID type with an independent pre-generated pool, so IDs are issued atomically with no generation delay at request time. IDs pass 10 quality filter rules (inspired by MOSIP UIN generation filters) plus a Verhoeff checksum, allowing downstream systems to validate any ID structurally without a database lookup. The service is designed for horizontal scaling on Kubernetes with coordinated pool replenishment across pods. The first stable release was 1.0.0 (2026-04-17); active versioning begins at 1.1.0 (2026-07-14).
+The ID Generator is a FastAPI/PostgreSQL microservice that produces unique, random numeric IDs for multiple consuming applications (social registries, farmer registries, health systems, etc.). Each consumer operates within a named **ID type** with its own independent pre-generated pool stored in PostgreSQL. IDs pass through ten quality-filter rules (inspired by MOSIP UIN generation) plus a Verhoeff checksum before entering the pool. At request time an ID is atomically moved from `AVAILABLE` to `TAKEN` with no re-issuance; a background process monitors pool levels and replenishes when low. The service is designed for horizontal scaling on Kubernetes with zero-contention issuance. Source is at `github.com/OpenG2P/id-generator`; versioning follows the same Helm/Docker strategy as other OpenG2P platform services, with changelog starting at 1.1.0 (2026-07-14) and an earlier stable release at 1.0.0 (2026-04-17).
 
 ## Key claims
 
-- Each consuming application (farmer registry, social registry, health system, etc.) operates within its own **ID type** with an independent pool of pre-generated IDs of configurable length.
-- IDs are pre-generated and stored in PostgreSQL; at request time one ID is atomically transitioned `AVAILABLE → TAKEN` with no generation overhead.
-- ID quality is enforced by **10 filter rules** (derived from MOSIP UIN generation filters) plus a **Verhoeff checksum**; the checksum enables structural validation without a database lookup.
-- The service is **horizontally scalable on Kubernetes** with zero-contention issuance and coordinated pool replenishment across pods.
-- Issued IDs are permanently consumed — the `TAKEN` state is terminal; IDs are never re-issued.
-- On startup, the service creates tables and fills pools to a minimum threshold; a background process monitors pool levels and replenishes when low.
-- The entire technology stack uses permissive open-source licenses (MIT, BSD, Apache 2.0, PSF, PostgreSQL License); no GPL dependencies.
-- Source code is at `github.com/OpenG2P/id-generator`; the Helm chart (`openg2p-id-generator`) and Docker image (`openg2p/openg2p-id-generator`) carry the same version number.
+- Each application gets an independent **ID type** with a configurable ID length and its own pool.
+- IDs are pre-generated and stored in PostgreSQL; issuance is a simple atomic state transition (`AVAILABLE → TAKEN`), guaranteeing no generation latency at request time.
+- Ten filter rules (derived from MOSIP UIN generation filters) plus Verhoeff checksum are applied during generation to ensure ID quality.
+- Once a ID moves to `TAKEN` it is permanently consumed and never re-issued; callers do not need to confirm receipt.
+- Downstream systems can validate any ID structurally without a database lookup (Verhoeff checksum enables this).
+- The service is Kubernetes-native and horizontally scalable with coordinated pool replenishment across pods.
+- The tech stack is entirely permissive open-source (Python 3.11+, FastAPI, Uvicorn, asyncpg, SQLAlchemy 2.x async, Pydantic Settings, PostgreSQL, Helm); no copyleft dependencies.
+- The `openg2p-id-generator` Helm chart and Docker image share the same version number.
+- Sub-pages exist for: Functional Specifications, API Reference, Technical Architecture, Deployment, Local Setup, Testing, and Test Cases.
 
 ## Terminology introduced
 
-- **ID type** — a named, independent ID pool scoped to one consuming application (e.g., farmer ID, household ID, national ID); each has its own configurable ID length and pool.
-- **Pre-generated pool** — IDs created in advance and stored in the database, decoupling generation latency from issuance latency.
-- **AVAILABLE / TAKEN** — the two lifecycle states an ID can hold; AVAILABLE means ready to issue, TAKEN means permanently consumed.
-- **Verhoeff checksum** — a digit-checksum appended to each ID enabling structural validity checks without a database lookup.
-- **10 filter rules** — the set of ID quality filters applied during generation, inspired by MOSIP UIN generation filters.
+- **ID type** — a named, independent ID pool configuration (e.g., farmer ID, household ID, national ID); each consuming application uses its own ID type.
+- **Pre-generated pool** — the set of `AVAILABLE` IDs already computed and stored in PostgreSQL before any request arrives.
+- **AVAILABLE** — pool state: ID generated and ready to be issued.
+- **TAKEN** — pool state: ID issued to a caller; permanently consumed.
+- **10 filter rules** — a set of ID quality filters applied at generation time, inspired by MOSIP UIN generation filters.
+- **Verhoeff checksum** — the checksum algorithm appended to generated IDs to enable structural validation without a database lookup.
 
 ## Cross-references
 
-- MOSIP UIN generation filters (external reference, documented at docs.mosip.io)
-- OpenG2P Helm & Docker Versioning Strategy and CI (sibling GitBook page)
-- ID Generator changelog at `openg2p.github.io/versions/id-generator/CHANGELOG.html`
-- Detailed sub-pages: Functional Specifications, API Reference, Technical Architecture, Deployment, Testing (all under `gitbook/platform/platform-services/id-generator/`)
+- MOSIP UIN generation filters (external reference, inspiration for the 10 filter rules)
+- OpenG2P Social Registry (consuming application example)
+- Helm & Docker Versioning Strategy and CI (platform-wide versioning policy referenced)
+- OpenG2P ID Generator GitHub repository (`github.com/OpenG2P/id-generator`)
 
 ## Notes for synthesis
 
-- The README is an overview hub; the authoritative details for pool management, filter rules, API contracts, and deployment config live in the five linked sub-pages — entity synthesis should draw from those pages rather than this one alone.
-- The two-state ID lifecycle (`AVAILABLE → TAKEN`) is explicitly terminal with no reclaim path; this is a strong invariant worth surfacing in any entity page for this service.
-- Version 1.0.0 predates the changelog (which starts at 1.1.0), so changelog-driven synthesis will miss the initial release; the table in this README is the only record of 1.0.0.
+- This is the README/overview only; detailed specs live in sibling pages (functional-specifications, api-reference, technical-architecture, deployment, local-setup, testing, test-cases) which should be ingested separately to build a complete entity page.
+- The two-state lifecycle (`AVAILABLE → TAKEN`) is very simple; the entity page should note there is no intermediate state (e.g., no "reserved" or "expired" state).
+- The claim that downstream systems can validate IDs without a database lookup (via Verhoeff checksum) is architecturally significant and should be surfaced in any entity page.
+- Version history is sparse here — changelog starts 2026-07-14 at 1.1.0, with only one earlier release noted (1.0.0, 2026-04-17). The service appears relatively new.
 
 ## Links in the source
 

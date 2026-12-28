@@ -1,5 +1,5 @@
 org: openg2p
-pulled_at: '2026-12-25T00:35:38.791Z'
+pulled_at: '2026-12-28T02:56:39.648Z'
 total_repos: 170
 eligible_repos: 41
 summary:
@@ -10,7 +10,7 @@ summary:
     sha: c87f82f6592fef2d8dad441ad93375b0e3cf74c6
     file_count: 354
   - name: openg2p-helm
-    sha: e67c2860be2da4f74eac2ff143362b2d5d6709bc
+    sha: c97dd24b58edd76441013c7fa57308076a0f424e
     file_count: 2
   - name: openg2p-fastapi-common
     sha: 54c541345e866b884be5525b243bf96527acb150
@@ -31,8 +31,8 @@ summary:
     sha: 727bbbc29f6a561da26576fb45db5dd6db24a6cb
     file_count: 13
   - name: id-generator
-    sha: 6afff1cbaabc679c371cd66b3ebd7f3211a0bd3e
-    file_count: 27
+    sha: 27df3c02e70208816e8e271bd1e95069cc6c7995
+    file_count: 22
   - name: national-social-registry
     sha: 66e1bd9295a71edbc70bf8c778f9ea96e96da4af
     file_count: 20
@@ -70,7 +70,7 @@ summary:
     sha: b708a1468e3747d5ec4480f62a2e0ed3938e2e3a
     file_count: 30
   - name: versions
-    sha: 35f77850aa09b32efa6155c66c24ed4f5d118efa
+    sha: 5445de085311aeaeca642dfcbe53591431800431
     file_count: 0
   - name: iam
     sha: e2b8d0ca91367f6a6f852a16391fd744de2f1f4e

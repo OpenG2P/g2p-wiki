@@ -24,7 +24,7 @@ tags:
   - jws
   - privacy
 created: 2026-07-20T00:00:00.000Z
-updated: 2026-12-25T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
@@ -35,7 +35,7 @@ source_urls:
     https://github.com/OpenG2P/consent-manager/blob/727bbbc29f6a561da26576fb45db5dd6db24a6cb/backend/src/openg2p_consent_manager/controllers/lifecycle_controller.py
   - >-
     https://github.com/OpenG2P/farmer-registry/blob/e5cb02d149b674c073fe4181af9c7ef0a3efcbaa/README.md
-cross_input_hash: 50a627e5768c3bf765c91e3a5b2cd14dfe9fe376335089225833998ecd24a6eb
+cross_input_hash: bd19de396765923143f249919d25a770aaf0917da7bd76f5984934951e58cb39
 ---
 ## Definition
 
@@ -43,29 +43,38 @@ OpenG2P enforces data-sharing consent through a Policy Decision Point / Policy E
 
 ## Where it appears
 
-- **[[entity-consent-manager]]** — the PDP service. Owns consent artefacts, receipts, partner policy bindings, and the decisions audit log. Five consent validation modes in `POST /consent/v1/validate`. JWKS endpoint at `/.well-known/jwks.json` for offline receipt verification. The normative enforcement spec is the inline docstring in `consent_verification_controller.py`; full route list in [`controllers/__init__.py`](https://github.com/OpenG2P/consent-manager/blob/develop/backend/src/openg2p_consent_manager/controllers/__init__.py).
-- **[[entity-farmer-registry]]** — PEP for farmer data. `consentEnforcementEnabled` controls whether the PEP calls CM; `partnerSignatureValidationEnabled` controls whether the partner's JWS is verified against Partner Management. Both default fail-closed. `REGISTRY_PARTNER_API_CONSENT_SUBJECT_ID_TYPE` configures the subject ID type mapping.
-- **[[source-gitbook-consent-management-design-architecture]]** — PDP/PEP model overview; one CM per environment shared across registries; architectural diagram
-- **[[source-gitbook-consent-management-design-verification-and-enforcement]]** — primary enforcement flow: partner-signed JWS → PEP → CM validate → allow/deny
-- **[[source-gitbook-consent-management-api-verification-api]]** — the Keycloak-free PDP hot path; multiple validation modes documented
-- **[[source-gitbook-consent-management-design-registry-integration]]** — the PEP integration point: DCI search endpoint carrying the embedded consent object
+- **[[entity-consent-manager]]** — the PDP service. Owns consent artefacts, receipts, partner policy bindings, and the decisions audit log. Five consent validation modes in `POST /consent/v1/validate`. JWKS endpoint at `/.well-known/jwks.json` for offline receipt verification. The normative enforcement spec is the inline docstring in `verification_controller.py`; the full route list is in [`controllers/__init__.py`](https://github.com/OpenG2P/consent-manager/blob/develop/backend/src/openg2p_consent_manager/controllers/__init__.py). See [[source-gitbook-consent-management-design-architecture]], [[source-gitbook-consent-management-design-verification-and-enforcement]], and [[source-gitbook-consent-management-api-verification-api]].
+
+- **[[entity-farmer-registry]]** — PEP for farmer data. `consentEnforcementEnabled` controls whether the PEP calls CM; `partnerSignatureValidationEnabled` controls whether the partner's JWS is verified against Partner Management. Both default fail-closed. `REGISTRY_PARTNER_API_CONSENT_SUBJECT_ID_TYPE` configures the subject ID type mapping. See [[source-gitbook-consent-management-design-registry-integration]] for the full PEP integration pattern.
+
+- **[[source-gitbook-consent-management-design-architecture]]** — PDP/PEP model overview; one CM per environment shared across registries.
+- **[[source-gitbook-consent-management-design-verification-and-enforcement]]** — primary enforcement flow: partner-signed JWS → PEP → CM validate → allow/deny.
+- **[[source-gitbook-consent-management-api-verification-api]]** — the Keycloak-free PDP hot path; multiple validation modes documented.
+- **[[source-gitbook-consent-management-design-registry-integration]]** — the PEP integration point: DCI search endpoint carrying the embedded consent object.
 
 ## Variants and decisions
 
-**Partner-signed JWS, not user-delegated tokens:** A partner signs the consent object using its own private key; the CM verifies the signature against public keys retrieved live from Partner Management. This is machine-to-machine trust — no user session token is involved in the PDP hot path. A Keycloak outage therefore cannot block registry data lookups.
+**Partner-signed JWS, not user-delegated tokens.** A partner signs the consent object using its own private key; the CM verifies the signature against public keys retrieved live from Partner Management. This is machine-to-machine trust — no user session token is involved in the PDP hot path. A Keycloak outage therefore cannot block registry data lookups.
 
-**Five `/validate` modes:** The endpoint handles five distinct consent presentation modes: (1) partner-signed JWS (the standard path); (2) stored-consent artefact lookup by ID; (3) subject-based lookup; (4) Agri Stack exchange/token mode where the CM issues short-lived consent tokens and registries verify them without calling CM again; (5) caller-terms mode where the calling composite sets the purpose and scope ceiling rather than reading a Partner Management policy. This flexibility accommodates bilateral registry queries, multi-registry Exchange architectures, and composite deployments through one endpoint.
+**Five `/validate` modes.** The endpoint handles five distinct consent presentation modes:
+1. **Partner-signed JWS** — the standard path: partner embeds a JWS in the registry call; registry forwards it to CM.
+2. **Stored-consent artefact lookup by ID** — partner presents a consent artefact ID; CM fetches it from its store.
+3. **Subject-based lookup** — CM looks up all active consents for the subject from the given partner.
+4. **Agri Stack exchange/token mode** — the CM issues short-lived consent tokens; registries verify them without calling CM again, reducing CM load in multi-registry Exchange architectures.
+5. **Caller-terms mode** — the calling composite sets the purpose and scope ceiling rather than reading a Partner Management policy; used by composite deployments where the aggregator, not individual partners, owns the policy context.
 
-**Self-verifying receipts:** Consent receipts are JWS documents signed by the CM's own private key. The CM publishes its public key at `/.well-known/jwks.json`. Any party can verify a receipt offline without calling CM, reducing CM load for downstream receipt checks.
+This flexibility accommodates bilateral registry queries, multi-registry Exchange architectures, and composite deployments through one endpoint.
 
-**Fail-closed defaults:** Both signature validation and consent enforcement default to fail-closed at the registry's Partner API. Disabling either is an explicit operator act (`partnerSignatureValidationEnabled: false`, `consentEnforcementEnabled: false`). The registry rejects partner requests rather than permitting them when enforcement is misconfigured — a deliberate safety posture for health and financial data.
+**Self-verifying receipts.** Consent receipts are JWS documents signed by the CM's own private key. The CM publishes its public key at `/.well-known/jwks.json`. Any party can verify a receipt offline without calling CM, reducing CM load for downstream receipt checks.
 
-**Effective scope intersection:** At `/validate`, the CM intersects three inputs: (a) the scopes the partner requested in the consent object; (b) the scopes the subject actually granted in the ConsentArtefact; (c) the partner's maximum allowed scopes as defined in Partner Management. The registry receives only the intersection — it can never release more than the smallest of these three bounds.
+**Fail-closed defaults.** Both `partnerSignatureValidationEnabled` and `consentEnforcementEnabled` default to `true` on all registries that implement the PEP integration. If either the CM is unreachable or the validation fails, the registry returns a denial rather than allowing data to escape. The agents-registry is the documented exception: consent enforcement is intentionally off because agents are institutional records rather than personal data, but partner signature validation remains active so inbound data sources are authenticated.
 
-**CM owns no partner records:** The CM defers entirely to Partner Management for partner identity, signing keys, and access policies. Revoking a partner in PM immediately makes their future `/validate` calls fail even if existing ConsentArtefacts were not explicitly revoked — the CM always reads PM live at decision time.
+**mTLS at the network layer for the PDP hot path.** The registry-to-CM path is secured at the Istio layer (mTLS / network policy) rather than by Keycloak token inspection. No `Authorization` header is required on `/validate` calls from registries. This design ensures the PDP hot path adds no identity-provider dependency — the trust model is established by network topology, not by token issuance.
+
+**Scope intersection at decision time.** The CM does not store the partner's allowable scope in the ConsentArtefact itself. At every `/validate` call, it reads the partner's current policy from Partner Management and intersects it with the requested scope. This means scope reductions in Partner Management take effect immediately on the next request, without invalidating existing ConsentArtefacts.
 
 ## Related concepts
 
-- [[concept-consent-data-sharing]] — the broader data-sharing governance model: which registries enforce consent and which don't, the three consent origination paths, OpenAgriStack multi-registry exchange model, and GDPR rights surface
-- [[concept-openg2p-security]] — JWS signing, mTLS, and fail-closed defaults are core security design decisions
-- [[concept-openg2p-modules]] — Registry (PEP) and Consent Manager (PDP) are two of the core modules
+- [[concept-consent-data-sharing]] — the broader governance model: origination paths, registry PEP postures, GDPR data-subject rights, OpenAgriStack exchange mode
+- [[concept-openg2p-security]] — cryptographic foundations: JWS signing, PKCS#12 keystores, JWKS publication, mTLS
+- [[concept-openg2p-modules]] — the platform modules that implement the PEP role

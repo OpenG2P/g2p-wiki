@@ -13,9 +13,9 @@ sources:
   - >-
     raw/repos/g2p-bridge/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/disbursement.py
   - >-
-    raw/repos/g2p-bridge/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/disbursement_envelope_status.py
-  - >-
     raw/repos/g2p-bridge/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/disbursement_status.py
+  - >-
+    raw/repos/g2p-bridge/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/disbursement_envelope_status.py
   - >-
     raw/repos/g2p-bridge/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/account_statement.py
   - >-
@@ -31,20 +31,21 @@ sources:
   - >-
     raw/repos/g2p-bridge/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/initiate_payment.py
   - >-
-    raw/repos/g2p-bridge/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/account_statement.py
-  - >-
     raw/repos/g2p-bridge/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/ussd_controller.py
+  - >-
+    raw/repos/g2p-bridge/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/account_statement.py
 related: []
 tags:
   - disbursement
-  - cash-transfer
-  - pbms
-  - bridge
   - payments
+  - bridge
+  - g2p
+  - pbms
   - celery
-  - monorepo
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - fastapi
+  - fintech
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: medium
 source_urls:
   - >-
@@ -58,9 +59,9 @@ source_urls:
   - >-
     https://github.com/OpenG2P/g2p-bridge/blob/6abdcb4aab0b75f1cd4238de7c366d07bd7a7554/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/disbursement.py
   - >-
-    https://github.com/OpenG2P/g2p-bridge/blob/6abdcb4aab0b75f1cd4238de7c366d07bd7a7554/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/disbursement_envelope_status.py
-  - >-
     https://github.com/OpenG2P/g2p-bridge/blob/6abdcb4aab0b75f1cd4238de7c366d07bd7a7554/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/disbursement_status.py
+  - >-
+    https://github.com/OpenG2P/g2p-bridge/blob/6abdcb4aab0b75f1cd4238de7c366d07bd7a7554/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/disbursement_envelope_status.py
   - >-
     https://github.com/OpenG2P/g2p-bridge/blob/6abdcb4aab0b75f1cd4238de7c366d07bd7a7554/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/account_statement.py
   - >-
@@ -76,101 +77,109 @@ source_urls:
   - >-
     https://github.com/OpenG2P/g2p-bridge/blob/6abdcb4aab0b75f1cd4238de7c366d07bd7a7554/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/initiate_payment.py
   - >-
-    https://github.com/OpenG2P/g2p-bridge/blob/6abdcb4aab0b75f1cd4238de7c366d07bd7a7554/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/account_statement.py
-  - >-
     https://github.com/OpenG2P/g2p-bridge/blob/6abdcb4aab0b75f1cd4238de7c366d07bd7a7554/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/ussd_controller.py
-input_hash: 89652e7bddd5d44a7cf379cac63175e7351d7d8cea94683e4ca71d094a9355fb
+  - >-
+    https://github.com/OpenG2P/g2p-bridge/blob/6abdcb4aab0b75f1cd4238de7c366d07bd7a7554/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/account_statement.py
+input_hash: 5e1499f81476e6c55d96fea08a01fe0b4a62e3694de088d2a41816d2d3b722f4
 ---
 ## Purpose
 
-G2P Bridge is the OpenG2P payment dispatch layer: it receives disbursement instructions from Program/Benefit Management Systems (PBMS) and orchestrates their delivery through a connected financial institution. It sits between the social-protection programme layer and the banking or payment-service-provider layer, translating high-level "pay these beneficiaries" instructions into fund-blocking, payment initiation, and reconciliation operations. The bridge is intentionally a versioned, library-style platform — adopters are expected to extend it via pluggable connectors rather than forking the core.
+G2P Bridge is the disbursement middleware that sits between Program Benefit Management Systems (PBMS) and financial service providers (banks, mobile money operators). It accepts batched disbursement instructions from PBMS via a signed API, manages the lifecycle of those disbursements (create, amend, cancel, status), and drives the downstream payment dispatch process asynchronously via Celery workers and pluggable connectors. It also closes the reconciliation loop by accepting MT940 bank statements. A second API surface lets beneficiaries query their own disbursement status directly. The repo is a consolidated monorepo — formerly seven separate repositories — that includes core platform code, a reference example bank, deployment assets, and a test suite.
 
 ## Public surface
 
-The bridge exposes two distinct HTTP APIs plus the example bank's own API surface.
+Three distinct API surfaces are exposed:
 
-**Partner API** (`core/partner-api`) — the inbound face for PBMS callers. All ~10 endpoints are POST, grouped across five controllers: envelope lifecycle (create / amend / cancel), disbursement lifecycle (create / cancel), envelope-level status query, disbursement-level status query and batch-control query, and MT940 bank-statement upload. All disbursement/envelope endpoints require a `JWTSignatureValidator` dependency; the MT940 upload endpoint does not (it is called by the bank's statement-push process, not the PBMS). The naming convention is verb-first: `create_disbursement_envelopes`, `cancel_disbursement_envelope`, `upload_mt940`. Full path list: [`raw/repos/g2p-bridge/core/api-docs/generated/openapi.json`](https://github.com/OpenG2P/g2p-bridge/blob/develop/core/api-docs/generated/openapi.json).
+**Partner API** (PBMS-facing) — 10 operations across 5 groups, all POST except one health-check GET. All protected via `JWTSignatureValidator` dependency injection, which validates the caller's signed envelope before any business logic runs. The surface is RPC-shaped (verb-in-URL, no REST resource model): create/cancel/amend envelopes, create/cancel individual disbursements, query disbursement status, query batch control, query envelope status, upload MT940 account statements. Full spec in [`core/api-docs/generated/openapi.json`](https://github.com/OpenG2P/g2p-bridge/blob/develop/core/api-docs/generated/openapi.json).
 
-**Bene Portal API** (`core/bene-portal-api`) — the beneficiary self-service face. Two endpoints under `/disbursement`: retrieve all disbursements for the authenticated beneficiary, and retrieve a date-range summary. Gated by `AuthFactory` (OIDC bearer), not the JWT-signature scheme used by the partner API — different trust model for the beneficiary vs. PBMS caller.
+Notable operations:
+- `POST /create_disbursement_envelopes` — entry point for a PBMS batch; establishes the envelope that subsequent disbursements are attached to.
+- `POST /upload_mt940` — accepts an MT940 file upload (SWIFT standard bank statement format) for reconciliation; notably **does not carry the JWT signature check**, reflecting that it may come from a bank-side push rather than a PBMS call.
+- `POST /get_disbursement_batch_control` — surfaces the internal batch-processing state to the PBMS caller; important for PBMS to know whether a batch is in-flight or complete before retrying.
 
-**Example Bank API** (`example-bank/`) — a reference bank implementation used for demos and integration testing. Exposes fund-checking, fund-blocking, payment initiation, account-statement generation, and a USSD menu. Not intended for production deployment.
+**Beneficiary Portal API** (bene-facing) — 2 operations under `/disbursement/`. Protected by `AuthFactory()` (OpenID Connect bearer token), not JWT signature. Allows a beneficiary to retrieve their own disbursements and a summary up to a date. Separated from the partner API to enforce a distinct auth model and avoid leaking PBMS-internal identifiers.
+
+**Example Bank API** (reference/test) — 5 controllers simulating a bank: check funds, block funds, initiate payment, generate account statement, and a USSD interface. No authentication shown on these endpoints — they are for testing and demonstration, not production exposure.
 
 ## Data model
 
-The core data model is owned by the shared `openg2p_g2p_bridge_models` package (a sibling Python package, not in this repo's source tree). From the schemas used in the controllers:
+The core domain owns two layered concepts: the *envelope* and the *disbursement*.
 
-- **DisbursementEnvelope** — a batch container submitted by the PBMS; holds programme metadata and the total envelope amount. The unit that PBMS creates, amends, and cancels.
-- **Disbursement** — a single payment instruction within an envelope, targeting one beneficiary account. Created and cancelled independently of the envelope once the envelope is accepted.
-- **DisbursementBatchControl** — tracks the bridge's internal processing state for a disbursement batch; not a PBMS-visible concept.
-- **AccountStatement** — a parsed MT940 statement uploaded by the partner bank; feeds the reconciliation pipeline. Carries a lifecycle flag (`active`) and triggers an async Celery task for the actual parsing work.
+- **DisbursementEnvelope** — a logical batch sent by a PBMS program, holding header-level metadata (program, funding source, currency, expected count/amounts). Envelopes can be amended or cancelled before they are processed. The existence of `amend` as a first-class operation implies envelopes pass through an editable pre-processing window.
+- **Disbursement** — an individual beneficiary payment line within an envelope, identified by beneficiary ID and financial address. Can be individually cancelled.
+- **DisbursementBatchControl** — tracks the bridge-internal processing batch, distinct from the PBMS-visible envelope. The PBMS queries this to understand whether disbursements have been handed off to the bank.
+- **AccountStatement** — artifact of an MT940 file upload; links back to accounting entries for reconciliation.
 
-In the example bank, the data model includes `Account`, `FundBlock`, `AccountingLog`, and `InitiatePaymentBatchRequest` — these model a minimal fictional bank, not a production schema.
+The example bank's data model is a simplified general ledger: Account (balances: book, available, blocked), FundBlock (pending reservations), InitiatePaymentBatchRequest (payment queue), AccountingLog (ledger entries), and AccountStatement. These are owned by the example bank, not core.
 
-For column-level detail, see the migrations in `openg2p_g2p_bridge_models` (not present in these structural files).
+Schema details and column definitions live in the models packages (`openg2p_g2p_bridge_models`, `openg2p_example_bank_models`) which are not fully present in the structural files; migration files should be consulted for authoritative schema.
 
 ## Rationale
 
-The README documents the key architectural decisions explicitly:
+**Why a monorepo?** The repo README is explicit: seven previously separate repos were consolidated to reduce cross-repo dependency management and simplify CI. The redundant `openg2p-g2p-bridge-` prefix was stripped from internal folder names but Python package names and Docker image names were preserved to avoid breaking adopters.
 
-**Monorepo consolidation**: Seven previously separate repos were merged into one to reduce coordination overhead across tightly coupled components (models, APIs, workers, Helm) while preserving each component's internal folder structure and Python package names.
+**Why are connectors in a separate repo?** The pluggable connectors (bank, mapper, notification, geo, agency, warehouse) live in `g2p-bridge-connectors` by design — the core platform is meant to be consumed as a versioned library, not forked. Adopters extend the published Celery image and select their connector via config, so they never modify core. This is a deliberate extension-without-forking architecture.
 
-**Connector split**: Pluggable connectors (bank, mapper, notification, geo, agency, warehouse) were moved to a separate `g2p-bridge-connectors` repo. The rationale stated in the README: core is a *versioned platform consumed as a library*. Adopters must not fork it — they write their own connector and select it via config, then extend the published Celery image. This keeps upgrade paths clean and prevents platform fragmentation.
+**Why two separate APIs (partner vs bene-portal)?** The auth model differs fundamentally: PBMS callers present signed JWTs asserting program-level identity; beneficiaries authenticate with OpenID Connect tokens scoped to their own identity. Separating the APIs enforces this boundary at the routing layer.
 
-**Async Celery pipeline**: MT940 parsing and payment processing are handled by Celery workers rather than inline in the HTTP handler. This matches the nature of batch payment operations — the bank delivers a file, and the reconciliation work is decoupled from the HTTP request lifetime.
+**Why Celery?** Bank communication is inherently asynchronous and unreliable. Celery beat-producers schedule outbound payment dispatch; workers handle retries, status polling, and MT940 reconciliation processing outside the synchronous request/response cycle.
 
-**Two API surfaces (partner vs. bene portal)**: Separating the PBMS-facing API (JWT-signed, machine-to-machine, operates on envelopes and disbursements) from the beneficiary portal API (OIDC bearer, human-facing, read-only) reflects different trust models and audience contracts. Combining them into one API would force either over-permissioning of beneficiary tokens or under-permissioning of PBMS callers.
-
-**Example bank bundled**: The reference bank is included in the same monorepo and Helm chart (toggle `exampleBank.enabled`) to make end-to-end local testing self-contained without needing a real financial institution.
+**Why MT940?** MT940 is the SWIFT standard for account statement delivery — a de-facto requirement for integration with traditional correspondent banks. Accepting it as a file upload (rather than API-to-API reconciliation) reflects the operational reality that many banks in deployment contexts deliver statements via SFTP or manual upload rather than API.
 
 ## State and lifecycle
 
-**Disbursement Envelope**:
-`CREATED → (AMENDED) → CANCELLED` or `CREATED → (AMENDED) → processing via Celery workers`
+The sources reveal two interlocking lifecycles, though exact state enum names are not fully visible from controller files alone:
 
-The partner API accepts amend and cancel operations on an envelope, implying it holds a mutable lifecycle state. Exact state names are in `openg2p_g2p_bridge_models` (not in these files).
+**Disbursement Envelope:**
+`CREATED` → (processing starts) → `ACTIVE` / `PENDING_PROCESSING` → `PROCESSED`
+May transition laterally to `AMENDED` (before processing) or `CANCELLED` (before or during).
 
-**Disbursement** (individual payment):
-`CREATED → CANCELLED` or `CREATED → dispatched to bank → reconciled via MT940`
+**Disbursement (individual):**
+`PENDING` → `DISPATCHED_TO_BANK` → `PROCESSED` / `PAYMENT_SUCCESS` / `PAYMENT_FAILED`
+May be `CANCELLED` while still in `PENDING`.
 
-The bridge receives MT940 statements back from the bank and uses them to reconcile which disbursements completed, failed, or remain pending.
+**Example Bank Payment Batch:**
+`PENDING` → (Celery worker picks up) → completion state. The `PaymentStatus.PENDING` enum value is visible in the example bank's `initiate_payment` controller.
 
-**Example Bank Payment**:
-`PENDING` (on `InitiatePaymentBatchRequest` creation) → processed by Celery worker
+The bridge intentionally separates the PBMS-visible envelope status from the bank-visible batch status — a PBMS envelope may be `FULLY_CANCELLED` while the internal batch control reflects that some disbursements had already been dispatched.
 
 ## Dependencies
 
-**Internal OpenG2P**:
-- `openg2p_g2p_bridge_models` — shared schema and ORM models; installed as a library dependency, not in this repo's source tree
-- `openg2p_fastapi_common` — base controller, JWT crypto, DB engine context
-- `openg2p_fastapi_auth` / `openg2p_fastapi_auth_models` — OIDC auth for the bene portal
-- `openg2p_spar_models` — used by Celery workers for SPAR address resolution (mentioned in README as an overridable docker-build input)
-- `g2p-bridge-connectors` — pluggable connector implementations; pulled at Celery image build time via `G2P_BRIDGE_CONNECTORS_REF`
+**Internal (OpenG2P):**
+- `openg2p-fastapi-common` — base controller, DB engine context, JWT crypto utilities
+- `openg2p-fastapi-auth` / `openg2p-fastapi-auth-models` — OpenID Connect auth for the bene-portal
+- `openg2p-spar-models` — used by Celery workers (address/mapper resolution); see [[flow-bridge-spar-resolution]]
+- `g2p-bridge-connectors` (sibling repo) — bank, mapper, notification, geo, agency, and warehouse connectors loaded at Celery image build time via `G2P_BRIDGE_CONNECTORS_REF`
 
-**External**:
-- PostgreSQL — primary store (SQLAlchemy async via `openg2p_fastapi_common`)
-- Celery + broker (Redis or similar) — async processing for MT940 parsing, payment dispatch
-- Financial institution / bank — receives payment instructions and returns MT940 reconciliation files
+**External:**
+- PostgreSQL — primary data store for all state
+- Celery broker (Redis or RabbitMQ, configurable) — async job queue for payment dispatch and reconciliation workers
+- Financial service provider bank / payment rail — reached via connectors, not directly from core
 
 ## Cross-layer flows
 
-- [[flow-bridge-spar-resolution]] — Bridge → SPAR Address Resolution Flow (resolving beneficiary financial addresses before payment dispatch)
-- PBMS → G2P Bridge → bank disbursement flow — no flow page exists yet
-- MT940 reconciliation flow (bank → Bridge → disbursement status update) — no flow page exists yet
+- [[flow-bridge-spar-resolution]] — Bridge → SPAR Address Resolution Flow; Celery workers resolve beneficiary financial addresses through SPAR before dispatching payments
+- Disbursement envelope creation and batch dispatch (PBMS → Bridge → bank connector → bank) — no flow page exists yet
+- MT940 reconciliation (bank statement upload → Celery worker → accounting log matching → disbursement status update) — no flow page exists yet
+- Beneficiary portal disbursement query (bene auth → bene-portal-api → Bridge DB) — no flow page exists yet
 
 ## Deployment shape
 
-Single consolidated Helm chart at `deployment/charts/openg2p-bridge` covering both the core bridge and the example bank. The chart includes an `exampleBank.enabled` toggle to include or exclude the example bank from a deployment.
+Two primary runtime services:
+1. **API service** — FastAPI application serving the partner API and bene-portal API. Configured via environment variables exposed through each sub-module's `Settings` class.
+2. **Celery service** — Workers and beat-producers. The Celery image is built separately and pulls connectors from `g2p-bridge-connectors` at image build time (not at runtime), controlled by the `G2P_BRIDGE_CONNECTORS_REF` build arg.
 
-Three Docker image types: API image (partner API + bene portal API), Celery image (workers + beat producers), and example-bank image. Image tags match the git ref of this repository. The only external OpenG2P libraries baked into the images are `openg2p-fastapi-common` and `openg2p-spar-models`, both overridable via GitHub Actions build inputs.
+**Example bank** ships as optional additional services, toggled with `exampleBank.enabled` in the Helm values.
 
-Python packages are **not published to PyPI** — all images build from local in-repo source. `__version__` is `0.0.0.dev0` on `develop`.
+The consolidated Helm chart lives at `deployment/charts/openg2p-bridge`. Docker images are published with tags matching the git branch name or git tag of this repo. Python packages are **not on PyPI** — all images build from local in-repo source.
 
-Point at: `deployment/charts/openg2p-bridge/` (helm values), `docker/` (Dockerfiles).
+CI is scoped with `paths:` filters so changes to `core/` don't trigger example-bank builds and vice versa.
 
 ## Where to read deeper
 
-- [`raw/repos/g2p-bridge/core/api-docs/generated/openapi.json`](https://github.com/OpenG2P/g2p-bridge/blob/develop/core/api-docs/generated/openapi.json) — full partner API endpoint list, request/response schemas, auth requirements
-- [`raw/repos/g2p-bridge/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/__init__.py`](https://github.com/OpenG2P/g2p-bridge/blob/develop/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/__init__.py) — controller inventory for partner API
-- [`raw/repos/g2p-bridge/core/bene-portal-api/src/openg2p_g2p_bridge_bene_portal_api/controllers/__init__.py`](https://github.com/OpenG2P/g2p-bridge/blob/develop/core/bene-portal-api/src/openg2p_g2p_bridge_bene_portal_api/controllers/__init__.py) — controller inventory for bene portal API
-- [`raw/repos/g2p-bridge/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/__init__.py`](https://github.com/OpenG2P/g2p-bridge/blob/develop/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/__init__.py) — example bank controller inventory
-- [`raw/repos/g2p-bridge/README.md`](https://github.com/OpenG2P/g2p-bridge/blob/develop/README.md) — monorepo layout, connector split rationale, CI workflow structure
+- [`raw/repos/g2p-bridge/core/api-docs/generated/openapi.json`](https://github.com/OpenG2P/g2p-bridge/blob/develop/core/api-docs/generated/openapi.json) — full partner API spec with all schema definitions
+- `raw/repos/g2p-bridge/core/partner-api/src/openg2p_g2p_bridge_partner_api/controllers/` — all five partner API controllers, showing auth pattern and error handling
+- [`raw/repos/g2p-bridge/core/bene-portal-api/src/openg2p_g2p_bridge_bene_portal_api/controllers/disbursement.py`](https://github.com/OpenG2P/g2p-bridge/blob/develop/core/bene-portal-api/src/openg2p_g2p_bridge_bene_portal_api/controllers/disbursement.py) — bene-portal auth and query surface
+- `raw/repos/g2p-bridge/example-bank/openg2p-example-bank-api/src/openg2p_example_bank_api/controllers/` — reference bank implementation, including USSD interface
+- `raw/repos/g2p-bridge/deployment/` — Helm chart and values files for production topology
+- `raw/repos/g2p-bridge/docker/` — Dockerfiles for API and Celery images

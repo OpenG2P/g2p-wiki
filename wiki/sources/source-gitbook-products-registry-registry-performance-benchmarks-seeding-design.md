@@ -1,5 +1,5 @@
 ---
-title: Seeding Design for Registry Performance Benchmarks
+title: Seeding Design — Farmer Registry Performance Benchmarks
 type: source
 slug: >-
   source-gitbook-products-registry-registry-performance-benchmarks-seeding-design
@@ -7,83 +7,88 @@ sources:
   - gitbook/products/registry/registry/performance-benchmarks/seeding-design.md
 related: []
 tags:
-  - registry
   - performance
   - benchmarking
-  - seeding
   - farmer-registry
+  - seeding
   - postgresql
-created: 2026-12-25T00:00:00.000Z
-updated: 2026-12-25T00:00:00.000Z
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: f15ac6266079ff3d22a4b89e38b5378cbe0c35ac370b68e71a8467b85253c716
+source_hash: a51a42531783bac74b749954deee78806dd71ba88a5325240ed40ab434a9b547
 source_urls:
   - >-
     https://docs.openg2p.org/products/registry/registry/performance-benchmarks/seeding-design
 ---
 ## Origin
 
-GitBook documentation page at `gitbook/products/registry/registry/performance-benchmarks/seeding-design.md`, part of the OpenG2P Registry product's performance benchmarking documentation.
+GitBook documentation page at `gitbook/products/registry/registry/performance-benchmarks/seeding-design.md`, part of the OpenG2P farmer registry performance testing documentation; references the bulk generator at `github.com/OpenG2P/farmer-registry/tree/develop/performance-testing/seeding`.
 
 ## Summary
 
-This document describes the design rationale for the bulk data generator used to seed a PostgreSQL database for farmer-registry performance benchmarks. The generator targets four volume tiers (10K smoke, 10M primary, 50M stretch, 100M stress), producing realistic relational data via a parent→child fan-out DAG that mirrors the actual FK structure. Because bulk `COPY` bypasses SQLAlchemy ORM hooks and the Celery pipeline, the generator independently replicates business-logic-computed fields (`search_text`, `functional_record_id`, `record_name`) rather than invoking the app's domain services. The document also covers search-anchor design for benchmarking `pg_trgm` GIN-indexed `ILIKE` searches, load mechanics (batch `COPY` with index deferral), measured storage sizes at primary and stretch tiers, and known simplifications/gaps in the generated dataset.
+This document is the design rationale for the bulk data generator used to seed a PostgreSQL database to target volumes before running farmer-registry performance benchmarks. It defines four volume tiers (`smoke` 10K, `primary` 10M, `stretch` 50M, `stress` 100M), describes the entity-relationship generation DAG (household → farmer → land → crop, etc. with per-parent random fan-out), explains why computed fields such as `search_text`, `functional_record_id`, and `record_name` must be recomputed by the generator rather than by application logic (bulk `COPY` bypasses the ORM and Celery pipeline), and details the search-anchor strategy that ensures benchmark queries hit real, spread-out data. It also documents measured storage sizes at the `primary` and `stretch` tiers, and lists known simplifications — including absence of score rows and null geo-hierarchy fields.
 
 ## Key claims
 
-- Read-path latency (search, dedup, history) is highly sensitive to table size; the DB must be seeded and warmed *before* the app-tier benchmark runs.
-- Four volume tiers are defined: `smoke` (10K, harness validation only), `primary` (10M, headline benchmark), `stretch` (50M, headroom characterisation), `stress` (100M, DB ceiling worst-case).
-- The generation DAG is `household → household_member / farmer → land → crop / livestock / farm_inputs / membership_details`; child counts are sampled per parent from a `(min, max)` range, not a fixed multiplier.
-- The seeding image (`openg2p-farmer-registry-db-seed`) must be run first to load register definitions, UI tabs/sections, and attribute lookups — the generator queries these tables at runtime and fails loudly if they are missing.
-- Poverty score rows (`g2p_register_scores`, `g2p_score_compute_queue`) are intentionally **not** seeded; bulk-seeded records carry no score rows.
-- `geo_lowest_level_value_id` / `geo_code_hierarchy_json` are left null, so geo-hierarchy filter testing is not exercised.
-- `search_text` for Farmer uses a deliberately *reduced* 8-field list in the benchmark dataset, not production's full ~22-field list.
-- `functional_record_id` is synthesised directly by `id_scheme.py` using the same prefix scheme as production (`HH-`, `FR-`, `DEFAULT-`), because the real Celery/HTTP allocator pipeline doesn't scale to bulk load.
-- History rows are inserted 1:1 with live rows (not a sampled subset); `change_request_id` on history rows is a fabricated UUID.
-- 100 search anchors (4-character random strings) are generated and assigned round-robin into farmer `first_name` values; each anchor matches roughly `target_farmers / 100` rows, ensuring meaningful paginated result sets at all tiers.
-- Rows are loaded via `COPY ... FROM STDIN` in 75K-row batches; non-PK indexes (including `pg_trgm` GIN) are dropped before load and recreated after, then `ANALYZE` is run.
-- Measured primary-tier (10M farmers): 203M total rows, 79.6 GB table size, 59.1 GB index size, 139.3 GB total DB size.
-- Measured stretch-tier (50M farmers): ~1B total rows, 393.9 GB table size, 318.8 GB index size, 715.1 GB total DB size (~5.13× growth for 5× farmer target).
-- The stretch measurement includes 17 `_search_text_fts` FTS GIN indexes (~31.7 GB) that do **not** exist in the primary measurement — the size comparison between tiers is partly a schema-addition effect, not purely volume.
-- The stress tier (100M farmers) is projected to require ~1.4 TB total, exceeding the current 1 TiB volume; a resize is required before seeding.
-- `seed_manifest.json` captures a 10K reservoir sample of `internal_record_id` values and the 100-anchor pool for use by Locust load-test scripts.
+- Read-path latency (search, dedup, history) is highly sensitive to table size; the DB must be seeded to target volume and warmed before the app-tier benchmark begins.
+- Four volume tiers: `smoke` (10K, harness validation only), `primary` (10M, headline scale), `stretch` (50M, headroom characterisation), `stress` (100M, DB ceiling / worst-case).
+- Configuration/meta-data (`openg2p-farmer-registry-db-seed` image, register definitions, schema, UI tabs, attribute lookups) must be loaded before any bulk data load; the generator fails loudly if these are missing.
+- Generation follows a parent→child DAG: `household → household_member / farmer → land → crop / livestock / farm_inputs / membership_details`. Child counts are drawn from a `(min, max)` range per parent, not a fixed multiplier, yielding a uniform (not Zipfian) distribution.
+- Bulk `COPY ... FROM STDIN` bypasses the ORM (`before_insert`/`before_update` events, `@validates` hooks) and the Celery pipeline, so the generator must compute `search_text`, `functional_record_id`, `record_name`, and `internal_record_id` itself.
+- For the benchmark dataset, `search_text` for Farmer uses a deliberately reduced field list (8 fields) rather than production's ~22-field list; this only affects the seed data, not the application code.
+- `functional_record_id` uses prefixes `HH-` (household), `FR-` (farmer), `DEFAULT-` (all others) with a per-mnemonic counter rather than calling the real external id-allocation HTTP service.
+- `geo_lowest_level_value_id` and `geo_code_hierarchy_json` are left null; geo-hierarchy filtering is not exercised.
+- Poverty score rows (`g2p_register_scores`, `g2p_score_compute_queue`) are not seeded; bulk-seeded records carry no score rows.
+- 100 search anchors (4-character random strings) are generated; each farmer's `first_name` gets exactly one anchor assigned round-robin; the anchor is spliced at a random position (not prefixed) to exercise pg_trgm infix matching.
+- Measured storage at `primary` (10M farmer target): 10,150,268 farmer rows, 203 M total rows, 79.6 GB table / 59.1 GB index / 139.3 GB total DB.
+- Measured storage at `stretch` (50M farmer target): 50,000,264 farmer rows, 1 B total rows, 393.9 GB table / 318.8 GB index / 715.1 GB total DB.
+- Growth from `primary` to `stretch` is ~5.13× in total DB size (slightly super-linear) for a 5× farmer target; part of this is due to a schema addition (`_search_text_fts` GIN index, ~31.7 GB) that was added between the two measurements.
+- `stress` tier (100M) is projected to require ~1.4 TB, exceeding the current 1 TiB volume; a resize is needed before seeding.
+- Rows are loaded using `COPY ... FROM STDIN` in 75K-row batches (`BATCH_SIZE`); non-PK indexes (including GIN) are dropped before the load and recreated afterwards to avoid per-row index-maintenance cost (`DEFER_INDEXES=True`).
+- `seed_manifest.json` captures a reservoir sample of 10,000 Farmer `internal_record_id`s, 10,000 Household ids, the 100 search anchors, the data volume label, and the generation timestamp.
+- The `stretch` index dump includes 17 `_search_text_fts` FTS GIN indexes not present in the `primary` dump, complicating direct volume-only storage comparisons.
 
 ## Terminology introduced
 
-- **Volume-Tier** — a named data-volume level for benchmarking (`smoke`, `primary`, `stretch`, `stress`).
-- **Search anchors** — fixed-size pool of random 4-character strings embedded into farmer names to guarantee benchmark searches return real, spread-out result sets; assigned round-robin during bulk seed.
-- **`DEFER_INDEXES`** — generator config flag that drops non-PK indexes before bulk load and rebuilds them after, avoiding per-row index-maintenance cost during `COPY`.
-- **`seed_manifest.json`** — output artifact containing reservoir-sampled record IDs, household IDs, the anchor pool, and tier metadata; consumed by Locust scripts.
-- **`BatchWriter`** — generator utility that writes rows via `COPY ... FROM STDIN` in configurable batches (default 75K rows).
-- **`RATIOS` / generation DAG** — [`seeding/config.py`](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/seeding/config.py) structure encoding per-entity min/max child counts, modelling the real FK parent→child graph.
-- **`G2PScoreComputeFactory` / `G2PScoreComputeServicePoverty`** — score-computation extension point (farmer-extension); not invoked during seeding.
-- **`link_internal_record_id`** — generic parent-link column present on every `G2PRegister` child table.
+- **Volume-Tier** — a named data-volume level for seeding: `smoke`, `primary`, `stretch`, `stress`.
+- **search anchor** — a short random string (4 characters) spliced into farmer first names round-robin, used to guarantee benchmark search queries return real, spread-out result sets.
+- **search_text** — a denormalised, pre-computed text column on register tables, indexed with `gin_trgm_ops`, used for ILIKE-based full-text search.
+- **functional_record_id** — a human-readable, prefixed record identifier allocated asynchronously in production via an external HTTP id-allocation service; synthesised by the generator with a counter.
+- **internal_record_id** — a UUID primary key generated client-side by Python `uuid4()`.
+- **DEFER_INDEXES** — a seeding configuration flag that drops non-PK indexes before bulk load and recreates them after, to avoid per-row index maintenance cost.
+- **BATCH_SIZE** — the number of rows written per `COPY` batch (default 75K).
+- **seed_manifest.json** — a file written by the generator containing reservoir-sampled record IDs, the search anchor pool, the data volume label, and the generation timestamp.
+- **generation DAG** — the directed parent→child fan-out graph used by the seeding config to model FK relationships and derive row counts per entity.
+- **RATIOS** — the [`seeding/config.py`](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/seeding/config.py) structure that models the parent→child fan-out graph for the generation DAG.
 
 ## Cross-references
 
-- Farmer Registry (`OpenG2P/farmer-registry` repo, `develop` and `performance-test` branches)
-- Registry Platform (`registry-platform` repo, `models/g2p_register.py`, `services/g2p_geo_hierarchy_service.py`, `schemas/register_payload.py`)
-- [`seeding/config.py`](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/seeding/config.py), `seeding/generators/*.py`, `seeding/search_anchors.py`, `seeding/seed_manifest.py`, `seeding/id_scheme.py` — generator implementation files
-- `test-scenarios.md` (staff-api) — Locust scenario definitions that consume `seed_manifest.json`
-- `environment-topology.md` — infrastructure topology including storage node sizing
-- `g2p_register_definitions`, `g2p_register_ui_tab_sections`, `g2p_register_sections` — DB tables queried at seeding time (config prerequisite)
-- `g2p_register_scores`, `g2p_score_compute_queue`, `g2p_register_score_definitions`, `g2p_register_score_contributing_attributes` — score metadata tables, not populated by generator
-- `openg2p-farmer-registry-db-seed` Helm chart Job (`dbSeed.enabled`)
-- Locust load-testing framework (Locust scenarios reference `search_terms` and `household_ids` from the seed manifest)
-- `pg_trgm` PostgreSQL extension (GIN trigram indexes on `search_text`)
+- Farmer Registry (farmer-registry GitHub repository, `develop` branch)
+- OpenG2P registry platform (`registry-platform` service)
+- farmer-extension service (`G2PRegisterDomainServiceFarmer`, `G2PScoreComputeServicePoverty`)
+- `G2PRegisterDomainService` / `G2PGeoHierarchyService` (registry-platform services)
+- `g2p_register_definitions`, `g2p_register_ui_tab_sections`, `g2p_register_sections`, `g2p_register_scores`, `g2p_score_compute_queue`, `g2p_register_score_definitions`, `g2p_register_score_contributing_attributes`, `g2p_register_change_requests` (database tables)
+- `openg2p-farmer-registry-db-seed` Helm chart Job (`dbSeed.enabled=true`)
+- Locust load-testing harness (`test-scenarios.md`, staff-API scenarios)
+- `environment-topology.md` (storage node sizing)
+- PostgreSQL `pg_trgm` extension and GIN indexes
+- Celery workers (asynchronous `functional_record_id` allocation and score computation)
 
 ## Notes for synthesis
 
-- The document explicitly notes a **schema discrepancy** between the primary and stretch measurements: `_search_text_fts` FTS GIN indexes exist in stretch but not primary. This means the 5.13× DB growth figure conflates a schema addition with pure volume scaling. Any entity or comparison page citing growth rates should flag this caveat.
-- The reduced `FARMER_SEARCH_TEXT_FIELDS` list (8 fields vs. production's ~22) is a deliberate benchmark dataset simplification — this affects benchmark representativeness for search-text-width-sensitive queries.
-- Geo-hierarchy (`geo_lowest_level_value_id`, `geo_code_hierarchy_json`) is intentionally unset, meaning geo-filter query benchmarks cannot be drawn from this dataset.
-- Stress tier (100M) has not yet been seeded as of this document; storage sizing for it is projected, not measured.
-- Score computation is asynchronous via Celery in production; the generator bypasses this entirely. Any benchmark that exercises score-dependent reads needs additional generator work.
-- The document references source files in the `farmer-registry` GitHub repo (both `develop` and `performance-test` branches) as the authoritative implementation; the GitBook page is design rationale only.
+- The document explicitly notes that the `stretch` measurement includes a schema addition (`_search_text_fts` FTS GIN index) absent from the `primary` measurement, making the 5.13× growth figure a mixed volume+schema signal rather than a pure volume-scaling figure. Any entity or comparison page citing the storage numbers should carry this caveat.
+- The reduced `FARMER_SEARCH_TEXT_FIELDS` list in the generator (8 fields vs. production's ~22) is intentional for seeding purposes but could mislead anyone reading the seed config as a proxy for production behaviour.
+- The `stress` tier has not been seeded as of this document; the ~1.4 TB projection is extrapolated, not measured.
+- Poverty scores and geo-hierarchy data are entirely absent from the seeded dataset; any benchmark results involving score-dependent reads or geo-filtered searches would require additional generator steps not described here.
+- The document is tightly scoped to seeding design; for test scenario definitions and results, it defers to `test-scenarios.md` and related files.
 
 ## Links in the source
 
+- [../seeding/](https://github.com/OpenG2P/farmer-registry/tree/develop/performance-testing/seeding)
+- [../seeding/README.md](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/seeding/README.md)
 - [generators/history.py](https://github.com/OpenG2P/farmer-registry/blob/develop/performance-testing/seeding/generators/history.py)
+- [../seeding/primary-volume/](https://github.com/OpenG2P/farmer-registry/tree/develop/performance-testing/seeding/primary-volume)
+- [../seeding/stretch-volume/](https://github.com/OpenG2P/farmer-registry/tree/develop/performance-testing/seeding/stretch-volume)
 - [primary-volume/table_sizes.txt](https://github.com/OpenG2P/farmer-registry/blob/performance-test/performance-testing/seeding/primary-volume/table_sizes.txt)
 - [primary-volume/index_sizes.txt](https://github.com/OpenG2P/farmer-registry/blob/performance-test/performance-testing/seeding/primary-volume/index_sizes.txt)
 - [stretch-volume/table_sizes.txt](https://github.com/OpenG2P/farmer-registry/blob/performance-test/performance-testing/seeding/stretch-volume/table_sizes.txt)

@@ -1,5 +1,5 @@
 ---
-title: Registry Codebase Organization
+title: 'Registry Platform: Organization of Codebase'
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-organization-of-codebase
@@ -10,63 +10,76 @@ related: []
 tags:
   - registry
   - codebase
-  - monorepo
   - architecture
-  - developer-zone
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - monorepo
+  - helm
+  - docker
+  - celery
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: c0dcf4e19e343e5f4a07302589630489e79c334ebfd5d04f2ee5809a59a79ae6
+source_hash: 930a2eb17ba5a17708e81544231d278ed7bf94a5a715e3895f40412b66ad45f0
 source_urls:
-  - https://docs.openg2p.org/products/registry/registry/developer-zone/organization-of-codebase
+  - >-
+    https://docs.openg2p.org/products/registry/registry/developer-zone/organization-of-codebase
 ---
 ## Origin
 
-GitBook page at `products/registry/registry/developer-zone/organization-of-codebase.md` in the OpenG2P documentation repo.
+GitBook documentation page at `gitbook/products/registry/registry/developer-zone/organization-of-codebase.md`, describing the structure of the `registry-platform` repository at https://github.com/OpenG2P/registry-platform.
 
 ## Summary
 
-The Registry platform has been consolidated into a single repository, `registry-platform` (now at [`github.com/OpenG2P/registry-platform`](https://github.com/OpenG2P/registry-platform)), replacing the earlier split `openg2p-registry-gen2-*` repositories. The monorepo contains five deployable runtimes (three APIs, two Celery runtimes, one Next.js UI) plus two embedded libraries (core ORM/schema library and a UI widget library). The platform publishes its own Docker images and Helm chart, and ships a reference registry for standalone installation; domain-specific registries extend the platform by layering their own models, seed data, and Helm values overlays. Two current manifestations exist — National Social Registry (NSR) and Farmer Registry — each as a self-contained repository with its own Helm chart (there is no shared base chart). The platform version is the `registry-platform` repository version, and the current develop branch was last updated 08-Jul-2026.
+The OpenG2P Registry codebase has been consolidated from multiple split repositories (`openg2p-registry-gen2-*`) into a single monorepo, `registry-platform`. This repository contains the core library, four APIs (Staff, Partner, Beneficiary, Agent), Celery beat/worker runtimes, three UI applications, Docker images, a Helm chart, and a reference extension. Domain-specific registries (e.g., Farmer Registry, NSR) do not fork or copy the platform but instead extend it by providing a domain extension, thin Docker images built FROM the platform images, and a wrapper Helm chart. The platform ships its own runnable reference registry (Individual + Household) for standalone installation and testing.
 
 ## Key claims
 
-- All Registry platform code — core library, APIs, Celery runtimes, and UI — now lives in the single `registry-platform` repository; older `openg2p-registry-gen2-*` repositories are deprecated.
-- `openg2p-registry-core` is a library packaged into each runtime, not deployed as a standalone service.
-- The Celery beat producer must run as exactly one instance (single pod); Celery workers are horizontally scalable.
-- A domain registry extends the platform by adding domain-specific models, seed data, and a Helm values overlay — it does not re-assemble the platform from scratch.
-- Each manifestation (NSR, Farmer Registry) owns its complete, self-sufficient Helm chart; there is no shared base registry chart.
-- The Registry platform has three external service dependencies: IAM Service (token validation, OIDC/OAuth), ID Generator Service (functional ID generation, configurable per Register), and Master Data Service (Partner and Geo Lookup data).
-- The platform version is the `registry-platform` repo version; manifestations carry independent product versions.
-- v1.1.0 was released 06-Jul-2026; v1.0.0 on 19-Jun-2026; `develop` branch as of 08-Jul-2026.
+- All platform code lives in `registry-platform`; the older `openg2p-registry-gen2-*` split repos are deprecated.
+- `openg2p-registry-core` is a library packaged into each image; it is not deployed as a standalone service.
+- Celery beat must run as exactly one instance (singleton pod); Celery workers can be scaled horizontally.
+- The platform publishes its own Docker images and Helm chart (`helm/openg2p-registry`).
+- Domain registries extend the platform via a domain extension, thin images, and a wrapper Helm chart — they do not re-assemble platform code.
+- The Farmer Registry is described as the most complete and current reference domain registry.
+- Six deprecated repositories are explicitly mapped to their replacements in `registry-platform`.
+- The platform depends on eleven external shared services: PostgreSQL, Keycloak, S3, Identity & Access Management, Master Data Service, Approval Workflow Engine, Partner Management, Consent Manager, Audit Manager, Notifications, WebSub, and optionally Verifiable Credentials.
+- The ID Generator (creates functional IDs) is installed alongside the registry itself, not as a separate external dependency.
+- Platform images and Helm chart share the same version; domain registries have their own versions and pin the platform version.
 
 ## Terminology introduced
 
-- **registry-platform** — the consolidated monorepo for all OpenG2P Registry platform code (runtimes + libraries).
-- **manifestation** — a deployable registry product built on the platform (e.g., NSR, Farmer Registry); self-contained with its own repo, images, and Helm chart.
-- **domain extension** — the registry-specific layer (models, seed SQL, schema metadata) added to the platform to produce a manifestation.
-- **openg2p-registry-core** — the core library (ORM models, Pydantic schemas, business logic) embedded into each runtime.
-- **Celery beat producers** — periodic task scheduler component; singleton (one pod).
-- **Celery workers** — async task workers; horizontally scalable.
+- **registry-platform** — the consolidated monorepo for all OpenG2P Registry platform code (core, APIs, Celery, UI, Helm, Docker).
+- **openg2p-registry-core** — the core library containing ORM models, schemas, and business logic; packaged into images but not deployed standalone.
+- **domain extension** — the domain-specific addition to the platform (registers, schemas, services, metadata SQL) that a domain registry provides.
+- **reference extension** — a minimal extension bundled in `registry-platform` to keep platform images runnable on their own (implements Individual + Household registry).
+- **wrapper Helm chart** — a domain registry's Helm chart that depends on `openg2p-registry` at a pinned version and adds registry-specific values.
+- **Celery beat** — the periodic task scheduler component, singleton.
+- **Celery worker** — horizontally scalable background task workers.
 
 ## Cross-references
 
-- National Social Registry (NSR) — a manifestation of the registry platform
-- Farmer Registry — a manifestation of the registry platform
-- IAM Service — external dependency for token validation and OIDC/OAuth integration
-- ID Generator Service — external dependency for generating functional IDs for registrants
-- Master Data Service — external dependency for Partner and Geo Lookup data
-- Keycloak — referenced as an OIDC/OAuth provider used by the IAM Service
+- Farmer Registry (domain registry, reference implementation)
+- Staff Portal (served by `openg2p-registry-staff-api` and `staff-ui`)
+- Agent Portal (served by `openg2p-registry-agent-portal-api` and `agent-ui`)
+- Beneficiary Portal (served by `openg2p-registry-bene-api`)
+- Identity and Access Management (external dependency)
+- Master Data Service (external dependency)
+- Approval Workflow Engine (external dependency)
+- Partner Management (external dependency)
+- Consent Manager (external dependency)
+- Audit Manager (external dependency)
+- Notifications (external dependency)
+- WebSub (external dependency)
+- Verifiable Credentials (external dependency, optional)
+- ID Generator (installed with registry)
 
 ## Notes for synthesis
 
-- The move of `registry-platform` to GitHub is noted; the page retains old GitHub links for historical reference but marks them read-only. Entity synthesis should use [`github.com/OpenG2P/registry-platform`](https://github.com/OpenG2P/registry-platform) as the canonical URL.
-- The deprecation of `openg2p-registry-gen2-*` repos is explicit; any entity pages referencing those repos should be flagged or updated.
-- The "no shared base chart" note is architecturally significant — entity and comparison pages covering Registry deployment should reflect that each manifestation is chart-sovereign.
-- The version table is current as of documentation write date; entity pages should not hardcode these version numbers, only reference this source for version history.
+- The consolidation from split repos to monorepo is a significant recent architectural change; any entity page for the registry should reflect `registry-platform` as canonical and mark the `gen2-*` repos as deprecated.
+- The extension model (platform + domain extension = registry) is a key architectural pattern worth capturing in a concept page or entity page rationale.
+- The Celery beat singleton constraint is a noteworthy deployment consideration for the entity page.
+- The document links to sub-pages for Extension, Building a Registry, and Anatomy of an extension — those pages likely contain details worth ingesting separately for the entity page.
 
 ## Links in the source
 
+- [github.com/OpenG2P/registry-platform](https://github.com/OpenG2P/registry-platform)
 - [registry-platform](https://github.com/openg2p/registry-platform)
-- [1.1](https://github.com/OpenG2P/registry-platform/tree/1.1)
-- [v1.1.0](https://github.com/OpenG2P/registry-platform/tree/1.1.0)
-- [v1.0.0](https://github.com/OpenG2P/registry-platform/tree/v1.0.0)
+- [source, develop branch](https://github.com/OpenG2P/farmer-registry/tree/develop)

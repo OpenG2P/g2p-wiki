@@ -13,51 +13,55 @@ tags:
   - data-model
   - branding
   - staff-portal
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 255ced7e4a4326b81c5e66ca2d1c6900966f398db523a675dc17c236ec1f1a56
+source_hash: 37c8fe0edfa698db6f906b01b5a8ed7faccc8f3d59451c4c68d898d37e50afd3
 source_urls:
-  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts/registry-configuration/g2pregistryconfiguration
+  - >-
+    https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts/registry-configuration/g2pregistryconfiguration
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-configuration/g2pregistryconfiguration.md`, documenting the `g2p_registry_configuration` model in the `openg2p-registry-core` package.
+GitBook page at `products/registry/registry/developer-zone/building-a-registry/concepts/registry-configuration/g2pregistryconfiguration.md` in the OpenG2P documentation repo, describing the `g2p_registry_configuration` table in the `openg2p-registry-core` module.
 
 ## Summary
 
-The `g2p_registry_configuration` table holds the identity and branding configuration for a single Registry instance, consumed primarily by the Registry Staff Portal UI. Each record represents one deployed registry scoped to a particular government department or domain (e.g., Farmer Registry, Household Registry, Vehicle Registry). The table is intentionally narrow — only three columns — because its sole purpose is display-layer metadata: a unique ID, a human-readable name shown in the portal header, and a Base64-encoded logo image. A reference SQL script for seeding this table in the Farmer Registry extension is published alongside the core model.
+The `g2p_registry_configuration` table stores high-level identity and branding configuration for a single Registry instance — things like its name, logo, favicon, theme, and language. A registry instance represents a domain-specific registry operated by a government department (e.g., Farmer Registry under the Ministry of Agriculture). The stored metadata is consumed primarily by the Registry Staff Portal to render the correct branding in its UI. Each row is keyed by a UUID (`configuration_id`). A reference SQL implementation is available in the `farmer-registry` repo for a Farmer Registry deployment.
 
 ## Key claims
 
-- `g2p_registry_configuration` is a table in the `openg2p-registry-core` model layer that stores registry-level identity metadata.
-- The table has three attributes: `configuration_id` (UUID primary key), `registry_name` (official name of the registry and hosting organisation), and `registry_logo` (Base64-encoded logo image).
-- `registry_name` is displayed in the **top header** of the Registry Staff Portal.
-- `registry_logo` is displayed in the Registry Staff Portal UI as the branding logo.
-- A registry instance is domain-scoped: one instance per registry type (e.g., Farmer Registry – Ministry of Agriculture).
-- A reference implementation SQL script for `g2p_registry_configuration` is provided in the `farmer-registry` repository under `farmer-extension/src/openg2p_registry_farmer_extension/db_scripts/registry-configurations/`.
+- The `g2p_registry_configuration` table is the single store for registry-level identity and branding configuration.
+- `configuration_id` is a UUID primary key.
+- `registry_name` appears in the top header of the Registry Staff Portal; a typical value includes both the registry name and the owning organisation (e.g., "Farmer Registry – Ministry of Agriculture").
+- `registry_logo` and `registry_favicon` are stored as Base64-encoded images, not as file references.
+- `registry_theme_id` links to a Registry theme (documented separately under Design > Registry themes).
+- `registry_language_id` links to a dynamic language configuration (documented separately under Design > Dynamic languages).
+- The primary consumer of this configuration is the Registry Staff Portal UI.
+- A reference SQL implementation for a Farmer Registry is available in `github.com/OpenG2P/farmer-registry` under `farmer-extension/src/.../meta_data/registry-configurations/g2p_registry_configuration.sql`.
 
 ## Terminology introduced
 
-- **Registry instance** — a single deployed registry scoped to a domain/department (e.g., Farmer Registry operated by the Ministry of Agriculture).
-- **registry_name** — the official display name of a registry instance, shown in the Staff Portal header.
-- **registry_logo** — a Base64-encoded image representing the hosting organisation's logo, shown in the Staff Portal UI.
-- **g2p_registry_configuration** — the core table storing registry-level branding and identity config.
+- **Registry instance** — a domain-specific deployment of the Registry platform operated by a specific government department or organisation.
+- **g2p_registry_configuration** — the table (and corresponding model class `G2PRegistryConfiguration`) that holds high-level identity and branding settings for one registry instance.
+- **registry_theme_id** — foreign key reference to the registry's active UI theme.
+- **registry_language_id** — foreign key reference to the registry's active language setting.
 
 ## Cross-references
 
-- Registry Staff Portal (the primary consumer of this configuration table)
-- openg2p-registry-core (the package where the model is defined)
-- Farmer Registry (provides a reference implementation SQL seed script)
-- Ministry of Agriculture / Ministry of Social Welfare / Transport Department (cited as example registry operators)
+- Registry Staff Portal (the UI that consumes this configuration for header/branding display)
+- Registry themes (linked from `registry_theme_id` — described in the Design section)
+- Dynamic languages (linked from `registry_language_id` — described in the Design section)
+- `openg2p-registry-core` module (source of the `G2PRegistryConfiguration` model)
+- Farmer Registry reference implementation (`github.com/OpenG2P/farmer-registry`)
 
 ## Notes for synthesis
 
-- The table is intentionally minimal (3 columns). Entity synthesis should not infer additional config fields exist — this table is solely for branding/identity, not operational configuration.
-- The source does not describe how multiple registry configurations are handled if more than one exists in the table; it implies a one-to-one relationship between a deployment and a configuration record, but this is not stated explicitly.
-- The Base64 logo storage approach (column, not object storage) is a design choice worth capturing in any entity or concept page covering the Registry data model — it may have size implications.
+- The table schema is fully documented inline in this page (all six columns); no migration file is cited. The entity synthesis pass should note these columns without enumerating them in a data-model table, since the GitBook page itself is the primary spec reference.
+- Base64 storage for images (logo and favicon) is a non-obvious design choice — the entity page should call this out as it has practical implications for database row size.
+- The page does not describe multi-tenancy behaviour: it is unclear whether a single database instance holds one or many `g2p_registry_configuration` rows, or whether each registry deployment has exactly one row. This is worth flagging as a gap.
 
 ## Links in the source
 
 - [g2p_registry_configuration](https://github.com/OpenG2P/registry-platform/blob/develop/core/openg2p-registry-core/src/openg2p_registry_core/models/g2p_registry_configuration.py)
-- [here](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/db_scripts/registry-configurations/g2p_registry_configuration.sql)
+- [here](https://github.com/OpenG2P/farmer-registry/blob/develop/farmer-extension/src/openg2p_registry_farmer_extension/meta_data/registry-configurations/g2p_registry_configuration.sql)

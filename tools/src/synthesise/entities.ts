@@ -94,6 +94,36 @@ async function loadRepoManifest(repoDir: string): Promise<RepoManifest | null> {
   }
 }
 
+/**
+ * Exact endpoint totals of an OpenAPI JSON spec. Specs are longer than the
+ * per-file limit below, so the LLM sees only their start and would otherwise
+ * guess the totals (it wrote "~50" for a spec with 174 operations).
+ */
+function openApiTotals(path: string, content: string): string {
+  if (!/openapi[^/]*\.json$/i.test(path)) return "";
+  let paths: Record<string, Record<string, { tags?: string[] }>>;
+  try {
+    paths = JSON.parse(content).paths ?? {};
+  } catch {
+    return "";
+  }
+  const methods: Record<string, number> = {};
+  const groups: Record<string, number> = {};
+  let total = 0;
+  for (const [route, ops] of Object.entries(paths)) {
+    for (const [method, op] of Object.entries(ops)) {
+      if (!/^(get|post|put|patch|delete)$/.test(method)) continue;
+      total++;
+      const m = method.toUpperCase();
+      methods[m] = (methods[m] ?? 0) + 1;
+      const group = op.tags?.[0] ?? route.split("/")[1] ?? "(none)";
+      groups[group] = (groups[group] ?? 0) + 1;
+    }
+  }
+  const list = (o: Record<string, number>) => Object.entries(o).map(([k, n]) => `${k} ${n}`).join(", ");
+  return `[Exact totals counted from the full spec; use these numbers, do not estimate: ${total} operations (${list(methods)}). By group: ${list(groups)}]\n`;
+}
+
 async function gatherRepoFiles(repoDir: string, manifest: RepoManifest, charBudget: number): Promise<string> {
   const priority = (path: string): number => {
     const lower = path.toLowerCase();
@@ -121,7 +151,7 @@ async function gatherRepoFiles(repoDir: string, manifest: RepoManifest, charBudg
     } catch {
       continue;
     }
-    const block = `\n--- FILE: ${f} ---\n${content.slice(0, 8000)}${content.length > 8000 ? "\n... [truncated]" : ""}\n`;
+    const block = `\n--- FILE: ${f} ---\n${openApiTotals(f, content)}${content.slice(0, 8000)}${content.length > 8000 ? "\n... [truncated]" : ""}\n`;
     if (used + block.length > charBudget) break;
     parts.push(block);
     used += block.length;

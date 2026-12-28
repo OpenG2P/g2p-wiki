@@ -1,9 +1,9 @@
 source_id: gitbook
 source_kind: gitbook
 source_path: /Users/puneet/Documents/OpenG2P/repos/openg2p-documentation
-sha: 6352cff8b0d0d311609ad91441f2ac6fc724cfe5
-pulled_at: '2026-12-25T00:32:29.615Z'
-file_count: 641
+sha: 208c5fbdcc53de0aaa7c017442abb81fb93538da
+pulled_at: '2026-12-28T02:50:53.032Z'
+file_count: 644
 excluded_patterns:
   - _Archive
   - _archive
@@ -331,7 +331,9 @@ files:
   - platform/platform-services/id-generator/api-reference.md
   - platform/platform-services/id-generator/deployment.md
   - platform/platform-services/id-generator/functional-specifications.md
+  - platform/platform-services/id-generator/local-setup.md
   - platform/platform-services/id-generator/technical-architecture.md
+  - platform/platform-services/id-generator/test-cases.md
   - platform/platform-services/id-generator/testing.md
   - platform/platform-services/identity-and-access-management/agency-high-level-design-document.md
   - platform/platform-services/identity-and-access-management/staff-ui/README.md
@@ -579,6 +581,7 @@ files:
   - products/registry/registry/features/metadata-driven-extensibility.md
   - products/registry/registry/features/multi-level-approval-workflow.md
   - products/registry/registry/features/observability-and-operational-control.md
+  - products/registry/registry/features/offline-capabilities.md
   - products/registry/registry/features/outgestion-pipeline.md
   - products/registry/registry/features/partner-register-search.md
   - products/registry/registry/features/rbac-roles-and-permissions.md

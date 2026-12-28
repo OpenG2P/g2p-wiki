@@ -1,5 +1,5 @@
 ---
-title: Interoperability — OpenG2P Overview
+title: 'Interoperability: OpenG2P Open Standards'
 type: source
 slug: source-gitbook-interoperability
 sources:
@@ -7,64 +7,65 @@ sources:
 related: []
 tags:
   - interoperability
-  - standards
+  - open-standards
   - g2p-connect
   - dci
   - govstack
   - spar
   - g2p-bridge
   - pbms
-created: 2026-07-20T00:00:00.000Z
-updated: 2026-07-20T00:00:00.000Z
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 5684321be2ce311f6b33dc85999ff630f711a1249408220acc1e6f8a4a9f5709
+source_hash: aed17397f96fbd2dc5a5baa98705289a5e396a0030ca69775f5e5eade2278e59
 source_urls:
-  - https://docs.openg2p.org/platform/platform-services/interoperability
+  - 'https://docs.openg2p.org/platform/platform-services/interoperability'
 ---
 ## Origin
 
-GitBook page at `gitbook/interoperability.md` in the OpenG2P documentation repository, providing a top-level overview of OpenG2P's interoperability stance and the open standards it has implemented.
+GitBook documentation page at `gitbook/interoperability.md`, part of the OpenG2P documentation site, covering interoperability principles and implemented open standards.
 
 ## Summary
 
-OpenG2P treats interoperability as a fundamental design principle, deliberately avoiding proprietary integration methods in favour of recognised open standards. The team has participated in multi-stakeholder interoperability initiatives including G2P Connect, DCI, and GovStack. Seven open standards have been formally implemented across the platform, mapped to specific product components: G2P Connect ID Mapper APIs in SPAR, G2P Connect Disbursement APIs in G2P Bridge and PBMS, G2P Connect Registry APIs in PBMS and Social Registry, W3C Verifiable Credentials in e-Voucher and e-Card, S3 APIs for document storage, CWT (RFC 8392) for QR code-based ID scanning, and OpenID Connect for authentication.
+Interoperability is described as a fundamental design principle of OpenG2P, with the team emphasising participation in cross-sector interoperability efforts including G2P Connect, DCI, and GovStack. The page documents seven open standards that have been concretely implemented across OpenG2P components, mapping each standard to the specific product or module where it is realised. The intent is to avoid proprietary or custom integration methods in favour of recognised open interfaces for identity mapping, disbursement, registry access, credentials, document storage, QR scanning, and authentication.
 
 ## Key claims
 
-- Interoperability is stated as a fundamental design principle, not a retrofit — the decision to use open standards was made at the outset of the project.
-- OpenG2P is an active participant in G2P Connect, DCI, and GovStack interoperability efforts.
-- G2P Connect ID Mapper APIs (v1.0.0) are implemented by SPAR.
-- G2P Connect Disbursement APIs (v1.0.0) are implemented by both G2P Bridge and PBMS.
-- G2P Connect Registry APIs (v1.0.0) are implemented by both PBMS and Social Registry.
-- W3C Verifiable Credentials are used for e-Voucher and e-Card disbursement artefacts.
-- S3 APIs are used as the interface for the document store component.
-- IETF CWT (RFC 8392) is used for QR code scanning of beneficiary IDs.
-- OpenID Connect is the authentication protocol across the platform.
+- Interoperability is a fundamental, explicit design principle of OpenG2P from inception.
+- OpenG2P has been an active participant in G2P Connect, DCI, and GovStack interoperability initiatives.
+- G2P Connect ID Mapper APIs are implemented in SPAR.
+- G2P Connect Disbursement APIs are implemented in G2P Bridge and PBMS.
+- G2P Connect Registry APIs are implemented in PBMS and Social Registry.
+- Verifiable Credentials (W3C VC Data Model) are used for e-Voucher and e-Card functionality.
+- S3 APIs are used for the document store.
+- CWT (RFC 8392) is used for QR Code scanning of ID.
+- OpenID Connect is used for authentication.
 
 ## Terminology introduced
 
-- **G2P Connect** — a multi-stakeholder interoperability initiative that has produced open API specifications for ID mapping, disbursement, and registry operations; OpenG2P implements these specifications.
-- **DCI** — Digital Convergence Initiative; an interoperability body OpenG2P participates in alongside G2P Connect and GovStack.
-- **GovStack** — another interoperability standards effort OpenG2P actively participates in.
-- **DPG** — Digital Public Good; the source uses this term to describe external components OpenG2P must interoperate with.
-- **e-Voucher / e-Card** — disbursement artefact types within PBMS that use Verifiable Credentials.
-- **CWT** — CBOR Web Token (RFC 8392); used for QR code representation of beneficiary identity.
+- **G2P Connect** — an interoperability initiative whose published API specifications OpenG2P implements (ID Mapper, Disbursement, Registry APIs).
+- **DCI** — Digital Convergence Initiative; an interoperability effort OpenG2P participates in.
+- **GovStack** — a standards and interoperability initiative that OpenG2P engages with.
+- **SPAR** — the OpenG2P component that implements the G2P Connect ID Mapper API.
+- **G2P Bridge** — the OpenG2P component that implements G2P Connect Disbursement APIs.
+- **PBMS** — Programme and Benefit Management System; implements both G2P Connect Disbursement and Registry APIs.
+- **CWT** — CBOR Web Token (RFC 8392), used for QR code-based ID scanning.
+- **e-Voucher / e-Card** — disbursement modalities in PBMS that use Verifiable Credentials.
 
 ## Cross-references
 
-- SPAR (Social Payments Account Registry) — implements G2P Connect ID Mapper APIs
-- G2P Bridge — implements G2P Connect Disbursement APIs
-- PBMS (Payments and Benefits Management System) — implements G2P Connect Disbursement APIs and G2P Connect Registry APIs
-- Social Registry — implements G2P Connect Registry APIs
-- Document store component — uses S3 APIs
+- SPAR (ID Mapper)
+- G2P Bridge (Disbursement)
+- PBMS / Programme and Benefit Management System (Disbursement, Registry)
+- Social Registry (Registry)
+- Document store (S3)
+- G2P Connect specifications
+- W3C Verifiable Credentials
+- OpenID Connect
 
 ## Notes for synthesis
 
-- The Social Registry link in the source points to an `_archive` path, suggesting the Social Registry entry under G2P Connect Registry APIs may reflect an older or deprecated integration; entity synthesis should verify against current Social Registry sources.
-- e-Voucher is also referenced via an `_archive` path, indicating it may be a previous-generation feature; Verifiable Credentials usage should be confirmed as current.
-- The page does not specify which version of OpenID Connect is in use, nor whether a specific IdP (e.g., Keycloak) is mandated — this is a gap for entity-level synthesis of the IAM/authentication layer.
-- No mention of MOSIP or other identity provider integrations here, though those are referenced elsewhere in the docs; this page scopes only to open standard interfaces, not proprietary integrations.
-
-## Links in the source
-
-- [SPAR](https://github.com/OpenG2P/openg2p-documentation/blob/latest/social-payments-account-registry-spar/README.md)
+- The page is sparse — it is essentially a mapping table with a brief introductory paragraph. It does not describe implementation depth, compliance levels, or any caveats about partial implementation.
+- The Social Registry reference under G2P Connect Registry APIs points to an `_archive` path, suggesting that the Social Registry's direct use of this API may be deprecated or superseded; synthesis passes should flag this when writing entity pages for Social Registry or PBMS.
+- The e-Voucher reference also points to an `_archive` path, indicating this may be a previous-generation feature.
+- No versioning information is given for the implemented standards beyond the spec URLs; implementers should consult spec links directly.

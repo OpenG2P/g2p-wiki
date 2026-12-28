@@ -2,136 +2,139 @@
 title: ID Generator
 type: entity
 slug: entity-id-generator
-commit_sha: 6afff1cbaabc679c371cd66b3ebd7f3211a0bd3e
+commit_sha: 27df3c02e70208816e8e271bd1e95069cc6c7995
 sources:
-  - raw/repos/id-generator/docs/api.md
-  - raw/repos/id-generator/docs/functional-specs.md
-  - raw/repos/id-generator/docs/technical-architecture.md
-  - raw/repos/id-generator/docs/helm-chart.md
+  - raw/repos/id-generator/README.md
   - raw/repos/id-generator/docs/openapi.json
+  - raw/repos/id-generator/pyproject.toml
   - raw/repos/id-generator/Dockerfile
+  - raw/repos/id-generator/charts/openg2p-id-generator/values.yaml
   - raw/repos/id-generator/charts/openg2p-id-generator/Chart.yaml
+  - raw/repos/id-generator/charts/openg2p-id-generator/questions.yaml
   - >-
     raw/repos/id-generator/charts/openg2p-id-generator/templates/id-generator/configmap.yaml
-  - raw/repos/id-generator/requirements-test.txt
+  - >-
+    raw/repos/id-generator/charts/openg2p-id-generator/templates/id-generator/deployment.yaml
 related: []
 tags:
+  - platform-service
+  - identity
   - id-generation
-  - utility-service
-  - python
-  - fastapi
-  - postgresql
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+  - pool
+  - registry
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
-    https://github.com/OpenG2P/id-generator/blob/6afff1cbaabc679c371cd66b3ebd7f3211a0bd3e/docs/api.md
+    https://github.com/OpenG2P/id-generator/blob/27df3c02e70208816e8e271bd1e95069cc6c7995/README.md
   - >-
-    https://github.com/OpenG2P/id-generator/blob/6afff1cbaabc679c371cd66b3ebd7f3211a0bd3e/docs/functional-specs.md
+    https://github.com/OpenG2P/id-generator/blob/27df3c02e70208816e8e271bd1e95069cc6c7995/docs/openapi.json
   - >-
-    https://github.com/OpenG2P/id-generator/blob/6afff1cbaabc679c371cd66b3ebd7f3211a0bd3e/docs/technical-architecture.md
+    https://github.com/OpenG2P/id-generator/blob/27df3c02e70208816e8e271bd1e95069cc6c7995/pyproject.toml
   - >-
-    https://github.com/OpenG2P/id-generator/blob/6afff1cbaabc679c371cd66b3ebd7f3211a0bd3e/docs/helm-chart.md
+    https://github.com/OpenG2P/id-generator/blob/27df3c02e70208816e8e271bd1e95069cc6c7995/Dockerfile
   - >-
-    https://github.com/OpenG2P/id-generator/blob/6afff1cbaabc679c371cd66b3ebd7f3211a0bd3e/docs/openapi.json
+    https://github.com/OpenG2P/id-generator/blob/27df3c02e70208816e8e271bd1e95069cc6c7995/charts/openg2p-id-generator/values.yaml
   - >-
-    https://github.com/OpenG2P/id-generator/blob/6afff1cbaabc679c371cd66b3ebd7f3211a0bd3e/Dockerfile
+    https://github.com/OpenG2P/id-generator/blob/27df3c02e70208816e8e271bd1e95069cc6c7995/charts/openg2p-id-generator/Chart.yaml
   - >-
-    https://github.com/OpenG2P/id-generator/blob/6afff1cbaabc679c371cd66b3ebd7f3211a0bd3e/charts/openg2p-id-generator/Chart.yaml
+    https://github.com/OpenG2P/id-generator/blob/27df3c02e70208816e8e271bd1e95069cc6c7995/charts/openg2p-id-generator/questions.yaml
   - >-
-    https://github.com/OpenG2P/id-generator/blob/6afff1cbaabc679c371cd66b3ebd7f3211a0bd3e/charts/openg2p-id-generator/templates/id-generator/configmap.yaml
+    https://github.com/OpenG2P/id-generator/blob/27df3c02e70208816e8e271bd1e95069cc6c7995/charts/openg2p-id-generator/templates/id-generator/configmap.yaml
   - >-
-    https://github.com/OpenG2P/id-generator/blob/6afff1cbaabc679c371cd66b3ebd7f3211a0bd3e/requirements-test.txt
-input_hash: c670200f6020f4ca4b999791f1c03aea645f64ac000008368121b00c0e2eaafc
+    https://github.com/OpenG2P/id-generator/blob/27df3c02e70208816e8e271bd1e95069cc6c7995/charts/openg2p-id-generator/templates/id-generator/deployment.yaml
+input_hash: 221ca42bea5e8b0c88a71210bee46fcd88df56523d557ecbfe4db85621e2b23a
 ---
 ## Purpose
 
-The ID Generator is a standalone FastAPI microservice that pre-generates pools of unique, random numeric functional IDs and issues them one at a time to callers. Each consuming application (farmer registry, household registry, national ID system, etc.) is assigned a named **ID type** with its own independent pool in PostgreSQL. The core design tension it resolves is that ID generation is slow and CPU-heavy (10 filter passes, Verhoeff checksum computation, uniqueness checks) while issuance must be instant under concurrent load — this is solved by decoupling the two into a pre-fill pool model with background replenishment.
+The ID Generator is a standalone microservice that supplies unique, random-looking numeric functional IDs to other OpenG2P platform components — primarily registries that need to assign program-specific identifiers (e.g., farmer IDs, household IDs) without depending on MOSIP or any external identity system. It operates on a **pre-generated pool** model: IDs are generated and filtered in background batches, then issued from the pool on demand. This decouples the latency-sensitive issuance path from the computationally heavier generation and filtering work.
 
 ## Public surface
 
-5 endpoints under `/v1/idgenerator`, auto-documented at `/docs` and `/openapi.json`. No auth scheme is visible in the OpenAPI spec; the service is deployed as a Kubernetes ClusterIP and relies on network policy rather than application-layer auth. Full spec in [`raw/repos/id-generator/docs/openapi.json`](https://github.com/OpenG2P/id-generator/blob/develop/docs/openapi.json).
+6 operations in a single `/v1/idgenerator/` namespace (2 POST, 4 GET). No authentication scheme is declared in the OpenAPI spec; access control is delegated to the Istio service mesh layer.
 
-Each endpoint's semantic role:
+The surface falls into three functional groups:
+- **Issuance** — `POST /{id_type}/id` (single) and `POST /{id_type}/ids` (bulk). The bulk endpoint is all-or-nothing: if the pool cannot supply the full requested count, nothing is taken and the caller gets an error rather than a partial result. Neither endpoint starts background replenishment — the pool manager handles that independently.
+- **Validation** — `GET /{id_type}/id/validate/{id_value}` checks whether an existing numeric string is structurally valid for a given ID type (length, format constraints). Useful for ingest pipelines that need to verify externally-supplied IDs before persisting them.
+- **Operations** — `GET /health`, `GET /version`, `GET /config`. The `/config` endpoint exposes the active ID types and filter rules at runtime — useful for integration tests and diagnostics without hardcoding type names.
 
-- `POST /{id_type}/id` — the only mutating endpoint. Issues one ID from the pool and transitions it `AVAILABLE → TAKEN`. Uses `POST` (not `GET`) deliberately because issuing an ID is a state-changing operation; this is explicitly documented in the API reference.
-- `GET /{id_type}/id/validate/{id}` — structural validation without a DB roundtrip: verifies Verhoeff checksum and all 10 filter rules. Returns `valid: true/false` in the response body; both outcomes return HTTP 200. Intended for downstream systems receiving user-entered IDs.
-- `GET /config` — returns active ID types (names and lengths) plus global filter rule parameters. Notably, the test framework uses this endpoint to auto-discover configured ID types at session start, so no ID type names need to be hardcoded in test configuration.
-- `GET /health` — Kubernetes readiness/liveness probe; checks DB connectivity.
-- `GET /version` — build metadata (service version, build time, git commit) baked into the image at build time.
+The `id_type` path parameter is constrained to `^[a-z][a-z0-9_]{1,63}$`; `id_value` to `^\d{1,32}$`. These patterns enforce the service's numeric-only identity contract.
+
+Full operation details in [`raw/repos/id-generator/docs/openapi.json`](https://github.com/OpenG2P/id-generator/blob/develop/docs/openapi.json).
 
 ## Data model
 
-One PostgreSQL table per ID type, named `id_pool_{id_type}`. The table name is the type — there is no `id_type` discriminator column. Each table holds two meaningful columns: `id_value` (the numeric string, primary key) and `status` (`AVAILABLE` or `TAKEN`), plus `created_at` and `issued_at` timestamps. A partial index on `status = 'AVAILABLE'` keeps pool draws fast as the AVAILABLE population shrinks.
+The service owns a single PostgreSQL database (`idgenerator` by default). Each configured ID type gets its own table containing pre-generated, pre-filtered numeric IDs. The separation means farmer IDs and household IDs occupy distinct namespaces with no risk of cross-issuance, and each can have different ID length without schema gymnastics.
 
-The choice to encode the type in the table name rather than in a column is load-bearing: at 50M IDs per type, a single shared table's index would be proportionally larger and VACUUM would run across all types simultaneously. The table-per-type strategy keeps each table at a PostgreSQL performance sweet spot and makes DROP TABLE the O(1) path for removing an ID type. See [`raw/repos/id-generator/docs/technical-architecture.md`](https://github.com/OpenG2P/id-generator/blob/develop/docs/technical-architecture.md) §3.2 for the documented tradeoff table.
+There are no migration files visible in the structural inputs; schema is likely created on first run or via the `postgres-init` Helm sub-chart. The only tunable schema-shaping parameter exposed to operators is `id_length` per ID type.
 
-Alembic manages structural schema migrations. Per-ID-type table creation happens at startup via `CREATE TABLE IF NOT EXISTS`, not via Alembic versions.
+The pool state is implicit in row count: a pool table fills via batch generation and empties as IDs are issued. Pool depth relative to `pool_min_threshold` drives the background replenishment loop.
 
 ## Rationale
 
-**Pre-generated pool model**: Generation involves 10 filter passes plus a Verhoeff checksum and a uniqueness check against all existing IDs. This cannot happen in the hot path of an issuance request. The background replenishment task decouples it: generation runs asynchronously, issuance just does a `SELECT FOR UPDATE SKIP LOCKED` + `UPDATE` in one transaction.
+**Pool-based generation**: ID generation involves applying several filter rules (no leading sequences, no repeating digits beyond threshold, no "pattern" runs, restricted prefixes, restricted numbers). Applying these filters at issuance time — especially under high concurrency — would add non-trivial latency and create unpredictable tail latency spikes. Pre-generating in configurable batches (default: 20,000 at a time) means issuance is a cheap table read-and-delete.
 
-**`SELECT FOR UPDATE SKIP LOCKED`**: The standard PostgreSQL job-queue concurrency pattern. With plain `FOR UPDATE`, a second pod would block waiting for the first to release. With `SKIP LOCKED`, each pod immediately grabs the next unlocked available ID, achieving zero inter-pod contention. The service documents this explicitly in the technical architecture.
+**Filter rules exist for human-ergonomics, not security**: The configmap template exposes `sequence_limit`, `repeating_limit`, `repeating_block_limit`, `conjugative_even_digits_limit`, `digits_group_limit`, and `not_start_with` controls. These prevent IDs like `111222333`, `12345678`, or `10000000` — numbers humans might guess, misread, or mistakenly duplicate on paper forms. The service is not trying to make IDs cryptographically unpredictable; it is making them look random enough to resist transcription errors.
 
-**Full async stack** (FastAPI + asyncpg + SQLAlchemy async): the workload is almost entirely I/O-bound (DB reads/writes). A synchronous thread-pool approach would waste threads blocking on DB round-trips; async maps directly to the problem.
+**Per-type DB tables rather than a tagged single table**: Makes pool depth queries trivial (`SELECT COUNT(*) FROM farmer_ids`), avoids range-partitioning complexity, and lets each type be dropped/recreated independently during development without touching other namespaces.
 
-**Verhoeff checksum as last digit**: The last digit of every generated ID is a Verhoeff checksum of the preceding digits. This allows the validate endpoint to detect single-digit typos without any database lookup — a form entry can be checked client-adjacent without pool access.
+**No auth in the API layer**: The service is an internal platform primitive expected to run inside the cluster mesh. Callers are other OpenG2P services. Auth is enforced at the Istio VirtualService layer rather than duplicated in every service-to-service call.
 
-**ID type as config, not API**: ID types are defined in a YAML config file (or Helm values) and loaded at startup. There is no API to create or delete ID types at runtime. This is a deliberate safety trade-off: accidental config changes restart pods rather than mutate live pool state through an API, and the database table for a removed type is never auto-dropped.
+**All-or-nothing bulk issuance**: Prevents partial ID allocation that would require the caller to handle reconciliation. If the pool is low, the caller gets a clear failure and can retry after replenishment — simpler than a "here are 7 of your requested 10" response.
 
 ## State and lifecycle
 
-**ID lifecycle** — a simple two-state machine, irreversible:
+The pool lifecycle drives the operational model:
 
 ```
-AVAILABLE → TAKEN
+POOL NORMAL (count > pool_min_threshold)
+   → POOL LOW (count <= pool_min_threshold)
+       → REPLENISHMENT TRIGGERED (background job starts batch generation)
+           → REPLENISHMENT COMPLETE (pool_generation_batch_size IDs added)
+               → POOL NORMAL
+   → POOL EXHAUSTED (exhaustion_max_attempts consecutive already-existing IDs encountered during generation)
+       → ERROR — service returns failure on issuance; operator intervention required
 ```
 
-No confirmation from the caller is needed; once issued, an ID is permanently consumed. There is no REVOKED, RESERVED, or EXPIRED state.
+`exhaustion_max_attempts` (default: 1000) is the escape hatch for the edge case where the available numeric space for a given ID length is nearly full. At 12-digit IDs the practical ceiling is effectively unreachable; at shorter lengths (e.g., 6 digits) exhaustion is a real operational concern.
 
-**Pool replenishment lifecycle**:
-
-```
-pool AVAILABLE count ≥ threshold → idle (check every 30s)
-pool AVAILABLE count < threshold → background generation batch fires
-generation hits unique-constraint violation (concurrent insert) → silently skip that ID
-consecutive generation failures ≥ exhaustion_max_attempts → mark type exhausted
-```
-
-**Space exhaustion states** (surface as distinct HTTP codes):
-- `IDG-001` / `503` — pool temporarily empty; replenishment is in progress or lagging.
-- `IDG-002` / `410 Gone` — ID space permanently exhausted; no more valid IDs can be generated for this type.
+Pool checks run every `pool_check_interval_seconds` (default: 30). Replenishment happens in `sub_batch_size` increments (default: 10,000) within each `pool_generation_batch_size` cycle, allowing the generation loop to yield and avoid holding DB locks for the full batch duration.
 
 ## Dependencies
 
-**External**:
-- PostgreSQL 14+ — externally managed; the service expects the database to exist and the user to have `CREATE TABLE`, `INSERT`, `SELECT`, `UPDATE` privileges. It does not create the database itself.
+**Internal (OpenG2P)**:
+- None declared. The ID Generator is a leaf service — it has no upstream OpenG2P dependencies.
 
-**Helm dependencies**:
-- `openg2p/common` (v2.30.0) — shared label/name templates used across the OpenG2P chart ecosystem.
-- `openg2p/postgres-init` — runs a pre-install job to create the database and user; deployed with `resource-policy: keep` so the database survives a Helm uninstall.
+**External**:
+- PostgreSQL — sole data store; connection required at startup (init container blocks until reachable)
+- Istio service mesh — ingress and inter-service routing via VirtualService; no Istio means no external reachability in the reference deployment
+- `openg2p-helm/common` chart (v2.30.0) — shared Helm helpers for labels, images, affinity
+- `openg2p-helm/postgres-init` — optional job to provision the database user and schema before first run
+
+**Runtime**: Python 3.13, FastAPI ≥0.115, Uvicorn, SQLAlchemy async ≥2.0, asyncpg ≥0.29.
 
 ## Cross-layer flows
 
-- ID issuance from a consuming service (e.g., farmer registry calling `POST /{id_type}/id` during beneficiary registration) — no flow page exists yet.
+- Beneficiary/registrant onboarding — when a registry creates a new registrant record, it calls this service to obtain a program-scoped functional ID before persisting the record — no flow page exists yet.
+- Bulk registration import — batch ingest pipelines may call `POST /ids` with `count` equal to the import batch size to pre-allocate IDs in a single all-or-nothing call — no flow page exists yet.
 
 ## Deployment shape
 
-Single Kubernetes Deployment with a ClusterIP Service. Default replica count is 1; HPA is available (off by default, configurable up to 5 replicas on CPU/memory thresholds). Application config (ID types, filter rules, pool thresholds) is rendered into a ConfigMap and mounted as `/app/config/config.yaml`. PostgreSQL credentials are injected as environment variables from a Kubernetes Secret.
+Single-container deployment managed by the `openg2p-id-generator` Helm chart. Standard Kubernetes primitives: Deployment, Service (ClusterIP), HPA (optional, CPU/memory triggers, default 1–5 replicas), Istio Gateway + VirtualService for external access.
 
-Istio VirtualService is enabled by default, routing `/v1/idgenerator/` via the `internal` gateway. The health check start period is set to 120 seconds to allow time for initial pool fill on first startup before the pod is considered ready.
+The application configuration (ID types, filter rules, pool parameters) is rendered into a Kubernetes ConfigMap and mounted read-only at `/app/config/config.yaml`. Changing ID types or pool parameters requires a ConfigMap update and pod restart — there is no live reload.
 
-The Docker image is built in two stages (builder/runtime) from `python:3.13-slim`. Build-time metadata (`GIT_COMMIT`, `BUILD_TIME`) is baked into environment variables at image build time and surfaced by the `/version` endpoint.
+The DB password is consumed from a Kubernetes Secret (never baked into the image). The Docker image enforces a non-root user (uid/gid 1000). The multi-stage build produces a minimal wheel-based image from Python 3.13-slim.
 
-Point at: `raw/repos/id-generator/charts/openg2p-id-generator/` for Helm values and templates.
+Health, liveness, and readiness probes all hit `GET /v1/idgenerator/health`. Startup probe allows up to 300 seconds (30 × 10s) for cold start including DB connection and initial pool check.
+
+Helm install and configuration reference: `https://docs.openg2p.org/platform/platform-services/id-generator/deployment`
 
 ## Where to read deeper
 
-- [`raw/repos/id-generator/docs/openapi.json`](https://github.com/OpenG2P/id-generator/blob/develop/docs/openapi.json) — machine-readable spec; all endpoint schemas and response envelopes.
-- [`raw/repos/id-generator/docs/api.md`](https://github.com/OpenG2P/id-generator/blob/develop/docs/api.md) — API reference with error codes (IDG-001 through IDG-006) and HTTP status semantics.
-- [`raw/repos/id-generator/docs/technical-architecture.md`](https://github.com/OpenG2P/id-generator/blob/develop/docs/technical-architecture.md) — concurrency design (`SELECT FOR UPDATE SKIP LOCKED`), table-per-ID-type rationale, pool replenishment algorithm, and project structure.
-- [`raw/repos/id-generator/docs/functional-specs.md`](https://github.com/OpenG2P/id-generator/blob/develop/docs/functional-specs.md) — ID generation filter rules, estimated ID space by length, ID type config lifecycle (add/remove), and pool management parameters.
-- [`raw/repos/id-generator/charts/openg2p-id-generator/templates/id-generator/configmap.yaml`](https://github.com/OpenG2P/id-generator/blob/develop/charts/openg2p-id-generator/templates/id-generator/configmap.yaml) — canonical mapping between Helm values and the YAML config the service reads.
-- [`raw/repos/id-generator/Dockerfile`](https://github.com/OpenG2P/id-generator/blob/develop/Dockerfile) — multi-stage build, runtime environment variables, health check configuration.
+- [`raw/repos/id-generator/docs/openapi.json`](https://github.com/OpenG2P/id-generator/blob/develop/docs/openapi.json) — full operation specs including path patterns and response schemas
+- [`raw/repos/id-generator/charts/openg2p-id-generator/values.yaml`](https://github.com/OpenG2P/id-generator/blob/develop/charts/openg2p-id-generator/values.yaml) — canonical config surface: all tunable knobs with defaults and inline comments
+- [`raw/repos/id-generator/charts/openg2p-id-generator/templates/id-generator/configmap.yaml`](https://github.com/OpenG2P/id-generator/blob/develop/charts/openg2p-id-generator/templates/id-generator/configmap.yaml) — the config schema rendered into the container; shows every filter rule and pool parameter name
+- [`raw/repos/id-generator/Dockerfile`](https://github.com/OpenG2P/id-generator/blob/develop/Dockerfile) — build and runtime environment; env var defaults; health check command
+- [`raw/repos/id-generator/pyproject.toml`](https://github.com/OpenG2P/id-generator/blob/develop/pyproject.toml) — Python dependency versions

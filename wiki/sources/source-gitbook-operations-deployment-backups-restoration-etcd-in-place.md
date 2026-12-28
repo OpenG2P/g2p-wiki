@@ -1,64 +1,70 @@
 ---
-title: Etcd In-Place Restore (Operations)
+title: Etcd In-Place Restore (OpenG2P Operations)
 type: source
 slug: source-gitbook-operations-deployment-backups-restoration-etcd-in-place
 sources:
   - gitbook/operations/deployment/backups/restoration/etcd-in-place.md
 related: []
 tags:
+  - operations
   - backup
   - restore
   - etcd
   - rke2
   - kubernetes
   - disaster-recovery
-  - operations
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 51334d4427ace8a3fec7a3644651f7ca315b70325f51b034011d60fc272e9b9f
+source_hash: d499a3e5c4514bae329f2454bae193e791cef7772fb3fece89221fbccc6bb189
 source_urls:
-  - https://docs.openg2p.org/operations/deployment/infrastructure-setup/backups/restoration/etcd-in-place
+  - >-
+    https://docs.openg2p.org/operations/deployment/infrastructure-setup/backups/restoration/etcd-in-place
 ---
 ## Origin
 
-GitBook page at `gitbook/operations/deployment/backups/restoration/etcd-in-place.md`, part of the OpenG2P operations / deployment / backups / restoration section.
+GitBook page at `gitbook/operations/deployment/backups/restoration/etcd-in-place.md` — part of the OpenG2P operations documentation covering backup and restoration procedures.
 
 ## Summary
 
-This source documents the procedure for restoring etcd in-place on an existing compute node using an RKE2 snapshot. It applies when the compute node's disk and OS are intact but etcd is corrupted or the control plane is in an unrecoverable bad state. The restore is a full cluster reset: everything created after the snapshot — Helm releases, runtime-issued certs, user-created CRs — is lost, requiring a planned maintenance window. The procedure uses the `openg2p-backup.sh` orchestrator script to stage the snapshot, optionally restores RKE2 filesystem state (`tls/`, `cred/`, `token`), performs the RKE2 cluster reset, and ends with verification and post-restore reconciliation of Postgres, NFS data, and any post-snapshot Kubernetes resources.
+This page describes how to perform an in-place etcd restore on an existing RKE2 compute node using a previously taken snapshot. It is explicitly framed as a cluster reset operation, meaning the entire Kubernetes control plane rolls back to the snapshot moment, discarding all Helm releases, certs, and CRs created after the snapshot. The procedure applies when the compute node's disk and OS are intact but etcd is corrupted or the control plane is in an unrecoverable state. It contrasts with the full-rebuild path, which is used when the compute node itself is destroyed or unreachable. The guide covers staging the snapshot, optionally restoring RKE2 filesystem state (TLS/creds), performing the cluster reset via `rke2 server --cluster-reset`, and post-restore reconciliation of Postgres, NFS data, and missing Kubernetes resources.
 
 ## Key claims
 
-- This procedure is explicitly a **cluster reset operation** that rolls back the entire Kubernetes control plane to the moment of the chosen snapshot.
-- The prerequisite is that the compute node's disk is intact and the OS boots; if the compute node is destroyed or unreachable, the full-rebuild procedure must be used instead.
-- `./openg2p-backup.sh restore --component etcd --target latest` stages the snapshot to `/tmp/openg2p-etcd-restore/` on the compute node but does **not** apply it; it also prints the cluster-reset commands to run next.
-- The `--component configs` sub-targets `rke2-tls`, `rke2-cred`, and `rke2-token` restore RKE2 filesystem state; existing trees are moved to `*.precrash` backups, and `rke2-server` must **not** be restarted between this step and the cluster reset.
-- `rke2 server --cluster-reset --cluster-reset-restore-path=<snapshot>` is a one-shot operation: it resets etcd and exits without starting the server; `systemctl start rke2-server` is the subsequent step.
-- Postgres and NFS data are not touched by the etcd restore; they remain in their current state, which may be ahead of the snapshot point.
-- PVCs created post-snapshot will not exist in the restored cluster, but their NFS UUID directories remain on disk as orphans; reconciliation requires either recreating the PVC or accepting data loss.
-- Restore will not work if: the snapshot is corrupted, the snapshot was taken on a different RKE2 minor version, or the compute node IP/hostname has changed since the snapshot (node identity is baked into etcd).
-- The backup orchestrator SSH path (`Host openg2p-compute` / `openg2p-backup-orch`) is auto-rewired after a disaster-recovery rebuild via `install --force`, so the destination IP does not need manual updating.
+- Etcd in-place restore is a **cluster reset operation** that rolls back the entire Kubernetes control plane; resources created after the snapshot are permanently lost.
+- Use in-place restore when the compute node's OS boots and disk is intact, but etcd is corrupted or the control plane is in a bad state (failed upgrade, accidental deletion of critical resources).
+- The `openg2p-backup.sh restore --component etcd` command stages the snapshot to `/tmp/openg2p-etcd-restore/` on the compute node but does not apply it; the operator must run the `rke2 server --cluster-reset` command manually.
+- RKE2 filesystem state (`tls/`, `cred/`, `rke2-token`) only needs to be restored if the compute node had a partial wipe or the directory contents don't match the era of the target snapshot; in most cases these directories are stable across snapshots.
+- After the cluster reset, `rke2 server --cluster-reset` is a one-shot operation that exits when done; normal service start follows with `systemctl start rke2-server`.
+- Postgres (on storage, not compute) and NFS data are **not** touched by the etcd restore; PVCs created post-snapshot won't exist in the restored cluster but their NFS data remains as orphans.
+- The restore will not work if: the snapshot is corrupted, the snapshot was taken on a different RKE2 minor version, or the compute node IP/hostname has changed since the snapshot (etcd has node identity baked in — in that case, full rebuild is required).
+- The `openg2p-backup.sh` orchestrator automatically rewires the destination IP after a DR rebuild via the `compute_private_ip` config value.
 
 ## Terminology introduced
 
-- **Etcd in-place restore** — restoring the Kubernetes control plane from an RKE2 etcd snapshot onto the same (surviving) compute node, without reprovisioning the node.
-- **Cluster reset** (`--cluster-reset`) — RKE2's one-shot mode that rewrites etcd state from a snapshot file and exits; distinct from a normal server start.
-- **`*.precrash`** — naming convention used by the orchestrator when backing up existing RKE2 `tls/` and `cred/` directories before overwriting them during a restore.
-- **`openg2p-backup.sh`** — the OpenG2P backup/restore orchestrator script; wraps restic and RKE2 operations with a unified `--component` / `--target` interface.
-- **FS state** — the RKE2 filesystem directories (`/var/lib/rancher/rke2/server/tls/`, `cred/`, `token`) that must match the era of the etcd snapshot for a successful restore.
+- **Cluster reset operation** — an etcd restore that rolls back the entire Kubernetes control plane state to a snapshot point in time.
+- `--cluster-reset` — RKE2 CLI flag that triggers a one-shot etcd reset from a snapshot file and then exits; not a persistent server mode.
+- `--cluster-reset-restore-path` — RKE2 CLI argument specifying the filesystem path to the etcd snapshot to restore from.
+- `openg2p-backup.sh` — the OpenG2P backup orchestration script used for both creating and restoring backups across components.
+- `backup-config.yaml` — the configuration file consumed by the backup orchestrator specifying compute IPs, backup hosts, and component settings.
+- `etcd_verify` — an implied verification step (mentioned as catching corrupted snapshots) that is part of the backup/restore workflow.
+- `*.precrash` — the naming convention for pre-restore backups of existing RKE2 TLS/cred directories on the compute node.
 
 ## Cross-references
 
-- Full rebuild procedure (`full-rebuild.md`) — referenced as the alternative when the compute node is destroyed or unreachable, and as a source for rancher-backup targeted namespace restores post-etcd-restore.
-- `openg2p-backup.sh` with `backup-config.yaml` — the orchestrator script used throughout.
-- RKE2 upstream documentation on snapshot restore and cluster reset.
-- Rancher (`cattle-system` namespace) — used as a verification indicator post-restore.
-- Postgres and NFS storage — explicitly called out as unaffected by this procedure.
+- Full rebuild procedure (`full-rebuild.md`) — the alternative restore path when the compute node is destroyed or unreachable.
+- RKE2 (Rancher Kubernetes Engine 2) — the Kubernetes distribution used by OpenG2P deployments.
+- Rancher — the Kubernetes management platform (`cattle-system` namespace) whose pod health is used as a verification signal post-restore.
+- NFS — the network filesystem used for persistent volume data storage in the OpenG2P deployment.
+- Postgres — the relational database, stored on the storage layer (not compute), unaffected by etcd restore.
+- Restic — implied by the `restic.pass` passphrase reference; used as the underlying backup tool for `cred/` and `tls/` directories.
+- Helmfile — referenced as the tool for re-running Helm releases lost after restore.
+- Rancher Backup — referenced as a targeted restore mechanism for specific namespaces.
 
 ## Notes for synthesis
 
-- The document explicitly separates "FS state restore" (tls/cred/token) as a conditional step, which is a non-obvious subtlety — synthesis passes covering backup/restore should capture this conditional dependency.
-- The instruction not to restart `rke2-server` between FS restore and cluster reset is a critical sequencing constraint worth surfacing in any procedural summary.
-- The "when this won't work" section lists version-mismatch and node-identity-change as hard blockers; these are constraints that entity or playbook pages covering DR scenarios should reference.
-- The `restic.pass` passphrase is mentioned as needed for `cred/` and `tls/` restores but not explained further — the source for passphrase management is likely elsewhere in the backups documentation.
+- The page assumes a single-node RKE2 control plane (one compute node); multi-node etcd cluster scenarios are not covered.
+- The `openg2p-backup.sh` script and `backup-config.yaml` are referenced throughout but not defined in this document — their full interface and configuration schema are documented elsewhere.
+- The relationship between this in-place restore and the broader backup system (snapshot scheduling, verification, storage on the backup host) is implied but not fully described here.
+- The page warns about RKE2 minor version mismatch as a failure condition but does not describe how to check or match versions before proceeding.
+- Post-restore NFS orphan reconciliation is described at a high level but the specific tooling or commands to identify and re-link orphan NFS UUID directories are not provided.

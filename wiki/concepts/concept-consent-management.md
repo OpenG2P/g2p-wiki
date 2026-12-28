@@ -1,5 +1,5 @@
 ---
-title: Consent Management — PDP/PEP Architecture
+title: Consent Management — Concept
 type: concept
 slug: concept-consent-management
 sources:
@@ -9,40 +9,30 @@ sources:
   - >-
     raw/repos/consent-manager/backend/src/openg2p_consent_manager/controllers/lifecycle_controller.py
   - >-
-    raw/repos/consent-manager/backend/src/openg2p_consent_manager/controllers/__init__.py
-  - >-
     raw/repos/consent-manager/backend/src/openg2p_consent_manager/controllers/partner_portal_controller.py
   - >-
     raw/repos/consent-manager/backend/src/openg2p_consent_manager/controllers/staff_consent_controller.py
   - >-
     raw/repos/consent-manager/backend/src/openg2p_consent_manager/controllers/subject_controller.py
-  - raw/repos/commons/README.md
   - >-
-    raw/repos/commons/charts/openg2p-commons-base/files/novu/email/change-request-approved.html
+    raw/repos/consent-manager/backend/src/openg2p_consent_manager/controllers/wellknown_controller.py
   - >-
-    raw/repos/commons/charts/openg2p-commons-base/files/novu/email/change-request-created.html
-  - >-
-    raw/repos/commons/charts/openg2p-commons-base/files/novu/email/change-request-rejected.html
+    raw/repos/consent-manager/backend/src/openg2p_consent_manager/controllers/decisions_controller.py
 related:
   - entity-consent-manager
   - concept-openg2p-modules
   - concept-openg2p-security
-  - concept-approval-workflow
-  - entity-farmer-registry
-  - entity-disability-registry
-  - entity-crop-sown-registry
-  - entity-agents-registry
+  - concept-openg2p-platform
 tags:
   - consent
+  - gdpr
   - pdp
   - pep
   - data-sharing
-  - gdpr
-  - partner-management
-  - privacy
+  - jws
   - openagristack
-created: 2026-12-25T00:00:00.000Z
-updated: 2026-12-25T00:00:00.000Z
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
 source_urls:
   - >-
@@ -52,93 +42,58 @@ source_urls:
   - >-
     https://github.com/OpenG2P/consent-manager/blob/727bbbc29f6a561da26576fb45db5dd6db24a6cb/backend/src/openg2p_consent_manager/controllers/lifecycle_controller.py
   - >-
-    https://github.com/OpenG2P/consent-manager/blob/727bbbc29f6a561da26576fb45db5dd6db24a6cb/backend/src/openg2p_consent_manager/controllers/__init__.py
-  - >-
     https://github.com/OpenG2P/consent-manager/blob/727bbbc29f6a561da26576fb45db5dd6db24a6cb/backend/src/openg2p_consent_manager/controllers/partner_portal_controller.py
   - >-
     https://github.com/OpenG2P/consent-manager/blob/727bbbc29f6a561da26576fb45db5dd6db24a6cb/backend/src/openg2p_consent_manager/controllers/staff_consent_controller.py
   - >-
     https://github.com/OpenG2P/consent-manager/blob/727bbbc29f6a561da26576fb45db5dd6db24a6cb/backend/src/openg2p_consent_manager/controllers/subject_controller.py
   - >-
-    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/README.md
+    https://github.com/OpenG2P/consent-manager/blob/727bbbc29f6a561da26576fb45db5dd6db24a6cb/backend/src/openg2p_consent_manager/controllers/wellknown_controller.py
   - >-
-    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/change-request-approved.html
-  - >-
-    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/change-request-created.html
-  - >-
-    https://github.com/OpenG2P/commons/blob/13238efb5c91b52b7152af62109b440c5f2f773d/charts/openg2p-commons-base/files/novu/email/change-request-rejected.html
-cross_input_hash: 50a627e5768c3bf765c91e3a5b2cd14dfe9fe376335089225833998ecd24a6eb
+    https://github.com/OpenG2P/consent-manager/blob/727bbbc29f6a561da26576fb45db5dd6db24a6cb/backend/src/openg2p_consent_manager/controllers/decisions_controller.py
+cross_input_hash: bd19de396765923143f249919d25a770aaf0917da7bd76f5984934951e58cb39
 ---
 ## Definition
 
-The **Consent Manager (CM)** is OpenG2P's Policy Decision Point (PDP) for outbound data sharing from registries. It holds subject consent, enforces partner access policies sourced from Partner Management, and returns effective data scopes to calling registries (the Policy Enforcement Points / PEPs). The core interaction pattern is: a registry receives a partner data request → the registry forwards it to the CM's `/validate` endpoint → the CM evaluates consent and policy → the CM returns a permit or deny with reason code and effective scopes → the registry enforces the decision before releasing any data. The CM owns no partner records — partner identity, keys, and policies live exclusively in Partner Management (PM).
+Consent Management in OpenG2P is the mechanism by which a subject's (beneficiary's) permission is obtained, stored, enforced, and audited before any external partner receives data from a registry. The Consent Manager (CM) acts as the Policy Decision Point (PDP); registries are Policy Enforcement Points (PEPs) that call the CM's `POST /consent/v1/validate` endpoint before releasing data. The CM evaluates the partner-signed consent JWS or stored consent against the partner's access policy in Partner Management, intersects effective data scopes, records a decision, and returns permit or deny with reason code. Consent artefacts are cryptographically signed (JWS); subjects can self-revoke via GDPR data-subject endpoints; staff can initiate revocations. The design aligns with GDPR, Kantara Consent Receipt v1.1, ISO/IEC 29184/27560, DEPA/Account Aggregator, and DCI standards.
 
 ## Where it appears
 
-**The enforcement path (hot path):**
+**Service implementation:**
+- [[entity-consent-manager]] — ~30 routes across 8 controllers across three distinct trust realms (partner, staff, subject); JWS-signed artefacts; JWKS endpoint; assisted consent scenarios (evidence-based and in-session via eSignet); Partner Consent Portal; staff approval inbox; GDPR subject self-service. API details in controller `__init__.py` files; no OpenAPI spec file was present in the ingested structural files.
 
-Registries call `POST /consent/v1/validate` before releasing data. This endpoint handles multiple consent presentation modes:
+**Documentation:**
+- [[source-gitbook-consent-management-readme]] — CM as PDP overview; Partner Management (PM) owns partners and keys; CM reads PM at validation time.
+- [[source-gitbook-consent-management-design-architecture]] — PDP/PEP split; `/validate` as the enforcement hot path; registry as PEP calling CM as PDP.
+- [[source-gitbook-consent-management-design-verification-and-enforcement]] — `POST /consent/v1/validate` semantics; five decision modes (JWS consent, stored consent by ID, subject-based lookup, exchange/token mode, caller-terms mode).
+- [[source-gitbook-consent-management-design-consent-lifecycle]] — two consent origination paths: Partner Consent Portal (assisted, in-person) and origination API (subject self-serves via OIDC). Revocation and expiry mechanisms shared by all consents.
+- [[source-gitbook-consent-management-design-data-model]] — five core stored entities: `ConsentArtefact`, `AuthContext`, `ConsentReceipt`, `AssistedConsentRequest`, `Evidence`.
+- [[source-gitbook-consent-management-design-security-and-trust]] — three keyholders: partners (keys in Partner Management), CM itself (.p12 PKCS#12 keystore), OIDC Provider.
+- [[source-gitbook-consent-management-design-standards-and-best-practices]] — GDPR, Kantara, DEPA/Account Aggregator, DCI alignment.
+- [[source-gitbook-consent-management-partner-integration-guide]] — partner calls the registry (the PEP), not the CM directly.
+- [[source-gitbook-consent-management-partner-portal]] — Partner Consent Portal at `https://partner-consent-portal.<baseDomain>`; partner staff collect, track, and download proof of subject consents.
+- [[source-gitbook-consent-management-api-verification-api]] — Verification API (the hot path); cluster-internal, no Keycloak auth (network-layer security via Istio mTLS).
 
-| Mode | What the partner presents |
-|---|---|
-| JWS consent | Partner-signed consent JWS; CM validates key (from PM) and consent terms |
-| Stored consent by ID | A consent artefact ID; CM looks up stored consent |
-| Subject-based lookup | Subject identity; CM finds active consent for that subject and partner |
-| Agri Stack exchange mode | CM issues a short-lived consent token; subsequent registry calls use the token |
-| Caller-terms mode | The calling composite sets the purpose and scope ceiling rather than reading PM policy |
-
-The `/validate` endpoint's inline docstring in `verification_controller.py` is noted as the normative specification — the most semantically dense endpoint in the CM codebase. See [[source-gitbook-consent-management-design-verification-and-enforcement]] and [[source-gitbook-consent-management-api-verification-api]].
-
-**Consent origination paths:**
-
-Two origination paths exist:
-
-1. **Partner Consent Portal** (assisted, in-person): A partner staff member initiates consent on behalf of a subject via the web app at `partner-consent-portal.<baseDomain>`. Two scenarios:
-   - *Evidence-based*: Partner uploads a signed consent form; staff approvers review and approve.
-   - *In-session confirmation*: Subject authenticates via eSignet and immediately approves consent; no staff review step needed. ([[source-gitbook-consent-management-partner-portal]])
-
-2. **Lifecycle API** (programmatic): Direct consent creation, subject OIDC authentication, approval, denial, and revocation. Used for service-to-service and staff-portal-backend integration. ([[source-gitbook-consent-management-api-consent-lifecycle-api]])
-
-**Subject self-service (`/consent/v1/my`):**
-
-GDPR data-subject rights: list own consents, get one, download a receipt, self-revoke. Caller is authenticated as the subject (403 on mismatch). **Disabled by default** in Helm chart; must be explicitly enabled at deployment time. ([[source-gitbook-consent-management-api-subject-api]])
-
-**Citizen notification events (from [[entity-commons]] email templates):**
-
-Commons-base bundles 5 Novu email templates for citizen-facing workflows provisioned at infrastructure time:
-- `change-request-created` — notifies subject when a change request is submitted
-- `change-request-approved` — notifies subject of approval
-- `change-request-rejected` — notifies subject of rejection
-- `intake-form-submission-created` — notifies on intake form submission
-- `intake-form-submission-approved` — notifies on intake form approval
-
-**Registry integration (PEP side):**
-
-Registries that enable consent (Farmer, Disability, Crop Sown by default; Agents explicitly disabled) integrate at the DCI partner search endpoint (`POST /dci/registry/sync/search`). The registry forwards the request to the CM; the CM returns permit or deny; the registry enforces it. Consent enforcement and partner signature validation are independent flags — Agents Registry disables consent but keeps signature validation on. ([[source-gitbook-consent-management-design-registry-integration]])
-
-**OpenAgriStack multi-department consent:**
-
-In the OpenAgriStack Exchange architecture, a partner obtains consent at the Exchange layer (the Exchange's own CM). But each department registry still enforces consent at its own boundary through its own CM. The Exchange CM issues a consent token that the Composite forwards to each department registry's CM, which validates the token against its own JWKS rather than re-requiring full partner authentication. ([[source-gitbook-consent-management-design-exchange-consent-tokens]], [[source-gitbook-open-agri-stack-architecture-consent]])
-
-**Standards alignment:**
-
-The CM design is explicitly measured against: Kantara Consent Receipt v1.1 / ISO/IEC 29184 & 27560, GDPR, DEPA / Account Aggregator, and DCI + OAuth2 / OIDC. See [[source-gitbook-consent-management-design-standards-and-best-practices]].
+**Integration points:**
+- [[entity-agents-registry]] — explicitly disables consent enforcement (`consentEnforcement: false`). Agent records are institutional, not user-consented. Partner signature validation is kept on.
+- [[source-gitbook-open-agri-stack-architecture-consent]] — in OpenAgriStack, a single consent at the Exchange layer covers a purpose and carries grants per registry; the Exchange issues consent tokens so department CMs are not called on every request.
+- [[source-gitbook-consent-management-design-exchange-consent-tokens]] — Exchange Consent Token pattern for multi-department deployments (OpenAgriStack).
+- [[source-gitbook-consent-management-design-registry-integration]] — how a registry (PEP) integrates; the DCI partner search endpoint carries the consent material; the registry forwards to CM's `/validate` and enforces the returned scope.
 
 ## Variants and decisions
 
-**CM owns no partner records**: Partner Management is the sole source of truth for partner identity and signing keys. Updating a partner's key in PM immediately applies to all CM `/validate` decisions without touching the CM.
+**Three `/validate` modes**: (1) Partner presents a JWS-signed consent artefact — CM verifies signature against keys in PM, checks validity, returns effective scopes. (2) Partner provides a consent ID — CM looks up the stored artefact and applies the same checks. (3) Exchange/token mode — CM issues a short-lived consent token; subsequent calls present the token instead of the full artefact. A fourth mode (`caller-terms`) lets a composite service set the purpose and scope ceiling rather than reading PM policy.
 
-**Public JWKS endpoint**: `GET /.well-known/jwks.json` lets any party verify CM-issued consent tokens without calling the CM. This enables partner systems to perform offline token verification and decouples partner verification from CM availability.
+**Two assisted consent paths**: (a) Evidence-based — partner uploads a scanned signed form; staff approves via the approval inbox (manual review step required before consent is active). (b) In-session — subject authenticates via eSignet in real time; CM immediately issues artefact (no staff approval needed).
 
-**Effective scopes are the intersection of three ceilings**: what the partner's PM policy permits, what the subject consented to, and (in caller-terms mode) what the calling composite specified. No single party can expand beyond its authorised ceiling.
+**Consent enforcement optional per registry**: Any registry whose subjects are staff or whose data is institutional (not personal) can disable consent enforcement entirely while keeping partner signature validation. This is the choice made in [[entity-agents-registry]].
 
-**Consent is not enforced by Agents Registry by design**: Agents are institutional records managed by program staff, not user-consented data shared with external partners. Partner signature validation remains on to authenticate inbound data sources. This is a documented design decision in [[entity-agents-registry]], not a misconfiguration.
+**CM owns no partner records**: Partner keys and access policies are entirely in Partner Management (PM). The CM reads PM at validation time — separation of concerns, but it creates a runtime dependency on PM availability.
 
-**Deployment**: The CM is a single image serving up to three API audiences from different ingress paths. The beneficiary (Subject) API is off by default; the staff and partner APIs are on by default. See [[source-gitbook-consent-management-deployment-readme]].
+**JWKS endpoint public**: `GET /.well-known/jwks.json` is public so any party can verify CM-issued consent tokens and receipts without trusting the network or calling the CM. This is a deliberate trust architecture choice.
 
 ## Related concepts
 
-- [[entity-consent-manager]] — the full entity page with data model and state machine
-- [[concept-openg2p-security]] — CM is a core data-sharing security control
-- [[concept-approval-workflow]] — AWE gates record changes; CM gates data sharing — the two trust controls that bracket registry operations
-- [[concept-openg2p-modules]] — which registries enable consent enforcement
+- [[entity-consent-manager]]
+- [[concept-openg2p-modules]]
+- [[concept-openg2p-security]]

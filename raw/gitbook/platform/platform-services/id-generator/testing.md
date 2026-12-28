@@ -8,16 +8,17 @@ description: >-
 
 ## Approach
 
-All tests are **API-level integration tests** executed against a running instance of the ID Generator service. The service can be local (`http://localhost:8000`) or a remote deployment.
+Most tests are **API-level integration tests** executed against a running instance of the ID Generator service. The service can be local (`http://localhost:8000`) or a remote deployment.
 
-No unit tests or mocking — the tests exercise the real service end-to-end through its HTTP API.
+These exercise the real service end-to-end through its HTTP API, without mocking. A small set of **unit tests** covers exhaustion detection and configuration, and needs no running service.
 
 ## Test categories
 
-Tests are organized into 5 categories, executed in order:
+Tests are organized into 6 categories, which run in this order:
 
 | Phase | Category       | Marker          | Description                                                |
 | ----- | -------------- | --------------- | ---------------------------------------------------------- |
+| 0     | Unit           | `unit`          | Exhaustion detection and configuration; no running service |
 | 1     | API Contract   | `api_contract`  | Response envelope, HTTP status codes, error codes, OpenAPI |
 | 2     | Filters        | `filters`       | Validate API correctly accepts/rejects IDs per filter rules|
 | 3     | Exhaustive     | `exhaustive`    | Drain all IDs from small ID types, verify uniqueness       |
@@ -26,7 +27,7 @@ Tests are organized into 5 categories, executed in order:
 
 ## Test cases
 
-A complete, human-readable list of all test cases is maintained in [`tests/test_cases.yaml`](https://github.com/OpenG2P/id-generator/blob/main/tests/test_cases.yaml). Each entry includes the test ID, name, category, file, and description. This file serves as a reviewable inventory of what is tested.
+For all 59 tests and what each one checks, see [Test Cases](test-cases.md).
 
 ## Running tests
 
@@ -41,29 +42,44 @@ pip install -r requirements-test.txt
 ```bash
 cd tests
 
-# Fast tests — API contract + filters (~2 seconds)
-pytest -m "api_contract or filters" --base-url=http://localhost:8000 -v
+# Fast tests (~2 seconds). FLT-015 needs the exhaustive tests, so it is left out
+pytest -m "(api_contract or filters) and not slow" --base-url=http://localhost:8000 -v
 
-# All tests in order
-pytest --base-url=http://localhost:8000 -v
-
-# With HTML report
+# All tests, with an HTML report
 pytest --base-url=http://localhost:8000 --html=report.html --self-contained-html -v
 
 # Against a remote service
-pytest --base-url=https://idgen.staging.example.com -v
+pytest -m "(api_contract or filters) and not slow" --base-url=https://idgen.staging.example.com -v
 
 # Individual categories
+pytest -m unit -v
 pytest -m api_contract --base-url=http://localhost:8000 -v
-pytest -m filters --base-url=http://localhost:8000 -v
+pytest -m "filters and not slow" --base-url=http://localhost:8000 -v
 pytest -m performance --base-url=http://localhost:8000 -v
-pytest -m exhaustive --base-url=http://localhost:8000 -v
-pytest -m exhaustion --base-url=http://localhost:8000 -v
+
+# Exhaustion tests need the exhaustive tests to run first, so run both together
+pytest -m "exhaustive or exhaustion" --base-url=http://localhost:8000 -v
+
+# One test
+pytest -k test_version_endpoint --base-url=http://localhost:8000 -v
 ```
 
-{% hint style="warning" %}
-**Exhaustive tests** drain all IDs from the two smallest-ID-length types. After running them, those ID types are fully consumed. Drop their tables and restart the service to re-run.
+Run all commands from the `tests/` folder. Instead of `--base-url`, you can set the `IDGEN_BASE_URL` environment variable. The default is `http://localhost:8000`.
+
+{% hint style="info" %}
+The `pytest-order` package puts the tests in the right order. If you installed the test requirements before it was added, install them again.
 {% endhint %}
+
+{% hint style="warning" %}
+**Exhaustive tests** drain all IDs from the two smallest-ID-length types. After running them, those ID types are fully consumed. Never run them against ID types that are in real use.
+{% endhint %}
+
+To run the exhaustive tests again, stop the service, drop the tables of those two ID types and start the service:
+
+```bash
+psql -h localhost -U postgres -d idgenerator \
+  -c "DROP TABLE IF EXISTS id_pool_farmer, id_pool_household;"
+```
 
 ## Test auto-discovery
 
@@ -75,6 +91,33 @@ The test framework:
 2. Sorts ID types by `id_length`
 3. Uses the two smallest for exhaustive/exhaustion tests
 4. Uses the largest for performance tests
+
+The service must therefore have at least three ID types: two with short IDs and one with long IDs. For quick exhaustive tests, use 5 digits, which gives 3,723 IDs per type:
+
+```yaml
+id_types:
+  farmer:
+    id_length: 5
+  household:
+    id_length: 5
+  test_perf_id:
+    id_length: 12
+```
+
+## Skipped tests
+
+| Test             | When it is skipped                                              |
+| ---------------- | --------------------------------------------------------------- |
+| FLT-010, FLT-011 | The longest ID type has fewer than 11 digits                    |
+| FLT-012          | Always, because the tests do not configure restricted numbers   |
+
+## Independent checks
+
+`tests/helpers/` contains a second implementation of the checksum and all 10 filters, separate from the service code. The filter tests use it to build valid and invalid IDs, so a mistake in the service's own filters is not repeated in the tests.
+
+## Adding tests
+
+All tests share one HTTP client and one event loop. Mark new asynchronous API tests with `@pytest.mark.asyncio(loop_scope="session")`, otherwise they fail with "event loop is closed". Add each new test to [Test Cases](test-cases.md).
 
 ## HTML report
 
@@ -94,5 +137,5 @@ The test report includes:
 | HTTP Client       | httpx (async)     | BSD-3-Clause |
 | Async support     | pytest-asyncio    | Apache 2.0   |
 | Reporting         | pytest-html       | MPL 2.0      |
-| Test ordering     | pytest-ordering   | MIT          |
+| Test ordering     | pytest-order      | MIT          |
 | Report metadata   | pytest-metadata   | MPL 2.0      |

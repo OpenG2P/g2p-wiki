@@ -1,5 +1,5 @@
 ---
-title: Registry Extensions — Concepts Overview (README)
+title: Registry Extensions — Developer Zone Overview
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-building-a-registry-concepts-registry-extensions-readme
@@ -10,55 +10,62 @@ related: []
 tags:
   - registry
   - extensions
+  - developer-zone
   - architecture
-  - developer
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
-confidence: high
-source_hash: 30b210b05245f85ed01d29dc92e394ac1afbcf8f9b418bcc5ef7bad93c82a81f
+  - metadata
+  - ingestion
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
+confidence: medium
+source_hash: d9832c8ce66fb033f5e2efa7fef8067041418f38eedcbd9377c4c4f6a03f7a96
 source_urls:
-  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts/registry-extensions
+  - >-
+    https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts/registry-extensions
 ---
 ## Origin
 
-GitBook page at `products/registry/registry/developer-zone/building-a-registry/concepts/registry-extensions/README.md`, serving as the index and orientation page for the Registry Extensions concept section.
+GitBook documentation page at `gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/registry-extensions/README.md` — the index page for the Registry Extensions section of the OpenG2P Registry developer zone.
 
 ## Summary
 
-This page is the entry point for developers building registry extensions. It maps seven sub-documents covering the full extension surface: the platform and extension model, register types and metadata, the extension contract (required Python classes), the section UI schema, ingestion and outgestion pipelines, Celery background jobs, and the domain service implementer contract. A Mermaid diagram ties these together: domain registers are expressed as both SQL metadata files and Python extension code, packaged into Docker images, delivered via a Helm wrapper, and run as a live registry where metadata drives the staff portal UI and Python drives Celery workers.
+This page serves as a navigational index and conceptual overview for developers building registry extensions. It introduces the key sub-topics a developer must understand before writing extension code: the extensions contract (which classes and methods the platform expects), extension anatomy (folder structure and `meta_data/` conventions), register and register metadata (which tables drive which UI sections), widget reference for UI schema authoring, the ingestion and outgestion pipelines, the score computation framework, and activity register design. A Mermaid flowchart illustrates how the components fit together at build and runtime: domain registers are expressed as Python code and SQL metadata files, both of which feed into Docker images, which are delivered by a Helm wrapper to a running registry. Metadata drives the Staff Portal UI and ingestion rules processed by Celery workers; Python defines columns, validation, enrichers, and score computation logic.
 
 ## Key claims
 
-- The registry platform separates two concerns: **metadata** (SQL in `meta_data/` folders) defines what the UI shows and how external messages map to registers; **Python** (the extension) defines columns, validation, and side effects the metadata layer cannot express.
-- There are seven distinct sub-topics an extension author must understand: platform/extension model, registers and metadata, extension contract, section UI schema, ingestion/outgestion, background jobs, and domain services.
-- The `G2PRegisterDomainService{Mnemonic}` naming convention is the implementer contract for domain services, covering search text, validation, and lifecycle hooks.
-- Deployment follows a Plan → Python extension + SQL metadata → Docker images → Helm wrapper → running registry pipeline with no platform fork required.
-- Register-metadata SQL is aligned across 10 `G2P*` pages in `meta_data/register-metadata/`.
-- Non-register-metadata SQL folders are separately documented in a "Metadata folder reference."
+- Understanding the registry architecture is a prerequisite for writing extension code.
+- The platform loads extensions based on specific classes, methods, and names defined by an **Extensions Contract**.
+- UI rendering is driven by metadata stored in `meta_data/` SQL files, specifically the `register-metadata` table.
+- Ingestion and outgestion pipelines (async, Celery-based) interact with enrichers and score computation logic defined in Python.
+- Extensions are packaged as Docker images and delivered to Kubernetes via Helm wrapper charts — no forking of the core platform is required.
+- Metadata defines **what** the UI shows and **how** external messages map to registers; Python defines **columns**, **validation**, and **side effects** that metadata cannot express.
 
 ## Terminology introduced
 
-- **Registry extension** — a deployable unit (Python + SQL + Docker + Helm) that adds a domain-specific register to the platform without forking the core.
-- **Register** — a typed data store within the registry; register types and hierarchy are defined via SQL metadata.
-- **register-metadata** — SQL tables in `meta_data/register-metadata/` that drive the staff portal UI and ingestion routing.
-- **section UI schema** (`section_ui_schema`) — JSON authored by the extension that defines panels, widgets, and data paths for the staff portal.
-- **enrichers** — Python classes called during the ingestion pipeline to augment incoming data before storage.
-- **score compute** — extension-provided logic for computing a completion or eligibility score on a registrant record.
-- **ID generator** — extension-provided class responsible for generating domain-specific identifiers.
-- **G2PRegisterDomainService{Mnemonic}** — naming convention for the domain service class an extension must implement.
-- **outgestion** — the pipeline for exporting or transforming registry data outward (counterpart to ingestion).
-- **Jinja templates** — used within ingestion/outgestion rules for field mapping.
+- **Extensions Contract** — the specification of which Python classes, methods, and names the platform looks for in a registry extension.
+- **meta_data/** — a folder within an extension containing SQL files that populate register and UI metadata tables.
+- **register-metadata** — the table (populated via SQL metadata) that controls which sections and fields appear in the Staff Portal UI.
+- **Outgestion pipeline** — the pipeline responsible for sending data out of the registry to partners (counterpart to the ingestion pipeline).
+- **Score computation framework** — a pluggable mechanism for adding computed scores to registry records via extension code.
+- **Activity register** — a specialised register type with its own extension contract and design pattern.
+- **Helm wrapper** — a Helm chart that wraps extension Docker images for Kubernetes deployment without forking the core platform.
 
 ## Cross-references
 
-- OpenG2P Registry platform (core vs extension split)
-- Staff portal UI (driven by `section_ui_schema` and register-metadata)
-- Celery workers (beat vs worker distinction for background jobs)
-- Helm charts for registry extension deployment
-- Docker images packaging both Python and SQL artefacts
+- Extensions Contract sub-page (`extensions-contract.md`)
+- Anatomy of an extension page (`anatomy-of-an-extension.md`)
+- Register and Register Metadata (`registry-and-register-metadata/README.md`)
+- Widget Reference (`design/ui-engineering-design/widget-reference.md`)
+- Ingestion pipeline design (`design/ingestion-pipeline.md`)
+- Outgestion pipeline design (`design/outgestion-pipeline.md`)
+- Score computation framework (`design/score-computation-framework.md`)
+- Activity Register Design (`design/activity-register.md`)
+- OpenG2P Registry (Staff Portal)
+- Celery (async task workers)
+- Kubernetes / Helm
 
 ## Notes for synthesis
 
-- This is an index page only; the substantive detail lives in the seven linked sub-documents. The entity or concept page for registry extensions should draw on those sub-documents, not primarily this README.
-- The Mermaid diagram is the clearest single statement of the overall architecture and is worth preserving as a pointer in any entity page covering the extension model.
-- The phrase "without forking the platform" is a meaningful design claim — extensions are delivered as wrappers, not patches.
+- This is an index/overview page; it does not contain implementation detail on its own. The substantive content lives in the linked sub-pages, none of which have been ingested here.
+- The Mermaid diagram is the most informative artifact on this page — it establishes the dependency chain: Plan → Python + SQL → Docker → Helm → Running registry, with SQL feeding UI metadata and ingestion rules, and Python feeding enrichers and Celery workers.
+- The page asserts that extensions do not require forking the platform, which is an important architectural claim worth surfacing in any entity page for the Registry.
+- Confidence is `medium` because this is a navigation page; claims are structural and consistent internally, but cannot be verified against implementation without reading the linked sub-pages.

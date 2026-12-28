@@ -1,5 +1,5 @@
 ---
-title: Phase 2 — Run it in a sandbox (Registry developer zone)
+title: Phase 2 — Run a Registry in a Sandbox
 type: source
 slug: >-
   source-gitbook-products-registry-registry-developer-zone-building-a-registry-run-in-a-sandbox
@@ -11,66 +11,76 @@ tags:
   - registry
   - sandbox
   - deployment
-  - developer-zone
+  - developer-guide
   - helm
   - demo-data
-  - country-pack
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 691839feba6308164e94d7cf178714dd4dc122a4964dc1f2dafb30753b67fc1d
+source_hash: 04b6f1071a8836469f86c6d12c2d2573ff5a867252100b9fa24c4051ec740978
 source_urls:
-  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/run-in-a-sandbox
+  - >-
+    https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/run-in-a-sandbox
 ---
 ## Origin
 
-GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/run-in-a-sandbox.md`, part of the Registry developer zone's "Building a registry" sequence (Phase 2 of 3).
+GitBook page at `gitbook/products/registry/registry/developer-zone/building-a-registry/run-in-a-sandbox.md` — part of the OpenG2P Registry developer zone, documenting Phase 2 of the "Building a Registry" sequence.
 
 ## Summary
 
-This page describes how to install a registry into a throwaway Kubernetes namespace with demo data, dashboards, and maps — explicitly the opposite of a production setup. It walks through seven ordered steps: verifying that commons-services dependencies are running, loading a country pack into Master Data Service (MDS) before install, installing via Rancher UI or Helm CLI, enabling sample and bulk demo data, enabling reporting views and dashboards, reading the sanity-check job logs, and working through a verification checklist. A key operational constraint is that the db-seed job waits for AWE to be healthy, so a failed AWE pod blocks all seed jobs and produces no diagnostic output from the sanity suite.
+This page describes how to install a registry into a throwaway Kubernetes namespace with demo data, dashboards, and maps for testing and demonstration purposes before production. It covers prerequisite checks for commons-services, loading a country pack into Master Data Service (MDS) prior to install, installing the registry via Rancher or Helm CLI, enabling sample and bulk demo data, enabling reporting views and dashboards, running sanity checks, and a final verification checklist. The sandbox is explicitly contrasted with production (Phase 3), and the document emphasises a strict ordering: commons must be healthy, MDS must be loaded, and only then should the registry be installed.
 
 ## Key claims
 
-- A sandbox is defined as a throwaway namespace with demo data — the deliberate opposite of production settings.
-- The registry installs no shared services itself; PostgreSQL, Keycloak, MDS, AWE, Consent Manager, Partner Management, Audit Manager, S3, and optionally Superset all come from commons-services and must be present before install.
-- The db-seed job depends on AWE being healthy; if AWE is down, db-seed blocks until Helm's timeout expires and marks the release failed before the sanity job is ever created.
-- A country pack must be loaded into MDS **before** installing the registry; it provides the administrative hierarchy, datasets (dropdown codelists), and optionally sample individuals.
-- Without an MDS administrative hierarchy, bulk record generation refuses to run and maps break.
-- Without MDS datasets, all coded dropdowns are empty; domain-specific lists (e.g. `agriculture`) are only loaded when the domain is named in the chart's `domains` list.
-- The default fictitious country pack `XKM` has geography and datasets but no sample people; `ETH` has both and uses real geography under CC BY-IGO attribution.
-- Two distinct demo data modes exist: **sample** (a few dozen readable records with approval policies and demo staff users) and **bulk** (tens or hundreds of thousands of synthetic records for dashboard and map volume).
-- Dashboards and maps read **reporting views**, not the registry tables directly; most views are generated at install from the schema, but views that join entities or derive bands must be hand-written.
-- The sanity suite runs on every install and upgrade as smoke checks (APIs up, DCI search served); it creates no data.
-- Multiple registries can share a namespace because the Helm release name scopes Keycloak clients, S3 buckets, and secrets.
+- A sandbox is defined as a throwaway namespace with demo data, used for demonstration and catching mistakes before production — the opposite of what Phase 3 (production) configures.
+- The registry brings none of the shared services; they must come from `commons-services` before the registry is installed.
+- If AWE (the change-request approval service) is unhealthy at install time, the `db-seed` job blocks, Helm's timeout expires, and the release is marked failed before the sanity job is created — leaving no test output to diagnose from.
+- The country pack must be loaded into Master Data **before** installing the registry; without an administrative hierarchy, bulk generation refuses to run and maps break.
+- Without datasets (codelists) in MDS, every coded dropdown is empty; domain-specific lists (e.g. `agriculture` for a Farmer Registry) must be named explicitly under `domains:`.
+- MDS defaults to the fictitious `XKM` pack, which has geography and datasets but no sample people; `ETH` (real Ethiopian geography under CC BY-IGO) has both and must be attributed when boundaries are shown.
+- Without samples in MDS, the registry's own sample loader stops `db-seed` with an error — there is no fallback.
+- Two distinct kinds of demo data exist: **sample** (a few dozen realistic human-readable records, loaded from the country pack's sample people augmented with domain fields) and **bulk** (tens–hundreds of thousands of synthetic records for dashboard volume — only available in registries that ship their own generator, e.g. the National Social Registry, not the Farmer Registry).
+- Dashboards and maps never read register tables directly; they read **reporting views** — one per entity — that carry geography and workflow columns with personal data withheld.
+- The sanity suite runs on every install and upgrade, performs smoke checks (APIs up, DCI search served), and creates no data.
+- The release name scopes Keycloak clients, S3 buckets, and secrets, allowing several registries to share a namespace.
+- The published Helm chart must be used (not the local folder) because CI sets image versions only at publish time.
 
 ## Terminology introduced
 
-- **Sandbox** — a throwaway Kubernetes namespace with demo data, used for showing, exercising, and testing a registry before production.
-- **Country pack** — a directory under `openg2p-data/packs` loaded into Master Data Service, supplying administrative hierarchy, coded datasets, and optionally sample people.
-- **Sample data** — a small set of realistic records (from the country pack's sample people augmented with domain fields) plus demo staff users and approval policies; loaded via `registry.dbSeed.loadSampleData`.
-- **Bulk data** — a large set of synthetic records (tens to hundreds of thousands) generated to give dashboards and maps meaningful volume; controlled by `analytics.bulkSample.enabled`.
-- **Reporting views** — per-entity database views carrying geography and workflow columns with personal data withheld, used exclusively by dashboards and maps.
-- **Sanity suite** — a Kubernetes job (`<release>-sanity`) that runs smoke checks on every install and upgrade; does not create data.
-- **commons-services** — the shared platform services chart from which a registry derives all its infrastructure dependencies.
-- **db-seed job** — a Helm post-install/post-upgrade job that seeds the registry database; blocked by AWE unavailability.
+- **Sandbox** — a throwaway Kubernetes namespace with demo data, used for demonstration and testing prior to production.
+- **Country pack** — a directory under `openg2p-data/packs` containing administrative hierarchy, codelists (datasets for dropdowns), and optionally sample people for a geographic area.
+- **commons-services** — the shared platform services bundle (PostgreSQL, Keycloak, MDS, AWE, etc.) that the registry depends on; must be pre-installed.
+- **Sample data** — a few dozen realistic records loaded from the country pack's sample people, intended to be human-readable in the staff portal; controlled by `registry.dbSeed.loadSampleData`.
+- **Bulk data** — tens or hundreds of thousands of synthetically generated records for populating dashboards and maps with volume; controlled by `analytics.bulkSample.enabled`; only available in registries shipping their own bulk generator.
+- **Reporting views** — database views (one per entity) that carry geography and workflow columns with personal data withheld, used as the data source for dashboards and maps.
+- **db-seed job** — a Kubernetes Job run during install that seeds the registry database with sample data and waits for dependencies such as AWE to be healthy.
+- **Sanity suite** — a Kubernetes Job (`<release>-sanity`) that runs on every install/upgrade to smoke-check that APIs are up and DCI search is served; creates no data.
+- **AWE** — the change-request approvals service, part of commons-services.
+- **MDS (Master Data Service)** — the platform service providing geography hierarchy and codelists for dropdowns; required before registry installation.
+- **`domains:`** — a Helm values list that specifies domain-specific dataset lists within a country pack to load (e.g. `[agriculture]` for a Farmer Registry).
 
 ## Cross-references
 
-- Master Data Service (MDS) — provides geography, datasets, and sample people to the registry.
-- AWE (Approval Workflow Engine) — required healthy before db-seed can proceed; also provides the change-request approval capability used by demo staff users.
-- Consent Manager — referenced as an optional commons-service for consent-aware data sharing.
-- Partner Management — referenced as an optional commons-service.
-- Audit Manager — referenced as an optional commons-service providing the audit trail.
-- Superset — referenced as the optional reporting/dashboard platform.
-- Keycloak — provides staff and beneficiary sign-in; clients are scoped by Helm release name.
-- OpenG2P country packs (`openg2p-data/packs`) — the data repository from which MDS loads geography, codelists, and sample people.
-- Phase 3 (Go to production) — the next phase in the building-a-registry sequence, explicitly contrasted with sandbox setup.
-- Rancher — the recommended install UI; the form is generated from the chart's `questions.yaml`.
+- Master Data Service (MDS) — central dependency for geography hierarchy, codelists, and sample people.
+- Country Packs — data packages loaded into MDS before registry installation; `ETH` and `XKM` are named examples.
+- AWE — change-request approval service; must be healthy before db-seed can proceed.
+- Keycloak — provides staff and beneficiary sign-in; clients are scoped by release name.
+- PostgreSQL — backing database for registry, Master Data, and AWE.
+- S3 object store — used for documents, photos, templates; also scoped by release name.
+- Superset — optional dashboard service within commons-services.
+- Consent Manager, Partner Management, Audit Manager — referenced as optional commons-services components.
+- Rancher — recommended install path via its chart-driven form.
+- Phase 3 (Go to production) — next phase in the building sequence, explicitly contrasted as the opposite of sandbox configuration.
+- DCI search — mentioned as a sanity-check target endpoint.
+- Reporting views, Dashboards, Map drill-down — platform analytics services enabled in step 5.
+- National Social Registry — cited as an example registry that ships a bulk data generator.
+- Farmer Registry — cited as an example registry that does **not** ship a bulk data generator.
 
 ## Notes for synthesis
 
-- The dependency ordering (MDS before registry install, AWE before db-seed) is a non-obvious operational constraint not derivable from the Helm chart alone — worth capturing in the entity page for the registry deployment.
-- The `analytics.*` chart key is noted as belonging to the registry chart, not the platform chart, and may not appear in Rancher's generated form unless declared in `questions.own.yaml`; this is an easy misconfiguration trap.
-- The ETH country pack uses real geography under CC BY-IGO and requires attribution wherever its boundaries are displayed — a legal note synthesis passes should surface in any country-pack concept or entity page.
-- The distinction between sample and bulk demo data (purpose, audience, and trigger) is clearly articulated and worth carrying into any entity or concept page covering the registry's data seeding model.
+- The strict ordering (commons healthy → MDS loaded → registry installed) is a key operational constraint that entity pages for the Registry and Master Data Service should surface.
+- The distinction between sample data and bulk data (and which registries ship a bulk generator) is a cross-registry comparison point worth capturing on a comparison or concept page.
+- The `analytics.*` Helm key is described as chart-specific (not platform-level), meaning it may vary across registry flavours — synthesis of a registry entity page should flag this as a per-implementation detail.
+- The `ETH` country pack carries a CC BY-IGO attribution requirement, which should be surfaced wherever country packs are described.
+- The document links to `country-data-and-seeding.md` and `testing-and-sanity-suite.md` for deeper configuration detail; those pages are candidates for ingestion if not already present.
+- The `questions.own.yaml` mechanism for controlling Rancher form fields is mentioned but not explained; it may warrant a concept page or note in a registry developer-zone entity page.

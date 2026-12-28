@@ -5,8 +5,8 @@ slug: contradictions
 sources: []
 related: []
 tags: [meta]
-created: 2026-12-25
-updated: 2026-12-25
+created: 2026-12-28
+updated: 2026-12-28
 confidence: high
 ---
 
@@ -23,32 +23,41 @@ Items in `## Resolved` are preserved verbatim across regenerations.
 
 ## Open
 
-### Severity: medium
+_No open contradictions._
+
+## Resolved
 
 #### registry-staff-portal-api-endpoint-count
 
-- **Topic:** The number of endpoints in the Registry Staff Portal API
-- **Page A:** [[entity-registry-platform]] — The Staff Portal API exposes approximately 50 POST endpoints across 9 controller groups.
-- **Page B:** [[source-gitbook-products-registry-registry-developer-zone-api-documentation-staff-portal-api]] — The Staff Portal OpenAPI spec organises roughly 180+ operations across its controller groups.
-- **Notes:** 50 vs 180+ is a 3-4× discrepancy; both pages appear to describe the current platform without a version qualifier, suggesting either stale content in the entity page or that the entity page was synthesised from an earlier structural snapshot — the entity page should be re-derived from the current openapi-staff-portal.json.
-
-### Severity: low
+- **Topic:** Number of operations in the Registry Platform Staff Portal API
+- **Page A:** [[entity-registry-platform]] — The Staff Portal API exposes ~50 POST endpoints across 9 controller groups.
+- **Page B:** [[source-gitbook-products-registry-registry-developer-zone-api-documentation-staff-portal-api]] — The Staff Portal API spec organises roughly 180+ operations across 11+ controller groups.
+- **Notes:** The entity page was likely synthesised from an older OpenAPI spec; the 3-4x difference in operation count and 2 additional controller groups would cause an integrator relying on the entity page to severely underestimate the API surface — the entity page should be re-synthesised from the current openapi-staff-portal.json.
+- **Resolved:** 2026-12-28 — The spec has 174 operations: 173 POST and the `GET /ping` health check, counted from the OpenAPI spec. The entity page was regenerated; synthesis now gets exact totals from the specs.
 
 #### pbms-staff-portal-api-endpoint-count
 
-- **Topic:** The number of POST endpoints in the PBMS Staff Portal API
-- **Page A:** [[entity-pbms]] — The PBMS Staff Portal API exposes 5 POST endpoints across three groups (summary, disbursement_envelope, disbursement_batch, search_beneficiaries).
-- **Page B:** [[source-gitbook-pbms-developer-zone-api-reference-staff-portal-apis-for-odoo]] — The PBMS Staff Portal API exposes four POST endpoints covering eligibility summary, disbursement envelope, disbursement batch, and beneficiary search.
-- **Notes:** The entity page states 5 but names only 4 paths that match what the source enumerates; the entity page likely miscounted or included a fifth endpoint (possibly /ping) that the source excludes — worth reconciling against the generated openapi.json.
+- **Topic:** Number of POST endpoints in the PBMS Staff Portal API
+- **Page A:** [[entity-pbms]] — The PBMS Staff Portal API exposes 5 POST endpoints across three groups.
+- **Page B:** [[source-gitbook-pbms-developer-zone-api-reference-staff-portal-apis-for-odoo]] — The PBMS Staff Portal API exposes four POST endpoints.
+- **Notes:** The entity page states 5 but enumerates only 4 paths (/summary, /disbursement_envelope, /disbursement_batch, /search_beneficiaries), and the authoritative API reference confirms 4; the entity count is internally inconsistent and contradicts the source.
+- **Resolved:** 2026-12-28 — Page B is correct: 4 POST endpoints, plus a `GET /ping` health check, counted from the OpenAPI spec. The entity page was regenerated; synthesis now gets exact totals from the specs.
+
+#### registry-staff-portal-api-no-get-endpoints
+
+- **Topic:** Whether the Registry Platform Staff Portal API contains any GET endpoints
+- **Page A:** [[entity-registry-platform]] — There are no GET endpoints — the Staff Portal API surface is RPC-shaped, not REST.
+- **Page B:** [[source-gitbook-products-registry-registry-developer-zone-api-documentation-staff-portal-api]] — All operations are POST except the single GET /ping health-check.
+- **Notes:** The entity page's absolute claim 'no GET endpoints' is contradicted by the presence of a GET /ping; the entity likely intended to convey that no data-retrieval endpoints are GET-shaped, but the phrasing is factually incorrect and should be qualified.
+- **Resolved:** 2026-12-28 — Page B is correct: `GET /ping` is the only GET endpoint, counted from the OpenAPI spec. The entity page was regenerated; synthesis now gets exact totals from the specs.
 
 #### g2p-bridge-partner-api-endpoint-count
 
-- **Topic:** The number of POST endpoints in the G2P Bridge Partner API
-- **Page A:** [[entity-g2p-bridge]] — The Partner API exposes approximately 10 POST endpoints grouped across five controllers.
-- **Page B:** [[source-gitbook-products-g2p-bridge-design-specifications-partner-apis]] — The openg2p-g2p-bridge-partner-api module exposes exactly nine POST endpoints across five controller groups.
-- **Notes:** The entity page rounds to ~10 while the design specification and the generated openapi.json both state 9; this is minor but the entity page should be corrected to avoid confusion for integrators counting expected endpoints.
-
-## Resolved
+- **Topic:** Number of endpoints in the G2P Bridge Partner API
+- **Page A:** [[entity-g2p-bridge]] — The G2P Bridge Partner API exposes approximately 10 POST endpoints across five controllers.
+- **Page B:** [[source-gitbook-products-g2p-bridge-design-specifications-partner-apis]] — The G2P Bridge Partner API exposes nine POST endpoints across five controller groups.
+- **Notes:** Two independent source pages both confirm exactly 9 endpoints; the entity page's '~10' is likely a synthesis rounding artefact and should be corrected to 9 to match the authoritative design spec and the system design summary.
+- **Resolved:** 2026-12-28 — Page B is correct: 9 POST endpoints, plus a `GET /ping` health check, counted from the OpenAPI spec. The entity page was regenerated; synthesis now gets exact totals from the specs.
 
 #### awe-deployment-per-module-vs-per-environment
 

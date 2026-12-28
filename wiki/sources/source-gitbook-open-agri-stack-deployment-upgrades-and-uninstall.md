@@ -8,76 +8,74 @@ related: []
 tags:
   - open-agri-stack
   - deployment
-  - upgrade
+  - upgrades
   - uninstall
   - helm
   - rancher
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 7004c6ba99a9dc03c83d10969704d88864e95aa702e893e81cdf722457f338a2
+source_hash: 35214c5b5dcadae84b72c96d0bd6a259139fee6a5fe998d0b1dfa2e3adc4bc8a
 source_urls:
-  - https://docs.openg2p.org/products/open-agri-stack/deployment/upgrades-and-uninstall
+  - >-
+    https://docs.openg2p.org/products/open-agri-stack/deployment/upgrades-and-uninstall
 ---
 ## Origin
 
-GitBook page at `gitbook/open-agri-stack/deployment/upgrades-and-uninstall.md`, part of the OpenAgriStack deployment guide covering how to upgrade and remove each installed component.
+GitBook page at `gitbook/open-agri-stack/deployment/upgrades-and-uninstall.md` from the OpenG2P documentation repository, covering upgrade and uninstall procedures for the OpenAgriStack deployment.
 
 ## Summary
 
-Upgrades in OpenAgriStack are per-install operations performed through Rancher's UI (Apps → Installed Apps → Edit/Upgrade) with a mandatory 1200-second Helm timeout; there is no platform-wide upgrade script or coordinated version. Each component (Commons Base, Commons Services, Farmer Registry, Crop Sown Registry, Livestock Registry, Composite) re-runs its own hook Jobs on every upgrade. A notable breaking migration exists for hostname renaming: the Composite's partner-API host changed from `agri-composite.<Exchange domain>` to `agri-composite-partner-api.<Exchange domain>`, requiring coordinated partner notification, database SQL updates to Partner Management's JWKS URL, and manual Keycloak redirect-URI edits. Uninstalling requires per-product scripts (not bare `helm uninstall`) since Helm leaves databases, IAM rows, and Secrets behind; Partner Management and Consent Manager entries are never removed by these scripts.
+This page documents how to upgrade and uninstall individual OpenAgriStack components deployed via Rancher and Helm. Each install (Commons Base, Commons Services, Farmer Registry, Crop Sown Registry, Livestock Registry, Composite) is upgraded independently through the Rancher UI using a 1200-second timeout. The page details what each component's upgrade Jobs do on re-run, Composite-specific upgrade considerations (image pinning, use-case hot-reload, signing key retention), a detailed six-step migration guide for a breaking hostname rename across four services, and per-component uninstall scripts that clean up databases and IAM rows beyond what `helm uninstall` removes.
 
 ## Key claims
 
-- Upgrades are performed individually per install in Rancher; there is no OpenAgriStack-wide version or upgrade script.
-- Helm **Timeout** must be set to `1200` seconds with **Wait** enabled on every upgrade.
-- Each component re-runs its hook Jobs on upgrade: Commons sanity suite, Farmer Registry db-seed and sanity hook, Crop Sown Registry seed (idempotent), Livestock Registry seed and dashboard import, Composite console database job and IAM registration.
-- Composite's `composite.useCases` changes (and ConfigMap changes) are picked up by running pods within the reload interval — no restart or chart upgrade required.
-- The Composite's default image tag is `develop` (pulled on every pod start); production deployments must pin a released version.
-- The Composite's signing key is preserved across upgrades (the chart reads its Secret back).
-- After a use case adds new data scopes or purposes, each department must separately decide whether to widen the Composite's scope policy.
-- Registries on Registry Platform versions before `1.3.0` signed object-store links for the in-cluster host `commons-garage:3900`; upgrading or setting the correct S3 host/port/HTTPS values fixes broken attachment links.
-- The hostname rename (Composite partner API, Composite console, Partner Consent Portal, IAM console) is a breaking change: the old API host stops answering immediately after upgrade; partners and departments must be coordinated before upgrading.
-- After the hostname rename, Partner Management's stored JWKS URL for `PARTNER_AGRI_COMPOSITE` must be updated via a direct SQL command and a 5-minute cache wait; there is no UI to change it.
-- Keycloak redirect URIs for `consent-partner-portal` and `iam-staff-ui` clients are not updated by the upgrade and must be changed manually in the Keycloak admin console.
-- The IAM tile URL in the Staff Portal is not updated by the upgrade and requires a direct SQL update.
-- `helm uninstall` alone leaves databases, IAM rows, and some Secrets; use each product's dedicated uninstall script with `--dry-run` first.
-- None of the uninstall scripts touches Partner Management or the Consent Manager; partners, keys, and policies remain active until manually disabled.
-- After reinstalling Commons Services with an empty Superset database, registries must be upgraded or redeployed to reimport their dashboards.
+- Upgrades are performed per-install in Rancher (**Apps → Installed Apps → ⋮ → Edit/Upgrade**) with Helm Timeout set to `1200` seconds and Wait enabled; success is indicated by **Deployed** status and all Jobs showing **1/1**.
+- There is no OpenAgriStack-wide upgrade script or coordinated version; the Exchange and each department may upgrade on their own schedules.
+- On upgrade, all install-time hook Jobs (db-seed, sanity checks, IAM registration) run again; seed Jobs are designed to be idempotent.
+- Composite's `composite.useCases` configuration change is hot-loaded by running pods within the reload interval — no chart upgrade or pod restart is needed.
+- Composite's signing key Secret is preserved across upgrades; rotating it is a separate procedure documented in the Keys page.
+- Registries built against Registry Platform `1.3.0` release candidates sign attachment URLs against the in-cluster object store host (`commons-garage:3900`), which a browser cannot reach; the fix is to set the Object Store host/port/HTTPS values on the upgrade form or on the existing install without upgrading.
+- A breaking hostname rename affects four hosts: `agri-composite` → `agri-composite-partner-api` (partner API), `agri-composite-console` → `agri-composite` (staff console), `consent-partner-portal` → `partner-consent-portal`, `iam-staff-ui` → `iam`.
+- The hostname rename migration requires six ordered steps: partner notification, upgrade of Exchange and department Commons Services, database UPDATE of JWKS URL in Partner Management, Keycloak redirect URI corrections, Staff Portal tile URL update, and functional test.
+- After the hostname rename, the old API host stops answering immediately; no host serves both old and new hostnames simultaneously.
+- `helm uninstall` alone leaves databases, IAM rows, and some Secrets behind; each product ships a dedicated uninstall script with `--dry-run` and `--keep-db` / `--keep-iam` flags.
+- The Composite uninstall script does not remove its Keycloak client and does not touch PVCs.
+- Reinstalling Commons Services loses all registry Superset dashboards; each registry reimports its dashboards only when installed or upgraded, so a reinstall must be followed by upgrading each registry.
+- Uninstall scripts do not touch Partner Management or the Consent Manager; partner records, keys, and policies must be manually disabled or revoked if needed.
 
 ## Terminology introduced
 
-- **Exchange** — the national-level OpenAgriStack deployment; upgrades the Composite and Commons Services centrally.
-- **Department** — a provincial/sectoral install with its own Commons Services and registries; upgrades on its own schedule.
-- **Composite** — the cross-registry aggregation service with a partner-facing API and a staff console, each now on separate hostnames.
-- **agri-composite-partner-api** — the renamed hostname for the Composite's partner-facing API (previously `agri-composite`).
-- **agri-composite** — the renamed hostname for the Composite console (previously `agri-composite-console`).
-- **partner-consent-portal** — the renamed hostname for the Partner Consent Portal (previously `consent-partner-portal`).
-- **iam** — the renamed hostname for the IAM console (previously `iam-staff-ui`).
-- **commons-garage** — the in-cluster object store host used by older registry versions; replaced by the public `garage.<domain>` host from Registry Platform 1.3.0.
-- **global.agriStackExchange** — Helm values key where Exchange Role and Exchange Domain moved in a migration; previously under Commons Services only.
+- **Commons Base** — the base Helm chart layer of OpenAgriStack commons infrastructure.
+- **Commons Services** — the services-layer Helm chart; contains Exchange-role configuration under `global.agriStackExchange`.
+- **Composite** — the OpenAgriStack Composite component, which aggregates registry data for partner access; has a console UI and a partner API, now at distinct hostnames after the rename.
+- **Exchange** — the national-level OpenAgriStack deployment namespace/grouping (distinct from per-department namespaces).
+- **Composite JWKS URL** — the URL departments use to fetch the Composite's signing keys; must be manually updated in the partner management database during the hostname migration.
+- **`--drop-signing-secret`** — flag on the Composite uninstall script that controls whether the signing key Secret is deleted (not removed by default).
+- **`commons-garage:3900`** — in-cluster object store host used by older registry versions, unreachable from a browser.
+- **`global.agriStackExchange`** — Helm values path where Exchange role questions are grouped after a configuration restructure in Commons Services.
 
 ## Cross-references
 
-- OpenAgriStack deployment README (hostnames convention, successful-install definition)
-- Commons Helm chart (upgrade and tear-down procedures)
-- Consent Manager deployment (sanity tests re-run on upgrade)
-- Farmer Registry deployment and data-seeding (db-seed and sanity hooks)
-- Crop Sown Registry deployment and versions (seed idempotency, upgrading an early install)
-- Livestock Registry deployment (seed idempotency, dashboard Job)
-- OpenAgriStack administration — releasing-data-to-the-composite (scope policy widening after use-case change)
-- OpenAgriStack administration — keys (signing key rotation, older-install key migration)
-- OpenAgriStack deployment — production (nginx in front of Composite, wildcard certificates)
-- OpenAgriStack deployment — testing (post-upgrade test suite)
-- Registry deployment — country-data-and-seeding (object store host/port/HTTPS fix)
-- Partner Management functional specifications (access policies, disabling partners)
+- OpenAgriStack README (hostname rules, successful install definition)
+- Commons Helm chart (teardown procedure, component upgrade behavior)
+- Consent Management deployment (sanity tests on upgrade)
+- Farmer Registry deployment (data seeding, install sequence)
+- Crop Sown Registry deployment
+- Livestock Registry deployment (Superset dashboards Job)
+- Composite administration: Releasing Registry Data to the Composite (scope policy decisions after use-case changes)
+- OpenAgriStack Keys administration page (key rotation, older-install key procedures)
+- OpenAgriStack testing page (post-upgrade functional test)
+- OpenAgriStack production page (nginx in front of the Composite)
+- Partner Management functional specifications (access policies)
+- Object store / country data and seeding (fix for older attachment URLs without upgrading)
 
 ## Notes for synthesis
 
-- The 6-step hostname-rename migration is the most operationally complex procedure in this document; entity pages for the Composite and Commons Services should flag it as a known breaking-change upgrade path.
-- The absence of a platform-wide upgrade coordinator (each install upgrades independently) is an architectural characteristic worth capturing in any OpenAgriStack overview or comparison page.
-- The Partner Management JWKS URL update via raw SQL (no UI path) is a usability gap worth noting in an entity page for Partner Management.
-- The object-store host issue (commons-garage vs. public garage hostname) affects registries on Registry Platform versions before 1.3.0; this is version-bound behaviour that entity pages for those registries should reference.
+- The hostname migration steps include raw SQL (`UPDATE pm_partners SET jwks_url = ...`) targeting the `partner_management` database, specific to the `PARTNER_AGRI_COMPOSITE` partner_id — this is operationally significant detail not duplicated elsewhere.
+- The warning that the Composite rename causes an immediate API outage (no transition period with both hostnames live) is a sharp operational risk worth highlighting in any deployment entity or playbook page.
+- The document cross-references several pages not yet present as wiki sources (Keys, testing, production/nginx); those pages may carry additional upgrade-related content.
+- The note about `global.agriStackExchange` being a breaking change in Commons Services upgrade (requires re-entering Exchange Role or it defaults to `none`) is easy to overlook and should surface in a playbook or entity page.
 
 ## Links in the source
 

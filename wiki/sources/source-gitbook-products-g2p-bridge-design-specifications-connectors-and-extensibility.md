@@ -13,60 +13,70 @@ tags:
   - extensibility
   - architecture
   - deployment
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 33ff541887c25a5e9f86e5491ff11f9d50ab00afed070d60a0cf4cd1b330c22b
+source_hash: 50307d63f0e6414ec1ca48846a9944dfec1ede197e023aa65812317b3ab6102a
 source_urls:
-  - https://docs.openg2p.org/products/g2p-bridge/design-specifications/connectors-and-extensibility
+  - >-
+    https://docs.openg2p.org/products/g2p-bridge/design-specifications/connectors-and-extensibility
 ---
 ## Origin
 
-GitBook page at `gitbook/products/g2p-bridge/design-specifications/connectors-and-extensibility.md`, part of the G2P Bridge design specifications section.
+GitBook documentation page at `gitbook/products/g2p-bridge/design-specifications/connectors-and-extensibility.md`, part of the G2P Bridge design specifications section.
 
 ## Summary
 
-The G2P Bridge achieves deployment-specific variation through a two-repo split: the core platform (`g2p-bridge`) is immutable and never forked, while all variable integrations (bank connectors, ID→FA mapper, notifier, geo/agency/warehouse allocators) live in a separate `g2p-bridge-connectors` repo that adopters can freely fork or copy. Connectors are selected at runtime entirely via config env vars — no code changes required in core or the connectors repo. Adopters build a derived Docker image by layering their connector package onto the published Celery base image, then point Helm values at their image tag; everything else stays standard. Each published Celery image records the exact connectors commit SHA it was built from as OCI image labels, making builds reproducible and auditable without running the image.
+The G2P Bridge separates its immutable platform core from pluggable connectors via a two-repository split: `g2p-bridge` (the platform — core, APIs, Celery pipeline, Helm chart) and `g2p-bridge-connectors` (interfaces, DTOs, factories, and reference implementations). Adopters never fork the core; instead, they implement a connector interface in their own package, build a thin derived Docker image on top of the published Celery base image, and select their implementation via config environment variables. Six connector types exist — bank, mapper (ID→FA), notification, geo resolver, agency allocator, and warehouse allocator — each selected either by a single `…_IMPL` dotted-path env var or a keyed `…_IMPLS` map. The exact connectors commit baked into any image is recorded as an OCI label and in pip's PEP 610 `direct_url.json`, making image provenance fully traceable.
 
 ## Key claims
 
-- The `g2p-bridge` repo contains the platform (core models, partner API, bene-portal API, Celery workers, Helm chart, Docker builds) and is owned exclusively by OpenG2P — adopters must not fork it.
-- The `g2p-bridge-connectors` repo contains six connector packages: bank, mapper (ID→FA), notification, geo resolver, agency allocator, and warehouse allocator; adopters may fork or copy this repo freely.
-- Previously, connectors lived inside `g2p-bridge` in an `extensions/` folder; adopters had to fork the whole platform repo to change a connector, making upstream fixes hard to absorb.
-- The Celery image installs reference connectors from `g2p-bridge-connectors` by git ref at build time (via `ARG G2P_BRIDGE_CONNECTORS_REF`), baking them in; adopters extend this image by adding a layer with their own connector package.
-- Connector selection is entirely config-driven: single-implementation connectors read a `…_IMPL` dotted-path env var; keyed connectors (bank, geo) read a `…_IMPLS` map of `{key: dotted-path}` and the factory dispatches by key.
-- The six connectors and their env vars are: `G2P_BRIDGE_BANK_CONNECTORS_IMPLS`, `G2P_BRIDGE_MAPPER_CONNECTORS_IMPL`, `G2P_BRIDGE_NOTIFICATION_CONNECTORS_IMPL`, `G2P_BRIDGE_GEO_RESOLVER_IMPLS`, `G2P_BRIDGE_AGENCY_ALLOCATOR_IMPL`, `G2P_BRIDGE_WAREHOUSE_ALLOCATOR_IMPL`.
-- The reference implementations bundled in `g2p-bridge-connectors` are: Example Bank connector, SPAR mapper, Novu notifier, FarmerGeoResolverImpl, AgencyAllocatorRefImpl, WarehouseAllocatorRefImpl.
-- Each published Celery image records the exact connectors commit SHA via OCI label `org.openg2p.pin.g2p-bridge-connectors-ref`; per-package PEP 610 `direct_url.json` files inside the image carry the same SHA.
-- The four-step adopter workflow is: implement the interface in a small package, build a derived image (`FROM` the base Celery image + `pip install` the connector), select it via env var, deploy with the standard Helm chart overriding only the Celery `image.tag`.
+- The only legitimately deployment-varying parts of the Bridge are the connectors; the disbursement engine, APIs, Celery pipeline, and data model are identical across deployments.
+- Previously connectors lived inside `g2p-bridge` under `extensions/`; adopters had to fork the whole repo to change a connector, making them unsupportable.
+- The split to two repos was motivated by three goals: keep core standard and tightly versioned; make connectors the only variable; let adopters build a thin overlay image rather than a fork.
+- The Bridge's Celery image installs connectors by git ref at build time (via `pip install git+…`), baking them in; this image becomes the base image for adopters.
+- Connector selection is config-driven, not code-driven — a factory + Initializer pattern registers the implementation named in config, so adding a new connector requires no code edit to core or the connectors repo.
+- Single-implementation connectors use `…_IMPL`; keyed (multi-tenant) connectors use `…_IMPLS` with a `{key: dotted-path}` map dispatching by key (e.g. sponsor bank code or target registry name).
+- Six connector types: bank, mapper, notification, geo resolver, agency allocator, warehouse allocator.
+- Default reference implementations: SPAR mapper (`SPARMapper`), Novu notifier (`NovuNotifier`), `ExampleBankConnector`, and reference impls for geo/agency/warehouse.
+- The connectors commit SHA is frozen at image build time, stamped as OCI label `org.openg2p.pin.g2p-bridge-connectors-ref`, and duplicated in pip's `direct_url.json` inside the image.
+- The adopter contract is exactly: implement the interface → install your package onto the base image → name it in config → deploy with the standard Helm chart overriding only the Celery image tag.
 
 ## Terminology introduced
 
-- **Connector** — a pluggable integration component in G2P Bridge that varies per deployment (bank, mapper, notifier, allocators); isolated from core platform code.
-- **g2p-bridge** — the immutable platform repo; never forked by adopters.
-- **g2p-bridge-connectors** — the connector packages repo; freely forkable by adopters.
-- **`…_IMPL` / `…_IMPLS`** — env var naming convention for selecting single vs. keyed connector implementations.
-- **Extend-the-base-image pattern** — adopter deployment model: `FROM` published Celery image + add connector layer only; no platform modification.
-- **OCI image label pinning** — recording dependency commit SHAs as image labels at build time for reproducibility and auditability.
-- **PEP 610 `direct_url.json`** — pip metadata file that records the exact VCS commit a package was installed from.
-- **Keyed connector** — a connector type (bank, geo) where multiple implementations can coexist and the factory dispatches by a runtime key (e.g., sponsor bank code or target registry name).
+- **connector** — a pluggable integration component for the Bridge (bank, mapper, notifier, geo/agency/warehouse allocator); the only deployment-variable part of the platform.
+- **g2p-bridge** — the platform repo containing core, APIs, Celery beat/workers, Docker builds, and Helm chart; never forked by adopters.
+- **g2p-bridge-connectors** — the separate repo holding connector interfaces, DTOs, config-driven factories, and reference implementations; freely forked/copied by adopters.
+- **Initializer** — per-connector class that registers the configured implementation with the framework's interface-based component lookup at startup.
+- **factory** — per-connector class that returns whichever implementation was registered; core always goes through the factory, never references a concrete class.
+- **`…_IMPL`** — env var pattern for single-implementation connectors; value is a dotted Python class path.
+- **`…_IMPLS`** — env var pattern for keyed connectors; value is a JSON map of `{dispatch-key: dotted-class-path}`.
+- **extend-the-base-image pattern** — adopter builds `FROM <celery image>` and adds only their connector layer; never modifies the platform.
+- **OCI image label** — `org.openg2p.pin.g2p-bridge-connectors-ref` records the connectors commit SHA baked into a published image.
+- **PEP 610 / direct_url.json** — pip metadata inside the image that also records the exact connector commit SHA.
+- **Example Bank** — bundled demo bank connector shipped with the Bridge for testing; the reference bank implementation.
+- **SPAR mapper** — reference ID→FA mapper implementation using the SPAR registry.
+- **Novu notifier** — reference notification connector using the Novu notification platform.
 
 ## Cross-references
 
-- G2P Bridge platform (core disbursement engine, Celery pipeline, partner API, bene-portal API)
-- G2P Bridge Helm chart
-- SPAR (referenced as the default ID→FA mapper implementation)
-- Novu (referenced as the default notification implementation)
-- openg2p-fastapi-common (peer git-ref dependency pulled into the Celery image)
-- Bank Connector Interface Guide (referenced under Tech Guides)
-- Example Bank (bundled reference bank connector)
+- G2P Bridge platform (core disbursement engine, partner API, beneficiary portal API, Celery pipeline)
+- g2p-bridge-connectors repository
+- SPAR (ID→FA mapper reference implementation)
+- Novu (notification connector reference implementation)
+- openg2p-fastapi-common (shared framework library, also pinned by git ref in the same image)
+- Helm chart for G2P Bridge deployment
+- Bank Connector Interface Guide (Tech Guides section)
+- In-kind flows (geo resolver, agency allocator, warehouse allocator connectors)
 
 ## Notes for synthesis
 
-- The geo and agency/warehouse allocators are described as being for "in-kind flows" — this hints at a non-cash disbursement path in Bridge that the entity page should capture if not already present.
-- The source is clear and internally consistent; no contradictions detected.
-- The `G2P_BRIDGE_GEO_RESOLVER_IMPLS` default (`{"farmer": "…FarmerGeoResolverImpl"}`) suggests the in-kind path is currently scoped to a farmer/agricultural programme — worth flagging as a domain assumption in the entity page.
-- Connector selection is described as needing "no code edit — not in core, not even in the connectors repo" when adding a new implementation, which is a strong extensibility claim worth surfacing in the entity rationale.
+- The rationale for the two-repo split is explicitly documented and historically grounded (the old `extensions/` folder problem); this is valuable for the entity rationale section.
+- The factory + Initializer pattern is a concrete extensibility mechanism worth capturing in an entity page — it explains how zero-code-change connector swap works.
+- The keyed vs. single-impl connector distinction is non-obvious and worth surfacing: keyed connectors support multi-bank or multi-registry deployments from a single image.
+- The image provenance mechanism (OCI labels + direct_url.json) is unusually thorough and worth noting in deployment shape.
+- The source is silent on how the Helm chart passes the `…_IMPL`/`…_IMPLS` env vars — worth flagging as a gap for the entity page.
+- The connector interface method contracts (e.g. `check_funds`, `block_funds`, `initiate_payment` for bank connectors) are referenced but described in a separate Tech Guides document, not here.
 
 ## Links in the source
 

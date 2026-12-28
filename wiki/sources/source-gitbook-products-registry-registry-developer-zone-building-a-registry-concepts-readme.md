@@ -9,72 +9,79 @@ sources:
 related: []
 tags:
   - registry
-  - developer-zone
-  - extension
+  - developer
+  - concepts
   - orm
   - metadata
+  - extensions
   - database
-created: 2026-12-19T00:00:00.000Z
-updated: 2026-12-19T00:00:00.000Z
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: e89567a143c09851da32950b212787414b10e27e92881ff284864ccb70e2bd6a
+source_hash: 3a16d7ae0bd2f7c737a0717ae5938514d3870cf930b6cd095f86dbe33dfacf49
 source_urls:
-  - https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts
+  - >-
+    https://docs.openg2p.org/products/registry/registry/developer-zone/building-a-registry/concepts
 ---
 ## Origin
 
-GitBook page at `products/registry/registry/developer-zone/building-a-registry/concepts/README.md` — the conceptual overview chapter for developers building a domain registry extension on the OpenG2P registry platform.
+GitBook documentation page at `gitbook/products/registry/registry/developer-zone/building-a-registry/concepts/README.md` — the conceptual overview for the "Building a Registry" developer guide within the OpenG2P Registry product.
 
 ## Summary
 
-This page is the vocabulary and orientation guide for the registry developer zone. It maps the three-repository model (platform, packaging, domain extension), explains the ORM mixin inheritance pattern, describes the metadata-driven design where seed SQL rather than code additions control what screens and registers exist, and enumerates the three distinct kinds of database SQL (migrations, seed SQL, AWE seed SQL) with their different run-time and idempotency rules. The page closes with the extensions contract — the fixed import name `openg2p_registry_extensions` that the platform resolves at startup via `REGISTRY_EXTENSION_MODULE` and `sys.modules` aliasing.
+This page introduces the vocabulary and architectural building blocks a developer must understand before creating a registry extension. It describes the three-repository model (`registry-platform`, `openg2p-packaging`, and a domain-specific `<domain>-registry`), where platform code is consumed but never forked. It enumerates the SQLAlchemy ORM mixins and mirroring Pydantic schemas that form every register's data layer, explains that register metadata (seed SQL) is what makes a registry functional on screen — not migrations alone — and distinguishes four kinds of database script with different run-times and idempotency rules. It concludes with the extension contract mechanism: the platform imports domain code under the aliased module name `openg2p_registry_extensions`, not the package's own name, resolved at container startup via `REGISTRY_EXTENSION_MODULE`.
 
 ## Key claims
 
-- Three repositories define the design boundary: `registry-platform` (runnable images and Helm chart, consumed not forked), `openg2p/packaging` (shared CI, included not copied), and the domain `<domain>-registry` (owned by the team).
-- A domain registry holds one Python package, five ~10-line Dockerfiles, a values overlay, and a handful of tests — everything else is inherited from the platform.
-- `registry-platform/reference-extension` is both the copy-start template and the fallback when `REGISTRY_EXTENSION_MODULE` is unset; it is a working registry in its own right.
-- Six SQLAlchemy mixins in `openg2p_registry_core.models` cover all register shapes: `G2PRegister`, `G2PPerson`, `G2PGeo`, `G2PGeoShape`, `G2PTable`, `G2PProgramRegister`.
-- Every register requires three parallel tables — live record, history twin, intake-form twin — all sharing the same domain columns via a plain mixin; a column missing from one of the three causes the approval flow to fail silently.
-- Pydantic schema field names must exactly match ORM column names; a mismatch produces a field the UI can display but never save.
-- The metadata (seed SQL in `meta_data/`) is what makes the registry functional: migrations create structure, metadata populates screens and registers — a registry with migrations but no metadata has tables and no screens.
-- Adding a field to an existing register is a seed-SQL change, not a platform release.
-- Every `INSERT` in `meta_data/` must have an `ON CONFLICT` clause because the db-seed job re-runs on each upgrade and the entrypoint uses `ON_ERROR_STOP=0`, meaning a duplicate-key error aborts the file silently while the job still exits 0.
-- `awe_meta_data/` targets a shared AWE database; policy keys may collide across registries, so `ON CONFLICT DO NOTHING` on natural keys (not id columns) is required.
-- The platform imports extensions under the fixed name `openg2p_registry_extensions`; the container entrypoint aliases the module named by `REGISTRY_EXTENSION_MODULE` into `sys.modules` before any platform import runs.
+- The boundary between `registry-platform` (runnable images and Helm chart), `openg2p-packaging` (shared CI), and `<domain>-registry` (four thin images + values overlay) is described as "the whole design"; platform code must never be forked or copied.
+- The reference starting point for a new registry extension is the Farmer Registry `develop` branch; the platform's own `reference-extension` is not suitable as a template.
+- Every register requires **three** tables: a live record table, a history twin, and an intake-form twin — all carrying identical domain columns via a shared mixin. A column added to only the live table causes approval to fail when copying to history.
+- Base ORM mixins live in `openg2p_registry_core.models`: `G2PRegister`, `G2PPerson`, `G2PGeo`, `G2PGeoShape`, `G2PTable`, `G2PProgramRegister`, `G2PActivity`.
+- Base Pydantic schemas in `openg2p_registry_core.schemas` mirror the ORM one-for-one; field names must match ORM column names exactly, or the UI will display but never save a field.
+- Register metadata (seed SQL in `meta_data/`) defines screens, labels, dropdowns, and approval rules; a registry installed with migrations but no metadata has tables but no screens.
+- Metadata changes (labels, dropdowns, approval rules) require no platform release; a new field requires a column in the extension and new images.
+- Migrations only create missing tables; they never add columns to existing tables.
+- Every `INSERT` in `meta_data/` must include an `ON CONFLICT` clause; absence causes silent partial failure — the seed Job exits `0` and upgrades appear successful without the changes taking effect.
+- `awe_meta_data/` targets a shared AWE database across all registries; `ON CONFLICT DO NOTHING` (untargeted) is required because a targeted `("id")` clause leaves natural-key clashes unguarded and can abort entire policy statements.
+- The platform imports the domain model under the fixed alias `openg2p_registry_extensions`; the actual package installs under its own name and is aliased into `sys.modules` before any platform import runs, controlled by the `REGISTRY_EXTENSION_MODULE` environment variable.
 
 ## Terminology introduced
 
-- **register** — a single data table (and its history/intake twins) within a registry; the atomic unit of a registry's data model.
-- **sub-register** — a child register within the same extension, keyed to a parent record.
-- **registry extension** — the domain-specific Python package a team authors; loaded by the platform via `REGISTRY_EXTENSION_MODULE`.
-- **reference extension** — the sample extension shipped inside `registry-platform` that serves as copy-start template and default fallback.
-- **db-seed Job** — the Kubernetes job that applies `meta_data/` and `awe_meta_data/` SQL on every install and upgrade.
-- **AWE (Approval Workflow Engine)** — a shared service with its own database; `awe_meta_data/` SQL targets this database.
-- **`REGISTRY_EXTENSION_MODULE`** — environment variable naming the installed Python package to alias as `openg2p_registry_extensions` at startup.
-- **Master Data** — the data source that populates dropdown options referenced from register metadata.
-- **Migrations** — schema-creating SQL run at API container start, generated from ORM class definitions via `create_migrate()`.
-- **Seed SQL** — content SQL in `meta_data/` applied by the db-seed job on every install/upgrade.
+- **Register** — a single data table (or trio of tables) within a registry, as distinguished from the registry itself.
+- **Sub-register** — a register scoped within another register.
+- **Registry extension** — the domain-specific Python package and container images that extend the platform for one registry deployment.
+- **`REGISTRY_EXTENSION_MODULE`** — the environment variable used to alias a domain package into the fixed `openg2p_registry_extensions` name at container startup.
+- **`openg2p_registry_extensions`** — the fixed module name under which the platform always imports the active domain extension.
+- **db-seed Job** — the Kubernetes Job that runs seed SQL (`meta_data/` and `awe_meta_data/`) on every install and upgrade.
+- **AWE (Approval Workflow Engine)** — a shared service deployed once per environment, with its own database that all registries in the environment share.
+- **Activity register** — a distinct register type that works differently from the standard register pattern; documented separately.
+- **`loadSampleData`** — a Helm flag that controls whether sample data and AWE sample policies are loaded by the db-seed Job.
 
 ## Cross-references
 
-- Registry Platform (`registry-platform` GitHub repository)
-- OpenG2P Packaging (`openg2p/packaging` GitLab repository)
-- Base Models page (`base-models.md`)
-- Register Metadata pages (`registry-and-register-metadata/`)
-- Registry Configuration pages (`registry-configuration/`)
-- Registry Extensions contract (`registry-extensions/extensions-contract.md`)
-- Contracts that fail silently page (`contracts-that-fail-silently.md`)
-- Approval Workflow Engine (AWE)
-- OpenG2P Social Registry / Social Protection Registry (as the platform being extended)
+- Registry Platform (`registry-platform` repository)
+- OpenG2P Packaging (`openg2p-packaging` repository)
+- Farmer Registry (reference extension, `develop` branch)
+- Registry vs Register concept page
+- Base Models page
+- Register Metadata page
+- Registry Configuration page
+- Registry Extensions / Extensions Contract page
+- Contracts that fail silently page
+- Activity Register design page
+- Phase 1 — Build your registry guide
+- Anatomy of an extension guide
 
 ## Notes for synthesis
 
-- The three-table pattern (live / history / intake-form) is a non-obvious invariant that causes silent failures if violated; this should be prominently surfaced in any entity page for the registry platform or registry extensions.
-- The `ON_ERROR_STOP=0` behaviour in the db-seed job is a known footgun — a failed seed looks like success. This is worth flagging in any playbook or concept page about registry deployment or upgrades.
-- The AWE shared-database collision risk for `awe_meta_data/` policy keys is a cross-registry operational hazard not obvious from any single registry's codebase.
-- The aliasing mechanism (`sys.modules`) for `openg2p_registry_extensions` is the key extensibility seam; understanding it is prerequisite to understanding why the reference extension exists and how `REGISTRY_EXTENSION_MODULE` works.
+- The three-table pattern (live / history / intake-form) is a non-obvious constraint with real failure consequences; entity pages for the registry platform should surface this as a key design rule rather than an implementation detail.
+- The silent-failure behaviour of seed SQL missing `ON CONFLICT` (Job exits `0` while changes are lost) is a critical operational hazard that belongs in any playbook or operator guide for registry deployment.
+- The AWE shared-database constraint and the untargeted `ON CONFLICT DO NOTHING` rule are subtle enough to warrant their own note in a comparison or concept page covering multi-registry environments.
+- The module-aliasing mechanism for extensions (`sys.modules` injection before platform imports) is worth capturing in an entity or concept page — it is not obvious from code alone and has implications for testing and local development.
+- The claim that "migrations never add columns to existing tables" should be cross-checked against migration file behaviour in `registry-platform` raw sources; if accurate it is a significant constraint.
 
 ## Links in the source
 
 - [registry-platform](https://github.com/OpenG2P/registry-platform)
+- [openg2p-packaging](https://github.com/OpenG2P/openg2p-packaging)
+- [Farmer Registry, develop branch](https://github.com/OpenG2P/farmer-registry/tree/develop)

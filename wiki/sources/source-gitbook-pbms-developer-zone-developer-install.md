@@ -4,60 +4,63 @@ type: source
 slug: source-gitbook-pbms-developer-zone-developer-install
 sources:
   - gitbook/pbms/developer-zone/developer-install.md
-related:
-  - entity-pbms
+related: []
 tags:
   - pbms
   - developer
-  - install
+  - installation
   - odoo
   - local-setup
-created: 2026-07-07T00:00:00.000Z
-updated: 2026-07-07T00:00:00.000Z
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 038f50400dfca7015047fc13dd7bc32bedabd479b05b2b22069d11a7ed493831
+source_hash: 1328de46817afe246aa0f9a463b47cddaeea2499802dee8fd99f67f19617374c
 source_urls:
-  - https://docs.openg2p.org/products/pbms/developer-zone/developer-install
+  - 'https://docs.openg2p.org/products/pbms/developer-zone/developer-install'
 ---
 ## Origin
 
-GitBook page at `gitbook/pbms/developer-zone/developer-install.md` — the developer installation guide for running OpenG2P PBMS locally on a Linux system.
+GitBook page at `gitbook/pbms/developer-zone/developer-install.md` — part of the OpenG2P PBMS Developer Zone documentation.
 
 ## Summary
 
-This guide covers the end-to-end steps for installing OpenG2P PBMS on a Linux laptop or desktop for development purposes. It supports both Odoo 15.0 and Odoo 17.0 as the underlying platform, with parallel installation tracks for each version. The setup involves installing system dependencies, PostgreSQL, Wkhtmltopdf, and Odoo itself from source, followed by cloning OpenG2P PBMS custom add-on modules into a `custom-addons` directory. PBMS has two runtime components — the Odoo web application and background tasks (Celery-based API, beat scheduler, and worker) — each with their own Python package requirements pinned in the `openg2p-pbms-docker` repository.
+This guide describes how to install the OpenG2P PBMS stack on a local Linux machine for development purposes. It covers two Odoo versions (15.0 and 17.0) and walks through the full sequence: system dependency installation, PostgreSQL setup, Wkhtmltopdf installation, Odoo source clone and virtualenv setup, configuration file editing, and finally the OpenG2P-specific custom addons installation. The PBMS stack has two runtime components — the Odoo application itself and a Background Tasks subsystem (Celery beat and worker processes) — each with separate Python dependency manifests pinned in the `openg2p-pbms-docker` repository at branch `3.0`.
 
 ## Key claims
 
-- PBMS can be run entirely on a local Linux machine, including both the Odoo frontend and background task workers.
-- Supported Odoo versions are 15.0 and Odoo 17.0; both require Python 3.11 virtual environments.
-- PostgreSQL is the required database; a dedicated `odoo_user` database user is created during setup.
-- Wkhtmltopdf is required for PDF report generation from Qweb templates.
-- OpenG2P PBMS modules are cloned from GitHub into a `custom-addons` directory and the path is added to `odoo.conf` under `addons_path`.
-- The PBMS Odoo component's required package list is pinned at `openg2p-pbms-docker/blob/3.0/openg2p-pbms-odoo/3.0.0.txt`.
-- Background tasks require three separate package lists: [`bg-task-api.txt`](https://github.com/OpenG2P/openg2p-pbms-docker/blob/3.0/openg2p-pbms-bg-tasks/bg-task-api.txt), [`bg-task-celery-beat.txt`](https://github.com/OpenG2P/openg2p-pbms-docker/blob/3.0/openg2p-pbms-bg-tasks/bg-task-celery-beat.txt), and [`bg-task-celery-worker.txt`](https://github.com/OpenG2P/openg2p-pbms-docker/blob/3.0/openg2p-pbms-bg-tasks/bg-task-celery-worker.txt), all under `openg2p-pbms-docker/blob/3.0/openg2p-pbms-bg-tasks/`.
-- The Odoo server is started directly via `./odoo-bin -c debian/odoo.conf`.
+- The guide targets Linux systems only; no macOS or Windows path is provided.
+- Supported Odoo versions are 15.0 and 17.0; Python 3.11 virtual environments are used for both.
+- PostgreSQL is a required dependency; the guide creates a dedicated `odoo_user` database user.
+- Wkhtmltopdf 0.12.5 (bionic amd64 build) is required for PDF report generation via Odoo's Qweb engine.
+- OpenG2P PBMS modules are installed as custom addons by cloning repos into a `custom-addons` directory and adding that path to `addons_path` in `odoo.conf`.
+- The full PBMS Odoo addon dependency list is maintained at `https://github.com/OpenG2P/openg2p-pbms-docker/blob/3.0/openg2p-pbms-odoo/3.0.0.txt`.
+- PBMS Background Tasks (staff-portal-api, Celery beat, Celery worker) have separate dependency manifests, also in the `openg2p-pbms-docker` repo under `openg2p-pbms-bg-tasks/`.
+- Odoo 17.0 additionally requires `node-less` and `less-plugin-clean-css` npm packages; Odoo 15.0 does not explicitly call these out.
 
 ## Terminology introduced
 
 - **PBMS** — Programme and Beneficiary Management System; the OpenG2P module suite running on top of Odoo.
-- **custom-addons** — the directory convention for placing OpenG2P and third-party Odoo modules outside the core Odoo tree.
-- **Background Tasks** — the Celery-based async processing layer of PBMS, distinct from the Odoo web process; comprises an API server, a beat scheduler, and one or more workers.
-- **bg-task-api / bg-task-celery-beat / bg-task-celery-worker** — the three background task process types in PBMS, each with separate Python dependency lists.
+- **Background Tasks** — the Celery-based async processing component of PBMS, distinct from the Odoo web process.
+- **custom-addons** — the directory convention for placing OpenG2P and third-party Odoo modules alongside the core Odoo source tree.
+- **addons_path** — Odoo configuration parameter that lists directories from which modules are loaded.
 
 ## Cross-references
 
-- OpenG2P PBMS modules repository list (referenced as `repositories.md` in the same developer zone)
-- `openg2p-pbms-docker` repository on GitHub (branch `3.0`) — canonical source for pinned package lists for both Odoo and background task components
-- Odoo 15.0 and Odoo 17.0 upstream source installation documentation
+- OpenG2P PBMS modules repository list (referenced via `repositories.md` in the same developer zone)
+- `openg2p-pbms-docker` repository (branch `3.0`) — holds pinned package lists for Odoo and Background Tasks components
+- Odoo 15.0 source installation docs (odoo.com)
+- Odoo 17.0 source installation docs (odoo.com)
 
 ## Notes for synthesis
 
-- The guide links to `repositories.md` for the full list of PBMS module repos to clone but does not enumerate them here; entity synthesis should cross-reference that page.
-- No mention of how background tasks are started (e.g., Celery CLI commands) — the guide covers package installation only, not process startup for the background layer.
-- Python 3.11 is specified for the virtual environment even though the guide lists `python3` generically in dependency install steps; this version pin is worth noting for the entity page.
-- The guide is Linux-only; no macOS or Windows path is documented.
+- The guide links to a `repositories.md` page in the same developer zone for the list of PBMS module repos to clone; that page should be ingested to capture the canonical module list.
+- The dependency manifests in `openg2p-pbms-docker` are version-pinned at branch `3.0`; it is unclear whether a `main` or later branch exists with updated lists.
+- No Docker or Kubernetes path is described here — this is strictly a source-install guide. A separate deployment guide likely exists for production or containerised setups.
+- The guide does not mention how to run or configure the Celery workers beyond listing the dependency files; a separate background tasks setup document may exist.
 
 ## Links in the source
 
 - [https://github.com/OpenG2P/openg2p-pbms-docker/blob/3.0/openg2p-pbms-odoo/3.0.0.txt](https://github.com/OpenG2P/openg2p-pbms-docker/blob/3.0/openg2p-pbms-odoo/3.0.0.txt)
+- [https://github.com/OpenG2P/openg2p-pbms-docker/blob/3.0/openg2p-pbms-bg-tasks/staff-portal-api.txt](https://github.com/OpenG2P/openg2p-pbms-docker/blob/3.0/openg2p-pbms-bg-tasks/staff-portal-api.txt)
+- [https://github.com/OpenG2P/openg2p-pbms-docker/blob/3.0/openg2p-pbms-bg-tasks/bg-task-celery-beat.txt](https://github.com/OpenG2P/openg2p-pbms-docker/blob/3.0/openg2p-pbms-bg-tasks/bg-task-celery-beat.txt)
+- [https://github.com/OpenG2P/openg2p-pbms-docker/blob/3.0/openg2p-pbms-bg-tasks/bg-task-celery-worker.txt](https://github.com/OpenG2P/openg2p-pbms-docker/blob/3.0/openg2p-pbms-bg-tasks/bg-task-celery-worker.txt)

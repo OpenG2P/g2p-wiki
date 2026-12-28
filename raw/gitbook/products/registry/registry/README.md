@@ -8,7 +8,7 @@ description: >-
 # OpenG2P Registry (Platform)
 
 {% hint style="info" %}
-**New home: GitLab.** **`registry-platform`** is now developed at [github.com/OpenG2P/registry-platform](https://github.com/OpenG2P/registry-platform).
+**Source code:** [github.com/OpenG2P/registry-platform](https://github.com/OpenG2P/registry-platform)
 {% endhint %}
 
 **OpenG2P Registry** is an open-source platform for building **functional registries** -- not mere databases -- of individuals, non-human entities, and groups. It is designed to fit naturally into a country's digital public infrastructure (DPI), providing an authoritative, interoperable data platform that can serve multiple government agencies and programmes simultaneously.
@@ -80,6 +80,7 @@ The following table summarises the major features of the Registry with links to 
 | Change management             | Verification and approval workflows for every data change    | [Change Management](features/change-management-and-approval-workflow.md)          |
 | Metadata-driven extensibility | Configure registers, sections, and UI through metadata       | [Metadata-Driven Extensibility](features/metadata-driven-extensibility.md)        |
 | Ingestion pipeline            | Bulk and streaming data import from external systems         | [Ingestion Pipeline](features/ingestion-pipeline.md)                              |
+| Offline capabilities          | Field data collection and credentials without a connection   | [Offline Capabilities](features/offline-capabilities.md)                          |
 | Data integrity and encryption | Column-level encryption at rest; data integrity controls     | [Data Integrity & Encryption](features/data-integrity-security-and-encryption.md) |
 | Consent-aware data sharing    | Share data with partner systems governed by consent policies | [Consent-Aware Data Sharing](features/consent-aware-data-sharing.md)              |
 | Event publishing and WebSub   | Publish change events to downstream subscribers              | [Event Publishing](features/event-publishing-and-websub-integration.md)           |

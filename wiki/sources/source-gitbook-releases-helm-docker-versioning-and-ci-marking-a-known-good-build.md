@@ -9,58 +9,57 @@ related: []
 tags:
   - versioning
   - ci-cd
-  - releases
   - helm
   - docker
+  - releases
   - develop-builds
-created: 2026-09-08T00:00:00.000Z
-updated: 2026-09-08T00:00:00.000Z
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 2aad5f5fb5ff707c912e706f4e1ed973c23e7810514b8c4dd6739ec55d0ecb0f
+source_hash: 09b05ae66b18b11b2ab0d77283aef84f30c6c3f07094c5b6db5ea123577823db
 source_urls:
-  - https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/marking-a-known-good-build
+  - >-
+    https://docs.openg2p.org/operations/deployment/helm-docker-versioning-and-ci/marking-a-known-good-build
 ---
 ## Origin
 
-GitBook page at `gitbook/releases/helm-docker-versioning-and-ci/marking-a-known-good-build.md`, part of the Helm/Docker versioning and CI section of the OpenG2P releases documentation.
+GitBook documentation page under `releases/helm-docker-versioning-and-ci/marking-a-known-good-build.md` in the OpenG2P documentation repository.
 
 ## Summary
 
-The source explains a lightweight annotation mechanism called "marking" that records a develop build as known-good without creating a formal release tag. Marks are stored as plain-text lines in a `.marked` file inside the `openg2p/versions` GitLab repo, under the relevant module's folder. The note — free markdown text — renders in the version catalogue's Notes column and on the version's own page; it is injected at render time so it can be applied retroactively to old builds. Two automatic protections accompany every mark: the build is exempted from the normal 20-build retention pruning, and the withdrawal process refuses to delete a marked version. Marking is explicitly distinguished from tagging a release: it does not create a Git tag, rebuild any artifact, or move the `develop` alias.
+This document describes a lightweight annotation mechanism that allows operators to flag a specific develop (or RC/release) build as "known good" without creating a formal Git tag or release. Marks are stored as plain-text lines in a `.marked` file inside each module's folder in the [`openg2p/versions`](https://github.com/OpenG2P/versions) repository. When the version catalogue is rendered, the mark's note is injected into the version's table row and page section. Marked versions gain two automatic protections: they are exempt from the standard 20-build develop retention policy, and the withdrawal process refuses to delete them until the mark is removed. The mechanism is explicitly positioned as lower-friction than an annotated tag and applicable to any build type, while annotated tags are reserved for releases where notes should travel with the source repo.
 
 ## Key claims
 
-- Marking records "this build is known good" without tagging a release; tagging would imply "supported and stable," which is a stronger claim.
-- Marks live in the `openg2p/versions` GitLab repo, in a file named `.marked` inside the module's folder; no pipeline or form is involved — it is a direct file edit.
-- The `.marked` file format is one line per marked version: `version|note`, where `version` must match the catalogue page name exactly (e.g., `0.0.0-develop.205`).
-- The note is arbitrary markdown; nothing is added automatically, so plain text stays plain.
-- The catalogue re-renders on every push to the versions repo, so marks appear within about a minute.
-- A marked build is exempt from the normal 20-build develop retention pruning; without this exemption, the mark would silently disappear after twenty subsequent builds.
-- The withdrawal process skips marked versions and surfaces a message; to withdraw a marked build, you must unmark it first.
-- Marking does not tag anything, does not rebuild or republish artifacts, and does not move the `develop` alias.
-- Module folder names in the versions repo are derived from the project path by stripping the group and flattening slashes (e.g., `openg2p/registry/registry-platform` → `registry-registry-platform`).
-- A `.marked` note contrasts with an annotated Git tag: the note lives in the versions repo and can apply to any build at any time; an annotated tag lives in the source repo, applies only to releases, and travels with that repo.
-- Marks can be edited or deleted via ordinary commits; deleting the line unmarks the build.
+- Marking records that a build is "known good" without implying it is a supported, stable release — that stronger claim requires a tag.
+- Marks live in [`openg2p/versions`](https://github.com/OpenG2P/versions) in a per-module file named `.marked`; each line has the format `version|note` where the note is free-form markdown.
+- The catalogue re-renders on every push to the versions repo; a mark appears on the site within about one minute of commit, with no rebuild of any artifact.
+- Marks are retroactive — a build from months ago can be marked and the note appears immediately.
+- A marked version is exempt from the develop retention policy (normally the newest 20 builds are kept); the note survives until explicitly removed.
+- The withdrawal process skips marked versions and surfaces a message; to withdraw a marked build, the mark must be deleted first.
+- Marking does not tag anything, does not rebuild or republish any artifact, and does not move the `develop` alias.
+- Annotated tags differ from marks: tags live in the source repo's git history, apply only to releases, and render as a "Release notes" section; marks live in the versions repo, apply to any build, and render as a `> Note` line. Tags are durable without the catalogue; marks are easier to revise.
 
 ## Terminology introduced
 
-- **Marking** — the act of annotating a develop (or RC or release) build in the versions repo as known-good, without creating a release tag.
-- **Intermediate Stable Version** — a conventional note label used to signal a develop build that is verified but not formally released.
-- **`.marked` file** — the plain-text file in the versions repo that stores per-module mark annotations, one `version|note` line each.
-- **Version catalogue** — the rendered site (generated from the versions repo) listing all builds with dates, types, and notes.
-- **Retention exemption** — the protection that prevents a marked develop build from being pruned by the normal 20-build rolling window.
+- **Marking / mark** — an annotation on a specific build version declaring it known good, stored in the versions repo's `.marked` file, distinct from a tag or release.
+- **Known-good build** — a develop/RC/release build that has passed QA, been deployed to a pilot, or been confirmed against an integration, without warranting a formal release tag.
+- **Intermediate Stable Version** — a conventional note phrase used in examples to label a develop build that is stable enough to reference but not formally released.
+- **Retention (develop)** — the policy of keeping only the newest 20 develop build pages; marked versions are exempt.
+- **Versions repo ([`openg2p/versions`](https://github.com/OpenG2P/versions))** — the repository that stores the version catalogue data, including `.marked` files and the pages rendered as the version catalogue.
+- **`.marked` file** — a plain-text file inside a module's folder in the versions repo; each line is `version|note` encoding one marked build.
+- **Annotated tag** — a Git tag with an attached message; in OpenG2P context, used for releases and stores notes inside the source repo's history.
 
 ## Cross-references
 
-- `openg2p/versions` GitLab repository — where `.marked` files live and where catalogue re-renders are triggered on push.
-- Changelogs documentation — describes the 20-build retention pruning for develop pages that marking overrides.
-- Withdrawing a version — the process that refuses to delete marked builds.
-- Cutting a release — the formal tagging process that marking explicitly is not a substitute for.
-- Annotated tags — the Git-native mechanism compared and contrasted with `.marked` notes.
+- Changelogs page (develop retention policy — newest 20 builds)
+- Withdrawing a version (withdrawal refuses marked versions)
+- Cutting a release (formal tagging process, annotated tags)
+- [`openg2p/versions`](https://github.com/OpenG2P/versions) GitHub repository
 
 ## Notes for synthesis
 
-- The source is self-contained and unambiguous; no contradictions detected internally.
-- The module folder-name flattening rule (`registry/registry-platform` → `registry-registry-platform`) is a non-obvious convention that any entity or entity-synthesis page covering the versions repo should capture.
-- The source cross-references Changelogs and Withdrawing a version but does not define them; those pages carry the authoritative detail on retention policy and withdrawal mechanics respectively.
-- No information is given about who has write access to the versions repo or what review process (if any) governs marks — a gap worth noting if access control context matters for operator guidance.
+- The document clearly separates "marking" from "releasing" and "tagging" — these are distinct lifecycle states worth capturing in any entity or concept page about OpenG2P versioning.
+- The retention exemption and withdrawal refusal are automatic guarantees; both are cross-document dependencies (the changelogs and withdrawal pages define the policies that marks override).
+- The module folder naming convention (`OpenG2P/<repo-name>` → folder name equals repo name) is stated explicitly and may be a useful cross-reference for any entity page about the versions repo structure.
+- No contradictions with other known sources observed. Confidence is high as the document is procedural and self-contained.

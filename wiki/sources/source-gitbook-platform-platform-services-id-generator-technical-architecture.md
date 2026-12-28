@@ -1,12 +1,10 @@
 ---
-title: 'ID Generator: Technical Architecture'
+title: ID Generator — Technical Architecture
 type: source
 slug: source-gitbook-platform-platform-services-id-generator-technical-architecture
 sources:
   - gitbook/platform/platform-services/id-generator/technical-architecture.md
-related:
-  - entity-id-generator
-  - entity-openg2p-deployment
+related: []
 tags:
   - id-generator
   - platform-services
@@ -14,55 +12,76 @@ tags:
   - kubernetes
   - fastapi
   - concurrency
-created: 2026-06-09T00:00:00.000Z
-updated: 2026-06-09T00:00:00.000Z
+  - pool-management
+created: 2026-12-28T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 confidence: high
-source_hash: 51128e21a8d1f8f5586857239143a9e1f4b9e6c974604dde627f7c4a436f0a08
+source_hash: ddb4daba06465f1d230f5e948f178743e554ae92732e276b3d27236fabf407c5
 source_urls:
-  - https://docs.openg2p.org/platform/platform-services/id-generator/technical-architecture
+  - >-
+    https://docs.openg2p.org/platform/platform-services/id-generator/technical-architecture
 ---
 ## Origin
 
-GitBook page at `gitbook/platform/platform-services/id-generator/technical-architecture.md`, documenting the internal design of the OpenG2P ID Generator service.
+GitBook documentation page at `gitbook/platform/platform-services/id-generator/technical-architecture.md`, part of the OpenG2P platform services documentation.
 
 ## Summary
 
-The ID Generator is a FastAPI service backed by PostgreSQL that maintains pre-generated pools of numeric IDs, one table per ID type. IDs are generated in a pure in-memory pipeline (random digits → Verhoeff checksum → 10 ordered filters) and inserted in sub-batches of 100; duplicates are silently skipped via `INSERT ... ON CONFLICT DO NOTHING`. Issuing is concurrency-safe via `SELECT ... FOR UPDATE SKIP LOCKED` with a 3-retry/100ms deadlock fallback. Pool replenishment runs as a background task on every pod, coordinated by PostgreSQL advisory locks so no external leader election is required. On Kubernetes, all pods are identical (API + pool manager), and a startup probe allows up to 5 minutes for the initial pool to be generated before the service accepts traffic.
+This document describes the internal technical architecture of the OpenG2P ID Generator service. The service is a FastAPI application backed by PostgreSQL that pre-generates unique IDs into per-type pool tables and issues them atomically via `SELECT ... FOR UPDATE SKIP LOCKED`. Background replenishment tasks run on every pod, coordinated by PostgreSQL advisory locks so only one pod fills the pool for a given ID type at a time. The service is designed for stateless horizontal scaling on Kubernetes with no external coordinator beyond PostgreSQL. At startup the service blocks until each configured ID type has its minimum pool populated, ensuring no pool-exhaustion errors immediately after deployment.
 
 ## Key claims
 
-- Each configured ID type gets its own table (`id_pool_{id_type}`) with a partial index on `status = 'AVAILABLE'`; the table is created on startup via `CREATE TABLE IF NOT EXISTS`.
-- Table-per-ID-type was chosen over a single shared table for query performance, faster VACUUM, lighter bulk inserts, and instant `DROP TABLE` when removing a type.
-- ID issuing uses `SELECT ... FOR UPDATE SKIP LOCKED` in a single transaction — this gives zero contention between concurrent pods.
-- Deadlock retries are capped at 3 attempts with 100ms between each.
-- Pool replenishment runs every 30 seconds per pod; only one pod per ID type generates at a time, enforced by `pg_try_advisory_lock(hash(id_type))`.
-- The generation pipeline runs 10 filters in cheapest-first order before inserting; `not_start_with` is first and rejects ~20% of candidates immediately.
-- The Verhoeff checksum algorithm appends one check digit to each candidate ID.
-- Service startup blocks until all ID types have their minimum pool generated, preventing IDG-001 (pool exhaustion) errors immediately after deployment.
-- Kubernetes startup probe allows up to 5 minutes on `GET /v1/idgenerator/health`; readiness and liveness use the same endpoint.
-- Configuration is managed via Pydantic Settings reading a `config/default.yaml` with environment variable overrides, suited for Kubernetes ConfigMap + env var injection.
-- No external coordinator (Redis, ZooKeeper, Kubernetes leader election) is needed — PostgreSQL is the sole coordination mechanism.
+- The codebase separates `generator` (pure functions, no DB) from `pool` (DB-dependent) packages to allow independent testing.
+- Each configured ID type gets its own `id_pool_{id_type}` table, auto-created on startup; removing a type from config leaves the table intact until a DBA drops it.
+- Table-per-ID-type was chosen over a single table for better query performance, faster VACUUM, and instant `DROP TABLE` when a type is retired.
+- ID type names are restricted to lowercase letters, digits, and underscores (starting with a letter) to prevent SQL injection via dynamic table names.
+- Issuing is atomic via `SELECT ... FOR UPDATE SKIP LOCKED` + `UPDATE` in a single transaction; this yields zero contention between concurrent pods.
+- The issuer retries up to 3 times with 100ms delay on deadlocks under heavy load.
+- Pool replenishment runs every 30 seconds per pod; each pod uses `pg_try_advisory_lock(hash(id_type))` so only one pod generates per ID type at a time, with no external coordinator (no Redis, ZooKeeper, or K8s leader election).
+- Advisory locks are per-ID-type, allowing simultaneous replenishment of different types by different pods.
+- IDs are inserted in sub-batches of 1,000 rows per transaction to avoid long-running locks and reduce WAL pressure.
+- Generation runs in a worker thread in ~1-second steps; partial batches are saved before restarting, preventing ID loss on pod restart during a long fill.
+- When a request finds the pool empty, the service generates IDs synchronously before returning `IDG-001` (temporary exhaustion, retry) or `IDG-002` (permanent exhaustion).
+- If 10 million consecutive candidates fail the configured filters, the service logs an error and declares the space permanently exhausted.
+- The ID generation pipeline is: `secrets.randbelow` → zero-pad → Verhoeff checksum → 10 ordered filters (cheapest-first) → `INSERT ... ON CONFLICT DO NOTHING`.
+- The 10 filters in cheapest-first order are: `not_start_with`, `length`, `sequence`, `repeating_digit`, `repeating_block`, `conjugative_even`, `first_equals_last`, `first_equals_reverse`, `restricted_numbers`, `cyclic_numbers`.
+- `not_start_with` rejects approximately 20% of candidates immediately.
+- Startup blocks until all ID types have their minimum pool generated; the Kubernetes startup probe allows up to 5 minutes.
+- Generation time scales with ID length and filter rejection rate: ~10 seconds for 20,000 IDs at 16 digits, ~35 seconds at 20 digits, ~4 minutes at 24 digits.
+- Each worker process opens up to 15 PostgreSQL connections; PgBouncer is recommended when many pods are deployed.
+- A `GET /v1/idgenerator/version` endpoint exposes `service_version` (from `pyproject.toml`), `git_commit`, and `build_time` (from Docker build args).
+- All three Kubernetes probes (startup, readiness, liveness) use the same `GET /v1/idgenerator/health` endpoint.
+- Configuration uses Pydantic Settings with a YAML file plus environment variable overrides, suited for Kubernetes ConfigMap + env-var injection.
 
 ## Terminology introduced
 
-- **IDG-001** — error code for pool exhaustion (no available IDs to issue).
-- **pool_min_threshold** — configurable lower bound on available IDs per type; triggers replenishment when breached.
-- **`FOR UPDATE SKIP LOCKED`** — PostgreSQL locking hint used as the concurrency primitive for issuing.
-- **`pg_try_advisory_lock`** — non-blocking PostgreSQL advisory lock used to elect a single replenishment worker per ID type.
-- **Verhoeff checksum** — the checksum algorithm used to append a single check digit to each generated ID.
-- **sub-batch insertion** — strategy of inserting generated IDs in groups of 100 rows per transaction to limit WAL pressure and lock duration.
+- **`id_pool_{id_type}`** — dynamically named PostgreSQL table holding pre-generated IDs of one type, with `AVAILABLE` / `TAKEN` status.
+- **`FOR UPDATE SKIP LOCKED`** — PostgreSQL locking clause that skips already-locked rows instead of blocking, enabling zero-contention pool dispensing.
+- **`pg_try_advisory_lock`** — PostgreSQL non-blocking advisory lock used to elect a single replenishment worker per ID type per replenishment cycle.
+- **Sub-batch insertion** — inserting generated IDs in chunks of 1,000 rows per transaction to limit lock duration and WAL pressure.
+- **`IDG-001`** — error code for temporary pool exhaustion; caller should retry.
+- **`IDG-002`** — error code for permanent (declared) pool exhaustion; retrying will not help.
+- **Verhoeff checksum** — checksum algorithm used to append a check digit to each generated ID.
+- **Pool replenishment** — background task that periodically counts available IDs and generates more when below `pool_min_threshold`.
+- **`pool_min_threshold`** — configurable minimum count of AVAILABLE IDs below which replenishment is triggered.
+- **`pool_generation_batch_size`** — configurable target count of IDs to generate per replenishment cycle.
 
 ## Cross-references
 
-- ID Generator service (platform service within the OpenG2P platform)
-- PostgreSQL (sole data store and coordination backend)
-- Kubernetes / Helm (deployment target; Helm chart included in repo)
-- FastAPI (web framework for the async API layer)
-- SQLAlchemy async / asyncpg (async database access layer)
+- ID Generator service (broader platform services documentation)
+- PostgreSQL (external dependency for pool storage and coordination)
+- FastAPI (async web framework)
+- asyncpg / SQLAlchemy async (async database driver stack)
+- PgBouncer (recommended connection pooler for high-pod-count deployments)
+- Kubernetes (deployment platform; Helm chart included)
+- Verhoeff checksum algorithm
+- Functional Specifications page (referenced for exhaustion detection rule and error codes)
+- Deployment page (referenced for environment variables and Docker build commands)
 
 ## Notes for synthesis
 
-- The source is self-contained and unambiguous; all architectural decisions are explicitly documented with rationale in the "Key architectural decisions" table.
-- The project structure section reveals a clean `generator` / `pool` package split — worth noting in any entity page for this service as an intentional design boundary.
-- The source does not document the API surface (endpoints, request/response shapes) beyond the health probe path; a companion source covering the API specification would be needed to complete the entity page.
-- No mention of authentication or authorization on the API endpoints — worth flagging as a gap for the entity synthesis pass.
+- The document is self-consistent and detailed; confidence is high.
+- The startup blocking behaviour has a hard dependency on the Kubernetes startup probe timeout (5 minutes); deployments with very long IDs or large `pool_min_threshold` values should be warned to lower those settings.
+- The document cross-references `deployment.md` and `functional-specifications.md` within the same ID Generator section — those pages should be ingested to complete the entity picture.
+- The 10-filter ordered list and their cheapest-first rationale is a meaningful design decision worth surfacing in an entity page under Rationale.
+- No mention of authentication on the issue/generate API endpoints — this may be a gap worth flagging in research queue or confirmed in the functional specs page.
