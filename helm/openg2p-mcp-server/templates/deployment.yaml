@@ -7,7 +7,9 @@ metadata:
   annotations: {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
   {{- end }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   {{- if .Values.updateStrategy }}
   strategy: {{- include "common.tplvalues.render" (dict "value" .Values.updateStrategy "context" $) | nindent 4 }}
   {{- end }}
@@ -51,7 +53,18 @@ spec:
           {{- if and .Values.containerSecurityContext .Values.containerSecurityContext.enabled }}
           securityContext: {{- include "common.tplvalues.render" (dict "value" (omit .Values.containerSecurityContext "enabled") "context" $) | nindent 12 }}
           {{- end }}
-          env: {{- include "mcpServer.envVars" . | nindent 12 }}
+          env:
+            # Each pod writes log files of its own on the shared volume.
+            - name: MCP_POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            {{- include "mcpServer.envVars" . | nindent 12 }}
+          lifecycle:
+            preStop:
+              # Keep serving until the pod is out of the load balancer.
+              exec:
+                command: ["sleep", "5"]
           ports:
             - name: http
               containerPort: {{ .Values.containerPort }}
@@ -80,7 +93,7 @@ spec:
         - name: data
           {{- if .Values.persistence.enabled }}
           persistentVolumeClaim:
-            claimName: {{ include "common.names.fullname" . }}
+            claimName: {{ include "mcpServer.dataClaimName" . }}
           {{- else }}
           emptyDir: {}
           {{- end }}

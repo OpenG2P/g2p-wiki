@@ -12,8 +12,10 @@
  *     search silently falls back to BM25-only.
  */
 
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import ort from "onnxruntime-node";
 import { pipeline, env } from "@xenova/transformers";
 
 // Cache downloaded models inside node_modules (default) and never hit a remote
@@ -45,6 +47,28 @@ const globalForEmbed = globalThis as unknown as {
   _embedder?: Promise<FeatureExtractor>;
   _embedIndex?: EmbeddingIndex | null;
 };
+
+/**
+ * ONNX Runtime starts one busy thread per CPU of the machine, whatever CPU limit
+ * the pod has. MCP_SEARCH_THREADS sets the number instead (unset = its default).
+ * It ignores the setting for a model passed as a buffer, which is how
+ * transformers.js passes it, so the model goes through a temporary file.
+ */
+const SEARCH_THREADS = Number(process.env.MCP_SEARCH_THREADS ?? 0);
+if (SEARCH_THREADS > 0) {
+  const { InferenceSession } = ort;
+  const create = InferenceSession.create.bind(InferenceSession) as (path: string, opts?: object) => Promise<unknown>;
+  (InferenceSession as { create: unknown }).create = async (model: Uint8Array, opts?: object) => {
+    const dir = await mkdtemp(join(tmpdir(), "mcp-model-"));
+    try {
+      const path = join(dir, "model.onnx");
+      await writeFile(path, model);
+      return await create(path, { ...opts, executionProviders: ["cpu"], intraOpNumThreads: SEARCH_THREADS, interOpNumThreads: 1 });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  };
+}
 
 function getEmbedder(): Promise<FeatureExtractor> {
   if (!globalForEmbed._embedder) {

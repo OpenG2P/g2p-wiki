@@ -14,10 +14,24 @@ global:
 
 nameOverride: mcp-server
 
+# Scales on CPU: an idle signed-in user costs nothing. Memory-based scaling is off on
+# purpose: Node.js keeps memory it has used, so pods would never be removed again.
+# Usage limits (MCP_LIMIT_*) are counted per pod.
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: null
+# Fixed number of pods when autoscaling is off.
 replicaCount: 1
-# The data volume is ReadWriteOnce, so the old pod must stop before the new one starts.
+# The new pod is ready before the old one stops, so upgrades and wiki refreshes
+# cause no outage.
 updateStrategy:
-  type: Recreate
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
 serviceAccount:
   create: false
   name: ""
@@ -57,11 +71,14 @@ containerSecurityContext:
   runAsNonRoot: true
   allowPrivilegeEscalation: false
 
+# Autoscaling is measured against the CPU request. The search model uses one thread
+# (MCP_SEARCH_THREADS in the image), so a pod gains little from more than 1 CPU.
 resources:
   requests:
-    cpu: 100m
+    cpu: 500m
     memory: 512Mi
   limits:
+    cpu: "1"
     memory: 1536Mi
 
 service:
@@ -69,13 +86,16 @@ service:
   port: 80
   externalTrafficPolicy: Cluster
 
-# Call logs, gap reports, feedback and (if enabled) API key hashes.
+# Call logs, gap reports, feedback and (if enabled) API key hashes. All pods share
+# this volume, so the storage class must support ReadWriteMany (NFS does). If yours
+# does not: use ReadWriteOnce, turn autoscaling off and set updateStrategy to
+# {type: Recreate, rollingUpdate: null}.
 persistence:
   enabled: true
   size: 2Gi
   storageClass: ""
   accessModes:
-    - ReadWriteOnce
+    - ReadWriteMany
 
 envVars:
   MCP_PORT: '{{ .Values.containerPort }}'

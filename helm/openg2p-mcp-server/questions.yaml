@@ -57,6 +57,34 @@ questions:
   label: Calls Per Day
   group: Limits
 
+# Scaling
+- variable: autoscaling.enabled
+  description: Add pods when CPU use is high and remove them when it drops
+  type: boolean
+  label: Enable Autoscaling
+  group: Scaling
+
+- variable: autoscaling.minReplicas
+  description: Pods in normal use
+  type: int
+  label: Min Replicas
+  group: Scaling
+  show_if: autoscaling.enabled=true
+
+- variable: autoscaling.maxReplicas
+  description: Most pods when busy
+  type: int
+  label: Max Replicas
+  group: Scaling
+  show_if: autoscaling.enabled=true
+
+- variable: replicaCount
+  description: Fixed number of pods (when autoscaling is off)
+  type: int
+  label: Replica Count
+  group: Scaling
+  show_if: autoscaling.enabled=false
+
 # Storage
 - variable: persistence.size
   description: Volume for call logs, gap reports and feedback

@@ -1,8 +1,11 @@
 {{- if .Values.persistence.enabled }}
+{{- if and .Values.autoscaling.enabled (not (has "ReadWriteMany" .Values.persistence.accessModes)) }}
+{{- fail "autoscaling needs persistence.accessModes ReadWriteMany: all pods share the data volume. Otherwise set autoscaling.enabled=false." }}
+{{- end }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ include "common.names.fullname" . }}
+  name: {{ include "mcpServer.dataClaimName" . }}
   labels: {{- include "common.labels.standard" (dict "customLabels" .Values.commonLabels "context" $) | nindent 4 }}
   annotations:
     # Feedback and gap reports must survive an uninstall.

@@ -29,7 +29,9 @@ ENV NODE_ENV=production \
     WIKI_PATH=/wiki \
     WIKI_EMBEDDINGS_PATH=/wiki/embeddings/wiki-embeddings.json \
     TRANSFORMERS_CACHE=/app/models \
-    TRANSFORMERS_OFFLINE=1
+    TRANSFORMERS_OFFLINE=1 \
+    MCP_WIKI_RELOAD_SECONDS=0 \
+    MCP_SEARCH_THREADS=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=model /app/models ./models
 COPY mcp-server/package.json mcp-server/tsconfig.json ./

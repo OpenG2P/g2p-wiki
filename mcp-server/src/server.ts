@@ -46,9 +46,13 @@ const WORKFLOWS_DIR = resolve(WIKI_ROOT, "workflows");
 const HOST = process.env.MCP_HOST ?? "127.0.0.1"; // 0.0.0.0 in a container
 /** Where call/gap/feedback logs go (a persistent volume in Kubernetes). */
 const DATA_DIR = resolve(process.env.MCP_DATA_DIR ?? "data");
-const CALL_LOG = resolve(DATA_DIR, "mcp-calls.jsonl");
-const GAP_LOG = resolve(DATA_DIR, "mcp-gaps.jsonl");
-const FEEDBACK_LOG = resolve(DATA_DIR, "mcp-feedback.jsonl");
+// Pods share the data volume, and appends from several pods to one file can
+// overwrite each other. With MCP_POD_NAME set, each pod writes files of its own
+// (mcp-calls.<pod>.jsonl); readers combine them with mcp-calls*.jsonl.
+const LOG_SUFFIX = process.env.MCP_POD_NAME ? `.${process.env.MCP_POD_NAME}` : "";
+const CALL_LOG = resolve(DATA_DIR, `mcp-calls${LOG_SUFFIX}.jsonl`);
+const GAP_LOG = resolve(DATA_DIR, `mcp-gaps${LOG_SUFFIX}.jsonl`);
+const FEEDBACK_LOG = resolve(DATA_DIR, `mcp-feedback${LOG_SUFFIX}.jsonl`);
 /** API keys (sha256 hashes only) → tenant. Managed with `npm run mcp:key`. Re-read per request.
  *  Disable with MCP_API_KEYS=0 (Keycloak-only). */
 const KEYS_FILE = resolve(process.env.MCP_KEYS_FILE ?? resolve(DATA_DIR, "mcp-keys.json"));
@@ -723,6 +727,19 @@ const http = createServer(async (req: IncomingMessage, res: ServerResponse) => {
       );
     }
   }
+});
+
+// Load the wiki and the search model before accepting requests, so that a new pod
+// is not marked ready while its first users would still wait for them.
+await getWikiClient()
+  .search("OpenG2P", 1)
+  .catch((e) => console.error(`[mcp] warm-up failed: ${(e as Error).message}`));
+
+// On a rollout or scale-down, finish the requests in progress before exiting.
+process.once("SIGTERM", () => {
+  http.close(() => process.exit(0));
+  http.closeIdleConnections();
+  setTimeout(() => process.exit(0), 20_000).unref();
 });
 
 http.listen(PORT, HOST, () => {

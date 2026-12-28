@@ -37,3 +37,12 @@ Render Env values section
 {{- $envVars := merge (deepCopy .Values.envVars) (deepCopy .Values.envVarsFrom) -}}
 {{- include "mcpServer.baseEnvVars" (dict "envVars" $envVars "context" $) }}
 {{- end -}}
+
+{{/*
+Data volume shared by all pods. Versions up to 0.0.0-develop.74 used a
+single-pod volume named after the release; access modes cannot be changed, so the
+shared volume has a name of its own.
+*/}}
+{{- define "mcpServer.dataClaimName" -}}
+{{- printf "%s-data" (include "common.names.fullname" .) -}}
+{{- end -}}

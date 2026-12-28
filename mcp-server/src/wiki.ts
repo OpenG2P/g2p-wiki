@@ -159,9 +159,10 @@ async function readPageFile(absPath: string): Promise<WikiPage | null> {
 /**
  * Build an in-memory index of all wiki pages on first access. Cached on
  * globalThis so dev hot-reload doesn't re-walk the wiki tree on every request.
- * Cache invalidates after CACHE_TTL_MS.
+ * Reloaded after MCP_WIKI_RELOAD_SECONDS; 0 = never, for containers, where the
+ * wiki cannot change while the server runs. A reload takes about a second.
  */
-const CACHE_TTL_MS = 30_000;
+const CACHE_TTL_MS = Number(process.env.MCP_WIKI_RELOAD_SECONDS ?? 30) * 1000;
 
 // ─── BM25 ranking ────────────────────────────────────────────────────────
 // Okapi BM25 with a title-field boost (BM25F-lite): title tokens count
@@ -314,7 +315,7 @@ const globalForWiki = globalThis as unknown as { _wikiCache?: PageCacheEntry };
 
 async function loadAllPages(): Promise<PageCacheEntry> {
   const cached = globalForWiki._wikiCache;
-  if (cached && Date.now() - cached.builtAt < CACHE_TTL_MS) return cached;
+  if (cached && (CACHE_TTL_MS === 0 || Date.now() - cached.builtAt < CACHE_TTL_MS)) return cached;
 
   const pages: WikiPage[] = [];
   const wikiRoot = wikiPath("wiki");
@@ -397,8 +398,9 @@ class FilesystemWikiClient implements WikiClient {
           embScores.set(slug, best);
         }
       }
-    } catch {
-      // Embedding path unavailable (no index / model) — BM25 alone still works.
+    } catch (e) {
+      // Keyword search still works, but results are weaker: make the failure visible.
+      console.error(`[mcp] search by meaning failed, using keywords only: ${(e as Error).message}`);
     }
 
     // ── Reciprocal Rank Fusion of the two ranked lists ───────────────────

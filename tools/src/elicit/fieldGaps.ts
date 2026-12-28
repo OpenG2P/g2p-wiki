@@ -66,7 +66,8 @@ function jaccard(a: Set<string>, b: Set<string>): number {
 const idFor = (source: GapSource, key: string) => `${source}-${createHash("sha1").update(norm(key)).digest("hex").slice(0, 10)}`;
 const today = () => new Date().toISOString().slice(0, 10);
 
-async function readJsonl<T>(path: string): Promise<T[] | null> {
+/** Oldest first: the copied log combines one file per server pod, so lines are not in order. */
+async function readJsonl<T extends { ts: string }>(path: string): Promise<T[] | null> {
   try {
     return (await readFile(path, "utf8"))
       .split("\n")
@@ -77,7 +78,8 @@ async function readJsonl<T>(path: string): Promise<T[] | null> {
         } catch {
           return [];
         }
-      });
+      })
+      .sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
   } catch {
     return null;
   }
