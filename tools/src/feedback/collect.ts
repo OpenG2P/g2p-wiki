@@ -1,8 +1,8 @@
 /**
- * `wiki elicit field-gaps` — turn real MCP usage into GapRecords for triage.
+ * `wiki feedback collect` — list the problems in real MCP usage, for `feedback:sort`.
  *
- *   npm run export:gaps            # writes mcp-server/data/field-gaps/mcp.json
- *   npm run export:gaps -- --dry   # print what would be written
+ *   npm run feedback:collect            # writes mcp-server/data/field-gaps/mcp.json
+ *   npm run feedback:collect -- --dry   # print what would be written
  *
  * Reads the MCP server's logs from MCP_DATA_DIR (default mcp-server/data; for a
  * deployed server, point it at a copy of the pod's /data):
@@ -14,12 +14,14 @@
  * result) is a problem in the server's output, not a wiki gap: it is written to
  * mcp-tooling-issues.md instead.
  *
- * `npm run elicit:triage` reads the output. Record ids are stable hashes of the
- * question, so re-running keeps earlier triage decisions.
+ * `npm run feedback:sort` reads the output. Record ids are stable hashes of the
+ * question, so re-running keeps earlier decisions.
  *
  * PRIVACY: free text from real users can carry client details. scrub() removes
  * emails, phone numbers, long digit IDs and URLs with query strings, but not
  * names or organisations. Review the output before it leaves the machine.
+ * `feedback:sort` copies these records into the public repository, so search
+ * struggles carry only the search words, never the user's full question.
  */
 
 import { createHash } from "node:crypto";
@@ -32,7 +34,7 @@ import { type GapRecord, type GapSource, type Persona, type RetrievalHit, gapPri
 const DATA_DIR = resolve(process.env.MCP_DATA_DIR || resolve(WIKI_ROOT, "mcp-server", "data"));
 export const MCP_FIELD_GAPS_DIR = resolve(WIKI_ROOT, "mcp-server", "data", "field-gaps");
 const OUT = resolve(MCP_FIELD_GAPS_DIR, "mcp.json");
-const MCP_CALLS = resolve(DATA_DIR, "mcp-calls.jsonl");
+export const MCP_CALLS = resolve(DATA_DIR, "mcp-calls.jsonl");
 const MCP_GAPS = resolve(DATA_DIR, "mcp-gaps.jsonl");
 const MCP_FEEDBACK = resolve(DATA_DIR, "mcp-feedback.jsonl");
 const TOOLING_OUT = resolve(WIKI_ROOT, "mcp-server", "data", "mcp-tooling-issues.md");
@@ -40,8 +42,8 @@ const TOOLING_OUT = resolve(WIKI_ROOT, "mcp-server", "data", "mcp-tooling-issues
 /** A search whose best hit scores below this was not served by keyword search
  *  at all (fused rank score; ~0.033 = both retrievers agree on #1, ~0.016-0.02
  *  = semantic-only). Tuned on the 2026-12-20 wiki; revisit if retrieval changes. */
-const WEAK_TOP_SCORE = Number(process.env.STRUGGLE_WEAK_SCORE ?? 0.025);
-/** Rephrase chain: ≥ N searches by one client, each ≤ GAP_MS after the last,
+export const WEAK_TOP_SCORE = Number(process.env.STRUGGLE_WEAK_SCORE ?? 0.025);
+/** Rephrase chain: ≥ N searches by one user, each ≤ GAP_MS after the last,
  *  with overlapping wording (Jaccard ≥ SIMILAR). Workflow runs fire many
  *  unrelated searches, so similarity — not count — is the struggle signal. */
 const CHAIN_MIN = Number(process.env.STRUGGLE_CHAIN_MIN ?? 3);
@@ -50,7 +52,7 @@ const SIMILAR = 0.3;
 
 // ── helpers ────────────────────────────────────────────────────────────────
 
-function scrub(s: string): string {
+export function scrub(s: string): string {
   return s
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email]")
     .replace(/https?:\/\/\S+\?\S+/g, "[url]")
@@ -67,7 +69,7 @@ const idFor = (source: GapSource, key: string) => `${source}-${createHash("sha1"
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** Oldest first: the copied log combines one file per server pod, so lines are not in order. */
-async function readJsonl<T extends { ts: string }>(path: string): Promise<T[] | null> {
+export async function readJsonl<T extends { ts: string }>(path: string): Promise<T[] | null> {
   try {
     return (await readFile(path, "utf8"))
       .split("\n")
@@ -177,7 +179,7 @@ async function writeToolingIssues(dry: boolean): Promise<string> {
   const lines = [
     "# MCP server — tooling issues",
     "",
-    `Generated ${new Date().toISOString().slice(0, 16)}Z by \`npm run export:gaps\` from mcp-feedback.jsonl (category = tooling).`,
+    `Generated ${new Date().toISOString().slice(0, 16)}Z by \`npm run feedback:collect\` from mcp-feedback.jsonl (category = tooling).`,
     "Problems in the server's own output — citations, links, result relevance — not wiki content. Fix in mcp-server/src/.",
     "",
     ...rows
@@ -227,11 +229,14 @@ async function fromMcpGapReports(): Promise<{ gaps: GapRecord[]; note: string }>
 
 // ── 3. MCP search struggles ─────────────────────────────────────────────────
 
-interface McpCall {
+export interface McpCall {
   ts: string;
   client: string;
+  tenant?: string;
+  user?: string | null; // code for one user; absent before 2026-12-31
   tool: string;
-  args: { query?: string };
+  question?: string | null; // as passed by the AI tool; absent before 2026-12-31
+  args: { query?: string; pattern?: string; name?: string };
   top_score?: number;
   hits?: number;
   top_slug?: string;
@@ -262,11 +267,11 @@ async function fromStruggles(): Promise<{ gaps: GapRecord[]; note: string }> {
     );
   }
 
-  // (b) rephrase chains, per client
-  const byClient = new Map<string, McpCall[]>();
-  for (const c of searches) byClient.set(c.client, [...(byClient.get(c.client) ?? []), c]);
+  // (b) rephrase chains, per user (per AI tool where the log has no user code)
+  const byUser = new Map<string, McpCall[]>();
+  for (const c of searches) byUser.set(c.user ?? c.client, [...(byUser.get(c.user ?? c.client) ?? []), c]);
   let chains = 0;
-  for (const list of byClient.values()) {
+  for (const list of byUser.values()) {
     list.sort((a, b) => a.ts.localeCompare(b.ts));
     let chain: McpCall[] = [];
     const flush = () => {
@@ -306,7 +311,7 @@ async function fromStruggles(): Promise<{ gaps: GapRecord[]; note: string }> {
 
 // ── main ───────────────────────────────────────────────────────────────────
 
-export async function elicitFieldGaps(): Promise<void> {
+export async function feedbackCollect(): Promise<void> {
   const dry = process.argv.includes("--dry");
   const parts = {
     "MCP feedback": await fromMcpFeedback(),
@@ -339,5 +344,5 @@ export async function elicitFieldGaps(): Promise<void> {
     return;
   }
   await writeFileEnsured(OUT, `${JSON.stringify({ generated: new Date().toISOString(), surfaced: today(), gaps }, null, 2)}\n`);
-  console.error(`\nWrote ${gaps.length} gap record(s) → ${OUT}\nNext: in g2p-wiki/tools, \`npm run elicit:triage\` (routes them to sinks).`);
+  console.error(`\nWrote ${gaps.length} gap record(s) → ${OUT}\nNext: in g2p-wiki/tools, \`npm run feedback:sort\` (suggests a fix for each).`);
 }

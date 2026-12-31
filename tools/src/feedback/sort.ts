@@ -1,29 +1,17 @@
 /**
- * `wiki elicit triage` — the gap pipeline's back half: collect → triage → rollup.
+ * `wiki feedback sort` — suggest what would fix each problem users ran into.
  *
- * Producers (the persona harness, later feedback + taxonomy-scan) emit GapRecords.
- * This command:
- *   1. COLLECT  — merge every producer's GapRecords into one durable ledger
- *                 (elicitation/gaps/gap-records.json), preserving prior triage
- *                 and any human edits.
- *   2. TRIAGE   — for each untriaged record, classify it into a SINK via the
- *                 Claude CLI (offline QA — never the API), using the retrieval
- *                 trace as the key signal:
- *                   source-fix    → the fact is in no doc/code → write docs
- *                   synthesis-fix → a page was fetched but its content unused,
- *                                   or framed badly → fix the synthesis prompt
- *                   lesson        → tacit/operational, in no source → a lesson
- *                   not-a-gap     → false alarm
- *   3. ROLLUP   — write a human-readable report; cluster source-fix gaps by area
- *                 into PROPOSED Documentation-epic stories (a human files them —
- *                 this never touches Jira itself).
+ *   1. COLLECT  merge the output of `feedback:collect` into the lasting list,
+ *               feedback/gap-records.json, keeping earlier decisions.
+ *   2. SORT     for each new record, the Claude CLI suggests a sink (see gapRecord.ts).
+ *   3. REPORT   write feedback/gap-report.md for a person to review.
  *
- * Idempotent: a record already carrying a `sink` (from a prior run or a human
- * edit) is left classified; only fresh evidence is refreshed.
+ * A record that already has a `sink` (from an earlier run or set by hand) is
+ * left as it is. Both files are committed to a PUBLIC repository: review them
+ * for names and client details before committing.
  *
- *   npm run elicit:triage                  # collect + triage + rollup
- *   npm run elicit:triage -- --collect-only
- *   npm run elicit:triage -- --no-llm      # collect + rollup, skip classification
+ *   npm run feedback:sort
+ *   npm run feedback:sort -- --no-llm      # merge and report only
  */
 
 import { readdir, readFile } from "node:fs/promises";
@@ -33,25 +21,12 @@ import { readFileSafe, writeFileEnsured } from "../util/files.js";
 import { info, warn } from "../util/log.js";
 import { generate } from "../util/llm.js";
 import type { GapRecord, GapSink } from "./gapRecord.js";
-import { MCP_FIELD_GAPS_DIR } from "./fieldGaps.js";
+import { MCP_FIELD_GAPS_DIR } from "./collect.js";
 
-const GAPS_DIR = resolve(WIKI_ROOT, "elicitation", "gaps");
-const LEDGER_PATH = resolve(GAPS_DIR, "gap-records.json");
-const REPORT_PATH = resolve(GAPS_DIR, "gap-report.md");
-const ADVISOR_ROOT = process.env.ADVISOR_PATH || resolve(WIKI_ROOT, "..", "g2p-advisor");
-const PERSONA_GAPS_DIR = resolve(ADVISOR_ROOT, "data", "persona-gaps");
-/** Real-usage gaps, written by `npm run export:gaps` here (MCP feedback, gap
- *  reports, search struggles) and in the advisor (chat feedback). */
-const FIELD_GAPS_DIRS = [MCP_FIELD_GAPS_DIR, resolve(ADVISOR_ROOT, "data", "field-gaps")];
+const FEEDBACK_DIR = resolve(WIKI_ROOT, "feedback");
+const LEDGER_PATH = resolve(FEEDBACK_DIR, "gap-records.json");
+const REPORT_PATH = resolve(FEEDBACK_DIR, "gap-report.md");
 const DOCS_EPIC = process.env.DOCS_EPIC || "Documentation";
-
-interface Args {
-  collectOnly: boolean;
-  noLlm: boolean;
-}
-function parseArgs(argv: string[]): Args {
-  return { collectOnly: argv.includes("--collect-only"), noLlm: argv.includes("--no-llm") };
-}
 
 // ── collect ────────────────────────────────────────────────────────────────
 async function loadLedger(): Promise<Map<string, GapRecord>> {
@@ -67,44 +42,18 @@ async function loadLedger(): Promise<Map<string, GapRecord>> {
   return map;
 }
 
-/** Producer #1: the advisor persona harness. */
-async function collectPersonaGaps(): Promise<GapRecord[]> {
-  let files: string[];
-  try {
-    files = (await readdir(PERSONA_GAPS_DIR)).filter((f) => f.endsWith(".json"));
-  } catch {
-    warn(`No persona-gaps dir at ${PERSONA_GAPS_DIR} — run \`npm run persona\` in the advisor first.`);
-    return [];
-  }
-  const out: GapRecord[] = [];
-  for (const f of files) {
-    try {
-      const doc = JSON.parse(await readFile(resolve(PERSONA_GAPS_DIR, f), "utf8")) as { gaps?: GapRecord[] };
-      if (Array.isArray(doc.gaps)) out.push(...doc.gaps);
-    } catch (e) {
-      warn(`  skipped ${f}: ${(e as Error).message}`);
-    }
-  }
-  return out;
-}
-
-/** Producers #2-#4: real usage, exported by `npm run export:gaps`. */
 async function collectFieldGaps(): Promise<GapRecord[]> {
-  return (await Promise.all(FIELD_GAPS_DIRS.map(collectFieldGapsFrom))).flat();
-}
-
-async function collectFieldGapsFrom(dir: string): Promise<GapRecord[]> {
   let files: string[];
   try {
-    files = (await readdir(dir)).filter((f) => f.endsWith(".json"));
+    files = (await readdir(MCP_FIELD_GAPS_DIR)).filter((f) => f.endsWith(".json"));
   } catch {
-    info(`No field-gaps dir at ${dir} — run \`npm run export:gaps\` to include real-usage gaps.`);
+    warn("Nothing collected yet — run `npm run feedback:collect` first.");
     return [];
   }
   const out: GapRecord[] = [];
   for (const f of files) {
     try {
-      const doc = JSON.parse(await readFile(resolve(dir, f), "utf8")) as { gaps?: GapRecord[] };
+      const doc = JSON.parse(await readFile(resolve(MCP_FIELD_GAPS_DIR, f), "utf8")) as { gaps?: GapRecord[] };
       if (Array.isArray(doc.gaps)) out.push(...doc.gaps);
     } catch (e) {
       warn(`  skipped ${f}: ${(e as Error).message}`);
@@ -142,15 +91,15 @@ function merge(ledger: Map<string, GapRecord>, incoming: GapRecord[]): { added: 
 // ── triage (Claude CLI) ──────────────────────────────────────────────────────
 const TRIAGE_SYSTEM = `You triage documentation gaps for OpenG2P, a digital public infrastructure platform.
 
-Each gap is a question the advisor answered poorly, with the critic's reason and the RETRIEVAL TRACE (which wiki pages ranked, and which the model actually opened). Classify each gap into exactly one sink, using the trace as the main signal:
+Each gap is a question that users of the OpenG2P knowledge server did not get a good answer to, with the reason and the RETRIEVAL TRACE (which wiki pages ranked, and which the model actually opened). Classify each gap into exactly one sink, using the trace as the main signal:
 
 - "source-fix": the fact is absent from the wiki/docs — nothing relevant ranked, or no page covers the topic. Fix = author documentation. TARGET = the doc area that should carry it (e.g. "GitBook operator guide: registry search", or a repo path).
 - "synthesis-fix": a relevant page WAS opened (fetched=opened) but the answer didn't use it, OR a page exists but frames the topic poorly. Fix = improve the synthesis prompt and regenerate. TARGET = the wiki slug to regenerate (pick from the trace).
-- "lesson": the knowledge is tacit/operational (an SOP, a field workaround, a deployment-specific procedure) and is likely in no source. Fix = capture as a lesson. TARGET = a proposed lesson slug.
-- "not-a-gap": the answer was actually adequate; the critic was too harsh. TARGET = "".
+- "ask-expert": the knowledge is practical (a field workaround, sizing experience, a deployment-specific procedure) and is likely in no source. Fix = ask an expert, then document it. TARGET = the doc area that should carry the answer.
+- "not-a-gap": the answer was actually adequate; the report was a false alarm. TARGET = "".
 
 Return ONLY a JSON array, no prose, no code fence:
-[{"id":"<gap id>","sink":"source-fix|synthesis-fix|lesson|not-a-gap","target":"...","rationale":"one sentence"}]`;
+[{"id":"<gap id>","sink":"source-fix|synthesis-fix|ask-expert|not-a-gap","target":"...","rationale":"one sentence"}]`;
 
 function triageUserPrompt(batch: GapRecord[]): string {
   return batch
@@ -176,7 +125,7 @@ interface TriageResult {
   target: string;
   rationale: string;
 }
-const VALID_SINKS: GapSink[] = ["source-fix", "synthesis-fix", "lesson", "not-a-gap"];
+const VALID_SINKS: GapSink[] = ["source-fix", "synthesis-fix", "ask-expert", "not-a-gap"];
 
 function parseTriage(raw: string): TriageResult[] {
   let t = raw.trim();
@@ -210,7 +159,7 @@ async function triage(ledger: Map<string, GapRecord>): Promise<number> {
     const batch = untriaged.slice(i, i + BATCH);
     let results: TriageResult[];
     try {
-      results = parseTriage(await generate({ system: TRIAGE_SYSTEM, user: triageUserPrompt(batch), label: "elicit:triage" }));
+      results = parseTriage(await generate({ system: TRIAGE_SYSTEM, user: triageUserPrompt(batch), label: "feedback:sort" }));
     } catch (e) {
       warn(`  batch ${i / BATCH + 1} failed (${(e as Error).message}); leaving it untriaged.`);
       continue;
@@ -231,46 +180,29 @@ async function triage(ledger: Map<string, GapRecord>): Promise<number> {
 }
 
 // ── rollup / report ──────────────────────────────────────────────────────────
-/** Area token parsed from a persona gap id: "operator-registry-ops.correct-record#2" → "registry-ops". */
-function areaOf(g: GapRecord): string {
-  const m = g.id.match(/^[a-z]+-([a-z0-9-]+)\./);
-  return m ? m[1] : "uncategorised";
-}
-
 function writeReport(ledger: Map<string, GapRecord>): string {
   // Closed gaps stay in the ledger but leave the report.
   const all = [...ledger.values()].filter((g) => g.status !== "resolved" && g.status !== "not-applicable");
   const bySink = (s: GapSink | null) => all.filter((g) => g.sink === s).sort((a, b) => b.priority - a.priority);
   const L: string[] = [];
-  L.push(`# Gap triage report`, "");
+  L.push(`# Gap report`, "");
   const counts = all.reduce((a, g) => ((a[String(g.sink)] = (a[String(g.sink)] ?? 0) + 1), a), {} as Record<string, number>);
   L.push(
     `**${all.length} gaps** — ` +
       `🟥 ${counts["source-fix"] ?? 0} source-fix · 🟧 ${counts["synthesis-fix"] ?? 0} synthesis-fix · ` +
-      `🟦 ${counts.lesson ?? 0} lesson · ⬜ ${counts["not-a-gap"] ?? 0} not-a-gap · ` +
+      `🟦 ${counts["ask-expert"] ?? 0} ask-expert · ⬜ ${counts["not-a-gap"] ?? 0} not-a-gap · ` +
       `❓ ${counts.null ?? 0} untriaged`,
     "",
   );
 
-  // Proposed Documentation stories: cluster source-fix by area.
   const sourceFix = bySink("source-fix");
-  L.push(`## Proposed Documentation stories (source-fix)`, "");
-  L.push(`Cluster below into stories under the **${DOCS_EPIC}** epic — one story per area. Review before filing; nothing is filed automatically.`, "");
+  L.push(`## Documentation to write or correct (source-fix)`, "");
+  L.push(`Suggestions for a person to review. Larger ones may need a Jira story under the **${DOCS_EPIC}** epic; nothing is filed automatically.`, "");
   if (sourceFix.length === 0) {
     L.push(`_none_`, "");
   } else {
-    const byArea = new Map<string, GapRecord[]>();
-    for (const g of sourceFix) {
-      const a = areaOf(g);
-      const bucket = byArea.get(a) ?? [];
-      bucket.push(g);
-      byArea.set(a, bucket);
-    }
-    for (const [area, gaps] of [...byArea.entries()].sort((a, b) => b[1].length - a[1].length)) {
-      L.push(`### [${DOCS_EPIC}] ${area}: document ${gaps.length} operator topic(s)`, "");
-      for (const g of gaps) L.push(`- ${g.question}  ${g.target ? `→ _${g.target}_` : ""}`);
-      L.push("");
-    }
+    for (const g of sourceFix) L.push(`- ${g.question}  ${g.target ? `→ _${g.target}_` : ""}`);
+    L.push("");
   }
 
   // Synthesis fixes — cheap, no ticket.
@@ -280,11 +212,11 @@ function writeReport(ledger: Map<string, GapRecord>): string {
   else for (const g of synth) L.push(`- **${g.target ?? "?"}** — ${g.question}  ${g.triage_rationale ? `(${g.triage_rationale})` : ""}`);
   L.push("");
 
-  // Lessons.
-  const lessons = bySink("lesson");
-  L.push(`## Lessons to capture (tacit knowledge)`, "");
-  if (lessons.length === 0) L.push(`_none_`, "");
-  else for (const g of lessons) L.push(`- ${g.question}  ${g.target ? `→ _${g.target}_` : ""}`);
+  // Expert knowledge.
+  const experts = bySink("ask-expert");
+  L.push(`## Ask an expert, then document (practical knowledge)`, "");
+  if (experts.length === 0) L.push(`_none_`, "");
+  else for (const g of experts) L.push(`- ${g.question}  ${g.target ? `→ _${g.target}_` : ""}`);
   L.push("");
 
   // Untriaged.
@@ -298,22 +230,15 @@ function writeReport(ledger: Map<string, GapRecord>): string {
 }
 
 // ── entry ────────────────────────────────────────────────────────────────────
-export async function elicitTriage(): Promise<void> {
-  const args = parseArgs(process.argv.slice(4));
+export async function feedbackSort(): Promise<void> {
   const ledger = await loadLedger();
   const before = ledger.size;
-
-  const persona = await collectPersonaGaps();
-  const p = merge(ledger, persona);
   const field = await collectFieldGaps();
   const f = merge(ledger, field);
-  info(
-    `collect: ${persona.length} persona gap(s) — ${p.added} new, ${p.refreshed} refreshed; ` +
-      `${field.length} field gap(s) — ${f.added} new, ${f.refreshed} refreshed (ledger ${before}→${ledger.size}).`,
-  );
+  info(`collect: ${field.length} gap(s) — ${f.added} new, ${f.refreshed} refreshed (list ${before}→${ledger.size}).`);
 
-  if (!args.collectOnly && !args.noLlm) await triage(ledger);
-  else if (args.noLlm) info("triage: skipped (--no-llm).");
+  if (process.argv.includes("--no-llm")) info("sort: skipped (--no-llm).");
+  else await triage(ledger);
 
   const arr = [...ledger.values()].sort((a, b) => b.priority - a.priority);
   await writeFileEnsured(LEDGER_PATH, JSON.stringify(arr, null, 2) + "\n");

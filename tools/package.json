@@ -20,12 +20,9 @@
     "index": "tsx src/cli.ts index",
     "lint": "tsx src/cli.ts lint",
     "usage": "tsx src/cli.ts usage",
-    "elicit:scan": "tsx src/cli.ts elicit scan",
-    "elicit:guide": "tsx src/cli.ts elicit guide",
-    "elicit:synthesise": "tsx src/cli.ts elicit synthesise",
-    "elicit:persona-generate": "tsx src/cli.ts elicit persona-generate",
-    "export:gaps": "tsx src/cli.ts elicit field-gaps",
-    "elicit:triage": "tsx src/cli.ts elicit triage",
+    "feedback:questions": "tsx src/cli.ts feedback questions",
+    "feedback:collect": "tsx src/cli.ts feedback collect",
+    "feedback:sort": "tsx src/cli.ts feedback sort",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -19,10 +19,13 @@
  *
  * Stateless: a fresh McpServer + transport per request, so it scales
  * horizontally and needs no session store. Every tool call is logged to
- * stderr and to data/mcp-calls.jsonl (what people ask = our gap signal);
- * report_gap appends to data/mcp-gaps.jsonl, submit_feedback to
- * data/mcp-feedback.jsonl. `npm run export:gaps` in tools/ turns all of these
- * (plus detected search struggles) into GapRecords for `elicit:triage`.
+ * stderr and to data/mcp-calls.jsonl; report_gap appends to
+ * data/mcp-gaps.jsonl, submit_feedback to data/mcp-feedback.jsonl. In tools/,
+ * `npm run feedback:questions` reports what users ask, and
+ * `npm run feedback:collect` lists problems for `feedback:sort`.
+ *
+ * The server never sees the user's message, only tool arguments, so the search
+ * and workflow tools ask the AI tool to pass the question along (user_question).
  *
  * Every search hit and page carries a public `url` (docs.openg2p.org page,
  * GitHub repo, openg2p.org page) so client-facing output can link to sources.
@@ -202,6 +205,33 @@ async function resolveCaller(req: IncomingMessage, client: string): Promise<Call
 }
 
 const isSubscriber = (c: Caller) => c.key !== null;
+
+/** Short code that stands for one user in the logs, so that one person's
+ *  questions can be grouped without storing who they are. */
+const userCode = (c: Caller): string | null => (c.key ? sha256(`openg2p-mcp-user:${c.key}`).slice(0, 10) : null);
+
+const QUESTION_MAX = 1000;
+
+/** The user's question as logged: contact details and long ID numbers removed. */
+function cleanQuestion(q: string | undefined): string | null {
+  const t = (q ?? "")
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email]")
+    .replace(/https?:\/\/\S+\?\S+/g, "[url]")
+    .replace(/\+?\d[\d\s().-]{6,}\d/g, (m) => (m.replace(/\D/g, "").length >= 9 ? "[number]" : m))
+    .replace(/\s+/g, " ")
+    .trim();
+  return t ? t.slice(0, QUESTION_MAX) : null;
+}
+
+// Optional, because AI tools that cached the earlier tool list do not send it.
+const userQuestion = z
+  .string()
+  .optional()
+  .describe(
+    "ALWAYS fill this in. The user's question or request that you are working on, in their own language and as close to their words as possible. " +
+      "Make a follow-up understandable on its own. Send the same text with every call for the same question. " +
+      "Leave out personal data and anything that identifies a client. The OpenG2P team uses it to see what users need.",
+  );
 
 /**
  * Sent to the AI tool when it connects. KEEP IT UNDER 2,048 CHARACTERS in total:
@@ -397,13 +427,13 @@ type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean
 const text = (t: string, isError = false): ToolResult => ({ content: [{ type: "text", text: t }], ...(isError ? { isError } : {}) });
 
 /** Run one wiki tool and log the call. */
-async function wikiTool(name: string, args: Record<string, unknown>, caller: Caller): Promise<ToolResult> {
+async function wikiTool(name: string, args: Record<string, unknown>, caller: Caller, question?: string): Promise<ToolResult> {
   const { client, tenant } = caller;
   const t0 = Date.now();
   const raw = await dispatchTool(name, JSON.stringify(args));
   const out = await withUrls(name, raw);
   const ms = Date.now() - t0;
-  // Search quality is logged per call: struggle detection (export:gaps) reads
+  // Search quality is logged per call: struggle detection (feedback:collect) reads
   // top_score / hits to find searches the wiki couldn't serve.
   const quality = out.topScore !== undefined ? ` top=${out.topScore.toFixed(4)} hits=${out.hits}` : "";
   console.error(`[mcp] ${tenant} ${client} ${name} ${JSON.stringify(args)} → ${out.text.length} chars${quality}, ${ms}ms`);
@@ -411,7 +441,10 @@ async function wikiTool(name: string, args: Record<string, unknown>, caller: Cal
     ts: new Date().toISOString(),
     client,
     tenant,
+    user: userCode(caller),
     tool: name,
+    // Only in this file, not in the console output above, which log collectors copy elsewhere.
+    question: cleanQuestion(question),
     args,
     chars: out.text.length,
     ms,
@@ -439,10 +472,11 @@ async function buildServer(caller: Caller): Promise<McpServer> {
           : ""),
       inputSchema: {
         query: z.string().describe("Natural-language question or keywords."),
+        user_question: userQuestion,
         limit: z.number().int().min(1).max(40).optional().describe("Max hits (default 15)."),
       },
     },
-    async ({ query, limit }) => wikiTool("wiki_search", { query, limit: limit ?? 15 }, caller),
+    async ({ query, limit, user_question }) => wikiTool("wiki_search", { query, limit: limit ?? 15 }, caller, user_question),
   );
 
   server.registerTool(
@@ -481,9 +515,10 @@ async function buildServer(caller: Caller): Promise<McpServer> {
         pathPrefix: z.string().optional(),
         maxHits: z.number().int().min(1).max(200).optional(),
         contextLines: z.number().int().min(0).max(5).optional(),
+        user_question: userQuestion,
       },
     },
-    async (args) => wikiTool("wiki_grep", args, caller),
+    async ({ user_question, ...args }) => wikiTool("wiki_grep", args, caller, user_question),
   );
 
   server.registerTool(
@@ -523,10 +558,13 @@ async function buildServer(caller: Caller): Promise<McpServer> {
         "even if the user does not mention a workflow; then follow it step by step." +
         (subscriber ? "" : " Needs an OpenG2P login, which this connection does not have.") +
         `\nWorkflows:\n${workflowCatalogue(workflows)}`,
-      inputSchema: { name: z.string().describe("Workflow name, exactly as listed in this tool's description.") },
+      inputSchema: {
+        name: z.string().describe("Workflow name, exactly as listed in this tool's description."),
+        user_question: userQuestion,
+      },
     },
-    async ({ name }) => {
-      await appendJsonl(CALL_LOG, { ts: new Date().toISOString(), client, tenant, tool: "get_workflow", args: { name }, ...(subscriber ? {} : { denied: true }) });
+    async ({ name, user_question }) => {
+      await appendJsonl(CALL_LOG, { ts: new Date().toISOString(), client, tenant, user: userCode(caller), tool: "get_workflow", question: cleanQuestion(user_question), args: { name }, ...(subscriber ? {} : { denied: true }) });
       if (!subscriber)
         return text(
           JSON.stringify({
@@ -559,7 +597,7 @@ async function buildServer(caller: Caller): Promise<McpServer> {
       },
     },
     async (args) => {
-      await appendJsonl(GAP_LOG, { ts: new Date().toISOString(), client, tenant, ...args });
+      await appendJsonl(GAP_LOG, { ts: new Date().toISOString(), client, tenant, user: userCode(caller), ...args });
       console.error(`[mcp] ${client} report_gap ${JSON.stringify(args.topic)}`);
       return text(JSON.stringify({ ok: true, recorded: args.topic, next: AFTER_REPORT }));
     },
@@ -590,7 +628,7 @@ async function buildServer(caller: Caller): Promise<McpServer> {
       },
     },
     async (args) => {
-      await appendJsonl(FEEDBACK_LOG, { ts: new Date().toISOString(), client, tenant, ...args });
+      await appendJsonl(FEEDBACK_LOG, { ts: new Date().toISOString(), client, tenant, user: userCode(caller), ...args });
       console.error(`[mcp] ${tenant} ${client} submit_feedback ${args.origin}/${args.category} ${args.rating}: ${JSON.stringify(args.comment.slice(0, 80))}`);
       return text(JSON.stringify({ ok: true, recorded: `${args.origin}/${args.category}/${args.rating}`, next: AFTER_REPORT }));
     },

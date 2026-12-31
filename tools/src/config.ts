@@ -11,7 +11,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const WIKI_ROOT = resolve(here, "..", "..");
 export const RAW_DIR = resolve(WIKI_ROOT, "raw");
 export const WIKI_DIR = resolve(WIKI_ROOT, "wiki");
-export const LESSONS_DIR = resolve(WIKI_ROOT, "lessons");
 export const MANIFEST_PATH = resolve(RAW_DIR, "MANIFEST.yaml");
 
 /**

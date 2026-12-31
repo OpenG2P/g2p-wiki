@@ -4,7 +4,7 @@ import { WIKI_DIR } from "../config.js";
 
 const LOG_PATH = resolve(WIKI_DIR, "log.md");
 
-export type LogKind = "ingest" | "synthesise" | "lint" | "lesson-promoted";
+export type LogKind = "ingest" | "synthesise" | "lint";
 
 function nowISO(): string {
   const d = new Date();

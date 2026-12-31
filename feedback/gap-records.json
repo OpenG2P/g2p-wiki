@@ -1,0 +1,107 @@
+[
+  {
+    "id": "feedback-e04b2dba9e",
+    "title": "Advisor chat answer rated not helpful",
+    "question": "which infrastructure is used for production deployments?  tell me in brief",
+    "source": "feedback",
+    "persona": null,
+    "surfaced": "2026-07-21, advisor chat feedback (👎)",
+    "demand": {
+      "count": 1,
+      "thumbs_up": 0,
+      "thumbs_down": 1
+    },
+    "retrieval_trace": [],
+    "answer_excerpt": "SPAR (Social Payments Address Repository) is a core module in the OpenG2P platform designed to manage the mapping between beneficiary identities (e.g., national IDs) and their financial accounts (e.g., bank accounts, mobile wallets). It acts as an **ID-to-Account Mapper**, enabling seamless and secure disbursement of benefits to beneficiaries.\n\n---\n\n### **Key Features of SPAR**\n1. **Financial Address Resolution**  \n   - Maps beneficiary IDs (e.g., national IDs) to financial addresses (bank accounts, mobile wallets).  \n   - Supports standards like **G2P Connect** for interoperability.  \n\n2. **Self-Service Portal**  \n   - Allows beneficiaries to link/update their financial accounts via a user-friendly interface.  \n\n3. **Partner API**  \n   - Provides machine-to-machine endpoints for program s",
+    "critic": null,
+    "model": "deepseek/deepseek-chat",
+    "candidate_pages": [],
+    "sink": null,
+    "target": null,
+    "priority": 24,
+    "status": "open",
+    "jira": null,
+    "resolved_by": null
+  },
+  {
+    "id": "agent-report-7bf5f19b0a",
+    "title": "Case management, grievance/appeals and planning capabilities for social protection information systems",
+    "question": "For an integrated SPIS requirements fit/gap: does OpenG2P provide case management (case files, caseload, reviews/recertification, conditionalities, graduation plans), spot-check/inspection workflows, a grievance and appeals register with SLAs and escalation, needs assessment and referrals to external institutions, waiting lists and budget envelopes, and strategic planning/budget projection?",
+    "source": "agent-report",
+    "persona": null,
+    "surfaced": "2026-12-20, report_gap via claude-code/2.1.345",
+    "demand": {
+      "count": 1,
+      "thumbs_up": 0,
+      "thumbs_down": 0
+    },
+    "retrieval_trace": [],
+    "answer_excerpt": "Wiki says: Grievance appears only as a 2027 roadmap item (voice GRM), an empty janai-grm repo and a grievance section in the Beneficiary Portal design. Nothing on case management, inspections, referrals, waiting lists, budget envelopes, appeals or planning.",
+    "critic": {
+      "verdict": "failed",
+      "reason": "Would help: A page stating which delivery-chain functions beyond registry/eligibility/payment are in scope, out of scope or planned (case management, GRM, appeals, referrals, planning), with the recommended extension pattern or third-party integration for each."
+    },
+    "model": "claude-code/2.1.345",
+    "candidate_pages": [],
+    "sink": null,
+    "target": null,
+    "priority": 18,
+    "status": "open",
+    "jira": null,
+    "resolved_by": null
+  },
+  {
+    "id": "agent-report-3e9dbbcd0b",
+    "title": "Public URLs missing from search results and workflow citation format",
+    "question": "Producing a client-facing fit/gap report, the reader needs clickable links to public OpenG2P docs for each cited finding. Citations came out as internal wiki slugs ([[slug]]) that no reader can open.",
+    "source": "agent-report",
+    "persona": null,
+    "surfaced": "2026-12-20, report_gap via claude-code/2.1.345",
+    "demand": {
+      "count": 1,
+      "thumbs_up": 0,
+      "thumbs_down": 0
+    },
+    "retrieval_trace": [],
+    "answer_excerpt": "Wiki says: get_page meta has source_urls, but search_wiki hits and top_page carry no URL. The requirements-analysis workflow tells the model to cite [[wiki-slug]]. So every public link has to be rebuilt by hand, one get_page per citation or by guessing the URL from the slug.",
+    "critic": {
+      "verdict": "failed",
+      "reason": "Would help: Return a canonical public `url` on every search_wiki hit and top_page: the docs.openg2p.org page for source pages, the GitHub repo for entity pages, and a primary-source URL for concept/comparison pages. Flag non-public sources such as Drive files as internal. Update the requirements-analysis and customise-registry workflows to cite as [Title](url), with the slug only as a fallback."
+    },
+    "model": "claude-code/2.1.345",
+    "candidate_pages": [],
+    "sink": null,
+    "target": null,
+    "priority": 18,
+    "status": "open",
+    "jira": null,
+    "resolved_by": null
+  },
+  {
+    "id": "feedback-3d2048efdf",
+    "title": "The explanation was confusing. It wasn't complete",
+    "question": "which infrastructure is used for production deployments?  tell me in brief",
+    "source": "feedback",
+    "persona": null,
+    "surfaced": "2026-07-21, advisor chat feedback (note)",
+    "demand": {
+      "count": 1,
+      "thumbs_up": 0,
+      "thumbs_down": 0
+    },
+    "retrieval_trace": [],
+    "answer_excerpt": "SPAR (Social Payments Address Repository) is a core module in the OpenG2P platform designed to manage the mapping between beneficiary identities (e.g., national IDs) and their financial accounts (e.g., bank accounts, mobile wallets). It acts as an **ID-to-Account Mapper**, enabling seamless and secure disbursement of benefits to beneficiaries.\n\n---\n\n### **Key Features of SPAR**\n1. **Financial Address Resolution**  \n   - Maps beneficiary IDs (e.g., national IDs) to financial addresses (bank accounts, mobile wallets).  \n   - Supports standards like **G2P Connect** for interoperability.  \n\n2. **Self-Service Portal**  \n   - Allows beneficiaries to link/update their financial accounts via a user-friendly interface.  \n\n3. **Partner API**  \n   - Provides machine-to-machine endpoints for program s",
+    "critic": {
+      "verdict": "partial",
+      "reason": "The explanation was confusing. It wasn't complete"
+    },
+    "model": "deepseek/deepseek-chat",
+    "candidate_pages": [],
+    "sink": null,
+    "target": null,
+    "priority": 8,
+    "status": "open",
+    "jira": null,
+    "resolved_by": null
+  }
+]

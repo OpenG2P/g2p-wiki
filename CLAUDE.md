@@ -43,6 +43,10 @@ Operational state (active sessions, message logs, working_case JSON) lives in th
 <!-- tools-only -->
 
 The repo also holds the MCP server that serves the wiki to AI tools: `mcp-server/` (code), `mcp-content/` (wiki content image), `helm/openg2p-mcp-server/` (chart) and `workflows/` (the guided workflows it offers). Its usage logs (`mcp-server/data/`) may hold user queries and are never committed.
+
+`feedback/` holds the problems that users of the MCP server ran into, and what would fix each one (`npm run feedback:*` in `tools/`).
+
+**Lessons are no longer used.** Ignore `lessons/`, "Lessons workflow" and "Promote lesson" in this file: practical knowledge goes into the documentation. The text stays because removing it changes the prompt and regenerates every entity page; delete it, and this note, in the same change as the next edit to the page rules.
 <!-- /tools-only -->
 
 ## Page conventions
