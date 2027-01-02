@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
 import matter from "gray-matter";
-import { RAW_DIR, WIKI_DIR } from "./config.js";
+import yaml from "js-yaml";
+import { getSource, RAW_DIR, unlistedRepos, WIKI_DIR } from "./config.js";
 import { fileExists, walk } from "./util/files.js";
 import { error, info, warn } from "./util/log.js";
 import { requiredFrontmatterFields, type WikiFrontmatter } from "./util/frontmatter.js";
@@ -442,6 +443,19 @@ function checkDates(pages: LoadedPage[]): LintIssue[] {
   return issues;
 }
 
+/** Public repos that the last repos ingest found on neither list (see ingest/repos.ts). */
+async function checkUnlistedRepos(): Promise<LintIssue[]> {
+  const path = resolve(RAW_DIR, "repos", "_summary.yaml");
+  if (!(await fileExists(path))) return [];
+  const { unlisted_repos } = (yaml.load(await readFile(path, "utf8")) ?? {}) as { unlisted_repos?: string[] };
+  // Check against the current lists: they may have been edited since.
+  return unlistedRepos(await getSource("repos"), unlisted_repos ?? []).map((name) => ({
+    file: "raw/MANIFEST.yaml",
+    level: "warning",
+    message: `new public repository not in the wiki: ${name} — add it to allow (include) or deny (leave out)`,
+  }));
+}
+
 export async function lint(): Promise<void> {
   const pages = await loadAllWikiPages();
   info(`Linting ${pages.length} wiki pages.`);
@@ -461,6 +475,7 @@ export async function lint(): Promise<void> {
   allIssues.push(...checkExternalRefs(pages));
   allIssues.push(...checkOrphans(pages, slugIdx));
   allIssues.push(...checkDates(pages));
+  allIssues.push(...(await checkUnlistedRepos()));
 
   const errors = allIssues.filter((i) => i.level === "error");
   const warnings = allIssues.filter((i) => i.level === "warning");

@@ -52,9 +52,23 @@ sources:
     kind: github_org
     description: All public, non-archived repositories under the OpenG2P organisation. Per repo, only structural files are ingested — README, CHANGELOG, docs/, OpenAPI specs, schemas, helm charts, Dockerfile, .env.example, controllers/routes, package metadata.
     org: openg2p
-    # Repos to skip (in addition to archived/private which are auto-skipped).
+    # Repos to skip (in addition to archived/private/forks, which are auto-skipped).
+    # The update warns about any other public repo that is on neither list.
     deny:
+      # Ingested as docs, or this tooling
+      - openg2p-documentation
+      - g2p-wiki
+      - g2p-advisor
+      # No product code
       - .github
+      - project
+      - openg2p-discussions
+      - openg2p-data
+      # Older or unused code (reviewed 2026-12-31)
+      - openg2p-registry
+      - openg2p-program
+      - openg2p-registry-api
+      - openg2p-erp-community-addon
       # Superseded IAM repos (the current one is `iam`). Denied so a broadened
       # allow-list can never re-ingest these stale duplicates.
       - openg2p-iam-service
@@ -64,10 +78,7 @@ sources:
     # product/platform knowledge. All OpenG2P repos are on GitHub now (the
     # GitLab source was removed). Private repos are auto-skipped by the
     # ingester — they are country deployments and must not surface in the
-    # public advisor. Deliberately excluded public repos: .github,
-    # openg2p-documentation (ingested via the gitbook source), g2p-wiki and
-    # g2p-advisor (this tooling), openg2p-data (data dumps), and the gen-1
-    # Odoo repos openg2p-registry / openg2p-program (legacy).
+    # public wiki. Public repos left out on purpose are under deny.
     allow:
       # Registry platform and registries
       - registry-platform

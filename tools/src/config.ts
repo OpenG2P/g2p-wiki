@@ -79,6 +79,13 @@ export interface ReposSource {
   extract_globs: string[];
 }
 
+/** The repos on neither the allow nor the deny list. With an empty allow list every repo is included, so none. */
+export function unlistedRepos(cfg: ReposSource, names: string[]): string[] {
+  if (cfg.allow.length === 0) return [];
+  const listed = new Set([...cfg.allow, ...cfg.deny].map((n) => n.toLowerCase()));
+  return names.filter((n) => !listed.has(n.toLowerCase())).sort();
+}
+
 export interface WebsiteSource {
   id: "website";
   kind: "website";

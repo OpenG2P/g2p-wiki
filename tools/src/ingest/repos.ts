@@ -5,7 +5,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { promisify } from "node:util";
 import { globby } from "globby";
 import yaml from "js-yaml";
-import { getSource, RAW_DIR } from "../config.js";
+import { getSource, RAW_DIR, unlistedRepos } from "../config.js";
 import { ensureDir, writeFileEnsured } from "../util/files.js";
 import { error, info, logEvent, warn } from "../util/log.js";
 
@@ -106,6 +106,11 @@ export async function ingestRepos(): Promise<void> {
 
   info(`Eligible: ${eligible.length} of ${repos.length} repos.`);
 
+  // Someone must decide about new repos. Lint repeats this warning at the end of
+  // the update, where it is seen.
+  const unlisted = unlistedRepos(cfg, repos.filter((r) => !r.archived && !r.private && !r.fork).map((r) => r.name));
+  if (unlisted.length) warn(`New repositories, not in the wiki: ${unlisted.join(", ")}. Add each to allow or deny in raw/MANIFEST.yaml.`);
+
   const summary: { name: string; sha: string | null; file_count: number; error?: string }[] = [];
 
   for (const repo of eligible) {
@@ -161,6 +166,7 @@ export async function ingestRepos(): Promise<void> {
         pulled_at: new Date().toISOString(),
         total_repos: repos.length,
         eligible_repos: eligible.length,
+        unlisted_repos: unlisted,
         summary,
       },
       { lineWidth: 120 },
